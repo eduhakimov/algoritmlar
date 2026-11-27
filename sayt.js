@@ -334,6 +334,14 @@
     }
     if (vid) { h += "<a href='#' class='ks-yt' data-video='" + vid + "'>▶ " + t("video_dars") + "</a>"; }
     if (darsRaqam) { h += "<a href='#' class='ks-vz' style='background:#5865f2;border-color:#5865f2'>" + t("vz_btn") + "</a>"; }
+    // PDF: ../pdf/<m|a|l><NN>.pdf (_pdf/pdf_qurish.py yaratadi)
+    var pdfId = DARS ? (DARS.kalit.charAt(0) + ("0" + DARS.raqam).slice(-2)) : "";
+    var PDF_IK = "<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'/></svg>";
+    var YUK_IK = "<svg viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg>";
+    if (pdfId) {
+      h += "<a class='ks-pdf' href='" + ildiz + "pdf/" + pdfId + ".pdf' target='_blank' rel='noopener' title='PDF ko‘rish'>" + PDF_IK + " PDF</a>";
+      h += "<a class='ks-pdf' href='" + ildiz + "pdf/" + pdfId + ".pdf' download title='PDF yuklab olish' aria-label='PDF yuklab olish'>" + YUK_IK + "</a>";
+    }
     h += "<a href='" + ildiz + "index.html'>" + t("kurs") + "</a>";
     h += "<a href='" + SAYT.youtube + "' target='_blank' rel='noopener'>YouTube</a>";
     h += "<a href='" + SAYT.telegram + "' target='_blank' rel='noopener'>Telegram</a>";
@@ -341,6 +349,10 @@
     h += "<a href='" + SAYT.ilmiy + "' target='_blank' rel='noopener'>" + t("muallif") + "</a>";
     h += "<a href='#' class='ks-tog' title='" + t("yigish") + "' aria-label='" + t("yigish") + "'>⋯</a>";
     p.innerHTML = h;
+    if (pdfId && window.fetch) {
+      fetch(ildiz + "pdf/" + pdfId + ".pdf", { method: "HEAD" }).then(function (r) { if (!r.ok) { throw 0; } })
+        .catch(function () { [].forEach.call(p.querySelectorAll(".ks-pdf"), function (x) { x.remove(); }); });
+    }
     p.addEventListener("click", function (e) {
       var a = e.target.closest("a");
       if (!a) { return; }
@@ -709,7 +721,7 @@
     while ((n = w.nextNode())) { if (ANY_RE.test(n.data)) { L.push(n); } }
     L.forEach(aylantir);
     svgMatn(root);
-    if (root.querySelectorAll) { [].forEach.call(root.querySelectorAll("option"), function (o) { if (ANY_RE.test(o.text)) { o.text = tozaMatn(o.text); } }); }
+    if (root.querySelectorAll) { [].forEach.call(root.querySelectorAll("option"), function (o) { if (ANY_RE.test(o.text)) { var y = tozaMatn(o.text); if (y !== o.text) { o.text = y; } } }); }
     if (root.querySelectorAll) {
       [].forEach.call(root.querySelectorAll("[title],[aria-label],[placeholder]"), atr);
       if (root.hasAttribute && (root.hasAttribute("title") || root.hasAttribute("aria-label"))) { atr(root); }
@@ -754,7 +766,7 @@
       var yangi = tozaMatn(s); if (yangi !== s) { t.textContent = yangi; }
     });
   }
-  function atr(e) { ["title", "aria-label", "placeholder"].forEach(function (a) { var v = e.getAttribute(a); if (v && ANY_RE.test(v)) { e.setAttribute(a, tozaMatn(v)); } }); }
+  function atr(e) { ["title", "aria-label", "placeholder"].forEach(function (a) { var v = e.getAttribute(a); if (v && ANY_RE.test(v)) { var y = tozaMatn(v); if (y !== v) { e.setAttribute(a, y); } } }); }  // faqat o‘zgarsa — aks holda MutationObserver cheksiz aylanadi
   window.ikonka = function (nom) { return svg(nom); };
   window.ikonkaHTML = function (nom) { var d = document.createElement("div"); d.appendChild(svg(nom)); return d.innerHTML; };
   var css = document.createElement("style");
