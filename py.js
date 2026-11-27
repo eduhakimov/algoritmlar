@@ -795,7 +795,17 @@ _sys.modules["tkinter.ttk"] = ttk
     opts = opts || {};
     return yukla().then(function (p) {
       var need = /^\s*(import|from)\s+(numpy|matplotlib|pandas|sklearn|scipy|sqlite3)/m.test(kod);
-      return (need ? (holat("📦 Kutubxona yuklanmoqda (bir marta)…"), p.loadPackagesFromImports(kod)) : Promise.resolve()).then(function () { return p; });
+      var oldin = need ? (holat("Kutubxona yuklanmoqda (bir marta)…"), p.loadPackagesFromImports(kod)) : Promise.resolve();
+      // hashlib: Pyodide'ning standart hashlib'ida pbkdf2_hmac/scrypt yo'q — OpenSSL'li "hashlib" paketini bir marta yuklaymiz
+      if (/\bhashlib\b/.test(kod) && !p.__hashlibTayyor) {
+        oldin = oldin.then(function () {
+          return p.loadPackage("hashlib").then(function () {
+            p.__hashlibTayyor = true;
+            p.runPython("import sys, importlib\nif 'hashlib' in sys.modules: importlib.reload(sys.modules['hashlib'])");
+          }).catch(function () { p.__hashlibTayyor = true; });
+        });
+      }
+      return oldin.then(function () { return p; });
     }).then(function (p) {
       joriy = w;
       w.chiqLen = 0;
