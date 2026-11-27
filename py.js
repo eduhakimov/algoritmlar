@@ -1263,6 +1263,9 @@ def _sql_holat(baza, sorov, tekshir):
     sanoq++; if (!w.id) { w.id = "web" + sanoq; }
     var qism = { html: $("script.html", w), css: $("script.css", w), js: $("script.js", w) };
     var talabEl = $("script.talablar", w), yechEl = $("script.yechim", w);
+    /* yechim-html / yechim-css / yechim-js: har bir tab uchun alohida yechim (JS yechimni <script> ichiga yozib bo‘lmaydi) */
+    var yechQ = { html: $("script.yechim-html", w), css: $("script.yechim-css", w), js: $("script.yechim-js", w) };
+    var yechBor = !!(yechEl || yechQ.html || yechQ.css || yechQ.js);
     var talablar = null; try { talablar = talabEl ? JSON.parse(talabEl.textContent) : null; } catch (e) { console.error("talablar JSON", e); }
     vidjetBosh(w, talablar ? "Veb topshiriq" : "Veb", "Kodni o‘zgartiring — natija darhol ko‘rinadi");
     var tablar = el("div", "web-tab"), eds = {}, joriyT = null;
@@ -1280,7 +1283,7 @@ def _sql_holat(baza, sorov, tekshir):
     var bar = el("div", "pe-bar");
     var bTest = null; if (talablar) { bTest = el("button", "btn sm pe-test", "🧪 Tekshirish"); bTest.type = "button"; bar.appendChild(bTest); }
     var bReset = el("button", "btn sm", "↺ Asl kod"); bReset.type = "button"; bar.appendChild(bReset);
-    var bYech = null; if (yechEl) { bYech = el("button", "btn sm pe-yech", "💡 Yechimni ko‘rish"); bYech.type = "button"; bar.appendChild(bYech); }
+    var bYech = null; if (yechBor) { bYech = el("button", "btn sm pe-yech", "💡 Yechimni ko‘rish"); bYech.type = "button"; bar.appendChild(bYech); }
     bar.appendChild(el("span", "py-holat", "↻ natija avtomatik yangilanadi"));
     w.appendChild(bar);
     var fr = document.createElement("iframe"); fr.className = "web-natija"; fr.title = "Natija"; fr.style.height = (+w.dataset.height || 260) + "px";
@@ -1306,9 +1309,16 @@ def _sql_holat(baza, sorov, tekshir):
       $(".w-score", w).textContent = got + " / " + talablar.length;
       if (window.KG) { window.KG.setScore(w.id, got, talablar.length, w.dataset.title || "Veb topshiriq"); }
     }
-    if (bTest) { bTest.addEventListener("click", function () { fr.srcdoc = hujjat(); fr.onload = function () { fr.onload = null; setTimeout(test, 100); }; }); }
+    if (bTest) { bTest.addEventListener("click", function () { fr.srcdoc = hujjat(); fr.onload = function () { fr.onload = null; setTimeout(test, 300); }; }); }
     bReset.addEventListener("click", function () { if (!confirm("Kodingiz asl holiga qaytariladi. Davom etasizmi?")) { return; } Object.keys(eds).forEach(function (k) { eds[k].set(dedent(qism[k] ? qism[k].textContent : "")); }); yangila(); });
-    if (bYech) { bYech.addEventListener("click", function () { if (!confirm("Avval o‘zingiz urinib ko‘rdingizmi?")) { return; } var y = dedent(yechEl.textContent); var m = y.match(/<style>([\s\S]*?)<\/style>/i); if (m && eds.css) { eds.css.set(m[1].trim()); y = y.replace(m[0], "").trim(); } eds.html.set(y); yangila(); }); }
+    if (bYech) { bYech.addEventListener("click", function () { if (!confirm("Avval o‘zingiz urinib ko‘rdingizmi?")) { return; }
+        if (yechEl) { var y = dedent(yechEl.textContent);
+          /* "<!-- JS yorlig‘iga: ... -->" yoki "<!-- To‘g‘ri JS: ... -->" izohidagi JS yechim JS yorlig‘iga ko‘chiriladi */
+          var mj = y.match(/<!--\s*(?:JS yorlig‘iga[^\n]*|To‘g‘ri JS:[^\n]*)\n([\s\S]*?)-->/);
+          if (mj && eds.js) { eds.js.set(mj[1].replace(/\s+$/, "")); y = y.replace(mj[0], "").trim(); }
+          var m = y.match(/<style>([\s\S]*?)<\/style>/i); if (m && eds.css) { eds.css.set(m[1].trim()); y = y.replace(m[0], "").trim(); } eds.html.set(y); }
+        ["html", "css", "js"].forEach(function (t) { if (yechQ[t] && eds[t]) { eds[t].set(dedent(yechQ[t].textContent)); } });
+        yangila(); }); }
   }
   $$(".w-sql").forEach(sqlVidjet);
   $$(".w-web").forEach(webVidjet);
