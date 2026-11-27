@@ -684,6 +684,7 @@
     return false;
   }
   function aylantir(t) {
+    if (!t.parentNode || !t.isConnected) { return; }  // vidjet matnni shu orada almashtirgan bo'lishi mumkin
     var s = t.data; if (!ANY_RE.test(s)) { return; }
     if (chetla(t)) { return; }
     var re = new RegExp(TOKEN_RE.source + "|" + EMOJI_RE.source, "gu"), m, oxir = 0, fr = document.createDocumentFragment(), ozg = false, buf = "";
@@ -722,6 +723,7 @@
     if (!root || !root.querySelectorAll) { return; }
     var L = root.tagName === "text" ? [root] : [].slice.call(root.querySelectorAll("svg text"));
     L.forEach(function (t) {
+      if (!t.isConnected) { return; }
       var s = t.textContent || ""; if (!ANY_RE.test(s)) { return; }
       var q = s.replace(/[️︎]/g, "").trim(), m = q.match(new RegExp("^(?:" + TOKEN_RE.source + "|" + EMOJI_RE.source + ")$", "u"));
       var nom = m ? (m[1] || belgiNomi(m[0])) : "";
