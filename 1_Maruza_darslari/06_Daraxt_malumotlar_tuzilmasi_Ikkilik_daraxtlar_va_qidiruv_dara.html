@@ -1,0 +1,1735 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6-ma’ruza. Daraxt ma’lumotlar tuzilmasi. Ikkilik daraxtlar va qidiruv daraxtlari — Algoritmlar nazariyasi</title>
+<meta name="description" content="Kompyuteringizdagi papkalar, oilangiz shajarasi, gapning grammatik tahlili va «kitoblarimizda» so‘zining tarkibi — bularning hammasi daraxt shaklida. Bugun daraxt tuzilmasining tilini o‘rganasiz, ikkilik daraxtni aylanib chiqishning to‘rt usulini ko‘rasiz va o‘zbek so‘zlaridan ikkilik qidiruv daraxt">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/06_Daraxt_malumotlar_tuzilmasi_Ikkilik_daraxtlar_va_qidiruv_dara.html">
+<meta name="theme-color" content="#101014">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('al26:theme')||'dark')}catch(e){}</script>
+<script src="../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"⚡";position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"🐍";font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"👾 ";}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+
+/* «8-bit arkada — retro o‘yin zali» mavzusi */
+:root{--accent:#FFEC27;--accent-2:#29ADFF;--accent-rgb:255,236,39;--bg:#101014;--bg-2:#18181F;--text:#F2F2F7;--text-2:#B8B8C8;--muted:#80808F;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#C2410C;--accent-2:#0284C7;--accent-rgb:194,65,12;--bg:#FBF8EF;--bg-2:#F2EEE1;--text:#16161D;--text-2:#43434F;--muted:#777785;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px;background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"👾"}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+.kicker,.brand .logo,.hero .num,.mod h3 span{font-family:'Press Start 2P',monospace!important;letter-spacing:0}.kicker{font-size:.62rem!important}
+
+</style>
+</head>
+<body data-prog="alg">
+<script type="application/json" id="lesson-meta">{"id": "M06", "kind": "maruza", "num": 6, "prog": "alg", "title": "Daraxt ma’lumotlar tuzilmasi. Ikkilik daraxtlar va qidiruv daraxtlari", "lead": "Kompyuteringizdagi papkalar, oilangiz shajarasi, gapning grammatik tahlili va «kitob<b>lar</b><b>imiz</b><b>da</b>» so‘zining tarkibi — bularning hammasi <b>daraxt</b> shaklida. Bugun daraxt tuzilmasining tilini o‘rganasiz, ikkilik daraxtni aylanib chiqishning to‘rt usulini ko‘rasiz va o‘zbek so‘zlaridan <b>ikkilik qidiruv daraxti</b> qurib, unda izlash, qo‘shish va o‘chirishni o‘ynab o‘rganasiz.", "duration": "2 akademik soat (80 daqiqa)", "goals": ["daraxtning asosiy tushunchalarini (ildiz, tugun, barg, ota, bola, chuqurlik, balandlik, qism daraxt) aniq ishlata olasiz", "lingvistik ma’lumotni (gap tuzilishi, so‘z tarkibi) daraxt ko‘rinishida tasvirlay olasiz", "ikkilik daraxt turlarini farqlab, uni Python’da tugunlar orqali ifodalay olasiz", "to‘g‘ri, simmetrik, teskari va sathma-sath aylanib chiqish tartiblarini qo‘lda va kodda bajara olasiz", "ikkilik qidiruv daraxtida izlash, qo‘shish va o‘chirish (uch holat) algoritmlarini tushuntirib, yoza olasiz", "BQD samaradorligining daraxt balandligiga bog‘liqligini baholay olasiz"], "plan": ["Daraxt ma’lumotlar tuzilmasi va uning asosiy tushunchalari", "Ikkilik daraxtlarning tuzilishi va ular ustida amallar", "Ikkilik qidiruv daraxtida ma’lumotlarni izlash, qo‘shish va o‘chirish"], "file": "06_Daraxt_malumotlar_tuzilmasi_Ikkilik_daraxtlar_va_qidiruv_dara.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Algoritmlar nazariyasi</span></a>
+  <span class="crumb">/ Ma’ruza darsi / 6-ma’ruza</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong‘i / yorug‘ rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O‘zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Ma’ruza darsi · Algoritmlar · Python</span>
+  <h1>Daraxt ma’lumotlar tuzilmasi. Ikkilik daraxtlar va qidiruv daraxtlari</h1>
+  <p class="lead">Kompyuteringizdagi papkalar, oilangiz shajarasi, gapning grammatik tahlili va «kitob<b>lar</b><b>imiz</b><b>da</b>» so‘zining tarkibi — bularning hammasi <b>daraxt</b> shaklida. Bugun daraxt tuzilmasining tilini o‘rganasiz, ikkilik daraxtni aylanib chiqishning to‘rt usulini ko‘rasiz va o‘zbek so‘zlaridan <b>ikkilik qidiruv daraxti</b> qurib, unda izlash, qo‘shish va o‘chirishni o‘ynab o‘rganasiz.</p>
+  <div class="meta">
+    <span class="chip">📘 <b>6-ma’ruza</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">👾 <b>Vizualizatorlar</b> · Python brauzerda</span>
+    <span class="chip">⚡ Ildizdan barggacha</span>
+  </div>
+  <div class="num">06</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>daraxtning asosiy tushunchalarini (ildiz, tugun, barg, ota, bola, chuqurlik, balandlik, qism daraxt) aniq ishlata olasiz</li><li>lingvistik ma’lumotni (gap tuzilishi, so‘z tarkibi) daraxt ko‘rinishida tasvirlay olasiz</li><li>ikkilik daraxt turlarini farqlab, uni Python’da tugunlar orqali ifodalay olasiz</li><li>to‘g‘ri, simmetrik, teskari va sathma-sath aylanib chiqish tartiblarini qo‘lda va kodda bajara olasiz</li><li>ikkilik qidiruv daraxtida izlash, qo‘shish va o‘chirish (uch holat) algoritmlarini tushuntirib, yoza olasiz</li><li>BQD samaradorligining daraxt balandligiga bog‘liqligini baholay olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja (fan dasturi bo‘yicha)</h4><ol class="plan"><li>Daraxt ma’lumotlar tuzilmasi va uning asosiy tushunchalari</li><li>Ikkilik daraxtlarning tuzilishi va ular ustida amallar</li><li>Ikkilik qidiruv daraxtida ma’lumotlarni izlash, qo‘shish va o‘chirish</li></ol></div></div><div class="pyto"><p>Daraxtni teskari tasavvur qiling: dasturchilar daraxtini <b>ildizi tepada</b>, barglari pastda chizadi 🙃 Bugungi simulyatorda har bir so‘z o‘z «uyasini» o‘zi topadi — kuzating!</p></div></section>
+<div class="hook"><b class="q">Lug‘atda 100 000 so‘z. Kerakli so‘zni nechta savolda topasiz?</b><p>Agar so‘zlar bir qatorda tursa — eng yomon holda 100 000 ta taqqoslash. Agar ular <b>to‘g‘ri qurilgan daraxtda</b> tursa — atigi 17 ta! Har bir savol («izlanayotgan so‘z bundan oldinmi yoki keyinmi?») qolgan so‘zlarning yarmini o‘yindan chiqaradi. Bu — <b>ikkilik qidiruv daraxti</b>ning kuchi. Lekin daraxt «noto‘g‘ri» o‘ssa, u yana oddiy ro‘yxatga aylanib qoladi. Qanday qilib? Bugun ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Daraxt (tree)","d":"Tugunlar va ularni bog‘lovchi qirralardan iborat, sikl hosil qilmaydigan ierarxik tuzilma. Bitta ildizi bor."},
+   {"t":"Ildiz (root)","d":"Daraxtning eng yuqori, otasi yo‘q yagona tuguni."},
+   {"t":"Barg (leaf)","d":"Bolasi yo‘q tugun — daraxtning «oxirgi» tugunlari."},
+   {"t":"Ota va bola (parent, child)","d":"Qirra bilan bog‘langan ikki tugundan yuqoridagisi — ota, pastdagisi — bola. Bir otaning bolalari — aka-ukalar (siblings)."},
+   {"t":"Chuqurlik (depth)","d":"Ildizdan shu tugungacha bo‘lgan qirralar soni. Ildizning chuqurligi 0."},
+   {"t":"Balandlik (height)","d":"Tugundan eng uzoq bargigacha bo‘lgan qirralar soni. Daraxt balandligi — ildiz balandligi."},
+   {"t":"Qism daraxt (subtree)","d":"Biror tugun va uning barcha avlodlaridan iborat daraxt."},
+   {"t":"Ikkilik daraxt (binary tree)","d":"Har bir tugunining ko‘pi bilan 2 ta bolasi — chap va o‘ng — bo‘lgan daraxt."},
+   {"t":"Ikkilik qidiruv daraxti (BQD, BST)","d":"Har bir tugunda: chap qism daraxtdagi barcha kalitlar undan kichik, o‘ngdagilar — katta."},
+   {"t":"Aylanib chiqish (traversal)","d":"Daraxtning barcha tugunlarini ma’lum tartibda bir martadan ko‘rib chiqish: to‘g‘ri, simmetrik, teskari, sathma-sath."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Daraxt tushunchalari" data-sub="6.1-mavzu">
+  <h2>Daraxt ma’lumotlar tuzilmasi va uning asosiy tushunchalari</h2>
+  <p class="lead-p">Ro‘yxat, stek, navbat — chiziqli: har bir elementdan keyin faqat bitta element bor. Ammo dunyo ko‘pincha <b>ierarxik</b>: universitet → fakultetlar → kafedralar → guruhlar → talabalar. Bunday bog‘lanishni chiziq bilan emas, <b>daraxt</b> bilan ifodalaymiz.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Daraxt</strong> (tree) — tugunlar (node) va ularni bog‘lovchi qirralardan (edge) iborat nochiziqli tuzilma bo‘lib, unda: (1) bitta maxsus tugun — <b>ildiz</b> bor; (2) ildizdan boshqa har bir tugunning aynan <b>bitta otasi</b> bor; (3) sikl yo‘q — ildizdan istalgan tugunga yagona yo‘l olib boradi. n ta tugunli daraxtda doim n − 1 ta qirra bo‘ladi.</p></div>
+
+  <h3>Tilshunoslikdagi daraxtlar</h3>
+  <p>Kompyuter lingvistikasida daraxt — eng muhim tuzilmalardan biri. Gapning sintaktik tuzilishi, so‘zning morfologik tarkibi, tillar oilasi (turkiy tillar → qarluq guruhi → o‘zbek tili) — hammasi daraxt. Pastdagi simulyatorda «Talaba yangi kitobni o‘qidi» gapining soddalashtirilgan sintaktik daraxti berilgan.</p>
+
+  <h3>Simulyator: tugunni bosing 👾</h3>
+  <p>Istalgan tugunni bosing — simulyator uning otasi, bolalari, chuqurligi, balandligi, barg yoki barg emasligini va qism daraxtini ko‘rsatadi. Har bir atamani shu tarzda «ushlab» ko‘ring.</p>
+  <div class="card" id="m06-atama">
+    <style>
+      #m06-atama svg{width:100%;height:auto;display:block}
+      #m06-atama .m06n{cursor:pointer}
+      #m06-atama .m06n rect{fill:#18181F;stroke:#29ADFF;stroke-width:3;transition:fill .2s}
+      #m06-atama .m06n text{fill:#F2F2F7;font:600 13px 'IBM Plex Mono',monospace;text-anchor:middle;pointer-events:none}
+      #m06-atama .m06n.sel rect{fill:#FFEC27;stroke:#FFEC27}
+      #m06-atama .m06n.sel text{fill:#101014}
+      #m06-atama .m06n.sub rect{stroke:#FFEC27;stroke-dasharray:6 3}
+      #m06-atama .m06n.par rect{stroke:#FF77A8}
+      #m06-atama .m06n.ch rect{stroke:#00E436}
+      #m06-atama line{stroke:#80808F;stroke-width:2}
+      #m06-atama .m06-info{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}
+      #m06-atama .m06-info div{padding:8px 10px;border:2px solid var(--line-2);font:.85rem var(--f-mono)}
+      #m06-atama .m06-info b{display:block;font:700 .55rem 'Press Start 2P',monospace;color:var(--accent);margin-bottom:6px}
+    </style>
+    <h4 style="margin-top:0">🌳 «Talaba yangi kitobni o‘qidi» — sintaktik daraxt</h4>
+    <svg viewBox="0 0 680 300" role="img" aria-label="Gapning sintaktik daraxti">
+      <line x1="340" y1="30" x2="160" y2="110"/><line x1="340" y1="30" x2="500" y2="110"/>
+      <line x1="500" y1="110" x2="400" y2="190"/><line x1="500" y1="110" x2="600" y2="190"/>
+      <line x1="400" y1="190" x2="290" y2="270"/><line x1="400" y1="190" x2="500" y2="270"/>
+      <g class="m06n" data-id="G"><rect x="290" y="12" width="100" height="34"/><text x="340" y="34">GAP</text></g>
+      <g class="m06n" data-id="E"><rect x="90" y="92" width="140" height="34"/><text x="160" y="114">Ega: Talaba</text></g>
+      <g class="m06n" data-id="K"><rect x="430" y="92" width="140" height="34"/><text x="500" y="114">Kesim guruhi</text></g>
+      <g class="m06n" data-id="T"><rect x="315" y="172" width="170" height="34"/><text x="400" y="194">To‘ldiruvchi gr.</text></g>
+      <g class="m06n" data-id="O"><rect x="530" y="172" width="140" height="34"/><text x="600" y="194">Kesim: o‘qidi</text></g>
+      <g class="m06n" data-id="A"><rect x="205" y="252" width="170" height="34"/><text x="290" y="274">Aniqlovchi: yangi</text></g>
+      <g class="m06n" data-id="L"><rect x="400" y="252" width="200" height="34"/><text x="500" y="274">To‘ldiruvchi: kitobni</text></g>
+    </svg>
+    <div class="m06-info">
+      <div><b>TUGUN</b><span class="m06-i1">— tugunni bosing —</span></div>
+      <div><b>OTASI</b><span class="m06-i2">—</span></div>
+      <div><b>BOLALARI</b><span class="m06-i3">—</span></div>
+      <div><b>CHUQURLIK</b><span class="m06-i4">—</span></div>
+      <div><b>BALANDLIK</b><span class="m06-i5">—</span></div>
+      <div><b>TURI</b><span class="m06-i6">—</span></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-atama'); if(!w) return;
+    var P={G:null,E:'G',K:'G',T:'K',O:'K',A:'T',L:'T'};
+    var NOM={G:'GAP',E:'Ega: Talaba',K:'Kesim guruhi',T:'To‘ldiruvchi guruhi',O:'Kesim: o‘qidi',A:'Aniqlovchi: yangi',L:'To‘ldiruvchi: kitobni'};
+    function bolalar(x){ return Object.keys(P).filter(function(k){return P[k]===x;}); }
+    function chuqur(x){ var d=0; while(P[x]){ x=P[x]; d++; } return d; }
+    function baland(x){ var b=bolalar(x); if(!b.length) return 0; return 1+Math.max.apply(null,b.map(baland)); }
+    function avlod(x){ var r=[x]; bolalar(x).forEach(function(c){ r=r.concat(avlod(c)); }); return r; }
+    var g=w.querySelectorAll('.m06n');
+    g.forEach(function(el){ el.addEventListener('click',function(){
+      var x=el.getAttribute('data-id'), b=bolalar(x), sub=avlod(x);
+      g.forEach(function(e){ var id=e.getAttribute('data-id'); e.setAttribute('class','m06n'+(id===x?' sel':sub.indexOf(id)>=0?' sub':'')+(id===P[x]?' par':'')+(b.indexOf(id)>=0?' ch':'')); });
+      w.querySelector('.m06-i1').textContent=NOM[x];
+      w.querySelector('.m06-i2').textContent=P[x]?NOM[P[x]]:'yo‘q — bu ILDIZ';
+      w.querySelector('.m06-i3').textContent=b.length?b.map(function(c){return NOM[c];}).join('; '):'yo‘q — bu BARG';
+      w.querySelector('.m06-i4').textContent=chuqur(x)+' (ildizdan '+chuqur(x)+' ta qirra)';
+      w.querySelector('.m06-i5').textContent=baland(x)+(x==='G'?' = butun daraxt balandligi':'');
+      w.querySelector('.m06-i6').textContent=(!P[x]?'ildiz':b.length?'ichki tugun':'barg')+' · qism daraxtida '+sub.length+' ta tugun';
+    }); });
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">6.1-jadval. Daraxt tushunchalari (yuqoridagi misolda)</div>
+  <table><thead><tr><th>Tushuncha</th><th>Ta’rif</th><th>Misolda</th></tr></thead><tbody>
+    <tr><td>Ildiz</td><td>otasiz yagona tugun</td><td>GAP</td></tr>
+    <tr><td>Barglar</td><td>bolasiz tugunlar</td><td>Ega, Kesim, Aniqlovchi, To‘ldiruvchi (4 ta)</td></tr>
+    <tr><td>Ichki tugunlar</td><td>kamida bitta bolasi bor</td><td>GAP, Kesim guruhi, To‘ldiruvchi guruhi</td></tr>
+    <tr><td>Tugun darajasi</td><td>bolalar soni</td><td>Kesim guruhi — 2</td></tr>
+    <tr><td>Sath (level)</td><td>bir xil chuqurlikdagi tugunlar</td><td>1-sath: Ega, Kesim guruhi</td></tr>
+    <tr><td>Daraxt balandligi</td><td>ildizdan eng uzoq barggacha qirralar</td><td>3</td></tr>
+    <tr><td>Qirralar soni</td><td>n − 1</td><td>7 tugun → 6 qirra</td></tr>
+  </tbody></table></div>
+
+  <h3>Daraxtni Python’da ifodalash</h3>
+  <p>Eng sodda usul — har bir tugunni sinf obyekti qilib, unda bolalar ro‘yxatini saqlash. Morfologik misol: «kitoblarimizdagi» so‘zi o‘zak va qo‘shimchalar daraxti. Balandlikni topuvchi funksiya o‘zini o‘zi chaqiradi — bu <b>rekursiya</b> (8-ma’ruzada batafsil); hozircha shuni bilish yetarli: «tugun balandligi = 1 + bolalar balandliklarining eng kattasi».</p>
+  <div class="w-py" id="py-1" data-title="Umumiy daraxt: so‘z tarkibi" data-trace data-desc="Daraxtga yangi qo‘shimcha qo‘shing (masalan, «kitob» ostiga «-chi»), natija qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, nom):
+        self.nom = nom
+        self.bolalar = []
+    def qosh(self, bola):
+        self.bolalar.append(bola)
+        return bola
+
+soz = Tugun("kitoblarimizdagi")
+ozak = soz.qosh(Tugun("kitob (o‘zak)"))
+q = soz.qosh(Tugun("qo‘shimchalar"))
+for qism in ["-lar (ko‘plik)", "-imiz (egalik)", "-da (o‘rin)", "-gi (sifat yasovchi)"]:
+    q.qosh(Tugun(qism))
+
+def chiz(t, chuqurlik=0):
+    print("    " * chuqurlik + "└─ " + t.nom)
+    for b in t.bolalar:
+        chiz(b, chuqurlik + 1)
+
+def balandlik(t):
+    if not t.bolalar:
+        return 0
+    return 1 + max(balandlik(b) for b in t.bolalar)
+
+chiz(soz)
+print("Balandlik:", balandlik(soz))
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 6.1-mavzu"><script type="application/json">
+  [{"s":"Daraxtda ildizdan boshqa har bir tugunning aynan bitta otasi bor.","a":true,"e":"Bu daraxtning asosiy xossasi; ikki otali tugun bo‘lsa — bu endi graf."},
+   {"s":"10 ta tugunli daraxtda 10 ta qirra bor.","a":false,"e":"n ta tugunli daraxtda n − 1 = 9 ta qirra."},
+   {"s":"Ildizning chuqurligi 0 ga teng.","a":true,"e":"Chuqurlik — ildizdan tugungacha qirralar soni; ildiz uchun 0."},
+   {"s":"Barg — eng ko‘p bolasi bor tugun.","a":false,"e":"Barg — bolasi yo‘q tugun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ikkilik daraxtlar" data-sub="6.2-mavzu">
+  <h2>Ikkilik daraxtlarning tuzilishi va ular ustida amallar</h2>
+  <p class="lead-p">Futbol turnirining pley-off jadvalini eslang: har bir o‘yinda ikki jamoa, g‘olib yuqoriga chiqadi. Bu — ikkilik daraxt: har bir tugunning ko‘pi bilan ikki bolasi bor.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ikkilik daraxt</strong> (binary tree) — har bir tugunining ko‘pi bilan ikkita bolasi bo‘lgan daraxt. Bolalar <b>chap</b> va <b>o‘ng</b> deb farqlanadi: faqat chap bolasi bor tugun va faqat o‘ng bolasi bor tugun — turli daraxtlar.</p></div>
+
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">To‘la (full)</h4><p style="margin:0">Har bir tugunning yo 0 ta, yo 2 ta bolasi bor. Masalan, arifmetik ifoda daraxti.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--info)">To‘liq (complete)</h4><p style="margin:0">Oxirgisidan boshqa barcha sathlar to‘lgan, oxirgi sath chapdan to‘ldirilgan. Massivda zich saqlanadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Mukammal (perfect)</h4><p style="margin:0">Barcha barglar bir sathda, h balandlikda 2<sup>h+1</sup> − 1 ta tugun. h = 3 → 15 tugun.</p></div>
+  </div>
+
+  <h3>Xotirada ifodalash: ikki usul</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">1. Tugunlar va havolalar</h4><pre class="code">class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = None
+        self.ong = None</pre><p style="margin:0">Har qanday shakldagi daraxt uchun. Bog‘langan ro‘yxatning «ikki strelkali» ko‘rinishi.</p></div>
+    <div class="card"><h4 style="margin-top:0">2. Massivda (to‘liq daraxt uchun)</h4><pre class="code">i-tugunning:
+  chap bolasi  → 2i + 1
+  o‘ng bolasi  → 2i + 2
+  otasi        → (i − 1) // 2</pre><p style="margin:0">Havolalarsiz, zich. Uyum (heap) va ustuvor navbat shu usulda quriladi.</p></div>
+  </div>
+
+  <h3>Aylanib chiqish (traversal)</h3>
+  <p>Daraxtni ro‘yxatdek «chapdan o‘ngga» o‘qib bo‘lmaydi — qayerdan boshlash va qaysi tartibda yurish kerakligini tanlash lozim. Ikkilik daraxt uchun to‘rtta klassik tartib bor (A — joriy tugun, L — chap qism daraxt, R — o‘ng qism daraxt):</p>
+  <div class="table-wrap"><div class="cap">6.2-jadval. Ikkilik daraxtni aylanib chiqish usullari</div>
+  <table><thead><tr><th>Usul</th><th>Tartib</th><th>Qachon kerak?</th></tr></thead><tbody>
+    <tr><td>To‘g‘ri (preorder)</td><td>A → L → R</td><td>daraxtni nusxalash, ierarxiyani chop etish (mundarija)</td></tr>
+    <tr><td>Simmetrik (inorder)</td><td>L → A → R</td><td>BQD dan kalitlarni <b>saralangan</b> tartibda olish</td></tr>
+    <tr><td>Teskari (postorder)</td><td>L → R → A</td><td>daraxtni o‘chirish, ifodani hisoblash (avval operandlar, keyin amal)</td></tr>
+    <tr><td>Sathma-sath (level-order)</td><td>sath bo‘yicha, chapdan o‘ngga</td><td>ildizga eng yaqinlarni topish; <b>navbat</b> bilan bajariladi (5-ma’ruza!)</td></tr>
+  </tbody></table></div>
+  <p>Ifoda daraxti misolida ko‘ramiz: <code>(2 + 3) * 4</code>. Ildizda <code>*</code>, uning chap bolasi <code>+</code> (bolalari 2 va 3), o‘ng bolasi 4. Teskari aylanish <b>Polsha teskari yozuvini</b> beradi — kalkulyatorlar ifodalarni aynan shunday hisoblaydi.</p>
+  <div class="w-py" id="py-2" data-title="To‘rt xil aylanish" data-desc="Natijalarni jadval bilan solishtiring. Ifodani (2 + 3) * (4 - 1) ga o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+from collections import deque
+
+class Tugun:
+    def __init__(self, k, chap=None, ong=None):
+        self.kalit, self.chap, self.ong = k, chap, ong
+
+ildiz = Tugun("*", Tugun("+", Tugun("2"), Tugun("3")), Tugun("4"))
+
+def togri(t, n):            # A L R
+    if t:
+        n.append(t.kalit); togri(t.chap, n); togri(t.ong, n)
+def simmetrik(t, n):        # L A R
+    if t:
+        simmetrik(t.chap, n); n.append(t.kalit); simmetrik(t.ong, n)
+def teskari(t, n):          # L R A
+    if t:
+        teskari(t.chap, n); teskari(t.ong, n); n.append(t.kalit)
+def sathma_sath(t):
+    n, q = [], deque([t])
+    while q:
+        x = q.popleft()
+        n.append(x.kalit)
+        if x.chap: q.append(x.chap)
+        if x.ong: q.append(x.ong)
+    return n
+
+for nom, f in [("To‘g‘ri  ", togri), ("Simmetrik", simmetrik), ("Teskari  ", teskari)]:
+    r = []; f(ildiz, r); print(nom, ":", " ".join(r))
+print("Sathma-sath:", " ".join(sathma_sath(ildiz)))
+  </script></div>
+
+  <h3>Boshqa asosiy amallar</h3>
+  <p>Tugunlar soni, barglar soni, balandlik — hammasi bir xil sxema bilan hisoblanadi: «chap qism daraxt javobi» + «o‘ng qism daraxt javobi» + joriy tugun hissasi.</p>
+  <div class="w-py" id="py-3" data-title="O‘lchovlar: tugunlar, barglar, balandlik" data-trace>
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, k, chap=None, ong=None):
+        self.kalit, self.chap, self.ong = k, chap, ong
+
+d = Tugun("non", Tugun("kitob", Tugun("anor"), Tugun("lola")), Tugun("tog‘", None, Tugun("uzum")))
+
+def soni(t):
+    return 0 if t is None else 1 + soni(t.chap) + soni(t.ong)
+def barglar(t):
+    if t is None: return 0
+    if t.chap is None and t.ong is None: return 1
+    return barglar(t.chap) + barglar(t.ong)
+def balandlik(t):
+    return -1 if t is None else 1 + max(balandlik(t.chap), balandlik(t.ong))
+
+print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(d))
+  </script></div>
+  <div class="callout note"><span class="ct">Kelishuv</span><p>Bu darsda balandlik <b>qirralar</b> bilan o‘lchanadi: bitta tugunli daraxt balandligi 0, bo‘sh daraxtniki −1. Ba’zi kitoblarda tugunlar soni bilan o‘lchanadi (natija 1 ga katta chiqadi) — qaysi ta’rif ishlatilganiga doim e’tibor bering.</p></div>
+
+  <div class="w-quiz" data-title="Aylanishlar bo‘yicha savollar"><script type="application/json">
+  [{"q":"Ildiz «B», chap bolasi «A», o‘ng bolasi «C». To‘g‘ri (preorder) aylanish natijasi?","o":["B A C","A B C","A C B","C B A"],"a":0,"e":"Avval tugunning o‘zi (B), keyin chap (A), so‘ng o‘ng (C)."},
+   {"q":"Shu daraxt uchun teskari (postorder) aylanish?","o":["A C B","B A C","A B C","B C A"],"a":0,"e":"Chap, o‘ng, keyin tugun: A C B."},
+   {"q":"Sathma-sath aylanish uchun qaysi yordamchi tuzilma ishlatiladi?","o":["Navbat","Stek","To‘plam","Lug‘at"],"a":0,"e":"Navbat tugunlarni sath bo‘yicha, chapdan o‘ngga beradi."},
+   {"q":"Massivda saqlangan to‘liq daraxtda 4-indeksli tugunning otasi qaysi indeksda?","o":["1","2","3","8"],"a":0,"e":"(4 − 1) // 2 = 1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qidiruv daraxti (BQD)" data-sub="6.3-mavzu">
+  <h2>Ikkilik qidiruv daraxtida ma’lumotlarni izlash, qo‘shish va o‘chirish</h2>
+  <p class="lead-p">«Men bir so‘z o‘yladim» o‘yini: siz so‘z aytasiz, men «alifboda undan oldin» yoki «keyin» deb javob beraman. Aqlli o‘yinchi har savolda imkoniyatlarning yarmini kesib tashlaydi. Ikkilik qidiruv daraxti — shu o‘yinning tayyor «xaritasi».</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ikkilik qidiruv daraxti</strong> (BQD; ingl. binary search tree, BST) — har bir tugun uchun quyidagi xossa bajariladigan ikkilik daraxt: <b>chap</b> qism daraxtdagi barcha kalitlar tugun kalitidan <b>kichik</b>, <b>o‘ng</b> qism daraxtdagilar esa <b>katta</b>. Shu sababli BQD ni simmetrik (inorder) aylanib chiqish kalitlarni <b>saralangan</b> tartibda beradi.</p></div>
+
+  <h3>Izlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ildizdan boshlang</div><p>Joriy tugun = ildiz.</p></li>
+    <li><div class="st-title">Solishtiring</div><p>Izlanayotgan kalit joriy tugunga teng bo‘lsa — topildi. Kichik bo‘lsa — chapga, katta bo‘lsa — o‘ngga o‘ting.</p></li>
+    <li><div class="st-title">Takrorlang</div><p>Bo‘sh joyga (None) yetib kelsangiz — kalit daraxtda yo‘q.</p></li>
+  </ol>
+  <p>Har qadamda bir sath pastga tushamiz, demak taqqoslashlar soni ≤ <b>h + 1</b> (h — balandlik). Muvozanatlangan daraxtda h ≈ log₂n: 100 000 so‘z uchun ~17 ta taqqoslash.</p>
+
+  <h3>Qo‘shish</h3>
+  <p>Xuddi izlagandek yuramiz, faqat «None»ga yetganda o‘sha joyga yangi tugun qo‘yamiz. Yangi kalit <b>doim barg</b> bo‘lib qo‘shiladi. Agar kalit allaqachon bor bo‘lsa — odatda hech narsa qilinmaydi (yoki hisoblagich oshiriladi).</p>
+
+  <h3>O‘chirish: uch holat</h3>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">1. Barg</h4><p style="margin:0">Shunchaki olib tashlanadi: otasining havolasi None bo‘ladi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">2. Bitta bolali</h4><p style="margin:0">Tugun o‘rniga uning yagona bolasi «ko‘tariladi».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">3. Ikki bolali</h4><p style="margin:0">O‘ng qism daraxtdagi <b>eng kichik</b> kalit (simmetrik vorisi) topiladi, tugunga ko‘chiriladi, so‘ng vorisning eski tuguni o‘chiriladi (u 1- yoki 2-holat).</p></div>
+  </div>
+
+  <h3>Simulyator: so‘zlar daraxti 👾</h3>
+  <p>So‘z yozing va amalni tanlang. Simulyator izlash yo‘lini qadamma-qadam yoritadi, taqqoslashlar sonini va daraxt balandligini ko‘rsatadi. Aylanish tugmalari tugunlarni tegishli tartibda «yoqib» chiqadi. Albatta <b>«Saralangan so‘zlar»</b> tugmasini ham bosing — va daraxt shakliga qarang!</p>
+  <div class="card" id="m06-bst">
+    <style>
+      #m06-bst .m06b-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+      #m06-bst .m06b-ctl input{width:140px;padding:7px 9px;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #m06-bst svg{width:100%;height:auto;display:block;background:var(--code-bg);border:2px solid var(--accent)}
+      #m06-bst .m06b-hud{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font:700 .58rem 'Press Start 2P',monospace}
+      #m06-bst .m06b-hud span{padding:6px 8px;border:2px dashed var(--line-2)}
+      #m06-bst .m06b-hud b{color:var(--accent)}
+      #m06-bst .m06b-log{margin-top:8px;padding:10px 12px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:44px}
+      #m06-bst .m06b-seq{margin-top:8px;font:600 .95rem var(--f-mono);color:var(--accent);min-height:24px;word-break:break-word}
+    </style>
+    <h4 style="margin-top:0">🌲 Ikkilik qidiruv daraxti: o‘zbek so‘zlari</h4>
+    <div class="m06b-ctl">
+      <input class="m06b-w" value="lola" aria-label="so‘z">
+      <button class="btn sm primary" type="button" data-op="ins">➕ Qo‘shish</button>
+      <button class="btn sm" type="button" data-op="find">🔍 Izlash</button>
+      <button class="btn sm" type="button" data-op="del">✖ O‘chirish</button>
+    </div>
+    <div class="m06b-ctl">
+      <button class="btn sm" type="button" data-op="pre">To‘g‘ri</button>
+      <button class="btn sm" type="button" data-op="in">Simmetrik</button>
+      <button class="btn sm" type="button" data-op="post">Teskari</button>
+      <button class="btn sm" type="button" data-op="lvl">Sathma-sath</button>
+      <button class="btn sm" type="button" data-op="demo">🎲 Aralash so‘zlar</button>
+      <button class="btn sm" type="button" data-op="sorted">📉 Saralangan so‘zlar</button>
+      <button class="btn sm" type="button" data-op="clr">🗑 Tozalash</button>
+    </div>
+    <svg class="m06b-svg" viewBox="0 0 700 320" role="img" aria-label="BQD"></svg>
+    <div class="m06b-hud"><span>TUGUNLAR: <b class="m06b-n">0</b></span><span>BALANDLIK: <b class="m06b-h">-</b></span><span>TAQQOSLASH: <b class="m06b-c">0</b></span><span>log₂(n+1)≈ <b class="m06b-l">-</b></span></div>
+    <div class="m06b-seq"></div>
+    <div class="m06b-log">Tayyor. «Aralash so‘zlar» tugmasi bilan boshlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-bst'); if(!w) return;
+    var svg=w.querySelector('svg'), log=w.querySelector('.m06b-log'), seq=w.querySelector('.m06b-seq'), root=null, busy=false;
+    var DEMO=['non','kitob','tog‘','anor','lola','olma','uzum','daraxt','qalam','gul','suv','yulduz'];
+    function N(k){ return {k:k,l:null,r:null}; }
+    function ins(k){ var p=[]; if(!root){ root=N(k); return {p:p,ok:true}; } var t=root; while(true){ p.push(t); if(k===t.k) return {p:p,ok:false}; if(k<t.k){ if(!t.l){ t.l=N(k); return {p:p,ok:true}; } t=t.l; } else { if(!t.r){ t.r=N(k); return {p:p,ok:true}; } t=t.r; } } }
+    function find(k){ var p=[], t=root; while(t){ p.push(t); if(k===t.k) return {p:p,t:t}; t=k<t.k?t.l:t.r; } return {p:p,t:null}; }
+    function minN(t){ while(t.l) t=t.l; return t; }
+    var delInfo='';
+    function del(t,k){ if(!t) return null; if(k<t.k) t.l=del(t.l,k); else if(k>t.k) t.r=del(t.r,k); else {
+        if(!t.l&&!t.r){ delInfo=delInfo||'1-holat: barg — shunchaki olib tashlandi.'; return null; }
+        if(!t.l||!t.r){ var c=t.l||t.r; delInfo=delInfo||'2-holat: bitta bola — «'+c.k+'» yuqoriga ko‘tarildi.'; return c; }
+        var v=minN(t.r); delInfo='3-holat: ikki bola — o‘ng qism daraxtdagi eng kichik «'+v.k+'» (voris) o‘rniga qo‘yildi, so‘ng uning eski tuguni o‘chirildi.'; t.k=v.k; t.r=del(t.r,v.k); }
+      return t; }
+    function h(t){ return t?1+Math.max(h(t.l),h(t.r)):-1; }
+    function cnt(t){ return t?1+cnt(t.l)+cnt(t.r):0; }
+    function draw(hl,cls){
+      var pos=[], i=0;
+      (function lay(t,d){ if(!t) return; lay(t.l,d+1); pos.push({t:t,x:i++,d:d}); lay(t.r,d+1); })(root,0);
+      var n=pos.length, H=Math.max(1,h(root)+1), W=700, step=Math.min(70,(W-40)/Math.max(n,1)), off=(W-step*(n-1))/2, vh=Math.max(320,H*62+40);
+      svg.setAttribute('viewBox','0 0 700 '+vh);
+      var m=new Map(); pos.forEach(function(p){ m.set(p.t,{x:n===1?W/2:off+p.x*step,y:34+p.d*62}); });
+      var s='';
+      pos.forEach(function(p){ var a=m.get(p.t); [p.t.l,p.t.r].forEach(function(c){ if(c){ var b=m.get(c); s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#80808F" stroke-width="2"/>'; } }); });
+      pos.forEach(function(p){ var a=m.get(p.t), on=hl&&hl.indexOf(p.t)>=0, f=on?(cls||'#FFA300'):'#18181F', tc=on?'#101014':'#F2F2F7', wd=Math.max(44,p.t.k.length*8+14);
+        s+='<rect x="'+(a.x-wd/2)+'" y="'+(a.y-14)+'" width="'+wd+'" height="28" fill="'+f+'" stroke="'+(on?'#FFEC27':'#29ADFF')+'" stroke-width="2"/><text x="'+a.x+'" y="'+(a.y+5)+'" fill="'+tc+'" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600" text-anchor="middle">'+p.t.k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'; });
+      if(!n) s='<text x="350" y="160" fill="#80808F" font-family="IBM Plex Mono,monospace" text-anchor="middle">daraxt bo‘sh</text>';
+      svg.innerHTML=s;
+      w.querySelector('.m06b-n').textContent=n; w.querySelector('.m06b-h').textContent=n?h(root):'-'; w.querySelector('.m06b-l').textContent=n?(Math.log2(n+1)).toFixed(1):'-';
+    }
+    function anim(list,cls,msgs,fin){ busy=true; var k=0; (function nx(){ if(k>=list.length){ busy=false; if(fin) fin(); return; } draw(list.slice(0,k+1),cls); if(msgs) log.textContent=msgs[k]; k++; setTimeout(nx,520); })(); }
+    function pathMsgs(p,k){ return p.map(function(t,i){ return (i+1)+'-taqqoslash: «'+k+'» '+(k===t.k?'= «'+t.k+'» ✔':(k<t.k?'< «'+t.k+'» → CHAPGA':'> «'+t.k+'» → O‘NGGA')); }); }
+    function trav(op){ var r=[];
+      if(op==='lvl'){ if(root){ var q=[root]; while(q.length){ var x=q.shift(); r.push(x); if(x.l) q.push(x.l); if(x.r) q.push(x.r);} } }
+      else (function go(t){ if(!t) return; if(op==='pre') r.push(t); go(t.l); if(op==='in') r.push(t); go(t.r); if(op==='post') r.push(t); })(root);
+      return r; }
+    var NOM={pre:'To‘g‘ri (A L R)',in:'Simmetrik (L A R)',post:'Teskari (L R A)',lvl:'Sathma-sath (navbat bilan)'};
+    w.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-op]'); if(!b||busy) return;
+      var op=b.getAttribute('data-op'), k=(w.querySelector('.m06b-w').value||'').trim().toLowerCase().slice(0,12);
+      if(op==='demo'||op==='sorted'){ root=null; var arr=op==='demo'?DEMO.slice():DEMO.slice().sort(); arr.slice(0,op==='sorted'?8:12).forEach(function(x){ ins(x); }); draw(); seq.textContent='';
+        log.textContent=op==='demo'?'Aralash tartibda 12 ta so‘z qo‘shildi. Balandlik '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'Alifbo tartibida 8 ta so‘z qo‘shildi: har bir yangi so‘z oldingisidan katta → doim O‘NGGA. Daraxt «zanjir»ga aylandi! Balandlik '+h(root)+' = n − 1. Endi izlash ro‘yxatdagidek O(n). Yechim — o‘zini muvozanatlovchi daraxtlar (AVL, qizil-qora).'; return; }
+      if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Daraxt tozalandi.'; return; }
+      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='Daraxt bo‘sh.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Diqqat: simmetrik aylanish so‘zlarni ALIFBO tartibida berdi — bu BQD xossasining natijasi!':'Aylanish tugadi: '+r.length+' ta tugun.'; }); return; }
+      if(!k){ log.textContent='Avval so‘z yozing.'; return; }
+      if(op==='ins'){ if(cnt(root)>=15){ log.textContent='Ekran uchun chegara — 15 ta tugun. Avval o‘chiring yoki tozalang.'; return; }
+        var f=find(k); var p=f.p; w.querySelector('.m06b-c').textContent=p.length;
+        anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'» ning '+(k<p[p.length-1].k?'CHAP':'O‘NG')+' bolasi sifatida':'ILDIZ sifatida')+' qo‘shildi ('+p.length+' ta taqqoslash). Yangi tugun doim barg bo‘ladi.':'«'+k+'» daraxtda bor edi — takror qo‘shilmaydi.'; });
+      } else if(op==='find'){ var f2=find(k); w.querySelector('.m06b-c').textContent=f2.p.length;
+        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' ta taqqoslash, chuqurligi '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'» yo‘q: '+f2.p.length+' ta taqqoslashdan keyin bo‘sh joyga (None) yetdik.'; } });
+      } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'» daraxtda yo‘q — o‘chirib bo‘lmaydi.'; return; }
+        anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'» o‘chirildi. '+delInfo; });
+      }
+    });
+    root=null; DEMO.forEach(function(x){ ins(x); }); draw();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">BQD ning Axilles tovoni</span><p>BQD tezligi <b>balandlikka</b> bog‘liq: izlash, qo‘shish, o‘chirish — O(h). So‘zlar tasodifiy tartibda kelsa, h ≈ log₂n. Lekin ular <b>saralangan</b> holda kelsa (masalan, tayyor lug‘atdan o‘qilsa!), daraxt zanjirga aylanadi va h = n − 1. Amalda o‘zini muvozanatlovchi daraxtlar (AVL, qizil-qora daraxt) ishlatiladi — ular har qo‘shishdan keyin «aylantirish» (rotation) orqali balandlikni log n atrofida ushlab turadi.</p></div>
+
+  <div class="table-wrap"><div class="cap">6.3-jadval. BQD amallarining murakkabligi</div>
+  <table><thead><tr><th>Amal</th><th>Muvozanatlangan (h ≈ log n)</th><th>Eng yomon (zanjir, h = n − 1)</th><th>Saralangan ro‘yxat bilan solishtiring</th></tr></thead><tbody>
+    <tr><td>Izlash</td><td>O(log n)</td><td>O(n)</td><td>O(log n) — ikkilik izlash</td></tr>
+    <tr><td>Qo‘shish</td><td>O(log n)</td><td>O(n)</td><td>O(n) — surish kerak</td></tr>
+    <tr><td>O‘chirish</td><td>O(log n)</td><td>O(n)</td><td>O(n) — surish kerak</td></tr>
+    <tr><td>Saralangan chiqarish</td><td>O(n) — simmetrik aylanish</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table></div>
+
+  <p>Endi hammasini Python’da yozamiz. Kodda <code>qosh</code> va <code>ochir</code> rekursiv, <code>izla</code> esa sikl bilan yozilgan — ikkala uslubni ham solishtiring:</p>
+  <div class="w-py" id="py-4" data-title="BQD: to‘liq amalga oshirish" data-desc="So‘zlar ro‘yxatini o‘zgartiring, boshqa so‘zlarni izlang va o‘chiring. Saralangan ro‘yxat bersangiz balandlik qanday bo‘ladi?">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, kalit):
+        self.kalit = kalit
+        self.chap = None
+        self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+def izla(t, k):
+    yol = []
+    while t is not None:
+        yol.append(t.kalit)
+        if k == t.kalit:
+            return True, yol
+        t = t.chap if k < t.kalit else t.ong
+    return False, yol
+
+def ochir(t, k):
+    if t is None:
+        return None
+    if k < t.kalit:
+        t.chap = ochir(t.chap, k)
+    elif k > t.kalit:
+        t.ong = ochir(t.ong, k)
+    else:
+        if t.chap is None:            # 1- va 2-holat
+            return t.ong
+        if t.ong is None:
+            return t.chap
+        v = t.ong                     # 3-holat: voris
+        while v.chap is not None:
+            v = v.chap
+        t.kalit = v.kalit
+        t.ong = ochir(t.ong, v.kalit)
+    return t
+
+def simmetrik(t):
+    return [] if t is None else simmetrik(t.chap) + [t.kalit] + simmetrik(t.ong)
+
+def balandlik(t):
+    return -1 if t is None else 1 + max(balandlik(t.chap), balandlik(t.ong))
+
+ildiz = None
+for s in ["non", "kitob", "tog‘", "anor", "lola", "olma", "uzum", "daraxt"]:
+    ildiz = qosh(ildiz, s)
+
+print("Alifbo tartibi:", simmetrik(ildiz))
+print("Balandlik:", balandlik(ildiz))
+print("«lola»:", izla(ildiz, "lola"))
+print("«behi»:", izla(ildiz, "behi"))
+ildiz = ochir(ildiz, "kitob")          # ikki bolali tugun
+print("«kitob» o‘chirildi:", simmetrik(ildiz), "| ildiz:", ildiz.kalit)
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: BQD"><script type="application/json">
+  [{"t":"Ildiz kim bo‘ladi?","task":"<p>Bo‘sh BQD ga so‘zlar shu tartibda qo‘shiladi: <code>olma, behi, uzum, anor</code>.</p>","predict":{"q":"«anor» qayerga joylashadi?","o":["«behi» ning chap bolasi","«olma» ning chap bolasi","«uzum» ning chap bolasi","ildiz bo‘ladi"],"a":0},"result":"«anor» &lt; «olma» → chapga («behi»); «anor» &lt; «behi» → chapga — bo‘sh joy, shu yerga.","why":"Yangi kalit ildizdan boshlab taqqoslanib, birinchi bo‘sh joyga barg sifatida qo‘yiladi.","more":"Ildiz — birinchi qo‘shilgan so‘z («olma»); u o‘chirilmaguncha ildiz bo‘lib qoladi."},
+   {"t":"Zanjir","task":"<p>Bo‘sh BQD ga <code>a, b, c, d, e</code> qo‘shildi.</p>","predict":{"q":"Daraxt balandligi qancha?","o":["4","2","5","1"],"a":0},"result":"Balandlik 4 — har bir so‘z oldingisining o‘ng bolasi.","why":"Saralangan kiritish daraxtni zanjirga aylantiradi: h = n − 1.","more":"Xuddi shu 5 harf «c, a, d, b, e» tartibida kelsa, balandlik atigi 2."},
+   {"t":"Ikki bolali tugunni o‘chirish","task":"<p>Ildiz «m», chap bolasi «d», o‘ng bolasi «t»; «t» ning chap bolasi «p», «p» ning chap bolasi «n».</p>","predict":{"q":"«m» o‘chirilsa, ildizga qaysi kalit keladi?","o":["n","p","t","d"],"a":0},"result":"«n» — o‘ng qism daraxtning eng kichigi (eng chapdagisi).","why":"Voris: o‘ng qism daraxtga bir qadam, keyin chapga oxirigacha: t → p → n.","more":"Muqobil: chap qism daraxtning eng kattasi (salaf) ham bo‘ladi — bu yerda «d»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>BQD xossasini faqat ota-bola juftida tekshirish</td><td>chuqurroqdagi buzilish ko‘rinmay qoladi</td><td>xossa <b>butun</b> qism daraxt uchun: chapdagi <b>hamma</b> kalit kichik</td></tr>
+    <tr><td><code>qosh(t, k)</code> natijasini qaytarmaslik / saqlamaslik</td><td>bo‘sh daraxtga qo‘shilgan tugun yo‘qoladi</td><td><code>ildiz = qosh(ildiz, k)</code></td></tr>
+    <tr><td><code>t.chap</code> ni None tekshirmasdan ishlatish</td><td>AttributeError: 'NoneType' object has no attribute</td><td><code>if t is not None:</code></td></tr>
+    <tr><td>Ikki bolali tugunni o‘chirishda bolalardan birini tashlab yuborish</td><td>butun qism daraxt yo‘qoladi</td><td>voris (o‘ngdagi eng kichik) bilan almashtirish</td></tr>
+    <tr><td>Rekursiyada asosiy holatni unutish</td><td>RecursionError</td><td><code>if t is None: return …</code> birinchi qatorda</td></tr>
+    <tr><td>Saralangan lug‘atni BQD ga ketma-ket qo‘shish</td><td>zanjir, O(n) izlash</td><td>aralashtirish yoki muvozanatlovchi daraxt</td></tr>
+    <tr><td>Balandlikni turli ta’rifda hisoblash</td><td>javob 1 ga farq qiladi</td><td>kelishuvni aniq ayting: qirralar yoki tugunlar</td></tr>
+  </tbody></table></div>
+  <div class="w-py" id="py-5" data-bug data-title="Bug hunt 🐞: BQD dan izlash" data-desc="Birinchi qatorda so‘zlar, ikkinchisida izlanayotgan so‘z. Dastur daraxtni qurib, «Topildi» yoki «Topilmadi» deb chiqarishi kerak. Dasturda 3 ta xato bor." data-stdin="non kitob tog‘ anor lola\nlola">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.ong = qosh(t.ong, k)
+    else:
+        t.chap = qosh(t.chap, k)
+
+def izla(t, k):
+    while t.kalit != k:
+        t = t.chap if k < t.kalit else t.ong
+    return t is not None
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+print("Topildi" if izla(ildiz, input()) else "Topilmadi")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"yo‘q so‘z"},{"in":"olma\nolma","out":"Topildi","nom":"yagona tugun"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+def izla(t, k):
+    while t is not None and t.kalit != k:
+        t = t.chap if k < t.kalit else t.ong
+    return t is not None
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+print("Topildi" if izla(ildiz, input()) else "Topilmadi")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Daraxt: bitta ildiz, har tugunning bitta otasi, sikl yo‘q, n tugun → n − 1 qirra.</li>
+    <li>Chuqurlik — ildizdan pastga; balandlik — tugundan eng uzoq barggacha (qirralarda).</li>
+    <li>Ikkilik daraxt: ≤ 2 bola (chap, o‘ng). Aylanishlar: ALR, LAR, LRA va sathma-sath (navbat).</li>
+    <li>BQD: chapda kichiklar, o‘ngda kattalar → simmetrik aylanish = saralangan ro‘yxat.</li>
+    <li>Izlash/qo‘shish/o‘chirish — O(h): yaxshi holda O(log n), zanjirda O(n). O‘chirish: barg, 1 bola, 2 bola (voris).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📁</span><b>Fayl tizimi</b>Disk → papkalar → ichki papkalar → fayllar. Fayllar — barglar.</div>
+    <div><span class="e">🔤</span><b>Avto-to‘ldirish</b>Telefon klaviaturasi «kit…» dan «kitob», «kitobxon»ni taklif qiladi — prefiks daraxti (trie) yordamida (9-laboratoriya).</div>
+    <div><span class="e">🧬</span><b>Tillar shajarasi</b>Turkiy tillar oilasi — daraxt: o‘zbek va uyg‘ur tillari bir «shoxda».</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"BQD da eng kichik kalit — eng chapdagi tugunda.","a":true,"e":"Ildizdan chapga, chapga… None ga qadar yuring — oxirgi tugun minimum."},
+   {"s":"BQD ni to‘g‘ri (preorder) aylanib chiqish kalitlarni saralangan tartibda beradi.","a":false,"e":"Saralangan tartibni simmetrik (inorder, L A R) aylanish beradi."},
+   {"s":"BQD ga yangi kalit doim barg sifatida qo‘shiladi.","a":true,"e":"Izlash None ga yetgan joyda yangi tugun yaratiladi — uning bolalari yo‘q."},
+   {"s":"Har qanday BQD da izlash O(log n) vaqt oladi.","a":false,"e":"Faqat muvozanatlangan daraxtda. Zanjir shaklida — O(n)."},
+   {"s":"Sathma-sath aylanishda stek ishlatiladi.","a":false,"e":"Navbat ishlatiladi (FIFO). Stek ishlatilsa — chuqurlik bo‘yicha aylanish chiqadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqda tayyor <code>Tugun</code> sinfi va <code>qosh</code> funksiyasidan foydalaning. Takror so‘zlar daraxtga ikkinchi marta qo‘shilmaydi. Barcha so‘zlar kichik lotin harflarida.</p>
+  <div class="w-py" id="py-6" data-title="1. Daraxt orqali saralash" data-desc="So‘zlar qatori kiritiladi. Ularni BQD ga qo‘shib, simmetrik aylanish bilan alifbo tartibida (takrorlarsiz) bo‘sh joy bilan chiqaring. sorted() ishlatmang!" data-stdin="non kitob tog‘ anor lola kitob">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+def simmetrik(t, natija):
+    pass   # L → A → R tartibida natija ro‘yxatiga qo‘shing
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola kitob","out":"anor kitob lola non tog‘"},{"in":"c b a","out":"a b c"},{"in":"olma","out":"olma"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+def simmetrik(t, natija):
+    if t is not None:
+        simmetrik(t.chap, natija)
+        natija.append(t.kalit)
+        simmetrik(t.ong, natija)
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+r = []
+simmetrik(ildiz, r)
+print(" ".join(r))
+  </script></div>
+
+  <div class="w-py" id="py-7" data-title="2. Qidiruv yo‘li" data-desc="1-qatorda so‘zlar, 2-qatorda izlanayotgan so‘z. Ildizdan boshlab ko‘rilgan barcha kalitlarni « → » bilan ajratib bitta qatorda, keyingi qatorda «Topildi» yoki «Topilmadi» chiqaring." data-stdin="non kitob tog‘ anor lola\nlola">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+k = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"ildizda"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+k = input()
+yol = []
+t = ildiz
+topildi = False
+while t is not None:
+    yol.append(t.kalit)
+    if k == t.kalit:
+        topildi = True
+        break
+    t = t.chap if k < t.kalit else t.ong
+print(" → ".join(yol))
+print("Topildi" if topildi else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" id="py-8" data-title="3. Balandlik va barglar" data-desc="So‘zlar qatori kiritiladi. BQD qurib, «Balandlik: H» (qirralar bilan, bitta tugun — 0) va «Barglar: B» ni ikki qatorda chiqaring." data-stdin="non kitob tog‘ anor lola uzum">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"zanjir"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"bitta tugun"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, k):
+        self.kalit = k
+        self.chap = self.ong = None
+
+def qosh(t, k):
+    if t is None:
+        return Tugun(k)
+    if k < t.kalit:
+        t.chap = qosh(t.chap, k)
+    elif k > t.kalit:
+        t.ong = qosh(t.ong, k)
+    return t
+
+def balandlik(t):
+    return -1 if t is None else 1 + max(balandlik(t.chap), balandlik(t.ong))
+
+def barglar(t):
+    if t is None:
+        return 0
+    if t.chap is None and t.ong is None:
+        return 1
+    return barglar(t.chap) + barglar(t.ong)
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+print("Balandlik:", balandlik(ildiz))
+print("Barglar:", barglar(ildiz))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="6-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Daraxtda otasi yo‘q yagona tugun qanday ataladi?","o":["Ildiz","Barg","Ichki tugun","Qism daraxt"],"a":0,"e":"Ildiz (root)."},
+   {"q":"15 ta tugunli daraxtda nechta qirra bor?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
+   {"q":"Ikkilik daraxtning har bir tugunida ko‘pi bilan nechta bola bo‘ladi?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Chap va o‘ng — ko‘pi bilan ikkita."},
+   {"q":"BQD dan kalitlarni saralangan tartibda olish uchun qaysi aylanish kerak?","o":["Simmetrik (inorder)","To‘g‘ri (preorder)","Teskari (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: avval kichiklar, keyin tugun, so‘ng kattalar."},
+   {"q":"Ifoda daraxtida teskari (postorder) aylanish nimani beradi?","o":["Polsha teskari yozuvini (2 3 + 4 *)","Oddiy yozuvni ((2 + 3) * 4)","Faqat sonlarni","Faqat amallarni"],"a":0,"e":"Avval operandlar, keyin amal — postfiks yozuv."},
+   {"q":"Bo‘sh BQD ga «m», «c», «x», «a» qo‘shildi. «a» kimning bolasi?","o":["«c» ning chap bolasi","«m» ning chap bolasi","«x» ning chap bolasi","«c» ning o‘ng bolasi"],"a":0,"e":"a &lt; m → chapga (c); a &lt; c → chapga — bo‘sh."},
+   {"q":"BQD da ikki bolali tugun o‘chirilganda uning o‘rniga odatda nima qo‘yiladi?","o":["O‘ng qism daraxtdagi eng kichik kalit","Ildiz","Chap bolasi har doim","Eng chuqur barg"],"a":0,"e":"Simmetrik voris — o‘ng qism daraxtning minimumi (yoki chapning maksimumi)."},
+   {"q":"1000 ta saralangan so‘z ketma-ket BQD ga qo‘shilsa, balandlik qancha bo‘ladi?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
+   {"q":"Muvozanatlangan BQD da izlash murakkabligi?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Balandlik ≈ log₂n, har sathda bitta taqqoslash."},
+   {"q":"Massivda saqlangan to‘liq ikkilik daraxtda 3-indeksli tugunning chap bolasi qaysi indeksda?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Daraxt nima? Uni chiziqli tuzilmalardan nima farqlaydi?</summary><p>Ildizi bo‘lgan, har tugunning bitta otasi bor, sikl yo‘q ierarxik tuzilma. Chiziqlidan farqli, tugunning bir nechta «keyingisi» (bolalari) bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>Ildiz, barg, ichki tugun, ota, bola tushunchalarini misolda ko‘rsating.</summary><p>Sintaktik daraxtda: GAP — ildiz; Ega, Kesim — barglar; Kesim guruhi — ichki tugun, u To‘ldiruvchi guruhining otasi, To‘ldiruvchi guruhi esa uning bolasi.</p></details>
+    <details class="qa"><summary>Tugun chuqurligi va balandligining farqi nimada?</summary><p>Chuqurlik — ildizdan tugungacha qirralar (yuqoridan); balandlik — tugundan eng uzoq barggacha qirralar (pastgacha).</p></details>
+    <details class="qa"><summary>Kompyuter lingvistikasida daraxtlar qayerda ishlatiladi?</summary><p>Gapning sintaktik tahlili, so‘zning morfologik tarkibi (o‘zak + qo‘shimchalar), prefiks daraxti (avto-to‘ldirish, lug‘at), tillar tasnifi.</p></details>
+    <details class="qa"><summary>To‘la, to‘liq va mukammal ikkilik daraxtlarning farqi qanday?</summary><p>To‘la — har tugunda 0 yoki 2 bola; to‘liq — oxirgisidan tashqari sathlar to‘lgan, oxirgisi chapdan to‘lgan; mukammal — hamma barglar bir sathda, 2<sup>h+1</sup> − 1 tugun.</p></details>
+    <details class="qa"><summary>To‘rt xil aylanib chiqish usulini va ularning qo‘llanilishini ayting.</summary><p>To‘g‘ri (A L R) — nusxalash, chop etish; simmetrik (L A R) — BQD dan saralangan tartib; teskari (L R A) — o‘chirish, ifodani hisoblash; sathma-sath — navbat bilan, sath bo‘yicha.</p></details>
+    <details class="qa"><summary>Ikkilik qidiruv daraxti xossasini ta’riflang.</summary><p>Har bir tugun uchun chap qism daraxtdagi barcha kalitlar undan kichik, o‘ng qism daraxtdagilar katta.</p></details>
+    <details class="qa"><summary>BQD da izlash va qo‘shish algoritmlarini tushuntiring.</summary><p>Ildizdan boshlab taqqoslab, kichik bo‘lsa chapga, katta bo‘lsa o‘ngga tushiladi. Izlashda teng kalit topilsa — topildi, None ga yetilsa — yo‘q. Qo‘shishda o‘sha None o‘rniga yangi barg qo‘yiladi.</p></details>
+    <details class="qa"><summary>BQD dan o‘chirishning uch holatini izohlang.</summary><p>Barg — olib tashlanadi; bitta bolali — bola o‘rniga ko‘tariladi; ikki bolali — o‘ng qism daraxtning minimumi (voris) tugunga ko‘chiriladi va voris o‘chiriladi.</p></details>
+    <details class="qa"><summary>Nega BQD eng yomon holda O(n) ishlaydi va bunga qanday yechim bor?</summary><p>Saralangan kalitlar qo‘shilsa daraxt zanjirga aylanadi (h = n − 1). Yechim — AVL yoki qizil-qora kabi o‘zini muvozanatlovchi daraxtlar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ro‘yxat, stek, navbat va daraxt ma’lumotlar tuzilmalarining algoritmlardagi o‘rni»</b> (6 soat). Ushbu darsga oid qismi — daraxtlar.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi masalani Python’da yeching; daraxtni qog‘ozda yoki SVG/rasm ko‘rinishida chizing.</li>
+    <li>Kamida 10 ta o‘zbekcha so‘zni ikki xil tartibda (aralash va saralangan) BQD ga qo‘shib, balandliklarni solishtiring va xulosa yozing.</li>
+    <li>Hisobotda algoritmlar murakkabligini (O(h), O(log n), O(n)) asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["O‘zingiz tanlagan 5 so‘zli gapning sintaktik daraxtini tuzing va uni Python’da Tugun sinfi bilan ifodalab, to‘g‘ri aylanish bilan chiqaring.",
+   "«o‘qituvchilarimizga» so‘zining morfologik daraxtini tuzing; barcha barglarini va balandligini hisoblang.",
+   "BQD da berilgan so‘zdan alifbo bo‘yicha oldingi va keyingi so‘zni (salaf va voris) topuvchi funksiya yozing.",
+   "BQD dagi [a, b] oralig‘iga tushadigan barcha so‘zlarni alifbo tartibida chiqaring (masalan, «k» dan «o» gacha).",
+   "Ikkita BQD bir xil kalitlar to‘plamini saqlashini tekshiruvchi funksiya yozing (shakli har xil bo‘lishi mumkin).",
+   "Berilgan ikkilik daraxt BQD xossasiga ega yoki yo‘qligini tekshiring (faqat ota-bola juftini emas!).",
+   "BQD ning har bir sathidagi so‘zlarni alohida qatorda chiqaring (navbat yordamida).",
+   "So‘zlar chastota lug‘ati: BQD tugunida so‘z va uning matnda uchrash sonini saqlang; matnni o‘qib, natijani alifbo tartibida chiqaring.",
+   "Arifmetik ifoda daraxtini quring va uni teskari aylanish yordamida hisoblang: (8 − 3) * (2 + 4).",
+   "Saralangan so‘zlar ro‘yxatidan muvozanatlangan BQD quruvchi funksiya yozing (o‘rtadagi so‘z — ildiz).",
+   "BQD dan o‘chirishning uch holatini alohida testlar bilan namoyish qiling va har biridan keyin daraxtni chizing.",
+   "Prefiks daraxti (trie) yasang: 10 ta so‘zni qo‘shib, berilgan prefiks bilan boshlanuvchi barcha so‘zlarni chiqaring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur to‘g‘ri ishlaydi, kamida 3 ta test bilan sinalgan</td><td>2</td></tr>
+    <tr><td>Daraxt rasmi (chizma) va aylanish natijalari keltirilgan</td><td>1</td></tr>
+    <tr><td>Chegaraviy holatlar (bo‘sh daraxt, bitta tugun, takror kalit) hisobga olingan</td><td>1</td></tr>
+    <tr><td>Murakkablik bahosi va xulosa yozilgan, kod izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Daraxt</b>Ildizli, sikl yo‘q, har tugunning bitta otasi; n tugun → n − 1 qirra.</div>
+    <div><b>Atamalar</b>Ildiz, barg, ota/bola, chuqurlik (yuqoridan), balandlik (pastgacha), qism daraxt.</div>
+    <div><b>Lingvistika</b>Sintaktik daraxt, so‘z tarkibi, prefiks daraxti, tillar shajarasi.</div>
+    <div><b>Ikkilik daraxt</b>≤ 2 bola; tugun+havolalar yoki massiv (2i+1, 2i+2).</div>
+    <div><b>Aylanishlar</b>ALR, LAR, LRA va sathma-sath (navbat bilan).</div>
+    <div><b>BQD</b>Chapda kichik, o‘ngda katta; inorder → saralangan ro‘yxat.</div>
+    <div><b>Amallar</b>Izlash, qo‘shish (yangi barg), o‘chirish (3 holat) — barchasi O(h).</div>
+    <div><b>Balandlik — hamma narsa</b>Aralash kiritish → ~log n; saralangan → zanjir, O(n).</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo‘limlarni o‘qing, mashqlar va topshiriqlarni bajaring.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="05_Stek_navbat_va_toplamlar.html"><small>← Oldingi dars</small><b>5-ma’ruza. Stek, navbat va to‘plamlar</b></a><a class="next" href="07_Graflar_va_graflarda_qidirish_algoritmlari.html"><small>Keyingi dars →</small><b>7-ma’ruza. Graflar va graflarda qidirish algoritmlari</b></a></nav>
+<footer class="foot">«Algoritmlar nazariyasi» fan dasturi (AN1106) asosida · Hakimov B.M. · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'al26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'al26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('al26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('al26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan amaliy qadamlar</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=07c76099"></script>
+</body>
+</html>

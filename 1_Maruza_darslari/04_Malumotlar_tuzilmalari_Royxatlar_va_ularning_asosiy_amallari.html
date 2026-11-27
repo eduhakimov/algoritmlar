@@ -1,0 +1,1604 @@
+<!doctype html>
+<html lang="uz" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-ma’ruza. Ma’lumotlar tuzilmalari. Ro‘yxatlar va ularning asosiy amallari — Algoritmlar nazariyasi</title>
+<meta name="description" content="Telegram’dagi kontaktlar, Spotify pleylisti, telefoningizdagi lug‘at va kompyuter lingvist yig‘adigan matnlar korpusi — bularning barchasi ma’lumotlarni ma’lum tartibda saqlaydi. Bu tartib ma’lumotlar tuzilmasi deyiladi. Bugun eng ko‘p ishlatiladigan tuzilma — ro‘yxat bilan tanishasiz: u xotirada qa">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html">
+<meta name="theme-color" content="#101014">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('al26:theme')||'dark')}catch(e){}</script>
+<script src="../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:nowrap}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+.pager a{display:block;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"⚡";position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"🐍";font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"👾 ";}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+
+/* «8-bit arkada — retro o‘yin zali» mavzusi */
+:root{--accent:#FFEC27;--accent-2:#29ADFF;--accent-rgb:255,236,39;--bg:#101014;--bg-2:#18181F;--text:#F2F2F7;--text-2:#B8B8C8;--muted:#80808F;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#C2410C;--accent-2:#0284C7;--accent-rgb:194,65,12;--bg:#FBF8EF;--bg-2:#F2EEE1;--text:#16161D;--text-2:#43434F;--muted:#777785;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px;background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"👾"}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+.kicker,.brand .logo,.hero .num,.mod h3 span{font-family:'Press Start 2P',monospace!important;letter-spacing:0}.kicker{font-size:.62rem!important}
+
+</style>
+</head>
+<body data-prog="alg">
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "alg", "title": "Ma’lumotlar tuzilmalari. Ro‘yxatlar va ularning asosiy amallari", "lead": "Telegram’dagi kontaktlar, Spotify pleylisti, telefoningizdagi lug‘at va kompyuter lingvist yig‘adigan <b>matnlar korpusi</b> — bularning barchasi ma’lumotlarni ma’lum tartibda saqlaydi. Bu tartib <b>ma’lumotlar tuzilmasi</b> deyiladi. Bugun eng ko‘p ishlatiladigan tuzilma — <b>ro‘yxat</b> bilan tanishasiz: u xotirada qanday joylashadi, unga so‘z qo‘shish, o‘chirish, izlash va saralash qancha «turadi».", "duration": "2 akademik soat (80 daqiqa)", "goals": ["ma’lumotlar tuzilmasi tushunchasini ta’riflab, chiziqli va nochiziqli, statik va dinamik tuzilmalarni farqlay olasiz", "matn bilan bog‘liq masala uchun mos tuzilmani (list, tuple, dict, set, daraxt, graf) tanlay olasiz", "massiv (dinamik massiv) va bog‘langan ro‘yxatning xotiradagi tuzilishini tushuntira olasiz", "gapni so‘zlar ro‘yxatiga ajratib, indeks, kesim (slice) va sikl yordamida ishlay olasiz", "ro‘yxatga qo‘shish, o‘chirish, izlash va saralash amallarini bajarib, ularning murakkabligini baholay olasiz", "o‘zbek so‘zlarini saralashdagi (o‘, g‘, sh, ch) muammoni tushunib, kalit funksiya bilan hal qila olasiz"], "plan": ["Ma’lumotlar tuzilmasi tushunchasi va asosiy turlari", "Ro‘yxatlar tuzilishi va ular bilan ishlash", "Ro‘yxatlarda qo‘shish, o‘chirish, izlash va saralash amallari"], "file": "04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Mundarija"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Algoritmlar nazariyasi</span></a>
+  <span class="crumb">/ Ma’ruza darsi / 4-ma’ruza</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Bosh sahifa" title="Bosh sahifa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Mavzu rangini almashtirish" title="Qorong‘i / yorug‘ rejim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Mundarija">
+  <div class="toc-title">Mundarija</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">O‘zlashtirish: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">Ma’ruza darsi · Algoritmlar · Python</span>
+  <h1>Ma’lumotlar tuzilmalari. Ro‘yxatlar va ularning asosiy amallari</h1>
+  <p class="lead">Telegram’dagi kontaktlar, Spotify pleylisti, telefoningizdagi lug‘at va kompyuter lingvist yig‘adigan <b>matnlar korpusi</b> — bularning barchasi ma’lumotlarni ma’lum tartibda saqlaydi. Bu tartib <b>ma’lumotlar tuzilmasi</b> deyiladi. Bugun eng ko‘p ishlatiladigan tuzilma — <b>ro‘yxat</b> bilan tanishasiz: u xotirada qanday joylashadi, unga so‘z qo‘shish, o‘chirish, izlash va saralash qancha «turadi».</p>
+  <div class="meta">
+    <span class="chip">📘 <b>4-ma’ruza</b></span>
+    <span class="chip">⏱ <b>2 akademik soat (80 daqiqa)</b></span>
+    <span class="chip">👾 <b>Vizualizatorlar</b> · Python brauzerda</span>
+    <span class="chip">⚡ Har so‘zga o‘z katagi</span>
+  </div>
+  <div class="num">04</div>
+</header>
+<section class="sec" data-toc="Maqsad va reja" data-no="★"><h2>Dars maqsadi va rejasi</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">Dars yakunida siz…</h4><ul class="clean"><li>ma’lumotlar tuzilmasi tushunchasini ta’riflab, chiziqli va nochiziqli, statik va dinamik tuzilmalarni farqlay olasiz</li><li>matn bilan bog‘liq masala uchun mos tuzilmani (list, tuple, dict, set, daraxt, graf) tanlay olasiz</li><li>massiv (dinamik massiv) va bog‘langan ro‘yxatning xotiradagi tuzilishini tushuntira olasiz</li><li>gapni so‘zlar ro‘yxatiga ajratib, indeks, kesim (slice) va sikl yordamida ishlay olasiz</li><li>ro‘yxatga qo‘shish, o‘chirish, izlash va saralash amallarini bajarib, ularning murakkabligini baholay olasiz</li><li>o‘zbek so‘zlarini saralashdagi (o‘, g‘, sh, ch) muammoni tushunib, kalit funksiya bilan hal qila olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Reja (fan dasturi bo‘yicha)</h4><ol class="plan"><li>Ma’lumotlar tuzilmasi tushunchasi va asosiy turlari</li><li>Ro‘yxatlar tuzilishi va ular bilan ishlash</li><li>Ro‘yxatlarda qo‘shish, o‘chirish, izlash va saralash amallari</li></ol></div></div><div class="pyto"><p>Bugungi o‘yin qoidasi: har bir amaldan keyin o‘zingizdan so‘rang — <b>«Kompyuter buning uchun nechta qadam qildi?»</b> Shu savol sizni oddiy dasturchidan algoritmchiga aylantiradi 👾</p></div></section>
+<div class="hook"><b class="q">Nega «oxiriga qo‘shish» tez, «boshiga qo‘shish» esa sekin?</b><p>Kinoteatrda bir qatorda 300 kishi o‘tiribdi. Kechikkan tomoshabin qator <b>oxiridagi</b> bo‘sh joyga o‘tirsa — hech kim qimirlamaydi. Agar u aynan <b>birinchi</b> o‘rindiqqa o‘tirmoqchi bo‘lsa — 300 kishining hammasi bittadan surilishi kerak! Python’dagi ro‘yxat (list) ham xuddi shunday ishlaydi. Bugun buni o‘z ko‘zingiz bilan, qadamlar sonini sanab ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Ma’lumotlar tuzilmasi (data structure)","d":"Ma’lumotlarni xotirada joylashtirish va ular ustida amallar bajarish usuli. Masalan: ro‘yxat, stek, navbat, daraxt, graf."},
+   {"t":"Chiziqli tuzilma","d":"Elementlar bir qator bo‘lib, ketma-ket joylashadi: har birining bitta oldingi va bitta keyingisi bor (massiv, ro‘yxat, stek, navbat)."},
+   {"t":"Nochiziqli tuzilma","d":"Element bir nechta element bilan bog‘lanishi mumkin: daraxt (ota → bolalar), graf (istalgan bog‘lanish)."},
+   {"t":"Massiv (array)","d":"Bir xil o‘lchamdagi kataklar xotirada <b>yonma-yon</b> joylashgan tuzilma. Istalgan elementga indeks orqali bir qadamda murojaat qilinadi."},
+   {"t":"Dinamik massiv","d":"Joyi tugasa, o‘zi kattaroq xotira olib, elementlarni ko‘chiradigan massiv. Python’dagi <code>list</code> — aynan shunday."},
+   {"t":"Bog‘langan ro‘yxat (linked list)","d":"Har bir tugun (node) qiymatni va <b>keyingi tugunga havola</b>ni saqlaydi. Elementlar xotirada tarqoq yotadi."},
+   {"t":"Indeks","d":"Elementning ro‘yxatdagi tartib raqami. Python’da 0 dan boshlanadi; <code>-1</code> — oxirgi element."},
+   {"t":"Token","d":"Matnning eng kichik ma’noli bo‘lagi — odatda so‘z yoki tinish belgisi. Gapni tokenlarga ajratish — tokenizatsiya."},
+   {"t":"Korpus (corpus)","d":"Tilni o‘rganish uchun yig‘ilgan katta hajmdagi matnlar to‘plami. Kompyuter lingvistikasining asosiy «xom ashyosi»."},
+   {"t":"Abstrakt ma’lumot turi (ADT)","d":"Tuzilmaning <b>nima qila olishi</b> (amallari) ta’rifi, uning ichki qurilishidan qat’i nazar. Masalan, «ro‘yxat»: qo‘sh, o‘chir, izla, o‘qi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tuzilma tushunchasi" data-sub="4.1-mavzu">
+  <h2>Ma’lumotlar tuzilmasi tushunchasi va asosiy turlari</h2>
+  <p class="lead-p">Kutubxonani tasavvur qiling: 50 000 kitob tartibsiz uyib qo‘yilgan bo‘lsa, bitta kitobni topish uchun kun bo‘yi qidirasiz. Kitoblar javonlarga muallif bo‘yicha alifbo tartibida terilsa — bir daqiqada topasiz. Kitoblar o‘sha-o‘sha, faqat <b>tartib</b> boshqa. Dasturlashda ham shunday: ma’lumotni qanday tartibda saqlash algoritm tezligini hal qiladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ma’lumotlar tuzilmasi</strong> (data structure) — ma’lumotlarni kompyuter xotirasida tashkil etish, saqlash usuli hamda ular ustida bajariladigan amallar (qo‘shish, o‘chirish, izlash, o‘qish) majmuasi. Algoritm — bu «retsept», tuzilma esa — «oshxona jihozlari»: yaxshi retsept ham noqulay qozonda yaxshi chiqmaydi.</p></div>
+
+  <p>Mashhur dasturchi Niklaus Virt o‘z kitobini shunday nomlagan: <b>«Algoritmlar + Ma’lumotlar tuzilmalari = Dasturlar»</b>. Bu formula butun fanimizning mohiyati: to‘g‘ri algoritm to‘g‘ri tuzilma bilan birga ishlaydi.</p>
+
+  <h3>Tuzilmalar tasnifi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 700 290" role="img" aria-label="Ma’lumotlar tuzilmalari tasnifi">
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <rect x="255" y="12" width="190" height="38" fill="#18181F" stroke="#FFEC27" stroke-width="3"/>
+        <text x="350" y="36" fill="#FFEC27">Ma’lumotlar tuzilmalari</text>
+        <path d="M350 50 V70 H150 V90 M350 70 H550 V90" stroke="#B8B8C8" stroke-width="2" fill="none"/>
+        <rect x="55" y="90" width="190" height="36" fill="#18181F" stroke="#29ADFF" stroke-width="3"/>
+        <text x="150" y="113" fill="#29ADFF">Sodda (primitiv)</text>
+        <rect x="455" y="90" width="190" height="36" fill="#18181F" stroke="#FF77A8" stroke-width="3"/>
+        <text x="550" y="113" fill="#FF77A8">Murakkab (tarkibli)</text>
+        <text x="150" y="152" fill="#B8B8C8">int · float · str · bool</text>
+        <path d="M550 126 V145 H440 V165 M550 145 H640 V165" stroke="#B8B8C8" stroke-width="2" fill="none"/>
+        <rect x="350" y="165" width="180" height="36" fill="#18181F" stroke="#00E436" stroke-width="3"/>
+        <text x="440" y="188" fill="#00E436">Chiziqli</text>
+        <rect x="560" y="165" width="130" height="36" fill="#18181F" stroke="#FFA300" stroke-width="3"/>
+        <text x="625" y="188" fill="#FFA300">Nochiziqli</text>
+        <text x="440" y="222" fill="#F2F2F7">massiv · ro‘yxat</text>
+        <text x="440" y="242" fill="#F2F2F7">stek · navbat</text>
+        <text x="625" y="222" fill="#F2F2F7">daraxt</text>
+        <text x="625" y="242" fill="#F2F2F7">graf</text>
+        <text x="200" y="215" fill="#80808F" font-size="12">Qo‘shimcha mezonlar:</text>
+        <text x="200" y="237" fill="#80808F" font-size="12">statik ↔ dinamik (o‘lcham o‘zgaradimi?)</text>
+        <text x="200" y="257" fill="#80808F" font-size="12">tartiblangan ↔ tartiblanmagan</text>
+        <text x="200" y="277" fill="#80808F" font-size="12">bir jinsli ↔ turli jinsli</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Ma’lumotlar tuzilmalarining asosiy tasnifi</figcaption>
+  </figure>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Chiziqli tuzilmalar</h4><p style="margin:0">Elementlar «bir qatorda turadi»: har birining bitta oldingisi va bitta keyingisi bor. Gapdagi so‘zlar, so‘zdagi harflar, navbatdagi xabarlar — chiziqli.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">Nochiziqli tuzilmalar</h4><p style="margin:0">Element bir nechta element bilan bog‘lanadi. Gapning sintaktik tuzilishi — daraxt; so‘zlarning ma’nodoshlik aloqalari — graf.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--info)">Statik tuzilmalar</h4><p style="margin:0">O‘lchami oldindan belgilanadi va o‘zgarmaydi (C tilidagi <code>int a[100]</code>, Python’dagi <code>tuple</code>).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Dinamik tuzilmalar</h4><p style="margin:0">Ish davomida kattalashadi va kichrayadi (Python <code>list</code>, <code>dict</code>, <code>set</code>, bog‘langan ro‘yxat).</p></div>
+  </div>
+
+  <h3>Kompyuter lingvistikasida qaysi tuzilma qayerda?</h3>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Matn bilan ishlashda asosiy tuzilmalar</div>
+  <table><thead><tr><th>Tuzilma</th><th>Python’da</th><th>Lingvistik misol</th><th>Kursda</th></tr></thead><tbody>
+    <tr><td>Satr</td><td><code>str</code></td><td>so‘z, gap, butun matn — belgilar ketma-ketligi</td><td>13-ma’ruza</td></tr>
+    <tr><td>Ro‘yxat (dinamik massiv)</td><td><code>list</code></td><td>gapning tokenlari: <code>["Men", "kitob", "o‘qiyman"]</code></td><td>shu dars</td></tr>
+    <tr><td>Kortej</td><td><code>tuple</code></td><td>o‘zgarmas juftlik: <code>("kitob", "ot")</code> — so‘z va so‘z turkumi</td><td>shu dars</td></tr>
+    <tr><td>Stek / navbat</td><td><code>list</code>, <code>deque</code></td><td>qavslar mosligini tekshirish, xabarlarni navbat bilan qayta ishlash</td><td>5-ma’ruza</td></tr>
+    <tr><td>To‘plam</td><td><code>set</code></td><td>matndagi takrorlanmas so‘zlar (lug‘at boyligi)</td><td>5-ma’ruza</td></tr>
+    <tr><td>Lug‘at (xesh-jadval)</td><td><code>dict</code></td><td>so‘z → tarjimasi, so‘z → uchrash soni</td><td>10-ma’ruza</td></tr>
+    <tr><td>Daraxt</td><td>sinflar orqali</td><td>gapning sintaktik daraxti, prefiks daraxti (avto-to‘ldirish)</td><td>6-ma’ruza</td></tr>
+    <tr><td>Graf</td><td><code>dict</code> + <code>list</code></td><td>sinonimlar tarmog‘i, so‘zlarning birga kelish grafi</td><td>7-ma’ruza</td></tr>
+  </tbody></table></div>
+
+  <p>Python’ning tayyor tuzilmalarini bir dasturda ko‘raylik. Har bir qator qaysi tuzilmani yaratayotganini <code>type()</code> ko‘rsatadi:</p>
+  <div class="w-py" id="py-1" data-title="Bitta gap — beshta tuzilma" data-desc="Ishga tushiring va har bir tuzilma bir xil gapni qanday «ko‘rishini» solishtiring.">
+  <script type="text/plain" class="kod">
+gap = "kitob o‘qish kitob yozishdan oson"
+tokenlar = gap.split()                 # list  — tartib bor, takror bor
+juft = ("kitob", "ot")                 # tuple — o‘zgarmas
+noyob = set(tokenlar)                  # set   — takror yo‘q, tartib kafolatlanmagan
+sanoq = {}                             # dict  — so‘z → necha marta
+for t in tokenlar:
+    sanoq[t] = sanoq.get(t, 0) + 1
+
+print(type(gap).__name__, gap)
+print(type(tokenlar).__name__, tokenlar)
+print(type(juft).__name__, juft)
+print(type(noyob).__name__, len(noyob), "ta noyob so‘z")
+print(type(sanoq).__name__, sanoq)
+  </script></div>
+
+  <div class="callout info"><span class="ct">ADT va uning amalga oshirilishi</span><p>«Ro‘yxat», «stek», «navbat» — bu <b>abstrakt ma’lumot turlari</b> (ADT): ular faqat amallar bilan ta’riflanadi. Bitta ADT ni turlicha qurish mumkin: masalan, ro‘yxatni massiv asosida ham, bog‘langan tugunlar asosida ham. Avtomobil «rul, gaz, tormoz» bilan ta’riflanadi (ADT), dvigateli esa benzinli ham, elektr ham bo‘lishi mumkin (amalga oshirish).</p></div>
+
+  <div class="w-match" data-title="Masala va unga mos tuzilma"><script type="application/json">
+  [["Gapdagi so‘zlarni tartibi bilan saqlash","list (ro‘yxat)"],["Matndagi takrorlanmas so‘zlar soni","set (to‘plam)"],["So‘z → uning tarjimasi","dict (lug‘at)"],["Gapning ega–kesim–to‘ldiruvchi tuzilishi","daraxt"],["Qaysi so‘zlar bir gapda birga keladi","graf"],["O‘zgarmas «so‘z – turkum» juftligi","tuple (kortej)"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"Daraxt — chiziqli ma’lumotlar tuzilmasi.","a":false,"e":"Daraxtda bir tugunning bir nechta bolasi bo‘lishi mumkin — bu nochiziqli tuzilma."},
+   {"s":"Python’dagi <code>list</code> — dinamik tuzilma: uning o‘lchami ish davomida o‘zgaradi.","a":true,"e":"<code>append</code>, <code>pop</code> kabi amallar ro‘yxat uzunligini o‘zgartiradi."},
+   {"s":"Bir xil ADT faqat bitta usulda amalga oshirilishi mumkin.","a":false,"e":"Ro‘yxat ADT si massiv asosida ham, bog‘langan tugunlar asosida ham qurilishi mumkin."},
+   {"s":"Matndagi takrorlanmas so‘zlarni sanash uchun <code>set</code> qulay.","a":true,"e":"To‘plam takrorlarni avtomatik olib tashlaydi: <code>len(set(tokenlar))</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ro‘yxat tuzilishi" data-sub="4.2-mavzu">
+  <h2>Ro‘yxatlar tuzilishi va ular bilan ishlash</h2>
+  <p class="lead-p">«Ro‘yxat» so‘zi ikki xil tuzilmani anglatishi mumkin: <b>massiv asosidagi ro‘yxat</b> (Python’dagi <code>list</code>) va <b>bog‘langan ro‘yxat</b>. Ikkalasi ham elementlarni tartib bilan saqlaydi, lekin xotirada butunlay boshqacha joylashadi — va shuning uchun turli amallarda turlicha tez ishlaydi.</p>
+
+  <h3>1. Massiv: kataklar yonma-yon</h3>
+  <p>Massivda elementlar xotirada <b>uzluksiz</b>, xuddi yotoqxona yo‘lagidagi xonalar kabi ketma-ket joylashadi. Birinchi xonaning manzili va xona o‘lchami ma’lum bo‘lsa, 7-xonaning manzilini darhol hisoblash mumkin:</p>
+  <pre class="code"><span class="code-cap">manzil formulasi</span>manzil(A[i]) = boshlang‘ich_manzil + i × katak_o‘lchami
+<span class="tc"># masalan: 1000 + 7 × 8 = 1056 — bitta ko‘paytirish va bitta qo‘shish, ro‘yxat uzunligidan qat’i nazar</span></pre>
+  <p>Shuning uchun indeks bo‘yicha o‘qish <b>O(1)</b> — o‘zgarmas vaqt (3-ma’ruzadagi belgilashni eslang). Indeks 0 dan boshlanishining sababi ham shu formulada: birinchi element boshlang‘ich manzildan 0 katak narida.</p>
+
+  <h3>2. Python list: «aqlli» dinamik massiv</h3>
+  <p>Python’dagi <code>list</code> — dinamik massiv. U oldindan biroz <b>ortiqcha joy</b> band qilib qo‘yadi. Joy tugaganda kattaroq xotira bo‘lagini oladi va hamma elementni o‘sha yerga ko‘chiradi. Ko‘chirish kamdan-kam bo‘lgani uchun <code>append()</code> o‘rtacha hisobda O(1) ishlaydi. Buni o‘z ko‘zingiz bilan ko‘ring: <code>sys.getsizeof()</code> ro‘yxat egallagan baytlarni ko‘rsatadi — u har qo‘shishda emas, «sakrab» o‘sadi.</p>
+  <div class="w-py" id="py-2" data-title="Ro‘yxat qanday o‘sadi?" data-desc="Bayt hajmi qaysi qadamlarda o‘zgarayotganiga e’tibor bering: bu — yangi, kattaroq joyga ko‘chish lahzalari.">
+  <script type="text/plain" class="kod">
+import sys
+sozlar = []
+oldingi = sys.getsizeof(sozlar)
+print("bo‘sh ro‘yxat:", oldingi, "bayt")
+for i in range(20):
+    sozlar.append("so‘z" + str(i))
+    hajm = sys.getsizeof(sozlar)
+    if hajm != oldingi:
+        print(f"{len(sozlar):>2} ta element → {hajm} bayt  (yangi joy ajratildi)")
+        oldingi = hajm
+  </script></div>
+  <div class="callout note"><span class="ct">Muhim nozik jihat</span><p>Python ro‘yxati so‘zlarning <b>o‘zini</b> emas, ularga <b>havolalarni</b> (manzillarni) saqlaydi. Shuning uchun bitta ro‘yxatda turli uzunlikdagi so‘zlar va hatto turli turdagi qiymatlar bo‘la oladi: <code>["kitob", 3, True]</code>. Har bir katak bir xil o‘lchamda — unda faqat manzil turadi.</p></div>
+
+  <h3>3. Bog‘langan ro‘yxat: tugunlar zanjiri</h3>
+  <p>Bog‘langan ro‘yxatda har bir element — <b>tugun</b> (node). Tugun ikki narsani saqlaydi: <b>qiymat</b> va <b>keyingi tugunning manzili</b>. Tugunlar xotiraning istalgan joyida bo‘lishi mumkin — ularni faqat «strelkalar» bog‘laydi. Bu xuddi «xazina qidirish» o‘yiniga o‘xshaydi: har bir xatda keyingi xat qayerda yotgani yozilgan.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 150" role="img" aria-label="Massiv va bog‘langan ro‘yxat">
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <text x="10" y="20" fill="#FFEC27" text-anchor="start">Massiv (list): kataklar yonma-yon</text>
+        <g fill="#18181F" stroke="#FFEC27" stroke-width="2">
+          <rect x="10" y="30" width="90" height="34"/><rect x="100" y="30" width="90" height="34"/><rect x="190" y="30" width="90" height="34"/><rect x="280" y="30" width="90" height="34"/>
+        </g>
+        <text x="55" y="52" fill="#F2F2F7">Men</text><text x="145" y="52" fill="#F2F2F7">kitob</text><text x="235" y="52" fill="#F2F2F7">o‘qiyman</text><text x="325" y="52" fill="#80808F">…</text>
+        <text x="55" y="80" fill="#80808F" font-size="11">[0]</text><text x="145" y="80" fill="#80808F" font-size="11">[1]</text><text x="235" y="80" fill="#80808F" font-size="11">[2]</text>
+        <text x="10" y="108" fill="#29ADFF" text-anchor="start">Bog‘langan ro‘yxat: tugun = qiymat + keyingi</text>
+        <g fill="#18181F" stroke="#29ADFF" stroke-width="2">
+          <rect x="30" y="116" width="80" height="30"/><rect x="110" y="116" width="26" height="30"/>
+          <rect x="250" y="116" width="80" height="30"/><rect x="330" y="116" width="26" height="30"/>
+          <rect x="470" y="116" width="90" height="30"/><rect x="560" y="116" width="26" height="30"/>
+        </g>
+        <text x="70" y="136" fill="#F2F2F7">Men</text><text x="290" y="136" fill="#F2F2F7">kitob</text><text x="515" y="136" fill="#F2F2F7">o‘qiyman</text>
+        <circle cx="123" cy="131" r="4" fill="#FFEC27"/><circle cx="343" cy="131" r="4" fill="#FFEC27"/>
+        <path d="M127 131 H245 M240 126 L248 131 L240 136" stroke="#FFEC27" stroke-width="2" fill="none"/>
+        <path d="M347 131 H465 M460 126 L468 131 L460 136" stroke="#FFEC27" stroke-width="2" fill="none"/>
+        <text x="620" y="136" fill="#FF77A8">None</text>
+      </g>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> «Men kitob o‘qiyman» gapi ikki xil ro‘yxatda</figcaption>
+  </figure>
+  <p>Python’da tayyor bog‘langan ro‘yxat yo‘q, lekin uni bir necha qatorda o‘zimiz yasaymiz. Vizualizatorda <code>joriy</code> o‘zgaruvchisi tugundan tugunga qanday «sakrashini» kuzating:</p>
+  <div class="w-trace" data-title="Bog‘langan ro‘yxat bo‘ylab yurish">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, qiymat, keyingi=None):
+        self.qiymat = qiymat
+        self.keyingi = keyingi
+
+bosh = Tugun("Men", Tugun("kitob", Tugun("o‘qiyman")))
+joriy = bosh
+qadam = 0
+while joriy is not None:
+    print(qadam, joriy.qiymat)
+    joriy = joriy.keyingi
+    qadam += 1
+  </script></div>
+
+  <h3>Simulyator: xotira xaritasi 👾</h3>
+  <p>Endi ikki tuzilmani bir-biriga qarshi «o‘ynatamiz». So‘z va indeks kiriting, amalni tanlang. Simulyator massivda nechta element <b>surilganini</b>, bog‘langan ro‘yxatda esa nechta tugundan <b>o‘tilganini</b> sanaydi. Ikkalasining kuchli va zaif tomonini o‘zingiz topasiz.</p>
+  <div class="card" id="m04-mem">
+    <style>
+      #m04-mem .m04-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-height:64px;margin:8px 0}
+      #m04-mem .m04-c{position:relative;min-width:70px;padding:10px 8px 8px;text-align:center;font:600 .85rem var(--f-mono);background:var(--code-bg);color:#F2F2F7;border:2px solid var(--accent);box-shadow:3px 3px 0 rgba(0,0,0,.45);transition:transform .2s,background .2s}
+      #m04-mem .m04-c small{position:absolute;top:-17px;left:0;right:0;font-size:.68rem;color:var(--muted)}
+      #m04-mem .m04-n{border-color:var(--accent-2)}
+      #m04-mem .m04-c.hl{background:#FFA300;color:#101014;transform:translateY(-6px)}
+      #m04-mem .m04-c.ok{background:#00E436;color:#101014}
+      #m04-mem .m04-c.new{background:#FF77A8;color:#101014}
+      #m04-mem .m04-ar{font:700 1rem var(--f-mono);color:var(--accent);align-self:center}
+      #m04-mem .m04-lbl{font:700 .62rem 'Press Start 2P',monospace;color:var(--accent);margin-top:14px}
+      #m04-mem .m04-lbl.b{color:var(--accent-2)}
+      #m04-mem .m04-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+      #m04-mem .m04-ctl input{width:120px;padding:7px 9px;border-radius:0;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #m04-mem .m04-ctl input.m04-i{width:64px}
+      #m04-mem .m04-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      #m04-mem .m04-score div{padding:10px;border:2px dashed var(--line-2);font:700 .7rem 'Press Start 2P',monospace;line-height:1.8}
+      #m04-mem .m04-score b{font-size:1rem;color:var(--accent)}
+      #m04-mem .m04-log{margin-top:10px;padding:10px 12px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:44px}
+    </style>
+    <h4 style="margin-top:0">🕹 Xotira xaritasi: massiv vs bog‘langan ro‘yxat</h4>
+    <div class="m04-ctl">
+      <label>so‘z <input class="m04-w" value="lug‘at" maxlength="10"></label>
+      <label>indeks <input class="m04-i" type="number" value="1" min="0"></label>
+    </div>
+    <div class="m04-ctl">
+      <button class="btn sm primary" type="button" data-op="ins">➕ indeksga qo‘shish</button>
+      <button class="btn sm" type="button" data-op="app">⏩ oxiriga qo‘shish</button>
+      <button class="btn sm" type="button" data-op="del">✖ indeksdan o‘chirish</button>
+      <button class="btn sm" type="button" data-op="get">🎯 indeks bo‘yicha o‘qish</button>
+      <button class="btn sm" type="button" data-op="find">🔍 so‘zni izlash</button>
+      <button class="btn sm" type="button" data-op="reset">↺ qayta</button>
+    </div>
+    <div class="m04-lbl">MASSIV (PYTHON LIST)</div>
+    <div class="m04-row m04-arr"></div>
+    <div class="m04-lbl b">BOG‘LANGAN RO‘YXAT</div>
+    <div class="m04-row m04-ll"></div>
+    <div class="m04-score"><div>MASSIV QADAMLARI<br><b class="m04-sa">0</b></div><div>RO‘YXAT QADAMLARI<br><b class="m04-sl">0</b></div></div>
+    <div class="m04-log">Amalni tanlang…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-mem'); if(!w) return;
+    var BOSH=['Men','har','kuni','kitob','o‘qiyman'], A=BOSH.slice(), busy=false, totA=0, totL=0;
+    var arrEl=w.querySelector('.m04-arr'), llEl=w.querySelector('.m04-ll'), log=w.querySelector('.m04-log');
+    function draw(ha,hl,cls,newA){
+      var s='';
+      for(var i=0;i<A.length;i++){ var c='m04-c'; if(ha&&ha.indexOf(i)>=0) c+=' '+(cls||'hl'); if(newA===i) c+=' new'; s+='<div class="'+c+'"><small>['+i+']</small>'+esc(A[i])+'</div>'; }
+      arrEl.innerHTML=s||'<i>bo‘sh</i>';
+      s='<span class="m04-ar">bosh→</span>';
+      for(var j=0;j<A.length;j++){ var d='m04-c m04-n'; if(hl&&hl.indexOf(j)>=0) d+=' '+(cls||'hl'); if(newA===j) d+=' new'; s+='<div class="'+d+'">'+esc(A[j])+'</div><span class="m04-ar">→</span>'; }
+      llEl.innerHTML=s+'<span class="m04-ar" style="color:#FF77A8">None</span>';
+    }
+    function esc(t){ return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function score(a,l){ totA+=a; totL+=l; w.querySelector('.m04-sa').textContent=a+'  (jami '+totA+')'; w.querySelector('.m04-sl').textContent=l+'  (jami '+totL+')'; }
+    function play(frames,fin){
+      busy=true; var k=0;
+      (function next(){
+        if(k>=frames.length){ busy=false; fin(); return; }
+        var f=frames[k++]; draw(f.a,f.l,f.c); log.textContent=f.m; setTimeout(next,420);
+      })();
+    }
+    w.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-op]'); if(!b||busy) return;
+      var op=b.getAttribute('data-op'), soz=(w.querySelector('.m04-w').value||'so‘z').trim().slice(0,10), i=parseInt(w.querySelector('.m04-i').value,10);
+      if(isNaN(i)) i=0;
+      var n=A.length, fr=[], j;
+      if(op==='reset'){ A=BOSH.slice(); totA=0; totL=0; score(0,0); totA=0; totL=0; w.querySelector('.m04-sa').textContent='0'; w.querySelector('.m04-sl').textContent='0'; draw(); log.textContent='Boshlang‘ich holat.'; return; }
+      if(op==='app'){ op='ins'; i=n; }
+      if(op==='ins'){
+        if(n>=9){ log.textContent='⚠ Ekran kichik: 9 tadan ortiq element qo‘shmaymiz. ✖ bilan o‘chiring yoki ↺ bosing.'; return; }
+        if(i<0||i>n){ log.textContent='IndexError: indeks 0 … '+n+' oralig‘ida bo‘lsin.'; return; }
+        for(j=n-1;j>=i;j--) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'» bir katak o‘ngga suriladi → A['+(j+1)+']'});
+        for(j=0;j<i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugundan o‘tamiz (keyingi havolasi bo‘yicha)'});
+        var sa=n-i, sl=i;
+        play(fr,function(){ A.splice(i,0,soz); draw(null,null,null,i); score(sa,sl);
+          log.textContent='✅ «'+soz+'» '+i+'-o‘ringa qo‘shildi.\nMassiv: '+sa+' ta element surildi. Ro‘yxat: '+sl+' ta tugundan o‘tildi + 2 ta havola o‘zgardi.'+(i===n?'\nOxiriga qo‘shish massiv uchun arzon: hech kim surilmadi!':'')+(i===0?'\nBoshiga qo‘shish ro‘yxat uchun eng arzon: faqat «bosh» o‘zgaradi.':''); });
+      } else if(op==='del'){
+        if(i<0||i>=n){ log.textContent='IndexError: indeks 0 … '+(n-1)+' oralig‘ida bo‘lsin.'; return; }
+        fr.push({a:[i],l:[],c:'new',m:'Massiv: A['+i+'] = «'+A[i]+'» o‘chiriladi'});
+        for(j=i+1;j<n;j++) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'» bir katak chapga suriladi'});
+        for(j=0;j<i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugundan o‘tamiz'});
+        var da=n-1-i, dl=i, x=A[i];
+        play(fr,function(){ A.splice(i,1); draw(); score(da,dl); log.textContent='✅ «'+x+'» o‘chirildi.\nMassiv: '+da+' ta element surildi. Ro‘yxat: '+dl+' ta tugundan o‘tildi, so‘ng bitta havola «aylanib o‘tdi».'; });
+      } else if(op==='get'){
+        if(i<0||i>=n){ log.textContent='IndexError: indeks 0 … '+(n-1)+' oralig‘ida bo‘lsin.'; return; }
+        fr.push({a:[i],c:'ok',m:'Massiv: manzil = bosh + '+i+' × katak → darhol topildi!'});
+        for(j=0;j<=i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugun'+(j===i?' — topildi':', keyingisiga o‘tamiz')});
+        play(fr,function(){ draw([i],[i],'ok'); score(1,i+1); log.textContent='A['+i+'] = «'+A[i]+'»\nMassiv: 1 qadam (O(1)). Ro‘yxat: '+(i+1)+' qadam (O(n)) — chunki manzilni hisoblab bo‘lmaydi, faqat zanjir bo‘ylab yuriladi.'; });
+      } else if(op==='find'){
+        var t=-1;
+        for(j=0;j<n;j++){ fr.push({a:[j],l:[j],m:'Ikkalasida ham: «'+A[j]+'» == «'+soz+'» ? '+(A[j]===soz?'HA':'yo‘q')}); if(A[j]===soz){t=j;break;} }
+        var q=fr.length;
+        play(fr,function(){ if(t>=0){ draw([t],[t],'ok'); log.textContent='🔍 «'+soz+'» '+t+'-o‘rinda topildi. Ikkala tuzilmada ham '+q+' ta taqqoslash — izlash ikkalasida ham O(n).'; } else { draw(); log.textContent='🔍 «'+soz+'» topilmadi: '+q+' ta taqqoslash (hammasi tekshirildi). Python’da: soz in A → False'; } score(q,q); });
+      }
+    });
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Simulyatordan xulosa</span><p><b>Massiv</b> — indeks bo‘yicha o‘qishda chempion (O(1)), lekin o‘rtaga yoki boshiga qo‘shish/o‘chirishda sekin (O(n) surish). <b>Bog‘langan ro‘yxat</b> — o‘rnini bilsangiz, qo‘shish/o‘chirish faqat 2 ta havolani o‘zgartiradi (O(1)), lekin o‘sha o‘ringa yetib borish uchun zanjir bo‘ylab yurish kerak (O(n)). Izlash esa ikkalasida ham O(n).</p></div>
+
+  <h3>4. Python list bilan ishlash: matn misolida</h3>
+  <p>Kompyuter lingvistida eng ko‘p uchraydigan holat: gap keladi → uni so‘zlar ro‘yxatiga ajratamiz → ro‘yxat bilan ishlaymiz. <code>split()</code> bo‘sh joylar bo‘yicha ajratadi, <code>" ".join()</code> esa teskarisini qiladi.</p>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Ro‘yxat bilan asosiy ishlar (<code>s = ["Men", "har", "kuni", "kitob", "o‘qiyman"]</code>)</div>
+  <table><thead><tr><th>Yozuv</th><th>Natija</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>len(s)</code></td><td><code>5</code></td><td>so‘zlar soni</td></tr>
+    <tr><td><code>s[0]</code>, <code>s[-1]</code></td><td><code>"Men"</code>, <code>"o‘qiyman"</code></td><td>birinchi va oxirgi so‘z</td></tr>
+    <tr><td><code>s[1:3]</code></td><td><code>["har", "kuni"]</code></td><td>kesim: 1-dan 3-gacha (3 kirmaydi)</td></tr>
+    <tr><td><code>s[::-1]</code></td><td><code>["o‘qiyman", …, "Men"]</code></td><td>teskari tartib</td></tr>
+    <tr><td><code>s[3] = "gazeta"</code></td><td><code>[…, "gazeta", …]</code></td><td>elementni almashtirish (list o‘zgaruvchan)</td></tr>
+    <tr><td><code>" ".join(s)</code></td><td><code>"Men har kuni …"</code></td><td>ro‘yxatdan qayta gap yasash</td></tr>
+    <tr><td><code>[len(x) for x in s]</code></td><td><code>[3, 3, 4, 5, 8]</code></td><td>ro‘yxat ifodasi: har so‘z uzunligi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" id="py-3" data-title="Gap → ro‘yxat → gap" data-trace data-desc="Kodni o‘zgartiring: boshqa gap yozing, kesim chegaralarini almashtiring. «👣 Qadamma-qadam» tugmasi har bir qatorni ko‘rsatadi.">
+  <script type="text/plain" class="kod">
+gap = "Men har kuni kitob o‘qiyman"
+s = gap.split()
+print("Tokenlar:", s)
+print("Soni:", len(s))
+print("Birinchi:", s[0], "| Oxirgi:", s[-1])
+print("O‘rtadagilar:", s[1:-1])
+s[3] = "gazeta"
+print("Yangi gap:", " ".join(s))
+print("Teskari:", " ".join(s[::-1]))
+uzunliklar = [len(soz) for soz in s]
+print("Uzunliklar:", uzunliklar)
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat: o‘zbek harflari va len()</span><p><code>len("o‘qiyman")</code> 8 ga teng, garchi o‘zbek tilida bu so‘zda 7 ta harf (o‘-q-i-y-m-a-n) bo‘lsa ham: <b>o‘</b> harfi ikki belgidan (<code>o</code> + <code>‘</code>) tuzilgan. Xuddi shunday <b>sh</b>, <b>ch</b>, <b>ng</b> ham ikki belgi. Kompyuter lingvistikasida «belgi» va «harf» — boshqa-boshqa tushunchalar. Bu masalaga laboratoriya ishlarida qaytamiz.</p></div>
+
+  <div class="w-quiz" data-title="Indeks va kesimlar"><script type="application/json">
+  [{"q":"<code>s = \"Bugun havo juda issiq\".split()</code>. <code>s[-2]</code> nimaga teng?","o":["\"juda\"","\"issiq\"","\"havo\"","IndexError"],"a":0,"e":"-1 — oxirgi (issiq), -2 — oxiridan ikkinchi (juda)."},
+   {"q":"<code>s = [\"a\", \"b\", \"c\", \"d\"]</code>. <code>s[1:3]</code> = ?","o":["[\"b\", \"c\"]","[\"b\", \"c\", \"d\"]","[\"a\", \"b\", \"c\"]","[\"c\", \"d\"]"],"a":0,"e":"Kesimda boshlang‘ich indeks kiradi, oxirgisi kirmaydi."},
+   {"q":"Indeks bo‘yicha o‘qish massivda nega O(1)?","o":["Manzil formula bilan bir qadamda hisoblanadi","Python elementlarni tartiblab qo‘ygan","Ro‘yxat har doim qisqa","Kesh xotira tufayli"],"a":0,"e":"manzil = bosh + i × o‘lcham — ro‘yxat uzunligiga bog‘liq emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qo‘shish, o‘chirish, izlash" data-sub="4.3-mavzu">
+  <h2>Ro‘yxatlarda qo‘shish, o‘chirish, izlash va saralash amallari</h2>
+  <p class="lead-p">Instagram’da yangi post — lenta boshiga qo‘shiladi; xabarni o‘chirish — chatdan olib tashlash; «qidiruv» — kerakli kontaktni topish; «saralash» — kontaktlarni alifbo bo‘yicha terish. Bu to‘rt amal har qanday ro‘yxat bilan ishlashning asosi.</p>
+
+  <div class="table-wrap"><div class="cap">4.3-jadval. Python list amallari va ularning murakkabligi (n — ro‘yxat uzunligi)</div>
+  <table><thead><tr><th>Amal</th><th>Python</th><th>Murakkablik</th><th>Nega?</th></tr></thead><tbody>
+    <tr><td>Oxiriga qo‘shish</td><td><code>s.append(x)</code></td><td>O(1)*</td><td>hech kim surilmaydi (* o‘rtacha)</td></tr>
+    <tr><td>Indeksga qo‘shish</td><td><code>s.insert(i, x)</code></td><td>O(n)</td><td>i dan keyingilar o‘ngga suriladi</td></tr>
+    <tr><td>Bir nechtasini qo‘shish</td><td><code>s.extend(t)</code> / <code>s + t</code></td><td>O(k)</td><td>k — qo‘shilayotganlar soni</td></tr>
+    <tr><td>Oxiridan olish</td><td><code>s.pop()</code></td><td>O(1)</td><td>surish yo‘q</td></tr>
+    <tr><td>Indeksdan olish</td><td><code>s.pop(i)</code>, <code>del s[i]</code></td><td>O(n)</td><td>keyingilar chapga suriladi</td></tr>
+    <tr><td>Qiymat bo‘yicha o‘chirish</td><td><code>s.remove(x)</code></td><td>O(n)</td><td>avval izlaydi, keyin suradi; <b>faqat birinchisini</b> o‘chiradi</td></tr>
+    <tr><td>Bormi?</td><td><code>x in s</code></td><td>O(n)</td><td>chiziqli izlash</td></tr>
+    <tr><td>Qayerda?</td><td><code>s.index(x)</code></td><td>O(n)</td><td>birinchi uchragan indeks; yo‘q bo‘lsa ValueError</td></tr>
+    <tr><td>Necha marta?</td><td><code>s.count(x)</code></td><td>O(n)</td><td>hammasi ko‘rib chiqiladi</td></tr>
+    <tr><td>Saralash</td><td><code>s.sort()</code>, <code>sorted(s)</code></td><td>O(n log n)</td><td>Timsort algoritmi</td></tr>
+  </tbody></table></div>
+
+  <h3>Qo‘shish va o‘chirish</h3>
+  <p>Avval <code>insert</code> «ichkarida» nima qilishini qo‘lda yozib ko‘ramiz — xuddi simulyatordagi kabi elementlarni bittadan suramiz. Vizualizatorda <code>r</code> ro‘yxati qanday o‘zgarishini kuzating:</p>
+  <div class="w-trace" data-title="insert() ichida nima bo‘ladi?">
+  <script type="text/plain" class="kod">
+r = ["kitob", "daftar", "qalam", "ruchka"]
+i = 1
+yangi = "lug‘at"
+r.append(None)          # oxirida bo‘sh katak
+j = len(r) - 1
+while j > i:            # o‘ngdan chapga surish
+    r[j] = r[j - 1]
+    j -= 1
+r[i] = yangi
+print(r)
+  </script></div>
+  <div class="w-py" id="py-4" data-title="Qo‘shish va o‘chirish amallari" data-trace data-desc="Har bir qatordan keyin ro‘yxat qanday o‘zgarishini oldindan ayting, so‘ng ishga tushiring.">
+  <script type="text/plain" class="kod">
+gap = ["Men", "kitob", "o‘qiyman"]
+gap.append("kechqurun")          # oxiriga
+gap.insert(1, "har")             # 1-o‘ringa
+gap.insert(2, "kuni")
+print(gap)
+gap.extend(["va", "yozaman"])     # bir nechtasini
+print(gap)
+oxirgi = gap.pop()               # oxiridan olish
+print("olindi:", oxirgi, "→", gap)
+gap.remove("kechqurun")          # qiymat bo‘yicha
+del gap[0]                       # indeks bo‘yicha
+print(gap)
+  </script></div>
+
+  <h3>Izlash</h3>
+  <p><code>x in s</code> qulay, lekin uning ichida oddiy <b>chiziqli izlash</b> yotadi: birinchi elementdan boshlab bittadan solishtirish. Uni o‘zimiz yozsak, nechta taqqoslash bo‘lganini ham sanay olamiz. (Ikkilik izlashni 9-ma’ruzada o‘rganasiz — u faqat <b>saralangan</b> ro‘yxatda ishlaydi.)</p>
+  <div class="w-py" id="py-5" data-title="Chiziqli izlash: qo‘lda va tayyor" data-trace>
+  <script type="text/plain" class="kod">
+lugat = ["olma", "anor", "behi", "uzum", "nok", "o‘rik", "gilos"]
+izlanayotgan = "nok"
+
+taqqoslash = 0
+topildi = -1
+for i in range(len(lugat)):
+    taqqoslash += 1
+    if lugat[i] == izlanayotgan:
+        topildi = i
+        break
+print("Qo‘lda:", topildi, "| taqqoslashlar:", taqqoslash)
+
+print("Tayyor:", izlanayotgan in lugat, lugat.index(izlanayotgan))
+print("«olma» necha marta:", lugat.count("olma"))
+  </script></div>
+
+  <h3>Saralash</h3>
+  <p>Python’da ikki yo‘l bor: <code>s.sort()</code> ro‘yxatning <b>o‘zini</b> o‘zgartiradi va <code>None</code> qaytaradi; <code>sorted(s)</code> esa <b>yangi</b> saralangan ro‘yxat qaytaradi, asl ro‘yxat o‘zgarmaydi. <code>key</code> parametri «nimaga qarab» saralashni, <code>reverse=True</code> esa kamayish tartibini beradi.</p>
+  <div class="w-py" id="py-6" data-title="Saralashning to‘rt usuli">
+  <script type="text/plain" class="kod">
+sozlar = ["kitob", "ona", "maktab", "til", "Andijon", "daraxt"]
+print(sorted(sozlar))                      # alifbo (katta harflar oldin!)
+print(sorted(sozlar, key=str.lower))       # katta-kichik harfni hisobga olmay
+print(sorted(sozlar, key=len))             # uzunlik bo‘yicha
+print(sorted(sozlar, key=len, reverse=True))
+sozlar.sort(key=lambda s: (len(s), s.lower()))   # avval uzunlik, teng bo‘lsa — alifbo
+print(sozlar)
+  </script></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi? O‘zbek alifbosi va sorted()</span><p>Python so‘zlarni belgilarning Unicode kodlari bo‘yicha taqqoslaydi. Shuning uchun <code>sorted()</code> «o‘rik»ni «olma»dan keyin, «shahar»ni «sabzi»dan keyin qo‘yadi. Lekin o‘zbek alifbosida <b>o‘, g‘, sh, ch</b> — alohida harflar va ular <b>z</b> dan keyin keladi! To‘g‘ri tartib uchun har bir so‘zni harflarga ajratib, alifbodagi o‘rni bo‘yicha saralaydigan <b>kalit funksiya</b> kerak:</p></div>
+  <div class="w-py" id="py-7" data-title="O‘zbek alifbosi bo‘yicha saralash" data-desc="Ikki natijani solishtiring. ALIFBO ro‘yxatiga «ng» ni ham qo‘shib ko‘ring — qaysi so‘zlarda muammo chiqishi mumkin?">
+  <script type="text/plain" class="kod">
+sozlar = ["shahar", "olma", "o‘rik", "sabzi", "zamin", "choy", "go‘sht", "gul"]
+print("Python :", sorted(sozlar))
+
+ALIFBO = ["a","b","d","e","f","g","h","i","j","k","l","m","n","o","p","q",
+          "r","s","t","u","v","x","y","z","o‘","g‘","sh","ch"]
+
+def harflar(soz):
+    natija, i = [], 0
+    while i < len(soz):
+        if soz[i:i+2] in ALIFBO:      # ikki belgili harf: o‘, g‘, sh, ch
+            natija.append(soz[i:i+2]); i += 2
+        else:
+            natija.append(soz[i]); i += 1
+    return natija
+
+def kalit(soz):
+    return [ALIFBO.index(h) for h in harflar(soz)]
+
+print("O‘zbek :", sorted(sozlar, key=kalit))
+print(harflar("go‘sht"), "→", len(harflar("go‘sht")), "harf,", len("go‘sht"), "belgi")
+  </script></div>
+  <p>Natija: <code>['gul', 'go‘sht', 'olma', 'sabzi', 'zamin', 'o‘rik', 'shahar', 'choy']</code>. Bu — o‘zbek tiliga xos saralash (kollatsiya) muammosining kichik namunasi. To‘liq yechim (jumladan «ng» va «s+h» kabi chegaraviy holatlar) 15-laboratoriya ishida.</p>
+
+  <div class="w-order" data-title="insert(i, x) algoritmi qadamlari" data-desc="Massivga i-o‘ringa yangi element qo‘shish qadamlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Joy yetarlimi tekshiriladi, yetmasa kattaroq xotira olinib, elementlar ko‘chiriladi","Oxirgi elementdan boshlab i-o‘ringacha har bir element bir katak o‘ngga suriladi","i-katakka yangi element yoziladi","Ro‘yxat uzunligi 1 ga oshiriladi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato kod</th><th>Nima bo‘ladi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>s = s.sort()</code></td><td><code>s</code> ga <code>None</code> yoziladi — ro‘yxat yo‘qoladi</td><td><code>s.sort()</code> yoki <code>s = sorted(s)</code></td></tr>
+    <tr><td><code>s[len(s)]</code></td><td>IndexError — oxirgi indeks <code>len(s) - 1</code></td><td><code>s[-1]</code></td></tr>
+    <tr><td><code>s.remove("va")</code> — barcha «va»ni o‘chiradi deb o‘ylash</td><td>faqat <b>birinchisi</b> o‘chadi</td><td><code>s = [x for x in s if x != "va"]</code></td></tr>
+    <tr><td><code>for x in s: if …: s.remove(x)</code></td><td>sikl paytida ro‘yxat qisqarib, ba’zi elementlar «sakrab» o‘tiladi</td><td>yangi ro‘yxat yasang (filtrlash)</td></tr>
+    <tr><td><code>b = a</code>, keyin <code>b.append(…)</code></td><td><code>a</code> ham o‘zgaradi — bu bitta ro‘yxatning ikki nomi</td><td><code>b = a.copy()</code> yoki <code>a[:]</code></td></tr>
+    <tr><td><code>s.append(["va", "yoki"])</code></td><td>ichma-ich ro‘yxat qo‘shiladi (1 ta element)</td><td><code>s.extend(["va", "yoki"])</code></td></tr>
+    <tr><td><code>s.index("x")</code> — «x» yo‘q</td><td>ValueError</td><td>avval <code>if "x" in s:</code></td></tr>
+  </tbody></table></div>
+  <p>Sikl ichida o‘chirish xatosini vizualizatorda ko‘ring: «va» ikkita ketma-ket kelganda ikkinchisi o‘chmay qoladi!</p>
+  <div class="w-trace" data-title="Sikl ichida remove() — tuzoq">
+  <script type="text/plain" class="kod">
+s = ["non", "va", "va", "choy"]
+for x in s:
+    if x == "va":
+        s.remove(x)
+print(s)
+  </script></div>
+  <div class="w-py" id="py-8" data-bug data-title="Bug hunt 🐞: stop-so‘zlarni tozalash" data-desc="Dastur gapdan «va», «bilan», «uchun» kabi yordamchi so‘zlarni (stop-so‘zlar) olib tashlab, qolganlarini alifbo tartibida chiqarishi kerak. Dasturda 3 ta xato bor." data-stdin="men va sen bilan kitob va daftar uchun keldik">
+  <script type="text/plain" class="kod">
+STOP = ["va", "bilan", "uchun"]
+s = input().split()
+for soz in s:
+    if soz in STOP:
+        s.remove(soz)
+s = s.sort()
+print(" ".join(s[1:]))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men va sen bilan kitob va daftar uchun keldik","out":"daftar keldik kitob men sen"},{"in":"va va va","out":"","nom":"faqat stop-so‘zlar"},{"in":"ona va bola","out":"bola ona"}]</script>
+  <script type="text/plain" class="yechim">
+STOP = ["va", "bilan", "uchun"]
+s = input().split()
+s = [soz for soz in s if soz not in STOP]
+s.sort()
+print(" ".join(s))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Ma’lumotlar tuzilmasi = saqlash usuli + amallar. Chiziqli (massiv, ro‘yxat, stek, navbat) va nochiziqli (daraxt, graf).</li>
+    <li>Massiv: kataklar yonma-yon → indeks bo‘yicha O(1); o‘rtaga qo‘shish/o‘chirish O(n).</li>
+    <li>Bog‘langan ro‘yxat: tugun = qiymat + keyingi; joyida qo‘shish O(1), lekin u yerga yetish O(n).</li>
+    <li>Python list — dinamik massiv: <code>append</code>/<code>pop()</code> tez, <code>insert(0, …)</code>/<code>pop(0)</code> sekin.</li>
+    <li><code>sort()</code> — joyida, None qaytaradi; <code>sorted()</code> — yangi ro‘yxat. <code>key=</code> — nimaga qarab.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📱</span><b>Telegram chatlar ro‘yxati</b>Yangi xabar kelgan chat ro‘yxat <b>boshiga</b> chiqadi — ilovalar bunday holatlar uchun maxsus tuzilmalardan foydalanadi.</div>
+    <div><span class="e">🎵</span><b>Pleylist</b>«Keyingi qo‘shiq» — bog‘langan ro‘yxat g‘oyasi: har qo‘shiq keyingisini «biladi».</div>
+    <div><span class="e">📚</span><b>Korpus</b>Millionlab so‘zli matn — avval tokenlar ro‘yxatiga ajratiladi, keyin sanaladi, saralanadi, izlanadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>s.insert(0, x)</code> va <code>s.append(x)</code> bir xil tezlikda ishlaydi.","a":false,"e":"insert(0, …) barcha elementlarni suradi — O(n); append — o‘rtacha O(1)."},
+   {"s":"Bog‘langan ro‘yxatda k-elementni o‘qish uchun k ta tugundan o‘tish kerak.","a":true,"e":"Manzilni formula bilan hisoblab bo‘lmaydi, faqat «keyingi» havolalar bo‘yicha yuriladi."},
+   {"s":"<code>sorted(s)</code> asl <code>s</code> ro‘yxatini o‘zgartiradi.","a":false,"e":"sorted() yangi ro‘yxat qaytaradi; joyida saralash — s.sort()."},
+   {"s":"<code>s.remove(\"va\")</code> ro‘yxatdagi birinchi «va» ni o‘chiradi.","a":true,"e":"Faqat birinchi uchraganini. Hammasini o‘chirish uchun filtrlash kerak."},
+   {"s":"<code>len(\"g‘isht\")</code> 5 ga teng.","a":false,"e":"«g‘» ikki belgidan iborat: g + ‘. Belgilar soni 6, o‘zbekcha harflar soni esa 4 (g‘-i-sh-t)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating. Kiritiladigan gaplarda tinish belgisi yo‘q.</p>
+  <div class="w-py" id="py-9" data-title="1. Gap pasporti" data-desc="Gap kiritiladi. Uch qator chiqaring: «So‘zlar: N», «Birinchi: …», «Oxirgi: …»." data-stdin="Andijon qadimiy va go‘zal shahar">
+  <script type="text/plain" class="kod">
+s = input().split()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon qadimiy va go‘zal shahar","out":"So‘zlar: 5\nBirinchi: Andijon\nOxirgi: shahar"},{"in":"Salom","out":"So‘zlar: 1\nBirinchi: Salom\nOxirgi: Salom","nom":"bitta so‘z"},{"in":"Men o‘zbek tilini sevaman","out":"So‘zlar: 4\nBirinchi: Men\nOxirgi: sevaman"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+print("So‘zlar:", len(s))
+print("Birinchi:", s[0])
+print("Oxirgi:", s[-1])
+  </script></div>
+
+  <div class="w-py" id="py-10" data-title="2. Uzun so‘zlar" data-desc="Gap kiritiladi. Uzunligi 5 belgidan kam bo‘lmagan so‘zlarni asl tartibda, «, » bilan ajratib chiqaring. Bunday so‘z bo‘lmasa — «Yo‘q»." data-stdin="bugun biz yangi mavzuni boshladik">
+  <script type="text/plain" class="kod">
+s = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"bugun biz yangi mavzuni boshladik","out":"bugun, yangi, mavzuni, boshladik"},{"in":"men u sen","out":"Yo‘q"},{"in":"kitob ol","out":"kitob","nom":"aynan 5 belgi"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+uzun = [x for x in s if len(x) >= 5]
+if uzun:
+    print(", ".join(uzun))
+else:
+    print("Yo‘q")
+  </script></div>
+
+  <div class="w-py" id="py-11" data-title="3. So‘zni almashtirish" data-desc="Uch qator kiritiladi: gap, eski so‘z, yangi so‘z. Gapdagi eski so‘zning BARCHA uchrashlarini yangi so‘z bilan almashtirib, gapni chiqaring. Keyingi qatorda «Almashtirildi: K» deb nechta almashtirish bo‘lganini yozing." data-stdin="kitob o‘qi kitob yoz\nkitob\ndaftar">
+  <script type="text/plain" class="kod">
+s = input().split()
+eski = input()
+yangi = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob o‘qi kitob yoz\nkitob\ndaftar","out":"daftar o‘qi daftar yoz\nAlmashtirildi: 2"},{"in":"salom dunyo\nxayr\nsalom","out":"salom dunyo\nAlmashtirildi: 0","nom":"so‘z yo‘q"},{"in":"a a a\na\nb","out":"b b b\nAlmashtirildi: 3"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+eski = input()
+yangi = input()
+k = 0
+for i in range(len(s)):
+    if s[i] == eski:
+        s[i] = yangi
+        k += 1
+print(" ".join(s))
+print("Almashtirildi:", k)
+  </script></div>
+
+  <div class="w-py" id="py-12" data-title="4. Lug‘at tartibi" data-desc="Gap kiritiladi. So‘zlarni avval uzunligi bo‘yicha (qisqadan uzunga), uzunligi tengini alifbo bo‘yicha saralab, bo‘sh joy bilan chiqaring. Barcha so‘zlar kichik lotin harflarida, maxsus harflarsiz." data-stdin="olma nok anor uzum gilos behi">
+  <script type="text/plain" class="kod">
+s = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma nok anor uzum gilos behi","out":"nok anor behi olma uzum gilos"},{"in":"bir ikki uch","out":"bir uch ikki"},{"in":"daraxt","out":"daraxt"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+s.sort(key=lambda x: (len(x), x))
+print(" ".join(s))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Ma’lumotlar tuzilmasi nima?","o":["Ma’lumotlarni xotirada tashkil etish usuli va ular ustidagi amallar majmuasi","Faqat sonlarni saqlovchi o‘zgaruvchi","Dasturlash tilining sintaksisi","Algoritmning blok-sxemasi"],"a":0,"e":"Tuzilma = saqlash usuli + amallar."},
+   {"q":"Qaysi tuzilma nochiziqli?","o":["Daraxt","Massiv","Stek","Navbat"],"a":0,"e":"Daraxt va graf — nochiziqli; qolganlari chiziqli."},
+   {"q":"Massivda <code>A[i]</code> ga murojaat murakkabligi qanday?","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"Manzil formula bilan bir qadamda hisoblanadi."},
+   {"q":"Bog‘langan ro‘yxat tuguni nimalarni saqlaydi?","o":["Qiymat va keyingi tugunga havola","Faqat qiymat","Qiymat va indeks","Barcha tugunlar ro‘yxati"],"a":0,"e":"Tugun: qiymat + keyingi (next)."},
+   {"q":"1 000 000 elementli Python ro‘yxatida qaysi amal eng sekin?","o":["<code>s.insert(0, x)</code>","<code>s.append(x)</code>","<code>s[500000]</code>","<code>s.pop()</code>"],"a":0,"e":"Boshiga qo‘shish barcha elementni suradi — O(n)."},
+   {"q":"<code>s = [\"a\",\"b\",\"a\"]</code>; <code>s.remove(\"a\")</code> dan keyin <code>s</code> = ?","o":["[\"b\", \"a\"]","[\"b\"]","[\"a\", \"b\"]","Xato"],"a":0,"e":"remove faqat birinchi uchraganini o‘chiradi."},
+   {"q":"<code>x = [3, 1, 2].sort()</code> dan keyin <code>x</code> = ?","o":["None","[1, 2, 3]","[3, 1, 2]","Xato"],"a":0,"e":"sort() joyida saralaydi va None qaytaradi."},
+   {"q":"Gapni so‘zlar ro‘yxatiga ajratuvchi metod qaysi?","o":["<code>split()</code>","<code>join()</code>","<code>append()</code>","<code>sort()</code>"],"a":0,"e":"split() — ajratadi, join() — birlashtiradi."},
+   {"q":"Matndagi takrorlanmas so‘zlar sonini topish uchun eng qulay tuzilma?","o":["set","tuple","list","str"],"a":0,"e":"To‘plam takrorlarni avtomatik olib tashlaydi."},
+   {"q":"Nega <code>sorted([\"sabzi\", \"shahar\", \"zamin\"])</code> o‘zbek alifbosiga to‘liq mos kelmaydi?","o":["«sh» alohida harf va z dan keyin keladi, Python esa belgilar bo‘yicha taqqoslaydi","Python o‘zbek harflarini o‘qiy olmaydi","sorted() faqat sonlarni saralaydi","Katta-kichik harf tufayli"],"a":0,"e":"Python s+h ni ikki belgi deb taqqoslaydi, o‘zbek alifbosida esa sh — z dan keyingi alohida harf."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ma’lumotlar tuzilmasi deganda nima tushuniladi? Misollar keltiring.</summary><p>Ma’lumotlarni xotirada tashkil etish usuli va ular ustida bajariladigan amallar majmuasi: massiv, ro‘yxat, stek, navbat, to‘plam, lug‘at, daraxt, graf.</p></details>
+    <details class="qa"><summary>Chiziqli va nochiziqli tuzilmalarning farqi nimada?</summary><p>Chiziqlida har element bitta oldingi va bitta keyingi elementga ega (ketma-ketlik). Nochiziqlida element bir nechta element bilan bog‘lanadi (daraxt, graf).</p></details>
+    <details class="qa"><summary>Statik va dinamik tuzilmalarni misol bilan tushuntiring.</summary><p>Statikning o‘lchami o‘zgarmaydi (C dagi <code>int a[100]</code>, Python <code>tuple</code>), dinamik esa ish davomida o‘sadi va kichrayadi (Python <code>list</code>, bog‘langan ro‘yxat).</p></details>
+    <details class="qa"><summary>Abstrakt ma’lumot turi (ADT) nima?</summary><p>Tuzilmaning amallari orqali ta’rifi (nima qiladi), ichki qurilishidan (qanday qiladi) qat’i nazar. Bitta ADT turli usullarda amalga oshirilishi mumkin.</p></details>
+    <details class="qa"><summary>Nega massivda indeks bo‘yicha murojaat O(1)?</summary><p>Kataklar yonma-yon bo‘lgani uchun manzil <code>bosh + i × o‘lcham</code> formulasi bilan bir qadamda hisoblanadi.</p></details>
+    <details class="qa"><summary>Bog‘langan ro‘yxatning massivdan afzalligi va kamchiligi nimada?</summary><p>Afzalligi: ma’lum joyga qo‘shish/o‘chirish faqat havolalarni o‘zgartiradi (O(1)), surish yo‘q. Kamchiligi: k-elementga borish uchun k qadam (O(n)), havolalar qo‘shimcha xotira egallaydi.</p></details>
+    <details class="qa"><summary>Python’dagi list qanday tuzilma va append() nega tez?</summary><p>Dinamik massiv: oldindan zaxira joy ajratadi, joy tugasa kattaroq xotiraga ko‘chadi. Ko‘chish kam bo‘lgani uchun append o‘rtacha O(1).</p></details>
+    <details class="qa"><summary><code>sort()</code> va <code>sorted()</code> farqi nimada?</summary><p><code>sort()</code> ro‘yxatning o‘zini o‘zgartiradi va None qaytaradi; <code>sorted()</code> yangi ro‘yxat qaytaradi, asli o‘zgarmaydi. Ikkalasida <code>key</code> va <code>reverse</code> bor.</p></details>
+    <details class="qa"><summary>Sikl ichida ro‘yxatdan element o‘chirish nega xavfli?</summary><p>O‘chirilganda elementlar chapga suriladi, sikl esa keyingi indeksga o‘tadi — natijada ba’zi elementlar tekshirilmay qoladi. Filtrlash orqali yangi ro‘yxat yasash to‘g‘ri.</p></details>
+    <details class="qa"><summary>Kompyuter lingvistikasida ro‘yxat qayerlarda ishlatiladi?</summary><p>Gapni tokenlarga ajratish, so‘zlar ketma-ketligini saqlash, korpusdagi so‘zlarni sanash, saralash va izlash, n-gramlarni tuzish uchun.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ro‘yxat, stek, navbat va daraxt ma’lumotlar tuzilmalarining algoritmlardagi o‘rni»</b> (6 soat). Ushbu darsga oid qismi — ro‘yxatlar.</p>
+  <ol class="num-list">
+    <li>Bog‘langan ro‘yxat sinfini (<code>Tugun</code> va <code>Royxat</code>) yozing: boshiga qo‘shish, oxiriga qo‘shish, izlash, o‘chirish va barcha elementlarni chiqarish metodlari bilan.</li>
+    <li>Bitta o‘zbekcha matn (kamida 100 so‘z) uchun Python <code>list</code> va o‘zingizning bog‘langan ro‘yxatingizda bir xil amallarni bajarib, qadamlar sonini jadvalda solishtiring.</li>
+    <li>Variantingiz bo‘yicha masalani yeching va qaysi tuzilmani nega tanlaganingizni 3–5 gapda asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Gapdagi so‘zlarni teskari tartibda chiqaring (reverse() va [::-1] ishlatmasdan, sikl bilan).",
+   "Matndagi eng uzun va eng qisqa so‘zni hamda ularning indekslarini toping.",
+   "Ikki gapdagi umumiy so‘zlar ro‘yxatini ular birinchi gapda uchragan tartibda chiqaring.",
+   "Gapdagi har bir so‘zning birinchi harfini katta qilib (bosh harf), qayta gap yasang.",
+   "Matndagi so‘zlarni oxirgi harfi bo‘yicha saralang (key funksiya bilan).",
+   "Ro‘yxatdagi takrorlangan so‘zlarni birinchi uchrash tartibini saqlagan holda olib tashlang.",
+   "Bog‘langan ro‘yxatda k-o‘ringa yangi so‘z qo‘shish metodini yozing va 3 ta holatda sinang (boshi, o‘rtasi, oxiri).",
+   "Gapdagi unli harf bilan boshlanadigan so‘zlarni alohida ro‘yxatga ajratib, alifbo tartibida chiqaring.",
+   "Ikki saralangan so‘zlar ro‘yxatini bitta saralangan ro‘yxatga birlashtiring (sorted() ishlatmasdan).",
+   "Matndan berilgan so‘zning barcha uchrash indekslarini ro‘yxat ko‘rinishida chiqaring.",
+   "Bog‘langan ro‘yxatni teskari aylantirish (reverse) algoritmini yozing va tugunlar holatini qadamma-qadam chizing.",
+   "O‘zbek alifbosi bo‘yicha saralovchi kalit funksiyaga «ng» harfini qo‘shing va 10 ta so‘zda sinang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur xatosiz ishlaydi va kamida 3 ta test misolda to‘g‘ri natija beradi</td><td>2</td></tr>
+    <tr><td>Tuzilma tanlovi asoslangan, amallar murakkabligi (O(…)) ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Chegaraviy holatlar (bo‘sh gap, bitta so‘z, takror so‘zlar) hisobga olingan</td><td>1</td></tr>
+    <tr><td>Kod ma’noli nomlar va izohlar bilan yozilgan, hisobot tartibli</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tuzilma</b>Ma’lumotni saqlash usuli + amallar. Algoritm tezligi ko‘pincha tuzilma tanloviga bog‘liq.</div>
+    <div><b>Tasnif</b>Chiziqli (massiv, ro‘yxat, stek, navbat) va nochiziqli (daraxt, graf); statik va dinamik.</div>
+    <div><b>Massiv</b>Yonma-yon kataklar: o‘qish O(1), o‘rtaga qo‘shish/o‘chirish O(n).</div>
+    <div><b>Bog‘langan ro‘yxat</b>Tugun = qiymat + keyingi. Joyida o‘zgartirish arzon, borish qimmat.</div>
+    <div><b>Python list</b>Dinamik massiv: append/pop() tez, insert(0)/pop(0) sekin.</div>
+    <div><b>Izlash</b><code>in</code>, <code>index</code>, <code>count</code> — chiziqli izlash, O(n).</div>
+    <div><b>Saralash</b><code>sort()</code> joyida, <code>sorted()</code> yangi; <code>key</code> bilan istalgan mezon.</div>
+    <div><b>O‘zbek matni</b>Belgi ≠ harf: o‘, g‘, sh, ch — saralash va sanashda alohida e’tibor.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Darsdagi natijangiz</h2>
+  <p style="color:var(--text-2);margin:0">Natijalar shu brauzerda saqlanadi. Barcha bo‘limlarni o‘qing, mashqlar va topshiriqlarni bajaring.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>Shaxsiy eslatmalarim</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
+</section>
+<nav class="pager"><a class="prev" href="03_Algoritmlarning_samaradorligi_va_murakkabligi.html"><small>← Oldingi dars</small><b>3-ma’ruza. Algoritmlarning samaradorligi va murakkabligi</b></a><a class="next" href="05_Stek_navbat_va_toplamlar.html"><small>Keyingi dars →</small><b>5-ma’ruza. Stek, navbat va to‘plamlar</b></a></nav>
+<footer class="foot">«Algoritmlar nazariyasi» fan dasturi (AN1106) asosida · Hakimov B.M. · Andijon davlat universiteti · 2026</footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'al26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'al26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('al26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('al26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Bo\'lim'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' bo\'lim'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Bilimingizni tekshiring');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Savol '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>To\'g\'ri!</b> ':'<b>Noto\'g\'ri.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Oldingi'); var nextBtn=el('button','btn sm primary','Keyingi →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Natija':'Keyingi →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'A\'lo! Mavzuni yaxshi o\'zlashtirgansiz.':p>=71?'Yaxshi natija. Xato qilgan savollaringizni qayta ko\'rib chiqing.':p>=56?'Qoniqarli. Mavzuni yana bir bor o\'qib chiqing.':'Mavzuni qaytadan o\'qib, testni yana ishlang.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' ta to\'g\'ri javob ('+data.length+' tadan)</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Qayta ishlash</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Oldingi natija: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'To\'g\'ri / Noto\'g\'ri','Fikr to\'g\'rimi?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">To\'g\'ri</button><button class="btn sm" type="button" data-v="0">Noto\'g\'ri</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'To\'g\'ri':'Noto\'g\'ri')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'To\'g\'ri/Noto\'g\'ri'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Qayta'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Moslashtirish','Juftini toping');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Chap ustundagi elementni, so\'ng unga mos keladigan o\'ng ustundagi elementni bosing.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Avval chap ustundan tanlang'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Barakalla!</b> Hammasi moslashtirildi. Xatolar soni: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Moslashtirish'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Ketma-ketlik','To\'g\'ri tartibga keltiring');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Elementlarni sudrab yoki ↑ ↓ tugmalari bilan to\'g\'ri tartibga joylashtiring, so\'ng «Tekshirish»ni bosing.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Tekshirish'), rs=el('button','btn sm','↻ Aralashtirish'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>To\'g\'ri tartib!</b> Ajoyib.':'<b>'+got+' / '+data.length+'</b> ta element o\'z joyida. Qizil belgilanganlarni qayta joylashtiring.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Ketma-ketlik'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Tayanch iboralar','Kartani bosib, ta\'rifini ko\'ring');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>bosing — ta\'rifi</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Hammasini ochish'), b=el('button','btn sm','Hammasini yopish'), s=el('button','btn sm','↻ Aralashtirish'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Tezkor tugmalarni yodlang');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>Barcha tezkor tugmalar ro\'yxati</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Amal</th><th>Tugma</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Qaysi tugma?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>To\'g\'ri: <b>'+right+'</b> / '+total+'</span><span>Ketma-ket: <b>'+streak+'</b></span><span>Rekord: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Tezkor tugmalar'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interfeys xaritasi','Nuqtalarni bosib o\'rganing');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Nuqtani tanlang</b><p>Rasm ustidagi raqamli nuqtalarni bosing — har bir element vazifasi shu yerda chiqadi.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' o\'rganildi'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual topshiriq','Variantingizni toping');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Jurnaldagi tartib raqamingiz:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="masalan, 7"><button class="btn primary sm" type="button">Ko\'rsatish</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Raqam kiriting');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Sizning variantingiz — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+'-raqam ro\'yxatning qaytadan takrorlanishi bo\'yicha '+(k+1)+'-variantga to\'g\'ri keladi.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Bajardim'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Bajarildi':'Bajardim'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' ball'):(n+' / '+items.length+' bajarildi'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' b</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Boshlash</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Davom etish';return;} bs[0].textContent='Pauza'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Boshlash';toast('⏰ Vaqt tugadi!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Boshlash'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saqlanmoqda…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saqlandi'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>o\'qilgan bo\'limlar</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>bajarilgan mashqlar</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>mashqlardagi umumiy natija</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>bajarilgan amaliy qadamlar</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Shu darsdagi barcha natija va belgilarni o\'chirasizmi?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Sinov ishlari</span><span class="w-title">'+esc(w.dataset.title||'Sinab koʻring va izohlang')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Har bir sinovni dasturda bajaring: avval natijani <b>bashorat qiling</b>, soʻng <b>kuzating</b>, keyin <b>izohni</b> oching va oʻz xulosangizni yozing. Barcha belgilar shu brauzerda saqlanadi.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Hammasini ochish</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Bajarildi: <b>'+d+' / '+data.length+'</b>'+(p?' · Toʻgʻri bashorat: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Sinov bashoratlari'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Hammasini yopish':'Hammasini ochish'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Sinov '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Topshiriq — bajaring</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Kuzating</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Avval bashorat qiling</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Natija</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Nima uchun shunday? — izoh</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Yana sinab koʻring</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">✎ Mening kuzatishim va xulosam</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Natija va izohni koʻrsatish</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Bajarildi':'Bajardim')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Avval bashorat qilsangiz, oʻrganish samaraliroq boʻladi. Baribir izohni ochasizmi?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Bajarildi':'Bajardim'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=07c76099"></script>
+</body>
+</html>
