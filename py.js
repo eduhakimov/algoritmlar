@@ -51,7 +51,7 @@ def _input(prompt=""):
     if prompt: sys.stdout.write(prompt)
     v = js.globalThis.daPyIn(prompt)
     if v is None:
-        sys.stdout.write("\n")
+        if prompt: sys.stdout.write("\n")  # faqat so'rov qatorini yopadi; haqiqiy Python EOF'da hech narsa chiqarmaydi
         raise EOFError("Kiritiladigan qiymat qolmadi")
     v = str(v)
     js.globalThis.daPyOut(v + "\n", "in")
