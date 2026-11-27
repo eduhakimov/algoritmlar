@@ -27,13 +27,16 @@
     dasturTil: false,
     // 1_Maruza_darslari/05_... -> 5-ma'ruza; 2_.../05_... -> 5-amaliy mashg‘ulot
     dars: function (yol) {
-      var m = yol.match(/\/([12])_[^\/]+\/(\d{2})_[^\/]*$/);
+      var m = yol.match(/\/([123])_[^\/]+\/(\d{2})_[^\/]*$/);
       if (!m) { return null; }
       var n = parseInt(m[2], 10), mz = m[1] === "1";
+      if (m[1] === "3" && this.tur3) { return { raqam: n, kalit: "l" + n, post: n + this.tur3.post, fayl: n + this.tur3.fayl }; }
       return { raqam: n, kalit: (mz ? "m" : "a") + n, post: n + (mz ? "-ma’ruza" : "-laboratoriya ishi"), fayl: n + (mz ? "-maruza" : "-lab") };
     },
-    ichkiRe: /\/[12]_[^\/]+\/\d{2}_/,
-    chuqurRe: /\/[12]_[^\/]+\/[^\/]*$/,
+    ichkiRe: /\/[123]_[^\/]+\/\d{2}_/,
+    chuqurRe: /\/[123]_[^\/]+\/[^\/]*$/,
+    // alohida laboratoriya ro'yxati bor kurslarda qurish.py to'ldiradi: { post: "-laboratoriya ishi", fayl: "-lab" }
+    tur3: null,
     blok: { sel: ".widget", teg: ".w-badge", sarl: ".w-title", joy: ".w-head" },
     testSel: 'section.sec[data-toc*="zini tekshirish"], section.sec[data-toc="Yakuniy test"], section.sec[data-toc="Mustahkamlash"]'
   };
@@ -704,6 +707,7 @@
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), L = [], n;
     while ((n = w.nextNode())) { if (ANY_RE.test(n.data)) { L.push(n); } }
     L.forEach(aylantir);
+    svgMatn(root);
     if (root.querySelectorAll) { [].forEach.call(root.querySelectorAll("option"), function (o) { if (ANY_RE.test(o.text)) { o.text = tozaMatn(o.text); } }); }
     if (root.querySelectorAll) {
       [].forEach.call(root.querySelectorAll("[title],[aria-label],[placeholder]"), atr);
@@ -712,6 +716,41 @@
   }
   function tozaMatn(s) {
     return s.replace(new RegExp(TOKEN_RE.source + "|" + EMOJI_RE.source, "gu"), function (e, nom) { if (nom) { return ""; } var b = belgiNomi(e); return b.charAt(0) === "=" ? b.slice(1) : ""; }).replace(/^\s+/, "").replace(/\s{2,}/g, " ");
+  }
+  /* SVG <text>/<tspan> ichidagi emoji: yolg‘iz emoji — o‘lchamiga mos ichki SVG ikonka, aralash matnda — emoji olib tashlanadi */
+  function svgMatn(root) {
+    if (!root || !root.querySelectorAll) { return; }
+    var L = root.tagName === "text" ? [root] : [].slice.call(root.querySelectorAll("svg text"));
+    L.forEach(function (t) {
+      var s = t.textContent || ""; if (!ANY_RE.test(s)) { return; }
+      var q = s.replace(/[️︎]/g, "").trim(), m = q.match(new RegExp("^(?:" + TOKEN_RE.source + "|" + EMOJI_RE.source + ")$", "u"));
+      var nom = m ? (m[1] || belgiNomi(m[0])) : "";
+      if (nom && nom.charAt(0) !== "=" && t.parentNode) {
+        var bx; try { bx = t.getBBox(); } catch (e) { bx = null; }
+        if (bx && bx.height) {
+          var h = Math.max(bx.height, 8), ik = svg(nom);
+          ik.setAttribute("x", bx.x + (bx.width - h) / 2); ik.setAttribute("y", bx.y); ik.setAttribute("width", h); ik.setAttribute("height", h);
+          var f = t.getAttribute("fill") || getComputedStyle(t).fill; if (f && f !== "none") { ik.style.color = f; }
+          t.parentNode.replaceChild(ik, t); return;
+        }
+      }
+      /* matn boshidagi emoji: o‘rniga bo‘sh joy (em-space) qoldirib, ikonkani shu joyga qo‘yamiz */
+      var bosh = s.replace(/^\s+/, "").match(new RegExp("^(?:" + TOKEN_RE.source + "|" + EMOJI_RE.source + ")", "u"));
+      var bnom = bosh ? (bosh[1] || belgiNomi(bosh[0])) : "";
+      if (bnom && bnom.charAt(0) !== "=" && t.parentNode && !t.querySelector("tspan")) {
+        var qolgan = tozaMatn(s.replace(/^\s+/, "").slice(bosh[0].length));
+        t.textContent = " " + (qolgan ? " " + qolgan : "");
+        var b2; try { b2 = t.getBBox(); } catch (e) { b2 = null; }
+        if (b2 && b2.height) {
+          var h2 = b2.height * 0.85, ik2 = svg(bnom);
+          ik2.setAttribute("x", b2.x); ik2.setAttribute("y", b2.y + (b2.height - h2) / 2); ik2.setAttribute("width", h2); ik2.setAttribute("height", h2);
+          var f2 = t.getAttribute("fill") || getComputedStyle(t).fill; if (f2 && f2 !== "none") { ik2.style.color = f2; }
+          t.parentNode.insertBefore(ik2, t);
+        } else { t.textContent = qolgan; }
+        return;
+      }
+      var yangi = tozaMatn(s); if (yangi !== s) { t.textContent = yangi; }
+    });
   }
   function atr(e) { ["title", "aria-label", "placeholder"].forEach(function (a) { var v = e.getAttribute(a); if (v && ANY_RE.test(v)) { e.setAttribute(a, tozaMatn(v)); } }); }
   window.ikonka = function (nom) { return svg(nom); };
@@ -728,7 +767,7 @@
     aylanib(document.body);
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
-        if (m.type === "characterData") { aylantir(m.target); }
+        if (m.type === "characterData") { var pe = m.target.parentNode; if (pe && pe.namespaceURI === NS) { var tx = pe.closest ? pe.closest("text") : null; if (tx) { svgMatn(tx); } } else { aylantir(m.target); } }
         else { [].forEach.call(m.addedNodes, aylanib); if (m.type === "attributes") { atr(m.target); } }
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
