@@ -1,0 +1,1004 @@
+<!--meta
+{
+  "lead": "Final! Kurs davomida o‘rgangan hamma narsa — tokenizatsiya, lug‘at (xesh-jadval), saralash, qidiruv, muntazam ifodalar, rekursiv fikrlash — bugun bitta <b>lingvistik tahlil konveyeri</b>ga birlashadi. Siz o‘zbek matnini so‘zlarga ajratadigan, ularni <b>o‘zbek alifbosi</b> tartibida saralaydigan va «kitoblarimizda» so‘zidan «kitob» o‘zagini topadigan dastur yozasiz.",
+  "goals": [
+    "matnni lingvistik tahlil qilish algoritmini bosqichlarga (konveyerga) ajratib loyihalay olasiz",
+    "chastota lug‘ati tuzib, stop-so‘zlarni chiqarib, matnning kalit so‘zlarini aniqlay olasiz",
+    "so‘zlarni o‘zbek alifbosi tartibida (o‘, g‘, sh, ch — alohida harf) saralovchi kalit funksiya yoza olasiz",
+    "o‘zbek tilining agglyutinativ tuzilishini hisobga olib, qoidaga va lug‘atga asoslangan oddiy morfologik tahlilchi (stemmer) yarata olasiz",
+    "algoritm xatolarini (ortiqcha va yetarsiz kesish) tahlil qilib, yakuniy loyihani himoya qila olasiz"
+  ],
+  "z": "Final boss: matnni tushun",
+  "pyto": "Katta dasturni bir urinishda yozmang. Har bir bosqichni <b>alohida funksiya</b> qiling va alohida sinang: avval tokenizator, keyin chastota, keyin saralash, keyin morfologiya. Konveyer — shunchaki funksiyalar zanjiri."
+}
+-->
+<div class="hook"><b class="q">«Kitoblarimizdagilardan» — bu nechta so‘z?</b><p>Ingliz tilida «from those in our books» — 5 ta so‘z. O‘zbek tilida esa — <b>bitta</b>! O‘zbek tili <b>agglyutinativ</b> til: o‘zakka qo‘shimchalar xuddi «Lego» g‘ishtchalari kabi ketma-ket ulanadi: kitob + lar + imiz + da + gi + lar + dan. Shuning uchun «kitob» so‘zining chastotasini sanamoqchi bo‘lsangiz, matndagi «kitobni», «kitoblarda», «kitobimiz»ni ham topa bilishingiz kerak. Bugun aynan shunday tahlilchini yozamiz — bu kursning final bossi. 👾</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="9 ta atama"><script type="application/json">
+  [
+   {"t":"Lingvistik tahlil konveyeri (NLP pipeline)","d":"Matnga ketma-ket qo‘llanadigan bosqichlar: normallash → tokenlash → gaplarga ajratish → stop-so‘zlar → morfologiya → chastota → saralash → hisobot."},
+   {"t":"Chastota lug‘ati","d":"So‘z → necha marta uchragani. Python’da <code>dict</code> (xesh-jadval) bilan O(n) da tuziladi."},
+   {"t":"Stop-so‘zlar","d":"Juda ko‘p uchraydigan, lekin mazmun tashimaydigan so‘zlar: va, bilan, uchun, bu, ham… Kalit so‘zlarni topishda chiqarib tashlanadi."},
+   {"t":"Leksik xilma-xillik (TTR)","d":"Type-Token Ratio = noyob so‘zshakllar soni / jami tokenlar soni. 1 ga yaqin — so‘zlar kam takrorlanadi."},
+   {"t":"Agglyutinativ til","d":"So‘z o‘zakka ketma-ket qo‘shimchalar qo‘shish orqali yasaladigan til: o‘zbek, turk, qozoq, fin, koreys tillari."},
+   {"t":"O‘zak (stem/root)","d":"So‘zning qo‘shimchalarsiz asosiy qismi: kitob-lar-imiz-da → <b>kitob</b>."},
+   {"t":"Morfema / affiks","d":"Ma’noli eng kichik qism. Ko‘plik (-lar), egalik (-im, -ing, -i…), kelishik (-ning, -ni, -ga, -da, -dan) qo‘shimchalari."},
+   {"t":"Stemming va lemmatizatsiya","d":"Stemming — qo‘shimchalarni qoida bo‘yicha «kesish». Lemmatizatsiya — lug‘at yordamida so‘zning lug‘aviy shaklini topish (aniqroq)."},
+   {"t":"Alifbo tartibi (collation)","d":"Satrlarni tilga xos tartibda solishtirish qoidasi. O‘zbek alifbosida o‘, g‘, sh, ch — alohida harflar va z dan keyin keladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>O‘zbek tilidagi matnni lingvistik tahlil qiluvchi yaxlit algoritm (konveyer) yaratish: so‘zlarni ajratish, chastota lug‘atini tuzish, so‘zlarni o‘zbek alifbosi tartibida saralash, qoidaga va lug‘atga asoslangan oddiy morfologik tahlil; natijalar asosida matn hisobotini chiqarish va algoritm cheklovlarini baholash.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>Brauzer va shu sahifadagi Python muharriri</li><li>NLP konveyeri va affiks parchalagich vizualizatorlari (sahifada)</li><li>Ixtiyoriy: Python 3.10+, VS Code; o‘z matn fayllaringiz</li><li>18–20-laboratoriyalardagi tokenizator va andozalar (qayta ishlatamiz!)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Konveyerni ko‘rib chiqing</div><p>NLP konveyerida tayyor matnni, keyin o‘zingiz tanlagan yangilik matnini ishga tushiring. Har bir bosqich natijasini kuzating.</p></li>
+    <li><div class="st-title">Morfologiyani «qo‘lda» bajaring</div><p>Affiks parchalagichda kamida 6 ta so‘zni ikkala rejimda (qoida / lug‘at) tahlil qiling, natijalar farqini yozib oling.</p></li>
+    <li><div class="st-title">Namunalar va 8 ta topshiriq</div><p>Har bir bosqichni alohida funksiya sifatida yozing; har birida 🧪 Tekshirish o‘tsin.</p></li>
+    <li><div class="st-title">Final boss — loyiha</div><p>Barcha funksiyalarni bitta «Matn tahlilchisi» dasturiga birlashtiring.</p></li>
+    <li><div class="st-title">Loyiha himoyasi</div><p>Hisobot shakli bo‘yicha natijalarni rasmiylashtiring va 3–5 daqiqalik taqdimot tayyorlang.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>O‘zbek tilida otga qo‘shimchalar <b>qat’iy tartibda</b> qo‘shiladi: <b>o‘zak + (ko‘plik) + (egalik) + (kelishik)</b>. Morfologik tahlilchi esa so‘zni <b>teskari tartibda</b> — oxiridan boshlab «yechadi»: avval kelishik, keyin egalik, keyin ko‘plik.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 150" role="img" aria-label="kitoblarimizda so‘zining morfemalari">
+      <rect x="20" y="30" width="180" height="56" rx="4" fill="rgba(255,236,39,.18)" stroke="#FFEC27" stroke-width="3"></rect>
+      <text x="110" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">kitob</text>
+      <rect x="210" y="30" width="120" height="56" rx="4" fill="rgba(52,211,153,.18)" stroke="#34D399" stroke-width="3"></rect>
+      <text x="270" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">lar</text>
+      <rect x="340" y="30" width="150" height="56" rx="4" fill="rgba(41,173,255,.18)" stroke="#29ADFF" stroke-width="3"></rect>
+      <text x="415" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">imiz</text>
+      <rect x="500" y="30" width="120" height="56" rx="4" fill="rgba(255,119,168,.18)" stroke="#FF77A8" stroke-width="3"></rect>
+      <text x="560" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">da</text>
+      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘ZAK</text>
+      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">KO‘PLIK</text>
+      <text x="415" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">EGALIK 1-sh. ko‘pl.</text>
+      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘RIN-PAYT</text>
+      <text x="320" y="142" text-anchor="middle" fill="currentColor" style="font:600 12px var(--f-mono);opacity:.6">tahlil yo‘nalishi: ← o‘ngdan chapga (avval kelishik, keyin egalik, keyin ko‘plik)</text>
+    </svg>
+    <figcaption>21.1-rasm. «kitoblarimizda» so‘zining morfemalarga ajralishi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Tahlilchimiz taniydigan qo‘shimchalar (otlarda)</div>
+  <table><thead><tr><th>Guruh</th><th>Qo‘shimcha</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Ko‘plik</td><td>-lar</td><td>ko‘plik</td><td>kitob<b>lar</b></td></tr>
+    <tr><td rowspan="5">Egalik</td><td>-im</td><td>1-shaxs birlik (mening)</td><td>kitob<b>im</b></td></tr>
+    <tr><td>-ing</td><td>2-shaxs birlik (sening)</td><td>kitob<b>ing</b></td></tr>
+    <tr><td>-i / -si</td><td>3-shaxs (uning, ularning)</td><td>kitob<b>i</b>, bola<b>si</b></td></tr>
+    <tr><td>-imiz</td><td>1-shaxs ko‘plik (bizning)</td><td>kitob<b>imiz</b></td></tr>
+    <tr><td>-ingiz</td><td>2-shaxs ko‘plik (sizning)</td><td>kitob<b>ingiz</b></td></tr>
+    <tr><td rowspan="5">Kelishik</td><td>-ning</td><td>qaratqich (kimning?)</td><td>kitob<b>ning</b></td></tr>
+    <tr><td>-ni</td><td>tushum (kimni? nimani?)</td><td>kitob<b>ni</b></td></tr>
+    <tr><td>-ga (-ka, -qa)</td><td>jo‘nalish (kimga? qayerga?)</td><td>maktab<b>ga</b>, tilak<b>ka</b>, qishloq<b>qa</b></td></tr>
+    <tr><td>-da</td><td>o‘rin-payt (qayerda?)</td><td>maktab<b>da</b></td></tr>
+    <tr><td>-dan</td><td>chiqish (qayerdan?)</td><td>maktab<b>dan</b></td></tr>
+  </tbody></table></div>
+  <div class="callout note"><b>Soddalashtirishlar.</b> Bu laboratoriyada faqat otlarning shu qo‘shimchalari olinadi. Unli bilan tugagan o‘zakdagi qisqa shakllar (bola<b>m</b>, bola<b>ng</b>, bola<b>miz</b>), so‘z yasovchi qo‘shimchalar (-chi, -lik, -dagi), fe’l shakllari (keldi, o‘qiyman) va tovush o‘zgarishlari (shahar → shah<b>ri</b>, og‘iz → og‘<b>zi</b>) hisobga olinmaydi — ular mustaqil ish variantlarida.</div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"«maktablarimizdan» so‘zida qo‘shimchalar tartibi: ko‘plik → egalik → kelishik.","a":true,"e":"maktab + lar + imiz + dan."},
+   {"s":"Morfologik tahlilchi so‘zni boshidan (chapdan) tahlil qilishi kerak.","a":false,"e":"Qo‘shimchalar oxirida — shuning uchun tahlil o‘ngdan chapga: avval kelishik, keyin egalik, keyin ko‘plik."},
+   {"s":"Python’ning <code>sorted()</code> funksiyasi o‘zbek so‘zlarini to‘g‘ri alifbo tartibida saralaydi.","a":false,"e":"sorted() Unicode kodlari bo‘yicha saralaydi: «o‘rik» «olma» dan keyin, lekin «p» dan oldin turadi; o‘zbek alifbosida esa o‘ — z dan keyin."},
+   {"s":"Stop-so‘zlarni olib tashlash kalit so‘zlarni topishga yordam beradi.","a":true,"e":"«va», «bilan», «bu» deyarli har gapda bor — ular chastota ro‘yxati boshini egallab, mazmunli so‘zlarni «yashiradi»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tahlil algoritmi" data-sub="21.1-mavzu">
+  <h2>Matnni lingvistik tahlil qilish algoritmini yaratish</h2>
+  <p class="lead-p">Har qanday jiddiy NLP tizimi — Google Translate, imlo tekshirgich, chatbot — matnni <b>konveyer</b> orqali o‘tkazadi: har bir bosqich oldingisining natijasini oladi va keyingisiga uzatadi. Avval butun konveyerni ishlayotgan holda ko‘ramiz, keyin uni bosqichma-bosqich o‘zimiz quramiz.</p>
+
+  <h3>Laboratoriya asbobi: NLP konveyeri 🏭</h3>
+  <p>Matnni kiriting va «Ishga tushir» ni bosing: matn 8 ta bosqichdan o‘tadi, har bir bosqich kartasi navbat bilan yonadi va o‘z natijasini ko‘rsatadi. Bu — siz Boss level’da yozadigan dasturning «tirik» modeli.</p>
+  <div class="card" id="a21-pp">
+    <style>
+      #a21-pp .a21-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a21-pp textarea{width:100%;min-height:78px;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:8px 10px;font:.95rem var(--f-mono);resize:vertical}
+      #a21-pp .a21-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+      #a21-pp .a21-prog{display:flex;gap:3px;margin:12px 0}
+      #a21-pp .a21-prog i{flex:1;height:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #a21-pp .a21-prog i.on{background:var(--accent);border-color:var(--accent)}
+      #a21-pp .a21-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+      @media (max-width:720px){#a21-pp .a21-g{grid-template-columns:1fr}}
+      #a21-pp .a21-st{border:2px solid var(--line);border-radius:4px;padding:10px;opacity:.35;transition:opacity .2s steps(2);min-height:64px}
+      #a21-pp .a21-st.on{opacity:1;border-color:var(--accent-2);box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+      #a21-pp .a21-st b.t{display:block;font:700 .6rem 'Press Start 2P',monospace;color:var(--accent-2);margin-bottom:8px;line-height:1.5}
+      #a21-pp .a21-o{font:.84rem/1.6 var(--f-mono);word-break:break-word;max-height:170px;overflow:auto}
+      #a21-pp .a21-chip{display:inline-block;padding:1px 6px;margin:2px;border-radius:2px;background:rgba(41,173,255,.18);border:1px solid rgba(41,173,255,.5)}
+      #a21-pp .a21-chip.stop{text-decoration:line-through;opacity:.45;background:transparent}
+      #a21-pp .a21-chip.unk{background:rgba(251,113,133,.15);border-color:rgba(251,113,133,.5)}
+      #a21-pp .a21-bar{display:grid;grid-template-columns:110px 1fr 28px;gap:6px;align-items:center}
+      #a21-pp .a21-bar i{display:block;height:12px;background:repeating-linear-gradient(90deg,var(--accent) 0 8px,transparent 8px 10px)}
+      #a21-pp .a21-af{color:#FF77A8}
+    </style>
+    <p class="a21-h">NLP KONVEYERI · 8 BOSQICH</p>
+    <textarea spellcheck="false" aria-label="Matn">Andijon — qadimiy shahar. Andijonda ko'p maktab va universitet bor. Maktablarda o‘quvchilar kitob o‘qiydi, universitetda esa talabalar bilim oladi. Kitoblar — bilim manbai!</textarea>
+    <div class="a21-row">
+      <button class="btn sm primary a21-run" type="button">▶ Ishga tushir</button>
+      <button class="btn sm a21-pr" type="button" data-t="Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.">ona tili</button>
+      <button class="btn sm a21-pr" type="button" data-t="Algoritm va dastur. Dasturlar algoritmlardan iborat. Algoritmni o‘qituvchi tushuntirdi. O‘quvchilarimiz algoritmlarni yaxshi bilishadi.">algoritmlar</button>
+      <button class="btn sm a21-pr" type="button" data-t="Maktabga bordim. Maktabimiz katta, maktabda do'stlarim ko'p. Do'stimning kitobini o'qidim.">maktab</button>
+    </div>
+    <div class="a21-prog"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="a21-g">
+      <div class="a21-st"><b class="t">1 · NORMALLASH</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">2 · TOKENLASH</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">3 · GAPLAR</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">4 · STOP-SO‘ZLAR</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">5 · MORFOLOGIYA</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">6 · CHASTOTA (O‘ZAKLAR)</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">7 · ALIFBO TARTIBI</b><div class="a21-o"></div></div>
+      <div class="a21-st"><b class="t">8 · HISOBOT</b><div class="a21-o"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-pp'); if(!w) return;
+    var ta=w.querySelector('textarea'), st=w.querySelectorAll('.a21-st'), pr=w.querySelectorAll('.a21-prog i'), timer=null;
+    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
+    var STOP=new Set(['va','bilan','uchun','ham','bu','u','bir','esa','lekin','yoki','deb','juda','eng','har','shu','men','biz','siz','ular']);
+    var GR=[['ning','dan','ga','ka','qa','ni','da'],['ingiz','imiz','ing','im','si','i'],['lar']];
+    var ALF=['a','b','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','x','y','z','o‘','g‘','sh','ch'];
+    var JOIN="'`‘’ʻʼ-";
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    function an(c){ return c!==undefined && /[\p{L}\p{N}]/u.test(c); }
+    function norm(s){ var a=Array.from(s), r=''; for(var i=0;i<a.length;i++){ var c=a[i]; if("'`‘’ʻʼ".indexOf(c)>=0) r+=(i>0&&'oOgG'.indexOf(a[i-1])>=0)?'‘':'’'; else r+=c; } return r.replace(/\s+/g,' ').trim(); }
+    function tok(s){ var a=Array.from(s), out=[], b=''; for(var i=0;i<a.length;i++){ var c=a[i]; if(an(c)||(JOIN.indexOf(c)>=0&&an(a[i-1])&&an(a[i+1]))) b+=c; else if(b){ out.push(b); b=''; } } if(b) out.push(b); return out; }
+    function gaplar(s){ var a=Array.from(s), n=0, q=''; for(var i=0;i<a.length;i++){ if('.!?'.indexOf(a[i])>=0){ if(i+1===a.length||'.!?'.indexOf(a[i+1])<0){ n++; q=''; } } else q+=a[i]; } if(q.trim()) n++; return n; }
+    function tahlil(soz){ var s=soz, q=[]; if(LUG.has(s)) return [s,[]]; for(var g=0;g<3;g++){ for(var k=0;k<GR[g].length;k++){ var a=GR[g][k]; if(s.length>a.length && s.slice(-a.length)===a){ s=s.slice(0,-a.length); q.unshift(a); if(LUG.has(s)) return [s,q]; break; } } } return [null,[]]; }
+    function harf(wd){ var a=Array.from(wd), r=[], i=0; while(i<a.length){ var two=a[i]+(a[i+1]||''); if(['o‘','g‘','sh','ch'].indexOf(two)>=0){ r.push(two); i+=2; } else if(a[i]==='’'||a[i]==="'"){ i++; } else { r.push(a[i]); i++; } } return r; }
+    function key(wd){ return harf(wd.toLowerCase()).map(function(h){ var k=ALF.indexOf(h); return k>=0?k:100+h.codePointAt(0); }); }
+    function cmp(a,b){ var x=key(a), y=key(b); for(var i=0;i<Math.min(x.length,y.length);i++) if(x[i]!==y[i]) return x[i]-y[i]; return x.length-y.length; }
+    function run(){
+      if(timer){ clearInterval(timer); timer=null; }
+      st.forEach(function(e){ e.classList.remove('on'); e.querySelector('.a21-o').innerHTML=''; }); pr.forEach(function(e){ e.classList.remove('on'); });
+      var N=norm(ta.value), T=tok(N).map(function(t){return t.toLowerCase();}), G=gaplar(N), M=T.filter(function(t){ return !STOP.has(t); });
+      var sn={}, tan=0, oz={}, rows=[];
+      M.forEach(function(t){ var r=tahlil(t); if(r[0]){ tan++; oz[r[0]]=1; } var k=r[0]||t; sn[k]=(sn[k]||0)+1; rows.push([t,r]); });
+      var top=Object.keys(sn).sort(function(a,b){ return (sn[b]-sn[a])||cmp(a,b); }).slice(0,6), mx=top.length?sn[top[0]]:1;
+      var noyob=new Set(T).size;
+      var O=[
+        esc(N),
+        T.map(function(t){ return '<span class="a21-chip">'+esc(t)+'</span>'; }).join(''),
+        'Gaplar soni: <b>'+G+'</b><br><small>Qoida: . ! ? guruhi — bitta gap oxiri; oxiridagi tinish belgisisiz qism ham gap.</small>',
+        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>Qoldi: '+M.length+' / '+T.length+'</small>',
+        rows.map(function(r){ return r[1][0]?esc(r[0])+' → <b>'+esc(r[1][0])+'</b>'+(r[1][1].length?' <span class="a21-af">+ '+r[1][1].join(' + ')+'</span>':''):'<span class="a21-chip unk">'+esc(r[0])+' → ?</span>'; }).join('<br>'),
+        top.map(function(k){ return '<div class="a21-bar"><span>'+esc(k)+'</span><i style="width:'+(sn[k]/mx*100)+'%"></i><span>'+sn[k]+'</span></div>'; }).join(''),
+        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>sorted() bo‘lganda: '+esc(Object.keys(oz).sort().join(', '))+'</small>',
+        'Tokenlar: '+T.length+'<br>Noyob so‘zshakllar: '+noyob+'<br>Leksik xilma-xillik: '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>Mazmunli so‘zlar: '+M.length+'<br>Tanilgan (lug‘atda): '+tan+' / '+M.length+'<br>Eng ko‘p: '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
+      ];
+      var k=0; timer=setInterval(function(){ st[k].classList.add('on'); st[k].querySelector('.a21-o').innerHTML=O[k]; pr[k].classList.add('on'); k++; if(k>=8){ clearInterval(timer); timer=null; } },450);
+    }
+    w.querySelector('.a21-run').addEventListener('click',run);
+    w.querySelectorAll('.a21-pr').forEach(function(b){ b.addEventListener('click',function(){ ta.value=b.dataset.t; run(); }); });
+  })();
+  </script>
+  <div class="callout tip"><b>Konveyerda kuzating:</b> 1) «ko'p» (oddiy apostrof bilan) 1-bosqichda qanday o‘zgardi? 2) 4-bosqichda qaysi so‘zlar chizildi? 3) 5-bosqichda qaysi so‘zlar «?» bo‘ldi va nega (lug‘atda yo‘q, fe’l, sifat…)? 4) 7-bosqichdagi ikki tartibni solishtiring — qaysi so‘zlar o‘rni farq qildi?</div>
+
+  <h3>Algoritmning umumiy sxemasi (psevdokod)</h3>
+  <pre class="code"><span class="code-cap">MATN_TAHLILI(matn)</span>1. matn ← NORMALLASH(matn)                 <span class="tc"># apostroflar, bo‘sh joylar</span>
+2. tokenlar ← TOKENLASH(matn)             <span class="tc"># 18-lab: holatli tokenizator</span>
+3. g ← GAPLAR_SONI(matn)
+4. mazmunli ← [t ∈ tokenlar : t ∉ STOP]   <span class="tc"># to‘plam — O(1) tekshiruv</span>
+5. har bir t ∈ mazmunli uchun:
+       o‘zak ← MORFOLOGIK_TAHLIL(t)       <span class="tc"># o‘ngdan chapga, lug‘at bilan</span>
+       chastota[o‘zak] += 1               <span class="tc"># xesh-jadval</span>
+6. top ← SARALASH(chastota, kalit = (−soni, alifbo))
+7. lug‘at ← SARALASH(o‘zaklar, kalit = O‘ZBEK_ALIFBOSI)
+8. HISOBOT(g, tokenlar, top, lug‘at)</pre>
+  <div class="table-wrap"><div class="cap">21.2-jadval. Konveyer bosqichlari va ularning murakkabligi (n — belgilar, N — tokenlar soni)</div>
+  <table><thead><tr><th>Bosqich</th><th>Ma’lumotlar tuzilmasi</th><th>Murakkablik</th><th>Qaysi darsda o‘rgandik</th></tr></thead><tbody>
+    <tr><td>Normallash, tokenlash, gaplar</td><td>satr, ro‘yxat</td><td>O(n)</td><td>18, 20-lab</td></tr>
+    <tr><td>Stop-so‘zlar</td><td>to‘plam (set)</td><td>O(N)</td><td>8-lab</td></tr>
+    <tr><td>Morfologik tahlil</td><td>ro‘yxatlar + to‘plam (lug‘at)</td><td>O(N · A), A — qo‘shimchalar soni</td><td>bugun</td></tr>
+    <tr><td>Chastota</td><td>lug‘at (dict, xesh-jadval)</td><td>O(N)</td><td>14-lab</td></tr>
+    <tr><td>Saralash</td><td>ro‘yxat + kalit funksiya</td><td>O(K log K)</td><td>15–16-lab</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 1. Chastota lug‘ati va kalit so‘zlar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tokenlash + kichik harf</div><p>«Kitob» va «kitob» bitta so‘z bo‘lishi uchun hammasini <code>lower()</code> qilamiz.</p></li>
+    <li><div class="st-title">Lug‘at bilan sanash</div><p><code>sanoq[t] = sanoq.get(t, 0) + 1</code> — har bir token uchun O(1).</p></li>
+    <li><div class="st-title">Ikki mezonli saralash</div><p><code>key=lambda s: (-sanoq[s], s)</code>: avval soni bo‘yicha kamayish (minus belgisi!), teng bo‘lsa — alifbo bo‘yicha. Kortejlar chapdan o‘ngga solishtiriladi.</p></li>
+    <li><div class="st-title">Stop-so‘zlar</div><p>Ularsiz va ular bilan natijani solishtiring — farq katta!</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: chastota va kalit so‘zlar" data-stdin="Bu kitob juda qiziqarli. Bu kitob va bu muallif haqida ko‘p eshitganman. Kitob bilan do‘st bo‘ling!" data-trace data-desc="👣 rejimida sanoq lug‘ati qanday to‘lishini kuzating.">
+  <script type="text/plain" class="kod">
+JOIN = "'`‘’ʻʼ-"
+STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa",
+        "lekin", "yoki", "deb", "juda", "eng", "har", "shu"}
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i-1].isalnum() and s[i+1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:
+        natija.append(bufer)
+    return [t.lower() for t in natija]
+
+T = tokenlar(input())
+sanoq = {}
+for t in T:
+    sanoq[t] = sanoq.get(t, 0) + 1
+top = sorted(sanoq, key=lambda s: (-sanoq[s], s))
+print("Stop-so‘zlar bilan:", [(s, sanoq[s]) for s in top[:4]])
+kalit = [s for s in top if s not in STOP]
+print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"sorted() va o‘zbek alifbosi","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() belgilarning Unicode kodlarini solishtiradi. olma va o‘rik: birinchi harf bir xil, ikkinchisida «l» (108) &lt; «‘» (8216) — olma oldin. o‘rik va pista: birinchi harfning o‘zi hal qiladi — «o» &lt; «p».","more":"O‘zbek alifbosida esa O‘ — Z dan keyin: to‘g‘ri tartib — olma, pista, zira, o‘rik."},
+   {"t":"Kortej bilan saralash","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"Avval −soni: bilim (−3) birinchi; dars va kitob (−2) teng — ular alifbo bo‘yicha.","more":"Minus belgisi sonli kalitni teskari (kamayish) tartibga aylantiradi."},
+   {"t":"Qoida stemmeri xatosi","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"Qoida bo‘yicha natija?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> — noto‘g‘ri!","why":"«bilim» — o‘zak (bil+im tarixan yasalgan, lekin hozir bitta so‘z). Qoida buni bilmaydi va ortiqcha kesadi (over-stemming).","more":"Yechim — lug‘at: agar so‘zning o‘zi lug‘atda bo‘lsa, kesilmaydi."},
+   {"t":"Set va list tezligi","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Qaysi biri tezroq?","o":["t in STOP_SET","t in STOP_LIST","bir xil","bog‘liq emas"],"a":0},"result":"<code>t in STOP_SET</code> — o‘rtacha O(1)","why":"Ro‘yxatda in — chiziqli qidiruv (200 ta solishtirishgacha), to‘plamda — xesh bo‘yicha bitta murojaat.","more":"Million token uchun farq yuzlab marta bo‘lishi mumkin."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ajratish, saralash, morfologiya" data-sub="21.2-mavzu">
+  <h2>So‘zlarni ajratish, saralash va oddiy morfologik tahlil</h2>
+  <p class="lead-p">Endi konveyerning eng «lingvistik» ikki bosqichini quramiz: o‘zbek alifbosi bo‘yicha saralash va morfologik tahlil.</p>
+
+  <h3>O‘zbek alifbosi tartibida saralash</h3>
+  <p>O‘zbek lotin alifbosi: <b>A B D E F G H I J K L M N O P Q R S T U V X Y Z O‘ G‘ Sh Ch Ng</b> va tutuq belgisi (’). E’tibor bering: <b>B dan keyin darhol D</b> (C yo‘q), <b>o‘, g‘, sh, ch</b> — alohida harflar va ular Z dan keyin keladi. Demak, «choy» so‘zi «zebra» dan <b>keyin</b> turishi kerak, Python esa uni «d» dan oldin qo‘yadi.</p>
+  <div class="callout def"><b>G‘oya — kalit funksiya.</b> So‘zni <b>harflar</b> ro‘yxatiga ajratamiz (o‘, g‘, sh, ch — bitta harf; tutuq — tashlab yuboriladi), har bir harfni alifbodagi tartib raqamiga almashtiramiz: «choy» → [27, 13, 22]. Python ro‘yxatlarni chapdan o‘ngga solishtiradi — bizga kerak bo‘lgan aynan shu! <code>sorted(sozlar, key=kalit)</code>.</div>
+  <div class="w-py" data-title="Namuna 2: o‘zbek alifbosi bo‘yicha saralash" data-stdin="choy olma o‘rik zebra shaftoli gilos g‘oz bodom daraxt" data-trace data-desc="Ikkala natijani solishtiring. «Ng» bu namunada soddalik uchun n + g deb olingan.">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+
+def harflar(soz):
+    natija, i = [], 0
+    while i < len(soz):
+        ikki = soz[i:i + 2]
+        if ikki in ("o‘", "g‘", "sh", "ch"):
+            natija.append(ikki)
+            i += 2
+        elif soz[i] in "’'":          # tutuq harf emas
+            i += 1
+        else:
+            natija.append(soz[i])
+            i += 1
+    return natija
+
+def kalit(soz):
+    return [ALIFBO.index(h) if h in ALIFBO else 100 + ord(h[0])
+            for h in harflar(soz.lower())]
+
+sozlar = input().split()
+print("sorted():       ", " ".join(sorted(sozlar)))
+print("o‘zbek alifbosi:", " ".join(sorted(sozlar, key=kalit)))
+print("«choy» kaliti:  ", kalit("choy"))
+  </script></div>
+
+  <h3>Laboratoriya asbobi: affiks parchalagich ✂️</h3>
+  <p>So‘z kiriting va «Qadam» bilan yuring. Tahlilchi uchta «level»dan o‘tadi: <b>KELISHIK → EGALIK → KO‘PLIK</b>. Har levelda qo‘shimchalar uzunidan qisqasiga qarab sinaladi. Ikki rejimni solishtiring: <b>Qoida</b> (o‘zak kamida 3 harf + maxsus shartlar) va <b>Lug‘at</b> (kesilgan qism lug‘atda bo‘lsagina qabul qilinadi).</p>
+  <div class="card" id="a21-mf">
+    <style>
+      #a21-mf .a21-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a21-mf input[type=text]{width:220px;max-width:100%;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:7px 9px;font:1rem var(--f-mono)}
+      #a21-mf .a21-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+      #a21-mf .a21-md.on{outline:2px solid var(--accent)}
+      #a21-mf .a21-lv{display:flex;gap:6px;margin:12px 0 6px;flex-wrap:wrap}
+      #a21-mf .a21-lv span{font:700 .56rem 'Press Start 2P',monospace;padding:6px 8px;border:2px solid var(--line);border-radius:3px;opacity:.45}
+      #a21-mf .a21-lv span.on{opacity:1;border-color:var(--accent);color:var(--accent)}
+      #a21-mf .a21-lv span.ok{opacity:.9}
+      #a21-mf .a21-w{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;align-items:flex-start}
+      #a21-mf .a21-m{display:flex;flex-direction:column;align-items:center;gap:4px}
+      #a21-mf .a21-m b{font:700 1.35rem var(--f-mono);padding:8px 12px;border:3px solid;border-radius:3px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+      #a21-mf .a21-m small{font:600 .6rem var(--f-mono);opacity:.85;text-align:center;max-width:120px}
+      #a21-mf .a21-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
+      #a21-mf .a21-res{font:700 .72rem 'Press Start 2P',monospace;margin-top:10px;line-height:1.7}
+      #a21-mf details{margin-top:10px;font-size:.85rem}
+    </style>
+    <p class="a21-h">AFFIKS PARCHALAGICH · 3 LEVEL</p>
+    <div class="a21-row">
+      <input type="text" value="kitoblarimizda" spellcheck="false" aria-label="So‘z">
+      <button class="btn sm a21-md on" type="button" data-m="qoida">📏 Qoida</button>
+      <button class="btn sm a21-md" type="button" data-m="lugat">📖 Lug‘at</button>
+      <span style="flex:1"></span>
+      <button class="btn sm primary a21-s" type="button">▶ Qadam</button>
+      <button class="btn sm a21-a" type="button">⏩ Avto</button>
+      <button class="btn sm a21-r" type="button">↺ Qayta</button>
+    </div>
+    <div class="a21-row">
+      <button class="btn sm a21-q" type="button">maktabingizga</button>
+      <button class="btn sm a21-q" type="button">o‘quvchilarning</button>
+      <button class="btn sm a21-q" type="button">qishloqqa</button>
+      <button class="btn sm a21-q" type="button">bilimni</button>
+      <button class="btn sm a21-q" type="button">uyida</button>
+      <button class="btn sm a21-q" type="button">yaxshi</button>
+      <button class="btn sm a21-q" type="button">keldi</button>
+    </div>
+    <div class="a21-lv"><span>LEVEL 1 · KELISHIK</span><span>LEVEL 2 · EGALIK</span><span>LEVEL 3 · KO‘PLIK</span></div>
+    <div class="a21-w"></div>
+    <div class="a21-log">«Qadam» ni bosing.</div>
+    <div class="a21-res"></div>
+    <details><summary>Lug‘at (40 ta o‘zak)</summary><p class="a21-lug" style="font-family:var(--f-mono);font-size:.82rem"></p></details>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-mf'); if(!w) return;
+    var inp=w.querySelector('input'), box=w.querySelector('.a21-w'), log=w.querySelector('.a21-log'), res=w.querySelector('.a21-res'), lv=w.querySelectorAll('.a21-lv span');
+    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
+    w.querySelector('.a21-lug').textContent=LUG.join(', ');
+    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['KO‘PLIK',['lar'],'#34D399']];
+    var GL={ning:'QARATQICH',dan:'CHIQISH',ga:'JO‘NALISH',ka:'JO‘NALISH',qa:'JO‘NALISH',ni:'TUSHUM',da:'O‘RIN-PAYT',ingiz:'EGALIK 2-sh. ko‘pl.',imiz:'EGALIK 1-sh. ko‘pl.',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'KO‘PLIK'};
+    var mode='qoida', EV=[], k=-1, timer=null;
+    function ends(s,q){ return s.length>=q.length && s.slice(-q.length)===q; }
+    function L(s){ return Array.from(s).length; }
+    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return 'o‘zak 3 harfdan qisqa bo‘lib qoladi'; if(q==='ka'&&!ends(s,'kka')) return '-ka faqat k dan keyin (tilak+ka)'; if(q==='qa'&&!ends(s,'qqa')) return '-qa faqat q dan keyin (qishloq+qa)'; if(q==='i'&&ends(s,'chi')) return '«-chi» bilan tugagan so‘zda i — o‘zakning qismi'; return ''; }
+    function build(){
+      var s=inp.value.trim().toLowerCase(), parts=[]; EV=[];
+      if(!s) return;
+      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'» lug‘atda bor — qo‘shimchasiz o‘zak.',fin:'ok'}); return; }
+      for(var g=0;g<3;g++){
+        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' qo‘shimchalari ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] sinaladi.'});
+        for(var a=0;a<GR[g][1].length;a++){ var q=GR[g][1][a];
+          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' bor, lekin kesilmaydi: '+r+'.'}); continue; } }
+          else { if(!(ends(s,q)&&L(s)>L(q))) continue; }
+          s=s.slice(0,-q.length); parts.unshift([q,g]);
+          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'» lug‘atda bor ✓':' «'+s+'» lug‘atda yo‘q — davom etamiz.'):'';
+          EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' topildi ('+GL[q]+') → kesildi.'+lug});
+          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'Lug‘atdagi o‘zak topildi — tahlil tugadi.',fin:'ok'}); return; }
+          break; }
+      }
+      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'Uchala level tugadi, lekin lug‘atdagi o‘zak topilmadi → so‘z NOMA’LUM (fe’l, sifat yoki lug‘atda yo‘q so‘z).',fin:'unk'});
+      else EV.push({s:s,parts:parts.slice(),lv:2,note:'Uchala level tugadi. Qoida bo‘yicha o‘zak: «'+s+'».',fin:'ok'});
+    }
+    function draw(){
+      var e=k>=0?EV[k]:{s:inp.value.trim().toLowerCase(),parts:[],lv:-2};
+      lv.forEach(function(x,i){ x.className=(i===e.lv?'on':(e.lv>i||e.fin?'ok':'')); });
+      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'O‘ZAK')+'</small></div>';
+      e.parts.forEach(function(p){ var c=GR[p[1]][2]; h+='<div class="a21-m"><b style="border-color:'+c+';color:'+c+'">'+p[0]+'</b><small>'+GL[p[0]]+'</small></div>'; });
+      box.innerHTML=h;
+      if(k>=0) log.textContent=e.note;
+      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? NOMA’LUM SO‘Z</span>':'');
+    }
+    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Lug‘at')+'. «Qadam» ni bosing.'; }
+    function step(){ if(k+1>=EV.length){ stop(); return; } k++; draw(); if(k+1>=EV.length) stop(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Avto'; }
+    w.querySelector('.a21-s').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,700); });
+    w.querySelector('.a21-r').addEventListener('click',reset);
+    w.querySelectorAll('.a21-md').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a21-md').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
+    w.querySelectorAll('.a21-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.textContent; reset(); }); });
+    inp.addEventListener('input',reset); reset();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. Qoidaga asoslangan stemmer</h3>
+  <ol class="steps">
+    <li><div class="st-title">Uchta ro‘yxat — uchta level</div><p><code>KELISHIK</code>, <code>EGALIK</code>, <code>KOPLIK</code>. Har bir ro‘yxatda uzun qo‘shimchalar oldin turadi. Bu ayniqsa qisqa qo‘shimcha uzunining oxiri bo‘lganda muhim: «i» — «si» ning oxiri, shuning uchun «i» oldin tekshirilsa, «bolasi» → «bolas» + «i» bo‘lib qoladi.</p></li>
+    <li><div class="st-title">Har levelda ko‘pi bilan bitta qo‘shimcha</div><p>Mos kelgani topilishi bilan kesamiz va <code>break</code> — keyingi levelga o‘tamiz.</p></li>
+    <li><div class="st-title">Himoya shartlari</div><p><code>mumkin(s, q)</code>: o‘zak kamida 3 harf qolsin; «-ka» faqat «kka», «-qa» faqat «qqa» bilan tugaganda; «-chi» bilan tugagan so‘zdan «-i» kesilmaydi (o‘quvchi, ishchi).</p></li>
+    <li><div class="st-title">Cheklovlar</div><p>«uyda» (o‘zak 2 harf) kesilmaydi — <b>yetarsiz kesish</b> (under-stemming); «bilim», «yaxshi» kesiladi — <b>ortiqcha kesish</b> (over-stemming). Buni keyingi namunada lug‘at bilan tuzatamiz.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: qoida stemmeri" data-stdin="kitoblarimizda bolalarning daftarini qishloqqa o‘quvchilari uyda bilim yaxshi" data-trace data-desc="Oxirgi uchta so‘zga e’tibor bering — qoida qayerda adashdi?">
+  <script type="text/plain" class="kod">
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+
+def mumkin(s, q):
+    if not s.endswith(q) or len(s) - len(q) < 3:
+        return False
+    if q == "ka":
+        return s.endswith("kka")
+    if q == "qa":
+        return s.endswith("qqa")
+    if q == "i":
+        return not s.endswith("chi")
+    return True
+
+def ozak(soz):
+    s, qism = soz.lower(), []
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if mumkin(s, q):
+                s = s[:-len(q)]
+                qism.insert(0, q)
+                break
+    return s, qism
+
+for soz in input().split():
+    s, q = ozak(soz)
+    print(soz, "→", " + ".join([s] + q))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Lug‘atga asoslangan tahlil</h3>
+  <p>Haqiqiy morfologik tahlilchilar <b>leksikon</b> (o‘zaklar lug‘ati) bilan ishlaydi. G‘oya: so‘zning o‘zi lug‘atda bo‘lsa — tayyor. Aks holda qo‘shimchalarni level bo‘yicha kesib boramiz va har kesishdan keyin «qolgan qism lug‘atdami?» deb so‘raymiz. Birinchi topilgan (eng uzun) o‘zak — javob. Hech biri topilmasa — so‘z noma’lum (<code>None</code>). Lug‘at — <code>set</code>, shuning uchun har bir tekshiruv O(1).</p>
+  <div class="w-py" data-title="Namuna 4: lug‘at + qo‘shimchalar" data-stdin="kitoblarimizda maktabingizga uyida bilimni yaxshi keldi qishloqqa" data-trace data-desc="Qoida stemmeri bilan solishtiring: uyida, bilimni, yaxshi, keldi qanday tahlil qilindi?">
+  <script type="text/plain" class="kod">
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "uy", "bilim", "qishloq", "til", "bola", "daftar"}
+
+def tahlil(soz):
+    s, qism = soz.lower(), []
+    if s in LUGAT:
+        return s, []
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if s.endswith(q) and len(s) > len(q):
+                s = s[:-len(q)]
+                qism.insert(0, q)
+                if s in LUGAT:
+                    return s, qism
+                break
+    return None, []
+
+for soz in input().split():
+    s, q = tahlil(soz)
+    print(f"{soz} → {s} {q}" if s else f"{soz} → ? (noma’lum)")
+  </script></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">📏 Qoida (stemming)</h4><p>+ lug‘at kerak emas, har qanday so‘zga ishlaydi<br>+ juda tez va sodda<br>− «bilim» → bil, «yaxshi» → yaxsh (ortiqcha kesish)<br>− «uyda» kesilmaydi (yetarsiz kesish)</p></div>
+    <div class="card"><h4 style="margin-top:0">📖 Lug‘at (lemmatizatsiyaga yaqin)</h4><p>+ natija har doim haqiqiy o‘zak<br>+ noma’lum so‘zni «noma’lum» deb biladi<br>− lug‘at katta bo‘lishi kerak (o‘n minglab o‘zak)<br>− lug‘atda yo‘q yangi so‘zlarni tahlil qilmaydi</p></div>
+  </div>
+  <div class="callout info"><b>Amalda-chi?</b> Zamonaviy tizimlar ikkala yondashuvni birlashtiradi: katta leksikon + qo‘shimchalar qoidalari (ko‘pincha chekli avtomatlar ko‘rinishida — 20-laboratoriyadagi avtomatlarni eslang!) + statistik yoki neyron modellar. O‘zbek tili uchun ham shunday ochiq morfologik tahlilchilar ishlab chiqilmoqda.</div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq — har biri konveyerning bitta bosqichi. Ularni keyin Boss level’da birlashtirasiz, shuning uchun har birini alohida funksiya qilib yozish tavsiya etiladi. Tokenizator — 18-laboratoriyadagi qoida (JOIN = <code>'`‘’ʻʼ-</code>).</p>
+
+  <div class="w-py" data-title="1. Chastota: top-3" data-desc="Matnni tokenlang (kichik harfda) va eng ko‘p uchragan 3 ta so‘zni «so‘z: k» ko‘rinishida chiqaring. Teng bo‘lsa — sorted() tartibida (alifbo)." data-stdin="Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!">
+  <script type="text/plain" class="kod">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"kitob: 3\no‘qing: 2\nbilim: 1"},{"in":"Men sen u. Men sen. Men","out":"men: 3\nsen: 2\nu: 1"},{"in":"d c b a","out":"a: 1\nb: 1\nc: 1","nom":"hammasi teng — alifbo"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+T, bufer = [], ""
+for i in range(len(matn)):
+    c = matn[i]
+    if c.isalnum() or (c in JOIN and 0 < i < len(matn) - 1 and matn[i-1].isalnum() and matn[i+1].isalnum()):
+        bufer += c
+    elif bufer:
+        T.append(bufer.lower())
+        bufer = ""
+if bufer:
+    T.append(bufer.lower())
+sanoq = {}
+for t in T:
+    sanoq[t] = sanoq.get(t, 0) + 1
+for s in sorted(sanoq, key=lambda s: (-sanoq[s], s))[:3]:
+    print(f"{s}: {sanoq[s]}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Stop-so‘zlarni chiqarish" data-desc="Matnni tokenlang (kichik harfda), STOP to‘plamidagi so‘zlarni olib tashlang. Ikki qator: «Qoldi: m/n» (m — qolgan, n — jami tokenlar) va qolgan so‘zlar bo‘sh joy bilan." data-stdin="Bu kitob juda qiziqarli va foydali">
+  <script type="text/plain" class="kod">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "lekin", "yoki",
+        "deb", "juda", "eng", "har", "shu", "men", "biz", "siz", "ular"}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali","out":"Qoldi: 3/6\nkitob qiziqarli foydali"},{"in":"Men va sen, u va biz","out":"Qoldi: 1/6\nsen"},{"in":"Algoritmlar nazariyasi fani","out":"Qoldi: 3/3\nalgoritmlar nazariyasi fani","nom":"stop-so‘z yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "lekin", "yoki",
+        "deb", "juda", "eng", "har", "shu", "men", "biz", "siz", "ular"}
+T, bufer = [], ""
+for i in range(len(matn)):
+    c = matn[i]
+    if c.isalnum() or (c in JOIN and 0 < i < len(matn) - 1 and matn[i-1].isalnum() and matn[i+1].isalnum()):
+        bufer += c
+    elif bufer:
+        T.append(bufer.lower())
+        bufer = ""
+if bufer:
+    T.append(bufer.lower())
+qoldi = [t for t in T if t not in STOP]
+print(f"Qoldi: {len(qoldi)}/{len(T)}")
+print(" ".join(qoldi))
+  </script></div>
+
+  <div class="w-py" data-title="3. O‘zbek alifbosi bo‘yicha saralash" data-desc="Bir qatorda kichik harfli so‘zlar kiritiladi. Ularni o‘zbek alifbosi tartibida (o‘, g‘, sh, ch — alohida harflar, z dan keyin shu tartibda; tutuq hisobga olinmaydi) saralab, bo‘sh joy bilan chiqaring." data-stdin="olma o‘rik zebra shaftoli gilos g‘oz choy">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma o‘rik zebra shaftoli gilos g‘oz choy","out":"gilos olma zebra o‘rik g‘oz shaftoli choy"},{"in":"sabzi shahar sut chiroq","out":"sabzi sut shahar chiroq","nom":"s va sh"},{"in":"o‘zbek oila ota o‘g‘il","out":"oila ota o‘zbek o‘g‘il"},{"in":"ta’lim tarix tabiat","out":"tabiat ta’lim tarix","nom":"tutuq e’tiborsiz"}]</script>
+  <script type="text/plain" class="yechim">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+sozlar = input().split()
+
+def kalit(soz):
+    natija, i = [], 0
+    while i < len(soz):
+        if soz[i:i + 2] in ("o‘", "g‘", "sh", "ch"):
+            natija.append(ALIFBO.index(soz[i:i + 2]))
+            i += 2
+        elif soz[i] in "’'":
+            i += 1
+        else:
+            h = soz[i]
+            natija.append(ALIFBO.index(h) if h in ALIFBO else 100 + ord(h))
+            i += 1
+    return natija
+
+print(" ".join(sorted(sozlar, key=kalit)))
+  </script></div>
+
+  <div class="w-py" data-title="4. Harflar va belgilar" data-desc="So‘z kiritiladi. Undagi harflar sonini (o‘, g‘, sh, ch — bitta harf; tutuq ’ — harf emas; katta-kichik farqsiz) va belgilar sonini (len) chiqaring: «Harflar: h» va «Belgilar: b»." data-stdin="sho‘rva">
+  <script type="text/plain" class="kod">
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"sho‘rva","out":"Harflar: 5\nBelgilar: 7"},{"in":"choyxona","out":"Harflar: 7\nBelgilar: 8"},{"in":"ta’lim","out":"Harflar: 5\nBelgilar: 6","nom":"tutuq"},{"in":"g‘isht","out":"Harflar: 4\nBelgilar: 6"},{"in":"Shoshilinch","out":"Harflar: 8\nBelgilar: 11","nom":"bosh harf Sh"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+s = soz.lower()
+harf, i = 0, 0
+while i < len(s):
+    if s[i:i + 2] in ("o‘", "g‘", "sh", "ch"):
+        harf += 1
+        i += 2
+    elif s[i] in "’'":
+        i += 1
+    else:
+        harf += 1
+        i += 1
+print("Harflar:", harf)
+print("Belgilar:", len(soz))
+  </script></div>
+
+  <div class="w-py" data-title="5. Qoida stemmeri" data-desc="Namuna 3 dagi qoidalarni o‘zingiz yozing (o‘zak ≥ 3 harf; -ka faqat «kka», -qa faqat «qqa» bilan tugaganda; «chi» bilan tugagan so‘zdan -i kesilmaydi). Har bir so‘z uchun «so‘z → o‘zak + q1 + q2» qatorini chiqaring (o‘zak kichik harfda)." data-stdin="kitoblarimizda maktabga qishloqqa">
+  <script type="text/plain" class="kod">
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabga qishloqqa","out":"kitoblarimizda → kitob + lar + imiz + da\nmaktabga → maktab + ga\nqishloqqa → qishloq + qa"},{"in":"bolalarning daftarini tilakka","out":"bolalarning → bola + lar + ning\ndaftarini → daftar + i + ni\ntilakka → tilak + ka"},{"in":"o‘quvchilari o‘quvchi uyda","out":"o‘quvchilari → o‘quvchi + lar + i\no‘quvchi → o‘quvchi\nuyda → uyda","nom":"-chi va qisqa o‘zak"},{"in":"Andijondan katta","out":"Andijondan → andijon + dan\nkatta → katta","nom":"katta ≠ kat + ta"}]</script>
+  <script type="text/plain" class="yechim">
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+
+def mumkin(s, q):
+    if not s.endswith(q) or len(s) - len(q) < 3:
+        return False
+    if q == "ka":
+        return s.endswith("kka")
+    if q == "qa":
+        return s.endswith("qqa")
+    if q == "i":
+        return not s.endswith("chi")
+    return True
+
+for soz in input().split():
+    s, qism = soz.lower(), []
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if mumkin(s, q):
+                s = s[:-len(q)]
+                qism.insert(0, q)
+                break
+    print(soz, "→", " + ".join([s] + qism))
+  </script></div>
+
+  <div class="w-py" data-title="6. Kelishikni aniqlash" data-desc="Bir qatorda otlar kiritiladi. Har biri uchun «so‘z: kelishik» chiqaring: -ning → qaratqich, -dan → chiqish, -ni → tushum, -ga/-kka/-qqa → jo‘nalish, -da → o‘rin-payt, qolganlari → bosh. Tekshiruv tartibiga e’tibor bering (-dan va -da!)." data-stdin="Andijondan Toshkentga kitobni do‘stimning uyida">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijondan Toshkentga kitobni do‘stimning uyida","out":"Andijondan: chiqish\nToshkentga: jo‘nalish\nkitobni: tushum\ndo‘stimning: qaratqich\nuyida: o‘rin-payt"},{"in":"tilakka qishloqqa maktab","out":"tilakka: jo‘nalish\nqishloqqa: jo‘nalish\nmaktab: bosh"},{"in":"darsdan darsda dars","out":"darsdan: chiqish\ndarsda: o‘rin-payt\ndars: bosh","nom":"-dan / -da tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+for soz in input().split():
+    s = soz.lower()
+    if s.endswith("ning"):
+        k = "qaratqich"
+    elif s.endswith("dan"):
+        k = "chiqish"
+    elif s.endswith("ni"):
+        k = "tushum"
+    elif s.endswith(("ga", "kka", "qqa")):
+        k = "jo‘nalish"
+    elif s.endswith("da"):
+        k = "o‘rin-payt"
+    else:
+        k = "bosh"
+    print(f"{soz}: {k}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Lug‘atga asoslangan tahlil" data-desc="Namuna 4 algoritmini yozing (LUGAT berilgan). Har bir so‘z uchun «so‘z → o‘zak [q1, q2]» (qo‘shimcha bo‘lmasa — «so‘z → o‘zak []»), lug‘atdagi o‘zak topilmasa — «so‘z → ?» chiqaring." data-stdin="kitoblarimizda maktabingizga uyida">
+  <script type="text/plain" class="kod">
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "o‘qituvchi", "dars", "bola", "til", "ona", "ota", "uy",
+         "ish", "bilim", "ta’lim", "talaba", "universitet", "shahar", "qishloq", "daftar",
+         "qalam", "do‘st", "kun", "yil", "vatan", "xalq", "so‘z", "gap", "matn", "lug‘at",
+         "olma", "tilak", "sinf", "xona", "kompyuter", "dastur", "andijon", "o‘zbek",
+         "tarix", "kelajak", "fan", "algoritm"}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabingizga uyida","out":"kitoblarimizda → kitob [lar, imiz, da]\nmaktabingizga → maktab [ingiz, ga]\nuyida → uy [i, da]"},{"in":"bilimni ta’limda keldi","out":"bilimni → bilim [ni]\nta’limda → ta’lim [da]\nkeldi → ?","nom":"ortiqcha kesish yo‘q, fe’l — noma’lum"},{"in":"o‘quvchilarning qishloqqa tilakka","out":"o‘quvchilarning → o‘quvchi [lar, ning]\nqishloqqa → qishloq [qa]\ntilakka → tilak [ka]"},{"in":"shahri Andijon","out":"shahri → ?\nAndijon → andijon []","nom":"tovush tushishi — cheklov"}]</script>
+  <script type="text/plain" class="yechim">
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "o‘qituvchi", "dars", "bola", "til", "ona", "ota", "uy",
+         "ish", "bilim", "ta’lim", "talaba", "universitet", "shahar", "qishloq", "daftar",
+         "qalam", "do‘st", "kun", "yil", "vatan", "xalq", "so‘z", "gap", "matn", "lug‘at",
+         "olma", "tilak", "sinf", "xona", "kompyuter", "dastur", "andijon", "o‘zbek",
+         "tarix", "kelajak", "fan", "algoritm"}
+
+def tahlil(soz):
+    s, qism = soz.lower(), []
+    if s in LUGAT:
+        return s, []
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if s.endswith(q) and len(s) > len(q):
+                s = s[:-len(q)]
+                qism.insert(0, q)
+                if s in LUGAT:
+                    return s, qism
+                break
+    return None, []
+
+for soz in input().split():
+    s, q = tahlil(soz)
+    if s:
+        print(f"{soz} → {s} [{', '.join(q)}]")
+    else:
+        print(f"{soz} → ?")
+  </script></div>
+
+  <div class="w-py" data-title="8. O‘zaklar bo‘yicha guruhlash" data-desc="Matnni tokenlang, har bir tokenni lug‘at bilan tahlil qiling (noma’lum bo‘lsa — tokenning o‘zi kichik harfda). O‘zaklar sonini sanab, o‘zbek alifbosi tartibida «o‘zak: k» ko‘rinishida chiqaring." data-stdin="Kitob — bilim manbai. Kitoblarimiz ko‘p, kitobni o‘qing! Bilimlar kitobda.">
+  <script type="text/plain" class="kod">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "bilim", "uy", "do‘st", "til", "ona", "xalq"}
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitoblarimiz ko‘p, kitobni o‘qing! Bilimlar kitobda.","out":"bilim: 2\nkitob: 4\nko‘p: 1\nmanbai: 1\no‘qing: 1"},{"in":"Maktabga bordim. Maktabimiz katta, maktabda do‘stlarim ko‘p.","out":"bordim: 1\ndo‘st: 1\nkatta: 1\nko‘p: 1\nmaktab: 3"},{"in":"Uy uyda uyimiz","out":"uy: 3"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "bilim", "uy", "do‘st", "til", "ona", "xalq"}
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i-1].isalnum() and s[i+1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:
+        natija.append(bufer)
+    return natija
+
+def tahlil(soz):
+    s = soz.lower()
+    if s in LUGAT:
+        return s
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if s.endswith(q) and len(s) > len(q):
+                s = s[:-len(q)]
+                if s in LUGAT:
+                    return s
+                break
+    return None
+
+def kalit(soz):
+    natija, i = [], 0
+    while i < len(soz):
+        if soz[i:i + 2] in ("o‘", "g‘", "sh", "ch"):
+            natija.append(ALIFBO.index(soz[i:i + 2]))
+            i += 2
+        elif soz[i] in "’'":
+            i += 1
+        else:
+            natija.append(ALIFBO.index(soz[i]) if soz[i] in ALIFBO else 100 + ord(soz[i]))
+            i += 1
+    return natija
+
+sanoq = {}
+for t in tokenlar(matn):
+    k = tahlil(t) or t.lower()
+    sanoq[k] = sanoq.get(k, 0) + 1
+for s in sorted(sanoq, key=kalit):
+    print(f"{s}: {sanoq[s]}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>qisqa qo‘shimcha uzunidan oldin: <code>["i", "si"]</code></td><td>«bolasi» → «bolas» + «i» (o‘zak buziladi)</td><td>uzunidan qisqasiga: <code>["si", "i"]</code></td></tr>
+    <tr><td>levelda topgandan keyin <code>break</code> yo‘q</td><td>bir guruhdan bir nechta qo‘shimcha kesilib, o‘zak «yeyilishi» mumkin (so‘zda ikkita kelishik bo‘lmaydi)</td><td>har levelda ko‘pi bilan bitta</td></tr>
+    <tr><td>tahlilni chapdan boshlash</td><td>qo‘shimchalar topilmaydi yoki o‘zak buziladi</td><td>o‘ngdan chapga: kelishik → egalik → ko‘plik</td></tr>
+    <tr><td>stop-so‘zlar ro‘yxat (<code>list</code>) da</td><td>katta matnda sekin — har tekshiruv O(k)</td><td><code>set</code> — O(1)</td></tr>
+    <tr><td><code>sorted(sozlar)</code> o‘zbek so‘zlari uchun</td><td>o‘, g‘, sh, ch noto‘g‘ri joyda</td><td><code>sorted(sozlar, key=kalit)</code></td></tr>
+    <tr><td>tahlildan oldin <code>lower()</code> qilmaslik</td><td>«Kitoblar» lug‘atda topilmaydi</td><td>tokenlarni kichik harfga o‘tkazish</td></tr>
+    <tr><td>normallashsiz lug‘at qidiruvi</td><td>«o'quvchi» (') lug‘atdagi «o‘quvchi» (‘) ga mos kelmaydi</td><td>avval apostrof normalizatsiyasi (18-lab)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: stemmer" data-desc="Qoida stemmeri (o‘zak ≥ 3) noto‘g‘ri ishlayapti. 3 ta xatoni toping: qo‘shimchalar tartibi, level tartibi va break." data-stdin="maktabdan kitoblarini">
+  <script type="text/plain" class="kod">
+KELISHIK = ["da", "dan", "ning", "ni", "ga"]
+EGALIK = ["i", "si", "im", "ing", "imiz"]
+KOPLIK = ["lar"]
+
+for soz in input().split():
+    s, qism = soz, []
+    for guruh in (KOPLIK, EGALIK, KELISHIK):
+        for q in guruh:
+            if s.endswith(q) and len(s) - len(q) >= 3:
+                s = s[:-len(q)]
+                qism.insert(0, q)
+    print(soz, "→", " + ".join([s] + qism))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maktabdan kitoblarini","out":"maktabdan → maktab + dan\nkitoblarini → kitob + lar + i + ni"},{"in":"daftarimizning","out":"daftarimizning → daftar + imiz + ning"},{"in":"bolasining","out":"bolasining → bola + si + ning","nom":"si va i tartibi"}]</script>
+  <script type="text/plain" class="yechim">
+KELISHIK = ["ning", "dan", "ni", "ga", "da"]
+EGALIK = ["imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+
+for soz in input().split():
+    s, qism = soz, []
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if s.endswith(q) and len(s) - len(q) >= 3:
+                s = s[:-len(q)]
+                qism.insert(0, q)
+                break
+    print(soz, "→", " + ".join([s] + qism))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Final boss" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Final boss: «O‘zbek matni tahlilchisi» — mini loyiha 🏆</h3>
+    <p>Bu — butun kurs bo‘yicha yakuniy loyiha. Siz kichik, lekin haqiqiy <b>lingvistik tahlil tizimi</b>ni yaratasiz: u istalgan o‘zbek matnini oladi va uning «lingvistik pasporti»ni chiqaradi. <span class="xp">+150 XP</span></p>
+    <h4>Loyiha bosqichlari</h4>
+    <ol class="num-list">
+      <li><b>Tokenlash va gaplar</b> — 18-laboratoriya funksiyalari (gaplar: . ! ? guruhi — bitta gap oxiri).</li>
+      <li><b>Statistika</b> — tokenlar soni, noyob so‘zshakllar soni (kichik harfda), leksik xilma-xillik = noyob / jami (2 xona).</li>
+      <li><b>Stop-so‘zlar</b> — STOP to‘plamidagi tokenlarni chiqarib, «mazmunli so‘zlar» sonini toping.</li>
+      <li><b>Morfologiya</b> — har bir mazmunli so‘zni lug‘at bilan tahlil qiling; nechtasi tanilganini sanang.</li>
+      <li><b>Chastota</b> — mazmunli so‘zlarni o‘zaklar bo‘yicha sanang (noma’lum so‘z — o‘zi); eng ko‘p 5 tasi: soni bo‘yicha kamayish, teng bo‘lsa — <b>o‘zbek alifbosi</b> bo‘yicha.</li>
+      <li><b>Lug‘at</b> — tanilgan o‘zaklarning noyob ro‘yxati o‘zbek alifbosi tartibida.</li>
+    </ol>
+    <p><b>Chiqish formati (8 qator):</b></p>
+    <pre class="code">Gaplar: 3
+Tokenlar: 9
+Noyob so‘zshakllar: 9
+Leksik xilma-xillik: 1.00
+Mazmunli so‘zlar: 8
+Tanilgan: 5/8
+Top o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)
+O‘zaklar (alifbo): ona, til, xalq</pre>
+    <p>(Misol «Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.» matni uchun.) Shablonda lug‘at, stop-so‘zlar va qo‘shimchalar berilgan — siz funksiyalarni yozib, ularni birlashtirasiz.</p>
+    <div class="w-py" data-title="O‘zbek matni tahlilchisi" data-stdin="Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz." data-rows="22">
+    <script type="text/plain" class="kod">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "lekin", "yoki",
+        "deb", "juda", "eng", "har", "shu", "men", "biz", "siz", "ular"}
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "o‘qituvchi", "dars", "bola", "til", "ona", "ota", "uy",
+         "ish", "bilim", "ta’lim", "talaba", "universitet", "shahar", "qishloq", "daftar",
+         "qalam", "do‘st", "kun", "yil", "vatan", "xalq", "so‘z", "gap", "matn", "lug‘at",
+         "olma", "tilak", "sinf", "xona", "kompyuter", "dastur", "andijon", "o‘zbek",
+         "tarix", "kelajak", "fan", "algoritm"}
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+
+def tokenlar(s): ...
+def gaplar_soni(s): ...
+def tahlil(soz): ...      # o‘zak yoki None
+def kalit(soz): ...       # o‘zbek alifbosi kaliti
+
+# hisobotni chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 5/8\nTop o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)\nO‘zaklar (alifbo): ona, til, xalq"},{"in":"Andijon — qadimiy shahar. Andijonda ko‘p maktab va universitet bor. Maktablarda o‘quvchilar kitob o‘qiydi, universitetda esa talabalar bilim oladi. Kitoblar — bilim manbai!","out":"Gaplar: 4\nTokenlar: 21\nNoyob so‘zshakllar: 20\nLeksik xilma-xillik: 0.95\nMazmunli so‘zlar: 19\nTanilgan: 13/19\nTop o‘zaklar: andijon (2), bilim (2), kitob (2), maktab (2), universitet (2)\nO‘zaklar (alifbo): andijon, bilim, kitob, maktab, talaba, universitet, o‘quvchi, shahar","nom":"o‘ va sh — z dan keyin"},{"in":"Algoritm va dastur. Dasturlar algoritmlardan iborat. Algoritmni o‘qituvchi tushuntirdi.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 6/8\nTop o‘zaklar: algoritm (3), dastur (2), iborat (1), tushuntirdi (1), o‘qituvchi (1)\nO‘zaklar (alifbo): algoritm, dastur, o‘qituvchi"}]</script>
+    <script type="text/plain" class="yechim">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "lekin", "yoki",
+        "deb", "juda", "eng", "har", "shu", "men", "biz", "siz", "ular"}
+KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
+EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
+KOPLIK = ["lar"]
+LUGAT = {"kitob", "maktab", "o‘quvchi", "o‘qituvchi", "dars", "bola", "til", "ona", "ota", "uy",
+         "ish", "bilim", "ta’lim", "talaba", "universitet", "shahar", "qishloq", "daftar",
+         "qalam", "do‘st", "kun", "yil", "vatan", "xalq", "so‘z", "gap", "matn", "lug‘at",
+         "olma", "tilak", "sinf", "xona", "kompyuter", "dastur", "andijon", "o‘zbek",
+         "tarix", "kelajak", "fan", "algoritm"}
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i-1].isalnum() and s[i+1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer.lower())
+            bufer = ""
+    if bufer:
+        natija.append(bufer.lower())
+    return natija
+
+def gaplar_soni(s):
+    soni, qism = 0, ""
+    for i in range(len(s)):
+        if s[i] in ".!?":
+            if i + 1 == len(s) or s[i + 1] not in ".!?":
+                soni += 1
+                qism = ""
+        else:
+            qism += s[i]
+    if qism.strip():
+        soni += 1
+    return soni
+
+def tahlil(soz):
+    s = soz
+    if s in LUGAT:
+        return s
+    for guruh in (KELISHIK, EGALIK, KOPLIK):
+        for q in guruh:
+            if s.endswith(q) and len(s) > len(q):
+                s = s[:-len(q)]
+                if s in LUGAT:
+                    return s
+                break
+    return None
+
+def kalit(soz):
+    natija, i = [], 0
+    while i < len(soz):
+        if soz[i:i + 2] in ("o‘", "g‘", "sh", "ch"):
+            natija.append(ALIFBO.index(soz[i:i + 2]))
+            i += 2
+        elif soz[i] in "’'":
+            i += 1
+        else:
+            natija.append(ALIFBO.index(soz[i]) if soz[i] in ALIFBO else 100 + ord(soz[i]))
+            i += 1
+    return natija
+
+T = tokenlar(matn)
+noyob = len(set(T))
+M = [t for t in T if t not in STOP]
+sanoq, tanilgan, ozaklar = {}, 0, set()
+for t in M:
+    oz = tahlil(t)
+    if oz:
+        tanilgan += 1
+        ozaklar.add(oz)
+    k = oz if oz else t
+    sanoq[k] = sanoq.get(k, 0) + 1
+top = sorted(sanoq, key=lambda s: (-sanoq[s], kalit(s)))[:5]
+print("Gaplar:", gaplar_soni(matn))
+print("Tokenlar:", len(T))
+print("Noyob so‘zshakllar:", noyob)
+print(f"Leksik xilma-xillik: {noyob / len(T):.2f}")
+print("Mazmunli so‘zlar:", len(M))
+print(f"Tanilgan: {tanilgan}/{len(M)}")
+print("Top o‘zaklar:", ", ".join(f"{s} ({sanoq[s]})" for s in top))
+print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
+    </script></div>
+    <h4>Loyihani kengaytirish (qo‘shimcha XP uchun, ixtiyoriy)</h4>
+    <ul>
+      <li>Apostrof normalizatsiyasini qo‘shing (18-lab) — «ko'p» va «ko‘p» bitta so‘z bo‘lsin. <span class="xp">+20 XP</span></li>
+      <li>Unli bilan tugagan o‘zaklar uchun qisqa egalik shakllari: bola<b>m</b>, bola<b>ng</b>, bola<b>miz</b>. <span class="xp">+20 XP</span></li>
+      <li>Tovush tushishi: shahar → shahri, og‘iz → og‘zi (istisnolar lug‘ati). <span class="xp">+30 XP</span></li>
+      <li>Lug‘atni 300+ o‘zakka kengaytiring va tanilish foizini ikki xil matnda solishtiring. <span class="xp">+30 XP</span></li>
+      <li>Noma’lum so‘zlar uchun eng yaqin lug‘at so‘zini Levenshteyn masofasi bilan taklif qiling (17-lab). <span class="xp">+40 XP</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" data-toc="Loyiha himoyasi" data-sub="Topshirish">
+  <h2>Laboratoriya hisoboti va loyiha himoyasi</h2>
+  <p>Yakuniy laboratoriya ishi <b>mini loyiha</b> sifatida himoya qilinadi: hisobot + 3–5 daqiqalik taqdimot (ekranda dasturni ishlatib ko‘rsatish).</p>
+  <ul class="checklist">
+    <li data-pts="10">Titul, ish maqsadi, konveyer sxemasi (blok-sxema yoki psevdokod)</li>
+    <li data-pts="15">Affiks parchalagich tajribasi: 6 ta so‘z, ikki rejim natijalari jadvali va xulosa</li>
+    <li data-pts="25">8 ta mustaqil topshiriq kodi va 🧪 natijalari</li>
+    <li data-pts="25">Final boss: kamida 3 ta haqiqiy matnda (yangilik, badiiy, ilmiy) tahlil natijalari</li>
+    <li data-pts="15">Xatolar tahlili: ortiqcha / yetarsiz kesishga 3 tadan misol va sabablari</li>
+    <li data-pts="10">Taqdimot: dasturni jonli ko‘rsatish va 2 ta savolga javob</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Morfologik tahlilda qo‘shimchalar qaysi tartibda kesiladi?","o":["kelishik → egalik → ko‘plik","ko‘plik → egalik → kelishik","egalik → kelishik → ko‘plik","tartib muhim emas"],"a":0,"e":"So‘z oxiridan boshlab: kitob-lar-imiz-<b>da</b> — oxirgi qo‘shimcha (kelishik) birinchi kesiladi."},
+   {"q":"Nega EGALIK ro‘yxatida «si» «i» dan oldin turishi kerak?","o":["«bolasi» → «bola + si» bo‘lishi uchun (aks holda «bolas + i»)","Alifbo tartibi uchun","«i» kamroq uchraydi","Python talabi"],"a":0,"e":"«i» — «si» ning oxiri. Ro‘yxat birinchi mos kelganida to‘xtaydi, shuning uchun uzunroq qo‘shimcha oldin tekshirilishi kerak."},
+   {"q":"«bilim» so‘zini qoida stemmeri «bil + im» deb ajratdi. Bu qanday xato?","o":["Ortiqcha kesish (over-stemming)","Yetarsiz kesish (under-stemming)","Tokenizatsiya xatosi","Saralash xatosi"],"a":0,"e":"O‘zakning bir qismi qo‘shimcha deb kesib tashlandi. Lug‘atga asoslangan tahlil bu xatoni tuzatadi."},
+   {"q":"O‘zbek alifbosi bo‘yicha qaysi tartib to‘g‘ri?","o":["zebra, o‘rik, g‘oz, shaftoli, choy","choy, g‘oz, o‘rik, shaftoli, zebra","o‘rik, zebra, g‘oz, choy, shaftoli","g‘oz, o‘rik, choy, shaftoli, zebra"],"a":0,"e":"Alifbo oxiri: … X Y Z O‘ G‘ Sh Ch Ng."},
+   {"q":"Matnda 200 ta token va 150 ta noyob so‘zshakl bor. Leksik xilma-xillik (TTR) qancha?","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Matnni lingvistik tahlil qilish konveyeri qanday bosqichlardan iborat?</summary><p>Normallash, tokenlash, gaplarga ajratish, stop-so‘zlarni chiqarish, morfologik tahlil, chastota hisoblash, saralash va hisobot chiqarish. Har bir bosqich oldingisining natijasidan foydalanadi.</p></details>
+    <details class="qa"><summary>Agglyutinativ til nima va u morfologik tahlilni qanday qiyinlashtiradi?</summary><p>So‘zlar o‘zakka ketma-ket qo‘shimchalar ulash orqali hosil bo‘ladigan til. Bitta o‘zakdan yuzlab so‘zshakllar paydo bo‘ladi, shuning uchun chastota va qidiruv uchun avval o‘zakni ajratish kerak.</p></details>
+    <details class="qa"><summary>O‘zbek tilida otga qo‘shimchalar qaysi tartibda qo‘shiladi va tahlil qaysi tartibda bajariladi?</summary><p>O‘zak + ko‘plik + egalik + kelishik. Tahlil teskari — oxiridan: kelishik, egalik, ko‘plik.</p></details>
+    <details class="qa"><summary>Stemming va lug‘atga asoslangan tahlil (lemmatizatsiya) farqi nimada?</summary><p>Stemming qoidalar bo‘yicha qo‘shimchalarni kesadi va haqiqiy bo‘lmagan «o‘zak» berishi mumkin. Lug‘atga asoslangan tahlil natijani o‘zaklar lug‘ati bilan tekshiradi — aniqroq, lekin lug‘at kerak.</p></details>
+    <details class="qa"><summary>Ortiqcha va yetarsiz kesishga misol keltiring.</summary><p>Ortiqcha: bilim → bil, yaxshi → yaxsh. Yetarsiz: uyda → uyda (o‘zak juda qisqa), shahri → shahri (tovush tushishi).</p></details>
+    <details class="qa"><summary>Nega Python’ning standart sorted() funksiyasi o‘zbek so‘zlari uchun yaramaydi va bu qanday hal qilinadi?</summary><p>U belgilar kodlari bo‘yicha saralaydi: o‘, g‘, sh, ch alohida harf ekanini bilmaydi. Yechim — so‘zni harflarga ajratib, alifbodagi tartib raqamlari ro‘yxatini qaytaruvchi kalit funksiya.</p></details>
+    <details class="qa"><summary>Chastota lug‘atini tuzish va stop-so‘zlarni tekshirishda qaysi ma’lumotlar tuzilmalari ishlatiladi va nima uchun?</summary><p>dict (xesh-jadval) — har bir so‘z sanog‘ini O(1) da yangilash uchun; set — stop-so‘z yoki lug‘atda borligini O(1) da tekshirish uchun.</p></details>
+    <details class="qa"><summary>Leksik xilma-xillik nimani ko‘rsatadi?</summary><p>Noyob so‘zshakllar sonining jami tokenlarga nisbati. Qiymat yuqori bo‘lsa, matnda so‘zlar kam takrorlanadi (boy leksika), past bo‘lsa — ko‘p takrorlanadi.</p></details>
+    <details class="qa"><summary>Bu laboratoriyadagi tahlilchining asosiy cheklovlari qaysilar?</summary><p>Faqat otlarning asosiy qo‘shimchalari; qisqa egalik shakllari, yasovchi qo‘shimchalar, fe’l shakllari, tovush o‘zgarishlari va omonimiya (bir xil shakl — turli ma’no) hisobga olinmaydi; lug‘at kichik.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Matndan kalit so‘zlarni ajratib olish va so‘zlar chastotasini aniqlash algoritmlari»</b> (6 soat). Variantingiz bo‘yicha Final boss dasturini kengaytiring, kamida 1000 so‘zli haqiqiy matnda (manbasi bilan) sinab, natijalarni jadval va diagramma ko‘rinishida taqdim eting.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kalit so‘zlarni TF-IDF usuli bilan aniqlash: 5 ta yangilik matni to‘plamida har bir matnning top-5 kalit so‘zi.",
+   "Ziph qonuni: matndagi so‘zlar chastotasi va o‘rni (rank) ko‘paytmasini hisoblab, qonun qanchalik bajarilishini tekshiring.",
+   "O‘zbek tili uchun 100 ta stop-so‘zdan iborat ro‘yxatni chastota asosida avtomatik tuzing va qo‘lda tahrir qiling.",
+   "Ikki muallif (masalan, ikki gazeta) matnlarining leksik xilma-xilligi va top-20 o‘zaklarini solishtiring.",
+   "Bigramma (ikki so‘zli birikma) chastotasi: matndagi eng ko‘p 10 ta so‘z birikmasini toping (stop-so‘zlarsiz).",
+   "Morfologik tahlilchini fe’llar uchun kengaytiring: -di, -gan, -yapti, -moqda, -sa, -ib qo‘shimchalari.",
+   "Unli bilan tugagan o‘zaklar uchun qisqa egalik shakllari (-m, -ng, -si, -miz, -ngiz) va tovush tushishi istisnolarini qo‘shing.",
+   "Kirill yozuvidagi matnni lotinga o‘girib, keyin tahlil qiluvchi konveyer yarating.",
+   "Kalit so‘zlar «bulut»i: top-30 o‘zakni chastotasiga mos o‘lchamda chiqaruvchi HTML sahifa yarating.",
+   "Telegram kanalidagi 50 ta post: eng ko‘p uchragan o‘zaklar va hashtaglarni oylar bo‘yicha taqqoslang.",
+   "Badiiy asar parchasi (masalan, Abdulla Qodiriy) va zamonaviy yangilik matnining morfologik profili: qaysi kelishiklar ko‘p uchraydi?",
+   "Noma’lum so‘zlar uchun imlo tavsiyasi: lug‘atdagi eng yaqin so‘zni Levenshteyn masofasi bilan topib, tanilish foizini oshiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur variant shartini bajaradi, konveyer bosqichlari alohida funksiyalarda</td><td>2</td></tr>
+    <tr><td>Kamida 1000 so‘zli haqiqiy matnda sinov, natijalar jadval/diagrammada</td><td>1</td></tr>
+    <tr><td>Kalit so‘zlar va chastota natijalarining lingvistik izohi</td><td>1</td></tr>
+    <tr><td>Algoritm murakkabligi bahosi va cheklovlar tahlili</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Konveyer</b>Murakkab tahlil — oddiy funksiyalar zanjiri: normallash → tokenlash → stop → morfologiya → chastota → saralash.</div>
+    <div><b>To‘g‘ri tuzilma</b>dict — sanash, set — tekshirish, list + key — saralash. Har biri o‘z ishida O(1) yoki O(n log n).</div>
+    <div><b>O‘zbek alifbosi</b>o‘, g‘, sh, ch — alohida harflar; kalit funksiya bilan to‘g‘ri saralanadi.</div>
+    <div><b>Agglyutinatsiya</b>O‘zak + ko‘plik + egalik + kelishik; tahlil o‘ngdan chapga.</div>
+    <div><b>Qoida va lug‘at</b>Qoida sodda, lekin adashadi; lug‘at aniq, lekin katta bo‘lishi kerak. Eng yaxshisi — ikkalasi birga.</div>
+    <div><b>Xatolarni o‘lchang</b>Ortiqcha va yetarsiz kesish — algoritm sifatining asosiy ko‘rsatkichlari.</div>
+    <div><b>Kurs yakuni</b>Siz algoritmlardan lingvistik tizim qurdingiz — kompyuter lingvistikasiga xush kelibsiz! 👾</div>
+  </div>
+</section>

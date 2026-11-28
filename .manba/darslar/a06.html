@@ -1,0 +1,531 @@
+<!--meta
+{
+  "lead": "Har qanday matn tahlili bitta qadamdan boshlanadi: matnni <b>so‘zlar ro‘yxatiga</b> aylantirish. Ammo «Bugun, o'qituvchi: “Kitob o‘qing!” — dedi.» kabi haqiqiy gapda vergul, qo‘shtirnoq, tire va uch xil apostrof bor. Bugungi laboratoriyada ro‘yxatlar bilan ishlash ko‘nikmalarini mustahkamlaysiz, o‘z <b>tokenizatoringizni</b> yasaysiz, bigramlar tuzasiz va yakunda haqiqiy lingvistlar asbobi — <b>konkordans (KWIC)</b> dasturini yozasiz.",
+  "goals": [
+    "ro‘yxat ifodalari (list comprehension), kesimlar, enumerate va zip bilan ishlay olasiz",
+    "ichma-ich ro‘yxatlar (matn → gaplar → so‘zlar) tuzib, ular bo‘ylab yura olasiz",
+    "matnni normallashtirib (kichik harf, apostroflar, tinish belgilari), so‘zlar ro‘yxatiga ajrata olasiz",
+    "so‘zlar ro‘yxatini filtrlash, guruhlash, saralash va bigramlarga ajratish amallarini bajara olasiz",
+    "oddiy morfologik qoida (masalan, -lar qo‘shimchasi) bilan so‘zlarni qayta ishlay olasiz",
+    "kalit so‘zning matndagi kontekstlarini chiqaruvchi konkordans dasturini yoza olasiz"
+  ],
+  "z": "Matn → tokenlar → bilim",
+  "pyto": "Bugungi «oltin qoida»: <b>avval tozalash, keyin sanash</b>. «Kitob», «kitob,» va «KITOB» kompyuter uchun uch xil so‘z — normallashtirmasangiz, statistikangiz yolg‘on gapiradi 👾"
+}
+-->
+<div class="hook"><b class="q">«Kitob», «kitob,» va «Kitob!» — bitta so‘zmi yoki uchta?</b><p>Inson uchun — bitta. <code>split()</code> uchun — uchta turli token! Agar siz matndagi eng ko‘p ishlatilgan so‘zni sanasangiz va tinish belgilarini olib tashlamasangiz, «kitob» o‘rniga «va» yoki «bu» g‘olib chiqishi, «kitob» esa uch bo‘lakka bo‘linib, reytingdan tushib qolishi mumkin. Tokenizatsiya — kompyuter lingvistikasining birinchi va eng «iflos» ishi. Bugun uni qo‘lda, ro‘yxatlar yordamida bajaramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Tokenizatsiya","d":"Matnni tokenlarga — so‘zlar, sonlar, tinish belgilariga — ajratish."},
+   {"t":"Normallashtirish","d":"Tokenlarni bir xil ko‘rinishga keltirish: kichik harf, apostroflarni birxillashtirish, tinish belgilarini olib tashlash."},
+   {"t":"Ro‘yxat ifodasi (list comprehension)","d":"Yangi ro‘yxatni bir qatorda yasash: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
+   {"t":"enumerate()","d":"Ro‘yxat bo‘ylab yurganda indeks va qiymatni birga beradi: <code>for i, s in enumerate(sozlar)</code>."},
+   {"t":"zip()","d":"Bir nechta ro‘yxatni «tishli» qilib juftlaydi: <code>zip(sozlar, sozlar[1:])</code> — qo‘shni so‘zlar."},
+   {"t":"N-gram (bigram, trigram)","d":"Matndagi ketma-ket n ta so‘z birikmasi. «men kitob o‘qiyman» bigramlari: «men kitob», «kitob o‘qiyman»."},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context — kalit so‘zning matndagi barcha uchrashlarini chap va o‘ng konteksti bilan ko‘rsatuvchi jadval."},
+   {"t":"O‘zak va qo‘shimcha","d":"«kitoblarimiz» = kitob (o‘zak) + -lar + -imiz. Qo‘shimchani ajratish — eng sodda morfologik tahlil."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">Python ro‘yxatlari bilan ishlash ko‘nikmalarini mustahkamlash va ularni matnni tokenlarga ajratish, normallashtirish, filtrlash, guruhlash hamda kontekst bo‘yicha tahlil qilishda qo‘llash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, shu sahifadagi brauzer Python’i. Ixtiyoriy: Python 3.10+, VS Code. Ma’lumot: istalgan o‘zbekcha yangilik yoki badiiy matndan 1–2 abzas.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va «Tokenizator konveyeri» simulyatori bilan tanishing.</li>
+    <li>6.1-bo‘limdagi uchta namunaviy topshiriqni bajaring (ro‘yxat amallari).</li>
+    <li>6.2-bo‘limda tokenizatorni bosqichma-bosqich yig‘ing, bigramlarni tuzing.</li>
+    <li>7 ta mustaqil topshiriqni testdan o‘tkazing, boss level’da konkordans yozing.</li>
+    <li>O‘z matningizni konkordansdan o‘tkazib, natijani hisobotga qo‘shing.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul, ish maqsadi va tanlangan matn (manbasi bilan)</li>
+    <li data-pts="1">Tokenizatsiya bosqichlari: har bosqichdan keyingi tokenlar soni (jadval)</li>
+    <li data-pts="1">Mustaqil topshiriqlar kodi va testlar natijasi</li>
+    <li data-pts="1">Konkordans: tanlangan kalit so‘z bo‘yicha natija va 2–3 gaplik lingvistik izoh</li>
+    <li data-pts="1">Xulosa: qaysi normallashtirish qadami natijaga eng ko‘p ta’sir qildi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>4-ma’ruzada ro‘yxatning ichki tuzilishini ko‘rdik. Bu yerda — amaliyotda eng ko‘p kerak bo‘ladigan vositalar:</p>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Ro‘yxat bilan ishlash «qurollari» (<code>s = ["Men", "har", "kuni", "kitob", "o‘qiyman"]</code>)</div>
+  <table><thead><tr><th>Vosita</th><th>Misol</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>Kesim</td><td><code>s[1:3]</code>, <code>s[-2:]</code>, <code>s[::2]</code></td><td><code>['har','kuni']</code>, <code>['kitob','o‘qiyman']</code>, <code>['Men','kuni','o‘qiyman']</code></td></tr>
+    <tr><td>Ro‘yxat ifodasi</td><td><code>[x.lower() for x in s]</code></td><td>barcha so‘zlar kichik harfda</td></tr>
+    <tr><td>Filtr</td><td><code>[x for x in s if len(x) &gt; 3]</code></td><td><code>['kuni','kitob','o‘qiyman']</code></td></tr>
+    <tr><td>enumerate</td><td><code>for i, x in enumerate(s, 1)</code></td><td>1 Men, 2 har, …</td></tr>
+    <tr><td>zip</td><td><code>list(zip(s, s[1:]))</code></td><td>qo‘shni juftliklar (bigramlar)</td></tr>
+    <tr><td>Saralash kaliti</td><td><code>sorted(s, key=len)</code></td><td>uzunlik bo‘yicha</td></tr>
+    <tr><td>Ichma-ich ro‘yxat</td><td><code>[["Men","keldim"], ["Sen","ketding"]]</code></td><td>matn = gaplar ro‘yxati</td></tr>
+    <tr><td>Birlashtirish</td><td><code>" ".join(s)</code></td><td>qayta gap</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">O‘zbek matnidagi apostrof «hayvonot bog‘i»</span><p>Bir xil «o‘» harfi turli klaviaturalarda turlicha yoziladi: <code>o'</code> (oddiy apostrof), <code>o`</code> (teskari urg‘u), <code>oʻ</code> (U+02BB — rasmiy belgi), <code>o‘</code> (U+2018). Kompyuter uchun bular <b>to‘rt xil</b> so‘zni hosil qiladi: <code>"o'qish" == "o‘qish"</code> → False! Shuning uchun normallashtirishning birinchi qadami — apostroflarni bitta ko‘rinishga keltirish. Bu darslikda «o‘, g‘» uchun ‘ (U+2018), tutuq uchun ’ (U+2019) ishlatiladi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>\"a  b\".split()</code> va <code>\"a  b\".split(\" \")</code> bir xil natija beradi.","a":false,"e":"split() ketma-ket bo‘sh joylarni bitta deb oladi: ['a','b']; split(\" \") esa bo‘sh token qoldiradi: ['a','','b']."},
+   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip eng qisqa ro‘yxat tugaguncha juftlaydi."},
+   {"s":"<code>\"o'qish\" == \"o‘qish\"</code> natijasi True.","a":false,"e":"' (U+0027) va ‘ (U+2018) — turli belgilar."},
+   {"s":"<code>[x for x in s if x]</code> bo‘sh satrlarni olib tashlaydi.","a":true,"e":"Bo‘sh satr mantiqiy kontekstda False."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ro‘yxatlar bilan ishlash" data-sub="6.1-mavzu">
+  <h2>Ro‘yxatlar bilan ishlash</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: ro‘yxat ifodalari bilan filtrlash va o‘zgartirish, enumerate/zip bilan parallel ro‘yxatlar, ichma-ich ro‘yxatlar bilan matn tuzilmasi.</p>
+
+  <h3>Namunaviy topshiriq 1. Filtrlash va o‘zgartirish</h3>
+  <p><b>Shart:</b> so‘zlar ro‘yxatidan uzunligi 4 dan katta so‘zlarni ajrating, ularni bosh harf bilan yozing va uzunlik bo‘yicha (teng bo‘lsa — alifbo bo‘yicha) saralang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Sikl bilan</div><p>Bo‘sh ro‘yxat → har bir so‘z uchun shart → <code>append</code>. Tushunarli, lekin uzun.</p></li>
+    <li><div class="st-title">Ro‘yxat ifodasi bilan</div><p><code>[s.capitalize() for s in sozlar if len(s) &gt; 4]</code> — xuddi shu ish bitta qatorda. O‘qilishi: «har bir s uchun, agar …, s.capitalize() ni ol».</p></li>
+    <li><div class="st-title">Kortej kalit</div><p><code>key=lambda s: (len(s), s)</code> — avval uzunlik, teng bo‘lsa alifbo. Kortejlar elementma-element taqqoslanadi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: filtr, map, saralash" data-trace>
+  <script type="text/plain" class="kod">
+sozlar = ["daraxt", "gul", "maktab", "kitob", "olma", "universitet", "talaba", "non"]
+
+# 1-usul: oddiy sikl
+natija = []
+for s in sozlar:
+    if len(s) > 4:
+        natija.append(s.capitalize())
+
+# 2-usul: ro‘yxat ifodasi
+natija2 = [s.capitalize() for s in sozlar if len(s) > 4]
+print(natija == natija2)
+
+natija2.sort(key=lambda s: (len(s), s))
+print(natija2)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Parallel ro‘yxatlar: enumerate va zip</h3>
+  <p><b>Shart:</b> gapdagi so‘zlar va ularning so‘z turkumlari ikki alohida ro‘yxatda berilgan. Har bir so‘zni tartib raqami va turkumi bilan chiqaring, so‘ng faqat otlarni ajrating.</p>
+  <ol class="steps">
+    <li><div class="st-title">zip — juftlash</div><p><code>zip(sozlar, turkumlar)</code> → («Talaba», «ot»), («yangi», «sifat»)… Indeks bilan <code>sozlar[i], turkumlar[i]</code> yozishdan xavfsizroq.</p></li>
+    <li><div class="st-title">enumerate — raqamlash</div><p><code>enumerate(…, 1)</code> — sanoq 1 dan boshlansin (odamlar uchun).</p></li>
+    <li><div class="st-title">Uzunlikni tekshiring</div><p>Ro‘yxatlar uzunligi farq qilsa, zip «indamay» qisqasigacha kesadi — bu yashirin xato manbai.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: so‘z va turkum" data-trace>
+  <script type="text/plain" class="kod">
+sozlar = ["Talaba", "yangi", "kitobni", "tez", "o‘qidi"]
+turkumlar = ["ot", "sifat", "ot", "ravish", "fe’l"]
+
+assert len(sozlar) == len(turkumlar), "Uzunliklar mos emas!"
+for i, (soz, t) in enumerate(zip(sozlar, turkumlar), 1):
+    print(f"{i}. {soz:<8} — {t}")
+
+otlar = [s for s, t in zip(sozlar, turkumlar) if t == "ot"]
+print("Otlar:", otlar)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Ichma-ich ro‘yxatlar: matn tuzilmasi</h3>
+  <p><b>Shart:</b> matnni gaplarga, har bir gapni so‘zlarga ajrating (ro‘yxatlar ro‘yxati). Har gapdagi so‘zlar sonini, eng uzun gapni va o‘rtacha gap uzunligini toping.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ikki bosqichli ajratish</div><p>Avval «.» bo‘yicha gaplarga (bo‘sh qoldiqlarni tashlab), so‘ng har gapni <code>split()</code> bilan so‘zlarga.</p></li>
+    <li><div class="st-title">Ichma-ich sikl o‘rniga — ifoda</div><p><code>[g.split() for g in gaplar]</code> — tashqi ro‘yxatning har elementi o‘zi ro‘yxat.</p></li>
+    <li><div class="st-title">max() ga kalit</div><p><code>max(matn, key=len)</code> — eng ko‘p elementli ichki ro‘yxat.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: gaplar × so‘zlar" data-trace>
+  <script type="text/plain" class="kod">
+matn = "Andijon qadimiy shahar. Unda ko‘plab tarixiy obidalar bor. Shahar bog‘lari mashhur."
+gaplar = [g.strip() for g in matn.split(".") if g.strip()]
+tuzilma = [g.split() for g in gaplar]
+
+for i, gap in enumerate(tuzilma, 1):
+    print(i, len(gap), gap)
+eng_uzun = max(tuzilma, key=len)
+print("Eng uzun gap:", " ".join(eng_uzun))
+print("O‘rtacha uzunlik:", round(sum(len(g) for g in tuzilma) / len(tuzilma), 2), "so‘z")
+print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Ro‘yxat tuzoqlari"><script type="application/json">
+  [{"t":"Ikki nom — bitta ro‘yxat","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"Nima chiqadi?","o":["3","2","Xato","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> nusxa emas — ikkala nom bitta ro‘yxatga ishora qiladi.","more":"Nusxa: <code>b = a.copy()</code> yoki <code>b = a[:]</code>."},
+   {"t":"[[]] * 3 tuzog‘i","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Xato","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yasaydi.","more":"To‘g‘risi: <code>[[] for _ in range(3)]</code> — har biri alohida ro‘yxat."},
+   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"Nechta element?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"Har bir bo‘sh joy ajratuvchi: ketma-ket ikkitasi orasida bo‘sh satr hosil bo‘ladi.","more":"Matn uchun deyarli doim argumentsiz <code>split()</code> kerak."},
+   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Nima chiqadi?","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Xato"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() joyida saralaydi va None qaytaradi.","more":""}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘zlarni ro‘yxatga ajratish" data-sub="6.2-mavzu">
+  <h2>Matndagi so‘zlarni ro‘yxatga ajratish va qayta ishlash</h2>
+  <p class="lead-p">Endi haqiqiy, «iflos» matn bilan ishlaymiz. Tokenizatsiya — bu bitta funksiya emas, balki ketma-ket bosqichlar <b>konveyeri</b> (pipeline). Har bosqich o‘z vazifasini bajaradi va natijani keyingisiga uzatadi.</p>
+
+  <h3>Simulyator: tokenizator konveyeri 👾</h3>
+  <p>Matnni o‘zgartiring va bosqichlarni yoqib-o‘chiring. Har bosqichdan keyingi tokenlar va ularning soni ko‘rinadi, pastda esa xuddi shu konveyerning Python kodi avtomatik yig‘iladi — uni nusxalab, w-py da ishga tushirishingiz mumkin.</p>
+  <div class="card" id="a06-tok">
+    <style>
+      #a06-tok textarea{width:100%;box-sizing:border-box;min-height:62px;padding:8px;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #a06-tok .a06-sw{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #a06-tok .a06-sw label{padding:6px 10px;border:2px solid var(--line-2);font:700 .55rem 'Press Start 2P',monospace;cursor:pointer;user-select:none}
+      #a06-tok .a06-sw label.on{border-color:var(--accent);color:var(--accent);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+      #a06-tok .a06-sw input{display:none}
+      #a06-tok .a06-st{margin:8px 0;padding:8px;border-left:4px solid var(--accent-2);background:var(--surface)}
+      #a06-tok .a06-st h5{margin:0 0 6px;font:700 .55rem 'Press Start 2P',monospace;color:var(--accent-2)}
+      #a06-tok .a06-st h5 b{color:var(--accent)}
+      #a06-tok .a06-t{display:inline-block;margin:2px;padding:3px 7px;font:600 .8rem var(--f-mono);background:var(--code-bg);color:#F2F2F7;border:1px solid #29ADFF}
+      #a06-tok .a06-t.ch{border-color:#FFEC27;color:#FFEC27}
+      #a06-tok .a06-t.st{border-color:#FF004D;color:#FF77A8;text-decoration:line-through}
+      #a06-tok pre{margin-top:10px}
+    </style>
+    <h4 style="margin-top:0">🏭 Tokenizator konveyeri</h4>
+    <textarea class="a06-in" aria-label="matn">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
+    <div class="a06-sw">
+      <label class="on"><input type="checkbox" data-k="low" checked>1 KICHIK HARF</label>
+      <label class="on"><input type="checkbox" data-k="apo" checked>2 APOSTROFLAR</label>
+      <label class="on"><input type="checkbox" data-k="pun" checked>3 TINISH BELGILARI</label>
+      <label><input type="checkbox" data-k="stop">4 STOP-SO‘ZLAR</label>
+      <label><input type="checkbox" data-k="uniq">5 NOYOB + SARALASH</label>
+    </div>
+    <div class="a06-out"></div>
+    <pre class="code a06-code"></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-tok'); if(!w) return;
+    var STOP=['va','bilan','uchun','bu','u','doim','ham','esa','—'];
+    function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    function chips(arr,prev,cls){ return arr.map(function(t){ var c='a06-t'; if(cls&&cls(t)) c+=' st'; else if(prev&&prev.indexOf(t)<0) c+=' ch'; return '<span class="'+c+'">'+esc(t)+'</span>'; }).join(''); }
+    function upd(){
+      w.querySelectorAll('.a06-sw label').forEach(function(l){ l.classList.toggle('on',l.querySelector('input').checked); });
+      var on={}; w.querySelectorAll('.a06-sw input').forEach(function(c){ on[c.getAttribute('data-k')]=c.checked; });
+      var s=w.querySelector('.a06-in').value, out='', code=['matn = """'+s.replace(/"""/g,'')+'"""'];
+      var t=s.split(/\s+/).filter(Boolean); out+=st('0 · split()',t,null); code.push('tokenlar = matn.split()');
+      function st(n,arr,prev,cls){ return '<div class="a06-st"><h5>'+n+' → <b>'+arr.length+'</b> TOKEN</h5>'+chips(arr,prev,cls)+'</div>'; }
+      var p;
+      if(on.low){ p=t; t=t.map(function(x){return x.toLowerCase();}); out+=st('1 · lower()',t,p); code.push('tokenlar = [t.lower() for t in tokenlar]'); }
+      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · apostroflar → ‘ va ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
+      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · tinish belgilari (chetlardan)',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
+      if(on.stop){ var pre=t; out+=st('4 · stop-so‘zlar (qizil — o‘chiriladi)',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
+      if(on.uniq){ p=t; t=Array.from(new Set(t)).sort(); out+=st('5 · sorted(set(…))',t,p); code.push('tokenlar = sorted(set(tokenlar))'); }
+      out+='<div class="a06-st"><h5>NATIJA → <b>'+t.length+'</b> TOKEN · noyob: <b>'+new Set(t).size+'</b></h5></div>';
+      code.push('print(len(tokenlar), tokenlar)');
+      w.querySelector('.a06-out').innerHTML=out; w.querySelector('.a06-code').textContent=code.join('\n');
+    }
+    w.addEventListener('input',upd); w.addEventListener('change',upd); upd();
+  })();
+  </script>
+  <p>Kuzating: tinish belgilarini olib tashlamasdan oldin «kitob» uch xil token edi («kitob», «kitob,», ««kitob») — konveyerdan so‘ng ular birlashdi. Tire «—» esa alohida token bo‘lib qoladi, agar 3-bosqich yoqilmasa.</p>
+
+  <h3>Namunaviy topshiriq 4. Tokenizatorni yig‘ish</h3>
+  <p><b>Shart:</b> konveyerni Python funksiyasi sifatida yozing va so‘zlar chastotasini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Funksiyalarga bo‘ling</div><p>Har bosqich — alohida funksiya: <code>normallashtir()</code>, <code>tokenla()</code>. Xatoni topish va qayta ishlatish oson.</p></li>
+    <li><div class="st-title">strip() faqat chetlardan</div><p><code>"ko‘p-ko‘p,".strip(TINISH)</code> → «ko‘p-ko‘p»: o‘rtadagi tire saqlanadi, chetdagi vergul ketadi. Juft so‘zlar uchun aynan shu kerak.</p></li>
+    <li><div class="st-title">Natijani tekshiring</div><p>Bo‘sh tokenlar qolmaganini va apostroflar birxilligini ko‘z bilan tekshiring.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: tokenizator funksiyasi" data-desc="matn ni o‘zgartiring; TINISH ga yangi belgilar qo‘shing.">
+  <script type="text/plain" class="kod">
+TINISH = ".,!?;:«»\"“”()-—…"
+
+def apostrof(t):
+    natija = ""
+    for i, h in enumerate(t):
+        if h in "'`ʻʼ’‘":
+            h = "‘" if i > 0 and t[i - 1] in "oOgG" else "’"
+        natija += h
+    return natija
+
+def tokenla(matn):
+    tokenlar = []
+    for t in matn.split():
+        t = apostrof(t.lower()).strip(TINISH)
+        if t:
+            tokenlar.append(t)
+    return tokenlar
+
+matn = "Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Ko‘p-ko‘p o‘qing!"
+t = tokenla(matn)
+print(t)
+sanoq = {}
+for s in t:
+    sanoq[s] = sanoq.get(s, 0) + 1
+print(sorted(sanoq.items(), key=lambda p: (-p[1], p[0]))[:5])
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Bigramlar va sodda morfologiya</h3>
+  <p><b>Shart:</b> tokenlar ro‘yxatidan bigramlarni tuzing va eng ko‘p uchraganini toping. So‘ng «-lar» bilan tugaydigan so‘zlarning o‘zagini ajrating.</p>
+  <ol class="steps">
+    <li><div class="st-title">zip(t, t[1:])</div><p>Ro‘yxatni o‘zining bir qadam surilgan nusxasi bilan juftlaymiz: (t0, t1), (t1, t2), … — n ta tokendan n − 1 ta bigram.</p></li>
+    <li><div class="st-title">Bigram — kortej</div><p>Kortej o‘zgarmas, shuning uchun lug‘at kaliti bo‘la oladi: <code>sanoq[(a, b)]</code>.</p></li>
+    <li><div class="st-title">Qo‘shimcha qoidasi</div><p><code>s.endswith("lar")</code> va <code>len(s) &gt; 4</code> (aks holda «olar», «lar» kabi so‘zlar buziladi) → <code>s[:-3]</code>. Bu qoida 100% aniq emas: «qarorlar» to‘g‘ri ajraladi, lekin «bular» → «bu» ham shu qoidaga tushadi. Morfologik tahlil — 15-ma’ruza va 21-laboratoriya mavzusi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 5: bigramlar va -lar" data-trace>
+  <script type="text/plain" class="kod">
+t = "talabalar kitob o‘qiydi talabalar kitob yozadi o‘qituvchilar kitob tekshiradi".split()
+
+bigramlar = list(zip(t, t[1:]))
+print("Bigramlar:", len(bigramlar))
+sanoq = {}
+for b in bigramlar:
+    sanoq[b] = sanoq.get(b, 0) + 1
+eng = max(sanoq, key=sanoq.get)
+print("Eng ko‘p:", " ".join(eng), "—", sanoq[eng], "marta")
+
+ozaklar = [s[:-3] for s in t if s.endswith("lar") and len(s) > 4]
+print("Ko‘plikdagi so‘zlar o‘zagi:", ozaklar)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq: oson → qiyin. <code>input()</code> ni taklif matnisiz yozing.</p>
+
+  <div class="w-py" data-title="1. Tozalab tokenlash" data-desc="Matn kiritiladi. Kichik harfga o‘tkazing, har bir tokenning chetlaridagi .,!?;:«»&quot;()— belgilarini olib tashlang, bo‘sh tokenlarni tashlang. Tokenlarni « | » bilan ajratib chiqaring, keyingi qatorda «Tokenlar: N»." data-stdin="Salom, Dunyo! Bugun — ajoyib kun.">
+  <script type="text/plain" class="kod">
+TINISH = ".,!?;:«»\"()—"
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Salom, Dunyo! Bugun — ajoyib kun.","out":"salom | dunyo | bugun | ajoyib | kun\nTokenlar: 5"},{"in":"«Kitob» (yangi) bor.","out":"kitob | yangi | bor\nTokenlar: 3"},{"in":"Ko‘p-ko‘p, rahmat!","out":"ko‘p-ko‘p | rahmat\nTokenlar: 2","nom":"o‘rtadagi tire saqlanadi"}]</script>
+  <script type="text/plain" class="yechim">
+TINISH = ".,!?;:«»\"()—"
+matn = input()
+tokenlar = [t.lower().strip(TINISH) for t in matn.split()]
+tokenlar = [t for t in tokenlar if t]
+print(" | ".join(tokenlar))
+print("Tokenlar:", len(tokenlar))
+  </script></div>
+
+  <div class="w-py" data-title="2. Apostroflarni tuzatish" data-desc="Matn kiritiladi. Undagi ' ` ʻ ʼ ‘ ’ belgilaridan har birini: agar oldingi belgi o, O, g yoki G bo‘lsa — ‘ ga, aks holda — ’ ga almashtiring. Natijani chiqaring." data-stdin="o'zbek tili g`ozal, ma'no chuqur">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"o'zbek tili g`ozal, ma'no chuqur","out":"o‘zbek tili g‘ozal, ma’no chuqur"},{"in":"Oʻzbekiston sanʼati","out":"O‘zbekiston san’ati"},{"in":"bog‘ va qal’a","out":"bog‘ va qal’a","nom":"to‘g‘ri yozilgan — o‘zgarmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+natija = ""
+for i, h in enumerate(matn):
+    if h in "'`ʻʼ‘’":
+        h = "‘" if i > 0 and matn[i - 1] in "oOgG" else "’"
+    natija += h
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-title="3. Bigramlar" data-desc="Kichik harflardagi gap (tinish belgisiz) kiritiladi. Har bir bigramni alohida qatorda «so‘z1 so‘z2» ko‘rinishida chiqaring. So‘z 2 tadan kam bo‘lsa — «Bigram yo‘q». zip() dan foydalaning." data-stdin="men kitob o‘qiyman">
+  <script type="text/plain" class="kod">
+t = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman","out":"men kitob\nkitob o‘qiyman"},{"in":"salom","out":"Bigram yo‘q"},{"in":"a b a b","out":"a b\nb a\na b"}]</script>
+  <script type="text/plain" class="yechim">
+t = input().split()
+if len(t) < 2:
+    print("Bigram yo‘q")
+else:
+    for a, b in zip(t, t[1:]):
+        print(a, b)
+  </script></div>
+
+  <div class="w-py" data-title="4. Uzunlik bo‘yicha guruhlar" data-desc="Kichik harflardagi gap kiritiladi. So‘zlarni uzunligi bo‘yicha guruhlang: har bir uzunlik uchun (o‘sish tartibida) «N: so‘z1, so‘z2» qatorini chiqaring. Guruh ichida so‘zlar birinchi uchrash tartibida va takrorlarsiz." data-stdin="men va sen kitob olma non kitob">
+  <script type="text/plain" class="kod">
+t = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men va sen kitob olma non kitob","out":"2: va\n3: men, sen, non\n4: olma\n5: kitob"},{"in":"a","out":"1: a"},{"in":"daraxt gul","out":"3: gul\n6: daraxt"}]</script>
+  <script type="text/plain" class="yechim">
+t = input().split()
+guruh = {}
+for s in t:
+    royxat = guruh.setdefault(len(s), [])
+    if s not in royxat:
+        royxat.append(s)
+for n in sorted(guruh):
+    print(f"{n}: " + ", ".join(guruh[n]))
+  </script></div>
+
+  <div class="w-py" data-title="5. So‘z o‘rinlari" data-desc="1-qatorda kichik harflardagi matn, 2-qatorda so‘z. So‘z matnda nechanchi o‘rinlarda turganini (1 dan sanab, enumerate bilan) «O‘rinlar: 2, 5» ko‘rinishida chiqaring; yo‘q bo‘lsa — «Topilmadi»." data-stdin="men kitob va sen kitob\nkitob">
+  <script type="text/plain" class="kod">
+t = input().split()
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob\nkitob","out":"O‘rinlar: 2, 5"},{"in":"men kitob\ndaftar","out":"Topilmadi"},{"in":"va va va\nva","out":"O‘rinlar: 1, 2, 3"}]</script>
+  <script type="text/plain" class="yechim">
+t = input().split()
+soz = input()
+orin = [str(i) for i, s in enumerate(t, 1) if s == soz]
+print("O‘rinlar: " + ", ".join(orin) if orin else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="6. Ko‘plik qo‘shimchasi" data-desc="Kichik harflardagi gap kiritiladi. «lar» bilan tugaydigan va uzunligi 4 dan katta so‘zlarning o‘zagini (-lar siz) birinchi uchrash tartibida, takrorlarsiz chiqaring: «O‘zaklar: kitob, daftar». Bunday so‘z bo‘lmasa — «Ko‘plik shakli yo‘q»." data-stdin="kitoblar va daftarlar stolda kitoblar">
+  <script type="text/plain" class="kod">
+t = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar va daftarlar stolda kitoblar","out":"O‘zaklar: kitob, daftar"},{"in":"lar olar men","out":"Ko‘plik shakli yo‘q","nom":"qisqa so‘zlar"},{"in":"o‘quvchilar keldi","out":"O‘zaklar: o‘quvchi"}]</script>
+  <script type="text/plain" class="yechim">
+t = input().split()
+ozaklar = []
+for s in t:
+    if s.endswith("lar") and len(s) > 4:
+        o = s[:-3]
+        if o not in ozaklar:
+            ozaklar.append(o)
+if ozaklar:
+    print("O‘zaklar: " + ", ".join(ozaklar))
+else:
+    print("Ko‘plik shakli yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="7. Mini-lug‘at (zip)" data-desc="1-qatorda o‘zbekcha so‘zlar, 2-qatorda ularning inglizcha tarjimalari (bir xil tartibda). Uzunliklar teng bo‘lsa, har juftlikni «kitob → book» ko‘rinishida o‘zbekcha so‘z bo‘yicha alifbo tartibida chiqaring; aks holda — «Uzunliklar mos emas»." data-stdin="kitob olma daftar\nbook apple notebook">
+  <script type="text/plain" class="kod">
+uz = input().split()
+en = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob olma daftar\nbook apple notebook","out":"daftar → notebook\nkitob → book\nolma → apple"},{"in":"non suv\nbread","out":"Uzunliklar mos emas"},{"in":"til\nlanguage","out":"til → language"}]</script>
+  <script type="text/plain" class="yechim">
+uz = input().split()
+en = input().split()
+if len(uz) != len(en):
+    print("Uzunliklar mos emas")
+else:
+    for a, b in sorted(zip(uz, en)):
+        print(a, "→", b)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Normallashtirmasdan sanash</td><td>«Kitob», «kitob,» — turli tokenlar, statistika buziladi</td><td>avval lower + strip(TINISH) + apostroflar</td></tr>
+    <tr><td><code>t.replace(",", "")</code> bilan barcha tinish belgilarini o‘chirish</td><td>«3,5» → «35», «ko‘p-ko‘p» dagi tire ham yo‘qolishi mumkin</td><td>faqat chetlardan: <code>strip()</code></td></tr>
+    <tr><td><code>[[]] * n</code></td><td>bitta ichki ro‘yxatga n ta havola</td><td><code>[[] for _ in range(n)]</code></td></tr>
+    <tr><td>Ro‘yxatni sikl ichida o‘zgartirish (<code>remove</code>)</td><td>elementlar «sakrab» o‘tadi</td><td>filtr bilan yangi ro‘yxat</td></tr>
+    <tr><td><code>zip</code> da uzunlik farqini tekshirmaslik</td><td>oxirgi elementlar indamay yo‘qoladi</td><td><code>assert len(a) == len(b)</code></td></tr>
+    <tr><td><code>t[i+1]</code> bilan bigram, <code>range(len(t))</code> da</td><td>IndexError</td><td><code>zip(t, t[1:])</code></td></tr>
+    <tr><td><code>isalpha()</code> bilan «o‘qish»ni so‘z deb tanimaslik</td><td>o‘zbek so‘zlari tashlab yuboriladi</td><td>‘ ’ belgilarini ham harf deb hisoblang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: stop-so‘zlarsiz chastota" data-desc="Matn kiritiladi. Dastur tokenlarni normallashtirib (kichik harf, chetdagi .,!? olib tashlanadi), stop-so‘zlarni tashlab, eng ko‘p uchragan so‘zni «so‘z: soni» ko‘rinishida chiqarishi kerak (teng bo‘lsa — alifboda birinchisi). Dasturda 3 ta xato bor." data-stdin="Kitob, kitob va daftar. Kitob!">
+  <script type="text/plain" class="kod">
+STOP = ["va", "bilan", "uchun"]
+tokenlar = input().split()
+for t in tokenlar:
+    t = t.lower().strip(".,!?")
+sanoq = {}
+for t in tokenlar:
+    if t in STOP:
+        sanoq[t] = sanoq.get(t, 0) + 1
+eng = max(sanoq, key=sanoq.get)
+print(f"{eng}: {sanoq[eng]}")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob, kitob va daftar. Kitob!","out":"kitob: 3"},{"in":"Non va suv, suv va non.","out":"non: 2","nom":"tenglik — alifbo"},{"in":"Salom!","out":"salom: 1"}]</script>
+  <script type="text/plain" class="yechim">
+STOP = {"va", "bilan", "uchun"}
+tokenlar = [t.lower().strip(".,!?") for t in input().split()]
+sanoq = {}
+for t in tokenlar:
+    if t and t not in STOP:
+        sanoq[t] = sanoq.get(t, 0) + 1
+eng = min(sanoq, key=lambda s: (-sanoq[s], s))
+print(f"{eng}: {sanoq[eng]}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: konkordans (KWIC)</h3>
+    <p>Lingvistlar so‘zning ma’nosini uning <b>kontekstlaridan</b> o‘rganadi: «kitob» qanday so‘zlar bilan birga keladi? Konkordans dasturi kalit so‘zning har bir uchrashini chap va o‘ng tomonidagi k tadan so‘z bilan, kalit so‘z <b>bir ustunda</b> turadigan qilib chiqaradi. <span class="xp">+70 XP</span></p>
+    <p><b>Kirish:</b> 1-qator — kichik harflardagi matn (tinish belgisiz), 2-qator — kalit so‘z, 3-qator — k. <b>Chiqish:</b> har bir uchrash uchun bitta qator: <code>chap [kalit] o‘ng</code>. Chap kontekst (k tagacha so‘z, bo‘sh joy bilan) barcha qatorlardagi eng uzun chap kontekst kengligida <b>o‘ngga tekislanadi</b> (<code>f"{chap:&gt;{W}}"</code>); o‘ng kontekstdan keyin bo‘sh joy qolmasin. Uchrash bo‘lmasa — <code>Topilmadi</code>.</p>
+    <pre class="code"><span class="code-cap">namuna (k = 2)</span>         men [kitob] o‘qiyman sen
+o‘qiyman sen [kitob] yozasan u
+   yozasan u [kitob] sotadi</pre>
+    <div class="w-py" data-title="Konkordans" data-stdin="men kitob o‘qiyman sen kitob yozasan u kitob sotadi\nkitob\n2" data-rows="16">
+    <script type="text/plain" class="kod">
+t = input().split()
+kalit = input()
+k = int(input())
+# 1) barcha uchrashlar uchun (chap, o‘ng) juftliklarini yig‘ing
+# 2) W = eng uzun chap kontekst uzunligi
+# 3) chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman sen kitob yozasan u kitob sotadi\nkitob\n2","out":"         men [kitob] o‘qiyman sen\no‘qiyman sen [kitob] yozasan u\n   yozasan u [kitob] sotadi"},{"in":"kitob bilim manbai kitob\nkitob\n1","out":"       [kitob] bilim\nmanbai [kitob]","nom":"matn boshida va oxirida"},{"in":"men non yedim\nsuv\n2","out":"Topilmadi"},{"in":"a b c d e f\nd\n5","out":"a b c [d] e f","nom":"k kontekstdan katta"}]</script>
+    <script type="text/plain" class="yechim">
+t = input().split()
+kalit = input()
+k = int(input())
+qatorlar = []
+for i, s in enumerate(t):
+    if s == kalit:
+        chap = " ".join(t[max(0, i - k):i])
+        ong = " ".join(t[i + 1:i + 1 + k])
+        qatorlar.append((chap, ong))
+if not qatorlar:
+    print("Topilmadi")
+else:
+    W = max(len(c) for c, o in qatorlar)
+    for c, o in qatorlar:
+        print(f"{c:>{W}} [{kalit}] {o}".rstrip())
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>. <code>list(zip(t, t[1:]))</code> nechta element qaytaradi?","o":["2","3","1","6"],"a":0,"e":"n ta tokendan n − 1 ta bigram."},
+   {"q":"«ko‘p-ko‘p,» tokenidan chetdagi tinish belgisini olib, o‘rtadagi tireni saqlash uchun nima ishlatiladi?","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() faqat chetlardagi belgilarni olib tashlaydi."},
+   {"q":"<code>[s for s in t if len(s) &gt; 3]</code> nima qiladi?","o":["3 belgidan uzun so‘zlarni ajratadi","Har so‘zdan 3 ta harf oladi","Birinchi 3 ta so‘zni oladi","So‘zlarni uzunlik bo‘yicha saralaydi"],"a":0,"e":"Bu — filtrlovchi ro‘yxat ifodasi."},
+   {"q":"Nega «o'qish» va «o‘qish» tokenlarini normallashtirish kerak?","o":["Kompyuter ularni turli so‘z deb sanaydi","Python ularni o‘qiy olmaydi","Ular turli tilda","Normallashtirish shart emas"],"a":0,"e":"' (U+0027) va ‘ (U+2018) turli belgilar — tokenlar teng bo‘lmaydi."},
+   {"q":"Konkordans (KWIC) nimani ko‘rsatadi?","o":["Kalit so‘zning matndagi har bir uchrashini konteksti bilan","Matndagi eng ko‘p uchragan so‘zlarni","So‘zlarning tarjimasini","Gaplar sonini"],"a":0,"e":"Key Word In Context — so‘z ma’nosi va ishlatilishini o‘rganish vositasi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ro‘yxat ifodasi (list comprehension) nima? Oddiy sikldan farqi?</summary><p>Yangi ro‘yxatni bir qatorda yasash sintaksisi: <code>[ifoda for x in manba if shart]</code>. Natija bir xil, lekin ixcham va odatda tezroq.</p></details>
+    <details class="qa"><summary>enumerate() va zip() qanday masalalarda kerak bo‘ladi?</summary><p>enumerate — indeks va qiymat birga kerak bo‘lganda (o‘rinlarni topish); zip — parallel ro‘yxatlarni juftlash va qo‘shni elementlar (bigramlar) uchun.</p></details>
+    <details class="qa"><summary>Tokenizatsiya va normallashtirish nima?</summary><p>Tokenizatsiya — matnni tokenlarga ajratish; normallashtirish — tokenlarni yagona ko‘rinishga keltirish (kichik harf, apostroflar, tinish belgilari).</p></details>
+    <details class="qa"><summary>O‘zbek matnini tokenlashda qanday o‘ziga xos muammolar bor?</summary><p>Apostrofning turli variantlari (' ` ʻ ‘), «o‘» ni isalpha() harf deb tanimasligi, juft so‘zlar (ko‘p-ko‘p), qo‘shimchalar tufayli bitta so‘zning ko‘plab shakllari.</p></details>
+    <details class="qa"><summary>Nega tinish belgilarini replace() bilan emas, strip() bilan olib tashlash afzal?</summary><p>strip() faqat chetlardan oladi — so‘z ichidagi tire, apostrof va sonlardagi vergul saqlanadi.</p></details>
+    <details class="qa"><summary>Bigram nima va u qanday tuziladi?</summary><p>Ketma-ket ikki so‘z birikmasi; <code>zip(t, t[1:])</code> yordamida n − 1 ta bigram olinadi. Barqaror birikmalar va til modellarida ishlatiladi.</p></details>
+    <details class="qa"><summary><code>[[]] * 3</code> nega xavfli?</summary><p>Bitta ichki ro‘yxatga uchta havola yaratadi — biriga qo‘shilgan element hammasida ko‘rinadi.</p></details>
+    <details class="qa"><summary>Konkordans dasturi algoritmini tushuntiring.</summary><p>Tokenlar bo‘ylab enumerate bilan yuriladi; kalit topilganda chap (max(0, i−k):i) va o‘ng (i+1:i+1+k) kesimlar olinadi; eng uzun chap kontekst kengligida tekislab chiqariladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Matndan kalit so‘zlarni ajratib olish va so‘zlar chastotasini aniqlash algoritmlari»</b> (6 soat). Kamida 300 so‘zli o‘zbekcha matn tanlang (yangilik, maqola, hikoya). Uni bugungi tokenizator bilan qayta ishlang va variantingizdagi topshiriqni bajaring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Stop-so‘zlarsiz eng ko‘p uchragan 10 ta so‘zni chastotasi va foizi bilan jadval ko‘rinishida chiqaring.",
+   "Eng ko‘p uchragan 10 ta bigramni toping; ulardan qaysilari barqaror birikma ekanini izohlang.",
+   "Tanlagan 3 ta kalit so‘z uchun konkordans tuzing (k = 3) va har birining ishlatilishini tahlil qiling.",
+   "Matnni gaplarga va so‘zlarga ajratib, har gapdagi kalit so‘zlar ulushini hisoblang.",
+   "-lar, -ning, -ga, -da, -dan qo‘shimchalarini ajratib, har bir qo‘shimcha necha marta uchraganini sanang.",
+   "Matndagi atoqli otlarni (gap boshida bo‘lmagan, bosh harf bilan boshlanuvchi so‘zlar) ajratib, chastotasi bilan chiqaring.",
+   "Ikki matnning eng ko‘p uchragan 20 ta so‘zini solishtiring: umumiy va farqli kalit so‘zlar.",
+   "Matndagi har bir so‘zning uzunligi bo‘yicha taqsimotini (gistogrammasini) chiqaring va o‘rtacha so‘z uzunligini toping.",
+   "Trigramlarni (3 so‘zlik birikmalarni) tuzib, takrorlanganlarini chiqaring.",
+   "Apostrof normallashtiruvchisini kengaytiring: so‘z oxiridagi va boshidagi qo‘shtirnoq vazifasidagi ‘ ’ larni ajrating.",
+   "Har bir so‘z uchun «hujjat chastotasi»: matnni 5 ta bo‘lakka bo‘lib, so‘z nechta bo‘lakda uchrashini toping.",
+   "Kalit so‘z nomzodlarini «chastota × uzunlik» bali bo‘yicha saralab, top-10 ni chiqaring va natijani baholang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur to‘g‘ri ishlaydi, haqiqiy matnda sinalgan</td><td>2</td></tr>
+    <tr><td>Normallashtirish (kichik harf, apostroflar, tinish) to‘liq bajarilgan</td><td>1</td></tr>
+    <tr><td>Natijalar jadval/ro‘yxat ko‘rinishida aniq taqdim etilgan</td><td>1</td></tr>
+    <tr><td>Lingvistik izoh va xulosa yozilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ro‘yxat ifodasi</b>[ifoda for x in manba if shart] — filtr va o‘zgartirish bir qatorda.</div>
+    <div><b>enumerate / zip</b>Indeks + qiymat; parallel ro‘yxatlar va bigramlar.</div>
+    <div><b>Ichma-ich ro‘yxat</b>Matn → gaplar → so‘zlar; [[] for _ in range(n)], [[]]*n emas.</div>
+    <div><b>Konveyer</b>split → lower → apostroflar → strip(TINISH) → stop-so‘zlar → set/sort.</div>
+    <div><b>Apostrof</b>' ` ʻ ‘ — to‘rt xil belgi, bitta harf. Birinchi navbatda birxillashtiring.</div>
+    <div><b>Morfologiya</b>endswith("lar") + uzunlik sharti — eng sodda o‘zak ajratish (aniq emas!).</div>
+    <div><b>KWIC</b>Kalit so‘z konteksti — ma’noni o‘rganishning lingvistik asbobi.</div>
+  </div>
+</section>

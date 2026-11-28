@@ -1,0 +1,786 @@
+<!--meta
+{
+  "lead": "Telefon klaviaturasida «ki» deb yozishingiz bilan «kitob», «kino», «kim» degan takliflar chiqadi. Bu takliflar ortida so‘zlarni harfma-harf saqlaydigan <b>prefiks daraxti</b> turadi. Bu laboratoriya ishida daraxtni Python’da quring, aylanib chiqing, balandligi va barglarini hisoblang, so‘ng so‘zlarni ikki xil daraxtda ifodalaysiz: alifbo tartibini saqlovchi <b>ikkilik qidiruv daraxti</b> va avtomatik to‘ldirishni ta’minlovchi <b>trie</b>.",
+  "goals": [
+    "daraxtning ildiz, tugun, ota, bola, barg, chuqurlik, balandlik tushunchalarini amalda qo‘llay olasiz",
+    "daraxtni Python’da lug‘at (dict) va Tugun sinfi yordamida ifodalay olasiz",
+    "daraxtni rekursiv aylanib chiqib, tugunlar, barglar sonini va balandligini hisoblay olasiz",
+    "so‘zlarni ikkilik qidiruv daraxtiga joylab, ularni alifbo tartibida chiqara va qidira olasiz",
+    "prefiks daraxti (trie) qurib, berilgan prefiks bilan boshlanuvchi so‘zlarni topa olasiz",
+    "so‘z tarkibi va gap tuzilishini daraxt ko‘rinishida tasvirlay olasiz"
+  ],
+  "z": "So‘zlar o‘sadigan daraxt",
+  "pyto": "Daraxt bilan ishlaydigan deyarli har bir funksiya bir xil shablonda yoziladi: <b>«tugun bo‘sh bo‘lsa — oddiy javob; aks holda — bolalar uchun o‘zimni chaqiraman va natijalarni birlashtiraman»</b>. 8-ma’ruzadagi rekursiya bugun asosiy qurolingiz 👾."
+}
+-->
+<div class="hook"><b class="q">Nega lug‘atda «kitob», «kitobxon», «kitobat» yonma-yon turadi?</b><p>Chunki ular bir xil boshlanadi: <b>k-i-t-o-b</b>. Agar so‘zlarni harfma-harf «shoxlanuvchi» qilib saqlasak, umumiy boshlanish faqat bir marta yoziladi, keyin daraxt shoxlarga ajraladi: «…xon», «…at». Bunday daraxt bo‘ylab yurish — avtomatik to‘ldirish, imlo tekshirish va hatto qo‘shimchalarni ajratishning asosi. Bugun o‘z so‘zlaringizdan shunday «daraxt» o‘stirasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Daraxt (tree)","d":"Siklsiz bog‘lanishli ierarxik tuzilma: bitta ildiz, har bir boshqa tugunning aynan bitta otasi bor."},
+   {"t":"Ildiz, ota, bola","d":"Ildiz (root) — otasi yo‘q tugun. Ota (parent) — tugundan bir pog‘ona yuqoridagi, bola (child) — bir pog‘ona pastdagi tugun."},
+   {"t":"Barg (leaf)","d":"Bolasi yo‘q tugun. So‘z turkumlari daraxtida: «ot», «sifat», «bog‘lovchi»…"},
+   {"t":"Chuqurlik va balandlik","d":"Tugun chuqurligi — ildizdan unga qadar qirralar soni. Daraxt balandligi — eng chuqur bargning chuqurligi."},
+   {"t":"Aylanib chiqish (traversal)","d":"Barcha tugunlarga tartib bilan tashrif: oldin-tartib (preorder), keyin-tartib (postorder), ichki tartib (inorder), qavatma-qavat (BFS)."},
+   {"t":"Ikkilik qidiruv daraxti (BST)","d":"Har tugunning chap kichik daraxtidagi kalitlar undan kichik, o‘ngdagilari katta. Inorder aylanish — saralangan tartib."},
+   {"t":"Prefiks daraxti (trie)","d":"Har bir qirra — bitta harf; ildizdan tugungacha yo‘l — prefiks. Umumiy boshlanishli so‘zlar umumiy shoxni bo‘lishadi."},
+   {"t":"So‘z oxiri belgisi","d":"Trie tugunidagi bayroq (<code>oxir = True</code>): shu tugunda butun so‘z tugaydi («kitob» ham, «kitobxon» ham so‘z)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>6-ma’ruzada daraxtni nazariy o‘rgandingiz, 7-ma’ruzada esa daraxt — siklsiz bog‘lanishli graf ekanini ko‘rdingiz. Python’da daraxtni ifodalashning uchta keng tarqalgan usuli bor:</p>
+  <div class="tabs">
+    <div class="tab" data-label="Ichma-ich lug‘at">
+<pre class="code"><span class="code-cap">eng tez yoziladigan usul</span>turkumlar = {
+    <span class="ts">"so‘z"</span>: {
+        <span class="ts">"mustaqil"</span>: {<span class="ts">"ot"</span>: {}, <span class="ts">"sifat"</span>: {}, <span class="ts">"fe’l"</span>: {}},
+        <span class="ts">"yordamchi"</span>: {<span class="ts">"bog‘lovchi"</span>: {}, <span class="ts">"ko‘makchi"</span>: {}},
+    }
+}   <span class="tc"># barg — bo‘sh lug‘at</span></pre>
+    </div>
+    <div class="tab" data-label="Tugun sinfi">
+<pre class="code"><span class="code-cap">eng moslashuvchan usul</span><span class="tk">class</span> <span class="tb">Tugun</span>:
+    <span class="tk">def</span> <span class="tb">__init__</span>(self, nom):
+        self.nom = nom
+        self.bolalar = []           <span class="tc"># Tugun obyektlari ro‘yxati</span>
+
+ildiz = Tugun(<span class="ts">"so‘z"</span>)
+m = Tugun(<span class="ts">"mustaqil"</span>); ildiz.bolalar.append(m)
+m.bolalar.append(Tugun(<span class="ts">"ot"</span>))</pre>
+    </div>
+    <div class="tab" data-label="Ota–bola juftliklari">
+<pre class="code"><span class="code-cap">fayldan o‘qishda qulay</span>qirralar = [(<span class="ts">"so‘z"</span>, <span class="ts">"mustaqil"</span>), (<span class="ts">"so‘z"</span>, <span class="ts">"yordamchi"</span>),
+           (<span class="ts">"mustaqil"</span>, <span class="ts">"ot"</span>), (<span class="ts">"mustaqil"</span>, <span class="ts">"sifat"</span>)]
+bolalar = {}
+<span class="tk">for</span> ota, bola <span class="tk">in</span> qirralar:
+    bolalar.setdefault(ota, []).append(bola)</pre>
+    </div>
+  </div>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Daraxt ustidagi tipik rekursiv funksiyalar</div>
+  <table><thead><tr><th>Vazifa</th><th>Asosiy holat</th><th>Rekursiv holat</th></tr></thead><tbody>
+    <tr><td>Tugunlar soni</td><td>barg → 1</td><td>1 + bolalar tugunlari yig‘indisi</td></tr>
+    <tr><td>Barglar soni</td><td>barg → 1</td><td>bolalar barglari yig‘indisi</td></tr>
+    <tr><td>Balandlik</td><td>barg → 0</td><td>1 + bolalar balandliklarining maksimumi</td></tr>
+    <tr><td>Chiqarish (preorder)</td><td>—</td><td>avval o‘zini, keyin har bir bolani</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Daraxtda har bir tugunning (ildizdan tashqari) aynan bitta otasi bor.","a":true,"e":"Shuning uchun ildizdan istalgan tugunga yagona yo‘l bor."},
+   {"s":"n tugunli daraxtda n ta qirra bo‘ladi.","a":false,"e":"n − 1 ta: ildizdan boshqa har bir tugun otasiga bitta qirra bilan ulangan."},
+   {"s":"Ikkilik qidiruv daraxtini inorder aylanib chiqsak, kalitlar o‘sish tartibida chiqadi.","a":true,"e":"Chap (kichiklar) → tugun → o‘ng (kattalar)."},
+   {"s":"Trie’da «kitob» va «kino» so‘zlari «ki» prefiksini bo‘lishadi.","a":true,"e":"Ildiz → k → i tugunlari umumiy, keyin t va n shoxlariga ajraladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya yo‘riqnomasi" data-sub="Yo‘riqnoma">
+  <h2>Laboratoriya ishi yo‘riqnomasi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Daraxt ma’lumot tuzilmasini Python’da amalga oshirish, rekursiv aylanish usullarini o‘zlashtirish va so‘zlarni ikkilik qidiruv daraxti hamda prefiks daraxti (trie) ko‘rinishida ifodalash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Brauzer (ushbu sahifadagi Python muharriri). Ixtiyoriy: Python 3.10+ va VS Code/Thonny. Qog‘oz va qalam — daraxtlarni qo‘lda chizish uchun. 30–50 ta o‘zbekcha so‘zdan iborat o‘z ro‘yxatingiz.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Daraxtni qo‘lda chizing</div><p>So‘z turkumlari daraxtini qog‘ozda chizib, ildiz, barglar va balandlikni belgilang.</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlar</div><p>Har bir namunani ishga tushiring, «👣 Qadamma-qadam» bilan rekursiya qanday ishlashini kuzating.</p></li>
+    <li><div class="st-title">Vizualizatorlarda tajriba</div><p>BST va trie vidjetlariga o‘z so‘zlaringizni kiritib, daraxt shaklini kuzating.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar (7 ta) va Boss</div><p>Yozing va 🧪 Tekshirish bilan avtomatik tekshiring.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi ro‘yxat bo‘yicha tayyorlab, Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Qo‘lda chizilgan so‘z turkumlari daraxti (ildiz, barglar, balandlik belgilangan)</li>
+    <li data-pts="1">BST: 10 ta so‘zni ikki xil tartibda kiritgandagi daraxtlar skrinshoti va balandliklari</li>
+    <li data-pts="1">Trie: 15 ta so‘zdan qurilgan daraxt skrinshoti va 3 ta prefiks bo‘yicha natija</li>
+    <li data-pts="3">7 ta mustaqil topshiriq kodi va 🧪 Tekshirish natijalari</li>
+    <li data-pts="2">Boss: avtomatik to‘ldirish dasturi va o‘z matningizdagi sinov natijasi</li>
+    <li data-pts="1">Xulosa: BST va trie qaysi masalalarda qulay (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Daraxt tuzilmasi" data-sub="9.1-mavzu">
+  <h2>Daraxt ma’lumot tuzilmasi</h2>
+  <p class="lead-p">Avval umumiy (har tugunda istalgancha bola) daraxt bilan ishlaymiz: uni quramiz, chiroyli chiqaramiz va o‘lchaymiz.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 640 230" role="img" aria-label="So‘z turkumlari daraxti">
+      <g stroke="#FFEC27" stroke-width="3">
+        <line x1="320" y1="40" x2="170" y2="110"/><line x1="320" y1="40" x2="470" y2="110"/>
+        <line x1="170" y1="110" x2="70" y2="185"/><line x1="170" y1="110" x2="170" y2="185"/><line x1="170" y1="110" x2="270" y2="185"/>
+        <line x1="470" y1="110" x2="410" y2="185"/><line x1="470" y1="110" x2="540" y2="185"/>
+      </g>
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <rect x="280" y="24" width="80" height="32" fill="#FF004D" stroke="#FFF1E8" stroke-width="2"/><text x="320" y="45" fill="#fff">so‘z</text>
+        <rect x="115" y="94" width="110" height="32" fill="#1D2B53" stroke="#29ADFF" stroke-width="3"/><text x="170" y="115" fill="#FFF1E8">mustaqil</text>
+        <rect x="410" y="94" width="120" height="32" fill="#1D2B53" stroke="#29ADFF" stroke-width="3"/><text x="470" y="115" fill="#FFF1E8">yordamchi</text>
+        <g fill="#0B1020" stroke="#00E436" stroke-width="3"><rect x="40" y="170" width="60" height="30"/><rect x="135" y="170" width="70" height="30"/><rect x="240" y="170" width="60" height="30"/><rect x="355" y="170" width="110" height="30"/><rect x="490" y="170" width="100" height="30"/></g>
+        <g fill="#00E436"><text x="70" y="190">ot</text><text x="170" y="190">sifat</text><text x="270" y="190">fe’l</text><text x="410" y="190">bog‘lovchi</text><text x="540" y="190">ko‘makchi</text></g>
+        <g fill="#80808F" font-size="11" text-anchor="start"><text x="370" y="30">← ildiz (chuqurlik 0)</text><text x="535" y="100">chuqurlik 1</text><text x="10" y="222">barglar (chuqurlik 2) → daraxt balandligi = 2</text></g>
+      </g>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> So‘z turkumlarining soddalashtirilgan daraxti: 8 tugun, 7 qirra, 5 barg.</figcaption>
+  </figure>
+
+  <h3>Namunaviy topshiriq 1. Daraxtni qurish va «tree» ko‘rinishida chiqarish</h3>
+  <p><b>Shart:</b> ota–bola juftliklari berilgan. Daraxtni qurib, uni chekinishlar bilan (har pog‘onada 2 bo‘sh joy) chiqaring — xuddi kompyuterdagi papkalar daraxti kabi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Bolalar lug‘ati</div><p><code>bolalar[ota]</code> — shu tugun bolalari ro‘yxati (kiritilgan tartibda).</p></li>
+    <li><div class="st-title">Ildizni toping</div><p>Ildiz — hech kimning bolasi bo‘lmagan tugun: <code>otalar − bolalar_toplami</code> (a08 dagi to‘plamlar!).</p></li>
+    <li><div class="st-title">Rekursiv chiqarish</div><p><code>chiqar(tugun, daraja)</code>: avval tugunning o‘zini <code>"  " * daraja</code> chekinish bilan chiqaradi, keyin har bir bola uchun <code>chiqar(bola, daraja + 1)</code>. Bu — <b>preorder</b> (oldin-tartib) aylanish.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: tree chiqaruvchi" data-trace data-desc="Daraxtga yangi tugun qo‘shing: («mustaqil», «son»), («yordamchi», «yuklama»).">
+  <script type="text/plain" class="kod">
+qirralar = [("so‘z", "mustaqil"), ("so‘z", "yordamchi"),
+            ("mustaqil", "ot"), ("mustaqil", "sifat"), ("mustaqil", "fe’l"),
+            ("yordamchi", "bog‘lovchi"), ("yordamchi", "ko‘makchi")]
+bolalar = {}
+hamma_bolalar = set()
+for ota, bola in qirralar:
+    bolalar.setdefault(ota, []).append(bola)
+    hamma_bolalar.add(bola)
+ildiz = (set(bolalar) - hamma_bolalar).pop()
+
+def chiqar(tugun, daraja):
+    belgi = "└─ " if daraja else ""
+    print("   " * max(daraja - 1, 0) + belgi + tugun)
+    for b in bolalar.get(tugun, []):
+        chiqar(b, daraja + 1)
+
+chiqar(ildiz, 0)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Daraxtni o‘lchash: tugunlar, barglar, balandlik</h3>
+  <p>Uchala funksiya ham bir xil shablonda: barg uchun oddiy javob, aks holda bolalar natijalarini birlashtirish. Vizualizatorda rekursiya «pastga tushib, yuqoriga ko‘tarilishini» kuzating.</p>
+  <div class="w-py" data-title="Namuna 2: daraxt o‘lchovlari" data-trace>
+  <script type="text/plain" class="kod">
+daraxt = {"so‘z": {"mustaqil": {"ot": {}, "sifat": {}, "fe’l": {}},
+                   "yordamchi": {"bog‘lovchi": {}, "ko‘makchi": {}}}}
+
+def tugunlar(d):            # d — {nom: bolalar_lug‘ati}
+    return sum(1 + tugunlar(b) for b in d.values())
+
+def barglar(d):
+    jami = 0
+    for nom, b in d.items():
+        jami += 1 if not b else barglar(b)
+    return jami
+
+def balandlik(d):           # bo‘sh lug‘at — barg ostida hech narsa yo‘q
+    if not d:
+        return -1
+    return 1 + max(balandlik(b) for b in d.values())
+
+print("Tugunlar:", tugunlar(daraxt))
+print("Barglar:", barglar(daraxt))
+print("Balandlik:", balandlik(daraxt))
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Daraxt bo‘yicha bashoratlar"><script type="application/json">
+  [{"t":"Balandlik","task":"<p>Ildiz «gap», uning bolalari «ega», «kesim»; «kesim» ning bolalari «to‘ldiruvchi», «fe’l»; «to‘ldiruvchi» ning bolasi «kitobni».</p>","predict":{"q":"Daraxt balandligi?","o":["2","3","4","6"],"a":1},"result":"<b>3</b>: gap → kesim → to‘ldiruvchi → kitobni","why":"Balandlik — ildizdan eng chuqur bargacha qirralar soni.","more":"Tugunlar soni 6, qirralar 5 = 6 − 1."},
+   {"t":"Preorder tartibi","task":"<p>Yuqoridagi gap daraxtini (bolalar yozilgan tartibda) preorder chiqaring.</p>","predict":{"q":"Tartib qaysi?","o":["gap ega kesim to‘ldiruvchi kitobni fe’l","ega kitobni to‘ldiruvchi fe’l kesim gap","gap ega kesim to‘ldiruvchi fe’l kitobni","kitobni to‘ldiruvchi fe’l ega kesim gap"],"a":0},"result":"<code>gap ega kesim to‘ldiruvchi kitobni fe’l</code>","why":"Preorder: tugun → uning bolalari (chuqurlikka). To‘ldiruvchi ostidagi «kitobni» fe’ldan oldin chiqadi.","more":"Bu — DFS ning daraxtdagi ko‘rinishi (7-ma’ruza)."},
+   {"t":"Bo‘sh lug‘at barg","task":"<pre class=\"code\">d = {\"a\": {\"b\": {}, \"c\": {\"d\": {}}}}\n# barglar(d) = ?</pre>","predict":{"q":"Barglar soni?","o":["1","2","3","4"],"a":1},"result":"<code>2</code> — «b» va «d»","why":"«c» bargi emas — uning bolasi «d» bor.","more":"Namuna 2 dagi funksiyaga shu lug‘atni berib tekshiring."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–3)</h3>
+  <p class="lead-p">Kiritish formati: 1-qatorda n — qirralar soni, keyingi n qatorda <code>ota bola</code> (bo‘sh joy bilan). Bolalar kiritilgan tartibda saqlanadi.</p>
+
+  <div class="w-py" data-title="1. Barglar" data-trace data-desc="Daraxtning barcha barglarini alifbo tartibida bo‘sh joy bilan chiqaring." data-stdin="7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi">
+  <script type="text/plain" class="kod">
+n = int(input())
+bolalar = {}
+for _ in range(n):
+    ota, bola = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"bog‘lovchi fe’l ko‘makchi ot sifat"},{"in":"2\na b\nb c","out":"c"},{"in":"3\nkitob kitobxon\nkitob kitobat\nkitobxon kitobxonlik","out":"kitobat kitobxonlik"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+bolalar = {}
+tugunlar = set()
+for _ in range(n):
+    ota, bola = input().split()
+    bolalar.setdefault(ota, []).append(bola)
+    tugunlar.add(ota)
+    tugunlar.add(bola)
+barglar = [t for t in tugunlar if t not in bolalar]
+print(" ".join(sorted(barglar)))
+  </script></div>
+
+  <div class="w-py" data-title="2. Daraxt balandligi" data-trace data-desc="Ildizni toping va daraxt balandligini (qirralar soni bo‘yicha) chiqaring." data-stdin="5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni">
+  <script type="text/plain" class="kod">
+n = int(input())
+bolalar = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"ildiz birinchi qatorda emas"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+bolalar = {}
+hamma_bolalar = set()
+for _ in range(n):
+    ota, bola = input().split()
+    bolalar.setdefault(ota, []).append(bola)
+    hamma_bolalar.add(bola)
+ildiz = (set(bolalar) - hamma_bolalar).pop()
+
+def balandlik(t):
+    if t not in bolalar:
+        return 0
+    return 1 + max(balandlik(b) for b in bolalar[t])
+
+print(balandlik(ildiz))
+  </script></div>
+
+  <div class="w-py" data-title="3. Preorder chekinish bilan" data-trace data-desc="Daraxtni preorder tartibida chiqaring: har bir tugun alohida qatorda, oldida chuqurligiga teng miqdorda «..» (ikki nuqta) bo‘lsin." data-stdin="5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni">
+  <script type="text/plain" class="kod">
+n = int(input())
+bolalar = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"gap\n..ega\n..kesim\n....to‘ldiruvchi\n......kitobni\n....fe’l"},{"in":"2\nx y\nx z","out":"x\n..y\n..z"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+bolalar = {}
+hamma_bolalar = set()
+for _ in range(n):
+    ota, bola = input().split()
+    bolalar.setdefault(ota, []).append(bola)
+    hamma_bolalar.add(bola)
+ildiz = (set(bolalar) - hamma_bolalar).pop()
+
+def chiqar(t, d):
+    print(".." * d + t)
+    for b in bolalar.get(t, []):
+        chiqar(b, d + 1)
+
+chiqar(ildiz, 0)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘zlar daraxti" data-sub="9.2-mavzu">
+  <h2>So‘zlarni daraxt ko‘rinishida ifodalash</h2>
+  <p class="lead-p">So‘zlarni daraxtga joylashning ikki mashhur usulini sinaymiz. <b>Ikkilik qidiruv daraxti (BST)</b> so‘zlarni alifbo tartibida saqlaydi va tez qidiradi. <b>Prefiks daraxti (trie)</b> esa so‘zlarni harfma-harf saqlab, umumiy boshlanishlarni birlashtiradi — avtomatik to‘ldirishning yuragi.</p>
+
+  <h3>A. Ikkilik qidiruv daraxti (BST)</h3>
+  <p>Qoida oddiy: yangi so‘z ildiz bilan solishtiriladi — alifbo bo‘yicha kichik bo‘lsa chapga, katta bo‘lsa o‘ngga; bo‘sh joy topilguncha davom etadi. Vizualizatorga so‘zlarni qo‘shing va kiritish <b>tartibi</b> daraxt shakliga qanday ta’sir qilishini kuzating: alifbo tartibida kiritilgan so‘zlar «zanjir» hosil qiladi (balandlik n − 1)!</p>
+  <div class="card" id="a09-bst">
+    <style>
+      #a09-bst .a09-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #a09-bst svg{width:100%;height:auto;background:#0B1020;border:3px solid var(--accent);display:block}
+      #a09-bst .a09-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+      #a09-bst input{background:var(--surface-2);color:var(--text);border:2px solid var(--accent);padding:5px 8px;font-family:var(--f-mono);width:130px}
+      #a09-bst .a09-out{font:.86rem/1.6 var(--f-mono);color:var(--text-2);background:var(--surface-2);padding:8px 10px;border-radius:8px}
+    </style>
+    <p class="a09-h">▶ BST · SO‘ZLAR O‘RMONI</p>
+    <svg viewBox="0 0 680 300" aria-label="Ikkilik qidiruv daraxti"><g class="a09-e"></g><g class="a09-n"></g></svg>
+    <div class="a09-bar">
+      <input class="a09-w" placeholder="so‘z" aria-label="so‘z">
+      <button class="btn sm primary a09-add" type="button">＋ Qo‘shish</button>
+      <button class="btn sm a09-find" type="button">🔍 Qidirish</button>
+      <button class="btn sm a09-ex1" type="button">🎲 Aralash tartib</button>
+      <button class="btn sm a09-ex2" type="button">📏 Alifbo tartibi</button>
+      <button class="btn sm a09-clr" type="button">🧹</button>
+    </div>
+    <div class="a09-out"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-bst'); if(!w) return;
+    var root=null, ns='http://www.w3.org/2000/svg', path=[], found=null, msg='';
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    function ins(word){ word=word.trim().toLowerCase(); if(!word) return; var steps=[];
+      if(!root){root={k:word,l:null,r:null};msg='«'+word+'» — ildiz bo‘ldi.';path=[root];found=root;return;}
+      var n=root; while(true){ steps.push(n); if(word===n.k){msg='«'+word+'» daraxtda allaqachon bor (takror qo‘shilmaydi).';path=steps;found=n;return;}
+        var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → chapga':' → o‘ngga');}).join(', ')+'.'; return;} n=n[d]; } }
+    function find(word){ word=word.trim().toLowerCase(); path=[]; found=null; var n=root, c=0;
+      while(n){ path.push(n); c++; if(word===n.k){found=n;break;} n=word<n.k?n.l:n.r; }
+      msg=found?'🔍 «'+word+'» topildi: '+c+' ta taqqoslash.':'🔍 «'+word+'» topilmadi: '+c+' ta taqqoslashdan keyin bo‘sh joyga yetdik.'; }
+    function inorder(n,a){ if(n){inorder(n.l,a);a.push(n.k);inorder(n.r,a);} return a; }
+    function h(n){ return n?1+Math.max(h(n.l),h(n.r)):0; }
+    function draw(){ var ge=w.querySelector('.a09-e'), gn=w.querySelector('.a09-n'); ge.innerHTML=''; gn.innerHTML='';
+      var list=[], i=0; (function lay(n,d){ if(!n) return; lay(n.l,d+1); n.x=i++; n.d=d; list.push(n); lay(n.r,d+1); })(root,0);
+      var H=h(root), cnt=list.length; list.forEach(function(n){ n.px=cnt>1?30+n.x*(620/(cnt-1)):340; n.py=24+n.d*(H>1?250/(H-1):0); });
+      list.forEach(function(n){ ['l','r'].forEach(function(s){ if(n[s]) ge.appendChild(mk('line',{x1:n.px,y1:n.py,x2:n[s].px,y2:n[s].py,stroke:(path.indexOf(n)>=0&&path.indexOf(n[s])>=0)?'#FFEC27':'#3A3F5C','stroke-width':3})); }); });
+      list.forEach(function(n){ var on=path.indexOf(n)>=0, col=n===found?'#00E436':(on?'#FFEC27':'#29ADFF'), wd=Math.max(44,n.k.length*8+12);
+        gn.appendChild(mk('rect',{x:n.px-wd/2,y:n.py-12,width:wd,height:24,fill:'#1D2B53',stroke:col,'stroke-width':n===found?4:2}));
+        var t=mk('text',{x:n.px,y:n.py+4,'text-anchor':'middle',fill:'#FFF1E8','font-size':cnt>12?10:12,'font-family':'IBM Plex Mono, monospace'}); t.textContent=n.k; gn.appendChild(t); });
+      w.querySelector('.a09-out').innerHTML=(msg?msg+'<br>':'')+'Inorder (alifbo tartibi): <b>'+(inorder(root,[]).join(' ')||'—')+'</b><br>Tugunlar: '+cnt+' · Balandlik (qavatlar): '+H+' · log₂(n+1) ≈ '+(cnt?Math.ceil(Math.log2(cnt+1)):0);
+    }
+    function load(arr){ root=null; arr.forEach(ins); path=[]; found=null; msg='Namuna yuklandi.'; draw(); }
+    w.querySelector('.a09-add').addEventListener('click',function(){ var i=w.querySelector('.a09-w'); ins(i.value); i.value=''; draw(); });
+    w.querySelector('.a09-w').addEventListener('keydown',function(e){ if(e.key==='Enter'){ ins(this.value); this.value=''; draw(); } });
+    w.querySelector('.a09-find').addEventListener('click',function(){ find(w.querySelector('.a09-w').value); draw(); });
+    w.querySelector('.a09-ex1').addEventListener('click',function(){ load(['maktab','daftar','ruchka','kitob','olma','anor','zamin','qalam','gul','uzum']); });
+    w.querySelector('.a09-ex2').addEventListener('click',function(){ load(['anor','daftar','gul','kitob','maktab','olma']); });
+    w.querySelector('.a09-clr').addEventListener('click',function(){ root=null; path=[]; found=null; msg=''; draw(); });
+    load(['maktab','daftar','ruchka','kitob','olma','anor','zamin','qalam','gul','uzum']);
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. So‘zlar BST si</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tugun = kalit + ikki bola</div><p><code>Tugun(soz)</code> da <code>chap</code> va <code>ong</code> — boshida <code>None</code>.</p></li>
+    <li><div class="st-title">Rekursiv qo‘shish</div><p>Bo‘sh joyga yetsak — yangi tugun qaytaramiz (asosiy holat). Aks holda kichik so‘z chapga, katta o‘ngga rekursiv qo‘shiladi.</p></li>
+    <li><div class="st-title">Inorder = alifbo tartibi</div><p>Chap kichik daraxt → tugun → o‘ng kichik daraxt. Natija — saralangan so‘zlar, hech qanday <code>sort()</code> siz!</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: BST ga so‘z qo‘shish va qidirish" data-trace data-desc="So‘zlarni alifbo tartibida kiriting va balandlik qanday o‘zgarishini ko‘ring.">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, soz):
+        self.soz = soz
+        self.chap = None
+        self.ong = None
+
+def qosh(t, soz):
+    if t is None:
+        return Tugun(soz)
+    if soz < t.soz:
+        t.chap = qosh(t.chap, soz)
+    elif soz > t.soz:
+        t.ong = qosh(t.ong, soz)
+    return t                      # teng bo‘lsa — takror qo‘shilmaydi
+
+def inorder(t, natija):
+    if t:
+        inorder(t.chap, natija)
+        natija.append(t.soz)
+        inorder(t.ong, natija)
+    return natija
+
+def bormi(t, soz):
+    while t:
+        if soz == t.soz:
+            return True
+        t = t.chap if soz < t.soz else t.ong
+    return False
+
+ildiz = None
+for s in ["maktab", "daftar", "ruchka", "kitob", "olma", "anor"]:
+    ildiz = qosh(ildiz, s)
+print(inorder(ildiz, []))
+print("kitob:", bormi(ildiz, "kitob"), "| qalam:", bormi(ildiz, "qalam"))
+  </script></div>
+
+  <h3>B. Prefiks daraxti (trie)</h3>
+  <p>Trie’da har bir qirra — bitta harf. Ildizdan biror tugungacha bo‘lgan yo‘l — prefiks. So‘z tugaydigan tugunlar alohida belgilanadi. So‘zlarni kiriting (vergul yoki bo‘sh joy bilan) va prefiks yozing: daraxtdagi mos shox yonadi, pastda esa avtomatik to‘ldirish takliflari chiqadi.</p>
+  <div class="card" id="a09-trie">
+    <style>
+      #a09-trie .a09-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #a09-trie textarea{width:100%;min-height:50px;background:var(--code-bg);color:#E6EDF3;border:2px solid #29ADFF;padding:8px;font:.88rem var(--f-mono);box-sizing:border-box}
+      #a09-trie .a09-sv{overflow-x:auto;background:#0B1020;border:3px solid var(--accent);margin-top:10px}
+      #a09-trie svg{display:block;min-width:100%}
+      #a09-trie .a09-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+      #a09-trie input{background:var(--surface-2);color:var(--text);border:2px solid var(--accent);padding:6px 10px;font:700 1rem var(--f-mono);width:160px}
+      #a09-trie .a09-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a09-trie .a09-sug span{font:600 .85rem var(--f-mono);padding:4px 10px;border:2px solid #00E436;color:#00E436;background:rgba(0,228,54,.08)}
+      #a09-trie .a09-st{font:.85rem var(--f-mono);color:var(--text-2);margin-top:8px}
+    </style>
+    <p class="a09-h">▶ TRIE · AVTOMATIK TO‘LDIRISH</p>
+    <textarea aria-label="So‘zlar">kitob kitobxon kino kim kiyim maktab maqola mehr meva</textarea>
+    <div class="a09-sv"><svg aria-label="Prefiks daraxti"></svg></div>
+    <div class="a09-bar"><label>Prefiks: <input class="a09-p" value="ki" aria-label="prefiks"></label></div>
+    <div class="a09-sug"></div>
+    <div class="a09-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-trie'); if(!w) return;
+    var ns='http://www.w3.org/2000/svg';
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    function build(words){ var root={c:'',ch:{},end:false}, n=1; words.forEach(function(wd){ var t=root; for(var i=0;i<wd.length;i++){ var c=wd[i]; if(!t.ch[c]){t.ch[c]={c:c,ch:{},end:false};n++;} t=t.ch[c]; } t.end=true; }); return {root:root,n:n}; }
+    function draw(){
+      var words=w.querySelector('textarea').value.toLowerCase().split(/[\s,;]+/).filter(Boolean), uniq={}; words.forEach(function(x){uniq[x]=1;}); words=Object.keys(uniq).sort();
+      var T=build(words), p=w.querySelector('.a09-p').value.trim().toLowerCase();
+      var leaf=0, maxd=0, all=[];
+      (function lay(t,d){ t.d=d; maxd=Math.max(maxd,d); all.push(t); var ks=Object.keys(t.ch).sort(); if(!ks.length){t.x=leaf++;return;} ks.forEach(function(k){lay(t.ch[k],d+1);}); t.x=(t.ch[ks[0]].x+t.ch[ks[ks.length-1]].x)/2; })(T.root,0);
+      var W=Math.max(640,leaf*34), H=Math.max(160,(maxd+1)*42+20), svg=w.querySelector('svg'); svg.setAttribute('viewBox','0 0 '+W+' '+H); svg.setAttribute('width',W); svg.innerHTML='';
+      all.forEach(function(t){ t.px=20+(leaf>1?t.x*(W-40)/(leaf-1):(W-40)/2); t.py=22+t.d*42; });
+      var hot={}, node=T.root, ok=true; hot[0]=T.root; for(var i=0;i<p.length;i++){ if(node.ch[p[i]]){ node=node.ch[p[i]]; } else { ok=false; break; } }
+      var onPath=[]; if(ok){ var q=T.root; onPath.push(q); for(var j=0;j<p.length;j++){ q=q.ch[p[j]]; onPath.push(q);} }
+      var sub=[]; if(ok) (function col(t){ sub.push(t); Object.keys(t.ch).forEach(function(k){col(t.ch[k]);}); })(node);
+      all.forEach(function(t){ Object.keys(t.ch).forEach(function(k){ var c=t.ch[k], lit=ok&&(sub.indexOf(c)>=0||onPath.indexOf(c)>=0); svg.appendChild(mk('line',{x1:t.px,y1:t.py,x2:c.px,y2:c.py,stroke:lit?'#FFEC27':'#3A3F5C','stroke-width':lit?3:2})); }); });
+      all.forEach(function(t){ var inP=ok&&onPath.indexOf(t)>=0, inS=ok&&sub.indexOf(t)>=0;
+        svg.appendChild(mk('rect',{x:t.px-11,y:t.py-11,width:22,height:22,fill:inP?'#FF004D':(inS?'#1D2B53':'#111428'),stroke:t.end?'#00E436':(inS?'#FFEC27':'#5F574F'),'stroke-width':t.end?3:2}));
+        var tx=mk('text',{x:t.px,y:t.py+5,'text-anchor':'middle',fill:'#FFF1E8','font-size':13,'font-family':'IBM Plex Mono, monospace'}); tx.textContent=t.c||'•'; svg.appendChild(tx); });
+      var sug=[]; if(ok) (function col(t,pre){ if(t.end) sug.push(pre); Object.keys(t.ch).sort().forEach(function(k){col(t.ch[k],pre+k);}); })(node,p);
+      w.querySelector('.a09-sug').innerHTML=ok?(sug.length?sug.map(function(s){return '<span>'+s+'</span>';}).join(''):'<i>so‘z yo‘q</i>'):'<i style="color:#FF77A8">«'+p+'» prefiksi daraxtda yo‘q — '+p.length+' qadamda aniqlandi.</i>';
+      var letters=words.reduce(function(a,b){return a+b.length;},0);
+      w.querySelector('.a09-st').textContent='So‘zlar: '+words.length+' · jami harflar: '+letters+' · trie tugunlari (ildizsiz): '+(T.n-1)+' → umumiy prefikslar hisobiga '+(letters-(T.n-1))+' ta harf tejaldi. Yashil ramka — so‘z oxiri.';
+    }
+    w.querySelector('textarea').addEventListener('input',draw); w.querySelector('.a09-p').addEventListener('input',draw); draw();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Nega trie tez?</span><p>Prefiks bo‘yicha qidiruv vaqti lug‘atdagi so‘zlar soniga emas, <b>prefiks uzunligiga</b> bog‘liq: «ki» uchun 2 qadam — lug‘atda 100 ta so‘z bo‘ladimi yoki 1 million. Shuning uchun telefon klaviaturalari, qidiruv tizimlaridagi «takliflar» va imlo tekshirgichlar trie yoki uning siqilgan variantlaridan foydalanadi.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Trie’ni Python’da qurish</h3>
+  <p>Trie tugunini ichma-ich lug‘at bilan ifodalash juda qulay: kalit — harf, qiymat — keyingi tugun. So‘z oxirini maxsus <code>"$"</code> kaliti bilan belgilaymiz.</p>
+  <div class="w-py" data-title="Namuna 4: lug‘atli trie" data-trace data-desc="Prefiksni «m» yoki «kit» ga almashtiring.">
+  <script type="text/plain" class="kod">
+def qosh(trie, soz):
+    t = trie
+    for harf in soz:
+        t = t.setdefault(harf, {})   # yo‘q bo‘lsa yaratadi
+    t["$"] = True                    # so‘z oxiri belgisi
+
+def toplash(t, prefiks, natija):     # rekursiv: shox ostidagi barcha so‘zlar
+    for k in sorted(t):
+        if k == "$":
+            natija.append(prefiks)
+        else:
+            toplash(t[k], prefiks + k, natija)
+    return natija
+
+def takliflar(trie, p):
+    t = trie
+    for harf in p:                   # prefiks bo‘ylab tushamiz
+        if harf not in t:
+            return []
+        t = t[harf]
+    return toplash(t, p, [])
+
+trie = {}
+for s in "kitob kitobxon kino kim kiyim maktab maqola".split():
+    qosh(trie, s)
+print(takliflar(trie, "ki"))
+print(takliflar(trie, "ma"))
+print(takliflar(trie, "x"))
+  </script></div>
+
+  <h3>C. So‘z tarkibi daraxti</h3>
+  <p>Bir o‘zakdan yasalgan so‘zshakllar ham daraxt hosil qiladi: ildiz — o‘zak, har bir shox — qo‘shimcha. Bu aslida qo‘shimchalar trie’si! Masalan, <b>kitob</b> → <i>-lar</i> → <i>-im</i> → <i>-dan</i>. Shunday daraxtdan bir o‘zakning barcha shakllarini sanab chiqish mumkin.</p>
+  <div class="w-py" data-title="O‘zak va qo‘shimchalar daraxti" data-trace>
+  <script type="text/plain" class="kod">
+shakllar = ["kitob", "kitob+lar", "kitob+lar+im", "kitob+lar+im+dan",
+            "kitob+im", "kitob+im+da", "kitob+da", "kitob+xon", "kitob+xon+lar"]
+daraxt = {}
+for sh in shakllar:
+    t = daraxt
+    for qism in sh.split("+"):
+        t = t.setdefault(qism, {})
+
+def chiz(t, chek=""):
+    for k in t:
+        print(chek + "└─ " + k)
+        chiz(t[k], chek + "   ")
+
+chiz(daraxt)
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="BST va trie bashoratlari"><script type="application/json">
+  [{"t":"BST ildizi","task":"<p>Bo‘sh BST ga ketma-ket qo‘shiladi: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"«gul» qayerga tushadi?","o":["non ning chap bolasi","anor ning o‘ng bolasi","uzum ning chap bolasi","ildiz bo‘ladi"],"a":1},"result":"<b>anor</b> ning o‘ng bolasi","why":"gul &lt; non → chapga (anor); gul &gt; anor → anor ning o‘ngiga.","more":"Vizualizatorda tekshiring."},
+   {"t":"Zanjir daraxt","task":"<p>BST ga alifbo tartibida 7 ta so‘z qo‘shildi: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"Daraxt nechta qavat bo‘ladi?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> qavat — har tugunda faqat o‘ng bola","why":"Har yangi so‘z oldingilardan katta — doim o‘ngga. Daraxt ro‘yxatga aylanadi va qidiruv O(n) bo‘ladi.","more":"Muvozanatli daraxt (AVL, qizil-qora) bu muammoni avtomatik hal qiladi; aralash tartibda kiritsak 3 qavat yetadi."},
+   {"t":"Trie tugunlari","task":"<p>Bo‘sh trie’ga <code>non, nok, nom</code> so‘zlari qo‘shildi.</p>","predict":{"q":"Ildizdan tashqari nechta tugun bo‘ladi?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"«n» va «o» uchala so‘z uchun umumiy (2 tugun), keyin har bir so‘zning oxirgi harfi alohida (3 tugun).","more":"9 ta harfdan 4 tasi tejaldi. Trie vidjetida tekshiring."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (4–7)</h3>
+  <div class="w-py" data-title="4. Alifbo tartibi BST orqali" data-trace data-desc="Bir qatorda so‘zlar. Ularni shu tartibda BST ga qo‘shing (takrorlar e’tiborsiz). 1-qatorda inorder natijani, 2-qatorda daraxt qavatlari sonini chiqaring. sort/sorted ishlatmang!" data-stdin="maktab daftar ruchka kitob olma anor">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, soz):
+        self.soz = soz
+        self.chap = None
+        self.ong = None
+
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"zanjir"},{"in":"non non non","out":"non\n1","nom":"takrorlar"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, soz):
+        self.soz = soz
+        self.chap = None
+        self.ong = None
+
+def qosh(t, soz):
+    if t is None:
+        return Tugun(soz)
+    if soz < t.soz:
+        t.chap = qosh(t.chap, soz)
+    elif soz > t.soz:
+        t.ong = qosh(t.ong, soz)
+    return t
+
+def inorder(t, r):
+    if t:
+        inorder(t.chap, r)
+        r.append(t.soz)
+        inorder(t.ong, r)
+    return r
+
+def qavat(t):
+    return 0 if t is None else 1 + max(qavat(t.chap), qavat(t.ong))
+
+sozlar = input().split()
+ildiz = None
+for s in sozlar:
+    ildiz = qosh(ildiz, s)
+print(" ".join(inorder(ildiz, [])))
+print(qavat(ildiz))
+  </script></div>
+
+  <div class="w-py" data-title="5. BST da qidiruv yo‘li" data-trace data-desc="1-qator — BST ga qo‘shiladigan so‘zlar, 2-qator — qidiriladigan so‘z. Qidiruvda solishtirilgan so‘zlarni « > » bilan ajratib chiqaring, oxirida « : topildi» yoki « : topilmadi»." data-stdin="maktab daftar ruchka kitob olma anor\nkitob">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+x = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor\nkitob","out":"maktab > daftar > kitob : topildi"},{"in":"maktab daftar ruchka kitob olma anor\nzamin","out":"maktab > ruchka : topilmadi"},{"in":"maktab daftar ruchka kitob olma anor\nmaktab","out":"maktab : topildi"},{"in":"maktab daftar ruchka kitob olma anor\nnon","out":"maktab > ruchka > olma : topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, soz):
+        self.soz = soz
+        self.chap = None
+        self.ong = None
+
+def qosh(t, soz):
+    if t is None:
+        return Tugun(soz)
+    if soz < t.soz:
+        t.chap = qosh(t.chap, soz)
+    elif soz > t.soz:
+        t.ong = qosh(t.ong, soz)
+    return t
+
+sozlar = input().split()
+x = input()
+ildiz = None
+for s in sozlar:
+    ildiz = qosh(ildiz, s)
+yol = []
+t = ildiz
+natija = "topilmadi"
+while t:
+    yol.append(t.soz)
+    if x == t.soz:
+        natija = "topildi"
+        break
+    t = t.chap if x < t.soz else t.ong
+print(" > ".join(yol), ":", natija)
+  </script></div>
+
+  <div class="w-py" data-title="6. Prefiksli so‘zlar soni (trie)" data-trace data-desc="1-qator — so‘zlar, 2-qator — prefiks. Trie qurib, prefiks bilan boshlanuvchi turli so‘zlar sonini chiqaring." data-stdin="kitob kitobxon kino kim maktab kitob\nkit">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+p = input()
+trie = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob kitobxon kino kim maktab kitob\nkit","out":"2"},{"in":"kitob kitobxon kino kim maktab kitob\nki","out":"4"},{"in":"kitob kitobxon kino kim maktab kitob\nz","out":"0"},{"in":"a ab abc abd\nab","out":"3"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+p = input()
+trie = {}
+for s in sozlar:
+    t = trie
+    for h in s:
+        t = t.setdefault(h, {})
+    t["$"] = True
+
+def sana(t):
+    return sum(1 if k == "$" else sana(v) for k, v in t.items())
+
+t = trie
+for h in p:
+    if h not in t:
+        t = None
+        break
+    t = t[h]
+print(0 if t is None else sana(t))
+  </script></div>
+
+  <div class="w-py" data-title="7. Eng uzun umumiy prefiks" data-trace data-desc="Bir qatorda so‘zlar (bir o‘zakdan yasalgan shakllar). Ularning eng uzun umumiy prefiksini chiqaring; bo‘lmasa — «-». Maslahat: trie’da ildizdan bitta bolali va so‘z oxiri bo‘lmagan tugunlar bo‘ylab tushing." data-stdin="kitoblar kitobim kitobxon">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"bir so‘z boshqasining prefiksi"},{"in":"salom","out":"salom"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+trie = {}
+for s in sozlar:
+    t = trie
+    for h in s:
+        t = t.setdefault(h, {})
+    t["$"] = True
+prefiks = ""
+t = trie
+while len(t) == 1 and "$" not in t:
+    h = next(iter(t))
+    prefiks += h
+    t = t[h]
+print(prefiks if prefiks else "-")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Rekursiv <code>qosh</code> natijasini qaytarmaslik / o‘zlashtirmaslik</td><td>yangi tugun daraxtga ulanmaydi</td><td><code>t.chap = qosh(t.chap, soz)</code> va oxirida <code>return t</code></td></tr>
+    <tr><td><code>ildiz = qosh(ildiz, s)</code> o‘rniga <code>qosh(ildiz, s)</code></td><td>bo‘sh daraxtda ildiz <code>None</code> bo‘lib qoladi</td><td>birinchi qo‘shish natijasini ildizga yozing</td></tr>
+    <tr><td>Trie’da so‘z oxiri belgilanmaydi</td><td>«kitobxon» qo‘shilsa, «kitob» ham «so‘z» deb hisoblanmaydi yoki aksincha</td><td><code>t["$"] = True</code></td></tr>
+    <tr><td>Ildiz — birinchi qatordagi ota deb faraz qilish</td><td>qirralar aralash berilsa — noto‘g‘ri ildiz</td><td>ildiz = otalar − bolalar</td></tr>
+    <tr><td>Barg balandligini 1 deb olish</td><td>balandlik bittaga katta chiqadi</td><td>qirralar bo‘yicha: barg — 0 (qavatlar bo‘yicha esa 1 — ta’rifni aniq tanlang)</td></tr>
+    <tr><td>Saralangan so‘zlarni BST ga ketma-ket qo‘shish</td><td>zanjir daraxt, qidiruv O(n)</td><td>aralash tartib yoki muvozanatli daraxt</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: BST ga so‘z qo‘shuvchi" data-desc="Dastur so‘zlarni BST ga qo‘shib, alifbo tartibida chiqarishi kerak. Ammo faqat birinchi so‘z chiqyapti yoki xato beryapti. 3 ta xatoni toping." data-stdin="non anor uzum gul">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, soz):
+        self.soz = soz
+        self.chap = None
+        self.ong = None
+
+def qosh(t, soz):
+    if t is None:
+        return Tugun(soz)
+    if soz < t.soz:
+        qosh(t.chap, soz)
+    else:
+        qosh(t.ong, soz)
+
+def inorder(t):
+    if t is None:
+        return []
+    return inorder(t.chap) + [t.soz] + inorder(t.chap)
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+print(" ".join(inorder(ildiz)))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non anor uzum gul","out":"anor gul non uzum"},{"in":"c a b","out":"a b c"},{"in":"z","out":"z"}]</script>
+  <script type="text/plain" class="yechim">
+class Tugun:
+    def __init__(self, soz):
+        self.soz = soz
+        self.chap = None
+        self.ong = None
+
+def qosh(t, soz):
+    if t is None:
+        return Tugun(soz)
+    if soz < t.soz:
+        t.chap = qosh(t.chap, soz)
+    else:
+        t.ong = qosh(t.ong, soz)
+    return t
+
+def inorder(t):
+    if t is None:
+        return []
+    return inorder(t.chap) + [t.soz] + inorder(t.ong)
+
+ildiz = None
+for s in input().split():
+    ildiz = qosh(ildiz, s)
+print(" ".join(inorder(ildiz)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: chastotali avtomatik to‘ldirish</h3>
+    <p>1-qatorda matn, 2-qatorda prefiks. Matnni so‘zlarga ajrating (tinish belgilari <code>.,!?;:</code> olib tashlanadi, kichik harf). Har bir so‘zni trie’ga <b>chastotasi bilan</b> qo‘shing (so‘z oxiri tugunida <code>"$"</code> — necha marta uchragani). Prefiks bilan boshlanuvchi so‘zlardan <b>eng ko‘p uchragan 3 tasini</b> chastota kamayishi bo‘yicha (teng bo‘lsa — alifbo tartibida) <code>so‘z(son)</code> ko‘rinishida bo‘sh joy bilan chiqaring. Mos so‘z bo‘lmasa — <code>Taklif yo‘q</code>. <span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Telefon klaviaturasi takliflari" data-trace data-stdin="Kitob o‘qing! Kitob — bilim. Kino ko‘ring, kitobxon bo‘ling. Kim kitob o‘qisa, kino ham ko‘radi. Kiyim emas, kitob.\nki" data-rows="18">
+    <script type="text/plain" class="kod">
+matn = input()
+p = input()
+for b in ".,!?;:—":
+    matn = matn.replace(b, " ")
+sozlar = matn.lower().split()
+trie = {}
+# trie ga chastota bilan qo‘shing, keyin prefiks ostidagi so‘zlarni yig‘ing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Kitob o‘qing! Kitob — bilim. Kino ko‘ring, kitobxon bo‘ling. Kim kitob o‘qisa, kino ham ko‘radi. Kiyim emas, kitob.\nki","out":"kitob(4) kino(2) kim(1)"},{"in":"Kitob o‘qing! Kitob — bilim. Kino ko‘ring, kitobxon bo‘ling. Kim kitob o‘qisa, kino ham ko‘radi. Kiyim emas, kitob.\nko‘","out":"ko‘radi(1) ko‘ring(1)"},{"in":"Kitob o‘qing! Kitob — bilim. Kino ko‘ring, kitobxon bo‘ling. Kim kitob o‘qisa, kino ham ko‘radi. Kiyim emas, kitob.\nz","out":"Taklif yo‘q"},{"in":"a ab ab abc abc abc b\na","out":"abc(3) ab(2) a(1)"},{"in":"non nok non nom nok non\nno","out":"non(3) nok(2) nom(1)"}]</script>
+    <script type="text/plain" class="yechim">
+matn = input()
+p = input()
+for b in ".,!?;:—":
+    matn = matn.replace(b, " ")
+sozlar = matn.lower().split()
+trie = {}
+for s in sozlar:
+    t = trie
+    for h in s:
+        t = t.setdefault(h, {})
+    t["$"] = t.get("$", 0) + 1
+
+def yig(t, pre, r):
+    for k, v in t.items():
+        if k == "$":
+            r.append((pre, v))
+        else:
+            yig(v, pre + k, r)
+    return r
+
+t = trie
+for h in p:
+    t = t.get(h) if t is not None else None
+if not t:
+    print("Taklif yo‘q")
+else:
+    r = yig(t, p, [])
+    r.sort(key=lambda x: (-x[1], x[0]))
+    print(" ".join(f"{s}({c})" for s, c in r[:3]))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"10 tugunli daraxtda nechta qirra bor?","o":["9","10","11","20"],"a":0,"e":"n − 1."},
+   {"q":"Daraxt balandligini rekursiv hisoblash formulasi?","o":["1 + bolalar balandliklarining maksimumi","bolalar balandliklari yig‘indisi","tugunlar soni − 1","barglar soni"],"a":0,"e":"Eng chuqur shox balandlikni belgilaydi."},
+   {"q":"So‘zlar BST sini qaysi aylanish alifbo tartibida chiqaradi?","o":["Inorder","Preorder","Postorder","BFS"],"a":0,"e":"Chap (kichik) → tugun → o‘ng (katta)."},
+   {"q":"Trie’da «ki» prefiksli so‘zlarni topish vaqti asosan nimaga bog‘liq?","o":["Prefiks uzunligi va natijalar soniga","Lug‘atdagi barcha so‘zlar soniga","Eng uzun so‘z uzunligiga","Alifbodagi harflar soniga"],"a":0,"e":"Prefiks bo‘ylab tushish — |p| qadam, so‘ng faqat shu shox yig‘iladi."},
+   {"q":"Trie’da so‘z oxiri belgisi (<code>\"$\"</code>) nima uchun kerak?","o":["Boshqa so‘zning prefiksi bo‘lgan so‘zlarni (kitob / kitobxon) ajratish uchun","Harflarni saralash uchun","Xotirani tejash uchun","Daraxt balandligini hisoblash uchun"],"a":0,"e":"Aks holda «kitob» tuguni shunchaki «kitobxon» yo‘lidagi oraliq tugun bo‘lib qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Daraxt nima va u graflardan qanday farq qiladi?</summary><p>Siklsiz bog‘lanishli graf; bitta ildiz, har bir boshqa tugunning yagona otasi bor, n tugunda n − 1 qirra.</p></details>
+    <details class="qa"><summary>Ildiz, barg, chuqurlik va balandlik tushunchalarini misolda tushuntiring.</summary><p>So‘z turkumlari daraxtida «so‘z» — ildiz, «ot», «sifat» — barglar; «mustaqil» chuqurligi 1, daraxt balandligi 2.</p></details>
+    <details class="qa"><summary>Python’da daraxtni qanday usullarda ifodalash mumkin?</summary><p>Ichma-ich lug‘at, Tugun sinfi (bolalar ro‘yxati yoki chap/o‘ng), ota–bola juftliklari asosidagi bolalar lug‘ati.</p></details>
+    <details class="qa"><summary>Daraxt ildizini ota–bola juftliklaridan qanday topasiz?</summary><p>Ota bo‘lib kelgan, lekin hech qachon bola bo‘lmagan tugun: <code>set(otalar) − set(bolalar)</code>.</p></details>
+    <details class="qa"><summary>Preorder va inorder aylanishlarning farqi nimada?</summary><p>Preorder: avval tugun, keyin bolalar. Inorder (ikkilik daraxtda): chap kichik daraxt, tugun, o‘ng kichik daraxt — BST da saralangan tartib beradi.</p></details>
+    <details class="qa"><summary>BST ga so‘z qo‘shish algoritmini tushuntiring.</summary><p>Ildizdan boshlab: so‘z tugundagidan kichik bo‘lsa chapga, katta bo‘lsa o‘ngga; bo‘sh joyga yangi tugun qo‘yiladi. Rekursiv variantda natija ota tugunning chap/o‘ng maydoniga yoziladi.</p></details>
+    <details class="qa"><summary>Nima uchun BST ga saralangan so‘zlarni qo‘shish yomon?</summary><p>Daraxt zanjirga aylanadi: balandlik n, qidiruv O(n). Aralash tartibda balandlik ~log₂ n.</p></details>
+    <details class="qa"><summary>Trie qanday tuzilgan va qayerda qo‘llaniladi?</summary><p>Har qirra — harf, yo‘l — prefiks, so‘z oxiri belgilanadi. Avtomatik to‘ldirish, imlo tekshirish, lug‘at siqish, morfologik tahlil (qo‘shimchalar trie’si).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ro‘yxat, stek, navbat va daraxt ma’lumotlar tuzilmalarining algoritmlardagi o‘rni»</b> (6 soat). Variantingiz bo‘yicha daraxtli dastur yozing va bir xil masalani ro‘yxat bilan yechish bilan solishtiring.</p>
+  <ol class="num-list">
+    <li>Daraxtni qog‘ozda chizing va Python’da quring (lug‘at yoki sinf).</li>
+    <li>Variant topshirig‘ini rekursiv funksiyalar bilan bajaring.</li>
+    <li>Xuddi shu masalani oddiy ro‘yxat bilan yechish qanday bo‘lishini va qaysi biri tezroq ekanini 3–4 gapda izohlang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Oila shajarasi (kamida 3 avlod): barcha nevaralarni va daraxt balandligini chiqaring.","Universitet tuzilmasi (fakultet → kafedra → fan): har bir fakultetdagi fanlar sonini rekursiv hisoblang.","30 ta o‘zbekcha so‘zdan BST: inorder chiqarish, eng kichik va eng katta so‘z, balandlik.","Trie asosida imlo tekshirgich: matndagi lug‘atda yo‘q so‘zlarni toping.","«Kitob» o‘zagidan kamida 15 ta so‘zshakl daraxti: har bir qo‘shimcha darajasida nechta shakl borligini sanang.","Gapning sintaktik daraxti (ichma-ich ro‘yxat): so‘zlar soni, daraxt chuqurligi va eng chuqur so‘zni toping.","Kompyuter papkalari daraxti (lug‘at bilan): barcha fayllar soni va eng chuqur joylashgan fayl.","Shaharlar ierarxiyasi (viloyat → tuman → mahalla): berilgan mahallaning to‘liq «manzil yo‘li»ni chiqaring.","Trie’da so‘zlar sonini va har bir harfdan boshlanuvchi so‘zlar sonini hisoblang (lug‘at — 50 so‘z).","BST da berilgan oraliqdagi (masalan, «k» dan «o» gacha) so‘zlarni inorder bilan chiqaring.","Futbol turniri (pley-off) daraxti: har bosqichdagi o‘yinlar soni va g‘olibgacha yo‘l.","Ikki trie’ni (ikki matn lug‘ati) solishtiring: umumiy prefiksga ega so‘z juftlarini toping."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Daraxt to‘g‘ri modellashtirilgan va qog‘ozda chizilgan</td><td>1</td></tr>
+    <tr><td>Rekursiv funksiyalar to‘g‘ri ishlaydi (asosiy va rekursiv holat aniq)</td><td>2</td></tr>
+    <tr><td>Ro‘yxatli yechim bilan taqqoslash va xulosa</td><td>1</td></tr>
+    <tr><td>Kod toza, izohlangan, testlar keltirilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Daraxt</b>Ildiz, ota–bola, barglar; n tugun — n − 1 qirra.</div>
+    <div><b>Ifodalash</b>Ichma-ich lug‘at, Tugun sinfi, bolalar lug‘ati.</div>
+    <div><b>Rekursiya</b>Tugunlar, barglar, balandlik — bir xil shablon.</div>
+    <div><b>Ildiz topish</b>otalar − bolalar (to‘plamlar ayirmasi).</div>
+    <div><b>BST</b>Chapda kichik, o‘ngda katta; inorder — alifbo tartibi.</div>
+    <div><b>Shakl muhim</b>Saralangan kiritish — zanjir, O(n); aralash — ~log n.</div>
+    <div><b>Trie</b>Harfma-harf; umumiy prefiks bir marta; so‘z oxiri — «$».</div>
+    <div><b>Qo‘llanish</b>Autocomplete, imlo tekshirish, so‘z tarkibi, gap daraxti.</div>
+  </div>
+</section>

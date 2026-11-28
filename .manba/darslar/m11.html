@@ -1,0 +1,595 @@
+<!--meta
+{
+  "lead": "Telefon kontaktlari alifbo bo‘yicha, Uzum’da mahsulotlar narx bo‘yicha, guruh reytingi ball bo‘yicha — atrofimiz tartiblangan ro‘yxatlarga to‘la. Bu darsda tartiblashning uchta klassik «oddiy» usulini — <b>pufakchali</b>, <b>tanlash</b> va <b>o‘rniga qo‘yish</b> algoritmlarini — qadamma-qadam o‘rganasiz, ularni o‘zbekcha so‘zlar ustida sinaysiz va <b>saralash poygasi</b>da bir-biri bilan bellashtirasiz.",
+  "goals": [
+    "tartiblash tushunchasini, uning vazifalarini va tartiblash kaliti (key) g‘oyasini tushuntira olasiz",
+    "barqaror (stable) va joyida (in-place) tartiblashni misollar bilan farqlay olasiz",
+    "pufakchali tartiblashni qo‘lda bajarib, Python’da optimallashtirilgan ko‘rinishda yoza olasiz",
+    "tanlash orqali tartiblash algoritmini yozib, uning nega barqaror emasligini ko‘rsata olasiz",
+    "o‘rniga qo‘yish algoritmini yozib, u qachon eng samarali ekanini asoslay olasiz",
+    "uchala algoritmni taqqoslash va almashtirishlar soni hamda murakkablik bo‘yicha solishtira olasiz"
+  ],
+  "z": "Tartib — kuch",
+  "pyto": "Bugungi o‘yin qoidasi: algoritmni avval <b>o‘zingiz bajaring</b> («Siz — pufakcha!» o‘yini), keyin kodini o‘qing, so‘ng poygada kuzating. Qo‘l bilan bir marta bajarilgan algoritm hech qachon esdan chiqmaydi 👾"
+}
+-->
+<div class="hook"><b class="q">Qo‘lingizdagi kartalarni qanday tartiblaysiz?</b><p>Do‘stlaringiz bilan karta o‘ynayotganda kartalarni bittadan olasiz va har birini qo‘lingizdagi to‘g‘ri joyga <b>suqib qo‘yasiz</b>. Hech kim sizga buni o‘rgatmagan, lekin siz aynan <b>o‘rniga qo‘yish algoritmi</b>ni bajaryapsiz! Kitob javonini tartiblayotganda eng kichik kitobni topib chapga qo‘ysangiz — bu <b>tanlash algoritmi</b>. Bugun kundalik «instinkt»laringizni aniq algoritmga aylantiramiz va qaysi biri qachon tezroq ekanini o‘lchaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Tartiblash (sorting)","d":"Elementlarni ma’lum kalit bo‘yicha o‘sish yoki kamayish tartibida joylashtirish. Ruscha: сортировка."},
+   {"t":"Kalit (key)","d":"Elementning taqqoslanadigan qismi: son qiymati, so‘zning o‘zi, uzunligi, chastotasi. Python: <code>sorted(a, key=len)</code>."},
+   {"t":"Taqqoslash (comparison)","d":"Ikki elementdan qaysi biri oldin turishini aniqlash: <code>a[j] &gt; a[j+1]</code>. Algoritm tezligining asosiy o‘lchovi."},
+   {"t":"Almashtirish (swap)","d":"Ikki elementning o‘rnini almashtirish: <code>a[i], a[j] = a[j], a[i]</code>."},
+   {"t":"O‘tish (pass)","d":"Algoritmning massiv bo‘ylab bitta to‘liq yurishi. Pufakchali tartiblashda har o‘tishdan keyin eng katta element oxiriga «suzib chiqadi»."},
+   {"t":"Barqaror tartiblash (stable)","d":"Kaliti teng elementlarning dastlabki o‘zaro tartibi saqlanadi. Pufakchali va o‘rniga qo‘yish — barqaror, tanlash — yo‘q."},
+   {"t":"Joyida tartiblash (in-place)","d":"Qo‘shimcha massivsiz, O(1) qo‘shimcha xotira bilan tartiblash. Bugungi uchala algoritm ham joyida."},
+   {"t":"Inversiya","d":"Noto‘g‘ri tartibdagi juftlik: i &lt; j, lekin a[i] &gt; a[j]. Pufakchali almashtirishlar soni = inversiyalar soni."},
+   {"t":"Pufakchali tartiblash (bubble sort)","d":"Qo‘shni elementlarni taqqoslab, noto‘g‘ri tartibdagilarini almashtirish; o‘tishlar takrorlanadi."},
+   {"t":"O‘rniga qo‘yish (insertion sort)","d":"Navbatdagi elementni oldingi saralangan qismdagi to‘g‘ri joyiga qo‘yish — xuddi karta o‘yinidagidek."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tartiblash vazifasi" data-sub="11.1-mavzu">
+  <h2>Tartiblash tushunchasi va tartiblash algoritmlarining vazifasi</h2>
+  <p class="lead-p">Tartiblash — informatikadagi eng ko‘p o‘rganilgan masalalardan biri. Sababi oddiy: tartiblangan ma’lumot bilan ishlash <b>ancha oson va tez</b>. 9-ma’ruzadagi ikkilik qidiruvni eslang — u faqat saralangan ro‘yxatda ishlaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Tartiblash</strong> (saralash, sorting) — berilgan <code>a[0], a[1], …, a[n−1]</code> elementlarni shunday qayta joylashtirishki, natijada <code>a[0] ≤ a[1] ≤ … ≤ a[n−1]</code> (o‘sish tartibi) yoki aksincha (kamayish tartibi) bo‘lsin. Taqqoslash <strong>kalit</strong> bo‘yicha bajariladi.</p></div>
+
+  <h3>Nega tartiblaymiz?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🔍</div><h4>Tez qidirish</h4><p>Saralangan lug‘atda ikkilik qidiruv: 1 000 000 so‘z orasidan ~20 qadamda.</p></div>
+    <div class="feature"><div class="ic">👯</div><h4>Takrorlarni topish</h4><p>Saralangandan keyin bir xil so‘zlar yonma-yon turadi — bitta o‘tishda aniqlanadi.</p></div>
+    <div class="feature"><div class="ic">📊</div><h4>Reyting va chastota</h4><p>Eng ko‘p uchraydigan 10 ta so‘z, eng yuqori ball — tartiblashning natijasi.</p></div>
+  </div>
+  <p>Kompyuter lingvistikasida tartiblash har qadamda uchraydi: lug‘at so‘zlarini alifbo bo‘yicha chiqarish, <b>chastota lug‘ati</b>ni ko‘pidan ozigacha tizish, she’riyat uchun <b>qofiya lug‘ati</b> (so‘zlar oxiridan tartiblanadi), konkordans (so‘zning matndagi barcha uchrashlari) va hokazo.</p>
+
+  <h3>Kalit: nimaga qarab tartiblaymiz?</h3>
+  <div class="w-py" data-title="Bitta ro‘yxat — to‘rt xil tartib" data-desc="Ishga tushiring. Oxirgi qatorga e’tibor bering: o‘zbek alifbosida o‘ va ch harflari z dan keyin keladi, Python esa bunga e’tibor bermaydi!">
+  <script type="text/plain" class="kod">
+sozlar = ["kitob", "ona", "daftar", "til", "qalam", "maktab", "gul"]
+print(sorted(sozlar))                              # alifbo (kod) tartibi
+print(sorted(sozlar, reverse=True))                # teskari
+print(sorted(sozlar, key=len))                     # uzunlik bo‘yicha
+print(sorted(sozlar, key=lambda s: s[::-1]))       # oxiridan — qofiya lug‘ati
+
+mevalar = ["choy", "daftar", "olma", "o‘rik", "shaftoli", "tarvuz", "zebra"]
+print(sorted(mevalar))   # o‘zbek alifbosiga to‘g‘ri kelmaydi!
+  </script></div>
+  <div class="callout warn"><span class="ct">O‘zbek tili uchun muhim</span><p>Python satrlarni harflarning <b>Unicode kodi</b> bo‘yicha taqqoslaydi. O‘zbek lotin alifbosida esa tartib boshqacha: <b>… X, Y, Z, O‘, G‘, Sh, Ch</b>. Shuning uchun «choy» lug‘atda «zebra»dan keyin turishi kerak. Bu muammoni 15-laboratoriya ishida maxsus kalit-funksiya bilan hal qilamiz.</p></div>
+
+  <h3>Barqarorlik va joyida tartiblash</h3>
+  <p>Talabalar ro‘yxati avval familiya bo‘yicha tartiblangan, endi uni ball bo‘yicha tartiblaymiz. Ballari teng talabalar <b>familiya tartibini saqlab qolsinmi?</b> Agar algoritm buni kafolatlasa, u <b>barqaror</b> (stable) deyiladi. Python’ning <code>sorted()</code> va <code>list.sort()</code> funksiyalari doim barqaror.</p>
+  <div class="w-py" data-title="Barqaror tartiblash" data-desc="Ballari teng juftliklarga qarang: Malika Dilnozadan, Aziz Bobur dan oldin qoldi — chunki asl ro‘yxatda ham shunday edi.">
+  <script type="text/plain" class="kod">
+talabalar = [("Aziz", 85), ("Malika", 92), ("Bobur", 85), ("Dilnoza", 92), ("Sardor", 70)]
+for ism, ball in sorted(talabalar, key=lambda t: t[1], reverse=True):
+    print(f"{ball}  {ism}")
+  </script></div>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Tartiblash algoritmlarini baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Savol</th><th>Nega muhim?</th></tr></thead><tbody>
+    <tr><td>Taqqoslashlar soni</td><td>Necha marta <code>a &gt; b</code> tekshirildi?</td><td>Asosiy vaqt sarfi (ayniqsa uzun so‘zlarni taqqoslaganda)</td></tr>
+    <tr><td>Almashtirishlar soni</td><td>Elementlar necha marta ko‘chirildi?</td><td>Katta yozuvlarni ko‘chirish qimmat</td></tr>
+    <tr><td>Qo‘shimcha xotira</td><td>Yordamchi massiv kerakmi?</td><td>Joyida (in-place) — O(1) xotira</td></tr>
+    <tr><td>Barqarorlik</td><td>Teng kalitlar tartibi saqlanadimi?</td><td>Ko‘p bosqichli tartiblash (avval familiya, keyin ball)</td></tr>
+    <tr><td>Moslashuvchanlik (adaptive)</td><td>Deyarli saralangan ma’lumotda tezlashadimi?</td><td>Real ma’lumot ko‘pincha «deyarli tartibli» bo‘ladi</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 11.1-mavzu"><script type="application/json">
+  [{"s":"Ikkilik qidiruv tartiblanmagan ro‘yxatda ham to‘g‘ri ishlaydi.","a":false,"e":"Ikkilik qidiruv o‘rtadagi element bilan taqqoslab, yarmini tashlaydi — bu faqat saralangan ro‘yxatda to‘g‘ri."},
+   {"s":"<code>sorted(sozlar, key=len)</code> so‘zlarni uzunligi bo‘yicha tartiblaydi.","a":true,"e":"key — har bir elementdan taqqoslash kalitini hosil qiluvchi funksiya."},
+   {"s":"Barqaror tartiblashda kaliti teng elementlar o‘rni tasodifiy almashishi mumkin.","a":false,"e":"Aksincha: barqarorlik — teng elementlarning asl tartibi saqlanishi kafolati."},
+   {"s":"Python <code>sorted()</code> o‘zbek alifbosidagi «Sh» va «Ch» harflarini avtomatik to‘g‘ri joyga qo‘yadi.","a":false,"e":"Python kod (Unicode) bo‘yicha taqqoslaydi: «ch» → c harfi, «sh» → s harfi deb qaraladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Pufakchali va tanlash" data-sub="11.2-mavzu">
+  <h2>Pufakchali va tanlash orqali tartiblash algoritmlari</h2>
+  <p class="lead-p">Ikkala algoritm ham sodda, ikkalasi ham O(n²), lekin «falsafasi» turlicha: pufakchali algoritm <b>qo‘shnilarni tinimsiz almashtiradi</b>, tanlash esa <b>avval o‘ylab, keyin bir marta almashtiradi</b>.</p>
+
+  <h3>Pufakchali tartiblash (bubble sort)</h3>
+  <p>G‘oya: massiv boshidan oxirigacha yurib, har bir <b>qo‘shni juftlik</b>ni taqqoslaymiz; noto‘g‘ri tartibda bo‘lsa — almashtiramiz. Bitta o‘tishdan keyin eng katta element xuddi suvdagi pufakcha kabi oxiriga «suzib chiqadi». Keyingi o‘tishda oxirgi elementga tegmaymiz — u allaqachon o‘z joyida.</p>
+  <div class="table-wrap"><div class="cap">11.2-jadval. [5, 1, 4, 2, 8] ning pufakchali tartiblanishi</div>
+  <table><thead><tr><th>O‘tish</th><th>Taqqoslashlar va almashtirishlar</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>1</td><td>(5,1)⇄ (5,4)⇄ (5,2)⇄ (5,8)✓</td><td>1 4 2 5 <b>8</b></td></tr>
+    <tr><td>2</td><td>(1,4)✓ (4,2)⇄ (4,5)✓</td><td>1 2 4 <b>5 8</b></td></tr>
+    <tr><td>3</td><td>(1,2)✓ (2,4)✓ — almashtirish bo‘lmadi</td><td>1 2 4 5 8 → <b>to‘xtaymiz</b></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">takrorla</span> i = 0 … n−2:
+    almashdi ← yolg‘on
+    <span class="tk">takrorla</span> j = 0 … n−2−i:
+        <span class="tk">agar</span> a[j] &gt; a[j+1]: a[j] ⇄ a[j+1]; almashdi ← rost
+    <span class="tk">agar</span> almashdi = yolg‘on: <span class="tk">to‘xta</span>      <span class="tc"># massiv allaqachon tartibli</span></pre>
+
+  <h3>O‘yin: «Siz — pufakcha!»</h3>
+  <p>Endi algoritmni <b>siz</b> bajarasiz. Sariq ramkadagi juftlikka qarang: chapdagi so‘z alifboda o‘ngdagisidan keyin kelsa — <b>⇄ Almashtir</b>, aks holda — <b>→ O‘tkaz</b>. Har bir to‘g‘ri qaror +10 ochko. Pufakchali algoritm almashtirishsiz o‘tishda to‘xtaydi — siz ham!</p>
+  <div class="card" id="m11-bub">
+    <style>
+      #m11-bub{border:3px solid #FF77A8;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #m11-bub .m11-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#FF77A8;margin:0 0 12px;line-height:1.7}
+      #m11-bub .m11-row{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;min-height:52px;align-items:center}
+      #m11-bub .m11-w{font:700 .95rem var(--f-mono);padding:10px 12px;background:#1D2B53;color:#FFF1E8;border:3px solid #29ADFF;border-radius:2px;transition:transform .2s steps(3)}
+      #m11-bub .m11-w.cur{border-color:#FFEC27;background:#3a3410;transform:translateY(-6px)}
+      #m11-bub .m11-w.fin{border-color:#00E436;background:#0f2e18}
+      #m11-bub .m11-w.bad{animation:m11sh .4s steps(4)}
+      @keyframes m11sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+      #m11-bub .m11-hud{display:flex;flex-wrap:wrap;gap:14px;font:700 .62rem 'Press Start 2P',monospace;color:#29ADFF;line-height:1.8}
+      #m11-bub .m11-hud b{color:#FFEC27}
+      #m11-bub .m11-msg{font:.9rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #FF77A8;min-height:42px;white-space:pre-wrap;margin-top:8px}
+    </style>
+    <p class="m11-h">▶ SIZ — PUFAKCHA! · ALIFBO TARTIBIGA KELTIRING</p>
+    <div class="m11-hud"><span>O‘TISH <b class="m11-p">1</b></span><span>TAQQOSLASH <b class="m11-c">0</b></span><span>ALMASHTIRISH <b class="m11-s">0</b></span><span>OCHKO <b class="m11-o">0</b></span></div>
+    <div class="m11-row"></div>
+    <div class="row">
+      <button class="btn sm primary m11-sw" type="button">⇄ Almashtir</button>
+      <button class="btn sm m11-sk" type="button">→ O‘tkaz</button>
+      <button class="btn sm m11-new" type="button">🎲 Yangi so‘zlar</button>
+    </div>
+    <div class="m11-msg">Sariq juftlikni taqqoslang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-bub'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var POOL=["olma","anor","behi","uzum","nok","gilos","shaftoli","qovun","tarvuz","limon","xurmo","banan","pista","daftar","kitob","ruchka"];
+    var a,i,j,sw,cmp,sws,pts,done;
+    function init(){ var p=POOL.slice(); for(var k=p.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=p[k];p[k]=p[r];p[r]=t;} a=p.slice(0,6); i=0;j=0;sw=false;cmp=0;sws=0;pts=0;done=false; draw(); msg('Sariq juftlikni taqqoslang: «'+a[0]+'» va «'+a[1]+'».'); }
+    function msg(t){q('.m11-msg').textContent=t;}
+    function draw(bad){
+      var h=''; for(var k=0;k<a.length;k++){ var c='m11-w'; if(done||k>=a.length-i)c+=' fin'; else if(k===j||k===j+1)c+=' cur'; if(bad&&(k===j||k===j+1))c+=' bad'; h+='<span class="'+c+'">'+a[k]+'</span>'; }
+      q('.m11-row').innerHTML=h; q('.m11-p').textContent=i+1; q('.m11-c').textContent=cmp; q('.m11-s').textContent=sws; q('.m11-o').textContent=pts;
+    }
+    function act(doSwap){
+      if(done) return;
+      var need=a[j]>a[j+1]; cmp++;
+      if(doSwap===need){ pts+=10; if(need){ var t=a[j];a[j]=a[j+1];a[j+1]=t; sws++; sw=true; } }
+      else { pts=Math.max(0,pts-5); draw(true); msg('✕ Xato! «'+a[j]+'» '+(need?'alifboda «'+a[j+1]+'»dan keyin keladi — almashtirish kerak edi.':'«'+a[j+1]+'»dan oldin keladi — joyida qoladi.')+' Qayta urinib ko‘ring.'); cmp--; return; }
+      j++;
+      if(j>=a.length-1-i){
+        if(!sw){ done=true; draw(); msg('🏆 G‘ALABA! '+(i+1)+'-o‘tishda birorta ham almashtirish bo‘lmadi — demak massiv tartibli, algoritm to‘xtaydi.\nJami: '+cmp+' taqqoslash, '+sws+' almashtirish. Ochko: '+pts); return; }
+        i++; j=0; sw=false;
+        if(i>=a.length-1){ done=true; draw(); msg('🏆 Tayyor! Jami '+cmp+' taqqoslash, '+sws+' almashtirish. Ochko: '+pts); return; }
+        draw(); msg('✓ '+i+'-o‘tish tugadi: eng «katta» so‘z «'+a[a.length-i]+'» oxiriga suzib chiqdi (yashil). Yangi o‘tish boshlanadi.'); return;
+      }
+      draw(); msg('✓ To‘g‘ri! Endi «'+a[j]+'» va «'+a[j+1]+'».');
+    }
+    q('.m11-sw').addEventListener('click',function(){act(true);});
+    q('.m11-sk').addEventListener('click',function(){act(false);});
+    q('.m11-new').addEventListener('click',init);
+    init();
+  })();
+  </script>
+
+  <p>Endi xuddi shu algoritm Python’da. «👣 Qadamma-qadam» rejimida <code>almashdi</code> bayrog‘i qanday ishlashini kuzating.</p>
+  <div class="w-py" data-trace data-title="Pufakchali tartiblash (optimallashtirilgan)">
+  <script type="text/plain" class="kod">
+sozlar = ["uzum", "anor", "olma", "behi", "nok"]
+n = len(sozlar)
+for i in range(n - 1):
+    almashdi = False
+    for j in range(n - 1 - i):
+        if sozlar[j] > sozlar[j + 1]:
+            sozlar[j], sozlar[j + 1] = sozlar[j + 1], sozlar[j]
+            almashdi = True
+    print(f"{i + 1}-o‘tish:", sozlar)
+    if not almashdi:
+        break
+  </script></div>
+  <div class="callout info"><span class="ct">Hisob-kitob</span><p>Eng yomon holatda (teskari tartib) taqqoslashlar soni <code>(n−1) + (n−2) + … + 1 = n(n−1)/2</code> — bu <b>O(n²)</b>. Almashtirishlar soni esa aniq <b>inversiyalar soniga</b> teng. Eng yaxshi holatda (massiv tartibli) <code>almashdi</code> bayrog‘i tufayli bitta o‘tish — <b>O(n)</b>.</p></div>
+
+  <h3>Tanlash orqali tartiblash (selection sort)</h3>
+  <p>G‘oya: saralanmagan qismdan <b>eng kichik</b> elementni topamiz va uni saralanmagan qismning <b>boshiga</b> qo‘yamiz (bitta almashtirish bilan). So‘ng chegarani bir qadam o‘ngga suramiz. Xuddi sport darsidagi saf tortish: o‘qituvchi eng past bo‘yli o‘quvchini topib birinchi qilib qo‘yadi, keyin qolganlardan eng pastini…</p>
+  <div class="table-wrap"><div class="cap">11.3-jadval. [64, 25, 12, 22, 11] ning tanlash orqali tartiblanishi</div>
+  <table><thead><tr><th>i</th><th>Saralanmagan qismdagi minimum</th><th>Almashtirish</th><th>Natija (| — chegara)</th></tr></thead><tbody>
+    <tr><td>0</td><td>11</td><td>64 ⇄ 11</td><td>11 | 25 12 22 64</td></tr>
+    <tr><td>1</td><td>12</td><td>25 ⇄ 12</td><td>11 12 | 25 22 64</td></tr>
+    <tr><td>2</td><td>22</td><td>25 ⇄ 22</td><td>11 12 22 | 25 64</td></tr>
+    <tr><td>3</td><td>25</td><td>— (o‘z joyida)</td><td>11 12 22 25 | 64</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-trace data-title="Tanlash orqali tartiblash: hisoblagichlar bilan">
+  <script type="text/plain" class="kod">
+a = [64, 25, 12, 22, 11]
+n = len(a)
+taqq = alm = 0
+for i in range(n - 1):
+    m = i                         # minimum indeksi
+    for j in range(i + 1, n):
+        taqq += 1
+        if a[j] < a[m]:
+            m = j
+    if m != i:
+        a[i], a[m] = a[m], a[i]
+        alm += 1
+    print(f"i={i}:", a)
+print("Taqqoslash:", taqq, "| Almashtirish:", alm)
+  </script></div>
+  <div class="callout bad"><span class="ct">Tanlash barqaror emas!</span><p>[<b>4ᵃ</b>, 4ᵇ, 1] ni olaylik. Birinchi qadamda minimum 1 topiladi va 4ᵃ bilan almashtiriladi: [1, 4ᵇ, <b>4ᵃ</b>]. Teng elementlar o‘rni almashib ketdi! Uzoq «sakrash»li almashtirish teng elementlarni bir-biridan o‘tkazib yuborishi mumkin.</p></div>
+
+  <div class="table-wrap"><div class="cap">11.4-jadval. Pufakchali va tanlash: taqqoslash</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Pufakchali</th><th>Tanlash</th></tr></thead><tbody>
+    <tr><td>Taqqoslashlar</td><td>eng yomon n(n−1)/2; tartibli massivda n−1</td><td>doim n(n−1)/2</td></tr>
+    <tr><td>Almashtirishlar</td><td>inversiyalar soni (n(n−1)/2 gacha)</td><td>ko‘pi bilan n−1</td></tr>
+    <tr><td>Eng yaxshi holat</td><td>O(n)</td><td>O(n²)</td></tr>
+    <tr><td>Barqaror</td><td>✅ ha</td><td>❌ yo‘q</td></tr>
+    <tr><td>Qachon foydali?</td><td>o‘quv maqsadida; deyarli tartibli kichik massiv</td><td>almashtirish (yozish) juda qimmat bo‘lganda</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="O‘rniga qo‘yish" data-sub="11.3-mavzu">
+  <h2>O‘rniga qo‘yish orqali tartiblash algoritmi va uning qo‘llanilishi</h2>
+  <p class="lead-p">Massivni ikki qismga bo‘lamiz: chapda — <b>saralangan</b>, o‘ngda — <b>hali ko‘rilmagan</b>. Har qadamda o‘ngdagi birinchi elementni olib, chapdagi saralangan qismning to‘g‘ri joyiga «suqib qo‘yamiz»: undan katta elementlar bir pog‘ona o‘ngga suriladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 150" role="img" aria-label="O‘rniga qo‘yish: 3 elementi saralangan qismga qo‘yiladi">
+      <g font-family="IBM Plex Mono, monospace" font-size="16" text-anchor="middle">
+        <rect x="20" y="40" width="60" height="50" fill="#0f2e18" stroke="#00E436" stroke-width="3"/><text x="50" y="72" fill="#FFF1E8">1</text>
+        <rect x="80" y="40" width="60" height="50" fill="#0f2e18" stroke="#00E436" stroke-width="3"/><text x="110" y="72" fill="#FFF1E8">4</text>
+        <rect x="140" y="40" width="60" height="50" fill="#0f2e18" stroke="#00E436" stroke-width="3"/><text x="170" y="72" fill="#FFF1E8">6</text>
+        <rect x="200" y="40" width="60" height="50" fill="#0f2e18" stroke="#00E436" stroke-width="3"/><text x="230" y="72" fill="#FFF1E8">8</text>
+        <rect x="280" y="40" width="60" height="50" fill="#3a3410" stroke="#FFEC27" stroke-width="3"/><text x="310" y="72" fill="#FFEC27">3</text>
+        <rect x="340" y="40" width="60" height="50" fill="#1D2B53" stroke="#29ADFF" stroke-width="3"/><text x="370" y="72" fill="#FFF1E8">7</text>
+        <rect x="400" y="40" width="60" height="50" fill="#1D2B53" stroke="#29ADFF" stroke-width="3"/><text x="430" y="72" fill="#FFF1E8">2</text>
+        <path d="M310 40 C 300 0, 110 0, 98 36" stroke="#FFEC27" stroke-width="3" fill="none" stroke-dasharray="7 5"/>
+        <text x="140" y="118" fill="#00E436" font-size="13">saralangan qism</text>
+        <text x="370" y="118" fill="#29ADFF" font-size="13">navbatdagi → ko‘rilmagan</text>
+        <text x="560" y="60" fill="#C2C3C7" font-size="13">4, 6, 8 o‘ngga</text>
+        <text x="560" y="80" fill="#C2C3C7" font-size="13">suriladi, 3 esa</text>
+        <text x="560" y="100" fill="#C2C3C7" font-size="13">1 dan keyin turadi</text>
+      </g>
+    </svg>
+    <figcaption><b>11.1-rasm.</b> O‘rniga qo‘yish: navbatdagi element (3) saralangan qismdagi o‘z joyiga qo‘yiladi</figcaption>
+  </figure>
+  <div class="w-py" data-trace data-title="O‘rniga qo‘yish: so‘zlar ustida">
+  <script type="text/plain" class="kod">
+sozlar = ["qalam", "daftar", "kitob", "ruchka", "atlas"]
+for i in range(1, len(sozlar)):
+    joriy = sozlar[i]
+    j = i - 1
+    while j >= 0 and sozlar[j] > joriy:
+        sozlar[j + 1] = sozlar[j]     # o‘ngga surish
+        j -= 1
+    sozlar[j + 1] = joriy            # o‘z joyiga qo‘yish
+    print(f"«{joriy}» qo‘yildi:", sozlar)
+  </script></div>
+
+  <h3>Nega o‘rniga qo‘yish «eng aqlli» oddiy algoritm?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Kuchli tomonlari</h4><ul>
+      <li><b>Moslashuvchan:</b> deyarli tartibli massivda O(n) ga yaqin — har bir element 0–1 qadam suriladi.</li>
+      <li><b>Barqaror:</b> teng elementdan o‘tib ketmaydi (<code>&gt;</code>, <code>&gt;=</code> emas!).</li>
+      <li><b>Onlayn:</b> ma’lumot kelgan sari tartiblaydi — yangi so‘zni lug‘atga qo‘shish kabi.</li>
+      <li><b>Kichik massivlarda</b> amalda eng tez oddiy algoritm.</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Zaif tomoni</h4><ul>
+      <li>Teskari tartibda — n(n−1)/2 taqqoslash va surish: <b>O(n²)</b>.</li>
+      <li>Katta tasodifiy massivlar uchun yaramaydi — u holda 12-ma’ruzadagi birlashtirish va tezkor tartiblash kerak.</li>
+    </ul></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Python’ning o‘zidagi <code>sorted()</code> — <b>Timsort</b> algoritmi (2002-yilda Tim Peters yaratgan). U birlashtirish (merge) va o‘rniga qo‘yish usullarining gibridi: massivdagi tayyor tartibli bo‘laklarni topadi, kichik bo‘laklarni <b>o‘rniga qo‘yish</b> (aniqrog‘i, uning ikkilik qidiruvli varianti) bilan tartiblaydi, so‘ng ularni birlashtiradi. Ya’ni bugungi «oddiy» algoritm har kuni millionlab Python dasturlarida ishlaydi!</p></div>
+
+  <h3>SARALASH POYGASI</h3>
+  <p>Uch algoritm bir xil ma’lumot bilan start oladi. Har bir «tik»da har bir algoritm bitta amal bajaradi: taqqoslash yoki almashtirish/surish. Sariq — taqqoslanayotgan, qizil — almashtirilayotgan, yashil — o‘z joyiga tushgan elementlar. Vazifa: <b>4 xil ma’lumot</b> turida poygani o‘tkazing va kim qachon g‘olib bo‘lishini yozib oling. «Deyarli saralangan»da natija sizni hayratga soladi!</p>
+  <div class="card" id="m11-race">
+    <style>
+      #m11-race{border:3px solid #29ADFF;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #m11-race .m11-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#29ADFF;margin:0 0 12px;line-height:1.7}
+      #m11-race .m11-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:.9rem}
+      #m11-race select{padding:6px 8px;border-radius:3px;border:2px solid var(--line-2);background:var(--bg-2);color:var(--text)}
+      #m11-race .m11-lane{margin:8px 0;padding:6px;background:#0B1020;border:2px solid #5F574F}
+      #m11-race .m11-lh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:700 .6rem 'Press Start 2P',monospace;color:#FFF1E8;line-height:1.8;margin-bottom:4px}
+      #m11-race .m11-lh i{font-style:normal;color:#FFEC27}
+      #m11-race canvas{display:block;width:100%;height:96px;image-rendering:pixelated}
+      #m11-race .m11-res{font:.88rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #29ADFF;white-space:pre-wrap;min-height:40px}
+    </style>
+    <p class="m11-h">▶ SARALASH POYGASI · 3 O‘YINCHI</p>
+    <div class="m11-ctl">
+      <label>Ma’lumot: <select class="m11-d"><option value="r">tasodifiy</option><option value="n">deyarli saralangan</option><option value="v">teskari tartib</option><option value="f">ko‘p takroriy</option></select></label>
+      <label>n = <select class="m11-n"><option>12</option><option selected>24</option><option>40</option></select></label>
+      <label>Tezlik <input type="range" class="m11-sp" min="1" max="10" value="6" aria-label="tezlik"></label>
+    </div>
+    <div class="m11-ctl">
+      <button class="btn sm primary m11-go" type="button">▶ Start</button>
+      <button class="btn sm m11-st" type="button">⏭ 1 tik</button>
+      <button class="btn sm m11-nw" type="button">🎲 Yangi ma’lumot</button>
+    </div>
+    <div class="m11-lanes"></div>
+    <div class="m11-res">Ma’lumot turini tanlang va ▶ Start bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m11-race'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var ALG=[{id:'bub',nom:'PUFAKCHALI',col:'#FF77A8',s:'almashtirish'},{id:'sel',nom:'TANLASH',col:'#FFA300',s:'almashtirish'},{id:'ins',nom:'O‘RNIGA QO‘YISH',col:'#29ADFF',s:'surish'}];
+    function* bub(a,st){var n=a.length;for(var i=0;i<n-1;i++){var sw=false;for(var j=0;j<n-1-i;j++){st.c++;yield {h:[j,j+1]};if(a[j]>a[j+1]){var t=a[j];a[j]=a[j+1];a[j+1]=t;st.s++;sw=true;yield {h:[j,j+1],x:1};}}st.f0=n-1-i;if(!sw)break;}st.f0=0;}
+    function* sel(a,st){var n=a.length;for(var i=0;i<n-1;i++){var m=i;for(var j=i+1;j<n;j++){st.c++;yield {h:[m,j]};if(a[j]<a[m])m=j;}if(m!==i){var t=a[i];a[i]=a[m];a[m]=t;st.s++;yield {h:[i,m],x:1};}st.f1=i+1;}st.f1=n;}
+    function* ins(a,st){var n=a.length;for(var i=1;i<n;i++){st.p=i;var j=i;while(j>0){st.c++;yield {h:[j-1,j]};if(a[j-1]>a[j]){var t=a[j];a[j]=a[j-1];a[j-1]=t;st.s++;yield {h:[j-1,j],x:1};j--;}else break;}}st.p=n;st.f1=n;}
+    var GEN={bub:bub,sel:sel,ins:ins};
+    var base=[],L=[],timer=null,tick=0,place=0;
+    var lanes=q('.m11-lanes');
+    lanes.innerHTML=ALG.map(function(g){return '<div class="m11-lane"><div class="m11-lh"><span style="color:'+g.col+'">'+g.nom+'</span><span>TAQQ <i class="c">0</i> · '+g.s.toUpperCase()+' <i class="s">0</i></span><span class="r">…</span></div><canvas width="640" height="96"></canvas></div>';}).join('');
+    function data(){
+      var n=parseInt(q('.m11-n').value,10),t=q('.m11-d').value,a=[],i;
+      for(i=1;i<=n;i++)a.push(t==='f'?1+Math.floor((i-1)*4/n):i);
+      if(t==='v')a.reverse();
+      else if(t==='n'){for(i=0;i<Math.max(1,Math.floor(n/8));i++){var k=Math.floor(Math.random()*(n-1));var x=a[k];a[k]=a[k+1];a[k+1]=x;}}
+      else {for(i=a.length-1;i>0;i--){var r=Math.floor(Math.random()*(i+1));var y=a[i];a[i]=a[r];a[r]=y;}}
+      return a;
+    }
+    function setup(newData){
+      stop(); if(newData||!base.length)base=data(); tick=0; place=0;
+      L=ALG.map(function(g,k){var a=base.slice(),st={c:0,s:0,f0:a.length,f1:0,p:0};return {g:g,a:a,st:st,it:GEN[g.id](a,st),ev:null,done:false,cv:lanes.querySelectorAll('canvas')[k],hd:lanes.querySelectorAll('.m11-lh')[k]};});
+      L.forEach(draw); q('.m11-res').textContent='Tayyor. n = '+base.length+'. ▶ Start yoki ⏭ 1 tik.';
+    }
+    function draw(l){
+      var cv=l.cv,c=cv.getContext('2d'),W=cv.width,Hh=cv.height,n=l.a.length,mx=Math.max.apply(null,base),bw=W/n,blk=4;
+      c.fillStyle='#0B1020';c.fillRect(0,0,W,Hh);
+      for(var i=0;i<n;i++){
+        var col='#5F7FBF';
+        if(l.done||i>=l.st.f0||i<l.st.f1)col='#00E436'; else if(i<l.st.p)col='#2E8B57';
+        if(!l.done&&l.ev&&l.ev.h.indexOf(i)>=0)col=l.ev.x?'#FF004D':'#FFEC27';
+        var hgt=Math.round(l.a[i]/mx*(Hh-6)),x=Math.floor(i*bw)+1,bwid=Math.max(2,Math.floor(bw)-2);
+        c.fillStyle=col;
+        for(var y=Hh;y>Hh-hgt;y-=blk){c.fillRect(x,y-blk+1,bwid,blk-1);}
+      }
+      l.hd.querySelector('.c').textContent=l.st.c; l.hd.querySelector('.s').textContent=l.st.s;
+    }
+    function step(){
+      var alive=false; tick++;
+      L.forEach(function(l){
+        if(l.done)return; var r=l.it.next();
+        if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇 1-o‘rin':place===2?'🥈 2-o‘rin':'🥉 3-o‘rin')+' · '+(tick-1)+' tik';}
+        else {l.ev=r.value;alive=true;}
+        draw(l);
+      });
+      if(!alive){stop();var s='🏁 Poyga tugadi ('+({r:'tasodifiy',n:'deyarli saralangan',v:'teskari tartib',f:'ko‘p takroriy'})[q('.m11-d').value]+', n = '+base.length+'):\n';
+        L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' taqqoslash + '+l.st.s+' '+l.g.s+' = '+(l.st.c+l.st.s)+' tik\n';});
+        q('.m11-res').textContent=s+'Ma’lumot turini almashtirib, yana sinang.';}
+      return alive;
+    }
+    function stop(){if(timer){clearInterval(timer);timer=null;}q('.m11-go').textContent='▶ Start';}
+    q('.m11-go').addEventListener('click',function(){
+      if(timer){stop();return;}
+      if(L.every(function(l){return l.done;}))setup(false);
+      var sp=parseInt(q('.m11-sp').value,10); q('.m11-go').textContent='⏸ Pauza'; q('.m11-res').textContent='Poyga ketmoqda…';
+      timer=setInterval(function(){for(var k=0;k<Math.max(1,sp-5)*2;k++){if(!step())break;}},Math.max(15,220-sp*35));
+    });
+    q('.m11-st').addEventListener('click',function(){stop();if(L.every(function(l){return l.done;}))setup(false);step();});
+    q('.m11-nw').addEventListener('click',function(){setup(true);});
+    q('.m11-d').addEventListener('change',function(){setup(true);});
+    q('.m11-n').addEventListener('change',function(){setup(true);});
+    setup(true);
+  })();
+  </script>
+
+  <h3>O‘rniga qo‘yishning qo‘llanilishi</h3>
+  <div class="hayot">
+    <div><span class="e">🏆</span><b>Jonli reyting</b>O‘yinda yangi natija kelganda butun jadvalni qayta tartiblash shart emas — uni o‘z joyiga qo‘yish yetarli.</div>
+    <div><span class="e">📖</span><b>Lug‘atga yangi so‘z</b>Tartiblangan lug‘atga «kriptovalyuta» so‘zini qo‘shish — bitta o‘rniga qo‘yish qadami.</div>
+    <div><span class="e">💬</span><b>Xabarlar navbati</b>Tarmoqdan kechikib kelgan xabarlar vaqt bo‘yicha deyarli tartibli — o‘rniga qo‘yish ularni tez tuzatadi.</div>
+  </div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Tartibli massiv","task":"<p>[1, 2, 3, 4, 5, 6, 7, 8] massivini o‘rniga qo‘yish bilan tartiblaymiz.</p>","predict":{"q":"Nechta taqqoslash bajariladi?","o":["7","28","0","64"],"a":0},"result":"<b>7</b> taqqoslash, 0 surish","why":"Har bir yangi element faqat chap qo‘shnisi bilan bir marta taqqoslanadi va joyida qoladi: n−1 = 7.","more":"Tanlash algoritmi esa shu massivda ham 28 taqqoslash qiladi — u «moslashuvchan» emas."},
+   {"t":"Teskari massiv","task":"<p>[5, 4, 3, 2, 1] ni pufakchali algoritm bilan tartiblaymiz.</p>","predict":{"q":"Nechta almashtirish bo‘ladi?","o":["4","5","10","25"],"a":2},"result":"<b>10</b> almashtirish","why":"Teskari massivda har bir juftlik — inversiya: 5·4/2 = 10. Pufakchali almashtirishlar soni = inversiyalar soni.","more":"Tanlash algoritmi esa bu massivni atigi 2 ta almashtirish bilan tartiblaydi (5⇄1, 4⇄2)."},
+   {"t":"Shart belgisini almashtirish","task":"<pre class=\"code\">while j &gt;= 0 and a[j] &gt;= joriy:</pre><p>O‘rniga qo‘yishda <code>&gt;</code> o‘rniga <code>&gt;=</code> yozildi.</p>","predict":{"q":"Nima o‘zgaradi?","o":["Tartiblash xato bo‘ladi","Natija tartibli, lekin algoritm barqarorligini yo‘qotadi","Cheksiz sikl","Hech narsa"],"a":1},"result":"Natija tartibli, lekin teng elementlar o‘rni almashadi","why":"<code>&gt;=</code> bilan yangi element o‘ziga teng elementlardan ham chapga o‘tib ketadi — asl tartib buziladi.","more":"Barqarorlik uchun qat’iy <code>&gt;</code> ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Pufakchalida <code>for j in range(n)</code></td><td>IndexError: <code>a[j+1]</code> chegaradan chiqadi</td><td><code>range(n − 1 − i)</code></td></tr>
+    <tr><td>Almashtirishni <code>a[j] = a[j+1]; a[j+1] = a[j]</code> deb yozish</td><td>ikkala katakda bir xil qiymat — element yo‘qoladi</td><td><code>a[j], a[j+1] = a[j+1], a[j]</code></td></tr>
+    <tr><td>Tanlashda almashtirishni ichki sikl ichiga yozish</td><td>pufakchaliga o‘xshab ketadi, ortiqcha almashtirishlar</td><td>ichki sikl faqat minimumni topadi, almashtirish — tashqarida</td></tr>
+    <tr><td>O‘rniga qo‘yishda <code>joriy</code> ni saqlamaslik</td><td>surish paytida qiymat ustiga yoziladi va yo‘qoladi</td><td><code>joriy = a[i]</code> — avval saqlab oling</td></tr>
+    <tr><td><code>a.sort()</code> natijasini o‘zgaruvchiga yozish</td><td><code>b = a.sort()</code> → <code>None</code></td><td><code>a.sort()</code> joyida o‘zgartiradi; yangi ro‘yxat uchun <code>sorted(a)</code></td></tr>
+    <tr><td>Katta-kichik harfli so‘zlarni to‘g‘ridan-to‘g‘ri tartiblash</td><td>«Zafar» «anor»dan oldin chiqadi (katta harf kodi kichik)</td><td><code>key=str.lower</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: pufakchali tartiblash" data-desc="Dastur bir qatordagi butun sonlarni o‘sish tartibida, bo‘sh joy bilan chiqarishi kerak. 3 ta xato bor." data-stdin="5 1 4 2 8">
+  <script type="text/plain" class="kod">
+a = input().split()
+n = len(a)
+for i in range(n - 1):
+    for j in range(n - 1):
+        if a[j] > a[j + 1]:
+            a[j] = a[j + 1]
+            a[j + 1] = a[j]
+print(*a)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5 1 4 2 8","out":"1 2 4 5 8"},{"in":"10 9 100 1","out":"1 9 10 100","nom":"10 va 9 — satr sifatida taqqoslansa xato!"},{"in":"3 3 1","out":"1 3 3"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+n = len(a)
+for i in range(n - 1):
+    for j in range(n - 1 - i):
+        if a[j] > a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+print(*a)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Tartiblash — kalit bo‘yicha joylashtirish; ikkilik qidiruv, takrorlarni topish, reytinglar uchun asos.</li>
+    <li>Pufakchali: qo‘shnilarni almashtirish; eng katta oxiriga «suzadi»; bayroq bilan eng yaxshi holat O(n).</li>
+    <li>Tanlash: minimumni topib boshiga qo‘yish; doim n(n−1)/2 taqqoslash, ≤ n−1 almashtirish; barqaror emas.</li>
+    <li>O‘rniga qo‘yish: elementni saralangan qismga suqib qo‘yish; barqaror, onlayn, deyarli tartibli ma’lumotda juda tez.</li>
+    <li>Uchalasi ham joyida, eng yomon holatda O(n²) — katta ma’lumot uchun 12-ma’ruzadagi algoritmlar kerak.</li>
+  </ol></div>
+  <div class="w-match" data-title="Algoritm va uning xususiyati"><script type="application/json">
+  [["Pufakchali","Almashtirishlar soni = inversiyalar soni"],["Tanlash","Ko‘pi bilan n−1 ta almashtirish"],["O‘rniga qo‘yish","Tartibli massivda n−1 ta taqqoslash"],["Timsort","Python sorted() ichidagi gibrid algoritm"],["Barqarorlik","Teng kalitlarning asl tartibi saqlanadi"],["Joyida tartiblash","O(1) qo‘shimcha xotira"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Pufakchali tartiblashning har bir o‘tishidan keyin eng katta element oxirga keladi.","a":true,"e":"Shuning uchun keyingi o‘tishda oxirgi i ta elementni tekshirmaymiz."},
+   {"s":"Tanlash algoritmi tartibli massivni O(n) vaqtda tekshirib chiqadi.","a":false,"e":"U har doim minimumni butun qolgan qismda qidiradi: n(n−1)/2 taqqoslash."},
+   {"s":"O‘rniga qo‘yish algoritmi barqaror.","a":true,"e":"Qat’iy <code>&gt;</code> sharti bilan teng elementdan o‘tmaydi."},
+   {"s":"Teskari tartibdagi massivda o‘rniga qo‘yish eng tez ishlaydi.","a":false,"e":"Bu uning eng yomon holati: har bir element saralangan qismning boshigacha suriladi."},
+   {"s":"Uchala oddiy algoritm ham qo‘shimcha massiv talab qilmaydi.","a":true,"e":"Hammasi joyida (in-place), O(1) qo‘shimcha xotira."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Topshiriqlarda <code>sort()</code> va <code>sorted()</code> ishlatmang — algoritmni o‘zingiz yozing (aks holda bilmaysiz-ku, u ichida nima qiladi!). <code>input()</code> taklif matnisiz.</p>
+  <div class="w-py" data-title="1. Pufakcha va almashtirishlar" data-desc="Bir qatorda butun sonlar. Pufakchali tartiblang. Birinchi qatorda tartiblangan sonlarni, ikkinchisida «Almashtirishlar: K» ni chiqaring." data-stdin="5 1 4 2 8">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5 1 4 2 8","out":"1 2 4 5 8\nAlmashtirishlar: 4"},{"in":"1 2 3","out":"1 2 3\nAlmashtirishlar: 0","nom":"tartibli"},{"in":"4 3 2 1","out":"1 2 3 4\nAlmashtirishlar: 6","nom":"teskari"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+n = len(a)
+k = 0
+for i in range(n - 1):
+    for j in range(n - 1 - i):
+        if a[j] > a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+            k += 1
+print(*a)
+print("Almashtirishlar:", k)
+  </script></div>
+
+  <div class="w-py" data-title="2. Tanlash: har bir o‘tish" data-desc="Bir qatorda so‘zlar. Tanlash algoritmi bilan alifbo tartibiga keltiring va har bir o‘tishdan (i = 0 … n−2) keyingi holatni alohida qatorda chiqaring." data-stdin="olma anor uzum behi">
+  <script type="text/plain" class="kod">
+a = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi","out":"anor olma uzum behi\nanor behi uzum olma\nanor behi olma uzum"},{"in":"til gap","out":"gap til"},{"in":"c b a","out":"a b c\na b c"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+n = len(a)
+for i in range(n - 1):
+    m = i
+    for j in range(i + 1, n):
+        if a[j] < a[m]:
+            m = j
+    a[i], a[m] = a[m], a[i]
+    print(*a)
+  </script></div>
+
+  <div class="w-py" data-title="3. Kamayish tartibida o‘rniga qo‘yish" data-desc="Bir qatorda talabalar ballari. O‘rniga qo‘yish algoritmi bilan kamayish tartibida chiqaring." data-stdin="72 95 60 88 95">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"72 95 60 88 95","out":"95 95 88 72 60"},{"in":"1 2 3 4","out":"4 3 2 1"},{"in":"50","out":"50"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+for i in range(1, len(a)):
+    joriy = a[i]
+    j = i - 1
+    while j >= 0 and a[j] < joriy:
+        a[j + 1] = a[j]
+        j -= 1
+    a[j + 1] = joriy
+print(*a)
+  </script></div>
+
+  <div class="w-py" data-title="4. Uzunlik bo‘yicha barqaror" data-desc="Bir qatorda so‘zlar. Ularni uzunligi bo‘yicha o‘sish tartibida o‘rniga qo‘yish algoritmi bilan tartiblang; uzunligi teng so‘zlar asl tartibda qolsin." data-stdin="til kitob ona daftar gul">
+  <script type="text/plain" class="kod">
+a = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"til kitob ona daftar gul","out":"til ona gul kitob daftar"},{"in":"maktab men kitob o‘qiyman","out":"men kitob maktab o‘qiyman"},{"in":"bir ikki uch","out":"bir uch ikki"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+for i in range(1, len(a)):
+    joriy = a[i]
+    j = i - 1
+    while j >= 0 and len(a[j]) > len(joriy):
+        a[j + 1] = a[j]
+        j -= 1
+    a[j + 1] = joriy
+print(*a)
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss: chastota lug‘ati reytingi</h3>
+    <p>Bir qatorda kichik harflardagi matn beriladi. Har bir so‘z necha marta uchraganini sanang va so‘zlarni <b>chastota bo‘yicha kamayish</b> tartibida, chastotasi teng bo‘lsa <b>alifbo tartibida</b>, «so‘z son» ko‘rinishida chiqaring. Bu safar <code>sorted()</code> va <code>key</code> ishlatishingiz mumkin. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Chastota reytingi" data-stdin="men kitob o‘qidim sen kitob o‘qiding men yozdim">
+    <script type="text/plain" class="kod">
+sozlar = input().split()
+    </script>
+    <script type="application/json" class="testlar">[{"in":"men kitob o‘qidim sen kitob o‘qiding men yozdim","out":"kitob 2\nmen 2\no‘qidim 1\no‘qiding 1\nsen 1\nyozdim 1"},{"in":"a b a c b a","out":"a 3\nb 2\nc 1"},{"in":"til","out":"til 1"}]</script>
+    <script type="text/plain" class="yechim">
+sozlar = input().split()
+ch = {}
+for s in sozlar:
+    ch[s] = ch.get(s, 0) + 1
+for s, k in sorted(ch.items(), key=lambda t: (-t[1], t[0])):
+    print(s, k)
+    </script></div>
+    <p style="margin-bottom:0"><b>E’tibor bering:</b> Python «o‘qidim»ni «sen» va «yozdim»dan <b>oldin</b> qo‘ydi — u faqat birinchi harf <code>o</code> ga qaraydi. O‘zbek alifbosida esa O‘ — alohida harf va u Z dan keyin keladi, ya’ni to‘g‘ri tartib: sen, yozdim, o‘qidim, o‘qiding. Bu «xato»ni 15-laboratoriya ishida tuzatamiz.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="11-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Barqaror tartiblash deganda nima tushuniladi?","o":["Kaliti teng elementlarning asl o‘zaro tartibi saqlanadi","Algoritm hech qachon xato bermaydi","Qo‘shimcha xotira ishlatilmaydi","Har doim O(n log n) vaqtda ishlaydi"],"a":0,"e":"Barqarorlik — teng kalitli elementlar tartibining saqlanishi."},
+   {"q":"Pufakchali tartiblashning bir o‘tishidan keyin nima kafolatlanadi?","o":["Eng katta element oxirida turadi","Eng kichik element boshida turadi","Massiv yarmi tartiblanadi","Hech narsa"],"a":0,"e":"Katta element qo‘shnilar bilan almashib, oxiriga «suzib chiqadi»."},
+   {"q":"n ta elementli massivda tanlash algoritmi nechta taqqoslash bajaradi?","o":["Doim n(n−1)/2","Doim n−1","Eng yaxshi holatda n−1","n log n"],"a":0,"e":"Minimum har gal qolgan qismning hammasidan qidiriladi."},
+   {"q":"Qaysi algoritmda almashtirishlar soni ko‘pi bilan n−1 ta?","o":["Tanlash","Pufakchali","O‘rniga qo‘yish","Hammasida"],"a":0,"e":"Har bir o‘tishda bittadan ko‘p almashtirish yo‘q."},
+   {"q":"Deyarli tartiblangan katta massiv uchun oddiy algoritmlardan qaysi biri eng mos?","o":["O‘rniga qo‘yish","Tanlash","Pufakchali (bayroqsiz)","Farqi yo‘q"],"a":0,"e":"Har bir element bir-ikki qadam suriladi — O(n) ga yaqin."},
+   {"q":"[3, 1, 2] da nechta inversiya bor?","o":["2","1","3","0"],"a":0,"e":"(3,1) va (3,2)."},
+   {"q":"<code>a = [3, 1, 2]; b = a.sort()</code>. b ning qiymati?","o":["None","[1, 2, 3]","[3, 1, 2]","Xato"],"a":0,"e":"list.sort() joyida tartiblaydi va None qaytaradi."},
+   {"q":"Tanlash algoritmi nima uchun barqaror emas?","o":["Uzoq masofali almashtirish teng elementlarni bir-biridan o‘tkazib yuborishi mumkin","U taqqoslashni xato bajaradi","U qo‘shimcha massiv ishlatadi","U faqat sonlar bilan ishlaydi"],"a":0,"e":"Masalan, [4ᵃ, 4ᵇ, 1] → [1, 4ᵇ, 4ᵃ]."},
+   {"q":"Python sorted() ichida qaysi algoritm ishlaydi?","o":["Timsort (birlashtirish + o‘rniga qo‘yish gibridi)","Pufakchali","Tanlash","Faqat tezkor tartiblash"],"a":0,"e":"Timsort — tayyor tartibli bo‘laklardan foydalanadigan gibrid algoritm."},
+   {"q":"«choy», «daftar», «zebra» so‘zlarini o‘zbek alifbosi bo‘yicha to‘g‘ri tartib qaysi?","o":["daftar, zebra, choy","choy, daftar, zebra","zebra, daftar, choy","daftar, choy, zebra"],"a":0,"e":"O‘zbek alifbosida Ch harfi oxirida (… Z, O‘, G‘, Sh, Ch)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tartiblash nima va u qanday masalalarni yechishga yordam beradi?</summary><p>Elementlarni kalit bo‘yicha o‘sish/kamayish tartibida joylash. Ikkilik qidiruv, takrorlarni aniqlash, reyting va chastota ro‘yxatlari, lug‘at chiqarish uchun asos bo‘ladi.</p></details>
+    <details class="qa"><summary>Tartiblash kaliti nima? Python’da qanday beriladi?</summary><p>Elementning taqqoslanadigan qismi yoki undan hosil qilingan qiymat. <code>sorted(a, key=funksiya)</code>: masalan, <code>key=len</code>, <code>key=str.lower</code>, <code>key=lambda s: s[::-1]</code>.</p></details>
+    <details class="qa"><summary>Barqaror va joyida tartiblashni misol bilan tushuntiring.</summary><p>Barqaror — teng kalitlilar asl tartibda qoladi (ball bo‘yicha tartiblashda teng balli talabalar familiya tartibida). Joyida — qo‘shimcha massivsiz, O(1) xotira bilan.</p></details>
+    <details class="qa"><summary>Pufakchali tartiblash qanday ishlaydi? Uni qanday optimallashtirish mumkin?</summary><p>Qo‘shni juftliklar taqqoslanib, noto‘g‘ri tartibdagilari almashtiriladi; o‘tishlar takrorlanadi. Optimallashtirish: i-o‘tishda oxirgi i elementni tekshirmaslik va almashtirish bo‘lmagan o‘tishdan keyin to‘xtash (bayroq).</p></details>
+    <details class="qa"><summary>Tanlash algoritmining ishlash prinsipi qanday?</summary><p>Saralanmagan qismdan minimum topiladi va qismning birinchi elementi bilan almashtiriladi; chegara bir qadam suriladi. n−1 marta takrorlanadi.</p></details>
+    <details class="qa"><summary>Nega tanlash algoritmi barqaror emas, pufakchali esa barqaror?</summary><p>Tanlash uzoqdagi elementni oldinga «sakratadi» va teng elementlar tartibini buzishi mumkin. Pufakchali faqat qo‘shnilarni va faqat qat’iy katta bo‘lsa almashtiradi.</p></details>
+    <details class="qa"><summary>O‘rniga qo‘yish algoritmi qanday ishlaydi?</summary><p>Navbatdagi element saqlab olinadi, saralangan qismdagi undan katta elementlar bir pog‘ona o‘ngga suriladi va element bo‘shagan joyga qo‘yiladi.</p></details>
+    <details class="qa"><summary>O‘rniga qo‘yish algoritmi qachon eng samarali va qayerda qo‘llaniladi?</summary><p>Kichik yoki deyarli tartiblangan massivlarda (O(n) ga yaqin), ma’lumot oqim bo‘lib kelganda (onlayn). Timsort ichida kichik bo‘laklarni tartiblash uchun ishlatiladi.</p></details>
+    <details class="qa"><summary>Uchala algoritmning eng yomon va eng yaxshi holatdagi murakkabligini ayting.</summary><p>Pufakchali: O(n²) / O(n) (bayroq bilan). Tanlash: O(n²) / O(n²). O‘rniga qo‘yish: O(n²) / O(n).</p></details>
+    <details class="qa"><summary>Python sorted() o‘zbekcha so‘zlarni nega har doim ham to‘g‘ri tartiblamaydi?</summary><p>U Unicode kodlari bo‘yicha taqqoslaydi: «ch» va «sh» ni c va s harflari deb, o‘ va g‘ ni o va g dan keyin keluvchi belgi deb hisoblaydi. O‘zbek alifbosida esa O‘, G‘, Sh, Ch — Z dan keyin.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ma’lumotlarni tartiblash algoritmlarini taqqoslash: pufakchali, tanlash, o‘rniga qo‘yish va tezkor tartiblash»</b> (6 soat). Bu darsda uchta oddiy algoritmni, keyingi darsda tezkor tartiblashni o‘rganasiz. Variantingiz bo‘yicha algoritmlarni Python’da yozing, <b>taqqoslash va almashtirishlar sonini hisoblaydigan</b> hisoblagichlar qo‘shing va natijalarni jadvalda taqqoslang (n = 10, 100, 1000 uchun).</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Tasodifiy 3 xonali sonlar massivi: pufakchali, tanlash va o‘rniga qo‘yishni taqqoslang.",
+   "Talabalar ro‘yxati (ism, ball): ball bo‘yicha kamayish tartibida; qaysi algoritm barqarorligini misolda ko‘rsating.",
+   "O‘zbekcha so‘zlar ro‘yxati (kamida 50 ta): alifbo tartibida; katta-kichik harfni hisobga olmang.",
+   "Deyarli tartiblangan massiv (5% element joyi almashgan): uchala algoritm va Python sorted() ni vaqt bo‘yicha taqqoslang.",
+   "Teskari tartibdagi massiv: almashtirishlar soni inversiyalar soniga teng ekanini tajribada isbotlang.",
+   "Qofiya lug‘ati: she’rdan olingan so‘zlarni oxiridan boshlab (teskari) alifbo tartibida joylashtiring.",
+   "So‘zlarni uzunligi bo‘yicha, teng uzunlikdagilarni alifbo bo‘yicha tartiblang (o‘rniga qo‘yish bilan).",
+   "Telefon kontaktlari (ism, raqam): ism bo‘yicha; takroriy ismlarni toping.",
+   "Mahsulotlar (nomi, narxi): narx bo‘yicha o‘sish tartibida tanlash algoritmi bilan; almashtirishlar sonini chiqaring.",
+   "Ko‘p takroriy qiymatli massiv (faqat 1–5 sonlari, n = 1000): algoritmlar xatti-harakatini tahlil qiling.",
+   "Matndagi so‘z chastotalari: chastota bo‘yicha kamayish, tenglarida alifbo bo‘yicha tartiblang.",
+   "Pufakchali algoritmning ikki tomonlama varianti (shaker sort)ni yozing va oddiy pufakchali bilan taqqoslang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Algoritmlar to‘g‘ri yozilgan (sort/sorted ishlatilmagan)</td><td>2</td></tr>
+    <tr><td>Taqqoslash va almashtirish hisoblagichlari, n = 10/100/1000 natijalari jadvalda</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi algoritm qachon yaxshi — natijalar bilan asoslangan</td><td>1</td></tr>
+    <tr><td>Kod toza, izohli; barqarorlik misolda ko‘rsatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tartiblash</b>Kalit bo‘yicha joylashtirish; qidiruv va tahlilning poydevori.</div>
+    <div><b>Kalit</b>Son, so‘z, uzunlik, chastota… Python: <code>key=</code>.</div>
+    <div><b>Barqarorlik</b>Teng kalitlilar tartibi saqlanadi; ko‘p bosqichli tartiblashda zarur.</div>
+    <div><b>Pufakchali</b>Qo‘shnilarni almashtiradi; almashtirishlar = inversiyalar; bayroq bilan O(n) eng yaxshi holat.</div>
+    <div><b>Tanlash</b>Minimumni boshiga; doim O(n²) taqqoslash, lekin ≤ n−1 almashtirish; barqaror emas.</div>
+    <div><b>O‘rniga qo‘yish</b>Karta o‘yini; barqaror, onlayn, deyarli tartibli ma’lumotda eng tez.</div>
+    <div><b>Chegara</b>Uchalasi O(n²): n = 100 000 da o‘n milliardlab amal. Yechim — keyingi darsda.</div>
+    <div><b>O‘zbek alifbosi</b>Kod tartibi ≠ alifbo tartibi (O‘, G‘, Sh, Ch oxirida) — maxsus kalit kerak.</div>
+  </div>
+</section>

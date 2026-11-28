@@ -1,0 +1,711 @@
+<!--meta
+{
+  "lead": "Telefoningizdagi lug‘at ilovasi yuz minglab so‘z orasidan «kitob»ni ko‘z ochib-yumguncha topadi. Saralangan ro‘yxatda ikkilik qidiruv buning uchun ~17 qadam qiladi, <b>xesh-jadval</b> esa o‘rtacha 1–2 qadam. Bu darsda xesh-funksiya qanday ishlashini, <b>kolliziya</b> (to‘qnashuv) nima ekanini va xesh-jadval asosida haqiqiy elektron lug‘at qurishni o‘rganasiz.",
+  "goals": [
+    "xeshlash va xesh-funksiya tushunchalarini hayotiy misollar bilan tushuntira olasiz",
+    "yaxshi va yomon xesh-funksiyani farqlab, polinomial xeshni qo‘lda va Python’da hisoblay olasiz",
+    "kolliziyalarni zanjirlash va ochiq adreslash usullari bilan hal qilish mexanizmini tushuntira olasiz",
+    "xesh-jadvalga so‘z qo‘shish, uni izlash va o‘chirish amallarini Python’da yoza olasiz",
+    "to‘lish koeffitsiyenti va murakkablik (o‘rtacha O(1), eng yomon O(n)) haqida asosli xulosa chiqara olasiz",
+    "Python dict yordamida o‘zbekcha elektron lug‘at (normalizatsiya, ko‘p ma’nolilik, teskari lug‘at, chastota lug‘ati) tuza olasiz"
+  ],
+  "z": "1 qadamda topamiz",
+  "pyto": "Bugun arkada zalidagi eng tez o‘yinni o‘ynaymiz: so‘zni xesh-funksiya «mashinasi»ga tashlaysiz, u savatcha raqamini chiqaradi. Sir oddiy: <b>qidirmaymiz — hisoblaymiz</b>. Darsdagi XESH-ARKADA vidjetida o‘zingiz kolliziya yasab ko‘ring 👾"
+}
+-->
+<div class="hook"><b class="q">Garderobchi sizning paltongizni qanday 2 soniyada topadi?</b><p>Teatrda paltoni topshirsangiz, sizga <b>raqamcha</b> berishadi — masalan, 47. Qaytib kelganingizda garderobchi 300 ta paltoni bittalab ko‘rib chiqmaydi: u to‘g‘ridan-to‘g‘ri 47-ilgichga boradi. Xeshlash ham shunday: so‘zning o‘zidan «ilgich raqami» <b>hisoblab chiqariladi</b>, so‘z o‘sha joyda saqlanadi va o‘sha joydan olinadi. Qidirish deyarli yo‘q — bor-yo‘g‘i bitta hisob-kitob! Python’dagi <code>dict</code> va <code>set</code>, Telegram’dagi username tekshiruvi, parollar bazasi, kompilyatorlar — barchasining yuragida xeshlash yotadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Xeshlash (hashing)","d":"Kalitdan (masalan, so‘zdan) uni saqlash joyining raqamini <b>hisoblab</b> topish usuli. Qidirish o‘rniga hisoblash."},
+   {"t":"Xesh-funksiya (hash function)","d":"Kalitni 0 … m−1 oralig‘idagi butun songa aylantiruvchi funksiya: <code>h(\"kitob\") = 5</code>."},
+   {"t":"Xesh-qiymat (hash code)","d":"Xesh-funksiya qaytargan son. Xesh-jadvalda u savatcha (yacheyka) indeksi bo‘lib xizmat qiladi."},
+   {"t":"Xesh-jadval (hash table)","d":"m ta savatchadan iborat massiv; har bir kalit <code>h(kalit)</code>-savatchaga joylanadi."},
+   {"t":"Savatcha (bucket, slot)","d":"Xesh-jadvalning bitta katakchasi. Zanjirlashda unda bir nechta element (ro‘yxat) turishi mumkin."},
+   {"t":"Kolliziya (collision)","d":"Ikki xil kalitning xesh-qiymati bir xil chiqishi: <code>h(\"sut\") = h(\"tus\")</code>. Undan butunlay qochib bo‘lmaydi — uni <b>hal qilish</b> kerak."},
+   {"t":"Zanjirlash (separate chaining)","d":"Kolliziyani hal qilish usuli: har bir savatcha — ro‘yxat, bir xil xeshli kalitlar shu ro‘yxatga qo‘shiladi."},
+   {"t":"Ochiq adreslash (open addressing)","d":"Kolliziyada keyingi bo‘sh savatchani qidirish: chiziqli zondlashda <code>h, h+1, h+2, …</code> (mod m)."},
+   {"t":"To‘lish koeffitsiyenti (load factor) α","d":"<code>α = n / m</code> — elementlar soni / savatchalar soni. α oshgani sari kolliziyalar ko‘payadi."},
+   {"t":"Elektron lug‘at","d":"So‘z (kalit) → ma’lumot (tarjima, izoh, turkum) juftliklarini saqlaydigan va tez qidiradigan dastur. Python’da — <code>dict</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xeshlash va xesh-funksiya" data-sub="10.1-mavzu">
+  <h2>Xeshlash tushunchasi va xesh-funksiyalarning vazifasi</h2>
+  <p class="lead-p">Oldingi darsda ikkilik qidiruvni ko‘rdik: saralangan 1 000 000 so‘zli lug‘atda u ~20 qadamda ishlaydi. Juda yaxshi! Lekin 20 qadam ham «qidirish». Xeshlash esa savolni boshqacha qo‘yadi: <b>«So‘z qayerda?» deb qidirmaymiz, «So‘z qayerda bo‘lishi kerak?» deb hisoblaymiz.</b></p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Xeshlash</strong> — kalitni (so‘z, son, yozuv) maxsus <strong>xesh-funksiya</strong> yordamida butun songa aylantirib, shu son bo‘yicha ma’lumotni massivga joylash va undan olish usuli. <strong>Xesh-funksiya</strong> <code>h(k)</code> — har qanday kalitni <code>0, 1, …, m−1</code> oralig‘idagi songa (savatcha raqamiga) moslovchi funksiya.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="Xesh-funksiya so‘zlarni savatchalarga taqsimlaydi">
+      <g font-family="IBM Plex Mono, monospace" font-size="14">
+        <rect x="10" y="20" width="120" height="34" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="70" y="42" fill="#FFF1E8" text-anchor="middle">"kitob"</text>
+        <rect x="10" y="88" width="120" height="34" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="70" y="110" fill="#FFF1E8" text-anchor="middle">"olma"</text>
+        <rect x="10" y="156" width="120" height="34" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="70" y="178" fill="#FFF1E8" text-anchor="middle">"suv"</text>
+        <rect x="230" y="60" width="150" height="90" fill="#7E2553" stroke="#FF77A8" stroke-width="3"/>
+        <text x="305" y="98" fill="#FFEC27" text-anchor="middle" font-family="Press Start 2P, monospace" font-size="12">h(k)</text>
+        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">xesh-mashina</text>
+        <path d="M130 37 L230 85 M130 105 L230 105 M130 173 L230 125" stroke="#C2C3C7" stroke-width="2" fill="none"/>
+        <g>
+          <rect x="480" y="10" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="28" fill="#29ADFF">0</text>
+          <rect x="480" y="36" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="54" fill="#29ADFF">1</text><text x="530" y="54" fill="#00E436">suv</text>
+          <rect x="480" y="62" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="80" fill="#29ADFF">2</text>
+          <rect x="480" y="88" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="106" fill="#29ADFF">3</text><text x="530" y="106" fill="#00E436">kitob</text>
+          <rect x="480" y="114" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="132" fill="#29ADFF">4</text>
+          <rect x="480" y="140" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="158" fill="#29ADFF">5</text><text x="530" y="158" fill="#00E436">olma</text>
+          <rect x="480" y="166" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="184" fill="#29ADFF">6</text>
+        </g>
+        <path d="M380 90 L480 100 M380 105 L480 152 M380 120 L480 48" stroke="#FFEC27" stroke-width="2" fill="none" stroke-dasharray="6 4"/>
+      </g>
+    </svg>
+    <figcaption><b>10.1-rasm.</b> Xesh-funksiya so‘zni savatcha raqamiga aylantiradi; so‘z o‘sha savatchada saqlanadi (raqamlar shartli)</figcaption>
+  </figure>
+
+  <h3>Hayotdagi «xeshlash»</h3>
+  <div class="hayot">
+    <div><span class="e">🧥</span><b>Garderob</b>Palto raqamchasi — kalit, ilgich — savatcha. Qidirish yo‘q, to‘g‘ridan-to‘g‘ri borasiz.</div>
+    <div><span class="e">📮</span><b>Pochta indeksi</b>Manzildan indeks (masalan, Andijon uchun 170…) hosil bo‘ladi va xat o‘sha bo‘limga yuboriladi.</div>
+    <div><span class="e">📚</span><b>Kutubxona javoni</b>Muallif familiyasining bosh harfi — «xesh»: «Qodiriy» → Q javoni. Oddiy, lekin juda notekis xesh!</div>
+  </div>
+
+  <h3>Yaxshi xesh-funksiyaga qo‘yiladigan talablar</h3>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Xesh-funksiyaning xossalari</div>
+  <table><thead><tr><th>Talab</th><th>Ma’nosi</th><th>Buzilsa nima bo‘ladi?</th></tr></thead><tbody>
+    <tr><td><b>Deterministiklik</b></td><td>Bir xil kalit har doim bir xil xesh beradi</td><td>So‘zni qo‘yganingizda 3-savatchaga tushadi, qidirganingizda 5-savatchaga qaraysiz — topilmaydi</td></tr>
+    <tr><td><b>Tezlik</b></td><td>Hisoblash O(uzunlik) — so‘z uzunligiga proporsional</td><td>Xesh sekin bo‘lsa, butun g‘oyaning ma’nosi qolmaydi</td></tr>
+    <tr><td><b>Bir tekis taqsimlash</b></td><td>Kalitlar savatchalarga iloji boricha teng tarqaladi</td><td>Bir savatchada uyum, qolganlari bo‘sh — qidiruv chiziqli qidiruvga aylanadi</td></tr>
+    <tr><td><b>Diapazon</b></td><td>Natija <code>0 … m−1</code> oralig‘ida (odatda <code>mod m</code>)</td><td>Massiv chegarasidan chiqib ketish (IndexError)</td></tr>
+    <tr><td><b>Barcha belgilarni hisobga olish</b></td><td>So‘zdagi har bir harf va uning <b>o‘rni</b> ta’sir qiladi</td><td>Anagrammalar (<code>sut</code> / <code>tus</code>) doim to‘qnashadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Uchta xesh-funksiyani taqqoslaymiz</h3>
+  <p>Kompyuter har bir harfni son sifatida saqlaydi (Unicode kodi): <code>ord("a") = 97</code>, <code>ord("k") = 107</code>. Shu kodlardan xesh yasashning uch usulini ko‘ramiz:</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Birinchi harf</h4><p><code>h = ord(s[0]) mod m</code>. «kitob», «kino», «kalit» — hammasi bitta savatchaga. <b>Yomon.</b></p></div>
+    <div class="feature"><div class="ic">2</div><h4>Kodlar yig‘indisi</h4><p><code>h = (Σ ord(c)) mod m</code>. Barcha harf hisobga olinadi, lekin <b>tartibi emas</b>: «sut» va «tus», «ilm» va «mil» to‘qnashadi. <b>O‘rtacha.</b></p></div>
+    <div class="feature"><div class="ic">3</div><h4>Polinomial xesh</h4><p><code>h = (h·31 + ord(c)) mod m</code> — har harf uchun. Harf o‘rni ham ta’sir qiladi. Java’dagi <code>String.hashCode()</code> aynan 31 bilan ishlaydi. <b>Yaxshi.</b></p></div>
+  </div>
+  <div class="w-py" data-title="Uchta xesh-funksiya poygasi" data-desc="Ishga tushiring va ustunlarni solishtiring: qaysi funksiyada bir xil raqamlar (kolliziyalar) ko‘p? m ni 7 dan 11 ga o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+sozlar = ["kitob", "kino", "kalit", "sut", "tus", "ilm", "mil", "ona", "daftar"]
+m = 7
+
+def h_harf(s):
+    return ord(s[0]) % m
+
+def h_yigindi(s):
+    return sum(ord(c) for c in s) % m
+
+def h_polinom(s):
+    h = 0
+    for c in s:
+        h = (h * 31 + ord(c)) % m
+    return h
+
+print(f"{'so‘z':8} harf  yig‘indi  polinom")
+for s in sozlar:
+    print(f"{s:8} {h_harf(s):4} {h_yigindi(s):8} {h_polinom(s):8}")
+  </script></div>
+
+  <p>Polinomial xesh qanday hisoblanishini qadamma-qadam kuzating. Har bir harfda eski qiymat 31 ga ko‘paytiriladi — shuning uchun birinchi harf «eng katta vazn»ga ega bo‘ladi, xuddi o‘nlik sanoq tizimida chapdagi raqam kabi.</p>
+  <div class="w-trace" data-title="h(&quot;ona&quot;) ni qo‘lda hisoblaymiz">
+  <script type="text/plain" class="kod">
+soz = "ona"
+m = 11
+h = 0
+for c in soz:
+    kod = ord(c)
+    h = (h * 31 + kod) % m
+print("h(ona) =", h)
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Nega aynan 31? U — <b>tub son</b>, va <code>31·h</code> ni kompyuter juda tez hisoblaydi (<code>(h &lt;&lt; 5) − h</code>). Tub ko‘paytuvchi va tub <code>m</code> (jadval o‘lchami) kalitlarni tekisroq tarqatadi. Shu sabab darslikdagi misollarda m = 7, 11, 13 kabi tub sonlar tanlangan.</p></div>
+
+  <h3>Python’ning o‘z <code>hash()</code> funksiyasi</h3>
+  <p>Python’da tayyor <code>hash()</code> funksiyasi bor. U <b>o‘zgarmas</b> (immutable) qiymatlar uchun ishlaydi: son, satr, kortej. Ro‘yxat esa o‘zgaruvchan — uning xeshi o‘zgarib ketishi mumkin, shuning uchun Python uni xeshlashga ruxsat bermaydi.</p>
+  <div class="w-py" data-title="hash() bilan tajriba" data-desc="Ikki marta ishga tushiring: satr xeshi har gal boshqacha chiqishi mumkin (xavfsizlik uchun tasodifiy «tuz» qo‘shiladi), son xeshi esa o‘zgarmaydi.">
+  <script type="text/plain" class="kod">
+print(hash(42), hash(True), hash(3.0))
+print(hash("kitob"))          # ishga tushirishlar orasida farq qilishi mumkin
+print(hash(("ona", 1)))       # kortej — xeshlanadi
+try:
+    print(hash(["ona", 1]))   # ro‘yxat — yo‘q!
+except TypeError as e:
+    print("Xato:", e)
+  </script></div>
+  <div class="callout note"><span class="ct">Muhim farq</span><p>Darsimizdagi xesh-funksiyalar — <b>jadval uchun</b> (tez, sodda). Parollarni saqlash uchun esa <b>kriptografik</b> xesh-funksiyalar (SHA-256, bcrypt kabi) ishlatiladi: ularda natijadan kalitni tiklash amalda imkonsiz. Ikkalasi ham «xesh», lekin vazifasi turlicha.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 10.1-mavzu"><script type="application/json">
+  [{"s":"Yaxshi xesh-funksiya bir xil so‘z uchun har safar bir xil qiymat qaytaradi.","a":true,"e":"Bu deterministiklik. Busiz qo‘yilgan so‘zni qayta topib bo‘lmaydi."},
+   {"s":"Kodlar yig‘indisi xeshi «sut» va «tus» so‘zlarini turli savatchalarga joylaydi.","a":false,"e":"Harflar bir xil, faqat tartibi boshqa — yig‘indi teng, demak xesh ham teng."},
+   {"s":"Polinomial xeshda harflarning o‘rni natijaga ta’sir qiladi.","a":true,"e":"Har qadamda oldingi qiymat 31 ga ko‘paytiriladi, shuning uchun bir xil harf turli o‘rinda turli «vazn» oladi."},
+   {"s":"<code>hash([1, 2])</code> Python’da son qaytaradi.","a":false,"e":"Ro‘yxat o‘zgaruvchan (mutable) — <code>TypeError: unhashable type: 'list'</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Saqlash, qidirish, o‘chirish" data-sub="10.2-mavzu">
+  <h2>Xesh-jadvalda ma’lumotlarni saqlash, qidirish va o‘chirish</h2>
+  <p class="lead-p">Xesh-jadval — bu <b>m ta savatchali massiv</b> va unga biriktirilgan xesh-funksiya. Uchta asosiy amalning hammasi bir xil boshlanadi: <code>i = h(kalit)</code> hisoblanadi va faqat <code>i</code>-savatchaga qaraladi.</p>
+
+  <div class="table-wrap"><div class="cap">10.2-jadval. Uch asosiy amal (zanjirlash usulida)</div>
+  <table><thead><tr><th>Amal</th><th>Algoritm</th><th>O‘rtacha vaqt</th></tr></thead><tbody>
+    <tr><td><b>Saqlash</b> (insert)</td><td><code>i = h(k)</code>; i-savatchada k bo‘lsa — qiymatini yangilash, bo‘lmasa — oxiriga qo‘shish</td><td>O(1)</td></tr>
+    <tr><td><b>Qidirish</b> (search)</td><td><code>i = h(k)</code>; faqat i-savatchadagi ro‘yxatni ko‘rib chiqish</td><td>O(1 + α)</td></tr>
+    <tr><td><b>O‘chirish</b> (delete)</td><td><code>i = h(k)</code>; i-savatchadan k ni topib olib tashlash</td><td>O(1 + α)</td></tr>
+  </tbody></table></div>
+
+  <h3>Kolliziya — muqarrar mehmon</h3>
+  <p>So‘zlar cheksiz ko‘p, savatchalar esa m ta. Demak, qachondir ikki so‘z bitta savatchaga tushadi. Bu — <b>kolliziya</b>. U ehtimoldan ham tezroq keladi: «tug‘ilgan kun paradoksi»ga ko‘ra, guruhda atigi 23 kishi bo‘lsa, ikkitasining tug‘ilgan kuni bir xil bo‘lish ehtimoli 50% dan oshadi — 365 ta «savatcha» bo‘lishiga qaramay! Shuning uchun xesh-jadval kolliziyadan <b>qochmaydi</b>, balki uni <b>hal qiladi</b>.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">🔗 Zanjirlash (chaining)</h4><p>Har bir savatcha — ro‘yxat. Kolliziyada yangi so‘z shu ro‘yxatga qo‘shiladi.</p><ul><li>Oddiy, jadval hech qachon «to‘lmaydi» (α &gt; 1 ham mumkin)</li><li>O‘chirish oson — ro‘yxatdan olib tashlanadi</li><li>Qo‘shimcha xotira: ro‘yxatlar uchun</li><li>Java’dagi <code>HashMap</code> shu usulda ishlaydi</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🚶 Ochiq adreslash (open addressing)</h4><p>Hamma narsa massivning o‘zida. Savatcha band bo‘lsa — keyingisiga o‘tiladi: <code>(h + 1) mod m</code>, <code>(h + 2) mod m</code>… (chiziqli zondlash).</p><ul><li>Xotira tejamkor, keshga qulay</li><li>α ≤ 1 bo‘lishi shart, α → 1 da juda sekinlashadi</li><li>O‘chirishda «qabr toshi» (tombstone) belgisi kerak</li><li>Python’ning <code>dict</code>i ochiq adreslashdan foydalanadi</li></ul></div>
+  </div>
+
+  <h3>XESH-ARKADA: o‘zingiz sinab ko‘ring</h3>
+  <p>Quyidagi simulyatorda so‘z yozing va <b>Qo‘shish</b>, <b>Izlash</b>, <b>O‘chirish</b> tugmalarini bosing. Sariq — tekshirilgan savatchalar, yashil — muvaffaqiyat, qizil — topilmadi. Vazifalar: <b>(1)</b> «Birinchi harf» xeshida «kitob», «kino», «kalit»ni qo‘shib, uyumni ko‘ring; <b>(2)</b> «Kodlar yig‘indisi»da «sut» va «tus»ni to‘qnashtiring; <b>(3)</b> «Chiziqli zondlash»da biror so‘zni o‘chirib, keyin uning «qo‘shnisi»ni izlang — qabr toshi nima uchun kerakligini tushunasiz.</p>
+
+  <div class="card" id="m10-sim">
+    <style>
+      #m10-sim{border:3px solid var(--accent);box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #m10-sim .m10-h{font-family:'Press Start 2P',monospace;font-size:.7rem;color:var(--accent);margin:0 0 12px;line-height:1.7}
+      #m10-sim .m10-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m10-sim input[type=text]{flex:1 1 160px;min-width:120px;padding:8px 10px;border-radius:3px;border:2px solid var(--line-2);background:var(--code-bg);color:#F2F2F7;font:600 1rem var(--f-mono)}
+      #m10-sim select{padding:7px 8px;border-radius:3px;border:2px solid var(--line-2);background:var(--bg-2);color:var(--text);font:.85rem var(--f-body)}
+      #m10-sim .m10-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+      #m10-sim .m10-b{display:flex;gap:6px;align-items:flex-start;min-height:46px;padding:6px;border:2px solid #5F574F;background:#0B1020;border-radius:2px;transition:background .12s,border-color .12s}
+      #m10-sim .m10-i{font:700 .62rem 'Press Start 2P',monospace;color:#29ADFF;min-width:28px;padding-top:7px}
+      #m10-sim .m10-c{display:flex;flex-wrap:wrap;gap:4px}
+      #m10-sim .m10-w{font:600 .8rem var(--f-mono);padding:3px 6px;background:#1D2B53;color:#FFF1E8;border:2px solid #29ADFF;border-radius:1px}
+      #m10-sim .m10-w.del{background:transparent;color:#FF004D;border-color:#FF004D;border-style:dashed}
+      #m10-sim .m10-w.e{background:transparent;border-color:transparent;color:#5F574F}
+      #m10-sim .m10-w.new{animation:m10pop .45s steps(4)}
+      @keyframes m10pop{0%{transform:translateY(-16px);opacity:0}100%{transform:none;opacity:1}}
+      #m10-sim .m10-b.vis{border-color:#FFEC27;background:#2a2a14}
+      #m10-sim .m10-b.ok{border-color:#00E436;background:#0f2e18}
+      #m10-sim .m10-b.no{border-color:#FF004D;background:#2e0f17}
+      #m10-sim .m10-st{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px;margin:10px 0}
+      #m10-sim .m10-st>div{padding:6px 8px;background:var(--surface-2);border:2px solid var(--line);font:600 .78rem var(--f-mono)}
+      #m10-sim .m10-st b{display:block;font:700 .8rem 'Press Start 2P',monospace;color:var(--accent);margin-top:6px}
+      #m10-sim .m10-log{font:.86rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #FFEC27;min-height:44px;white-space:pre-wrap}
+      #m10-sim .m10-bar{height:10px;background:#0B1020;border:2px solid var(--line);margin-top:6px}
+      #m10-sim .m10-bar i{display:block;height:100%;width:0;background:#00E436;transition:width .3s steps(6)}
+    </style>
+    <p class="m10-h">▶ XESH-ARKADA · SO‘ZLARNI SAVATCHALARGA JOYLANG</p>
+    <div class="m10-ctl">
+      <label>Usul: <select class="m10-u"><option value="chain">zanjirlash</option><option value="probe">chiziqli zondlash</option></select></label>
+      <label>Xesh: <select class="m10-hf"><option value="poly">polinom (31)</option><option value="sum">kodlar yig‘indisi</option><option value="harf">birinchi harf</option></select></label>
+      <label>m = <select class="m10-m"><option>7</option><option>10</option><option selected>11</option><option>13</option></select></label>
+    </div>
+    <div class="m10-ctl">
+      <input type="text" class="m10-in" value="kitob" aria-label="so‘z" maxlength="16">
+      <button class="btn sm primary m10-add" type="button">➕ Qo‘shish</button>
+      <button class="btn sm m10-find" type="button">🔍 Izlash</button>
+      <button class="btn sm m10-del" type="button">✖ O‘chirish</button>
+      <button class="btn sm m10-rnd" type="button">🎲 10 ta so‘z</button>
+      <button class="btn sm m10-clr" type="button">↺ Tozalash</button>
+    </div>
+    <div class="m10-log">Jadval bo‘sh. So‘z yozing va «Qo‘shish»ni bosing.</div>
+    <div class="m10-st">
+      <div>Elementlar<b class="m10-n">0</b></div>
+      <div>To‘lish α = n/m<b class="m10-a">0.00</b><div class="m10-bar"><i></i></div></div>
+      <div>Kolliziyalar<b class="m10-k">0</b></div>
+      <div>Oxirgi amal<b class="m10-q">—</b></div>
+    </div>
+    <div class="m10-grid"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m10-sim'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var selU=q('.m10-u'), selH=q('.m10-hf'), selM=q('.m10-m'), inp=q('.m10-in'), grid=q('.m10-grid'), log=q('.m10-log');
+    var M=11, T=[], n=0, kol=0, busy=false, DEL={d:1}, lastNew=-1;
+    var SOZ=["kitob","olma","daftar","maktab","ona","ota","sut","tus","ilm","mil","qalam","non","suv","gul","yulduz","bahor","kino","kalit","til","so‘z","lug‘at","gap"];
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function say(t){log.textContent=t;}
+    function H(s){
+      var i,h=0,parts=[];
+      if(selH.value==='harf'){h=s.charCodeAt(0)%M;return {h:h,f:'h = kod(«'+s.charAt(0)+'») mod '+M+' = '+s.charCodeAt(0)+' mod '+M+' = '+h};}
+      if(selH.value==='sum'){var t=0;for(i=0;i<s.length;i++)t+=s.charCodeAt(i);h=t%M;return {h:h,f:'h = (kodlar yig‘indisi '+t+') mod '+M+' = '+h};}
+      for(i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%M;parts.push(s.charAt(i)+'→'+h);}
+      return {h:h,f:'h = (h·31 + kod) mod '+M+':  '+parts.join('  ')};
+    }
+    function reset(msg){M=parseInt(selM.value,10);T=[];for(var i=0;i<M;i++)T.push(selU.value==='chain'?[]:null);n=0;kol=0;lastNew=-1;render();stat('—');say(msg||'Jadval bo‘sh. So‘z yozing va «Qo‘shish»ni bosing.');}
+    function chip(x,isNew){
+      if(x===null)return '<span class="m10-w e">·</span>';
+      if(x===DEL)return '<span class="m10-w del" title="qabr toshi">⚰ o‘chirilgan</span>';
+      return '<span class="m10-w'+(isNew?' new':'')+'">'+esc(x)+'</span>';
+    }
+    function render(){
+      var h='';
+      for(var i=0;i<M;i++){
+        var c='';
+        if(selU.value==='chain'){ if(!T[i].length)c=chip(null); else for(var j=0;j<T[i].length;j++)c+=chip(T[i][j],i===lastNew&&j===T[i].length-1); }
+        else c=chip(T[i],i===lastNew);
+        h+='<div class="m10-b" data-i="'+i+'"><span class="m10-i">'+i+'</span><div class="m10-c">'+c+'</div></div>';
+      }
+      grid.innerHTML=h;
+    }
+    function stat(qd){
+      var a=n/M; q('.m10-n').textContent=n; q('.m10-a').textContent=a.toFixed(2); q('.m10-k').textContent=kol; q('.m10-q').textContent=qd;
+      var bar=q('.m10-bar i'); bar.style.width=Math.min(100,a*100)+'%'; bar.style.background=a>0.75?'#FF004D':(a>0.5?'#FFA300':'#00E436');
+    }
+    function animate(path,last,cb){
+      busy=true; var bs=grid.querySelectorAll('.m10-b'), k=0;
+      (function step(){
+        if(k>0&&bs[path[k-1]])bs[path[k-1]].classList.add('vis');
+        if(k>=path.length){ if(path.length&&bs[path[path.length-1]]){bs[path[path.length-1]].classList.remove('vis');bs[path[path.length-1]].classList.add(last);} busy=false; if(cb)cb(); return; }
+        if(bs[path[k]])bs[path[k]].classList.add('vis'); k++; setTimeout(step,260);
+      })();
+    }
+    function word(){ var s=inp.value.trim().toLowerCase(); if(!s){say('Avval so‘z yozing.');return null;} return s; }
+    function add(s,quiet){
+      var r=H(s), i, path=[], msg;
+      if(selU.value==='chain'){
+        var b=T[r.h]; path=[r.h];
+        if(b.indexOf(s)>=0){ msg='«'+s+'» allaqachon bor ('+r.h+'-savatcha). Takror qo‘shilmaydi.'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' taqqoslash'}; }
+        var cmp=b.length; b.push(s); n++; lastNew=r.h;
+        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'-savatchada allaqachon '+(b.length-1)+' ta so‘z bor — zanjir uzaydi.';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
+        return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' taqqoslash'};
+      }
+      var firstDel=-1, j=-1, found=-1, stop=-1;
+      for(i=0;i<M;i++){ j=(r.h+i)%M; path.push(j); if(T[j]===null){stop=j;break;} if(T[j]===s){found=j;break;} if(T[j]===DEL&&firstDel<0)firstDel=j; }
+      if(found>=0) return {path:path,ok:'no',msg:r.f+'\n«'+s+'» allaqachon '+found+'-katakda bor.',q:path.length+' zond'};
+      var t=firstDel>=0?firstDel:stop;
+      if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ Jadval to‘ldi! Ochiq adreslashda α ≤ 1 bo‘lishi shart. Kattaroq m tanlang.',q:path.length+' zond'};
+      T[t]=s; n++; lastNew=t;
+      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'-katak band edi, chiziqli zondlash bilan '+t+'-katakka joylandi.';} else msg='✅ «'+s+'» '+t+'-katakka joylandi.';
+      var cut=path.indexOf(t); return {path:path.slice(0,cut+1),ok:'ok',msg:r.f+'\n'+msg,q:(cut+1)+' zond'};
+    }
+    function find(s){
+      var r=H(s),i,path=[];
+      if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h];
+        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'-o‘rinda.',q:(p+1)+' taqqoslash'}:{path:path,ok:'no',msg:r.f+'\n❌ Topilmadi. Faqat '+r.h+'-savatchani ('+b.length+' ta so‘z) ko‘rdik — boshqalarga qaramadik!',q:b.length+' taqqoslash'}; }
+      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ Topilmadi: '+j+'-katak bo‘sh — zondlash shu yerda to‘xtaydi.',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'-katak ('+(i?i+' qadam siljib':'o‘z joyida')+').',q:path.length+' zond'}; }
+      return {path:path,ok:'no',msg:r.f+'\n❌ Butun jadval ko‘rib chiqildi — yo‘q.',q:path.length+' zond'};
+    }
+    function del(s){
+      var r=H(s),i,path=[];
+      if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h]; if(p<0) return {path:path,ok:'no',msg:r.f+'\n❌ O‘chirib bo‘lmaydi — «'+s+'» yo‘q.',q:b.length+' taqqoslash'}; b.splice(p,1); n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 «'+s+'» zanjirdan olib tashlandi.',q:(p+1)+' taqqoslash'}; }
+      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) break; if(T[j]===s){ T[j]=DEL; n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 '+j+'-katakka «qabr toshi» ⚰ qo‘yildi. Uni oddiy bo‘sh katak qilsak, undan keyingi so‘zlar «yo‘qolib» qoladi!',q:path.length+' zond'}; } }
+      return {path:path,ok:'no',msg:r.f+'\n❌ O‘chirib bo‘lmaydi — «'+s+'» yo‘q.',q:path.length+' zond'};
+    }
+    function run(fn){ if(busy)return; var s=word(); if(!s)return; lastNew=-1; var r=fn(s); render(); say(r.msg); stat(r.q); animate(r.path,r.ok); }
+    q('.m10-add').addEventListener('click',function(){run(add);});
+    q('.m10-find').addEventListener('click',function(){run(find);});
+    q('.m10-del').addEventListener('click',function(){run(del);});
+    inp.addEventListener('keydown',function(e){if(e.key==='Enter')run(add);});
+    q('.m10-clr').addEventListener('click',function(){if(!busy)reset();});
+    q('.m10-rnd').addEventListener('click',function(){
+      if(busy)return; reset(); var a=SOZ.slice(), c=0;
+      for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+      for(i=0;i<a.length&&c<10;i++){ if(add(a[i]).ok==='ok')c++; }
+      lastNew=-1; render(); stat('—'); say('10 ta tasodifiy so‘z qo‘shildi: '+a.slice(0,10).join(', ')+'\nKolliziyalar: '+kol+'. Endi xeshni yoki m ni o‘zgartirib, yana bosing.');
+    });
+    [selU,selH,selM].forEach(function(s){s.addEventListener('change',function(){reset('Sozlama o‘zgardi — jadval tozalandi. (Xesh-funksiya yoki m o‘zgarsa, barcha so‘zlar joyi ham o‘zgaradi — buni «qayta xeshlash» deyiladi.)');});});
+    reset();
+  })();
+  </script>
+
+  <h3>Zanjirlash usulini Python’da yozamiz</h3>
+  <p>Endi simulyatordagi mantiqni kodga aylantiramiz. Jadval — ro‘yxatlar ro‘yxati, har bir element — <code>[so‘z, tarjima]</code> juftligi. «👣 Qadamma-qadam» tugmasini bosib, so‘zlar qaysi savatchaga tushishini kuzating.</p>
+  <div class="w-py" data-trace data-title="Zanjirli xesh-jadval: qo‘shish, izlash, o‘chirish" data-rows="18">
+  <script type="text/plain" class="kod">
+M = 5
+jadval = [[] for _ in range(M)]
+
+def h(soz):
+    k = 0
+    for c in soz:
+        k = (k * 31 + ord(c)) % M
+    return k
+
+def qoshish(soz, tarjima):
+    savat = jadval[h(soz)]
+    for juft in savat:
+        if juft[0] == soz:      # bor bo‘lsa — yangilaymiz
+            juft[1] = tarjima
+            return
+    savat.append([soz, tarjima])
+
+def izlash(soz):
+    for k, v in jadval[h(soz)]:
+        if k == soz:
+            return v
+    return None
+
+def ochirish(soz):
+    savat = jadval[h(soz)]
+    for i in range(len(savat)):
+        if savat[i][0] == soz:
+            savat.pop(i)
+            return True
+    return False
+
+for s, t in [("kitob", "book"), ("olma", "apple"), ("suv", "water"),
+             ("non", "bread"), ("gul", "flower"), ("ona", "mother")]:
+    qoshish(s, t)
+for i, savat in enumerate(jadval):
+    print(i, savat)
+print("suv →", izlash("suv"), "| choy →", izlash("choy"))
+ochirish("olma")
+print("olma →", izlash("olma"))
+  </script></div>
+
+  <h3>Ochiq adreslash va «qabr toshi»</h3>
+  <p>Chiziqli zondlashda qidiruv <b>bo‘sh katakkacha</b> davom etadi. Tasavvur qiling: «sut» 2-katakda, «tus» u bilan to‘qnashib 3-katakka tushgan. Agar «sut»ni o‘chirib, 2-katakni shunchaki bo‘sh qilsak, «tus»ni izlaganda 2-katak bo‘sh — qidiruv to‘xtaydi va «tus» <b>yo‘qolib qoladi</b>! Shuning uchun o‘chirilgan katakka maxsus belgi — <b>qabr toshi</b> (tombstone) qo‘yiladi: qidiruv undan o‘tib ketadi, qo‘shish esa uni qayta ishlatishi mumkin.</p>
+  <div class="w-py" data-title="Chiziqli zondlash va qabr toshi" data-desc="Kodni ishga tushiring. Keyin ochirish() ichidagi OCHIRILGAN ni None ga almashtirib, «tus» nima bo‘lishini ko‘ring.">
+  <script type="text/plain" class="kod">
+M = 7
+jadval = [None] * M
+OCHIRILGAN = "⚰"
+
+def h(s):
+    return sum(ord(c) for c in s) % M      # ataylab sodda xesh
+
+def qoshish(s):
+    i = h(s)
+    for qadam in range(M):
+        j = (i + qadam) % M
+        if jadval[j] is None or jadval[j] == OCHIRILGAN:
+            jadval[j] = s
+            return j
+    return -1          # jadval to‘la
+
+def izlash(s):
+    i = h(s)
+    for qadam in range(M):
+        j = (i + qadam) % M
+        if jadval[j] is None:
+            return -1   # bo‘sh katak — demak yo‘q
+        if jadval[j] == s:
+            return j
+    return -1
+
+def ochirish(s):
+    j = izlash(s)
+    if j >= 0:
+        jadval[j] = OCHIRILGAN
+
+for s in ["sut", "tus", "ilm", "mil"]:
+    print(s, "→ h =", h(s), "→ katak", qoshish(s))
+print(jadval)
+ochirish("sut")
+print(jadval)
+print("tus topildi:", izlash("tus"))
+  </script></div>
+
+  <h3>To‘lish koeffitsiyenti va murakkablik</h3>
+  <p>Xesh-jadvalning tezligi bitta songa bog‘liq: <b>α = n / m</b>. Zanjirlashda α — o‘rtacha zanjir uzunligi. Agar α kichik (masalan, ≤ 0.75) ushlab turilsa, har bir amal o‘rtacha <b>O(1)</b>. Jadval to‘lib borganda u <b>kattalashtiriladi</b> (odatda ikki baravar) va barcha kalitlar yangi m bo‘yicha <b>qayta xeshlanadi</b> (rehashing). Qayta xeshlash qimmat — O(n), lekin kamdan-kam bo‘lgani uchun o‘rtacha hisobda har bir qo‘shish baribir O(1) bo‘lib qoladi.</p>
+  <div class="table-wrap"><div class="cap">10.3-jadval. Xesh-jadval amallarining murakkabligi</div>
+  <table><thead><tr><th>Holat</th><th>Qo‘shish</th><th>Qidirish</th><th>O‘chirish</th><th>Qachon?</th></tr></thead><tbody>
+    <tr><td>O‘rtacha</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>yaxshi xesh, α kichik</td></tr>
+    <tr><td>Eng yomon</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>hamma kalit bitta savatchada (masalan, «birinchi harf» xeshi + bir xil harfli so‘zlar)</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Amaliy raqamlar</span><p>Java’ning <code>HashMap</code>i sukut bo‘yicha α = 0.75 ga yetganda kattalashadi. Python’ning <code>dict</code>i esa jadval taxminan 2/3 qismi to‘lganda kengayadi. Ikkala holatda ham maqsad bitta: zanjir/zond qatorlari qisqa bo‘lib qolsin.</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Takroriy kalit","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"Nima chiqadi?","o":["2 language","1 tongue","2 tongue","Xato"],"a":1},"result":"<code>1 tongue</code>","why":"Kalit xesh-jadvalda yagona. Bor kalitga yangi qiymat berish — <b>yangilash</b>, yangi element qo‘shish emas.","more":"Bitta so‘zning bir nechta ma’nosini saqlash uchun qiymat sifatida ro‘yxat ishlating: <code>{\"til\": [\"language\", \"tongue\"]}</code>."},
+   {"t":"Yo‘q kalit","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","Bo‘sh satr","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> kalit bo‘lmasa xato beradi.","more":"Xavfsiz usul: <code>d.get(\"nok\", \"topilmadi\")</code> yoki avval <code>if \"nok\" in d:</code>."},
+   {"t":"Ro‘yxat kalit sifatida","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","TypeError: unhashable type","KeyError","Kalit satrga aylanadi"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Kalit xeshlanuvchi (o‘zgarmas) bo‘lishi kerak. Ro‘yxat o‘zgarsa, xeshi ham o‘zgarib, kalit «adashib» qolardi.","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
+   {"t":"in operatorining tezligi","task":"<p>1 000 000 so‘zli ro‘yxat <code>L</code> va xuddi shu so‘zlardan to‘plam <code>S</code> bor. <code>\"zebra\" in L</code> va <code>\"zebra\" in S</code> ni solishtiramiz.</p>","predict":{"q":"Qaysi biri tezroq?","o":["Bir xil","L tezroq","S ancha tezroq","Bilib bo‘lmaydi"],"a":2},"result":"<code>in S</code> — o‘rtacha O(1), <code>in L</code> — O(n)","why":"set ham xesh-jadval: so‘z xeshi hisoblanib, bitta joyga qaraladi. Ro‘yxatda esa elementlar birma-bir taqqoslanadi.","more":"Takroriy so‘zlarni aniqlash, stop-so‘zlarni chiqarib tashlash kabi lingvistik vazifalarda doim set’dan foydalaning."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Elektron lug‘at" data-sub="10.3-mavzu">
+  <h2>Xeshlash asosida 4lectron lug‘atlarni tashkil etish</h2>
+  <p class="lead-p">Endi bilganlarimizni kompyuter lingvistikasiga qo‘llaymiz. <b>Elektron lug‘at</b> — bu «kalit → ma’lumot» juftliklari to‘plami: kalit — so‘z, ma’lumot — tarjima, izoh, so‘z turkumi, misollar. Unga eng kerakli amal — <b>so‘zni tez topish</b>. Xesh-jadval aynan shu uchun yaratilgan, Python’da esa u tayyor: <code>dict</code>.</p>
+
+  <div class="table-wrap"><div class="cap">10.4-jadval. Lug‘atni qaysi tuzilmada saqlash kerak?</div>
+  <table><thead><tr><th>Tuzilma</th><th>So‘zni topish</th><th>Qo‘shish</th><th>Alifbo tartibida chiqarish</th><th>«kit…» bilan boshlanuvchilar</th></tr></thead><tbody>
+    <tr><td>Oddiy ro‘yxat</td><td>O(n)</td><td>O(1)</td><td>saralash kerak</td><td>O(n)</td></tr>
+    <tr><td>Saralangan ro‘yxat + ikkilik qidiruv</td><td>O(log n)</td><td>O(n)</td><td>✅ tayyor</td><td>✅ O(log n + k)</td></tr>
+    <tr><td><b>Xesh-jadval (dict)</b></td><td><b>O(1)</b></td><td><b>O(1)</b></td><td>saralash kerak</td><td>❌ xesh bunga yordam bermaydi</td></tr>
+  </tbody></table></div>
+  <p>Xulosa: «aniq so‘zni topish» uchun xesh-jadval tengsiz. Lekin xesh tartibni «buzadi» — «kitob» va «kitobxon» butunlay boshqa savatchalarda. Shuning uchun haqiqiy lug‘at dasturlari ko‘pincha <b>ikkala</b> tuzilmani birga ishlatadi: dict — tez topish uchun, saralangan ro‘yxat (yoki prefiks daraxti) — avtoto‘ldirish uchun.</p>
+
+  <h3>1-qadam. Kalitni normallashtirish</h3>
+  <p>Foydalanuvchi «O'qimoq», «oʻqimoq», «o‘qimoq», «O`QIMOQ» deb yozishi mumkin — odam uchun bitta so‘z, xesh-funksiya uchun esa <b>to‘rt xil satr</b> va to‘rt xil xesh! O‘zbek lotin yozuvida o‘ va g‘ harflaridagi belgi turli klaviaturalarda turlicha (<code>'</code>, <code>`</code>, <code>ʻ</code>, <code>’</code>, <code>‘</code>) teriladi. Shuning uchun so‘z jadvalga qo‘yilishidan <b>oldin</b> ham, qidirilishidan oldin ham bir xil ko‘rinishga keltiriladi:</p>
+  <ol class="num-list">
+    <li>bo‘sh joylarni olib tashlash: <code>strip()</code>;</li>
+    <li>kichik harfga o‘tkazish: <code>lower()</code>;</li>
+    <li>o va g dan keyingi har qanday apostrofni yagona <code>‘</code> belgisiga almashtirish.</li>
+  </ol>
+  <div class="w-py" data-title="O‘zbekcha-inglizcha mini lug‘at" data-desc="Normallashtirish funksiyasi turli yozilishlarni bitta kalitga keltiradi. O‘z so‘zlaringizni qo‘shing.">
+  <script type="text/plain" class="kod">
+def normal(soz):
+    soz = soz.strip().lower()
+    for b in "'`ʻ’":
+        soz = soz.replace("o" + b, "o‘").replace("g" + b, "g‘")
+    return soz
+
+lugat = {}
+def qoshish(soz, *tarjimalar):
+    lugat.setdefault(normal(soz), []).extend(tarjimalar)
+
+qoshish("kitob", "book")
+qoshish("til", "language", "tongue")       # ko‘p ma’noli so‘z
+qoshish("o‘qimoq", "to read", "to study")
+qoshish("g‘isht", "brick")
+
+for so_rov in ["Kitob", "O'qimoq", "oʻqimoq", "G`ISHT", "TIL", "choy"]:
+    natija = lugat.get(normal(so_rov))
+    print(f"{so_rov:9} → {', '.join(natija) if natija else 'lug‘atda yo‘q'}")
+  </script></div>
+
+  <h3>2-qadam. Teskari lug‘at va chastota lug‘ati</h3>
+  <p>Bitta o‘zbekcha-inglizcha lug‘atdan avtomatik ravishda <b>inglizcha-o‘zbekcha</b> lug‘at yasash mumkin — har bir tarjimani yangi kalit qilib olamiz. Kompyuter lingvistikasida yana bir muhim lug‘at — <b>chastota lug‘ati</b>: matndagi har bir so‘z necha marta uchragani. U ham xesh-jadval: kalit — so‘z, qiymat — son.</p>
+  <div class="w-py" data-title="Teskari lug‘at va chastota" data-trace>
+  <script type="text/plain" class="kod">
+uz_en = {"til": ["language", "tongue"], "kitob": ["book"], "o‘qimoq": ["to read"]}
+en_uz = {}
+for uz, ens in uz_en.items():
+    for en in ens:
+        en_uz.setdefault(en, []).append(uz)
+print(en_uz)
+
+matn = "til xalqning ruhi til yo‘qolsa xalq ham yo‘qoladi"
+chastota = {}
+for soz in matn.split():
+    chastota[soz] = chastota.get(soz, 0) + 1
+print(chastota)
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Python 3.7 dan boshlab <code>dict</code> kalitlarni <b>qo‘shilgan tartibida</b> saqlaydi (ichida xesh-jadvaldan tashqari kichik «tartib massivi» ham bor). Shuning uchun yuqoridagi chastota lug‘ati so‘zlarni matnda birinchi uchragan tartibda chiqaradi. Tayyor hisoblagich ham bor: <code>from collections import Counter</code>.</p></div>
+
+  <h3>3-qadam. Lug‘at yozuvini boyitish</h3>
+  <p>Haqiqiy izohli lug‘atda har bir so‘z uchun bir nechta maydon saqlanadi. Qiymat sifatida ichki lug‘atdan foydalanamiz — kalit bo‘yicha topish baribir O(1):</p>
+  <pre class="code"><span class="code-cap">lug‘at yozuvi</span>lugat = {
+    <span class="ts">"kitob"</span>: {<span class="ts">"turkum"</span>: <span class="ts">"ot"</span>, <span class="ts">"en"</span>: [<span class="ts">"book"</span>], <span class="ts">"ru"</span>: [<span class="ts">"книга"</span>],
+              <span class="ts">"misol"</span>: <span class="ts">"Kitob — bilim manbai."</span>},
+    <span class="ts">"o‘qimoq"</span>: {<span class="ts">"turkum"</span>: <span class="ts">"fe’l"</span>, <span class="ts">"en"</span>: [<span class="ts">"to read"</span>, <span class="ts">"to study"</span>], <span class="ts">"ru"</span>: [<span class="ts">"читать"</span>]},
+}
+<span class="tb">print</span>(lugat[<span class="ts">"kitob"</span>][<span class="ts">"turkum"</span>])        <span class="tc"># ot</span></pre>
+  <div class="w-order" data-title="Elektron lug‘atda so‘z qidirish algoritmi" data-desc="Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Foydalanuvchi so‘zni kiritadi","So‘z normallashtiriladi (strip, lower, apostroflar)","Normallashgan so‘zning xeshi hisoblanadi","Shu xeshga mos savatcha ochiladi","Savatchadagi kalitlar so‘z bilan taqqoslanadi","Topilsa — yozuv (tarjima, izoh) ko‘rsatiladi, topilmasa — «lug‘atda yo‘q» xabari"]
+  </script></div>
+  <div class="boss">
+    <h3>Mini-topshiriq: tarjimon bot</h3>
+    <p>Birinchi qatorda juftliklar soni <code>n</code>, keyingi <code>n</code> qatorda <code>so‘z tarjima</code> (bo‘sh joy bilan), oxirgi qatorda so‘rov so‘zi kiritiladi. So‘rov katta-kichik harfda bo‘lishi mumkin. Tarjimani chiqaring, topilmasa — <code>Lug‘atda yo‘q</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-py" data-title="Tarjimon bot" data-stdin="3\nolma apple\nsuv water\nnon bread\nSUV">
+    <script type="text/plain" class="kod">
+n = int(input())
+lugat = {}
+# juftliklarni o‘qing, so‘ng so‘rovni qayta ishlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"katta harfli so‘rov"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"yo‘q so‘z"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+lugat = {}
+for _ in range(n):
+    soz, tarjima = input().split()
+    lugat[soz.lower()] = tarjima
+q = input().strip().lower()
+print(lugat.get(q, "Lug‘atda yo‘q"))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>h = ... % m</code> ni unutish</td><td>IndexError — xesh massiv chegarasidan chiqadi</td><td>har doim <code>mod m</code> oling</td></tr>
+    <tr><td>Kalitni normallashtirmaslik</td><td>«Kitob» va «kitob» ikki xil kalit; «o'qimoq» topilmaydi</td><td>qo‘shishda ham, qidirishda ham bitta <code>normal()</code></td></tr>
+    <tr><td><code>d[soz]</code> bilan yo‘q so‘zni olish</td><td>KeyError</td><td><code>d.get(soz)</code> yoki <code>if soz in d</code></td></tr>
+    <tr><td>Ro‘yxatni kalit qilish</td><td>TypeError: unhashable type: 'list'</td><td>kortej yoki satr ishlating</td></tr>
+    <tr><td>Ochiq adreslashda o‘chirilgan katakni <code>None</code> qilish</td><td>undan keyingi so‘zlar «yo‘qoladi»</td><td>qabr toshi (tombstone) belgisi</td></tr>
+    <tr><td>Juda kichik m yoki yomon xesh</td><td>uzun zanjirlar, O(n) qidiruv</td><td>tub m, polinomial xesh, α ≤ 0.75</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: chastota lug‘ati" data-desc="Dastur bir qator matnni o‘qib, har bir so‘zni (kichik harfda) va necha marta uchraganini «so‘z: son» ko‘rinishida, birinchi uchragan tartibda chiqarishi kerak. 3 ta xato bor." data-stdin="Til va Tarix til">
+  <script type="text/plain" class="kod">
+matn = input().split()
+ch = {}
+for s in matn:
+    ch[s] = ch[s] + 1
+for s in ch:
+    print(s + ": " + ch[s])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"katta-kichik harf"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input().lower().split()
+ch = {}
+for s in matn:
+    ch[s] = ch.get(s, 0) + 1
+for s in ch:
+    print(s + ": " + str(ch[s]))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Xeshlash — qidirmaslik, <b>hisoblash</b>: <code>i = h(kalit)</code>, so‘ng faqat i-savatcha.</li>
+    <li>Yaxshi xesh: deterministik, tez, bir tekis; barcha harf va ularning o‘rnini hisobga oladi (polinomial, 31).</li>
+    <li>Kolliziya muqarrar → zanjirlash (ro‘yxat) yoki ochiq adreslash (keyingi katak + qabr toshi).</li>
+    <li>α = n/m kichik bo‘lsa — O(1); hamma bitta savatchada — O(n). To‘lganda — kattalashtirish va qayta xeshlash.</li>
+    <li>Elektron lug‘at = dict + normallashtirish; teskari va chastota lug‘atlari ham dict bilan quriladi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">✈️</span><b>Telegram username</b>«@aziz_2007 band» degan javob bir zumda keladi — bunday tekshiruvlar xeshlangan indekslarga tayanadi.</div>
+    <div><span class="e">🔐</span><b>Parollar</b>Saytlar parolni emas, uning kriptografik xeshini saqlaydi. Siz kiritgan parol xeshi solishtiriladi.</div>
+    <div><span class="e">📖</span><b>Imlo tekshiruvchi</b>Word yoki telefon klaviaturasi so‘zni lug‘at to‘plamida (set) bor-yo‘qligini O(1) da tekshiradi — yo‘q bo‘lsa, qizil chiziq.</div>
+  </div>
+  <div class="w-match" data-title="Tushuncha va misol"><script type="application/json">
+  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","savatchada [\"sut\", \"tus\"] ro‘yxati"],["Chiziqli zondlash","band bo‘lsa (h+1) mod m katakka"],["Qabr toshi","o‘chirilgan katakdagi maxsus belgi"],["To‘lish koeffitsiyenti","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Xesh-jadvalda qidiruv eng yomon holatda ham O(1).","a":false,"e":"Hamma kalit bitta savatchaga tushsa — O(n). O(1) — o‘rtacha holat."},
+   {"s":"Zanjirlash usulida α birdan katta bo‘lishi mumkin.","a":true,"e":"Savatchalar ro‘yxat bo‘lgani uchun elementlar savatchalardan ko‘p bo‘lishi mumkin (lekin sekinlashadi)."},
+   {"s":"Python’dagi set ham xesh-jadval asosida ishlaydi.","a":true,"e":"set — faqat kalitlardan iborat (qiymatsiz) xesh-jadval."},
+   {"s":"Xesh-jadval so‘zlarni avtomatik ravishda alifbo tartibida saqlaydi.","a":false,"e":"Xesh tartibni «aralashtiradi». Alifbo tartibi uchun saralash kerak."},
+   {"s":"m ni o‘zgartirsak, eski so‘zlarni qayta xeshlash kerak bo‘ladi.","a":true,"e":"h(k) = ... mod m — m o‘zgarsa, savatcha raqamlari ham o‘zgaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozib, <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating, chiqish namunadagidek bo‘lsin.</p>
+  <div class="w-py" data-title="1. Polinomial xesh" data-desc="Birinchi qatorda so‘z, ikkinchisida m kiritiladi. h = 0 dan boshlab har bir harf uchun h = (h·31 + ord(harf)) mod m. Natijani chiqaring." data-stdin="ona\n11">
+  <script type="text/plain" class="kod">
+soz = input()
+m = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ona\n11","out":"2"},{"in":"kitob\n13","out":"2"},{"in":"lug‘at\n101","out":"81"},{"in":"a\n7","out":"6"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+m = int(input())
+h = 0
+for c in soz:
+    h = (h * 31 + ord(c)) % m
+print(h)
+  </script></div>
+
+  <div class="w-py" data-title="2. Savatchalar xaritasi" data-desc="Birinchi qatorda m, ikkinchisida so‘zlar (bo‘sh joy bilan). Polinomial xesh (31) bilan zanjirli jadval tuzing va har bir savatchani «i: so‘z1 so‘z2» ko‘rinishida chiqaring (bo‘sh savatcha — «i: -»)." data-stdin="5\nkitob olma suv non gul ona">
+  <script type="text/plain" class="kod">
+m = int(input())
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nkitob olma suv non gul ona","out":"0: olma suv\n1: non\n2: kitob\n3: gul ona\n4: -"},{"in":"3\nsut tus ilm","out":"0: sut tus\n1: ilm\n2: -"}]</script>
+  <script type="text/plain" class="yechim">
+m = int(input())
+sozlar = input().split()
+jadval = [[] for _ in range(m)]
+for s in sozlar:
+    h = 0
+    for c in s:
+        h = (h * 31 + ord(c)) % m
+    jadval[h].append(s)
+for i in range(m):
+    print(f"{i}: {' '.join(jadval[i]) if jadval[i] else '-'}")
+  </script></div>
+
+  <div class="w-py" data-title="3. Anagramma guruhlari" data-desc="Bir qatorda so‘zlar beriladi. Bir xil harflardan tuzilgan so‘zlarni (anagrammalarni) guruhlang: kalit — harflari saralangan so‘z. Guruhlarni birinchi uchragan tartibda, so‘zlarni «, » bilan chiqaring." data-stdin="sut ilm ona tus mil">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+guruh = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"sut ilm ona tus mil","out":"sut, tus\nilm, mil\nona"},{"in":"kitob","out":"kitob"},{"in":"ota toa ato non","out":"ota, toa, ato\nnon"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+guruh = {}
+for s in sozlar:
+    kalit = "".join(sorted(s))
+    guruh.setdefault(kalit, []).append(s)
+for g in guruh.values():
+    print(", ".join(g))
+  </script></div>
+
+  <div class="w-py" data-title="4. Kolliziya hisoblagich" data-desc="Birinchi qatorda m, ikkinchisida turli so‘zlar. Kodlar yig‘indisi xeshi (sum(ord) mod m) bilan zanjirli jadvalga joylang. Ikki qatorda chiqaring: «Kolliziyalar: K» (bo‘sh bo‘lmagan savatchaga tushgan so‘zlar soni) va «Eng uzun zanjir: L»." data-stdin="7\nsut tus ilm mil ona ota">
+  <script type="text/plain" class="kod">
+m = int(input())
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7\nsut tus ilm mil ona ota","out":"Kolliziyalar: 2\nEng uzun zanjir: 2"},{"in":"3\na b c d e f","out":"Kolliziyalar: 3\nEng uzun zanjir: 2"},{"in":"13\nkitob","out":"Kolliziyalar: 0\nEng uzun zanjir: 1"}]</script>
+  <script type="text/plain" class="yechim">
+m = int(input())
+sozlar = input().split()
+jadval = [[] for _ in range(m)]
+kol = 0
+for s in sozlar:
+    h = sum(ord(c) for c in s) % m
+    if jadval[h]:
+        kol += 1
+    jadval[h].append(s)
+print("Kolliziyalar:", kol)
+print("Eng uzun zanjir:", max(len(b) for b in jadval))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="10-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Xeshlashning asosiy g‘oyasi qaysi?","o":["Kalitdan saqlash joyini hisoblab topish","Ma’lumotlarni saralab, o‘rtadan qidirish","Elementlarni birma-bir taqqoslash","Ma’lumotlarni siqish"],"a":0,"e":"Qidirish o‘rniga hisoblash: i = h(kalit)."},
+   {"q":"Kolliziya nima?","o":["Ikki turli kalitning xesh-qiymati bir xil chiqishi","Jadvalning to‘lib qolishi","Xesh-funksiyaning xato qaytarishi","Kalitning ikki marta qo‘shilishi"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
+   {"q":"Qaysi xesh-funksiya «sut» va «tus»ni turli savatchalarga ajrata oladi?","o":["Polinomial xesh","Kodlar yig‘indisi","Birinchi harf kodi","So‘z uzunligi"],"a":0,"e":"Faqat polinomial xesh harflar o‘rnini hisobga oladi."},
+   {"q":"m = 10 ta savatchali jadvalda 8 ta so‘z bor. To‘lish koeffitsiyenti α = ?","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
+   {"q":"Zanjirlash usulida savatcha nimadan iborat?","o":["Shu xeshga ega kalitlar ro‘yxatidan","Faqat bitta kalitdan","Keyingi bo‘sh katak raqamidan","Ikkilik daraxtdan"],"a":0,"e":"Har bir savatcha — ro‘yxat (zanjir)."},
+   {"q":"Chiziqli zondlashda o‘chirilgan katakka nima uchun «qabr toshi» qo‘yiladi?","o":["Undan keyin joylashgan kalitlarni qidiruv yo‘qotib qo‘ymasligi uchun","Xotirani tejash uchun","Katakni qayta ishlatib bo‘lmasligi uchun","Xesh-funksiyani tezlashtirish uchun"],"a":0,"e":"Bo‘sh katak qidiruvni to‘xtatadi; qabr toshi esa «davom et» degan belgi."},
+   {"q":"Xesh-jadvalda qidiruvning o‘rtacha va eng yomon murakkabligi:","o":["O(1) va O(n)","O(log n) va O(n)","O(1) va O(1)","O(n) va O(n²)"],"a":0,"e":"Yaxshi xesh va kichik α da O(1); hammasi bitta savatchada bo‘lsa O(n)."},
+   {"q":"Python’da qaysi biri dict kaliti bo‘la olmaydi?","o":["[\"ona\", \"tili\"]","\"ona tili\"","(\"ona\", \"tili\")","42"],"a":0,"e":"Ro‘yxat o‘zgaruvchan — unhashable."},
+   {"q":"Elektron lug‘atda «O'qimoq» va «o‘qimoq» bitta yozuvni topishi uchun nima qilinadi?","o":["Kalit normallashtiriladi (lower, apostroflar)","Ikkala variant alohida saqlanadi","Xesh-jadval kattalashtiriladi","Ikkilik qidiruv qo‘llanadi"],"a":0,"e":"Qo‘shishda ham, qidirishda ham bir xil normal() funksiyasi."},
+   {"q":"Qaysi vazifa uchun xesh-jadval yolg‘iz o‘zi YETARLI EMAS?","o":["«kit» bilan boshlanuvchi barcha so‘zlarni topish","So‘zning tarjimasini topish","So‘z lug‘atda bor-yo‘qligini tekshirish","So‘z chastotasini sanash"],"a":0,"e":"Xesh prefiks bo‘yicha qidirishni qo‘llab-quvvatlamaydi — saralangan ro‘yxat yoki prefiks daraxti kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Xeshlash nima va u qidirishdan nimasi bilan farq qiladi?</summary><p>Xeshlash — kalitdan xesh-funksiya yordamida saqlash joyini (savatcha raqamini) hisoblash. Qidirishda elementlar taqqoslanadi, xeshlashda esa joy to‘g‘ridan-to‘g‘ri hisoblanadi va faqat o‘sha savatcha ko‘riladi.</p></details>
+    <details class="qa"><summary>Yaxshi xesh-funksiyaga qanday talablar qo‘yiladi?</summary><p>Deterministik, tez hisoblanadigan, kalitlarni savatchalarga bir tekis taqsimlaydigan, natijasi 0…m−1 oralig‘ida bo‘lgan va kalitning barcha qismini (harflar va ularning o‘rnini) hisobga oladigan bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Nega «birinchi harf» yomon xesh-funksiya?</summary><p>Bir xil harf bilan boshlanuvchi so‘zlar (kitob, kino, kalit…) bitta savatchaga to‘planadi, ko‘p savatchalar bo‘sh qoladi; m &gt; 33 bo‘lsa ham ortiqcha savatchalar ishlatilmaydi.</p></details>
+    <details class="qa"><summary>Polinomial xesh qanday hisoblanadi va nima uchun u yaxshiroq?</summary><p><code>h = 0</code>; har bir harf uchun <code>h = (h·31 + ord(c)) mod m</code>. Har bir harf o‘z o‘rniga qarab turli vazn oladi, shuning uchun anagrammalar ham odatda turli xesh beradi.</p></details>
+    <details class="qa"><summary>Kolliziya nima va uni hal qilishning qanday usullari bor?</summary><p>Turli kalitlar bir xil xesh berishi. Usullar: zanjirlash (savatcha — ro‘yxat) va ochiq adreslash (chiziqli, kvadratik zondlash, ikki karra xeshlash — keyingi bo‘sh katakni izlash).</p></details>
+    <details class="qa"><summary>Ochiq adreslashda o‘chirish nima uchun murakkab?</summary><p>Qidiruv bo‘sh katakda to‘xtaydi. O‘chirilgan katak bo‘sh qilinsa, undan keyin zondlash orqali joylashgan kalitlar topilmay qoladi. Shuning uchun maxsus «qabr toshi» belgisi qo‘yiladi.</p></details>
+    <details class="qa"><summary>To‘lish koeffitsiyenti nima va u nimaga ta’sir qiladi?</summary><p>α = n/m. U qanchalik katta bo‘lsa, zanjirlar uzunroq yoki zond ketma-ketliklari uzunroq bo‘ladi va amallar sekinlashadi. Odatda α ma’lum chegaraga (masalan, 0.75) yetganda jadval kattalashtiriladi.</p></details>
+    <details class="qa"><summary>Qayta xeshlash (rehashing) nima?</summary><p>Jadval kattalashtirilganda (m o‘zgarganda) barcha kalitlarning xeshini yangi m bo‘yicha qayta hisoblab, yangi jadvalga joylash. Bu O(n) vaqt oladi, lekin kam bajarilgani uchun o‘rtacha qo‘shish vaqti O(1) bo‘lib qoladi.</p></details>
+    <details class="qa"><summary>Elektron lug‘atni xesh-jadval asosida tashkil etishda qanday qadamlar bor?</summary><p>Kalitni normallashtirish (strip, lower, apostroflarni birxillashtirish); kalit → yozuv (tarjimalar ro‘yxati, turkum, misol) juftligini dict’ga joylash; qidiruvda so‘rovni xuddi shunday normallashtirib, <code>get()</code> bilan olish; kerak bo‘lsa teskari va chastota lug‘atlarini qurish.</p></details>
+    <details class="qa"><summary>Lug‘atda avtoto‘ldirish (prefiks bo‘yicha qidirish) uchun nega xesh-jadval yetarli emas?</summary><p>Xesh o‘xshash so‘zlarni turli savatchalarga tarqatib yuboradi, «kit» bilan boshlanuvchi so‘zlarni topish uchun butun jadvalni ko‘rish kerak bo‘ladi. Buning uchun saralangan ro‘yxat (ikkilik qidiruv) yoki prefiks daraxti mos.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Lug‘at ma’lumotlar bazasi bilan ishlash va elektron lug‘at algoritmlarini ishlab chiqish»</b> (6 soat). Variantingiz bo‘yicha Python’da kichik elektron lug‘at yarating: kamida 30 ta yozuv, kalitni normallashtirish, qidiruv, yo‘q so‘z uchun tushunarli xabar. Hisobotga xesh-funksiyani tanlash sababini va kamida 5 ta sinov (so‘rov → natija) jadvalini qo‘shing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["O‘zbekcha–inglizcha lug‘at: «Ta’lim» mavzusidagi 30 so‘z; ko‘p ma’noli so‘zlar uchun tarjimalar ro‘yxati.",
+   "O‘zbekcha–ruscha lug‘at: «Oila va qarindoshlik» mavzusi; teskari (ruscha–o‘zbekcha) lug‘atni avtomatik yasang.",
+   "Izohli lug‘at: 30 ta informatika atamasi (algoritm, massiv, xesh…) — turkum, izoh va misol maydonlari bilan.",
+   "Sinonimlar lug‘ati: har bir so‘zga sinonimlar ro‘yxati; so‘rov sinonim bo‘lsa ham asosiy so‘zni toping.",
+   "Shevalar lug‘ati: Andijon/Farg‘ona shevasidagi so‘z → adabiy til ekvivalenti (30 juftlik).",
+   "Chastota lug‘ati: tanlagan matningiz (kamida 300 so‘z) bo‘yicha so‘z → soni; eng ko‘p uchragan 10 ta so‘z.",
+   "Imlo tekshiruvchi: 50 so‘zli to‘plam (set); gapdagi lug‘atda yo‘q so‘zlarni belgilab chiqaring.",
+   "Kirill → lotin lug‘ati: 30 ta so‘zning kirillcha va lotincha yozilishi; ikkala yo‘nalishda qidirish.",
+   "Antonimlar lug‘ati: 30 juftlik (katta–kichik…); so‘rovga antonimini chiqaring, ikki tomonlama.",
+   "O‘z xesh-jadvalingiz: dict ishlatmasdan, zanjirlash usulida «so‘z → tarjima» lug‘ati (qo‘shish, izlash, o‘chirish).",
+   "Ochiq adreslash: chiziqli zondlash va qabr toshi bilan o‘z xesh-jadvalingizni yozing; 30 so‘z, m = 53.",
+   "Kolliziyalar tahlili: 50 so‘z uchun 3 xil xesh-funksiya (birinchi harf, yig‘indi, polinom) natijalarini jadvalda taqqoslang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Lug‘at ishlaydi: qo‘shish va qidirish to‘g‘ri, yo‘q so‘zda tushunarli xabar</td><td>2</td></tr>
+    <tr><td>Kalit normallashtirilgan (katta-kichik harf, o‘/g‘ apostroflari)</td><td>1</td></tr>
+    <tr><td>Xesh-jadval tanlovi va murakkablik (O(1) / O(n)) hisobotda asoslangan</td><td>1</td></tr>
+    <tr><td>Kamida 5 ta sinov jadvali, kod izohli va toza</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Xeshlash</b>Qidirmaymiz — hisoblaymiz: i = h(kalit), faqat bitta savatcha.</div>
+    <div><b>Xesh-funksiya</b>Deterministik, tez, bir tekis. Polinomial xesh (31) harf o‘rnini ham hisobga oladi.</div>
+    <div><b>Kolliziya</b>Muqarrar; zanjirlash yoki ochiq adreslash bilan hal qilinadi.</div>
+    <div><b>Qabr toshi</b>Ochiq adreslashda o‘chirilgan katak bo‘sh emas — «davom et» belgisi.</div>
+    <div><b>α = n/m</b>Kichik bo‘lsa — O(1); to‘lganda kattalashtirish va qayta xeshlash.</div>
+    <div><b>dict va set</b>Python’dagi tayyor xesh-jadvallar; kalit xeshlanuvchi (o‘zgarmas) bo‘lishi shart.</div>
+    <div><b>Elektron lug‘at</b>dict + normallashtirish; teskari va chastota lug‘atlari ham xesh-jadval.</div>
+    <div><b>Cheklov</b>Xesh tartibni saqlamaydi: prefiks qidiruv va alifbo tartibi uchun saralangan tuzilma kerak.</div>
+  </div>
+</section>

@@ -1,0 +1,669 @@
+<!--meta
+{
+  "lead": "Ikki ko‘zgu bir-biriga qaratilsa, ichida cheksiz «tunnel» paydo bo‘ladi. Matryoshka ichida yana matryoshka, uning ichida yana… Dasturlashda ham funksiya <b>o‘zini o‘zi chaqirishi</b> mumkin — bu <b>rekursiya</b>. Bugun rekursiv algoritm qanday tuzilishini, nega u albatta «to‘xtash shartiga» muhtojligini, chaqiruvlar steki ichkarida qanday ishlashini va rekursiya so‘zlarni bo‘g‘inlarga ajratishdan tortib Xanoy minorasigacha bo‘lgan masalalarni qanday chiroyli yechishini ko‘rasiz.",
+  "goals": [
+    "rekursiya, rekursiv funksiya, asosiy (to‘xtash) holat va rekursiv holat tushunchalarini izohlay olasiz",
+    "chaqiruvlar steki (call stack) qanday to‘lib, keyin qanday bo‘shashini qadamma-qadam tasvirlay olasiz",
+    "masalani «o‘zidan kichikroq xuddi shunday masala»ga keltirib, rekursiv yechim tuza olasiz",
+    "faktorial, raqamlar yig‘indisi, so‘zni teskari aylantirish, palindrom kabi masalalarni rekursiv yecha olasiz",
+    "rekursiya daraxtini chizib, sodda rekursiv Fibonachchining nega sekinligini va memoizatsiya qanday tezlashtirishini tushuntira olasiz",
+    "rekursiyani so‘z tarkibini (o‘zak + qo‘shimchalar) va ichma-ich tuzilmalarni tahlil qilishda qo‘llay olasiz"
+  ],
+  "z": "O‘zini chaqirgan funksiya",
+  "pyto": "Rekursiv funksiya yozishdan oldin ikki savolga javob bering: <b>1) Eng oddiy holat qaysi — javobi darhol ma’lum?</b> <b>2) Katta masalani qanday qilib bir qadam kichikroq xuddi shunday masalaga keltiraman?</b> Ikkala javob bo‘lsa — funksiya deyarli tayyor 👾."
+}
+-->
+<div class="hook"><b class="q">«kitoblarimizdan» so‘zining o‘zagini kompyuter qanday topadi?</b><p>O‘zbek tili — agglyutinativ til: o‘zakka qo‘shimchalar zanjir bo‘lib qo‘shiladi. <b>kitob + lar + imiz + dan</b>. Dastur so‘zning oxiridan bitta qo‘shimchani «tishlab» oladi — va qolgan qism bilan <b>xuddi shu ishni qaytadan</b> bajaradi. Qo‘shimcha qolmaganda to‘xtaydi. «Xuddi shu ishni qolgan kichikroq qism bilan takrorlash» — bu rekursiyaning aynan o‘zi. Darsning oxirida bunday morfologik tahlilchini o‘zingiz yozasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atama ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Rekursiya (recursion)","d":"Obyekt yoki jarayonning o‘zi orqali ta’riflanishi. Dasturlashda — funksiyaning o‘zini o‘zi chaqirishi. Ruschada — рекурсия."},
+   {"t":"Rekursiv funksiya","d":"Tanasida o‘zining chaqiruvi bo‘lgan funksiya: <code>def f(n): ... f(n - 1) ...</code>"},
+   {"t":"Asosiy holat (base case)","d":"Rekursiya to‘xtaydigan, javobi to‘g‘ridan-to‘g‘ri ma’lum bo‘lgan eng oddiy holat: <code>if n == 0: return 1</code>."},
+   {"t":"Rekursiv holat (recursive case)","d":"Masala o‘zidan kichikroq xuddi shunday masalaga keltiriladigan qism: <code>return n * f(n - 1)</code>."},
+   {"t":"Chaqiruvlar steki (call stack)","d":"Har bir funksiya chaqiruvi uchun xotirada «kadr» (frame) ochiladigan stek. Funksiya tugaganda uning kadri olib tashlanadi."},
+   {"t":"Rekursiya chuqurligi","d":"Bir vaqtda stekda turgan ichma-ich chaqiruvlar soni. Python’da sukut bo‘yicha chegara ~1000."},
+   {"t":"RecursionError","d":"Rekursiya chuqurligi chegaradan oshganda Python beradigan xato (odatda asosiy holat unutilganda)."},
+   {"t":"Rekursiya daraxti","d":"Har bir chaqiruv — tugun, u chaqirgan chaqiruvlar — bolalari. Rekursiv algoritm murakkabligini baholashga yordam beradi."},
+   {"t":"Memoizatsiya","d":"Bir marta hisoblangan natijani lug‘atda saqlab, qayta chaqirilganda tayyor javobni qaytarish. <code>@lru_cache</code>."},
+   {"t":"«Bo‘lib tashla va hukmronlik qil»","d":"Divide and conquer: masalani bo‘laklarga bo‘lish, har birini rekursiv yechish va natijalarni birlashtirish (masalan, birlashtirib saralash)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Rekursiya tushunchasi" data-sub="8.1-mavzu">
+  <h2>Rekursiya tushunchasi va rekursiv algoritmlarning tuzilishi</h2>
+  <p class="lead-p">Rekursiyani biz kundalik hayotda ham uchratamiz. «Ajdodim kim?» — «Otam — ajdodim. Ajdodimning otasi ham — ajdodim». Bu ta’rif o‘zi orqali yozilgan, lekin aniq va to‘liq. Rekursiya — katta masalani <b>xuddi shunday, lekin kichikroq</b> masala orqali ifodalash usuli.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Rekursiv algoritm</strong> — o‘z ishini bajarish jarayonida o‘zini (kichikroq kirish ma’lumoti bilan) chaqiradigan algoritm. Har bir to‘g‘ri rekursiv algoritmda ikki qism bo‘ladi: <b>asosiy holat</b> (to‘xtash sharti) va <b>rekursiv holat</b> (masalani kichraytirib, o‘ziga murojaat qilish).</p></div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🪆</div><h4>Matryoshka</h4><p>Ochasiz — ichida kichikroq matryoshka. Eng kichigi ochilmaydi — bu <b>asosiy holat</b>.</p></div>
+    <div class="feature"><div class="ic">📂</div><h4>Papkalar</h4><p>Papka hajmi = fayllar hajmi + har bir ichki papka hajmi (u ham xuddi shunday hisoblanadi).</p></div>
+    <div class="feature"><div class="ic">🌳</div><h4>Gap tuzilishi</h4><p>Gap → ega + kesim; kesim → to‘ldiruvchi + fe’l… Tilshunoslik grammatikalari tabiatan rekursiv.</p></div>
+  </div>
+
+  <h3>Birinchi rekursiv funksiya: faktorial</h3>
+  <p>Matematikadan: <b>n! = 1 · 2 · 3 · … · n</b>. Buni rekursiv ham yozish mumkin: <b>n! = n · (n − 1)!</b>, <b>0! = 1</b>. Ikkinchi ta’rif to‘g‘ridan-to‘g‘ri koddan iborat:</p>
+<pre class="code"><span class="code-cap">rekursiv funksiya anatomiyasi</span><span class="tk">def</span> <span class="tb">fakt</span>(n):
+    <span class="tk">if</span> n == <span class="tn">0</span>:                 <span class="tc"># 1) ASOSIY HOLAT — to‘xtash sharti</span>
+        <span class="tk">return</span> <span class="tn">1</span>
+    <span class="tk">return</span> n * fakt(n - <span class="tn">1</span>)     <span class="tc"># 2) REKURSIV HOLAT — kichikroq masala</span></pre>
+  <p>Vizualizatorda har bir chaqiruv qanday yangi «kadr» ochishini va javoblar qanday ortga qaytishini kuzating. O‘ngdagi jadvalda bir vaqtning o‘zida bir nechta <code>n</code> mavjudligiga e’tibor bering — har bir chaqiruvning <b>o‘z</b> o‘zgaruvchilari bor.</p>
+  <div class="w-trace" data-title="fakt(4) qadamma-qadam">
+  <script type="text/plain" class="kod">
+def fakt(n):
+    if n == 0:
+        return 1
+    natija = n * fakt(n - 1)
+    return natija
+
+print(fakt(4))
+  </script></div>
+
+  <h3>Laboratoriya: chaqiruvlar steki</h3>
+  <p>Kompyuter rekursiyani qanday «eslab qoladi»? Har bir chaqiruv uchun <b>stekka</b> (5-ma’ruzadagi LIFO tuzilma!) bitta kadr qo‘yiladi: unda argument va «qaytganda nima qilish kerak» yozilgan. Asosiy holatga yetganda kadrlar teskari tartibda yechiladi. Funksiyani tanlang va qadamma-qadam o‘ting.</p>
+  <div class="card" id="m08-st">
+    <style>
+      #m08-st .m08-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #m08-st .m08-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px}
+      @media (max-width:720px){#m08-st .m08-g{grid-template-columns:1fr}}
+      #m08-st .m08-stack{display:flex;flex-direction:column-reverse;gap:4px;min-height:260px;padding:8px;background:#0B1020;border:3px solid var(--accent)}
+      #m08-st .m08-fr{font:600 .85rem var(--f-mono);padding:7px 10px;border:2px solid #29ADFF;color:#C2E8FF;background:rgba(41,173,255,.12);display:flex;justify-content:space-between;gap:8px;animation:m08in .25s steps(3)}
+      #m08-st .m08-fr.top{border-color:#FF004D;background:rgba(255,0,77,.18);color:#fff}
+      #m08-st .m08-fr.ret{border-color:#00E436;background:rgba(0,228,54,.15);color:#B6FFC8}
+      @keyframes m08in{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+      #m08-st .m08-log{font:.85rem/1.55 var(--f-mono);color:var(--text-2);background:var(--surface-2);padding:10px;border-radius:8px;min-height:120px;white-space:pre-wrap}
+      #m08-st .m08-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m08-st select,#m08-st input{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px;font-family:var(--f-mono)}
+      #m08-st .m08-dep{font-family:'Press Start 2P',monospace;font-size:.6rem;color:#FF77A8;margin-top:8px}
+    </style>
+    <p class="m08-h">▶ CALL STACK · LEVEL 8</p>
+    <div class="m08-bar">
+      <select class="m08-f"><option value="fakt">fakt(n) — faktorial</option><option value="tes">teskari(s) — so‘zni teskari</option><option value="yig">yig(n) — raqamlar yig‘indisi</option></select>
+      <input class="m08-a" value="4" size="10" aria-label="argument">
+      <button class="btn sm primary m08-go" type="button">▶ Boshlash</button>
+      <button class="btn sm m08-nx" type="button">⏭ Qadam</button>
+      <button class="btn sm m08-au" type="button">⏯ Avto</button>
+    </div>
+    <div class="m08-g">
+      <div><div class="m08-stack"></div><div class="m08-dep"></div></div>
+      <div><p class="m08-h">KOD</p><pre class="code m08-code" style="margin:0 0 10px"></pre><p class="m08-h">JURNAL</p><div class="m08-log"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-st'); if(!w) return;
+    var CODE={fakt:'def fakt(n):\n    if n == 0:\n        return 1\n    return n * fakt(n - 1)',
+      tes:'def teskari(s):\n    if s == "":\n        return ""\n    return teskari(s[1:]) + s[0]',
+      yig:'def yig(n):\n    if n < 10:\n        return n\n    return n % 10 + yig(n // 10)'};
+    var DEF={fakt:'4',tes:'olma',yig:'2026'};
+    var ev=[],i=0,timer=null,maxd=0;
+    function q(s){return '"'+s+'"';}
+    function run(f,a){ev=[];maxd=0;var d=0;
+      function call(lbl){d++;maxd=Math.max(maxd,d);ev.push({t:'c',l:lbl});}
+      function ret(lbl,v,why){ev.push({t:'r',l:lbl,v:v,why:why});d--;}
+      function fakt(n){var l='fakt('+n+')';call(l); if(n<=0){ret(l,1,'asosiy holat: n == 0 → 1');return 1;} var r=fakt(n-1),v=n*r; ret(l,v,n+' * '+r+' = '+v); return v;}
+      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','asosiy holat: bo‘sh satr');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
+      function yig(n){var l='yig('+n+')';call(l); if(n<10){ret(l,n,'asosiy holat: bir xonali son');return n;} var r=yig(Math.floor(n/10)),v=n%10+r; ret(l,v,(n%10)+' + '+r+' = '+v); return v;}
+      if(f==='fakt'){var n=Math.max(0,Math.min(10,parseInt(a,10)||0));fakt(n);}
+      else if(f==='tes'){tes(String(a).slice(0,10));}
+      else {var m=Math.abs(parseInt(a,10)||0); yig(Math.min(m,999999999));}
+      i=0;}
+    function draw(){var st=[],log=[];
+      for(var k=0;k<i;k++){var e=ev[k]; if(e.t==='c'){st.push({l:e.l});log.push('→ CHAQIRUV '+e.l);} else {st.pop();log.push('← QAYTDI '+e.l+' = '+e.v+'   ('+e.why+')');}}
+      var last=i>0?ev[i-1]:null, box=w.querySelector('.m08-stack'); box.innerHTML='';
+      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>kutmoqda…</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
+      if(last&&last.t==='r'){var d=document.createElement('div');d.className='m08-fr ret';d.innerHTML='<span>'+last.l+'</span><span>= '+last.v+'</span>';box.appendChild(d);}
+      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'«▶ Boshlash» ni bosing.';
+      w.querySelector('.m08-dep').textContent='CHUQURLIK: '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ TUGADI':'');}
+    function go(){if(timer){clearInterval(timer);timer=null;} var f=w.querySelector('.m08-f').value; w.querySelector('.m08-code').textContent=CODE[f]; run(f,w.querySelector('.m08-a').value); draw();}
+    w.querySelector('.m08-f').addEventListener('change',function(){w.querySelector('.m08-a').value=DEF[this.value];go();});
+    w.querySelector('.m08-go').addEventListener('click',go);
+    w.querySelector('.m08-nx').addEventListener('click',function(){if(i<ev.length){i++;draw();}});
+    w.querySelector('.m08-au').addEventListener('click',function(){if(timer){clearInterval(timer);timer=null;return;} timer=setInterval(function(){if(i<ev.length){i++;draw();}else{clearInterval(timer);timer=null;}},650);});
+    go();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Ikki bosqich</span><p>Har qanday rekursiya ikki bosqichda ishlaydi: <b>1) «Pastga tushish»</b> — chaqiruvlar ochiladi, stek o‘sadi, hech narsa hisoblanmaydi, hamma «kutib turadi»; <b>2) «Yuqoriga ko‘tarilish»</b> — asosiy holatdan boshlab javoblar ketma-ket qaytadi va har bir kadr o‘z hisobini tugatadi. <code>teskari("olma")</code> da harflar aynan ko‘tarilish bosqichida yig‘iladi.</p></div>
+
+  <h3>Rekursiya va sikl</h3>
+  <p>Faktorialni sikl bilan ham yozish mumkin. Nazariy jihatdan har qanday rekursiv algoritmni sikl (va kerak bo‘lsa — o‘z stekimiz) bilan almashtirish mumkin va aksincha. Qaysi birini tanlash — masala tabiatiga bog‘liq.</p>
+  <div class="table-wrap"><div class="cap">8.1-jadval. Rekursiya va iteratsiya</div>
+  <table><thead><tr><th></th><th>Rekursiya</th><th>Sikl (iteratsiya)</th></tr></thead><tbody>
+    <tr><td>Kod</td><td>qisqa, ta’rifga yaqin</td><td>ba’zan uzunroq</td></tr>
+    <tr><td>Xotira</td><td>har chaqiruvga stek kadri: O(chuqurlik)</td><td>odatda O(1)</td></tr>
+    <tr><td>Tezlik (Python)</td><td>chaqiruvlar qimmat, biroz sekinroq</td><td>tezroq</td></tr>
+    <tr><td>Xavf</td><td>RecursionError (chuqurlik ~1000)</td><td>cheksiz sikl</td></tr>
+    <tr><td>Qachon qulay</td><td>daraxtlar, graflar (DFS), ichma-ich tuzilmalar, «bo‘l va hukmronlik qil»</td><td>oddiy ketma-ket hisoblar, katta n</td></tr>
+  </tbody></table></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 8.1-mavzu"><script type="application/json">
+  [{"s":"Rekursiv funksiyada asosiy holat bo‘lmasa ham, u qachondir to‘xtaydi.","a":false,"e":"To‘xtash sharti bo‘lmasa, chaqiruvlar cheksiz davom etadi va Python RecursionError beradi."},
+   {"s":"Har bir rekursiv chaqiruvning o‘z lokal o‘zgaruvchilari bo‘ladi.","a":true,"e":"Har chaqiruv stekda alohida kadr ochadi — fakt(4) dagi n va fakt(3) dagi n turli o‘zgaruvchilar."},
+   {"s":"Chaqiruvlar steki LIFO tamoyili bo‘yicha ishlaydi.","a":true,"e":"Oxirgi chaqirilgan funksiya birinchi bo‘lib tugaydi."},
+   {"s":"Rekursiv yechim har doim sikldan tezroq ishlaydi.","a":false,"e":"Python’da funksiya chaqiruvi qimmat; rekursiya odatda biroz sekinroq va ko‘proq xotira oladi. Uning afzalligi — soddalik va tushunarlilik."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy va rekursiv holat" data-sub="8.2-mavzu">
+  <h2>Rekursiv algoritmlarda asosiy va rekursiv holatlarni tashkil etish</h2>
+  <p class="lead-p">To‘g‘ri rekursiv funksiya uchta shartni bajarishi kerak. Ulardan bittasi buzilsa — yoki noto‘g‘ri javob, yoki cheksiz rekursiya.</p>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy holat mavjud</div><p>Kamida bitta kirish uchun javob rekursiyasiz qaytariladi: bo‘sh satr, 0, bir xonali son, bitta elementli ro‘yxat.</p></li>
+    <li><div class="st-title">Har bir chaqiruv asosiy holatga yaqinlashadi</div><p>Argument har safar <b>kichrayadi</b>: <code>n − 1</code>, <code>n // 10</code>, <code>s[1:]</code>, ro‘yxatning yarmi. Agar <code>f(n)</code> ichida <code>f(n)</code> yoki <code>f(n + 1)</code> chaqirilsa — rekursiya hech qachon tugamaydi.</p></li>
+    <li><div class="st-title">Rekursiv holat to‘g‘ri birlashtiradi</div><p>«Kichik masala javobi tayyor deb faraz qilaman. Undan katta masala javobini qanday yasayman?» — bu savolga javob rekursiv qatorni beradi. Bu fikrlash usuli <b>rekursiv «ishonch sakrashi»</b> (leap of faith) deyiladi.</p></li>
+  </ol>
+
+  <h3>Rekursiv fikrlash shabloni</h3>
+  <div class="table-wrap"><div class="cap">8.2-jadval. Masalalarni kichraytirish usullari</div>
+  <table><thead><tr><th>Masala</th><th>Asosiy holat</th><th>Kichraytirish</th><th>Birlashtirish</th></tr></thead><tbody>
+    <tr><td>n! (faktorial)</td><td><code>n == 0 → 1</code></td><td>n − 1</td><td><code>n * fakt(n-1)</code></td></tr>
+    <tr><td>Raqamlar yig‘indisi</td><td><code>n &lt; 10 → n</code></td><td>n // 10</td><td><code>n % 10 + yig(n // 10)</code></td></tr>
+    <tr><td>Satr uzunligi</td><td><code>s == "" → 0</code></td><td>s[1:]</td><td><code>1 + uzunlik(s[1:])</code></td></tr>
+    <tr><td>So‘zni teskari aylantirish</td><td><code>s == "" → ""</code></td><td>s[1:]</td><td><code>teskari(s[1:]) + s[0]</code></td></tr>
+    <tr><td>Palindrom</td><td><code>len(s) &lt;= 1 → True</code></td><td>s[1:-1]</td><td><code>s[0] == s[-1] and pal(s[1:-1])</code></td></tr>
+    <tr><td>Daraja aᵏ</td><td><code>k == 0 → 1</code></td><td>k − 1 (yoki k // 2!)</td><td><code>a * daraja(a, k-1)</code></td></tr>
+    <tr><td>Ro‘yxatdagi maksimum</td><td><code>len(r) == 1 → r[0]</code></td><td>r[1:]</td><td><code>max(r[0], maks(r[1:]))</code></td></tr>
+  </tbody></table></div>
+
+  <p>Quyidagi kodda jadvaldagi uchta funksiya bor. Ishga tushiring, keyin <code>"qiziq"</code> o‘rniga boshqa so‘zlarni sinang: <i>kiyik</i>, <i>non</i>, <i>Anna</i>, <i>kitob</i>. O‘zbek tilida palindrom so‘zlar oz emas: <i>kiyik, qiziq, non, ana, aka, qoq, tut</i>.</p>
+  <div class="w-py" data-title="Satrlar ustida rekursiya" data-trace data-desc="Palindrom tekshiruvini katta-kichik harfga befarq qiling: «Anna» ham palindrom bo‘lsin.">
+  <script type="text/plain" class="kod">
+def uzunlik(s):
+    if s == "":
+        return 0
+    return 1 + uzunlik(s[1:])
+
+def teskari(s):
+    if s == "":
+        return ""
+    return teskari(s[1:]) + s[0]
+
+def palindrom(s):
+    if len(s) <= 1:
+        return True
+    return s[0] == s[-1] and palindrom(s[1:-1])
+
+soz = "qiziq"
+print(uzunlik(soz), teskari(soz), palindrom(soz))
+print(teskari("kitob"), palindrom("kitob"))
+  </script></div>
+
+  <h3>Asosiy holat unutilsa nima bo‘ladi?</h3>
+  <p>Python cheksiz rekursiyaga yo‘l qo‘ymaydi: chuqurlik taxminan 1000 ga yetganda <b>RecursionError: maximum recursion depth exceeded</b> xatosi chiqadi. Pastdagi kodni ishga tushiring va xabarni o‘qing, keyin asosiy holatni qo‘shib tuzating.</p>
+  <div class="w-py" data-title="RecursionError bilan tanishuv" data-desc="sys.getrecursionlimit() — joriy chegara. Uni oshirish mumkin (sys.setrecursionlimit), lekin bu muammoni emas, faqat belgisini yashiradi.">
+  <script type="text/plain" class="kod">
+import sys
+print("Chegara:", sys.getrecursionlimit())
+
+def sanoq(n):
+    # asosiy holat yo‘q!
+    return sanoq(n - 1)
+
+try:
+    sanoq(5)
+except RecursionError as e:
+    print("Xato:", e)
+  </script></div>
+
+  <div class="callout warn"><span class="ct">Ikki «yashirin» xato</span><p>1) <b>Asosiy holatga yetib bo‘lmaydi:</b> <code>if n == 0</code> deb yozilgan, lekin <code>f(n - 2)</code> chaqirilyapti va n toq — 5, 3, 1, −1, −3… 0 ga hech qachon tushmaydi. <code>n &lt;= 0</code> yozish xavfsizroq. 2) <b>Natija qaytarilmaydi:</b> <code>f(n - 1)</code> chaqirilgan, lekin oldida <code>return</code> yo‘q — funksiya <code>None</code> qaytaradi.</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Kadrlar tartibi","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","3 2 1 0","Xato"],"a":0},"result":"<code>3 2 1</code>","why":"print rekursiv chaqiruvdan <b>oldin</b> — «pastga tushish» bosqichida bajariladi.","more":"Laboratoriyada sinang: <code>print</code> ni <code>f(n - 1)</code> dan keyinga o‘tkazsangiz, nima o‘zgaradi?"},
+   {"t":"print chaqiruvdan keyin","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","0 1 2 3","Hech narsa"],"a":1},"result":"<code>1 2 3</code>","why":"Endi print «ko‘tarilish» bosqichida ishlaydi: avval eng ichki g(1) tugaydi.","more":"Bu hiyla bilan ro‘yxatni teskari tartibda chiqarish mumkin."},
+   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) hech narsa qaytarmaydi (None). Keyin yig(2) da 2 + None hisoblanadi — xato.","more":"Rekursiv qatorga <code>return</code> qo‘shing: <code>return n + yig(n - 1)</code>."},
+   {"t":"Asosiy holatdan sakrab o‘tish","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"Nima bo‘ladi?","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3 … n hech qachon 0 ga teng bo‘lmaydi.","more":"Asosiy holatni <code>if n &lt;= 0</code> qiling — shunda h(5) = 3."}]
+  </script></div>
+  <div class="w-py" data-title="Laboratoriya: sinovlarni shu yerda bajaring" data-rows="8">
+  <script type="text/plain" class="kod">
+def f(n):
+    if n == 0:
+        return
+    print(n, end=" ")
+    f(n - 1)
+
+f(3)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Amaliy qo‘llanilishi" data-sub="8.3-mavzu">
+  <h2>Rekursiyaning amaliy masalalarni yechishda qo‘llanilishi</h2>
+  <p class="lead-p">Rekursiya ayniqsa <b>tabiatan ichma-ich</b> bo‘lgan ma’lumotlar bilan ishlashda kuchli: daraxtlar, graflar, papkalar, gaplarning sintaktik tuzilmasi, so‘zlarning morfologik tarkibi. Bir nechta klassik va lingvistik misollarni ko‘rib chiqamiz.</p>
+
+  <h3>1. Fibonachchi sonlari va rekursiya daraxti</h3>
+  <p>F(0) = 0, F(1) = 1, F(n) = F(n − 1) + F(n − 2). Ta’rif rekursiv — kod ham bir qatorda. Ammo bu kod <b>juda sekin</b>: har bir chaqiruv ikkita yangi chaqiruv tug‘diradi va bir xil qiymatlar qayta-qayta hisoblanadi. Buni rekursiya daraxtida ko‘ring. «Memo» rejimini yoqing — allaqachon hisoblangan qiymatlar lug‘atdan olinadi va daraxt keskin kichrayadi.</p>
+  <div class="card" id="m08-tr">
+    <style>
+      #m08-tr .m08-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #m08-tr svg{width:100%;height:auto;background:#0B1020;border:3px solid var(--accent);display:block}
+      #m08-tr .m08-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+      #m08-tr select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px}
+      #m08-tr .m08-sc{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-family:'Press Start 2P',monospace;font-size:.62rem}
+      #m08-tr .m08-sc b{color:#FFEC27}
+    </style>
+    <p class="m08-h">▶ REKURSIYA DARAXTI · fib(n)</p>
+    <div class="m08-bar">
+      <label>n = <select class="m08-n"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+      <label><input type="checkbox" class="m08-memo"> Memo (lug‘at)</label>
+      <button class="btn sm primary m08-play" type="button">⏯ O‘ynatish</button>
+      <button class="btn sm m08-all" type="button">⏭ Hammasi</button>
+    </div>
+    <svg viewBox="0 0 720 300" aria-label="Fibonachchi rekursiya daraxti"><g class="m08-ed"></g><g class="m08-nd"></g></svg>
+    <div class="m08-sc"><span>CHAQIRUVLAR: <b class="m08-c">0</b></span><span>TAKRORIY: <b class="m08-r" style="color:#FF77A8">0</b></span><span>NATIJA: <b class="m08-v">?</b></span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-tr'); if(!w) return;
+    var ns='http://www.w3.org/2000/svg', nodes=[], shown=0, timer=null;
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    function F(n){return n<2?n:F(n-1)+F(n-2);}
+    function build(){var n=+w.querySelector('.m08-n').value, memo=w.querySelector('.m08-memo').checked, M={}, seen={}; nodes=[]; var leaf=0;
+      function rec(k,depth,parent){var me={k:k,d:depth,p:parent,kids:[],memo:false,rep:false}; nodes.push(me);
+        if(seen[k]) me.rep=true; seen[k]=1;
+        if(memo&&M[k]!==undefined){me.memo=true;me.x=leaf++;return me;}
+        if(k>=2){me.kids.push(rec(k-1,depth+1,me));me.kids.push(rec(k-2,depth+1,me));me.x=(me.kids[0].x+me.kids[1].x)/2;}
+        else {me.x=leaf++;}
+        if(memo) M[k]=F(k);
+        return me;}
+      rec(n,0,null); var maxd=0; nodes.forEach(function(o){maxd=Math.max(maxd,o.d);});
+      var W=720,H=300; nodes.forEach(function(o){o.px=30+(leaf>1?o.x/(leaf-1):.5)*(W-60);o.py=26+o.d*((H-52)/Math.max(1,maxd));});
+      shown=0; draw();}
+    function draw(){var ge=w.querySelector('.m08-ed'), gn=w.querySelector('.m08-nd'); ge.innerHTML=''; gn.innerHTML=''; var c=0,r=0;
+      for(var i=0;i<shown;i++){var o=nodes[i]; c++; if(o.rep&&!o.memo) r++;
+        if(o.p) ge.appendChild(mk('line',{x1:o.p.px,y1:o.p.py,x2:o.px,y2:o.py,stroke:'#3A3F5C','stroke-width':2}));}
+      for(var j=0;j<shown;j++){var o2=nodes[j], col=o2.memo?'#00E436':(o2.rep?'#FF77A8':'#29ADFF'), sz=nodes.length>40?13:16;
+        gn.appendChild(mk('rect',{x:o2.px-sz,y:o2.py-11,width:sz*2,height:22,fill:j===shown-1?'#FF004D':'#1D2B53',stroke:col,'stroke-width':2}));
+        var t=mk('text',{x:o2.px,y:o2.py+4,'text-anchor':'middle',fill:'#FFF1E8','font-size':nodes.length>40?9:11,'font-family':'IBM Plex Mono, monospace'}); t.textContent='f'+o2.k; gn.appendChild(t);}
+      w.querySelector('.m08-c').textContent=c; w.querySelector('.m08-r').textContent=r;
+      w.querySelector('.m08-v').textContent=shown===nodes.length?F(+w.querySelector('.m08-n').value):'?';}
+    function stop(){if(timer){clearInterval(timer);timer=null;}}
+    w.querySelector('.m08-n').addEventListener('change',function(){stop();build();});
+    w.querySelector('.m08-memo').addEventListener('change',function(){stop();build();});
+    w.querySelector('.m08-play').addEventListener('click',function(){ if(timer){stop();return;} if(shown>=nodes.length) shown=0; timer=setInterval(function(){ if(shown<nodes.length){shown++;draw();} else stop(); },280);});
+    w.querySelector('.m08-all').addEventListener('click',function(){stop();shown=nodes.length;draw();});
+    build();
+  })();
+  </script>
+  <p><b>Ranglar:</b> ko‘k — birinchi marta hisoblanayotgan qiymat, pushti — <b>takroriy</b> hisob (bekorchi ish), yashil — lug‘atdan olingan tayyor javob. fib(6) uchun oddiy rekursiya 25 marta chaqiriladi, memo bilan esa 11 marta. n = 30 da farq <b>2,6 million</b> va 59 chaqiruvga yetadi!</p>
+  <div class="w-py" data-title="Oddiy va memoizatsiyalangan Fibonachchi" data-desc="n ni 25, 28, 30 qilib sinang: sodda variantning chaqiruvlar soni qanday o‘sadi?">
+  <script type="text/plain" class="kod">
+from functools import lru_cache
+
+chaqiruv = 0
+def fib(n):
+    global chaqiruv
+    chaqiruv += 1
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+@lru_cache(maxsize=None)        # memoizatsiya: natijalar keshda saqlanadi
+def fib_tez(n):
+    if n < 2:
+        return n
+    return fib_tez(n - 1) + fib_tez(n - 2)
+
+n = 20
+print(f"fib({n}) = {fib(n)},  chaqiruvlar: {chaqiruv}")
+print(f"fib_tez(100) = {fib_tez(100)}")
+print(fib_tez.cache_info())
+  </script></div>
+
+  <h3>2. Xanoy minorasi — rekursiyaning «klassik bossi»</h3>
+  <p>Uchta ustun va turli o‘lchamdagi disklar. Barcha disklarni 1-ustundan 3-ustunga o‘tkazish kerak. Qoidalar: bir vaqtda faqat <b>bitta</b> disk ko‘chiriladi va katta disk kichigining ustiga <b>qo‘yilmaydi</b>. Rekursiv g‘oya: n ta diskni ko‘chirish uchun avval yuqoridagi <b>n − 1</b> tasini yordamchi ustunga, keyin eng katta diskni maqsadga, so‘ng yana n − 1 tasini uning ustiga ko‘chiramiz. Qadamlar soni: <b>2ⁿ − 1</b>.</p>
+  <div class="card" id="m08-hn">
+    <style>
+      #m08-hn .m08-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #m08-hn .m08-pegs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#0B1020;border:3px solid var(--accent);padding:12px 8px 0}
+      #m08-hn .m08-peg{position:relative;height:190px;display:flex;flex-direction:column-reverse;align-items:center;cursor:pointer;border-bottom:8px solid #AB5236}
+      #m08-hn .m08-peg:before{content:"";position:absolute;bottom:0;left:50%;width:8px;margin-left:-4px;height:170px;background:#5F574F;z-index:0}
+      #m08-hn .m08-peg.sel{background:rgba(255,236,39,.08)}
+      #m08-hn .m08-d{position:relative;z-index:1;height:20px;margin-top:2px;border:2px solid #000;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25)}
+      #m08-hn .m08-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+      #m08-hn select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px}
+      #m08-hn .m08-sc{font-family:'Press Start 2P',monospace;font-size:.62rem;margin-top:10px;line-height:1.8}
+    </style>
+    <p class="m08-h">▶ XANOY MINORASI · BOSS</p>
+    <div class="m08-pegs"><div class="m08-peg" data-i="0"></div><div class="m08-peg" data-i="1"></div><div class="m08-peg" data-i="2"></div></div>
+    <div class="m08-bar">
+      <label>Disklar: <select class="m08-k"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+      <button class="btn sm m08-rs" type="button">↺ Qaytadan</button>
+      <button class="btn sm primary m08-solve" type="button">🤖 Rekursiv yechim</button>
+    </div>
+    <div class="m08-sc">YURISHLAR: <span class="m08-mv" style="color:#FFEC27">0</span> · MINIMUM: <span class="m08-min" style="color:#00E436">15</span><br><span class="m08-msg" style="color:#FF77A8">Ustunni bosing — yuqori disk tanlanadi, so‘ng boshqa ustunni bosing.</span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-hn'); if(!w) return;
+    var C=['#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#FF77A8'], P, k, mv, sel=-1, timer=null;
+    var pegs=w.querySelectorAll('.m08-peg');
+    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('Ustunni bosing — yuqori disk tanlanadi, so‘ng boshqa ustunni bosing.'); draw(); }
+    function msg(t){w.querySelector('.m08-msg').textContent=t;}
+    function draw(){ for(var i=0;i<3;i++){ var el=pegs[i]; el.innerHTML=''; el.className='m08-peg'+(i===sel?' sel':''); P[i].forEach(function(d){ var b=document.createElement('div'); b.className='m08-d'; b.style.width=(18+d*13)+'%'; b.style.background=C[d-1]; el.appendChild(b); }); }
+      w.querySelector('.m08-mv').textContent=mv;
+      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' yurishda — aynan 2^'+k+' − 1.':'✔ Yechildi! Lekin '+mv+' yurish — minimum '+mn+'. Yana urinib ko‘ring.'); } }
+    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('✕ Katta diskni kichigining ustiga qo‘yib bo‘lmaydi!'); return false;} P[b].push(P[a].pop()); mv++; return true; }
+    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('Disk tanlandi. Qaysi ustunga?');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
+    w.querySelector('.m08-k').addEventListener('change',reset);
+    w.querySelector('.m08-rs').addEventListener('click',reset);
+    w.querySelector('.m08-solve').addEventListener('click',function(){ reset(); var seq=[]; (function h(n,a,b,c){ if(n===0) return; h(n-1,a,c,b); seq.push([a,b]); h(n-1,c,b,a); })(k,0,2,1);
+      var j=0; timer=setInterval(function(){ if(j<seq.length){ move(seq[j][0],seq[j][1]); msg('hanoi: '+(seq[j][0]+1)+' → '+(seq[j][1]+1)); j++; draw(); } else { clearInterval(timer); timer=null; draw(); } }, Math.max(120,1400/seq.length*4)); });
+    reset();
+  })();
+  </script>
+  <div class="w-py" data-title="Xanoy minorasi: rekursiv yechim" data-trace data-desc="n = 3 uchun 7 ta yurish chiqadi. n ni o‘zgartirib, yurishlar sonini 2ⁿ − 1 bilan solishtiring.">
+  <script type="text/plain" class="kod">
+def hanoi(n, dan, ga, yordamchi):
+    if n == 0:                        # asosiy holat: ko‘chiradigan disk yo‘q
+        return 0
+    k = hanoi(n - 1, dan, yordamchi, ga)   # 1) n-1 tasini yo‘ldan olib tur
+    print(f"{n}-disk: {dan} → {ga}")        # 2) eng kattasini ko‘chir
+    k += hanoi(n - 1, yordamchi, ga, dan)  # 3) n-1 tasini ustiga qaytar
+    return k + 1
+
+n = 3
+print("Jami yurishlar:", hanoi(n, "A", "C", "B"), "=", 2 ** n - 1)
+  </script></div>
+  <div class="callout info"><span class="ct">Afsona</span><p>Rivoyatga ko‘ra, rohiblar 64 diskli minorani ko‘chirib tugatganda dunyo tugarkan. 2⁶⁴ − 1 ≈ 1,8·10¹⁹ yurish: sekundiga bitta disk ko‘chirilsa, bu yuzlab milliard yil davom etadi. Eksponensial o‘sishning yorqin namunasi.</p></div>
+
+  <h3>3. Lingvistik masalalar: so‘z tarkibi va ichma-ich tuzilmalar</h3>
+  <p>O‘zbek so‘zlari o‘zak + qo‘shimchalar zanjiridan iborat bo‘lgani uchun ularni rekursiv tahlil qilish tabiiy: «so‘z oxirida ma’lum qo‘shimcha bo‘lsa — uni ajrat va <b>qolgan qismni xuddi shunday tahlil qil</b>». Asosiy holat — boshqa qo‘shimcha topilmadi (yoki qolgan qism juda qisqa — o‘zak 3 harfdan kam bo‘lmasin).</p>
+  <div class="w-py" data-title="Soddalashtirilgan morfologik tahlilchi" data-trace data-stdin="kitoblarimizdan" data-desc="maktabimizga, daftarlarni, bolalarning, uyda so‘zlarini sinang. Ro‘yxatga yangi qo‘shimcha qo‘shib ko‘ring (masalan, «dagi»).">
+  <script type="text/plain" class="kod">
+QOSHIMCHALAR = ["ning", "dan", "imiz", "ingiz", "lar", "ni", "ga", "da", "im", "ing"]
+
+def ajrat(soz):
+    for q in QOSHIMCHALAR:
+        if soz.endswith(q) and len(soz) - len(q) >= 3:
+            return ajrat(soz[:-len(q)]) + [q]   # rekursiv holat
+    return [soz]                                # asosiy holat: o‘zak
+
+soz = input("So‘z: ")
+qismlar = ajrat(soz)
+print(" + ".join(qismlar))
+print("O‘zak:", qismlar[0], "| qo‘shimchalar soni:", len(qismlar) - 1)
+  </script></div>
+  <div class="callout warn"><span class="ct">Bu — faqat model</span><p>Haqiqiy morfologik analizatorlar qo‘shimchalarning <b>tartibi</b> (avval ko‘plik, keyin egalik, keyin kelishik), tovush o‘zgarishlari (<i>o‘g‘il → o‘g‘li</i>) va <b>o‘zak lug‘ati</b>ni hisobga oladi. Bizning sodda dastur esa so‘z oxiri qo‘shimchaga o‘xshasa, uni darhol «kesadi»: «<i>tizim</i>» → «tiz + im», «<i>qoida</i>» → «qoi + da» — ikkalasi ham xato, chunki bu so‘zlarda qo‘shimcha yo‘q. Sinab ko‘ring! Bunday tahlil 15-ma’ruzada chuqurroq o‘rganiladi.</p></div>
+
+  <p>Gap tuzilishi ham ichma-ich: tilshunoslar uni daraxt — <b>ichma-ich ro‘yxatlar</b> ko‘rinishida yozadi. Bunday tuzilmadagi barcha so‘zlarni sanash yoki «tekislash» uchun rekursiya eng sodda yo‘l: element ro‘yxat bo‘lsa — uni ham xuddi shunday qayta ishla.</p>
+  <div class="w-py" data-title="Gap daraxtidagi so‘zlar" data-trace data-desc="Daraxtga yangi bo‘lak qo‘shing, masalan, kesimga [«HOL», «juda», «tez»] ro‘yxatini.">
+  <script type="text/plain" class="kod">
+# [gap, [ega], [kesim, [to‘ldiruvchi], fe’l]]
+gap = ["GAP", ["EGA", "Aziz"],
+              ["KESIM", ["TO‘LDIRUVCHI", "yangi", "kitobni"], "o‘qidi"]]
+
+def sozlar(tugun):
+    natija = []
+    for el in tugun[1:]:            # birinchi element — teg (GAP, EGA, ...)
+        if isinstance(el, list):
+            natija += sozlar(el)    # ichma-ich bo‘lak → rekursiya
+        else:
+            natija.append(el)       # oddiy so‘z
+    return natija
+
+def chuqurlik(tugun):
+    ichkilar = [chuqurlik(el) for el in tugun if isinstance(el, list)]
+    return 1 + max(ichkilar, default=0)
+
+print("So‘zlar:", sozlar(gap))
+print("Daraxt chuqurligi:", chuqurlik(gap))
+  </script></div>
+
+  <h3>4. Barcha o‘rin almashtirishlar (anagrammalar)</h3>
+  <p>«ota» so‘zining harflaridan qancha «so‘z» yasash mumkin? Rekursiv g‘oya: birinchi harfni har bir harf bilan navbatma-navbat tanlaymiz va qolgan harflarning barcha o‘rin almashtirishlarini rekursiv topamiz. n harfli so‘z uchun n! natija — o‘yinlardagi «so‘z topish» jumboqlari shunday ishlaydi.</p>
+  <div class="w-py" data-title="Anagrammalar generatori" data-desc="«non» uchun takrorlar chiqadi — ularni set() bilan olib tashlang.">
+  <script type="text/plain" class="kod">
+def almashtirishlar(s):
+    if len(s) <= 1:
+        return [s]
+    natija = []
+    for i in range(len(s)):
+        birinchi = s[i]
+        qolgan = s[:i] + s[i + 1:]
+        for dum in almashtirishlar(qolgan):
+            natija.append(birinchi + dum)
+    return natija
+
+print(almashtirishlar("ota"))
+print(len(almashtirishlar("kitob")), "ta o‘rin almashtirish (5! = 120)")
+  </script></div>
+
+  <div class="w-match" data-title="Masala va uning asosiy holati"><script type="application/json">
+  [["Satr uzunligini rekursiv hisoblash","bo‘sh satr → 0"],["Palindrom tekshiruvi","uzunligi 0 yoki 1 → True"],["Raqamlar yig‘indisi","bir xonali son → o‘zi"],["Xanoy minorasi","0 ta disk → hech narsa qilinmaydi"],["Qo‘shimchalarni ajratish","mos qo‘shimcha yo‘q → so‘zning o‘zi (o‘zak)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Asosiy holat yo‘q</td><td>RecursionError</td><td>eng oddiy kirish uchun javobni darhol qaytaring</td></tr>
+    <tr><td>Argument kichraymaydi: <code>f(n)</code> ichida <code>f(n)</code></td><td>RecursionError</td><td><code>f(n - 1)</code>, <code>s[1:]</code> — asosiy holatga yaqinlashing</td></tr>
+    <tr><td>Asosiy holat «o‘tib ketiladi» (<code>n == 0</code>, qadam 2)</td><td>RecursionError</td><td><code>n &lt;= 0</code> kabi «keng» shart</td></tr>
+    <tr><td>Rekursiv chaqiruv oldida <code>return</code> yo‘q</td><td>None qaytadi, TypeError</td><td><code>return n * f(n - 1)</code></td></tr>
+    <tr><td>Sodda Fibonachchi katta n bilan</td><td>soatlab ishlaydi (eksponensial)</td><td>memoizatsiya yoki sikl</td></tr>
+    <tr><td>Juda chuqur rekursiya (n = 100 000)</td><td>RecursionError</td><td>sikl bilan yozing yoki masalani ikkiga bo‘lib kichraytiring</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: unlilarni sanovchi" data-desc="Funksiya so‘zdagi unli harflar (a, e, i, o, u — katta-kichigi farqsiz) sonini rekursiv sanashi kerak. Unda 3 ta xato bor. «Olma» → 2." data-stdin="Olma">
+  <script type="text/plain" class="kod">
+def unli(s):
+    if s == "":
+        return
+    bor = 1 if s[0] in "aeiou" else 0
+    return bor + unli(s)
+
+print(unli(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Olma","out":"2"},{"in":"maktab","out":"2"},{"in":"UZUM","out":"2"},{"in":"","out":"0","nom":"bo‘sh satr"},{"in":"bsht","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+def unli(s):
+    if s == "":
+        return 0
+    bor = 1 if s[0].lower() in "aeiou" else 0
+    return bor + unli(s[1:])
+
+print(unli(input()))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Rekursiya — funksiyaning o‘zini kichikroq argument bilan chaqirishi.</li>
+    <li>Ikki qism: <b>asosiy holat</b> (to‘xtash) + <b>rekursiv holat</b> (kichraytirish va birlashtirish).</li>
+    <li>Har chaqiruv — stekda yangi kadr; avval «pastga tushish», keyin «ko‘tarilish».</li>
+    <li>Python chegarasi ~1000 chaqiruv → RecursionError.</li>
+    <li>Takroriy hisoblarni memoizatsiya (<code>@lru_cache</code>) yo‘qotadi.</li>
+    <li>Daraxt, graf (DFS), ichma-ich ro‘yxat, so‘z tarkibi — rekursiyaning tabiiy maydoni.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📁</span><b>Fayl menejeri</b>Papka hajmini hisoblash yoki «barcha .docx fayllarni topish» — papkalar daraxti bo‘ylab rekursiv yurish.</div>
+    <div><span class="e">🧩</span><b>O‘yinlar</b>Shaxmat dasturlari yurishlarni rekursiv ko‘rib chiqadi: «men shunday yursam, raqib shunday yursa…».</div>
+    <div><span class="e">🗣</span><b>Til texnologiyalari</b>Sintaktik parserlar gapni ichma-ich bo‘laklarga rekursiv ajratadi; morfologik tahlilchilar qo‘shimchalarni bir-bir «yechadi».</div>
+    <div><span class="e">🖼</span><b>Fraktallar</b>Kox qor parchasi, Serpinskiy uchburchagi — rekursiv chizilgan rasmlar.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\", so‘ng \"b\" + \"a\"."},
+   {"s":"Sodda rekursiv fib(n) ning chaqiruvlar soni n ga chiziqli bog‘liq.","a":false,"e":"Taxminan eksponensial o‘sadi (har qadamda ~1,6 baravar)."},
+   {"s":"@lru_cache bezagi funksiya natijalarini argumentlar bo‘yicha eslab qoladi.","a":true,"e":"Bir xil argument bilan qayta chaqirilsa, hisoblamay tayyor natijani qaytaradi."},
+   {"s":"5 diskli Xanoy minorasi kamida 31 yurishda yechiladi.","a":true,"e":"2⁵ − 1 = 31."},
+   {"s":"Rekursiv funksiyada faqat bitta asosiy holat bo‘lishi mumkin.","a":false,"e":"Bir nechta bo‘lishi mumkin: masalan, fib da n == 0 va n == 1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni <b>rekursiv</b> funksiya bilan yeching (sikl va tayyor <code>sum</code>, <code>[::-1]</code> kabi yo‘llarni ishlatmang — o‘zingizni sinang!). <code>input()</code> ni taklifsiz yozing va <b>🧪 Tekshirish</b> ni bosing.</p>
+
+  <div class="w-py" data-title="1. Raqamlar yig‘indisi" data-trace data-desc="Natural son kiritiladi. Uning raqamlari yig‘indisini rekursiv funksiya bilan toping." data-stdin="2026">
+  <script type="text/plain" class="kod">
+def yig(n):
+    pass   # yozing
+
+print(yig(int(input())))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2026","out":"10"},{"in":"7","out":"7"},{"in":"99999","out":"45"},{"in":"1000000","out":"1"}]</script>
+  <script type="text/plain" class="yechim">
+def yig(n):
+    if n < 10:
+        return n
+    return n % 10 + yig(n // 10)
+
+print(yig(int(input())))
+  </script></div>
+
+  <div class="w-py" data-title="2. So‘zni teskari aylantirish" data-trace data-desc="So‘z kiritiladi. Uni rekursiv funksiya bilan teskari tartibda chiqaring." data-stdin="salom">
+  <script type="text/plain" class="kod">
+def teskari(s):
+    pass
+
+print(teskari(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"salom","out":"molas"},{"in":"Andijon","out":"nojidnA"},{"in":"a","out":"a"},{"in":"kiyik","out":"kiyik"}]</script>
+  <script type="text/plain" class="yechim">
+def teskari(s):
+    if s == "":
+        return ""
+    return teskari(s[1:]) + s[0]
+
+print(teskari(input()))
+  </script></div>
+
+  <div class="w-py" data-title="3. Palindrommi?" data-trace data-desc="So‘z kiritiladi. Katta-kichik harfga e’tibor bermasdan palindrom bo‘lsa «Ha», aks holda «Yo‘q» chiqaring. Tekshiruv rekursiv bo‘lsin." data-stdin="Kiyik">
+  <script type="text/plain" class="kod">
+def pal(s):
+    pass
+
+soz = input().lower()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kiyik","out":"Ha"},{"in":"qiziq","out":"Ha"},{"in":"kitob","out":"Yo‘q"},{"in":"Non","out":"Ha"},{"in":"ab","out":"Yo‘q"},{"in":"x","out":"Ha"}]</script>
+  <script type="text/plain" class="yechim">
+def pal(s):
+    if len(s) <= 1:
+        return True
+    return s[0] == s[-1] and pal(s[1:-1])
+
+soz = input().lower()
+print("Ha" if pal(soz) else "Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="4. Tez darajaga ko‘tarish" data-trace data-desc="a va k (k ≥ 0) kiritiladi. aᵏ ni rekursiv hisoblang. Bonus: k juft bo‘lsa aᵏ = (a^(k/2))² — chaqiruvlar soni log k ga tushadi." data-stdin="2\n10">
+  <script type="text/plain" class="kod">
+def daraja(a, k):
+    pass
+
+a = int(input())
+k = int(input())
+print(daraja(a, k))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2\n10","out":"1024"},{"in":"3\n0","out":"1"},{"in":"5\n3","out":"125"},{"in":"2\n100","out":"1267650600228229401496703205376"}]</script>
+  <script type="text/plain" class="yechim">
+def daraja(a, k):
+    if k == 0:
+        return 1
+    y = daraja(a, k // 2)
+    if k % 2 == 0:
+        return y * y
+    return y * y * a
+
+a = int(input())
+k = int(input())
+print(daraja(a, k))
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss level: qo‘shimchalarni ajratuvchi</h3>
+    <p>So‘z kiritiladi. Rekursiv funksiya so‘z oxiridan qo‘shimchalarni (ro‘yxat tartibida tekshirib) ajratsin, faqat qolgan qism kamida 3 harf bo‘lsa. Natijani <code>o‘zak+q1+q2</code> ko‘rinishida chiqaring. Qo‘shimchalar: <code>ning, dan, lar, imiz, ingiz, ni, ga, da, im</code>. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Morfologik «yechuvchi»" data-trace data-stdin="kitoblarimizdan">
+    <script type="text/plain" class="kod">
+Q = ["ning", "dan", "lar", "imiz", "ingiz", "ni", "ga", "da", "im"]
+
+def ajrat(soz):
+    pass   # rekursiv yozing: ro‘yxat qaytarsin
+
+print("+".join(ajrat(input())))
+    </script>
+    <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob+lar+imiz+dan"},{"in":"maktabga","out":"maktab+ga"},{"in":"daftarlarni","out":"daftar+lar+ni"},{"in":"bolalarning","out":"bola+lar+ning"},{"in":"ona","out":"ona","nom":"qo‘shimchasiz"},{"in":"uyda","out":"uyda","nom":"o‘zak 3 harfdan qisqa bo‘lib qoladi"}]</script>
+    <script type="text/plain" class="yechim">
+Q = ["ning", "dan", "lar", "imiz", "ingiz", "ni", "ga", "da", "im"]
+
+def ajrat(soz):
+    for q in Q:
+        if soz.endswith(q) and len(soz) - len(q) >= 3:
+            return ajrat(soz[:-len(q)]) + [q]
+    return [soz]
+
+print("+".join(ajrat(input())))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Rekursiv funksiya deb qanday funksiyaga aytiladi?","o":["O‘zini o‘zi chaqiradigan funksiyaga","Siklga ega funksiyaga","Hech narsa qaytarmaydigan funksiyaga","Boshqa modulni import qiladigan funksiyaga"],"a":0,"e":"Rekursiya — funksiyaning o‘z tanasida o‘zini chaqirishi."},
+   {"q":"Asosiy holat (base case) nima uchun kerak?","o":["Rekursiyani to‘xtatish uchun","Tezlikni oshirish uchun","Xotirani tozalash uchun","Argumentni kattalashtirish uchun"],"a":0,"e":"Usiz chaqiruvlar cheksiz davom etadi."},
+   {"q":"<code>def f(n): return 1 if n == 0 else n * f(n - 1)</code>. <code>f(5)</code> = ?","o":["120","24","5","720"],"a":0,"e":"5! = 120."},
+   {"q":"Rekursiv chaqiruvlar xotirada qaysi tuzilmada saqlanadi?","o":["Chaqiruvlar stekida","Navbatda","Xesh-jadvalda","Grafda"],"a":0,"e":"Har chaqiruv — stek kadri; LIFO."},
+   {"q":"Python’da asosiy holat unutilsa, odatda qanday xato chiqadi?","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded."},
+   {"q":"<code>teskari(\"non\")</code> qaysi chaqiruv bilan boshlanadi (teskari(s) = teskari(s[1:]) + s[0])?","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] — birinchi harfdan keyingi qism."},
+   {"q":"Sodda rekursiv Fibonachchi nega sekin?","o":["Bir xil qiymatlar qayta-qayta hisoblanadi","Python’da rekursiya taqiqlangan","Asosiy holati yo‘q","Butun sonlar juda katta"],"a":0,"e":"Rekursiya daraxtida fib(n-2), fib(n-3)… ko‘p marta uchraydi; memoizatsiya bu takrorlarni yo‘qotadi."},
+   {"q":"4 diskli Xanoy minorasi uchun eng kam yurishlar soni?","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
+   {"q":"Qaysi funksiya asosiy holatga yaqinlashmaydi?","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"Satr har safar uzayadi — hech qachon bo‘sh satrga yetmaydi."},
+   {"q":"«kitoblarga» so‘zini qo‘shimchalarga rekursiv ajratishda asosiy holat qaysi?","o":["So‘z oxirida mos qo‘shimcha qolmagan — o‘zak qaytariladi","So‘z bo‘sh bo‘lishi","Birinchi harf unli bo‘lishi","So‘z uzunligi 10 dan oshishi"],"a":0,"e":"Ajratadigan qo‘shimcha topilmasa, qolgan qism — o‘zak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Rekursiya nima? Hayotdan va tilshunoslikdan misollar keltiring.</summary><p>Obyekt yoki jarayonning o‘zi orqali ta’riflanishi. Misollar: matryoshka, ichma-ich papkalar, ko‘zgulardagi aks; tilda — gap ichidagi ergash gap, so‘zga qo‘shimchalarning ketma-ket qo‘shilishi.</p></details>
+    <details class="qa"><summary>Rekursiv funksiya qanday qismlardan iborat?</summary><p>Asosiy holat (javobi darhol ma’lum, rekursiyani to‘xtatadi) va rekursiv holat (masala kichikroq xuddi shunday masalaga keltiriladi va natijalar birlashtiriladi).</p></details>
+    <details class="qa"><summary>To‘g‘ri rekursiyaning uchta shartini ayting.</summary><p>Asosiy holat bor; har bir chaqiruv argumentni asosiy holatga yaqinlashtiradi; rekursiv holat kichik masala javobidan katta masala javobini to‘g‘ri yasaydi.</p></details>
+    <details class="qa"><summary>Chaqiruvlar steki qanday ishlaydi?</summary><p>Har bir chaqiruvda stekka kadr (argumentlar, lokal o‘zgaruvchilar, qaytish manzili) qo‘yiladi. Funksiya tugaganda kadr olib tashlanadi va natija chaqirgan kadrga qaytadi (LIFO).</p></details>
+    <details class="qa"><summary>RecursionError qachon yuz beradi va uni qanday oldini olish mumkin?</summary><p>Chaqiruvlar chuqurligi chegaradan (~1000) oshganda. Asosiy holatni to‘g‘ri yozish, argumentni kichraytirish, juda chuqur hollarda sikldan foydalanish kerak.</p></details>
+    <details class="qa"><summary>Rekursiya va iteratsiyani taqqoslang.</summary><p>Rekursiya — qisqa va ta’rifga yaqin, lekin har chaqiruv stek xotirasi oladi va Python’da sekinroq. Iteratsiya — tejamkor, lekin daraxtsimon masalalarda kod murakkablashadi.</p></details>
+    <details class="qa"><summary>Rekursiya daraxti nima va u nimani ko‘rsatadi?</summary><p>Har bir chaqiruv tugun, u chaqirgan chaqiruvlar uning bolalari. Daraxt hajmi — chaqiruvlar soni, ya’ni algoritmning vaqt murakkabligini ko‘rsatadi; takroriy tugunlar bekorchi ishni bildiradi.</p></details>
+    <details class="qa"><summary>Memoizatsiya nima? Fibonachchi misolida tushuntiring.</summary><p>Hisoblangan natijalarni saqlab, qayta so‘ralganda tayyorini qaytarish. fib(n) memo bilan har bir k uchun bir marta hisoblanadi — eksponensial o‘rniga chiziqli vaqt.</p></details>
+    <details class="qa"><summary>Xanoy minorasi masalasining rekursiv yechimini tushuntiring.</summary><p>n diskni A dan C ga: n − 1 tasini A dan B ga (C yordamida), eng katta diskni A dan C ga, n − 1 tasini B dan C ga (A yordamida). Yurishlar soni 2ⁿ − 1.</p></details>
+    <details class="qa"><summary>Rekursiya kompyuter lingvistikasida qayerda qo‘llaniladi?</summary><p>So‘zni o‘zak va qo‘shimchalarga ajratish, gapning sintaktik daraxtini qurish va aylanib chiqish, ichma-ich tuzilmalardagi so‘zlarni sanash, anagramma va so‘z variantlarini generatsiya qilish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Masalani matematik modelga keltirish va algoritm tuzish»</b> (6 soat). Rekursiya — matematik modelning (rekurrent munosabatning) to‘g‘ridan-to‘g‘ri dasturiy ifodasi. Variantingiz bo‘yicha:</p>
+  <ol class="num-list">
+    <li>Masalaning <b>rekurrent munosabatini</b> yozing: asosiy holat(lar) va rekursiv formula (masalan, S(n) = S(n − 1) + n, S(0) = 0).</li>
+    <li>Kichik kirish uchun rekursiya daraxtini yoki chaqiruvlar stekini qog‘ozda chizing.</li>
+    <li>Python’da rekursiv funksiya yozing, 4–5 ta test bilan tekshiring; iloji bo‘lsa, sikl bilan yozilgan variant bilan solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Satrdagi berilgan harf necha marta uchrashini rekursiv sanang (masalan, «kitobxonlik» dagi «k»).","Ikki sonning EKUBini Yevklid algoritmi bo‘yicha rekursiv toping: ekub(a, b) = ekub(b, a % b).","Sonni ikkilik sanoq sistemasiga rekursiv o‘tkazing (natija — satr).","Ro‘yxatdagi eng uzun so‘zni rekursiv toping.","Ichma-ich ro‘yxatni (masalan, [1, [2, [3, 4]], 5]) bir tekis ro‘yxatga rekursiv aylantiring.","Gapdagi so‘zlar tartibini rekursiv teskari qiling: «Men kitob o‘qiyman» → «o‘qiyman kitob Men».","Paskal uchburchagining n-qatorini rekursiv hisoblang.","Satrdagi barcha unli harflarni rekursiv olib tashlang («kitob» → «ktb»).","1 dan n gacha sonlar kvadratlari yig‘indisini rekursiv hisoblang va formulasi n(n+1)(2n+1)/6 bilan solishtiring.","So‘z harflaridan barcha o‘rin almashtirishlarni (takrorlarsiz) rekursiv toping va ularning sonini hisoblang.","Sonning raqamlarini teskari tartibda rekursiv chiqaring (1234 → 4321) va natijani son sifatida qaytaring.","Kichik lug‘at (10 so‘z) va so‘z berilgan. Rekursiv funksiya so‘zdan bittadan qo‘shimchani ajratib, lug‘atdagi o‘zakka yetguncha ishlasin."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Rekurrent munosabat (asosiy va rekursiv holat) to‘g‘ri yozilgan</td><td>1</td></tr>
+    <tr><td>Rekursiya daraxti yoki stek qadamlari chizilgan</td><td>1</td></tr>
+    <tr><td>Rekursiv dastur xatosiz ishlaydi, testlar to‘g‘ri</td><td>2</td></tr>
+    <tr><td>Iterativ variant bilan taqqoslash yoki samaradorlik izohi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Rekursiya</b>Funksiya o‘zini kichikroq argument bilan chaqiradi.</div>
+    <div><b>Asosiy holat</b>To‘xtash sharti — usiz RecursionError.</div>
+    <div><b>Rekursiv holat</b>Kichraytir → o‘zingni chaqir → natijalarni birlashtir.</div>
+    <div><b>Stek</b>Har chaqiruv — kadr; pastga tushish va yuqoriga ko‘tarilish bosqichlari.</div>
+    <div><b>Rekursiya daraxti</b>Chaqiruvlar sonini ko‘rsatadi; fib — eksponensial.</div>
+    <div><b>Memoizatsiya</b>@lru_cache — takroriy hisoblarni yo‘qotadi.</div>
+    <div><b>Xanoy</b>2ⁿ − 1 yurish; rekursiv yechim uch qatorli.</div>
+    <div><b>Tilda</b>So‘z tarkibi va gap daraxti tabiatan rekursiv tuzilmalar.</div>
+  </div>
+</section>

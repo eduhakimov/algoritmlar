@@ -1,0 +1,742 @@
+<!--meta
+{
+  "lead": "Telegram’dagi do‘stlaringiz, Toshkent metrosi bekatlari, Yandex xaritadagi yo‘llar va hatto so‘zlar orasidagi ma’no bog‘lanishlari — bularning hammasi bitta matematik obyekt: <b>graf</b>. Bu ma’ruzada graf nima ekanini, uni kompyuter xotirasida qanday saqlashni va unda yo‘l qidiruvchi ikki «klassik» algoritmni — <b>kenglik bo‘yicha (BFS)</b> va <b>chuqurlik bo‘yicha (DFS)</b> qidiruvni o‘rganasiz. Har bir algoritmni animatsiyada ko‘rib, keyin Python’da o‘zingiz yozasiz.",
+  "goals": [
+    "graf, uch, qirra, daraja, yo‘l, sikl, bog‘lanishli graf tushunchalarini misollar bilan izohlay olasiz",
+    "yo‘naltirilgan, yo‘naltirilmagan va vaznli graflarni farqlay olasiz",
+    "grafni qo‘shnilik matritsasi, qo‘shnilik ro‘yxati va qirralar ro‘yxati ko‘rinishida ifodalay olasiz va ularni taqqoslaysiz",
+    "Python lug‘ati (dict) yordamida graf quruvchi va uchlar darajasini hisoblovchi dastur yoza olasiz",
+    "BFS (navbat) va DFS (stek) algoritmlarini qadamma-qadam bajarib, aylanib chiqish tartibini oldindan ayta olasiz",
+    "BFS yordamida vaznsiz grafda eng qisqa yo‘lni topa olasiz"
+  ],
+  "z": "Hamma narsa — bog‘lanish",
+  "pyto": "Graf bilan ishlashning oltin qoidasi: <b>tashrif buyurilgan uchlarni albatta belgilang</b>! Aks holda algoritm sikl bo‘ylab abadiy aylanib qoladi — xuddi labirintda bir xil yo‘lakdan qayta-qayta o‘tgan o‘yinchi kabi 👾."
+}
+-->
+<div class="hook"><b class="q">Andijondan Buxoroga eng kam shahar orqali qanday borish mumkin?</b><p>Xaritaga qarab, ko‘z bilan topish oson tuyuladi. Ammo navigator ilovasi xaritani «ko‘rmaydi» — uning xotirasida faqat <b>«qaysi shahar qaysi shahar bilan bog‘langan»</b> degan ro‘yxat bor, xolos. Shu ro‘yxatdan bir necha millisekundda yo‘l topish uchun maxsus algoritmlar kerak. Bugun ularning eng asosiylari bilan tanishasiz — va ko‘rasizki, xuddi shu algoritmlar so‘zlar orasidagi bog‘lanishni topish, Telegram’da «umumiy do‘stlar»ni ko‘rsatish va o‘yindagi personajga labirintdan yo‘l topishda ham ishlaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atama ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Graf (graph)","d":"Uchlar to‘plami va ularni juft-juft bog‘lovchi qirralar to‘plami: <b>G = (V, E)</b>. Masalan, shaharlar va ular orasidagi yo‘llar."},
+   {"t":"Uch (vertex, node)","d":"Grafning «nuqtasi»: shahar, odam, bekat, so‘z. Ruschada — вершина."},
+   {"t":"Qirra (edge)","d":"Ikki uchni bog‘lovchi chiziq: yo‘l, do‘stlik, ma’no bog‘lanishi. Ruschada — ребро."},
+   {"t":"Yo‘naltirilgan graf (digraph)","d":"Qirralarning yo‘nalishi bor (strelka): A → B bor, lekin B → A bo‘lmasligi mumkin. Masalan, Instagram’da obuna."},
+   {"t":"Vaznli graf (weighted)","d":"Har bir qirraga son (vazn) biriktirilgan: masofa, vaqt, narx."},
+   {"t":"Uch darajasi (degree)","d":"Uchga tutashgan qirralar soni. Yo‘naltirilgan grafda kiruvchi va chiquvchi darajalar alohida sanaladi."},
+   {"t":"Yo‘l (path)","d":"Qirralar bo‘ylab bir uchdan ikkinchisiga o‘tuvchi uchlar ketma-ketligi. Uzunligi — undagi qirralar soni."},
+   {"t":"Qo‘shnilik ro‘yxati","d":"Har bir uch uchun uning qo‘shnilari ro‘yxati. Python’da: <code>{\"A\": [\"B\", \"C\"], ...}</code>."},
+   {"t":"BFS (kenglik bo‘yicha qidiruv)","d":"Breadth-First Search: avval eng yaqin qo‘shnilar, keyin ularning qo‘shnilari… <b>Navbat</b> (queue) ishlatadi."},
+   {"t":"DFS (chuqurlik bo‘yicha qidiruv)","d":"Depth-First Search: bitta yo‘ldan iloji boricha chuqur boriladi, boshi berk bo‘lsa orqaga qaytiladi. <b>Stek</b> yoki rekursiya ishlatadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Graf tushunchasi" data-sub="7.1-mavzu">
+  <h2>Graf tushunchasi, uning uchlari va qirralari</h2>
+  <p class="lead-p">Oldingi ma’ruzada daraxtni o‘rgandik: unda har bir tugunning bitta «ota»si bor edi. Endi bu cheklovni olib tashlaymiz — istalgan uch istalgan uch bilan bog‘lanishi mumkin. Natija — <b>graf</b>, informatikadagi eng universal ma’lumotlar tuzilmasi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Graf</strong> — bu <b>G = (V, E)</b> juftligi, bu yerda <b>V</b> — uchlar (vertex) to‘plami, <b>E</b> — qirralar (edge) to‘plami; har bir qirra ikki uchni bog‘laydi. Uchlar soni odatda <b>|V| = n</b>, qirralar soni <b>|E| = m</b> bilan belgilanadi.</p></div>
+
+  <p>Graflar nazariyasi 1736-yilda Leonard Eyler Kyonigsberg shahridagi yetti ko‘prik haqidagi jumboqni yechganda paydo bo‘lgan: «barcha ko‘priklardan bir martadan o‘tib, chiqqan joyga qaytish mumkinmi?» Eyler shahar xaritasini nuqtalar (qirg‘oq va orollar) hamda chiziqlar (ko‘priklar) bilan almashtirib, bunday yo‘l <b>mavjud emasligini</b> isbotladi. Shu bilan u muhim g‘oyani ko‘rsatdi: masalani yechish uchun ko‘pincha faqat <b>nima nima bilan bog‘langani</b> muhim, masofa, shakl va rang esa ahamiyatsiz.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 660 230" role="img" aria-label="Uch xil graf: yo‘naltirilmagan, yo‘naltirilgan va vaznli">
+      <defs><marker id="m07f-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#29ADFF"/></marker></defs>
+      <g font-family="IBM Plex Mono, monospace" font-size="13">
+        <text x="105" y="20" fill="#FFEC27" text-anchor="middle" font-size="12">yo‘naltirilmagan</text>
+        <g stroke="#FFEC27" stroke-width="3"><line x1="50" y1="70" x2="160" y2="70"/><line x1="50" y1="70" x2="105" y2="170"/><line x1="160" y1="70" x2="105" y2="170"/><line x1="160" y1="70" x2="190" y2="170"/></g>
+        <g fill="#1D2B53" stroke="#FFEC27" stroke-width="3"><rect x="34" y="54" width="32" height="32"/><rect x="144" y="54" width="32" height="32"/><rect x="89" y="154" width="32" height="32"/><rect x="174" y="154" width="32" height="32"/></g>
+        <g fill="#F2F2F7" text-anchor="middle"><text x="50" y="75">A</text><text x="160" y="75">B</text><text x="105" y="175">C</text><text x="190" y="175">D</text></g>
+        <text x="330" y="20" fill="#29ADFF" text-anchor="middle" font-size="12">yo‘naltirilgan</text>
+        <g stroke="#29ADFF" stroke-width="3" marker-end="url(#m07f-ar)"><line x1="292" y1="70" x2="364" y2="70"/><line x1="282" y1="88" x2="320" y2="152"/><line x1="380" y1="88" x2="344" y2="152"/></g>
+        <g fill="#1D2B53" stroke="#29ADFF" stroke-width="3"><rect x="260" y="54" width="32" height="32"/><rect x="368" y="54" width="32" height="32"/><rect x="314" y="154" width="32" height="32"/></g>
+        <g fill="#F2F2F7" text-anchor="middle"><text x="276" y="75">A</text><text x="384" y="75">B</text><text x="330" y="175">C</text></g>
+        <text x="555" y="20" fill="#FF77A8" text-anchor="middle" font-size="12">vaznli</text>
+        <g stroke="#FF77A8" stroke-width="3"><line x1="490" y1="70" x2="610" y2="70"/><line x1="490" y1="70" x2="550" y2="170"/><line x1="610" y1="70" x2="550" y2="170"/></g>
+        <g fill="#FF77A8" text-anchor="middle" font-size="12"><text x="550" y="62">5</text><text x="505" y="128">2</text><text x="596" y="128">7</text></g>
+        <g fill="#1D2B53" stroke="#FF77A8" stroke-width="3"><rect x="474" y="54" width="32" height="32"/><rect x="594" y="54" width="32" height="32"/><rect x="534" y="154" width="32" height="32"/></g>
+        <g fill="#F2F2F7" text-anchor="middle"><text x="490" y="75">A</text><text x="610" y="75">B</text><text x="550" y="175">C</text></g>
+        <text x="330" y="222" fill="#80808F" text-anchor="middle" font-size="12">A→B bor, B→A yo‘q          A–C eng arzon: 2</text>
+      </g>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> Graflarning uch asosiy turi. Chapda: 4 uch, 4 qirra; B ning darajasi 3 ga teng.</figcaption>
+  </figure>
+
+  <h3>Graflar hayotda va lingvistikada</h3>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Graf modeli: nima uch, nima qirra?</div>
+  <table><thead><tr><th>Soha</th><th>Uchlar</th><th>Qirralar</th><th>Graf turi</th></tr></thead><tbody>
+    <tr><td>Toshkent metrosi</td><td>bekatlar</td><td>ikki bekat orasidagi peregon</td><td>yo‘naltirilmagan (vaznli — daqiqalar)</td></tr>
+    <tr><td>Telegram kontaktlari</td><td>foydalanuvchilar</td><td>bir-birini kontaktga qo‘shgan</td><td>yo‘naltirilmagan</td></tr>
+    <tr><td>Instagram obunalari</td><td>akkauntlar</td><td>«A B ga obuna»</td><td>yo‘naltirilgan</td></tr>
+    <tr><td>Yandex navigator</td><td>chorrahalar</td><td>ko‘chalar (bir tomonlama ham bor)</td><td>yo‘naltirilgan, vaznli</td></tr>
+    <tr><td>Sinonimlar lug‘ati</td><td>so‘zlar</td><td>«ma’nodosh» munosabati</td><td>yo‘naltirilmagan</td></tr>
+    <tr><td>Telefon klaviaturasi (T9, taklif)</td><td>so‘zlar</td><td>«A so‘zidan keyin B keladi» (chastota bilan)</td><td>yo‘naltirilgan, vaznli</td></tr>
+    <tr><td>Veb-sahifalar</td><td>sahifalar</td><td>giperhavolalar</td><td>yo‘naltirilgan</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Kompyuter lingvistikasida</span><p>Mashhur <b>WordNet</b> leksik bazasi — ingliz so‘zlarining ulkan grafi: uchlar — ma’nodosh so‘zlar guruhlari, qirralar — «turi» (it → hayvon), «qismi» (g‘ildirak → mashina) kabi munosabatlar. Gap tuzilishini tahlil qiluvchi parserlar ham natijani graf (daraxt) ko‘rinishida beradi. Shuning uchun graflar — kompyuter lingvistining kundalik quroli.</p></div>
+
+  <h3>Asosiy tushunchalar</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Qo‘shni uchlar va daraja</h4><p>Agar A va B qirra bilan bog‘langan bo‘lsa, ular <b>qo‘shni</b> (adjacent). Uchning <b>darajasi</b> <code>deg(v)</code> — unga tutashgan qirralar soni. 7.1-rasmda: deg(A)=2, deg(B)=3, deg(C)=2, deg(D)=1.</p></div>
+    <div class="card"><h4 style="margin-top:0">Yo‘l va sikl</h4><p><b>Yo‘l</b> — qirralar bo‘ylab ketma-ket o‘tiladigan uchlar: A → B → D. Uzunligi = qirralar soni (2). Boshi va oxiri bir uch bo‘lgan yo‘l — <b>sikl</b>: A → B → C → A.</p></div>
+    <div class="card"><h4 style="margin-top:0">Bog‘lanishli graf</h4><p>Istalgan ikki uch orasida yo‘l bor bo‘lsa, graf <b>bog‘lanishli</b> (connected). Aks holda u bir nechta <b>komponenta</b>dan iborat — «orolchalar».</p></div>
+    <div class="card"><h4 style="margin-top:0">Daraxt — xususiy graf</h4><p>Siklsiz bog‘lanishli graf — <b>daraxt</b>. n uchli daraxtda doim <b>n − 1</b> ta qirra bo‘ladi. Shu sabab daraxt — grafning eng «tejamkor» bog‘lanishli shakli.</p></div>
+  </div>
+
+  <div class="callout tip"><span class="ct">Qo‘l berib ko‘rishish lemmasi</span><p>Yo‘naltirilmagan grafda <b>barcha uchlar darajalarining yig‘indisi qirralar sonining ikki baravariga teng</b>: Σ deg(v) = 2m. Sababi: har bir qirra ikki uchning darajasiga bittadan qo‘shiladi. Natija: toq darajali uchlar soni har doim <b>juft</b>. (Masalan, 7 kishilik guruhda har kim aynan 3 kishi bilan qo‘l berib ko‘rishgan bo‘lishi mumkin emas: 7·3 = 21 — toq!)</p></div>
+
+  <p>Kompyuterda graf tushunchalarini qanday hisoblashni ko‘ring. Python’da graf uchun eng qulay tuzilma — <b>lug‘at</b>: kalit — uch, qiymat — qo‘shnilar ro‘yxati. Kodni ishga tushiring, keyin «Qadamma-qadam» tugmasi bilan darajalar qanday sanalishini kuzating.</p>
+  <div class="w-py" data-title="Darajalar va qo‘l berib ko‘rishish lemmasi" data-trace data-desc="Grafga yangi qirra qo‘shib ko‘ring (ikkala uchning ro‘yxatiga ham!) va lemma bajarilishini tekshiring.">
+  <script type="text/plain" class="kod">
+graf = {
+    "A": ["B", "C"],
+    "B": ["A", "C", "D"],
+    "C": ["A", "B"],
+    "D": ["B"],
+}
+jami = 0
+for uch in graf:
+    d = len(graf[uch])
+    print(f"deg({uch}) = {d}")
+    jami += d
+qirralar = jami // 2
+print("Darajalar yig‘indisi:", jami)
+print("Qirralar soni:", qirralar)
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 7.1-mavzu"><script type="application/json">
+  [{"s":"Grafda har bir uch boshqa barcha uchlar bilan bog‘langan bo‘lishi shart.","a":false,"e":"Yo‘q. Qirralar ixtiyoriy: hatto bitta ham qirrasi yo‘q graf ham graf hisoblanadi."},
+   {"s":"Instagram obunalari yo‘naltirilgan graf bilan modellashtiriladi.","a":true,"e":"Siz kimgadir obuna bo‘lsangiz, u sizga obuna bo‘lishi shart emas — qirraning yo‘nalishi bor."},
+   {"s":"5 ta uch va 4 ta qirradan iborat daraxt bo‘lishi mumkin.","a":true,"e":"n uchli daraxtda n − 1 qirra: 5 − 1 = 4."},
+   {"s":"Darajalari 3, 3, 2, 1 bo‘lgan yo‘naltirilmagan graf mavjud.","a":false,"e":"Yig‘indi 9 — toq. Lemma bo‘yicha yig‘indi 2m, ya’ni juft bo‘lishi kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Grafni ifodalash" data-sub="7.2-mavzu">
+  <h2>Graflarni ifodalash usullari va ular bilan ishlash</h2>
+  <p class="lead-p">Rasmni kompyuterga «ko‘rsatib» bo‘lmaydi — grafni raqamlar va ro‘yxatlar bilan yozish kerak. Uchta asosiy usul bor, har birining o‘z kuchli va zaif tomonlari mavjud.</p>
+
+  <div class="tabs">
+    <div class="tab" data-label="Qo‘shnilik matritsasi">
+      <p>n×n o‘lchamli jadval: <code>M[i][j] = 1</code>, agar i va j uchlar bog‘langan bo‘lsa, aks holda 0. Yo‘naltirilmagan grafda matritsa <b>simmetrik</b> (M[i][j] = M[j][i]). Vaznli grafda 1 o‘rniga vazn yoziladi.</p>
+<pre class="code"><span class="code-cap">7.1-rasmdagi chap graf</span><span class="tc">#      A  B  C  D</span>
+M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>],   <span class="tc"># A</span>
+     [<span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>],   <span class="tc"># B</span>
+     [<span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>],   <span class="tc"># C</span>
+     [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>]]   <span class="tc"># D</span></pre>
+      <p>✅ «A va B bog‘langanmi?» degan savolga <b>O(1)</b> vaqtda javob. ❌ Xotira <b>O(n²)</b>: 100 000 so‘zli lug‘at uchun 10 milliard katak — ularning deyarli hammasi 0.</p>
+    </div>
+    <div class="tab" data-label="Qo‘shnilik ro‘yxati">
+      <p>Har bir uch uchun faqat uning qo‘shnilari saqlanadi. Python’da — lug‘at ichida ro‘yxatlar (yoki to‘plamlar).</p>
+<pre class="code"><span class="code-cap">eng ko‘p ishlatiladigan usul</span>graf = {
+    <span class="ts">"A"</span>: [<span class="ts">"B"</span>, <span class="ts">"C"</span>],
+    <span class="ts">"B"</span>: [<span class="ts">"A"</span>, <span class="ts">"C"</span>, <span class="ts">"D"</span>],
+    <span class="ts">"C"</span>: [<span class="ts">"A"</span>, <span class="ts">"B"</span>],
+    <span class="ts">"D"</span>: [<span class="ts">"B"</span>],
+}</pre>
+      <p>✅ Xotira <b>O(n + m)</b> — siyrak graflar uchun ideal. Uchning barcha qo‘shnilarini aylanish tez. ❌ «A–B qirrasi bormi?» — qo‘shnilar ro‘yxatida qidirish kerak (ro‘yxat o‘rniga <code>set</code> olinsa — o‘rtacha O(1)).</p>
+    </div>
+    <div class="tab" data-label="Qirralar ro‘yxati">
+      <p>Shunchaki barcha qirralar juftliklar ko‘rinishida: <code>[("A","B"), ("A","C"), ("B","C"), ("B","D")]</code>. Fayldan graf o‘qishda ko‘pincha aynan shu ko‘rinish keladi (masalan, CSV faylning har qatori — bitta qirra).</p>
+      <p>✅ Juda sodda, saqlash va uzatish qulay. ❌ Qo‘shnilarni topish uchun butun ro‘yxatni ko‘rib chiqish kerak — O(m). Odatda o‘qilgandan keyin darhol qo‘shnilik ro‘yxatiga aylantiriladi.</p>
+    </div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">7.2-jadval. Ifodalash usullarini taqqoslash (n — uchlar, m — qirralar soni)</div>
+  <table><thead><tr><th>Amal</th><th>Matritsa</th><th>Qo‘shnilik ro‘yxati</th><th>Qirralar ro‘yxati</th></tr></thead><tbody>
+    <tr><td>Xotira</td><td>O(n²)</td><td>O(n + m)</td><td>O(m)</td></tr>
+    <tr><td>u–v qirra bormi?</td><td><b>O(1)</b></td><td>O(deg u)</td><td>O(m)</td></tr>
+    <tr><td>u ning barcha qo‘shnilari</td><td>O(n)</td><td><b>O(deg u)</b></td><td>O(m)</td></tr>
+    <tr><td>Qirra qo‘shish</td><td>O(1)</td><td>O(1)</td><td>O(1)</td></tr>
+    <tr><td>Qachon tanlanadi</td><td>zich, kichik graf</td><td>siyrak graf (deyarli har doim)</td><td>saqlash, uzatish</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: graf konstruktori</h3>
+  <p>Quyidagi «arkada» maydonida uchlar — maktab hayotidan so‘zlar. <b>Ikki uchni ketma-ket bosing</b> — ular orasida qirra paydo bo‘ladi (yana bossangiz — o‘chadi). O‘ngda qo‘shnilik matritsasi va Python lug‘ati jonli yangilanadi. «Yo‘naltirilgan» rejimini yoqib, matritsa simmetriyasi qanday buzilishini kuzating.</p>
+  <div class="card" id="m07-mx">
+    <style>
+      #m07-mx .m07-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:760px){#m07-mx .m07-g{grid-template-columns:1fr}}
+      #m07-mx svg{width:100%;height:auto;background:#0B1020;border:3px solid var(--accent);display:block}
+      #m07-mx .m07-n{cursor:pointer}
+      #m07-mx .m07-h{font-family:'Press Start 2P',monospace;font-size:.62rem;color:var(--accent);letter-spacing:.5px;margin:0 0 8px}
+      #m07-mx table{border-collapse:collapse;font:600 .82rem var(--f-mono);margin-bottom:10px}
+      #m07-mx td,#m07-mx th{border:1px solid var(--line);padding:3px 7px;text-align:center;min-width:24px}
+      #m07-mx td.on{background:rgba(255,236,39,.22);color:var(--accent)}
+      #m07-mx td.as{background:rgba(255,119,168,.25);color:#FF77A8}
+      #m07-mx pre{margin:0;font:.8rem/1.45 var(--f-mono);background:var(--code-bg);color:#E6EDF3;padding:10px;border-radius:8px;white-space:pre-wrap}
+      #m07-mx .m07-info{margin-top:8px;font:600 .85rem var(--f-mono);color:var(--text-2)}
+      #m07-mx label{font-size:.9rem;display:inline-flex;gap:6px;align-items:center}
+    </style>
+    <p class="m07-h">▶ GRAF KONSTRUKTORI</p>
+    <div class="m07-g">
+      <div>
+        <svg viewBox="0 0 360 300" aria-label="Graf maydoni"><defs><marker id="m07-ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#29ADFF"/></marker></defs><g class="m07-e"></g><g class="m07-v"></g></svg>
+        <div class="row" style="margin-top:8px;gap:12px;display:flex;flex-wrap:wrap">
+          <label><input type="checkbox" class="m07-dir"> Yo‘naltirilgan</label>
+          <button class="btn sm m07-clr" type="button">🧹 Tozalash</button>
+          <button class="btn sm m07-def" type="button">↺ Namuna</button>
+        </div>
+      </div>
+      <div>
+        <p class="m07-h">QO‘SHNILIK MATRITSASI</p>
+        <div class="m07-mat"></div>
+        <p class="m07-h">PYTHON LUG‘ATI</p>
+        <pre class="m07-list"></pre>
+        <div class="m07-info"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-mx'); if(!w) return;
+    var N=['kitob','daftar','qalam','maktab','ustoz','talaba'], L=['K','D','Q','M','U','T'];
+    var P=N.map(function(_,i){var a=-Math.PI/2+i*2*Math.PI/N.length;return [180+118*Math.cos(a),150+112*Math.sin(a)];});
+    var E={}, sel=-1, dir=false, ns='http://www.w3.org/2000/svg';
+    function key(a,b){return dir? a+'>'+b : Math.min(a,b)+'-'+Math.max(a,b);}
+    function def(){E={};[[0,1],[0,2],[1,3],[3,4],[3,5],[4,5]].forEach(function(p){E[key(p[0],p[1])]=[p[0],p[1]];});}
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    function has(a,b){return !!E[key(a,b)];}
+    function draw(){
+      var ge=w.querySelector('.m07-e'), gv=w.querySelector('.m07-v'); ge.innerHTML=''; gv.innerHTML='';
+      Object.keys(E).forEach(function(k){var a=E[k][0],b=E[k][1],x1=P[a][0],y1=P[a][1],x2=P[b][0],y2=P[b][1];
+        var dx=x2-x1,dy=y2-y1,d=Math.sqrt(dx*dx+dy*dy)||1,r=26;
+        var at={x1:x1+dx/d*r,y1:y1+dy/d*r,x2:x2-dx/d*r,y2:y2-dy/d*r,stroke:dir?'#29ADFF':'#FFEC27','stroke-width':3};
+        if(dir) at['marker-end']='url(#m07-ar)';
+        ge.appendChild(mk('line',at));});
+      N.forEach(function(n,i){var g=mk('g',{'class':'m07-n'});
+        g.appendChild(mk('rect',{x:P[i][0]-26,y:P[i][1]-16,width:52,height:32,fill:i===sel?'#FF004D':'#1D2B53',stroke:i===sel?'#FFF1E8':'#FFEC27','stroke-width':3}));
+        var t=mk('text',{x:P[i][0],y:P[i][1]+5,'text-anchor':'middle',fill:'#FFF1E8','font-size':11,'font-family':'IBM Plex Mono, monospace'}); t.textContent=n; g.appendChild(t);
+        var t2=mk('text',{x:P[i][0]+30,y:P[i][1]-14,fill:'#FFEC27','font-size':10,'font-family':'IBM Plex Mono, monospace'}); t2.textContent=L[i]; g.appendChild(t2);
+        g.addEventListener('click',function(){ if(sel<0){sel=i;} else if(sel===i){sel=-1;} else { var k=key(sel,i); if(E[k]) delete E[k]; else E[k]=[sel,i]; sel=-1; } draw(); });
+        gv.appendChild(g);});
+      var h='<table><tr><th></th>'+L.map(function(l){return '<th>'+l+'</th>';}).join('')+'<th>deg</th></tr>', sim=true, m=Object.keys(E).length, sd=0;
+      for(var i=0;i<N.length;i++){var row='<tr><th>'+L[i]+'</th>',dg=0;
+        for(var j=0;j<N.length;j++){var v=has(i,j)?1:0; dg+=v; if(v!==(has(j,i)?1:0)) sim=false;
+          row+='<td class="'+(v?(dir&&!has(j,i)?'as':'on'):'')+'">'+v+'</td>';}
+        sd+=dg; h+=row+'<td>'+dg+'</td></tr>';}
+      w.querySelector('.m07-mat').innerHTML=h+'</table>';
+      var s='graf = {\n'; N.forEach(function(n,i){var q=[];for(var j=0;j<N.length;j++) if(has(i,j)) q.push('"'+N[j]+'"'); s+='    "'+n+'": ['+q.join(', ')+'],\n';}); s+='}';
+      w.querySelector('.m07-list').textContent=s;
+      w.querySelector('.m07-info').innerHTML= dir ? ('Qirralar (yoylar): <b>'+m+'</b> · chiquvchi darajalar yig‘indisi = '+sd+' = m ✔ · matritsa '+(sim?'simmetrik':'<span style="color:#FF77A8">simmetrik emas</span>'))
+        : ('Qirralar: <b>'+m+'</b> · darajalar yig‘indisi = '+sd+' = 2·'+m+' ✔ · matritsa simmetrik');
+    }
+    w.querySelector('.m07-dir').addEventListener('change',function(){dir=this.checked; var old=E; E={}; Object.keys(old).forEach(function(k){var p=old[k]; E[key(p[0],p[1])]=[p[0],p[1]]; }); draw();});
+    w.querySelector('.m07-clr').addEventListener('click',function(){E={};sel=-1;draw();});
+    w.querySelector('.m07-def').addEventListener('click',function(){def();sel=-1;draw();});
+    def(); draw();
+  })();
+  </script>
+
+  <h3>Qirralar ro‘yxatidan qo‘shnilik ro‘yxatiga</h3>
+  <p>Amalda graf ko‘pincha fayl yoki matn ko‘rinishida keladi: har bir qatorda bitta qirra. Uni lug‘atga aylantirish — har qanday graf algoritmining birinchi qadami. Yo‘naltirilmagan grafda qirrani <b>ikkala</b> uchning ro‘yxatiga qo‘shishni unutmang!</p>
+  <div class="w-py" data-title="Sinonimlar grafini qurish" data-trace data-desc="Har bir qirra — ma’nodosh so‘zlar juftligi. Ro‘yxatga yangi juftlik qo‘shing: masalan, («chiroyli», «go‘zal»).">
+  <script type="text/plain" class="kod">
+juftlar = [("katta", "ulkan"), ("katta", "yirik"), ("ulkan", "bahaybat"),
+           ("chiroyli", "go‘zal"), ("go‘zal", "ko‘rkam")]
+graf = {}
+for a, b in juftlar:
+    graf.setdefault(a, []).append(b)   # a → b
+    graf.setdefault(b, []).append(a)   # b → a (yo‘naltirilmagan!)
+for soz in sorted(graf):
+    print(soz, "→", ", ".join(graf[soz]))
+print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
+  </script></div>
+  <div class="callout note"><span class="ct">setdefault nima qiladi?</span><p><code>graf.setdefault(a, [])</code> — agar <code>a</code> kaliti lug‘atda bo‘lmasa, uni bo‘sh ro‘yxat bilan yaratadi va shu ro‘yxatni qaytaradi; bor bo‘lsa — mavjud ro‘yxatni qaytaradi. Xuddi shu ishni <code>collections.defaultdict(list)</code> ham bajaradi.</p></div>
+
+  <div class="w-match" data-title="Vaziyat va eng mos ifodalash usuli"><script type="application/json">
+  [["100 ming so‘zli sinonimlar lug‘ati (har so‘zda 3–5 ma’nodosh)","Qo‘shnilik ro‘yxati"],["8 ta shahar orasidagi masofalar jadvali (hammasi bog‘langan)","Qo‘shnilik matritsasi"],["CSV faylda «so‘z1,so‘z2» qatorlari","Qirralar ro‘yxati"],["«Bu ikki uch bog‘langanmi?» degan so‘rov sekundiga million marta","Qo‘shnilik matritsasi"],["Uchning barcha qo‘shnilarini tez aylanib chiqish","Qo‘shnilik ro‘yxati"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="BFS va DFS" data-sub="7.3-mavzu">
+  <h2>Grafda kenglik bo‘yicha va chuqurlik bo‘yicha qidirish algoritmlari</h2>
+  <p class="lead-p">Grafni «aylanib chiqish» (traversal) — barcha uchlarga tartib bilan, har biriga bir martadan tashrif buyurish. Ikki asosiy strategiya bor: suvga tashlangan tosh to‘lqini kabi <b>kengayish</b> (BFS) yoki labirintda devorni ushlab <b>chuqurlashish</b> (DFS).</p>
+
+  <div class="grid c2">
+    <div class="feature"><div class="ic">🌊</div><h4>BFS — kenglik bo‘yicha</h4><p>Boshlang‘ich uchdan 1 qadam uzoqdagilar → 2 qadam uzoqdagilar → … Ma’lumotlar tuzilmasi: <b>navbat (FIFO)</b>. Vaznsiz grafda <b>eng qisqa yo‘l</b>ni beradi.</p></div>
+    <div class="feature"><div class="ic">🕳</div><h4>DFS — chuqurlik bo‘yicha</h4><p>Bir yo‘ldan oxirigacha, boshi berk bo‘lsa — orqaga (backtracking). Ma’lumotlar tuzilmasi: <b>stek (LIFO)</b> yoki rekursiya. Sikllar, komponentalar, labirintlar uchun qulay.</p></div>
+  </div>
+
+  <h3>BFS algoritmi (psevdokod)</h3>
+<pre class="code"><span class="code-cap">BFS(G, s)</span>tashrif ← {s};  navbat ← [s]
+<span class="tk">toki</span> navbat bo‘sh emas:
+    u ← navbat boshidan olinadi          <span class="tc"># dequeue</span>
+    u ni qayta ishla (masalan, chiqar)
+    <span class="tk">har bir</span> v ∈ qo‘shnilar(u) <span class="tk">uchun</span>:
+        <span class="tk">agar</span> v ∉ tashrif:
+            tashrif ← tashrif ∪ {v}
+            v ni navbat oxiriga qo‘sh    <span class="tc"># enqueue</span></pre>
+
+  <div class="callout warn"><span class="ct">Muhim nozik joy</span><p>Uch navbatga <b>qo‘shilayotgan paytda</b> «tashrif buyurilgan» deb belgilanadi, olinayotganda emas. Aks holda bitta uch navbatga bir necha marta tushib qolishi mumkin — natija buzilmaydi, lekin ish ko‘payadi.</p></div>
+
+  <h3>Laboratoriya: BFS va DFS animatsiyasi</h3>
+  <p>Quyida O‘zbekistonning 12 ta shahri soddalashtirilgan avtomobil yo‘llari sxemasida berilgan (haqiqiy masofalar hisobga olinmagan — faqat bog‘lanishlar). Boshlang‘ich shaharni tanlang va BFS yoki DFS ni qadamma-qadam bajaring. <b>Ko‘k</b> — navbatda/stekda kutayotgan, <b>sariq</b> — qayta ishlangan, <b>qizil</b> — hozirgi uch. BFS’da har bir uch ustida uning boshlang‘ich shahargacha bo‘lgan masofasi (qadamlar soni) chiqadi.</p>
+  <div class="card" id="m07-q">
+    <style>
+      #m07-q svg{width:100%;height:auto;background:#0B1020;border:3px solid var(--accent);display:block}
+      #m07-q .m07-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:10px 0 6px}
+      #m07-q .m07-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+      #m07-q select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px}
+      #m07-q .m07-cells{display:flex;flex-wrap:wrap;gap:4px;min-height:30px}
+      #m07-q .m07-cells span{font:600 .78rem var(--f-mono);padding:4px 7px;border:2px solid #29ADFF;color:#29ADFF;background:rgba(41,173,255,.08)}
+      #m07-q .m07-cells.ord span{border-color:#FFEC27;color:#FFEC27;background:rgba(255,236,39,.08)}
+      #m07-q .m07-log{font:.85rem/1.5 var(--f-mono);color:var(--text-2);min-height:42px;margin-top:6px}
+    </style>
+    <p class="m07-h" style="margin-top:0">▶ YO‘L QIDIRUVCHI · LEVEL 7</p>
+    <svg viewBox="0 0 660 380" aria-label="Shaharlar grafi"><g class="m07-e"></g><g class="m07-v"></g></svg>
+    <div class="m07-bar">
+      <label>Start: <select class="m07-s"></select></label>
+      <label>Maqsad: <select class="m07-t"></select></label>
+      <button class="btn sm primary m07-bfs" type="button">🌊 BFS</button>
+      <button class="btn sm primary m07-dfs" type="button">🕳 DFS</button>
+      <button class="btn sm m07-st" type="button">⏭ Qadam</button>
+      <button class="btn sm m07-au" type="button">⏯ Avto</button>
+    </div>
+    <p class="m07-h m07-lab">NAVBAT</p><div class="m07-cells m07-fr"></div>
+    <p class="m07-h">TASHRIF TARTIBI</p><div class="m07-cells ord m07-or"></div>
+    <div class="m07-log">Algoritmni tanlang: 🌊 BFS yoki 🕳 DFS.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-q'); if(!w) return;
+    var V=[['Andijon',610,120],['Namangan',520,60],['Farg‘ona',560,200],['Qo‘qon',450,150],['Toshkent',360,55],['Guliston',305,140],['Jizzax',240,185],['Samarqand',175,230],['Navoiy',105,180],['Buxoro',55,260],['Qarshi',170,320],['Termiz',290,345]];
+    var Ed=[[0,1],[0,2],[1,3],[2,3],[3,4],[1,4],[4,5],[5,6],[6,7],[7,8],[8,9],[7,10],[9,10],[10,11]];
+    var adj=V.map(function(){return [];}); Ed.forEach(function(e){adj[e[0]].push(e[1]);adj[e[1]].push(e[0]);});
+    var ns='http://www.w3.org/2000/svg', steps=[], si=0, mode='', timer=null;
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    var ss=w.querySelector('.m07-s'), ts=w.querySelector('.m07-t');
+    V.forEach(function(v,i){ss.add(new Option(v[0],i)); ts.add(new Option(v[0],i));}); ts.value=9;
+    function nm(i){return V[i][0];}
+    function bfs(s){var st=[],vis={},dist={},par={},q=[s],ord=[];vis[s]=1;dist[s]=0;
+      st.push({cur:-1,fr:q.slice(),ord:[],dist:Object.assign({},dist),par:{},msg:'Boshlang‘ich uch '+nm(s)+' navbatga qo‘yildi va belgilandi.'});
+      while(q.length){var u=q.shift();ord.push(u);var add=[];
+        adj[u].forEach(function(v){if(!vis[v]){vis[v]=1;dist[v]=dist[u]+1;par[v]=u;q.push(v);add.push(nm(v));}});
+        st.push({cur:u,fr:q.slice(),ord:ord.slice(),dist:Object.assign({},dist),par:Object.assign({},par),msg:'Navbat boshidan '+nm(u)+' olindi (masofa '+dist[u]+'). '+(add.length?'Yangi qo‘shnilar navbat oxiriga: '+add.join(', '):'Yangi qo‘shni yo‘q.')});}
+      return st;}
+    function dfs(s){var st=[],vis={},par={},stack=[s],ord=[];
+      st.push({cur:-1,fr:stack.slice(),ord:[],dist:{},par:{},msg:'Boshlang‘ich uch '+nm(s)+' stekka qo‘yildi.'});
+      while(stack.length){var u=stack.pop();
+        if(vis[u]){st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'Stek tepasidan '+nm(u)+' olindi — u allaqachon ko‘rilgan, tashlab ketamiz.'});continue;}
+        vis[u]=1;ord.push(u);var add=[];
+        for(var k=adj[u].length-1;k>=0;k--){var v=adj[u][k];if(!vis[v]){stack.push(v);if(par[v]===undefined)par[v]=u;add.unshift(nm(v));}}
+        st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'Stek tepasidan '+nm(u)+' olindi va qayta ishlandi. '+(add.length?'Ko‘rilmagan qo‘shnilar stekka: '+add.join(', '):'Ko‘rilmagan qo‘shni yo‘q — orqaga qaytamiz.')});}
+      return st;}
+    function treeEdges(S){var t={}; if(mode==='BFS'){Object.keys(S.par).forEach(function(v){t[Math.min(v,S.par[v])+'-'+Math.max(v,S.par[v])]=1;});}
+      else { /* DFS daraxti */
+        S.ord.forEach(function(u,ix){ if(ix===0) return; var p=S.dpar[u]; if(p!==undefined) t[Math.min(u,p)+'-'+Math.max(u,p)]=1;}); }
+      return t;}
+    function path(S){var t=+ts.value,s=+ss.value,p={};if(mode!=='BFS'||S.dist[t]===undefined||S.ord.indexOf(t)<0)return p;var x=t;while(x!==s){var y=S.par[x];p[Math.min(x,y)+'-'+Math.max(x,y)]=1;x=y;}return p;}
+    function draw(){
+      var S=steps[si]||{cur:-1,fr:[],ord:[],dist:{},par:{}}; var tr=steps.length?treeEdges(S):{}, pt=steps.length?path(S):{};
+      var ge=w.querySelector('.m07-e'), gv=w.querySelector('.m07-v'); ge.innerHTML='';gv.innerHTML='';
+      Ed.forEach(function(e){var k=Math.min(e[0],e[1])+'-'+Math.max(e[0],e[1]);
+        ge.appendChild(mk('line',{x1:V[e[0]][1],y1:V[e[0]][2],x2:V[e[1]][1],y2:V[e[1]][2],stroke:pt[k]?'#00E436':(tr[k]?'#FFEC27':'#3A3F5C'),'stroke-width':pt[k]?7:(tr[k]?5:3)}));});
+      V.forEach(function(v,i){var inF=S.fr.indexOf(i)>=0, done=S.ord.indexOf(i)>=0, c=i===S.cur?'#FF004D':(done?'#FFEC27':(inF?'#29ADFF':'#1D2B53'));
+        gv.appendChild(mk('rect',{x:v[1]-12,y:v[2]-12,width:24,height:24,fill:c,stroke:'#FFF1E8','stroke-width':2}));
+        var t=mk('text',{x:v[1],y:v[2]+28,'text-anchor':'middle',fill:'#FFF1E8','font-size':12,'font-family':'IBM Plex Mono, monospace'});t.textContent=v[0];gv.appendChild(t);
+        if(mode==='BFS'&&S.dist[i]!==undefined){var d=mk('text',{x:v[1],y:v[2]+5,'text-anchor':'middle',fill:'#000','font-size':12,'font-weight':700,'font-family':'IBM Plex Mono, monospace'});d.textContent=S.dist[i];gv.appendChild(d);}
+      });
+      w.querySelector('.m07-lab').textContent=mode==='DFS'?'STEK (o‘ng uchi — tepa)':'NAVBAT (chap uchi — bosh)';
+      w.querySelector('.m07-fr').innerHTML=S.fr.map(function(i){return '<span>'+nm(i)+'</span>';}).join('');
+      w.querySelector('.m07-or').innerHTML=S.ord.map(function(i,k){return '<span>'+(k+1)+'. '+nm(i)+'</span>';}).join('');
+      var msg=S.msg||'Algoritmni tanlang: 🌊 BFS yoki 🕳 DFS.';
+      if(steps.length&&si===steps.length-1){ msg+=' ✔ Tugadi: '+S.ord.length+' ta uch.'; if(mode==='BFS'){var t=+ts.value; msg+=' '+nm(+ss.value)+' → '+nm(t)+': eng qisqa yo‘l '+S.dist[t]+' qadam (yashil).';} }
+      w.querySelector('.m07-log').textContent=msg;
+    }
+    function start(m){ if(timer){clearInterval(timer);timer=null;} mode=m; var s=+ss.value; steps=m==='BFS'?bfs(s):dfs(s);
+      if(m==='DFS'){ var dp={}; steps.forEach(function(S){ S.dpar=dp; }); var vis={},stack=[[s,-1]]; while(stack.length){var it=stack.pop(),u=it[0];if(vis[u])continue;vis[u]=1;if(it[1]>=0)dp[u]=it[1];for(var k=adj[u].length-1;k>=0;k--){if(!vis[adj[u][k]])stack.push([adj[u][k],u]);}} }
+      si=0; draw(); }
+    w.querySelector('.m07-bfs').addEventListener('click',function(){start('BFS');});
+    w.querySelector('.m07-dfs').addEventListener('click',function(){start('DFS');});
+    w.querySelector('.m07-st').addEventListener('click',function(){ if(!steps.length) start('BFS'); else if(si<steps.length-1){si++;draw();} });
+    w.querySelector('.m07-au').addEventListener('click',function(){ if(timer){clearInterval(timer);timer=null;return;} if(!steps.length) start('BFS'); timer=setInterval(function(){ if(si<steps.length-1){si++;draw();} else {clearInterval(timer);timer=null;} },900); });
+    ss.addEventListener('change',function(){ if(mode) start(mode); });
+    ts.addEventListener('change',draw);
+    draw();
+  })();
+  </script>
+
+  <div class="callout info"><span class="ct">Kuzating</span><p>Andijondan BFS boshlang: avval masofasi 1 bo‘lgan shaharlar (Namangan, Farg‘ona), keyin 2 bo‘lganlar (Qo‘qon, Toshkent)… — to‘lqin kabi kengayadi. DFS esa Namangan → Qo‘qon → … deb birdan uzoqqa «sho‘ng‘iydi». Ikkala algoritm ham <b>barcha</b> uchlarni aylanib chiqadi, faqat tartib boshqacha.</p></div>
+
+  <h3>Python’da BFS: <code>collections.deque</code></h3>
+  <p>Oddiy ro‘yxatdan <code>pop(0)</code> bilan element olish sekin (O(n)) — barcha elementlar chapga suriladi. Shuning uchun navbat uchun <code>deque</code> (ikki tomonlama navbat) ishlatiladi: <code>popleft()</code> — O(1).</p>
+  <div class="w-py" data-title="BFS: so‘zlar grafida aylanib chiqish" data-trace data-desc="Boshlang‘ich so‘zni «olma» ga almashtiring va tartib qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+from collections import deque
+
+graf = {
+    "meva":   ["olma", "nok", "uzum"],
+    "olma":   ["meva", "qizil"],
+    "nok":    ["meva", "sariq"],
+    "uzum":   ["meva", "mayiz"],
+    "qizil":  ["olma", "rang"],
+    "sariq":  ["nok", "rang"],
+    "mayiz":  ["uzum"],
+    "rang":   ["qizil", "sariq"],
+}
+
+def bfs(graf, start):
+    tashrif = {start}
+    masofa = {start: 0}
+    navbat = deque([start])
+    tartib = []
+    while navbat:
+        u = navbat.popleft()
+        tartib.append(u)
+        for v in graf[u]:
+            if v not in tashrif:
+                tashrif.add(v)
+                masofa[v] = masofa[u] + 1
+                navbat.append(v)
+    return tartib, masofa
+
+tartib, masofa = bfs(graf, "meva")
+print("Tartib:", " → ".join(tartib))
+for soz in tartib:
+    print(f"  {soz:6} : {masofa[soz]} qadam")
+  </script></div>
+
+  <h3>DFS: rekursiv va stekli variant</h3>
+  <p>DFS’ni yozishning eng qisqa usuli — <b>rekursiya</b> (keyingi ma’ruzaning mavzusi!): «uchga kir, belgila, har bir ko‘rilmagan qo‘shni uchun o‘zingni chaqir». Rekursiya ichkarida aynan stek ishlatadi, shuning uchun uni oddiy ro‘yxat-stek bilan ham yozish mumkin.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Rekursiv DFS</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs</span>(graf, u, tashrif, tartib):
+    tashrif.add(u)
+    tartib.append(u)
+    <span class="tk">for</span> v <span class="tk">in</span> graf[u]:
+        <span class="tk">if</span> v <span class="tk">not in</span> tashrif:
+            dfs(graf, v, tashrif, tartib)</pre></div>
+    <div class="card"><h4 style="margin-top:0">Stek bilan DFS</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs_stek</span>(graf, s):
+    tashrif, tartib, stek = <span class="tb">set</span>(), [], [s]
+    <span class="tk">while</span> stek:
+        u = stek.pop()          <span class="tc"># tepadan</span>
+        <span class="tk">if</span> u <span class="tk">in</span> tashrif: <span class="tk">continue</span>
+        tashrif.add(u); tartib.append(u)
+        <span class="tk">for</span> v <span class="tk">in</span> <span class="tb">reversed</span>(graf[u]):
+            <span class="tk">if</span> v <span class="tk">not in</span> tashrif:
+                stek.append(v)
+    <span class="tk">return</span> tartib</pre></div>
+  </div>
+  <p><code>reversed</code> nima uchun kerak? Stekka oxirgi qo‘yilgan birinchi chiqadi. Qo‘shnilarni teskari tartibda qo‘ysak, birinchi qo‘shni tepaga chiqadi va natija rekursiv variant bilan bir xil bo‘ladi.</p>
+  <div class="w-trace" data-title="DFS qadamma-qadam: stek qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+graf = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": [], "E": []}
+tashrif, tartib, stek = set(), [], ["A"]
+while stek:
+    u = stek.pop()
+    if u in tashrif:
+        continue
+    tashrif.add(u)
+    tartib.append(u)
+    for v in reversed(graf[u]):
+        if v not in tashrif:
+            stek.append(v)
+print(tartib)
+  </script></div>
+
+  <h3>BFS bilan eng qisqa yo‘l</h3>
+  <p>BFS uchlarni masofa o‘sib borish tartibida ochadi. Demak, uch birinchi marta ochilganda unga eng qisqa yo‘l bilan yetib kelingan bo‘ladi. Har bir uch uchun «qayerdan keldik» (<b>ota</b>, parent) ni yozib qo‘ysak, maqsaddan boshiga qarab yurib, yo‘lni tiklaymiz.</p>
+  <div class="w-py" data-title="Eng qisqa yo‘l: shaharlar" data-trace data-stdin="Andijon\nBuxoro" data-desc="Boshqa shaharlar juftini sinang: Termiz → Namangan, Jizzax → Farg‘ona.">
+  <script type="text/plain" class="kod">
+from collections import deque
+yollar = [("Andijon","Namangan"), ("Andijon","Farg‘ona"), ("Namangan","Qo‘qon"),
+          ("Farg‘ona","Qo‘qon"), ("Qo‘qon","Toshkent"), ("Namangan","Toshkent"),
+          ("Toshkent","Guliston"), ("Guliston","Jizzax"), ("Jizzax","Samarqand"),
+          ("Samarqand","Navoiy"), ("Navoiy","Buxoro"), ("Samarqand","Qarshi"),
+          ("Buxoro","Qarshi"), ("Qarshi","Termiz")]
+graf = {}
+for a, b in yollar:
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+
+s = input("Qayerdan: ")
+t = input("Qayerga: ")
+ota = {s: None}
+navbat = deque([s])
+while navbat:
+    u = navbat.popleft()
+    if u == t:
+        break
+    for v in graf[u]:
+        if v not in ota:
+            ota[v] = u
+            navbat.append(v)
+
+yol = []
+x = t
+while x is not None:
+    yol.append(x)
+    x = ota[x]
+yol.reverse()
+print(" → ".join(yol), f"({len(yol) - 1} qadam)")
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">7.3-jadval. BFS va DFS ni taqqoslash</div>
+  <table><thead><tr><th>Xususiyat</th><th>BFS</th><th>DFS</th></tr></thead><tbody>
+    <tr><td>Ma’lumotlar tuzilmasi</td><td>navbat (FIFO)</td><td>stek (LIFO) / rekursiya</td></tr>
+    <tr><td>Vaqt murakkabligi (qo‘shnilik ro‘yxati)</td><td>O(n + m)</td><td>O(n + m)</td></tr>
+    <tr><td>Qo‘shimcha xotira</td><td>O(n) — eng keng «qavat»ni saqlaydi</td><td>O(n) — eng chuqur yo‘lni saqlaydi</td></tr>
+    <tr><td>Vaznsiz grafda eng qisqa yo‘l</td><td>✅ kafolatlanadi</td><td>❌ kafolat yo‘q</td></tr>
+    <tr><td>Tipik qo‘llanilishi</td><td>eng qisqa yo‘l, «do‘stning do‘sti», darajalar bo‘yicha qatlamlar</td><td>sikl topish, komponentalar, labirint, topologik tartib</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Vaznli grafda (masalan, yo‘llar uzunligi turlicha bo‘lsa) eng qisqa yo‘lni BFS emas, <b>Deykstra algoritmi</b> topadi: u oddiy navbat o‘rniga «eng yaqinini birinchi beruvchi» ustuvor navbat ishlatadi. Navigator ilovalari shu g‘oyaning takomillashgan variantlaridan foydalanadi.</p></div>
+
+  <div class="w-order" data-title="BFS qadamlarini tartiblang" data-desc="BFS algoritmining bitta iteratsiyasi va boshlanishini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Boshlang‘ich uchni «tashrif buyurilgan» deb belgilash va navbatga qo‘yish","Navbat bo‘sh emasligini tekshirish","Navbat boshidan u uchini olish","u ning har bir qo‘shnisi v ni ko‘rib chiqish","v ko‘rilmagan bo‘lsa — belgilash va navbat oxiriga qo‘shish"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Tashrif buyurilganlar belgilanmaydi</td><td>siklli grafda cheksiz aylanish</td><td><code>tashrif</code> to‘plami (set) yuriting</td></tr>
+    <tr><td>Yo‘naltirilmagan qirra faqat bir tomonga qo‘shiladi</td><td>B dan A ga «yo‘l yo‘q» bo‘lib qoladi</td><td><code>graf[a].append(b)</code> <b>va</b> <code>graf[b].append(a)</code></td></tr>
+    <tr><td>BFS’da <code>list.pop(0)</code></td><td>katta grafda juda sekin (har safar O(n))</td><td><code>deque.popleft()</code></td></tr>
+    <tr><td>BFS’da navbatdan <code>pop()</code> (oxiridan)</td><td>bu endi BFS emas, DFS bo‘lib qoladi!</td><td>navbat — boshidan olinadi</td></tr>
+    <tr><td>Belgilash navbatdan olishda qilinadi</td><td>uch navbatga bir necha marta tushadi</td><td>navbatga qo‘yayotganda belgilang</td></tr>
+    <tr><td><code>tashrif</code> ro‘yxat (list) sifatida</td><td><code>v in tashrif</code> — O(n), katta grafda sekin</td><td><code>set()</code> — o‘rtacha O(1)</td></tr>
+    <tr><td>Grafda yo‘q uch bilan chaqirish</td><td>KeyError</td><td><code>graf.get(u, [])</code> yoki oldindan tekshirish</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: BFS emas-ku bu!" data-desc="Dastur kiritilgan so‘zdan BFS tartibini chiqarishi kerak edi. Unda 3 ta xato bor: biri cheksiz siklga olib keladi, biri tartibni DFS ga aylantiradi, biri esa qirrani bir tomonga qo‘shadi." data-stdin="a">
+  <script type="text/plain" class="kod">
+from collections import deque
+qirralar = [("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"), ("d", "e")]
+graf = {}
+for x, y in qirralar:
+    graf.setdefault(x, []).append(y)
+    graf.setdefault(y, [])
+s = input()
+navbat = deque([s])
+tartib = []
+while navbat:
+    u = navbat.pop()
+    tartib.append(u)
+    for v in graf[u]:
+        navbat.append(v)
+print(" ".join(tartib))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"a","out":"a b c d e","nom":"a dan"},{"in":"e","out":"e d b c a","nom":"e dan (teskari yo‘nalish ham kerak!)"},{"in":"c","out":"c a d b e","nom":"c dan"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+qirralar = [("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"), ("d", "e")]
+graf = {}
+for x, y in qirralar:
+    graf.setdefault(x, []).append(y)
+    graf.setdefault(y, []).append(x)
+s = input()
+tashrif = {s}
+navbat = deque([s])
+tartib = []
+while navbat:
+    u = navbat.popleft()
+    tartib.append(u)
+    for v in graf[u]:
+        if v not in tashrif:
+            tashrif.add(v)
+            navbat.append(v)
+print(" ".join(tartib))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Graf G = (V, E): uchlar va qirralar. Turlari: yo‘naltirilgan / yo‘naltirilmagan, vaznli / vaznsiz.</li>
+    <li>Σ deg(v) = 2m — yo‘naltirilmagan grafda darajalar yig‘indisi juft.</li>
+    <li>Ifodalash: matritsa O(n²), qo‘shnilik ro‘yxati O(n + m) — siyrak graflarda ro‘yxat.</li>
+    <li>BFS — navbat, qatlam-qatlam, vaznsiz grafda eng qisqa yo‘l.</li>
+    <li>DFS — stek/rekursiya, chuqurga, orqaga qaytish. Ikkalasi ham O(n + m).</li>
+    <li>Tashrif buyurilganlarni <code>set</code> da belgilang — aks holda cheksiz sikl.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">👥</span><b>«Siz bilishingiz mumkin bo‘lgan odamlar»</b>Ijtimoiy tarmoq sizdan BFS bo‘yicha 2 qadam uzoqdagi odamlarni taklif qiladi — do‘stlaringizning do‘stlari.</div>
+    <div><span class="e">🚇</span><b>Metro</b>Bekatlar orasidagi eng kam bekatli marshrut — vaznsiz grafda BFS.</div>
+    <div><span class="e">📖</span><b>Lug‘at</b>Sinonimlar grafida DFS bilan bitta «ma’no oilasi»ga kiruvchi barcha so‘zlar topiladi.</div>
+    <div><span class="e">🎮</span><b>O‘yinlar</b>Labirint generatorlari DFS bilan yo‘lak «qazadi», dushman personaj esa BFS bilan sizga yo‘l topadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"BFS navbat, DFS esa stek tamoyiliga asoslanadi.","a":true,"e":"BFS — FIFO (birinchi kelgan birinchi chiqadi), DFS — LIFO."},
+   {"s":"DFS vaznsiz grafda har doim eng qisqa yo‘lni topadi.","a":false,"e":"DFS birinchi topgan yo‘l uzun bo‘lishi mumkin. Eng qisqa yo‘lni BFS kafolatlaydi."},
+   {"s":"10 000 uchli, har uchda ~5 qo‘shnisi bor graf uchun qo‘shnilik matritsasi tejamkor.","a":false,"e":"Matritsa 100 million katak oladi, ularning 99,95% i nol. Qo‘shnilik ro‘yxati ~50 000 yozuv."},
+   {"s":"Yo‘naltirilmagan grafning qo‘shnilik matritsasi simmetrik bo‘ladi.","a":true,"e":"A–B qirrasi bo‘lsa, M[A][B] = M[B][A] = 1."},
+   {"s":"BFS va DFS ning vaqt murakkabligi qo‘shnilik ro‘yxatida O(n + m).","a":true,"e":"Har bir uch bir marta navbatga/stekka tushadi, har bir qirra bir (yoki ikki) marta ko‘riladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Barcha topshiriqlarda graf bitta qatorda qirralar ko‘rinishida beriladi: <code>a-b a-c b-d</code> (yo‘naltirilmagan). Qo‘shnilar kiritilgan tartibda saqlanadi. <code>input()</code> ni taklifsiz yozing va <b>🧪 Tekshirish</b> tugmasini bosing.</p>
+
+  <div class="w-py" data-title="1. Uchlar darajalari" data-trace data-desc="Qirralar qatori kiritiladi. Har bir uchni alifbo tartibida «uch: daraja» ko‘rinishida chiqaring." data-stdin="kitob-daftar kitob-qalam daftar-maktab">
+  <script type="text/plain" class="kod">
+qirralar = input().split()
+daraja = {}
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob-daftar kitob-qalam daftar-maktab","out":"daftar: 2\nkitob: 2\nmaktab: 1\nqalam: 1"},{"in":"a-b a-c a-d b-c","out":"a: 3\nb: 2\nc: 2\nd: 1"},{"in":"x-y","out":"x: 1\ny: 1"}]</script>
+  <script type="text/plain" class="yechim">
+qirralar = input().split()
+daraja = {}
+for q in qirralar:
+    a, b = q.split("-")
+    daraja[a] = daraja.get(a, 0) + 1
+    daraja[b] = daraja.get(b, 0) + 1
+for u in sorted(daraja):
+    print(f"{u}: {daraja[u]}")
+  </script></div>
+
+  <div class="w-py" data-title="2. BFS tartibi" data-trace data-desc="1-qator — qirralar, 2-qator — boshlang‘ich uch. BFS tartibini bo‘sh joy bilan ajratib chiqaring." data-stdin="a-b a-c b-d c-e d-f\na">
+  <script type="text/plain" class="kod">
+from collections import deque
+qirralar = input().split()
+s = input()
+graf = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"a-b a-c b-d c-e d-f\na","out":"a b c d e f"},{"in":"a-b a-c b-d c-e d-f\nd","out":"d b f a c e"},{"in":"non-osh osh-choy non-choy choy-shakar\nshakar","out":"shakar choy osh non"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+qirralar = input().split()
+s = input()
+graf = {}
+for q in qirralar:
+    a, b = q.split("-")
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+tashrif = {s}
+navbat = deque([s])
+tartib = []
+while navbat:
+    u = navbat.popleft()
+    tartib.append(u)
+    for v in graf[u]:
+        if v not in tashrif:
+            tashrif.add(v)
+            navbat.append(v)
+print(" ".join(tartib))
+  </script></div>
+
+  <div class="w-py" data-title="3. DFS tartibi (rekursiv)" data-trace data-desc="Xuddi shu kiritish, lekin rekursiv DFS tartibini chiqaring (qo‘shnilar kiritilgan tartibda ko‘riladi)." data-stdin="a-b a-c b-d c-e d-f\na">
+  <script type="text/plain" class="kod">
+qirralar = input().split()
+s = input()
+graf = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"a-b a-c b-d c-e d-f\na","out":"a b d f c e"},{"in":"a-b a-c b-d c-e d-f\nc","out":"c a b d f e"},{"in":"1-2 1-3 2-3 3-4\n1","out":"1 2 3 4"}]</script>
+  <script type="text/plain" class="yechim">
+qirralar = input().split()
+s = input()
+graf = {}
+for q in qirralar:
+    a, b = q.split("-")
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+tartib = []
+tashrif = set()
+def dfs(u):
+    tashrif.add(u)
+    tartib.append(u)
+    for v in graf[u]:
+        if v not in tashrif:
+            dfs(v)
+dfs(s)
+print(" ".join(tartib))
+  </script></div>
+
+  <div class="w-py" data-title="4. Eng qisqa masofa" data-trace data-desc="1-qator — qirralar, 2-qator — ikki uch (bo‘sh joy bilan). Ular orasidagi eng qisqa yo‘l uzunligini (qirralar sonini) chiqaring; yo‘l bo‘lmasa −1." data-stdin="a-b b-c c-d a-e e-d x-y\na d">
+  <script type="text/plain" class="kod">
+from collections import deque
+qirralar = input().split()
+s, t = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"a-b b-c c-d a-e e-d x-y\na d","out":"2"},{"in":"a-b b-c c-d a-e e-d x-y\na x","out":"-1","nom":"boshqa komponenta"},{"in":"a-b b-c c-d\nc c","out":"0","nom":"o‘zi o‘ziga"},{"in":"a-b b-c c-d d-e\na e","out":"4"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+qirralar = input().split()
+s, t = input().split()
+graf = {}
+for q in qirralar:
+    a, b = q.split("-")
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+masofa = {s: 0}
+navbat = deque([s])
+while navbat:
+    u = navbat.popleft()
+    for v in graf.get(u, []):
+        if v not in masofa:
+            masofa[v] = masofa[u] + 1
+            navbat.append(v)
+print(masofa.get(t, -1))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Graf qanday juftlik bilan beriladi?","o":["G = (V, E) — uchlar va qirralar to‘plami","G = (n, m) — ikki son","G = (ildiz, barglar)","G = (kalit, qiymat)"],"a":0,"e":"V — vertex (uchlar), E — edge (qirralar)."},
+   {"q":"Yo‘naltirilmagan grafda 6 ta qirra bor. Darajalar yig‘indisi nechaga teng?","o":["12","6","3","36"],"a":0,"e":"Σ deg = 2m = 12."},
+   {"q":"Instagram’dagi obunalar tarmog‘i qanday graf?","o":["Yo‘naltirilgan","Yo‘naltirilmagan","Daraxt","Vaznli, yo‘naltirilmagan"],"a":0,"e":"Obuna bir tomonlama bo‘lishi mumkin — qirraning yo‘nalishi bor."},
+   {"q":"n uchli grafning qo‘shnilik matritsasi qancha xotira oladi?","o":["O(n²)","O(n)","O(n + m)","O(log n)"],"a":0,"e":"n × n jadval."},
+   {"q":"Siyrak katta graf (masalan, so‘zlar tarmog‘i) uchun eng mos ifodalash qaysi?","o":["Qo‘shnilik ro‘yxati","Qo‘shnilik matritsasi","Faqat rasm","Uchlar ro‘yxati"],"a":0,"e":"Faqat mavjud qirralar saqlanadi: O(n + m)."},
+   {"q":"BFS qaysi ma’lumotlar tuzilmasidan foydalanadi?","o":["Navbat (FIFO)","Stek (LIFO)","Xesh-jadval","Ikkilik daraxt"],"a":0,"e":"Avval kelganlar avval qayta ishlanadi — qatlam-qatlam kengayish."},
+   {"q":"Graf: A-B, A-C, B-D, C-D. A dan BFS tartibi (qo‘shnilar alifbo tartibida)?","o":["A B C D","A B D C","A C D B","A D B C"],"a":0,"e":"Avval A ning qo‘shnilari B, C; keyin ularning ko‘rilmagan qo‘shnisi D."},
+   {"q":"Xuddi shu grafda A dan rekursiv DFS tartibi?","o":["A B D C","A B C D","A C B D","A D C B"],"a":0,"e":"A → B → D (B ning qo‘shnisi) → D dan C ga (ko‘rilmagan) → C."},
+   {"q":"Vaznsiz grafda eng qisqa yo‘lni qaysi algoritm kafolatli topadi?","o":["BFS","DFS","Ikkalasi ham","Hech biri"],"a":0,"e":"BFS uchlarni masofa o‘sish tartibida ochadi."},
+   {"q":"BFS/DFS da tashrif buyurilgan uchlar belgilanmasa nima bo‘ladi?","o":["Siklli grafda algoritm cheksiz aylanadi","Algoritm tezroq ishlaydi","Natija o‘zgarmaydi","Faqat xotira kamroq ketadi"],"a":0,"e":"A → B → A → B … — sikldan chiqib bo‘lmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Graf nima? Uchlar va qirralarga hayotiy misollar keltiring.</summary><p>G = (V, E) — uchlar va ularni bog‘lovchi qirralar to‘plami. Misollar: bekatlar va peregonlar (metro), foydalanuvchilar va do‘stlik (Telegram), so‘zlar va ma’nodoshlik (sinonimlar lug‘ati).</p></details>
+    <details class="qa"><summary>Yo‘naltirilgan, yo‘naltirilmagan va vaznli graflarning farqi nimada?</summary><p>Yo‘naltirilganda qirra strelka (A → B), yo‘naltirilmaganda ikki tomonlama bog‘lanish. Vaznli grafda har qirraga son (masofa, vaqt, narx) biriktiriladi.</p></details>
+    <details class="qa"><summary>Uch darajasi nima? Qo‘l berib ko‘rishish lemmasini tushuntiring.</summary><p>Uchga tutashgan qirralar soni. Yo‘naltirilmagan grafda Σ deg(v) = 2m, chunki har bir qirra ikki uchning darajasiga hissa qo‘shadi; shuning uchun toq darajali uchlar soni juft.</p></details>
+    <details class="qa"><summary>Yo‘l, sikl va bog‘lanishli graf tushunchalarini izohlang.</summary><p>Yo‘l — qirralar bo‘ylab ketma-ket uchlar; sikl — boshlanish va tugash uchi bir xil yo‘l; bog‘lanishli graf — istalgan ikki uch orasida yo‘l mavjud.</p></details>
+    <details class="qa"><summary>Qo‘shnilik matritsasi va qo‘shnilik ro‘yxatini xotira va tezlik bo‘yicha taqqoslang.</summary><p>Matritsa O(n²) xotira, qirra borligini O(1) da tekshiradi. Ro‘yxat O(n + m) xotira, qo‘shnilarni O(deg) da aylanadi. Siyrak graflarda ro‘yxat afzal.</p></details>
+    <details class="qa"><summary>Python’da grafni qanday saqlash qulay?</summary><p>Lug‘at: kalit — uch, qiymat — qo‘shnilar ro‘yxati yoki to‘plami. Yo‘naltirilmagan qirra ikkala uchning ro‘yxatiga qo‘shiladi.</p></details>
+    <details class="qa"><summary>BFS algoritmining ishlash tartibini tushuntiring.</summary><p>Boshlang‘ich uch belgilanib navbatga qo‘yiladi. Navbat bo‘sh bo‘lmaguncha: boshidan uch olinadi, uning ko‘rilmagan qo‘shnilari belgilanib navbat oxiriga qo‘shiladi. Natija — masofa bo‘yicha qatlam-qatlam aylanish.</p></details>
+    <details class="qa"><summary>DFS ni rekursiya bilan va stek bilan qanday yozish mumkin?</summary><p>Rekursiv: uchni belgila, har bir ko‘rilmagan qo‘shni uchun funksiyani qayta chaqir. Stekli: stekdan uch ol, ko‘rilgan bo‘lsa o‘tkazib yubor, aks holda belgila va qo‘shnilarini (teskari tartibda) stekka qo‘y.</p></details>
+    <details class="qa"><summary>Nega BFS vaznsiz grafda eng qisqa yo‘lni beradi?</summary><p>U uchlarni masofasi o‘sish tartibida ochadi: avval 1 qadamdagilar, keyin 2 qadamdagilar… Uch birinchi ochilgan payt — unga eng qisqa yo‘l bilan yetilgan payt.</p></details>
+    <details class="qa"><summary>BFS va DFS ning vaqt murakkabligi qancha va nima uchun?</summary><p>O(n + m): har bir uch bir marta qayta ishlanadi, har bir qirra qo‘shnilar ro‘yxatida bir (yoki yo‘naltirilmaganda ikki) marta ko‘riladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ma’lumotlarni izlash va ularga mos algoritm tanlash»</b> (6 soat). Bu darsga bog‘lab: grafda izlash masalasini qo‘yish, BFS yoki DFS dan mosini asoslab tanlash va Python’da amalga oshirish.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi grafni qog‘ozda chizing (kamida 8 uch, 10 qirra), uning qo‘shnilik matritsasi va qo‘shnilik ro‘yxatini yozing.</li>
+    <li>Masala uchun qaysi algoritm (BFS yoki DFS) mos ekanini 3–4 gapda asoslang.</li>
+    <li>Python’da grafni lug‘at ko‘rinishida quring va algoritmni yozing; natijani qo‘lda bajarilgan (qog‘ozdagi) natija bilan solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Toshkent metrosining 10 ta bekatidan graf tuzing; «Chilonzor» dan «Amir Temur xiyoboni» gacha eng kam bekatli yo‘lni BFS bilan toping.","Guruhingizdagi 10 talabaning «kim kim bilan Telegram’da yozishadi» grafini tuzing; berilgan talabadan 2 qadam uzoqdagilarni (do‘stning do‘sti) BFS bilan toping.","15 ta so‘zdan sinonimlar grafini tuzing; DFS bilan ma’nodosh so‘zlar guruhlarini (komponentalarni) ajrating.","Farg‘ona vodiysining 10 ta tumani markazidan yo‘llar grafini tuzing; ikki tuman orasidagi eng kam oraliq punktli yo‘lni toping.","Universitet binosi xonalari va yo‘laklar grafini (kamida 10 xona) tuzing; kirish eshigidan barcha xonalarni aylanib chiqish tartibini BFS va DFS bilan solishtiring.","10 ta veb-sahifa va ular orasidagi havolalarning yo‘naltirilgan grafini tuzing; bosh sahifadan qaysi sahifalarga yetib bo‘lmasligini aniqlang.","«Meva – olma – qizil – rang …» kabi assotsiatsiyalar grafini (12 so‘z) tuzing; ikki so‘z orasidagi eng qisqa assotsiativ zanjirni toping.","8×8 katakli labirintni graf sifatida ifodalang (devorlar — qirra yo‘q); kirishdan chiqishga eng qisqa yo‘lni BFS bilan toping.","Fanlar orasidagi «avval o‘qilishi kerak» munosabatining yo‘naltirilgan grafini (10 fan) tuzing; DFS bilan sikl yo‘qligini tekshiring.","O‘zbekiston viloyatlari markazlari grafini (qo‘shni viloyatlar bog‘langan) tuzing; Nukusdan har bir markazgacha nechta «viloyat chegarasi» kesib o‘tilishini BFS bilan hisoblang.","Kitoblar va mualliflar grafini tuzing (uch — kitob yoki muallif); berilgan muallif bilan hammualliflik orqali bog‘langan barcha mualliflarni toping.","Futbol jamoasi o‘yinchilari orasidagi paslar yo‘naltirilgan grafini (11 o‘yinchi) tuzing; darvozabondan hujumchigacha eng kam pasli zanjirni toping."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Graf to‘g‘ri modellashtirilgan: uchlar/qirralar ma’nosi, matritsa va ro‘yxat</td><td>1</td></tr>
+    <tr><td>Algoritm tanlovi asoslangan (BFS yoki DFS — nima uchun)</td><td>1</td></tr>
+    <tr><td>Python dasturi xatosiz ishlaydi, natija to‘g‘ri</td><td>2</td></tr>
+    <tr><td>Qo‘lda bajarilgan tekshiruv va kod izohlari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Graf</b>G = (V, E): uchlar va qirralar. Universal model — yo‘llar, do‘stlar, so‘zlar.</div>
+    <div><b>Turlari</b>Yo‘naltirilgan / yo‘naltirilmagan, vaznli / vaznsiz; daraxt — siklsiz bog‘lanishli graf.</div>
+    <div><b>Daraja</b>Σ deg(v) = 2m — qo‘l berib ko‘rishish lemmasi.</div>
+    <div><b>Ifodalash</b>Matritsa O(n²), qo‘shnilik ro‘yxati O(n + m), qirralar ro‘yxati O(m).</div>
+    <div><b>Python’da</b>Lug‘at + ro‘yxat (yoki set); yo‘naltirilmagan qirra — ikki tomonga.</div>
+    <div><b>BFS</b>Navbat (deque), qatlam-qatlam, vaznsiz grafda eng qisqa yo‘l.</div>
+    <div><b>DFS</b>Stek yoki rekursiya, chuqurga va orqaga qaytish.</div>
+    <div><b>Tashrif</b>Ko‘rilgan uchlarni set’da belgilang — sikllardan himoya. Ikkala algoritm O(n + m).</div>
+  </div>
+</section>

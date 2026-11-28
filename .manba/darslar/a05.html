@@ -1,0 +1,614 @@
+<!--meta
+{
+  "lead": "Ikkita dastur bir xil javob beradi — lekin biri butun romanni bir soniyada tahlil qiladi, ikkinchisi esa soatlab «o‘ylaydi». Bugungi laboratoriyada siz algoritm ishini <b>amallar soni</b> va <b>o‘lchangan vaqt</b> bilan baholaysiz, «ikkilantirish tajribasi» orqali murakkablik sinfini aniqlaysiz va matn bilan ishlovchi algoritmlarni (takroriy so‘zlar, chastota, anagramma) bir-biri bilan poygaga qo‘yasiz.",
+  "goals": [
+    "dastur fragmentining vaqt murakkabligini (O(1), O(log n), O(n), O(n log n), O(n²)) sikllar tuzilishiga qarab aniqlay olasiz",
+    "amallar hisoblagichi yordamida algoritmning qadamlar sonini o‘lchay olasiz",
+    "ikkilantirish tajribasi (T(2n)/T(n)) orqali murakkablikni empirik baholay olasiz",
+    "Python’dagi «yashirin» qimmat amallarni (list ichida in, count, insert(0)) taniy olasiz",
+    "bitta matn masalasi uchun bir nechta algoritmni vaqt va xotira bo‘yicha taqqoslay olasiz",
+    "O(n²) yechimni lug‘at/to‘plam yordamida O(n) ga tezlashtira olasiz"
+  ],
+  "z": "Tez emas — aqlli",
+  "pyto": "Bugun soat bilan emas, <b>o‘sish</b> bilan o‘ylaymiz: «n ikki barobar oshsa, vaqt necha barobar oshadi?» Bu bitta savol algoritmning butun xarakterini ochib beradi 👾"
+}
+-->
+<div class="hook"><b class="q">Nega bir dastur 1 000 so‘zda chaqmoqdek, 100 000 so‘zda esa «qotib qoladi»?</b><p>Talaba matndagi takroriy so‘zlarni topuvchi dastur yozdi: har bir so‘zni qolgan barcha so‘zlar bilan solishtiradi. Inshoda (500 so‘z) — bir zumda. Butun romanga qo‘ygandi — kompyuter «o‘ylab qoldi». Sabab: so‘zlar 100 barobar ko‘paysa, solishtirishlar <b>10 000 barobar</b> ko‘payadi. Bu — O(n²) ning «yashirin portlashi». Bugun uni o‘lchashni, oldindan ko‘rishni va zararsizlantirishni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Vaqt murakkabligi","d":"Algoritm bajaradigan elementar amallar sonining kirish hajmi n ga bog‘liqligi."},
+   {"t":"Xotira murakkabligi","d":"Algoritm qo‘shimcha egallaydigan xotiraning n ga bog‘liqligi. Ko‘pincha vaqt bilan «almashinadi»."},
+   {"t":"O-katta (Big-O) belgisi","d":"O‘sishning yuqori chegarasi: o‘zgarmas ko‘paytuvchilar va kichik hadlar tashlab yuboriladi. 3n² + 5n + 7 → O(n²)."},
+   {"t":"Elementar amal","d":"Vaqti n ga bog‘liq bo‘lmagan amal: taqqoslash, qo‘shish, indeks bo‘yicha o‘qish, lug‘atdan olish (o‘rtacha)."},
+   {"t":"Eng yomon holat","d":"n o‘lchamli barcha kirishlar ichida eng ko‘p amal talab qiladigani. Kafolat beradi."},
+   {"t":"Empirik tahlil","d":"Algoritmni turli n larda ishga tushirib, vaqtini o‘lchash orqali baholash."},
+   {"t":"Ikkilantirish tajribasi","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
+   {"t":"Hapaks (hapax legomenon)","d":"Matnda faqat bir marta uchragan so‘z. Korpus lingvistikasida lug‘at boyligi ko‘rsatkichi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">Algoritmlarning vaqt va xotira murakkabligini nazariy (amallarni sanash) va empirik (vaqtni o‘lchash) usullarda baholash, matnni qayta ishlash algoritmlarini taqqoslab, samaraliroq variantni tanlash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter, shu sahifadagi brauzer Python’i va JS simulyatorlar. Ixtiyoriy: Python 3.10+ (o‘lchovlarni o‘z kompyuteringizda takrorlash uchun), elektron jadval (grafik chizish uchun).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Murakkablik poygasi»da har bir sinfning o‘sishini kuzating.</li>
+    <li>5.1-bo‘limdagi amallar hisoblagichi va ikkilantirish tajribasini bajaring, natijalarni jadvalga yozing.</li>
+    <li>5.2-bo‘limda uchta matn algoritmini o‘lchab, taqqoslash jadvalini to‘ldiring.</li>
+    <li>6 ta mustaqil topshiriqni bajarib, testdan o‘tkazing; boss level’da O(n²) ni O(n) ga aylantiring.</li>
+    <li>Hisobot tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul va ish maqsadi</li>
+    <li data-pts="1">Ikkilantirish tajribasi jadvali (n, T(n), T(2n)/T(n)) va xulosa: qaysi murakkablik sinfi</li>
+    <li data-pts="1">Uch xil «takroriy so‘zlar» algoritmining o‘lchov natijalari va grafigi</li>
+    <li data-pts="1">Mustaqil topshiriqlar kodi va har birining O(…) bahosi</li>
+    <li data-pts="1">Xotira va vaqt o‘rtasidagi murosaga (trade-off) misol va xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Asosiy murakkablik sinflari (3-ma’ruzadan)</div>
+  <table><thead><tr><th>Sinf</th><th>Nomi</th><th>n ×2 bo‘lsa, vaqt</th><th>Kod belgisi</th><th>Matn misoli</th></tr></thead><tbody>
+    <tr><td>O(1)</td><td>o‘zgarmas</td><td>o‘zgarmaydi</td><td>siklsiz</td><td><code>sozlar[0]</code>, <code>"va" in stop_toplam</code></td></tr>
+    <tr><td>O(log n)</td><td>logarifmik</td><td>+1 qadam</td><td>har qadamda n ikkiga bo‘linadi</td><td>saralangan lug‘atda ikkilik izlash</td></tr>
+    <tr><td>O(n)</td><td>chiziqli</td><td>×2</td><td>bitta sikl</td><td>so‘zlarni sanash, eng uzun so‘z</td></tr>
+    <tr><td>O(n log n)</td><td>chiziqli-logarifmik</td><td>×2 dan biroz ko‘p</td><td><code>sorted()</code></td><td>so‘zlarni alifbo bo‘yicha saralash</td></tr>
+    <tr><td>O(n²)</td><td>kvadratik</td><td>×4</td><td>ichma-ich ikki sikl</td><td>har so‘zni har so‘z bilan solishtirish</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Baholash qoidalari</h4><ul class="clean">
+      <li>Ketma-ket bloklar — <b>qo‘shiladi</b>, eng kattasi qoladi: O(n) + O(n²) = O(n²).</li>
+      <li>Ichma-ich sikllar — <b>ko‘paytiriladi</b>: n × n = O(n²).</li>
+      <li>O‘zgarmaslar tashlanadi: O(3n) = O(n), O(n/2) = O(n).</li>
+      <li>Sikl ichidagi funksiya chaqiruvining narxini ham hisoblang!</li>
+    </ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Python’dagi «yashirin» sikllar</h4><ul class="clean">
+      <li><code>x in royxat</code>, <code>royxat.count(x)</code>, <code>royxat.index(x)</code> — O(n)</li>
+      <li><code>royxat.insert(0, x)</code>, <code>royxat.pop(0)</code> — O(n)</li>
+      <li><code>sorted(s)</code> — O(n log n)</li>
+      <li><code>x in toplam</code>, <code>lugat[x]</code> — o‘rtacha O(1) ✅</li>
+    </ul></div>
+  </div>
+  <div class="callout note"><span class="ct">Xotira ham resurs</span><p>Tezlik ko‘pincha xotira hisobiga olinadi. To‘plam (set) <code>in</code> ni O(1) qiladi, lekin u xuddi shu so‘zlarning ro‘yxatidan bir necha barobar ko‘p joy egallaydi (xesh-jadval bo‘sh kataklar bilan ishlaydi). Pastdagi kod buni ko‘rsatadi. Algoritm tanlash — vaqt va xotira o‘rtasidagi <b>murosa</b> (trade-off).</p></div>
+  <div class="w-py" data-title="Ro‘yxat va to‘plam: xotira narxi" data-desc="n ni o‘zgartiring. Raqamlar konteynerning o‘zini (havolalar jadvalini) ko‘rsatadi — so‘zlarning o‘zi alohida joy oladi.">
+  <script type="text/plain" class="kod">
+import sys
+n = 10000
+sozlar = ["soz" + str(i) for i in range(n)]
+r = list(sozlar)
+t = set(sozlar)
+d = {s: 0 for s in sozlar}
+print(f"list : {sys.getsizeof(r):>8} bayt")
+print(f"set  : {sys.getsizeof(t):>8} bayt  (≈ {sys.getsizeof(t) / sys.getsizeof(r):.1f} × list)")
+print(f"dict : {sys.getsizeof(d):>8} bayt")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Murakkablikni baholash" data-sub="5.1-mavzu">
+  <h2>Algoritmlar murakkabligini baholash</h2>
+  <p class="lead-p">Murakkablikni ikki yo‘l bilan baholaymiz: <b>nazariy</b> — kodga qarab amallarni sanaymiz; <b>empirik</b> — ishga tushirib, vaqtni o‘lchaymiz. Yaxshi muhandis ikkalasini ham qiladi va natijalar mos kelishini tekshiradi.</p>
+
+  <h3>Simulyator: murakkablik poygasi 👾</h3>
+  <p>Oltita «poygachi» — oltita murakkablik sinfi. n ni tanlang va <b>START</b> bosing. Kompyuter sekundiga 10 million amal bajaradi deb olamiz. Kim marraga birinchi yetadi — va kim umuman yeta olmaydi? Pastdagi grafikda funksiyalarning o‘sishi ko‘rinadi (logarifmik masshtabni yoqib ko‘ring).</p>
+  <div class="card" id="a05-race">
+    <style>
+      #a05-race .a05-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
+      #a05-race .a05-n{font:700 .8rem 'Press Start 2P',monospace;color:var(--accent)}
+      #a05-race .a05-lane{display:grid;grid-template-columns:96px 1fr 150px;gap:8px;align-items:center;margin:5px 0}
+      #a05-race .a05-lane b{font:700 .62rem 'Press Start 2P',monospace}
+      #a05-race .a05-track{position:relative;height:26px;background:repeating-linear-gradient(90deg,var(--code-bg) 0 14px,#141a2e 14px 16px);border:2px solid var(--line-2)}
+      #a05-race .a05-car{position:absolute;top:2px;left:0;width:20px;height:18px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.35)}
+      #a05-race .a05-fin{position:absolute;right:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(0deg,#fff 0 4px,#101014 4px 8px)}
+      #a05-race .a05-t{font:.78rem var(--f-mono);color:var(--text-2)}
+      #a05-race canvas{width:100%;height:260px;display:block;margin-top:12px;background:var(--code-bg);border:2px solid var(--accent)}
+      @media (max-width:560px){#a05-race .a05-lane{grid-template-columns:70px 1fr;}#a05-race .a05-t{grid-column:1/3}}
+    </style>
+    <h4 style="margin-top:0">🏁 Murakkablik poygasi</h4>
+    <div class="a05-row"><span>n =</span><span class="a05-n">1000</span><input type="range" class="a05-sl" min="0" max="60" value="30" style="flex:1;min-width:180px" aria-label="n"><button class="btn sm primary a05-go" type="button">▶ START</button><label><input type="checkbox" class="a05-log"> log masshtab</label></div>
+    <div class="a05-lanes"></div>
+    <canvas class="a05-cv" width="900" height="260"></canvas>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-race'); if(!w) return;
+    var F=[['O(1)','#00E436',function(n){return 1;}],['O(log n)','#29ADFF',function(n){return Math.max(1,Math.log2(n));}],['O(n)','#FFEC27',function(n){return n;}],['O(n log n)','#FFA300',function(n){return n*Math.max(1,Math.log2(n));}],['O(n²)','#FF77A8',function(n){return n*n;}],['O(2ⁿ)','#FF004D',function(n){return Math.pow(2,Math.min(n,1024));}]];
+    var lanes=w.querySelector('.a05-lanes'), cv=w.querySelector('.a05-cv'), ctx=cv.getContext('2d'), raf=null;
+    F.forEach(function(f,i){ var d=document.createElement('div'); d.className='a05-lane'; d.innerHTML='<b style="color:'+f[1]+'">'+f[0]+'</b><div class="a05-track"><div class="a05-fin"></div><div class="a05-car" style="background:'+f[1]+'"></div></div><span class="a05-t"></span>'; lanes.appendChild(d); });
+    function nVal(){ var v=+w.querySelector('.a05-sl').value; return Math.round(Math.pow(10,v/10)); }
+    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'koinot yoshidan ko‘p 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
+    function fmt(x){ return x>1e15?x.toExponential(1):Math.round(x).toLocaleString('ru-RU'); }
+    function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' amal · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
+    function go(){ if(raf) cancelAnimationFrame(raf); var n=nVal(), T=F.map(function(f){ return f[2](n)/1e7; }), t0=performance.now(), cars=w.querySelectorAll('.a05-car'), VT=2;
+      // haqiqiy 4 soniya = virtual VT soniya (logarifmik vaqt shkalasi)
+      (function fr(){ var el=(performance.now()-t0)/4000, virt=Math.pow(10,-7+el*(7+Math.log10(VT)));
+        cars.forEach(function(c,i){ var p=Math.min(1,virt/T[i]); c.style.left='calc('+(p*100)+'% - '+(p*26)+'px)'; });
+        if(el<1) raf=requestAnimationFrame(fr); })(); }
+    function chart(){ var W=cv.width,H=cv.height,N=Math.max(2,nVal()),lg=w.querySelector('.a05-log').checked; ctx.clearRect(0,0,W,H);
+      ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; for(var g=0;g<=4;g++){ ctx.beginPath(); ctx.moveTo(40,10+g*(H-40)/4); ctx.lineTo(W-10,10+g*(H-40)/4); ctx.stroke(); }
+      var ymax=lg?Math.log10(Math.max(10,N*N)):N*Math.max(1,Math.log2(N))*1.1;
+      F.forEach(function(f){ ctx.strokeStyle=f[1]; ctx.lineWidth=3; ctx.beginPath(); for(var px=0;px<=200;px++){ var n=1+(N-1)*px/200, v=f[2](n); v=lg?Math.log10(Math.max(1,v)):v; var x=40+(W-50)*px/200, y=H-30-(H-40)*Math.min(1,v/ymax); if(px===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);} ctx.stroke(); });
+      ctx.fillStyle='#B8B8C8'; ctx.font='14px "IBM Plex Mono",monospace'; ctx.fillText('n = 1',40,H-8); ctx.fillText('n = '+N.toLocaleString('ru-RU'),W-150,H-8); ctx.fillText(lg?'amallar (log₁₀)':'amallar',46,24); }
+    w.querySelector('.a05-sl').addEventListener('input',info); w.querySelector('.a05-log').addEventListener('change',chart); w.querySelector('.a05-go').addEventListener('click',go);
+    info();
+  })();
+  </script>
+  <p>Tajriba: n = 10 da O(2ⁿ) hali yuguradi, n = 100 da esa uning vaqti koinot yoshidan ham oshib ketadi. O(n²) n = 1000 da 0,1 soniya, n = 1 000 000 da — 1 kundan ko‘p. Xuddi shu n da O(n log n) 2 soniyadan kam. <b>Algoritm tanlash — kompyuterni almashtirishdan kuchliroq.</b></p>
+
+  <h3>Namunaviy topshiriq 1. Amallarni sanash</h3>
+  <p><b>Shart:</b> uch xil sikl tuzilmasida ichki amal necha marta bajarilishini sanang va formulasini toping.</p>
+  <ol class="steps">
+    <li><div class="st-title">Hisoblagich qo‘shamiz</div><p>Kodga <code>amal += 1</code> qatorini «eng ichki» joyga qo‘yamiz — bu «instrumentatsiya» deyiladi.</p></li>
+    <li><div class="st-title">Bir nechta n da ishga tushiramiz</div><p>n = 8, 16, 32, 64 — har safar ikki barobar.</p></li>
+    <li><div class="st-title">Formulani topamiz</div><p>A: n; B: n(n−1)/2 (har juftlik bir marta — n² ning yarmi, lekin baribir O(n²)); C: ⌊log₂n⌋ + 1.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: amallar hisoblagichi" data-trace data-desc="Jadvaldagi raqamlar nisbatiga qarang: n ×2 bo‘lganda A ×2, B ≈ ×4, C esa +1.">
+  <script type="text/plain" class="kod">
+def A(n):                       # bitta sikl
+    amal = 0
+    for i in range(n):
+        amal += 1
+    return amal
+
+def B(n):                       # har juftlik bir marta
+    amal = 0
+    for i in range(n):
+        for j in range(i + 1, n):
+            amal += 1
+    return amal
+
+def C(n):                       # har qadamda ikkiga bo‘lish
+    amal = 0
+    while n >= 1:
+        n //= 2
+        amal += 1
+    return amal
+
+print(f"{'n':>4} {'A: O(n)':>8} {'B: O(n²)':>9} {'C: O(log n)':>12}")
+for n in [8, 16, 32, 64]:
+    print(f"{n:>4} {A(n):>8} {B(n):>9} {C(n):>12}")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Ikkilantirish tajribasi</h3>
+  <p><b>Shart:</b> «takroriy so‘z bormi?» masalasining sodda (ichma-ich sikl) yechimini turli n da o‘lchab, murakkablik sinfini empirik aniqlang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Eng yomon holatni tayyorlang</div><p>Takrorsiz so‘zlar ro‘yxati — algoritm oxirigacha ishlashga majbur (barcha juftliklar tekshiriladi).</p></li>
+    <li><div class="st-title">Vaqtni o‘lchang</div><p><code>time.perf_counter()</code> — eng aniq soat. O‘lchashdan oldin va keyin qiymat olinadi, farqi — vaqt.</p></li>
+    <li><div class="st-title">Nisbatni hisoblang</div><p>T(2n) / T(n) ≈ 4 bo‘lsa — O(n²). Kichik n da o‘lchov «shovqinli» bo‘ladi, shuning uchun bir necha qiymatga qarang.</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 2: ikkilantirish tajribasi" data-desc="Bir necha marta ishga tushiring — vaqtlar biroz farq qiladi, lekin nisbat 4 atrofida turadi. Brauzerda Python sekinroq ishlaydi, bu normal.">
+  <script type="text/plain" class="kod">
+import time
+
+def takror_bormi(sozlar):              # O(n²)
+    for i in range(len(sozlar)):
+        for j in range(i + 1, len(sozlar)):
+            if sozlar[i] == sozlar[j]:
+                return True
+    return False
+
+oldingi = None
+print(f"{'n':>6} {'T(n), ms':>10} {'T(2n)/T(n)':>11}")
+for n in [250, 500, 1000, 2000]:
+    sozlar = ["so‘z" + str(i) for i in range(n)]      # takrorsiz — eng yomon holat
+    t0 = time.perf_counter()
+    takror_bormi(sozlar)
+    t = (time.perf_counter() - t0) * 1000
+    nisbat = f"{t / oldingi:.2f}" if oldingi else "—"
+    print(f"{n:>6} {t:>10.2f} {nisbat:>11}")
+    oldingi = t
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Koddan murakkablikni «o‘qish»</h3>
+  <p>Ishga tushirmasdan, faqat kodga qarab bahoni bering. Har bir fragment uchun: nechta sikl? ichma-ichmi? sikl ichida «yashirin sikl» bormi?</p>
+  <div class="w-match" data-title="Kod → murakkablik" data-desc="sozlar — n ta so‘zli ro‘yxat, T — to‘plam, L — lug‘at."><script type="application/json">
+  [["<code>sozlar[-1]</code>","O(1)"],["<code>for s in sozlar: if s in T: k += 1</code>","O(n)"],["<code>for s in sozlar: if sozlar.count(s) &gt; 1: …</code>","O(n²)"],["<code>sorted(sozlar)</code>","O(n log n)"],["<code>while n &gt; 1: n //= 2</code>","O(log n)"]]
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: yashirin narx"><script type="application/json">
+  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"Murakkablik qanday?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> ro‘yxatda chiziqli izlaydi — har bir so‘z uchun m tagacha taqqoslash.","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
+   {"t":"Teskari yig‘ish","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"Murakkablik?","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"Har bir insert(0) mavjud elementlarning hammasini suradi: 0 + 1 + … + (n−1) ≈ n²/2.","more":"To‘g‘risi: <code>append</code> + oxirida <code>reverse()</code> — O(n)."},
+   {"t":"Saralab, keyin izlash","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"Umumiy murakkablik?","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n) — kattasi qoladi.","more":"Saralangan ro‘yxatda bir xil so‘zlar yonma-yon turadi — qo‘shnilarni solishtirish yetarli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Matn algoritmlarini taqqoslash" data-sub="5.2-mavzu">
+  <h2>Matnni qayta ishlash algoritmlarini taqqoslash</h2>
+  <p class="lead-p">Endi bitta masalani uch xil usulda yechib, ularni poygaga qo‘yamiz. Masala korpus lingvistikasidan: <b>matndagi takroriy so‘zlarni topish</b>.</p>
+  <div class="table-wrap"><div class="cap">5.2-jadval. «Takroriy so‘zlar» uchun uch algoritm</div>
+  <table><thead><tr><th>Algoritm</th><th>G‘oya</th><th>Vaqt</th><th>Qo‘shimcha xotira</th></tr></thead><tbody>
+    <tr><td>A. Ichma-ich sikl</td><td>har so‘zni keyingi barcha so‘zlar bilan solishtirish</td><td>O(n²)</td><td>O(1)</td></tr>
+    <tr><td>B. Saralash + qo‘shnilar</td><td>saralangandan so‘ng bir xil so‘zlar yonma-yon</td><td>O(n log n)</td><td>O(n) (nusxa)</td></tr>
+    <tr><td>C. To‘plam (set)</td><td>«ko‘rilganlar» to‘plamida bormi?</td><td>O(n)</td><td>O(n)</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 4. Uch algoritmni yozish va o‘lchash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Bir xil natija</div><p>Avval uchala funksiya <b>bir xil javob</b> berishini tekshiring — tez, lekin noto‘g‘ri algoritm keraksiz.</p></li>
+    <li><div class="st-title">Bir xil sharoit</div><p>Bir xil ma’lumot, bir xil n, bir necha marta o‘lchash.</p></li>
+    <li><div class="st-title">Xulosa</div><p>Qaysi n dan boshlab farq sezilarli bo‘ladi? Qaysi algoritm xotirani tejaydi?</p></li>
+  </ol>
+  <div class="w-py" data-tez data-title="Namuna 4: uch algoritm poygasi" data-rows="20" data-desc="n ni 500, 2000, 4000 qilib ko‘ring. A algoritmi uchun n ni juda katta qilmang — brauzer kutib qoladi.">
+  <script type="text/plain" class="kod">
+import time, random
+
+def A(sozlar):                                  # O(n²)
+    takror = set()
+    for i in range(len(sozlar)):
+        for j in range(i + 1, len(sozlar)):
+            if sozlar[i] == sozlar[j]:
+                takror.add(sozlar[i])
+    return takror
+
+def B(sozlar):                                  # O(n log n)
+    s = sorted(sozlar)
+    return {s[i] for i in range(len(s) - 1) if s[i] == s[i + 1]}
+
+def C(sozlar):                                  # O(n)
+    korilgan, takror = set(), set()
+    for x in sozlar:
+        if x in korilgan:
+            takror.add(x)
+        korilgan.add(x)
+    return takror
+
+random.seed(1)
+BOGIN = ["ka", "ki", "to", "bo", "ma", "li", "sa", "ro", "qa", "nu"]
+n = 2000
+sozlar = ["".join(random.choice(BOGIN) for _ in range(3)) for _ in range(n)]
+
+natijalar = {}
+for nom, f in [("A  O(n²)     ", A), ("B  O(n log n)", B), ("C  O(n)      ", C)]:
+    t0 = time.perf_counter()
+    natijalar[nom] = f(sozlar)
+    print(f"{nom}: {(time.perf_counter() - t0) * 1000:8.2f} ms")
+print("Javoblar bir xilmi?", len({frozenset(v) for v in natijalar.values()}) == 1)
+print("Takroriy so‘zlar soni:", len(natijalar["C  O(n)      "]))
+  </script></div>
+
+  <h3>Simulyator: brauzer laboratoriyasi 👾</h3>
+  <p>Xuddi shu uch algoritm JavaScript’da yozilgan va brauzeringizda <b>haqiqatan o‘lchanadi</b>. «O‘lchash»ni bosing: n 1000 dan 16 000 gacha ikki barobardan oshadi. Jadvaldagi T(2n)/T(n) ustuniga qarang — nazariya bilan mos keladimi? (A algoritmi katta n da juda sekin bo‘lgani uchun 8000 da to‘xtatiladi.)</p>
+  <div class="card" id="a05-lab">
+    <style>
+      #a05-lab table{width:100%;border-collapse:collapse;font:.85rem var(--f-mono)}
+      #a05-lab td,#a05-lab th{border:1px solid var(--line-2);padding:5px 8px;text-align:right}
+      #a05-lab th{font:700 .55rem 'Press Start 2P',monospace;color:var(--accent);text-align:center}
+      #a05-lab .a05-bars{display:grid;grid-template-columns:80px 1fr;gap:6px;align-items:center;margin-top:12px;font:.8rem var(--f-mono)}
+      #a05-lab .a05-bar{height:16px;min-width:2px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.3)}
+      #a05-lab .a05-st{margin-top:8px;font:700 .6rem 'Press Start 2P',monospace;color:#00E436}
+    </style>
+    <h4 style="margin-top:0">⏱ Haqiqiy o‘lchov: takroriy so‘zlarni topish</h4>
+    <button class="btn sm primary a05-run" type="button">▶ O‘lchash</button>
+    <div class="a05-st">TAYYOR</div>
+    <div class="table-wrap" style="margin-top:8px"><table><thead><tr><th>n</th><th>A, ms</th><th>A nisbat</th><th>B, ms</th><th>B nisbat</th><th>C, ms</th><th>C nisbat</th></tr></thead><tbody class="a05-tb"><tr><td colspan="7" style="text-align:center">— hali o‘lchanmagan —</td></tr></tbody></table></div>
+    <div class="a05-bars"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-lab'); if(!w) return;
+    var BG=['ka','ki','to','bo','ma','li','sa','ro','qa','nu','da','te','yo','shu','cha','g‘i','o‘q','ng'];
+    function gen(n){ var x=7, r=[]; for(var i=0;i<n;i++){ var s=''; for(var k=0;k<3;k++){ x=(x*1103515245+12345)%2147483648; s+=BG[(x>>>16)%BG.length]; } r.push(s);} return r; }
+    function A(a){ var t=new Set(); for(var i=0;i<a.length;i++) for(var j=i+1;j<a.length;j++) if(a[i]===a[j]) t.add(a[i]); return t.size; }
+    function B(a){ var s=a.slice().sort(), t=new Set(); for(var i=0;i<s.length-1;i++) if(s[i]===s[i+1]) t.add(s[i]); return t.size; }
+    function C(a){ var k=new Set(), t=new Set(); for(var i=0;i<a.length;i++){ if(k.has(a[i])) t.add(a[i]); k.add(a[i]); } return t.size; }
+    function olch(f,a){ var rep=f===A?1:20, t0=performance.now(), r; for(var i=0;i<rep;i++) r=f(a); return {t:(performance.now()-t0)/rep,r:r}; }
+    w.querySelector('.a05-run').addEventListener('click',function(){
+      var btn=this; btn.disabled=true; var tb=w.querySelector('.a05-tb'); tb.innerHTML=''; var N=[1000,2000,4000,8000,16000], k=0, prev=null, last=null, st=w.querySelector('.a05-st');
+      (function nx(){
+        if(k>=N.length){ btn.disabled=false; st.textContent='TAYYOR ✔ — nisbatlar: A ≈ 4, B ≈ 2+, C ≈ 2'; bars(last); return; }
+        var n=N[k], a=gen(n); st.textContent='O‘LCHANMOQDA: n = '+n+' …';
+        setTimeout(function(){
+          var ra=n<=8000?olch(A,a):null, rb=olch(B,a), rc=olch(C,a);
+          var ok=(!ra||ra.r===rc.r)&&rb.r===rc.r;
+          function c(x,p){ return x?'<td>'+x.t.toFixed(2)+'</td><td>'+(p&&p.t>0.01?(x.t/p.t).toFixed(2):'—')+'</td>':'<td>—</td><td>⛔</td>'; }
+          tb.insertAdjacentHTML('beforeend','<tr><td>'+n+(ok?'':' ⚠')+'</td>'+c(ra,prev&&prev.a)+c(rb,prev&&prev.b)+c(rc,prev&&prev.c)+'</tr>');
+          prev={a:ra,b:rb,c:rc}; if(ra) last={n:n,a:ra.t,b:rb.t,c:rc.t}; k++; nx();
+        },30);
+      })();
+    });
+    function bars(L){ if(!L) return; var m=Math.max(L.a,L.b,L.c), h=w.querySelector('.a05-bars'); h.innerHTML='<span>n = '+L.n+'</span><span></span>';
+      [['A O(n²)',L.a,'#FF77A8'],['B n log n',L.b,'#FFA300'],['C O(n)',L.c,'#00E436']].forEach(function(r){ h.insertAdjacentHTML('beforeend','<span>'+r[0]+'</span><div><div class="a05-bar" style="width:'+Math.max(0.5,r[1]/m*100)+'%;background:'+r[2]+'"></div>'+r[1].toFixed(2)+' ms</div>'); }); }
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Nega nisbatlar aniq 2 yoki 4 emas?</span><p>Haqiqiy kompyuterda kesh xotira, JIT-kompilyator, axlat yig‘uvchi (garbage collector) va fon jarayonlari vaqtga «shovqin» qo‘shadi. Kichik n da bu shovqin katta. Shuning uchun empirik tahlilda: (1) bir necha marta o‘lchanadi; (2) yetarlicha katta n olinadi; (3) aniq raqamga emas, <b>tendensiyaga</b> qaraladi.</p></div>
+
+  <h3>Namunaviy topshiriq 5. Chastota lug‘ati: count() vs dict</h3>
+  <p><b>Shart:</b> matndagi har bir so‘zning necha marta uchrashini toping. Ikki yechimni solishtiring.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Sekin: O(n·u)</h4><pre class="code">natija = {}
+<span class="tk">for</span> s <span class="tk">in</span> <span class="tb">set</span>(sozlar):
+    natija[s] = sozlar.count(s)</pre><p style="margin:0">u — noyob so‘zlar soni. Har bir <code>count</code> butun ro‘yxatni aylanadi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Tez: O(n)</h4><pre class="code">natija = {}
+<span class="tk">for</span> s <span class="tk">in</span> sozlar:
+    natija[s] = natija.get(s, <span class="tn">0</span>) + <span class="tn">1</span></pre><p style="margin:0">Ro‘yxat bir marta aylanadi; lug‘atga murojaat — o‘rtacha O(1).</p></div>
+  </div>
+  <div class="w-py" data-title="Namuna 5: chastota — ikki usul" data-desc="u (noyob so‘zlar) ko‘payganda farq qanday o‘zgaradi? BOGIN ro‘yxatiga yangi bo‘g‘inlar qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+import time, random
+random.seed(5)
+BOGIN = ["ka", "ki", "to", "bo", "ma", "li", "sa", "ro", "qa", "nu", "da", "te"]
+sozlar = ["".join(random.choice(BOGIN) for _ in range(2)) for _ in range(20000)]
+
+t0 = time.perf_counter()
+sekin = {s: sozlar.count(s) for s in set(sozlar)}
+t1 = time.perf_counter()
+tez = {}
+for s in sozlar:
+    tez[s] = tez.get(s, 0) + 1
+t2 = time.perf_counter()
+
+print("n =", len(sozlar), "| noyob u =", len(tez))
+print(f"count() : {(t1 - t0) * 1000:8.1f} ms")
+print(f"dict    : {(t2 - t1) * 1000:8.1f} ms")
+print("Natijalar bir xil:", sekin == tez)
+print("Eng ko‘p:", sorted(tez.items(), key=lambda p: -p[1])[:3])
+  </script></div>
+  <div class="callout tip"><span class="ct">Kasbiy maslahat</span><p>Python’da chastota uchun tayyor vosita bor: <code>from collections import Counter</code>; <code>Counter(sozlar).most_common(3)</code>. U ichida xuddi shu O(n) lug‘at algoritmini ishlatadi. Lekin laboratoriyada avval o‘zingiz yozing — keyin Counter’ning qadri biladi 🙂</p></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">6 ta topshiriq. Ba’zi testlarda n juda katta — sekin algoritm vaqt chegarasidan o‘tolmaydi. Bu ataylab: <b>murakkablikni hisobga olib yozing!</b></p>
+
+  <div class="w-py" data-title="1. Juftliklar soni" data-desc="n kiritiladi (n ≤ 10⁶). n ta so‘zdan barcha juftliklarni bir martadan solishtiruvchi algoritm nechta taqqoslash qiladi? «Taqqoslashlar: X» chiqaring. Diqqat: katta n uchun ichma-ich sikl ulgurmaydi — formulani toping!" data-stdin="4">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4","out":"Taqqoslashlar: 6"},{"in":"1","out":"Taqqoslashlar: 0"},{"in":"1000","out":"Taqqoslashlar: 499500"},{"in":"1000000","out":"Taqqoslashlar: 499999500000","nom":"n = 10⁶ — faqat formula ulguradi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+print("Taqqoslashlar:", n * (n - 1) // 2)
+  </script></div>
+
+  <div class="w-py" data-title="2. Ikkilik izlash qadamlari" data-desc="Saralangan lug‘atda n ta so‘z bor. Ikkilik izlash eng yomon holda nechta taqqoslash qiladi? Bu ⌊log₂n⌋ + 1 ga teng. math modulisiz, n ni 2 ga bo‘lib boruvchi sikl bilan hisoblang. «Qadamlar: K» chiqaring." data-stdin="1000">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"1000","out":"Qadamlar: 10"},{"in":"1","out":"Qadamlar: 1"},{"in":"8","out":"Qadamlar: 4"},{"in":"7","out":"Qadamlar: 3"},{"in":"100000","out":"Qadamlar: 17"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+k = 0
+while n >= 1:
+    n //= 2
+    k += 1
+print("Qadamlar:", k)
+  </script></div>
+
+  <div class="w-py" data-title="3. Kesishish nuqtasi" data-desc="A algoritmi a·n·log₂n amal, B algoritmi n² amal bajaradi (a — butun son). Kichik n da B tezroq bo‘lishi mumkin. A qat’iy tezroq (a·n·log₂n &lt; n²) bo‘ladigan eng kichik n ≥ 2 ni toping. «n = …» chiqaring. math.log2 dan foydalaning." data-stdin="10">
+  <script type="text/plain" class="kod">
+import math
+a = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"n = 59"},{"in":"1","out":"n = 2"},{"in":"2","out":"n = 5"},{"in":"5","out":"n = 23"},{"in":"50","out":"n = 439"}]</script>
+  <script type="text/plain" class="yechim">
+import math
+a = int(input())
+n = 2
+while not (a * n * math.log2(n) < n * n):
+    n += 1
+print("n =", n)
+  </script></div>
+
+  <div class="w-py" data-title="4. Takroriy so‘zlar — O(n)" data-desc="Kichik harflardagi matn kiritiladi. Kamida ikki marta uchragan so‘zlarni ular birinchi marta uchragan tartibda, bittadan, bo‘sh joy bilan chiqaring; bo‘lmasa — «Takror yo‘q». count() ishlatmang — to‘plam yoki lug‘atdan foydalaning." data-stdin="men kitob va sen kitob va men">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob va men","out":"men kitob va"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"a b b a a","out":"a b","nom":"tartib — birinchi uchrash bo‘yicha"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+sanoq = {}
+for s in sozlar:
+    sanoq[s] = sanoq.get(s, 0) + 1
+natija = []
+chiqdi = set()
+for s in sozlar:
+    if sanoq[s] >= 2 and s not in chiqdi:
+        natija.append(s)
+        chiqdi.add(s)
+print(" ".join(natija) if natija else "Takror yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="5. Top-3 so‘z" data-desc="Kichik harflardagi matn kiritiladi. Eng ko‘p uchragan 3 ta so‘zni «so‘z: soni» ko‘rinishida alohida qatorlarda chiqaring: soni kamayish tartibida, teng bo‘lsa — alifbo bo‘yicha. Noyob so‘zlar 3 tadan kam bo‘lsa — borini." data-stdin="a b a c b a d">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"a b a c b a d","out":"a: 3\nb: 2\nc: 1"},{"in":"kitob kitob","out":"kitob: 2"},{"in":"non suv non choy suv olma","out":"non: 2\nsuv: 2\nchoy: 1"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+sanoq = {}
+for s in sozlar:
+    sanoq[s] = sanoq.get(s, 0) + 1
+top = sorted(sanoq.items(), key=lambda p: (-p[1], p[0]))[:3]
+for s, k in top:
+    print(f"{s}: {k}")
+  </script></div>
+
+  <div class="w-py" data-title="6. Anagramma — O(k)" data-desc="Ikki so‘z kiritiladi. Ular anagramma bo‘lsa (bir xil harflardan, bir xil miqdorda tuzilgan) — «Anagramma», aks holda — «Anagramma emas». sorted() ishlatmay, harflarni lug‘atda sanab, O(k) da yeching." data-stdin="kitob\nbotik">
+  <script type="text/plain" class="kod">
+a = input()
+b = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nbotik","out":"Anagramma"},{"in":"olma\nlola","out":"Anagramma emas"},{"in":"tol\ntola","out":"Anagramma emas","nom":"uzunlik har xil"},{"in":"kun\nnuk","out":"Anagramma"},{"in":"aab\nabb","out":"Anagramma emas","nom":"miqdor farqli"}]</script>
+  <script type="text/plain" class="yechim">
+a = input()
+b = input()
+sanoq = {}
+for h in a:
+    sanoq[h] = sanoq.get(h, 0) + 1
+for h in b:
+    sanoq[h] = sanoq.get(h, 0) - 1
+if all(v == 0 for v in sanoq.values()):
+    print("Anagramma")
+else:
+    print("Anagramma emas")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bitta kichik n da o‘lchab xulosa chiqarish</td><td>shovqin tufayli noto‘g‘ri sinf</td><td>bir necha n, ikkilantirish, takroriy o‘lchov</td></tr>
+    <tr><td>Bitta sikl = O(n) deb o‘ylash</td><td>sikl ichidagi <code>count</code>, <code>in list</code> e’tibordan chetda</td><td>har bir qatorning narxini so‘rang</td></tr>
+    <tr><td>O‘lchov ichiga ma’lumot tayyorlashni qo‘shish</td><td>algoritm emas, generator o‘lchanadi</td><td>ma’lumotni <code>perf_counter()</code> dan oldin tayyorlang</td></tr>
+    <tr><td>Eng yaxshi holatda o‘lchash</td><td>«tez» degan yolg‘on xulosa (takror boshida topilsa)</td><td>eng yomon holatni tayyorlang</td></tr>
+    <tr><td>O(2n) yoki O(n²/2) deb yozish</td><td>o‘zgarmaslar qoldirilgan</td><td>O(n), O(n²)</td></tr>
+    <tr><td>Xotirani hisobga olmaslik</td><td>katta korpusda MemoryError</td><td>vaqt–xotira murosasini baholang</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: noyob so‘zlar ulushi" data-desc="Matn kiritiladi. Dastur faqat bir marta uchragan so‘zlar (hapakslar) sonini va ularning barcha so‘zlarga nisbatini foizda (1 xona aniqlik) chiqarishi kerak: «Hapakslar: K (P%)». Hozir kod 2 ta xato qiladi va O(n²) ishlaydi — xatolarni tuzating va O(n) ga keltiring." data-stdin="men kitob va sen kitob o‘qiymiz">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+k = 0
+for s in sozlar:
+    if sozlar.count(s) == 1:
+        k =+ 1
+print(f"Hapakslar: {k} ({k / len(sozlar) * 100:.1f}%)")
+print("Jami:", len(sozlar))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob o‘qiymiz","out":"Hapakslar: 4 (66.7%)"},{"in":"a a a","out":"Hapakslar: 0 (0.0%)"},{"in":"bir","out":"Hapakslar: 1 (100.0%)"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+sanoq = {}
+for s in sozlar:
+    sanoq[s] = sanoq.get(s, 0) + 1
+k = 0
+for v in sanoq.values():
+    if v == 1:
+        k += 1
+print(f"Hapakslar: {k} ({k / len(sozlar) * 100:.1f}%)")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: 200 000 so‘zli korpus</h3>
+    <p>Sizga sun’iy korpus generatori berilgan: <code>korpus(n)</code> n ta «so‘z» qaytaradi. n kiritiladi (200 000 gacha). To‘rt qator chiqaring: <code>Tokenlar: n</code>, <code>Noyob: u</code>, <code>Top-3: s1 (k1), s2 (k2), s3 (k3)</code> (soni kamayish, teng bo‘lsa alifbo bo‘yicha) va <code>Hapaks: h</code> (bir marta uchraganlar soni). <span class="xp">+70 XP</span></p>
+    <p><b>Diqqat:</b> <code>count()</code> bilan yozilgan yechim n = 200 000 da daqiqalab ishlaydi va testdan o‘tmaydi. Bitta lug‘at va bitta sikl — boss’ni yengishning kaliti.</p>
+    <div class="w-py" data-tez data-title="Korpus statistikasi" data-stdin="1000" data-rows="22">
+    <script type="text/plain" class="kod">
+def korpus(n):
+    BOG = ["ka", "ki", "to", "bo", "ma", "li", "sa", "ro", "qa", "nu", "da", "te"]
+    x = 2026
+    sozlar = []
+    for _ in range(n):
+        x = (x * 1103515245 + 12345) % 2147483648
+        k = 1 + (x >> 16) % 3
+        y = x >> 18
+        s = ""
+        for _ in range(k):
+            s += BOG[y % 12]
+            y //= 12
+        sozlar.append(s)
+    return sozlar
+
+n = int(input())
+sozlar = korpus(n)
+# statistikani hisoblang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"10","out":"Tokenlar: 10\nNoyob: 10\nTop-3: boqanu (1), daka (1), dali (1)\nHapaks: 10","nom":"hammasi teng — alifbo"},{"in":"1000","out":"Tokenlar: 1000\nNoyob: 428\nTop-3: ka (55), nu (36), bo (31)\nHapaks: 300"},{"in":"50000","out":"Tokenlar: 50000\nNoyob: 1881\nTop-3: nu (2091), ka (2081), bo (2071)\nHapaks: 11"},{"in":"200000","out":"Tokenlar: 200000\nNoyob: 1884\nTop-3: bo (8415), ka (8329), sa (8299)\nHapaks: 0","nom":"katta korpus — tezlik sinovi"}]</script>
+    <script type="text/plain" class="yechim">
+def korpus(n):
+    BOG = ["ka", "ki", "to", "bo", "ma", "li", "sa", "ro", "qa", "nu", "da", "te"]
+    x = 2026
+    sozlar = []
+    for _ in range(n):
+        x = (x * 1103515245 + 12345) % 2147483648
+        k = 1 + (x >> 16) % 3
+        y = x >> 18
+        s = ""
+        for _ in range(k):
+            s += BOG[y % 12]
+            y //= 12
+        sozlar.append(s)
+    return sozlar
+
+n = int(input())
+sozlar = korpus(n)
+sanoq = {}
+for s in sozlar:
+    sanoq[s] = sanoq.get(s, 0) + 1
+top = sorted(sanoq.items(), key=lambda p: (-p[1], p[0]))[:3]
+hapaks = 0
+for v in sanoq.values():
+    if v == 1:
+        hapaks += 1
+print("Tokenlar:", len(sozlar))
+print("Noyob:", len(sanoq))
+print("Top-3:", ", ".join(f"{s} ({k})" for s, k in top))
+print("Hapaks:", hapaks)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Ikkilantirish tajribasida T(2n)/T(n) ≈ 4 chiqdi. Algoritm qaysi sinfga tegishli?","o":["O(n²)","O(n)","O(log n)","O(2ⁿ)"],"a":0,"e":"(2n)² / n² = 4."},
+   {"q":"<code>for s in sozlar: if s in stop_royxat: …</code> (n ta so‘z, m ta stop-so‘z) murakkabligi?","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"Ro‘yxatdagi in — O(m), n marta takrorlanadi."},
+   {"q":"Qaysi biri matndagi so‘zlar chastotasini O(n) da topadi?","o":["Lug‘at: <code>d[s] = d.get(s, 0) + 1</code>","Har bir noyob so‘z uchun <code>count()</code>","Ichma-ich sikl bilan solishtirish","Har gal ro‘yxatni saralash"],"a":0,"e":"Bitta o‘tish, lug‘at amallari o‘rtacha O(1)."},
+   {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"Ketma-ket bloklarda eng kattasi qoladi."},
+   {"q":"To‘plam ishlatib takroriy so‘zlarni O(n) da topishning «narxi» nima?","o":["Qo‘shimcha O(n) xotira","Natija noto‘g‘ri bo‘lishi","O(n²) vaqt","Faqat saralangan matnda ishlashi"],"a":0,"e":"Vaqt tejaladi, lekin «ko‘rilganlar» to‘plami uchun xotira sarflanadi — murosa."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Algoritm murakkabligini baholashning nazariy va empirik usullari farqi nimada?</summary><p>Nazariy — kod tuzilishidan amallar sonini n ga bog‘liq formula sifatida topish; empirik — turli n larda ishga tushirib, vaqtni o‘lchash va o‘sish tendensiyasini kuzatish.</p></details>
+    <details class="qa"><summary>Ikkilantirish tajribasi qanday o‘tkaziladi va natijasi qanday talqin qilinadi?</summary><p>n ni ketma-ket ikki barobar oshirib, T(2n)/T(n) hisoblanadi: ~1 — O(1), ~2 — O(n), biroz ko‘p — O(n log n), ~4 — O(n²).</p></details>
+    <details class="qa"><summary>Ichma-ich va ketma-ket sikllarning murakkabligi qanday hisoblanadi?</summary><p>Ichma-ich — ko‘paytiriladi (n·m), ketma-ket — qo‘shiladi va eng kattasi qoladi.</p></details>
+    <details class="qa"><summary>Python’dagi qaysi amallar «yashirin sikl» hisoblanadi?</summary><p>Ro‘yxatda <code>in</code>, <code>count</code>, <code>index</code>, <code>remove</code>, <code>insert(0)</code>, <code>pop(0)</code> — O(n); <code>sorted</code> — O(n log n).</p></details>
+    <details class="qa"><summary>Takroriy so‘zlarni topishning uch algoritmini taqqoslang.</summary><p>Ichma-ich sikl — O(n²), xotira O(1); saralash + qo‘shnilar — O(n log n); to‘plam — O(n), lekin O(n) qo‘shimcha xotira.</p></details>
+    <details class="qa"><summary>Vaqt va xotira o‘rtasidagi murosa (trade-off) nima? Misol keltiring.</summary><p>Tezlik uchun qo‘shimcha xotira sarflash: to‘plam/lug‘at ro‘yxatdan ko‘p joy oladi, lekin izlashni O(1) qiladi.</p></details>
+    <details class="qa"><summary>Empirik o‘lchovlarda qanday xatolarga yo‘l qo‘yiladi?</summary><p>Juda kichik n, bitta o‘lchov, eng yaxshi holatda sinash, ma’lumot tayyorlashni ham o‘lchab yuborish.</p></details>
+    <details class="qa"><summary>Nega o‘zgarmas ko‘paytuvchilar O-belgida tashlanadi, lekin amalda ular ham muhim?</summary><p>Katta n da o‘sish tezligi hal qiluvchi. Ammo kichik n da 100·n log n algoritm n² dan sekin bo‘lishi mumkin — kesishish nuqtasi shuni ko‘rsatadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Algoritmlarning xotira sarfini baholash va turli algoritmlarni taqqoslash»</b> (6 soat). Variantingizdagi masalani kamida ikki xil algoritm bilan yeching, har birining vaqt va xotira murakkabligini nazariy baholang, so‘ng n = 1000, 2000, 4000, 8000 da o‘lchab, jadval va grafik bilan taqqoslang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Matndagi takroriy so‘zlarni topish: ichma-ich sikl va to‘plam.",
+   "So‘zlar chastotasi: count() va lug‘at; noyob so‘zlar soni oshganda farqni tahlil qiling.",
+   "Stop-so‘zlarni olib tashlash: stop-so‘zlar ro‘yxatda va to‘plamda saqlanganda.",
+   "Gapni teskari o‘girish: insert(0) bilan va append + reverse bilan.",
+   "Saralangan so‘zlar ro‘yxatida izlash: chiziqli va ikkilik izlash (qadamlar sonini ham sanang).",
+   "Ikki matndagi umumiy so‘zlar: ichma-ich sikl va to‘plamlar kesishmasi.",
+   "Anagrammalar guruhlari: har juftni solishtirish va «saralangan harflar» kaliti bo‘yicha lug‘at.",
+   "Eng uzun takrorlanmas harflar ketma-ketligi: barcha qism satrlarni tekshirish va «sirpanuvchi oyna».",
+   "So‘zlarni alifbo tartibida saralash: o‘zingiz yozgan pufakchali saralash va sorted().",
+   "Matnda berilgan so‘zning barcha o‘rinlarini topish: har safar index() va bitta o‘tish.",
+   "Matnni yig‘ish: siklda s += soz va \" \".join(royxat) — vaqt va xotira bo‘yicha.",
+   "Palindrom so‘zlarni topish: har so‘zni teskari satr bilan solishtirish va ikki ko‘rsatkich (indeks) usuli."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ikkala algoritm to‘g‘ri ishlaydi va bir xil natija beradi</td><td>2</td></tr>
+    <tr><td>Vaqt va xotira murakkabligi nazariy asoslangan</td><td>1</td></tr>
+    <tr><td>O‘lchov jadvali (kamida 4 ta n) va grafik bor</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi holatda qaysi algoritm afzal, trade-off tahlili</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki ko‘z</b>Nazariy (amallarni sanash) va empirik (vaqtni o‘lchash) baholar bir-birini tekshiradi.</div>
+    <div><b>Ikkilantirish</b>T(2n)/T(n): ~1 → O(1), ~2 → O(n), ~4 → O(n²).</div>
+    <div><b>Qoidalar</b>Ichma-ich — ko‘paytiriladi, ketma-ket — kattasi qoladi, o‘zgarmaslar tashlanadi.</div>
+    <div><b>Yashirin narx</b>list da in/count/insert(0) — O(n); set/dict da in — O(1).</div>
+    <div><b>Takroriy so‘zlar</b>O(n²) → O(n log n) → O(n): sikl, saralash, to‘plam.</div>
+    <div><b>Chastota</b>Lug‘at bilan bitta o‘tish — O(n). count() bilan — O(n·u).</div>
+    <div><b>Murosa</b>Tezlik ko‘pincha xotira evaziga olinadi — ikkalasini ham baholang.</div>
+  </div>
+</section>

@@ -1,0 +1,612 @@
+<!--meta
+{
+  "lead": "Telegram bot xabaringizdan telefon raqamini, sanani yoki summani qanday «ilib» oladi? Imlo tekshiruvchi «kitoblarimizda» so‘zini qanday qilib «kitob + lar + imiz + da» ga ajratadi? Javob — ikki kuchli vosita: <b>muntazam ifodalar</b> (regex) va <b>chekli avtomatlar</b>. Bugun ular bir tanganing ikki tomoni ekanini ko‘rasiz: har bir muntazam ifoda ichida kichik «arkada mashinasi» — avtomat ishlaydi.",
+  "goals": [
+    "muntazam ifodaning asosiy elementlari (belgilar sinfi, kvantifikatorlar, langarlar, guruhlar) bilan matndan so‘z, son, sana, telefon raqamini ajrata olasiz",
+    "Python’ning re modulidagi findall, search, fullmatch, sub, split funksiyalaridan foydalana olasiz",
+    "chekli avtomatni beshlik (Q, Σ, δ, q₀, F) orqali ta’riflab, holatlar diagrammasini o‘qiy va chiza olasiz",
+    "deterministik chekli avtomatning ishlash algoritmini Python’da (lug‘at orqali) yoza olasiz",
+    "muntazam ifoda va chekli avtomat o‘rtasidagi bog‘liqlikni (Klini teoremasi) tushuntira olasiz",
+    "o‘zbek so‘zlarini muntazam ifodalar va avtomatlar yordamida morfemalarga ajratib, qo‘shimchalar tartibini tekshira olasiz"
+  ],
+  "z": "Regex = avtomat",
+  "pyto": "Muntazam ifodani o‘qishni o‘rganish — yangi alifboni o‘rganishga o‘xshaydi: <code>\\d{2}\\.\\d{2}\\.\\d{4}</code> avval sirli ko‘rinadi, 15 daqiqadan keyin esa «ikki raqam, nuqta, ikki raqam, nuqta, to‘rt raqam — sana!» deb o‘qiysiz. Pleygraunddagi tayyor andozalarni bosib, nima o‘zgarishini kuzating."
+}
+-->
+<div class="hook"><b class="q">Qanday qilib 1 soniyada 10 000 ta xabardan barcha telefon raqamlarini ajratib olish mumkin?</b><p>Raqamlar har xil yozilgan: <code>+998 90 123-45-67</code>, <code>90 1234567</code>, <code>+998901234567</code>… Har bir variant uchun <code>if</code> yozib chiqish — kunlar ishi. Bitta qatorli muntazam ifoda esa buni bir zumda bajaradi:<br><code>(\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}</code>.<br>Bugun shu «sehrli qator»ni o‘qish, yozish va uning ichida ishlaydigan <b>avtomat</b>ni ko‘rishni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Muntazam ifoda (regular expression, regex)","d":"Satrlar to‘plamini (tilni) tavsiflovchi andoza tili. Masalan, <code>\\d+</code> — «bir yoki undan ko‘p raqam»."},
+   {"t":"Metabelgi","d":"Maxsus ma’noli belgi: <code>. * + ? ^ $ [ ] ( ) { } | \\</code>. Oddiy belgi sifatida ishlatish uchun oldiga <code>\\</code> qo‘yiladi: <code>\\.</code>."},
+   {"t":"Belgilar sinfi","d":"Bir pozitsiyadagi mumkin bo‘lgan belgilar: <code>[aeiou]</code> — unli, <code>[^0-9]</code> — raqam emas, <code>\\d</code>, <code>\\w</code>, <code>\\s</code>."},
+   {"t":"Kvantifikator","d":"Takrorlanish soni: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 yoki 1), <code>{n,m}</code> (n dan m gacha)."},
+   {"t":"Langar (anchor)","d":"Pozitsiyani bildiradi, belgi «yemaydi»: <code>^</code> — boshi, <code>$</code> — oxiri, <code>\\b</code> — so‘z chegarasi."},
+   {"t":"Guruh","d":"<code>( )</code> ichidagi qism: kvantifikatorni butun guruhga qo‘llash va topilgan bo‘lakni alohida olish uchun. Nomli guruh: <code>(?P&lt;yil&gt;\\d{4})</code>."},
+   {"t":"Chekli avtomat (finite automaton)","d":"Chekli sondagi holatlarga ega mashina: belgini o‘qib, o‘tish qoidasi bo‘yicha yangi holatga o‘tadi. So‘z oxirida qabul qiluvchi holatda bo‘lsa — so‘z qabul qilinadi."},
+   {"t":"DFA va NFA","d":"Deterministik avtomatda har bir (holat, belgi) uchun aniq bitta o‘tish bor. Nodeterministikda bir nechta yoki ε-o‘tish bo‘lishi mumkin. Ikkalasi bir xil tillarni taniydi."},
+   {"t":"Klini teoremasi","d":"Muntazam ifoda bilan tavsiflanadigan tillar to‘plami chekli avtomat taniydigan tillar to‘plamiga aynan teng (S. Klini, 1956)."},
+   {"t":"Morfotaktika","d":"So‘zda morfemalar (o‘zak, qo‘shimchalar) qaysi tartibda kelishini belgilovchi qoidalar. O‘zbek otlarida: o‘zak → ko‘plik → egalik → kelishik."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Muntazam ifodalar" data-sub="14.1-mavzu">
+  <h2>Muntazam ifodalar va ularning matnlarni qayta ishlashdagi o‘rni</h2>
+  <p class="lead-p">13-ma’ruzada biz <b>aniq</b> andozani (masalan, «ananas») izladik. Lekin ko‘pincha bizga aniq satr emas, <b>satrlar turi</b> kerak: «har qanday sana», «har qanday telefon raqami», «-lar bilan tugaydigan har qanday so‘z». Bunday «andozalar oilasi»ni ixcham yozish tili — <b>muntazam ifodalar</b>.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Muntazam ifoda</strong> — alifbo belgilaridan <b>birlashtirish</b> (ketma-ket yozish), <b>tanlash</b> (<code>|</code>) va <b>takrorlash</b> (<code>*</code>) amallari yordamida qurilgan, satrlar to‘plamini tavsiflovchi formula. Amalda ularga qulaylik uchun belgilar sinflari, kvantifikatorlar va langarlar qo‘shilgan.</p></div>
+  <p>G‘oyani 1950-yillarda matematik Stiven Klini nerv tarmoqlari va avtomatlar nazariyasi doirasida taklif qilgan. Ken Tompson esa 1960-yillar oxirida uni matn muharririga joylab, keyin mashhur <code>grep</code> dasturiga olib kirdi. Bugun regex deyarli barcha dasturlash tillarida, Word/VS Code’dagi «Topish va almashtirish»da, ma’lumotlar bazalarida va har bir NLP loyihasida ishlatiladi.</p>
+
+  <h3>Regex alifbosi: 15 ta asosiy element</h3>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Muntazam ifodalarning asosiy elementlari</div>
+  <table><thead><tr><th>Element</th><th>Ma’nosi</th><th>Misol</th><th>Mos keladi</th></tr></thead><tbody>
+    <tr><td><code>abc</code></td><td>aynan shu belgilar ketma-ket</td><td><code>lar</code></td><td>kitob<b>lar</b></td></tr>
+    <tr><td><code>.</code></td><td>yangi qatordan boshqa har qanday belgi</td><td><code>k.t</code></td><td>kat, kit, k7t</td></tr>
+    <tr><td><code>[ ]</code></td><td>sinfdagi bitta belgi</td><td><code>[aeiou]</code></td><td>bitta unli</td></tr>
+    <tr><td><code>[^ ]</code></td><td>sinfda <b>yo‘q</b> bitta belgi</td><td><code>[^aeiou]</code></td><td>unli bo‘lmagan belgi</td></tr>
+    <tr><td><code>\d</code>, <code>\w</code>, <code>\s</code></td><td>raqam; harf/raqam/_; bo‘shliq</td><td><code>\d\d</code></td><td>21, 05</td></tr>
+    <tr><td><code>*</code></td><td>oldingisi 0 yoki ko‘p marta</td><td><code>ha*</code></td><td>h, ha, haaa</td></tr>
+    <tr><td><code>+</code></td><td>1 yoki ko‘p marta</td><td><code>\d+</code></td><td>7, 2026</td></tr>
+    <tr><td><code>?</code></td><td>0 yoki 1 marta (ixtiyoriy)</td><td><code>kitob(lar)?</code></td><td>kitob, kitoblar</td></tr>
+    <tr><td><code>{n,m}</code></td><td>n dan m martagacha</td><td><code>\d{2,4}</code></td><td>12, 123, 2026</td></tr>
+    <tr><td><code>|</code></td><td>tanlash («yoki»)</td><td><code>ga|ka|qa</code></td><td>jo‘nalish kelishigi</td></tr>
+    <tr><td><code>( )</code></td><td>guruh</td><td><code>(la)+</code></td><td>la, lala</td></tr>
+    <tr><td><code>^</code> / <code>$</code></td><td>satr boshi / oxiri</td><td><code>^[A-Z]</code></td><td>bosh harf bilan boshlanadi</td></tr>
+    <tr><td><code>\b</code></td><td>so‘z chegarasi</td><td><code>\bot\b</code></td><td>«ot», lekin «otam» emas</td></tr>
+    <tr><td><code>\.</code>, <code>\+</code></td><td>metabelgining o‘zi</td><td><code>\+998</code></td><td>+998</td></tr>
+    <tr><td><code>*?</code>, <code>+?</code></td><td>«dangasa» (eng qisqa) takror</td><td><code>«.*?»</code></td><td>bitta qo‘shtirnoq ichi</td></tr>
+  </tbody></table></div>
+
+  <h3>Regex pleygraund</h3>
+  <p>Andozani yozing yoki tayyor tugmalardan birini bosing — mos kelgan bo‘laklar matnda yonib turadi, pastda esa guruhlar ro‘yxati chiqadi. Matnni ham o‘zgartirishingiz mumkin.</p>
+  <div class="card" id="m14-rx">
+    <style>
+      #m14-rx .m14-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      #m14-rx .m14-pat{flex:1 1 260px;padding:9px 12px;border-radius:8px;border:2px solid #FFEC27;background:#0B0B10;color:#FFEC27;font:700 1rem var(--f-mono)}
+      #m14-rx textarea{width:100%;min-height:110px;margin-top:8px;padding:10px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:500 .92rem/1.5 var(--f-mono);resize:vertical}
+      #m14-rx .m14-out{margin-top:10px;padding:12px;border-radius:6px;background:#0B0B10;border:2px solid #29ADFF;color:#F2F2F7;font:500 .95rem/1.8 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #m14-rx mark{background:#FFEC27;color:#101014;padding:1px 2px;border-radius:2px}
+      #m14-rx mark:nth-of-type(even){background:#29ADFF}
+      #m14-rx .m14-err{color:#FB7185;font:600 .9rem var(--f-mono);min-height:1.3em;margin-top:6px}
+      #m14-rx .m14-stat{font:700 .72rem 'Press Start 2P',monospace;color:#34D399;margin:10px 0 6px}
+      #m14-rx table{width:100%;font-size:.85rem}
+      #m14-rx .m14-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">👾 REGEX PLAYGROUND</h4>
+    <div class="m14-row"><input class="m14-pat" value="\d{2}\.\d{2}\.\d{4}" aria-label="Muntazam ifoda"><label><input type="checkbox" class="m14-i"> i (registrga befarq)</label></div>
+    <div class="m14-pre">
+      <button class="btn sm" type="button" data-p="[A-Za-z]+(?:[ʻ‘'’`][A-Za-z]+)*">So‘zlar</button>
+      <button class="btn sm" type="button" data-p="\d+">Sonlar</button>
+      <button class="btn sm" type="button" data-p="\b(\d{2})\.(\d{2})\.(\d{4})\b">Sana (guruhlar)</button>
+      <button class="btn sm" type="button" data-p="(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}">Telefon</button>
+      <button class="btn sm" type="button" data-p="\b[A-Za-z]+(lar)\b">-lar so‘zlar</button>
+      <button class="btn sm" type="button" data-p="\b[A-Z][A-Za-zʻ‘]*">Bosh harfli</button>
+      <button class="btn sm" type="button" data-p="«.*»">«.*» (ochko‘z)</button>
+      <button class="btn sm" type="button" data-p="«.*?»">«.*?» (dangasa)</button>
+      <button class="btn sm" type="button" data-p="[\w.]+@[\w.]+\.[a-z]{2,}">Email</button>
+    </div>
+    <textarea class="m14-txt" aria-label="Matn">2026-yil 15-mart kuni Andijon davlat universitetida «Ilm-fan haftaligi» va «Navoiy o‘qishlari» o‘tkazildi. Tadbirda 120 nafar talaba va 15 ta o‘qituvchi qatnashdi. Ma’lumot uchun: +998 90 123-45-67 yoki 74 223 88 10. Keyingi uchrashuv 21.10.2026 da. Kitoblar, daftarlar va qalamlar sovg‘a qilindi. Email: info@adu.uz</textarea>
+    <div class="m14-err"></div>
+    <div class="m14-out"></div>
+    <div class="m14-stat"></div>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>#</th><th>Topilgan</th><th>Pozitsiya</th><th>Guruhlar</th></tr></thead><tbody class="m14-tb"></tbody></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-rx'); if(!w) return;
+    var pat=w.querySelector('.m14-pat'), txt=w.querySelector('.m14-txt'), ci=w.querySelector('.m14-i'), out=w.querySelector('.m14-out'), err=w.querySelector('.m14-err'), st=w.querySelector('.m14-stat'), tb=w.querySelector('.m14-tb');
+    function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function run(){
+      var re, t=txt.value; err.textContent='';
+      try{ re=new RegExp(pat.value,'gu'+(ci.checked?'i':'')); }catch(e){ err.textContent='✕ Andozada xato: '+e.message; out.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
+      if(!pat.value){ out.textContent=t; st.textContent='Andoza bo‘sh'; tb.innerHTML=''; return; }
+      var html='', last=0, n=0, rows='', m;
+      while((m=re.exec(t))){
+        if(m[0]===''){ re.lastIndex++; continue; }
+        n++; html+=esc(t.slice(last,m.index))+'<mark>'+esc(m[0])+'</mark>'; last=m.index+m[0].length;
+        if(n<=40){ var g=m.slice(1).map(function(x,i){ return (i+1)+': '+(x===undefined?'—':'«'+esc(x)+'»'); }).join('  '); rows+='<tr><td>'+n+'</td><td><code>'+esc(m[0])+'</code></td><td>'+m.index+'</td><td>'+(g||'—')+'</td></tr>'; }
+        if(n>2000) break;
+      }
+      html+=esc(t.slice(last)); out.innerHTML=html; tb.innerHTML=rows||'<tr><td colspan="4">Mos kelish yo‘q</td></tr>';
+      st.textContent=n?('MATCH x'+n):'NO MATCH';
+    }
+    pat.addEventListener('input',run); txt.addEventListener('input',run); ci.addEventListener('change',run);
+    w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ pat.value=b.getAttribute('data-p'); run(); }); });
+    run();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Ochko‘z va dangasa</span><p>«<code>«.*»</code>» va «<code>«.*?»</code>» tugmalarini solishtiring. <code>*</code> sukut bo‘yicha <b>ochko‘z</b> (greedy): iloji boricha ko‘p belgini «yeydi», shuning uchun birinchi <code>«</code> dan <b>oxirgi</b> <code>»</code> gacha bo‘lgan hamma narsani — ikkala iqtibos va ular orasidagi so‘zlarni ham — olib ketadi. <code>*?</code> — <b>dangasa</b> (lazy): eng qisqa moslikni oladi.</p></div>
+
+  <h3>Python’dagi re moduli</h3>
+  <div class="table-wrap"><div class="cap">14.2-jadval. re modulining asosiy funksiyalari</div>
+  <table><thead><tr><th>Funksiya</th><th>Vazifasi</th><th>Qaytaradi</th></tr></thead><tbody>
+    <tr><td><code>re.findall(p, s)</code></td><td>barcha mosliklar</td><td>satrlar ro‘yxati (guruh bo‘lsa — guruhlar)</td></tr>
+    <tr><td><code>re.finditer(p, s)</code></td><td>barcha mosliklar (pozitsiya bilan)</td><td>Match obyektlar iteratori</td></tr>
+    <tr><td><code>re.search(p, s)</code></td><td>birinchi moslik (istalgan joyda)</td><td>Match yoki <code>None</code></td></tr>
+    <tr><td><code>re.fullmatch(p, s)</code></td><td>butun satr andozaga mosmi</td><td>Match yoki <code>None</code></td></tr>
+    <tr><td><code>re.sub(p, yangi, s)</code></td><td>mosliklarni almashtirish</td><td>yangi satr</td></tr>
+    <tr><td><code>re.split(p, s)</code></td><td>andoza bo‘yicha bo‘lish</td><td>ro‘yxat</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="re: matndan ma’lumot «ovlash»" data-desc="Matndan sanalar, telefonlar va gaplar ajratiladi. Matnga o‘zingizning sana va raqamingizni qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+import re
+matn = ("Imtihon 21.01.2027 da, qayta topshirish 04.02.2027 da. "
+        "Savollar bo‘lsa: +998 90 123-45-67 yoki 74 223 88 10. Omad!")
+
+# 1. Sanalar — nomli guruhlar bilan
+for m in re.finditer(r"(?P<kun>\d{2})\.(?P<oy>\d{2})\.(?P<yil>\d{4})", matn):
+    print("Sana:", m.group(), "→ oy:", m.group("oy"), "yil:", m.group("yil"))
+
+# 2. Telefonlar — keyin raqamlarni bir xil ko‘rinishga keltiramiz
+for t in re.findall(r"(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}", matn):
+    print("Tel:", t, "→", re.sub(r"\D", "", t)[-9:])
+
+# 3. Gaplarga bo‘lish: . ! ? dan keyingi bo‘shliq bo‘yicha
+print(re.split(r"(?<=[.!?])\s+", matn))
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat: r"…" va apostroflar</span><p>Regexni har doim <b>xom satr</b> <code>r"…"</code> ichida yozing: aks holda <code>"\b"</code> Python uchun «backspace» belgisi bo‘lib qoladi. Yana bir tuzoq: Python’da <code>\w</code> Unicode harflarini taniydi, <code>ʻ</code> (U+02BB) ni ham harf deb hisoblaydi, lekin <code>‘</code> (U+2018) va <code>'</code> ni — yo‘q. Shuning uchun <code>re.findall(r"\w+", "o‘zbek")</code> natijasi <code>['o', 'zbek']</code>! O‘zbek so‘zlari uchun apostrofni sinfga qo‘shing: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
+
+  <div class="w-quiz" data-title="Regexni o‘qing"><script type="application/json">
+  [{"q":"<code>^\\d{3}$</code> qaysi satrga to‘liq mos keladi?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"Boshidan oxirigacha aynan 3 ta raqam."},
+   {"q":"<code>kitob(lar)?(ni)?</code> qaysi so‘zni <b>to‘liq</b> tavsiflamaydi?","o":["kitobnilar","kitob","kitoblarni","kitobni"],"a":0,"e":"Guruhlar tartibi qat’iy: avval «lar», keyin «ni»."},
+   {"q":"Unli harfdan boshlanadigan so‘zlar uchun qaysi andoza to‘g‘ri?","o":["<code>\\b[aeiou]\\w*</code>","<code>[aeiou]$</code>","<code>\\b[^aeiou]\\w*</code>","<code>aeiou+</code>"],"a":0,"e":"So‘z chegarasi, unli, keyin istalgancha harf."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Chekli avtomatlar" data-sub="14.2-mavzu">
+  <h2>Chekli avtomatlar va ularning ishlash prinsipi</h2>
+  <p class="lead-p">Metro turniketini eslang. U ikki holatda bo‘ladi: <b>yopiq</b> va <b>ochiq</b>. Kartani tekkizsangiz — ochiladi; o‘tib ketsangiz — yana yopiladi; yopiq turniketni itarsangiz — hech narsa o‘zgarmaydi. Turniketning «xotirasi» faqat <b>joriy holat</b>dan iborat. Bu — eng sodda <b>chekli avtomat</b>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 620 190" role="img" aria-label="Metro turniketi avtomati">
+      <defs><marker id="m14a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <path d="M40 95H118" stroke="#F2F2F7" stroke-width="2" marker-end="url(#m14a1)"/><text x="70" y="85" fill="#80808F" font-size="11">start</text>
+        <circle cx="180" cy="95" r="60" fill="#18181F" stroke="#FB7185" stroke-width="3"/><text x="180" y="92" fill="#FB7185">YOPIQ</text><text x="180" y="112" fill="#80808F" font-size="11">🔒</text>
+        <circle cx="440" cy="95" r="60" fill="#18181F" stroke="#34D399" stroke-width="3"/><text x="440" y="92" fill="#34D399">OCHIQ</text><text x="440" y="112" fill="#80808F" font-size="11">🔓</text>
+        <path d="M232 66Q310 20 388 66" fill="none" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a1)"/><text x="310" y="36" fill="#FFEC27">karta</text>
+        <path d="M388 124Q310 170 232 124" fill="none" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a1)"/><text x="310" y="168" fill="#FFEC27">o‘tish</text>
+        <path d="M150 42C120 0 240 0 210 42" fill="none" stroke="#29ADFF" stroke-width="2" marker-end="url(#m14a1)"/><text x="180" y="12" fill="#29ADFF">itarish</text>
+        <path d="M410 42C380 0 500 0 470 42" fill="none" stroke="#29ADFF" stroke-width="2" marker-end="url(#m14a1)"/><text x="440" y="12" fill="#29ADFF">karta</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Metro turniketi — 2 holatli chekli avtomat. Strelkalar — o‘tishlar, ularning ustida — kiruvchi «belgi»</figcaption>
+  </figure>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Deterministik chekli avtomat</strong> (DFA) — beshlik <i>A = (Q, Σ, δ, q₀, F)</i>: <b>Q</b> — holatlarning chekli to‘plami; <b>Σ</b> — kiruvchi alifbo; <b>δ: Q × Σ → Q</b> — o‘tish funksiyasi; <b>q₀ ∈ Q</b> — boshlang‘ich holat; <b>F ⊆ Q</b> — qabul qiluvchi (yakuniy) holatlar. Avtomat so‘zni chapdan o‘ngga bir marta o‘qiydi; oxirida holat F ga tegishli bo‘lsa, so‘z <b>qabul qilinadi</b>.</p></div>
+
+  <h3>Ishlash algoritmi</h3>
+  <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">ALGORITM</span> AvtomatniIshgaTushir(A, so‘z)
+  holat ← q₀
+  <span class="tk">HAR BIR</span> belgi c <span class="tk">UCHUN</span> so‘zda:
+      <span class="tk">AGAR</span> δ(holat, c) aniqlanmagan <span class="tk">BO‘LSA</span>: <span class="tk">QAYTAR</span> RAD    <span class="tc">// «o‘lik» holat</span>
+      holat ← δ(holat, c)
+  <span class="tk">QAYTAR</span> holat ∈ F</pre>
+  <p>Har bir belgi uchun bitta jadval murojaati — demak avtomat <b>O(n)</b> vaqtda va <b>O(1)</b> qo‘shimcha xotira bilan ishlaydi (jadval o‘lchami so‘z uzunligiga bog‘liq emas). Shuning uchun leksik analizatorlar (kompilyatorlarning birinchi bosqichi), tarmoq protokollari, o‘yin personajlarining xulq-atvori va hatto kir yuvish mashinasi ham avtomat sifatida loyihalanadi.</p>
+
+  <h3>Avtomat simulyatori</h3>
+  <p>Avtomatni tanlang, so‘z yozing va <b>▶ Qadam</b> bosing. Sariq doira — joriy holat, ikki chiziqli doira — qabul qiluvchi holat. Pastdagi o‘tishlar jadvalida qaysi katak ishlatilgani yonib turadi.</p>
+  <div class="card" id="m14-dfa">
+    <style>
+      #m14-dfa .m14-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m14-dfa select,#m14-dfa input{padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .95rem var(--f-mono)}
+      #m14-dfa svg{width:100%;height:auto;background:#0B0B10;border:2px solid #29ADFF;border-radius:6px;margin-top:10px}
+      #m14-dfa .m14-tape{display:flex;gap:2px;margin:10px 0;flex-wrap:wrap}
+      #m14-dfa .m14-tape span{width:28px;height:30px;display:flex;align-items:center;justify-content:center;background:#18181F;border:1px solid #2A2A36;font:700 15px var(--f-mono);color:#F2F2F7}
+      #m14-dfa .m14-tape span.done{color:#80808F}
+      #m14-dfa .m14-tape span.cur{background:#FFEC27;color:#101014;border-color:#FFEC27}
+      #m14-dfa .m14-v{font:700 .78rem 'Press Start 2P',monospace;padding:10px;border-radius:4px;background:#0B0B10;border:2px solid #80808F;color:#B8B8C8}
+      #m14-dfa .m14-v.ok{border-color:#34D399;color:#34D399}
+      #m14-dfa .m14-v.no{border-color:#FB7185;color:#FB7185}
+      #m14-dfa td.hl{background:rgba(255,236,39,.28);font-weight:700}
+      #m14-dfa .m14-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">👾 AUTOMATON RUNNER</h4>
+    <div class="m14-ctl">
+      <select class="m14-sel" aria-label="Avtomat"><option value="lar">«-lar» bilan tugaydi</option><option value="son">Son (butun yoki o‘nli)</option><option value="cv">CV-bo‘g‘inli so‘z</option></select>
+      <input class="m14-w" value="kitoblar" aria-label="Kiruvchi so‘z">
+      <button class="btn sm primary m14-st" type="button">▶ Qadam</button>
+      <button class="btn sm m14-au" type="button">⏩ Avto</button>
+      <button class="btn sm m14-rs" type="button">⟲ Qayta</button>
+    </div>
+    <div class="m14-quick"></div>
+    <svg class="m14-svg" viewBox="0 0 640 230" role="img" aria-label="Avtomat holatlari diagrammasi"></svg>
+    <div class="m14-tape"></div>
+    <div class="m14-v">READY</div>
+    <p class="m14-desc" style="margin:8px 0;color:var(--text-2)"></p>
+    <div class="table-wrap" style="margin:0"><table class="m14-tab"></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-dfa'); if(!w) return;
+    var NS='http://www.w3.org/2000/svg';
+    function isD(c){ return c>='0'&&c<='9'; }
+    function isV(c){ return 'aeiou'.indexOf(c)>=0; }
+    function isC(c){ return /[a-z]/.test(c)&&!isV(c); }
+    var A={
+      lar:{desc:'Til: «lar» bilan tugaydigan barcha satrlar (.*lar). Bu aslida «lar» andozasi uchun KMP-avtomat: q1 — «l» ko‘rildi, q2 — «la», q3 — «lar».',
+        st:[{id:'q0',x:70,y:120},{id:'q1',x:230,y:120},{id:'q2',x:390,y:120},{id:'q3',x:550,y:120,acc:1}],
+        cols:['l','a','r','boshqa'], cl:function(c){ return c==='l'?'l':c==='a'?'a':c==='r'?'r':'boshqa'; },
+        d:{q0:{l:'q1',a:'q0',r:'q0',boshqa:'q0'},q1:{l:'q1',a:'q2',r:'q0',boshqa:'q0'},q2:{l:'q1',a:'q0',r:'q3',boshqa:'q0'},q3:{l:'q1',a:'q0',r:'q0',boshqa:'q0'}},
+        ed:[['q0','q1','l'],['q1','q2','a'],['q2','q3','r'],['q0','q0','≠l'],['q1','q1','l'],['q1','q0','boshqa',-50],['q2','q0','boshqa',-85],['q3','q0','≠l',-120],['q2','q1','l',45],['q3','q1','l',75]],
+        quick:['kitoblar','lola','daftarlarni','talabalar','lar','alar']},
+      son:{desc:'Til: ixtiyoriy ishorali butun yoki o‘nli son: [+-]?\\d+(\\.\\d+)?  — masalan, 42, -7, 3.14. Jadvalda «—» — o‘tish yo‘q (so‘z rad etiladi).',
+        st:[{id:'q0',x:60,y:120},{id:'q1',x:180,y:60},{id:'q2',x:300,y:120,acc:1},{id:'q3',x:440,y:120},{id:'q4',x:570,y:120,acc:1}],
+        cols:['+ -','raqam','.','boshqa'], cl:function(c){ return (c==='+'||c==='-')?'+ -':isD(c)?'raqam':c==='.'?'.':'boshqa'; },
+        d:{q0:{'+ -':'q1',raqam:'q2'},q1:{raqam:'q2'},q2:{raqam:'q2','.':'q3'},q3:{raqam:'q4'},q4:{raqam:'q4'}},
+        ed:[['q0','q1','+ -'],['q1','q2','raqam'],['q0','q2','raqam',-20],['q2','q2','raqam'],['q2','q3','.'],['q3','q4','raqam'],['q4','q4','raqam']],
+        quick:['42','-7','3.14','+0.5','3.','.5','12a']},
+      cv:{desc:'Til: faqat «undosh + unli» bo‘g‘inlaridan tuzilgan so‘zlar: (CV)+, masalan, bo-la, ki-ta-bi. Unlilar: a, e, i, o, u.',
+        st:[{id:'q0',x:110,y:120},{id:'q1',x:320,y:120},{id:'q2',x:530,y:120,acc:1}],
+        cols:['undosh','unli','boshqa'], cl:function(c){ return isV(c)?'unli':isC(c)?'undosh':'boshqa'; },
+        d:{q0:{undosh:'q1'},q1:{unli:'q2'},q2:{undosh:'q1'}},
+        ed:[['q0','q1','undosh'],['q1','q2','unli'],['q2','q1','undosh',70]],
+        quick:['bola','kitobi','kitob','dala','olma','tomosha']}
+    };
+    var sel=w.querySelector('.m14-sel'), inp=w.querySelector('.m14-w'), svg=w.querySelector('.m14-svg'), tape=w.querySelector('.m14-tape'), v=w.querySelector('.m14-v'), tab=w.querySelector('.m14-tab'), quick=w.querySelector('.m14-quick');
+    var cur, word, pos, state, dead, used, timer=null;
+    function mk(t,a){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); return e; }
+    function P(id){ return cur.st.filter(function(s){return s.id===id;})[0]; }
+    function drawSvg(){
+      svg.innerHTML='';
+      var defs=mk('defs',{}); var mar=mk('marker',{id:'m14mk',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto'}); mar.appendChild(mk('path',{d:'M0,0L10,5L0,10z',fill:'#FFEC27'})); defs.appendChild(mar); svg.appendChild(defs);
+      cur.ed.forEach(function(e){
+        var a=P(e[0]), b=P(e[1]), path, lx, ly;
+        if(a===b){ path='M'+(a.x-14)+' '+(a.y-26)+'C'+(a.x-40)+' '+(a.y-80)+' '+(a.x+40)+' '+(a.y-80)+' '+(a.x+14)+' '+(a.y-26); lx=a.x; ly=a.y-70; }
+        else { var dx=b.x-a.x, dy=b.y-a.y, L=Math.sqrt(dx*dx+dy*dy), ux=dx/L, uy=dy/L, c=e[3]||0;
+          var sx=a.x+ux*28, sy=a.y+uy*28, ex=b.x-ux*28, ey=b.y-uy*28, mx=(sx+ex)/2-uy*c, my=(sy+ey)/2+ux*c;
+          if(c){ path='M'+sx+' '+sy+'Q'+mx+' '+my+' '+ex+' '+ey; lx=mx; ly=(sy+ey)/2+ux*c*0.55; } else { path='M'+sx+' '+sy+'L'+ex+' '+ey; lx=(sx+ex)/2; ly=(sy+ey)/2-8; } }
+        svg.appendChild(mk('path',{d:path,fill:'none',stroke:'#FFEC27','stroke-width':1.6,'marker-end':'url(#m14mk)',opacity:.85}));
+        var t=mk('text',{x:lx,y:ly,fill:'#29ADFF','font-size':12,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace'}); t.textContent=e[2]; svg.appendChild(t);
+      });
+      var s0=cur.st[0]; svg.appendChild(mk('path',{d:'M'+(s0.x-62)+' '+s0.y+'H'+(s0.x-30),stroke:'#F2F2F7','stroke-width':2,'marker-end':'url(#m14mk)'}));
+      cur.st.forEach(function(s){
+        var on=(s.id===state&&!dead);
+        svg.appendChild(mk('circle',{cx:s.x,cy:s.y,r:26,fill:on?'#FFEC27':'#18181F',stroke:dead&&s.id===state?'#FB7185':(s.acc?'#34D399':'#F2F2F7'),'stroke-width':2.5}));
+        if(s.acc) svg.appendChild(mk('circle',{cx:s.x,cy:s.y,r:20,fill:'none',stroke:on?'#101014':'#34D399','stroke-width':1.5}));
+        var t=mk('text',{x:s.x,y:s.y+5,fill:on?'#101014':'#F2F2F7','font-size':14,'font-weight':700,'text-anchor':'middle','font-family':'IBM Plex Mono, monospace'}); t.textContent=s.id; svg.appendChild(t);
+      });
+    }
+    function drawTab(){
+      var h='<thead><tr><th>δ</th>'+cur.cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>';
+      cur.st.forEach(function(s){ h+='<tr><td><b>'+(s.acc?'*':'')+s.id+'</b></td>'+cur.cols.map(function(c){ var x=(cur.d[s.id]||{})[c]; return '<td class="'+(used&&used[0]===s.id&&used[1]===c?'hl':'')+'">'+(x||'—')+'</td>'; }).join('')+'</tr>'; });
+      tab.innerHTML=h+'</tbody>';
+    }
+    function drawTape(){ tape.innerHTML=''; Array.from(word).forEach(function(c,i){ var s=document.createElement('span'); s.textContent=c; s.className=i<pos?'done':(i===pos?'cur':''); tape.appendChild(s); }); }
+    function verdict(){
+      if(dead){ v.className='m14-v no'; v.textContent='RAD ✕  δ('+state+', «'+word[pos-1]+'») aniqlanmagan'; return; }
+      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'QABUL ✓':'RAD ✕')+'  yakuniy holat: '+state+(acc?' ∈ F':' ∉ F'); }
+      else { v.className='m14-v'; v.textContent='HOLAT: '+state+'  |  O‘QILDI: '+pos+'/'+word.length; }
+    }
+    function all(){ drawSvg(); drawTab(); drawTape(); verdict(); }
+    function reset(){ stop(); cur=A[sel.value]; word=Array.from(inp.value.toLowerCase()); pos=0; state=cur.st[0].id; dead=false; used=null;
+      w.querySelector('.m14-desc').textContent=cur.desc; quick.innerHTML='';
+      cur.quick.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=q; b.onclick=function(){ inp.value=q; reset(); }; quick.appendChild(b); });
+      all(); }
+    function step(){ if(dead||pos>=word.length){ stop(); return; } var c=word[pos], col=cur.cl(c), nx=(cur.d[state]||{})[col]; used=[state,col]; pos++; if(!nx) dead=true; else state=nx; all(); if(dead||pos>=word.length) stop(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m14-au').textContent='⏩ Avto'; } }
+    w.querySelector('.m14-st').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.m14-au').addEventListener('click',function(){ if(timer){ stop(); return; } if(dead||pos>=word.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,550); });
+    w.querySelector('.m14-rs').addEventListener('click',reset);
+    sel.addEventListener('change',function(){ inp.value=A[sel.value].quick[0]; reset(); });
+    inp.addEventListener('change',reset);
+    reset();
+  })();
+  </script>
+
+  <h3>Avtomat Python’da: lug‘at — eng qulay jadval</h3>
+  <div class="w-py" data-title="DFA: «-lar» bilan tugaydigan so‘zlar" data-trace data-desc="O‘tishlar jadvali ichma-ich lug‘at ko‘rinishida. 👣 bilan «talabalar» so‘zida holatlar qanday almashishini kuzating.">
+  <script type="text/plain" class="kod">
+DELTA = {
+    "q0": {"l": "q1"},
+    "q1": {"l": "q1", "a": "q2"},
+    "q2": {"l": "q1", "r": "q3"},
+    "q3": {"l": "q1"},
+}
+QABUL = {"q3"}
+
+def ishga_tushir(soz):
+    holat = "q0"
+    for c in soz:
+        holat = DELTA[holat].get(c, "q0")   # jadvalda yo‘q belgi → q0
+    return holat in QABUL
+
+for s in ["talabalar", "lola", "kitoblarni"]:
+    print(s, "→", "QABUL" if ishga_tushir(s) else "RAD")
+  </script></div>
+
+  <h3>NFA, Klini teoremasi va regex dvigatellari</h3>
+  <p><b>Nodeterministik</b> avtomatda (NFA) bir holatdan bir xil belgi bo‘yicha bir nechta o‘tish yoki belgi o‘qimasdan <b>ε-o‘tish</b> bo‘lishi mumkin. NFA ni chizish oson — muntazam ifodadan to‘g‘ridan-to‘g‘ri quriladi (<b>Tompson konstruksiyasi</b>): har bir <code>|</code>, <code>*</code> va birlashtirish uchun tayyor «bo‘lakcha» bor. Keyin <b>to‘plamlar konstruksiyasi</b> (subset construction) bilan NFA ni DFA ga aylantirish mumkin.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Regex</h4><p><code>(a|b)*abb</code> — inson uchun qulay yozuv</p></div>
+    <div class="feature"><div class="ic">2</div><h4>NFA</h4><p>Tompson konstruksiyasi: regexdan avtomatik quriladi</p></div>
+    <div class="feature"><div class="ic">3</div><h4>DFA</h4><p>To‘plamlar konstruksiyasi: har bir belgiga bitta o‘tish, O(n) ishlash</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Klini teoremasi</span><p>Til muntazam ifoda bilan tavsiflanadi ⇔ uni chekli avtomat taniydi. Demak, regex va avtomat — bir xil kuchga ega <b>ikki til</b>: biri yozish uchun, ikkinchisi bajarish uchun. Ammo ikkalasi ham hamma narsaga qodir emas: masalan, «qavslar to‘g‘ri yopilganmi?» masalasini ixtiyoriy chuqurlik uchun chekli avtomat hal qila olmaydi — buning uchun stek kerak (5-ma’ruza).</p></div>
+  <p><small>Python’ning <code>re</code> moduli aslida <b>backtracking</b> (orqaga qaytish) usulida ishlaydi — bu guruhlar va boshqa qulayliklarni beradi, lekin ba’zi «yomon» andozalarda eksponensial sekinlashishi mumkin. Google’ning RE2 kutubxonasi va <code>grep</code> kabi vositalar esa avtomat g‘oyasiga tayanib, chiziqli vaqtni kafolatlaydi.</small></p>
+</section>
+
+<section class="sec" data-toc="So‘zlarni tahlil qilish" data-sub="14.3-mavzu">
+  <h2>Muntazam ifodalar va avtomatlar yordamida so‘zlarni tahlil qilish</h2>
+  <p class="lead-p">O‘zbek tili — <b>agglyutinativ</b> til: so‘z o‘zakka qo‘shimchalarni «yopishtirish» orqali yasaladi. «Kitoblarimizdan» — bitta so‘z, lekin unda to‘rtta ma’no birligi (morfema) bor. Qo‘shimchalar qat’iy tartibda keladi — bu tartibni <b>avtomat</b> bilan tavsiflash, morfemalarni esa <b>regex guruhlari</b> bilan ajratish mumkin.</p>
+
+  <h3>1. Tokenizatsiya regex bilan</h3>
+  <p>Tahlilning birinchi qadami — matnni so‘z, son va tinish belgilariga ajratish. Bitta regex buni hal qiladi: tanlash (<code>|</code>) orqali har bir token turini ko‘rsatamiz.</p>
+  <div class="w-py" data-title="O‘zbekcha tokenizator" data-desc="Har bir token turi nomli guruh bilan belgilanadi. Matnga o‘z gapingizni yozib ko‘ring.">
+  <script type="text/plain" class="kod">
+import re
+TOKEN = re.compile(r"""
+    (?P<SON>\d+(?:[.,]\d+)?)              # 2026, 3,5
+  | (?P<SOZ>[^\W\d_]+(?:[‘’'ʻ`][^\W\d_]*)*)  # so‘z: harflar + ichki apostrof
+  | (?P<BELGI>[^\s\w])                    # tinish belgisi
+""", re.VERBOSE)
+
+matn = "O‘zbekistonda 2026-yil 35 mln aholi! Ma’lumotlar: 3,5%."
+for m in TOKEN.finditer(matn):
+    print(f"{m.lastgroup:6} {m.group()}")
+  </script></div>
+
+  <h3>2. Morfotaktika — qo‘shimchalar tartibi avtomati</h3>
+  <p>O‘zbek tilidagi ot so‘z turkumida qo‘shimchalar quyidagi tartibda keladi (har biri ixtiyoriy): <b>o‘zak → ko‘plik (-lar) → egalik (-im, -ing, -i/-si, -imiz, -ingiz) → kelishik (-ning, -ni, -ga, -da, -dan)</b>. «Kitob<b>lar</b><b>imiz</b><b>dan</b>» — to‘g‘ri; «kitob<b>dan</b><b>lar</b>» — noto‘g‘ri tartib. Bu qoidani chekli avtomat ifodalaydi — faqat endi uning «belgilari» harflar emas, <b>morfemalar</b>:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 200" role="img" aria-label="O‘zbek ot so‘zining morfotaktik avtomati">
+      <defs><marker id="m14a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <path d="M10 110H48" stroke="#F2F2F7" stroke-width="2" marker-end="url(#m14a2)"/>
+        <circle cx="85" cy="110" r="34" fill="#18181F" stroke="#F2F2F7" stroke-width="2.5"/><text x="85" y="114" fill="#F2F2F7">START</text>
+        <circle cx="245" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="245" cy="110" r="28" fill="none" stroke="#34D399"/><text x="245" y="114" fill="#34D399">O‘ZAK</text>
+        <circle cx="395" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="395" cy="110" r="28" fill="none" stroke="#34D399"/><text x="395" y="114" fill="#34D399">KO‘PLIK</text>
+        <circle cx="530" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="530" cy="110" r="28" fill="none" stroke="#34D399"/><text x="530" y="114" fill="#34D399">EGALIK</text>
+        <circle cx="650" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="650" cy="110" r="28" fill="none" stroke="#34D399"/><text x="650" y="114" fill="#34D399">KELISH.</text>
+        <path d="M119 110H209" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="164" y="102" fill="#29ADFF">kitob</text>
+        <path d="M279 110H359" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="319" y="102" fill="#29ADFF">lar</text>
+        <path d="M429 110H494" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="462" y="102" fill="#29ADFF">imiz</text>
+        <path d="M564 110H614" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="589" y="102" fill="#29ADFF">dan</text>
+        <path d="M266 82Q388 10 506 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="388" y="40" fill="#29ADFF">egalik</text>
+        <path d="M266 138Q450 210 630 140" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="450" y="188" fill="#29ADFF">kelishik</text>
+        <path d="M418 84Q530 30 632 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="560" y="50" fill="#29ADFF">kelishik</text>
+      </g>
+    </svg>
+    <figcaption><b>14.2-rasm.</b> Ot so‘zining morfotaktik avtomati: har bir qo‘shimcha — o‘tish, barcha holatlar (START’dan tashqari) — qabul qiluvchi</figcaption>
+  </figure>
+  <div class="w-py" data-title="Morfemalar ketma-ketligini tekshiruvchi avtomat" data-trace data-desc="So‘z morfemalarga «+» bilan bo‘lib berilgan. Avtomat qo‘shimchalar tartibi to‘g‘riligini tekshiradi.">
+  <script type="text/plain" class="kod">
+TUR = {"lar": "KOPLIK",
+       "im": "EGALIK", "ing": "EGALIK", "i": "EGALIK", "si": "EGALIK",
+       "imiz": "EGALIK", "ingiz": "EGALIK",
+       "ning": "KELISHIK", "ni": "KELISHIK", "ga": "KELISHIK",
+       "da": "KELISHIK", "dan": "KELISHIK"}
+# qaysi holatdan qaysi turdagi qo‘shimcha bilan qayerga o‘tiladi
+DELTA = {"OZAK":   {"KOPLIK": "KOPLIK", "EGALIK": "EGALIK", "KELISHIK": "KELISHIK"},
+         "KOPLIK": {"EGALIK": "EGALIK", "KELISHIK": "KELISHIK"},
+         "EGALIK": {"KELISHIK": "KELISHIK"},
+         "KELISHIK": {}}
+
+def tekshir(soz):
+    ozak, *qoshimchalar = soz.split("+")
+    holat = "OZAK"
+    for q in qoshimchalar:
+        tur = TUR.get(q)
+        if tur not in DELTA[holat]:
+            return f"✕ «{q}» ({tur}) {holat} holatidan keyin kela olmaydi"
+        holat = DELTA[holat][tur]
+    return f"✓ to‘g‘ri, yakuniy holat: {holat}"
+
+for s in ["kitob+lar+imiz+dan", "uy+ga", "kitob+dan+lar", "ona+lar+ning+im"]:
+    print(f"{s:20} {tekshir(s)}")
+  </script></div>
+
+  <h3>3. Regex bilan morfemalarga ajratish</h3>
+  <p>Endi teskari masala: tayyor so‘zni o‘zi morfemalarga ajratish. Morfotaktik avtomatni bitta regexga «yig‘amiz»: har bir holat — ixtiyoriy guruh (<code>(…)?</code>), o‘zak esa <b>dangasa</b> <code>\w+?</code> — u eng qisqa bo‘lishga intiladi, qolgan qism esa qo‘shimchalarga to‘liq mos kelishi shart (<code>fullmatch</code>).</p>
+  <div class="w-py" data-title="Regex-morfoanalizator" data-desc="So‘zlar ro‘yxatini o‘zgartirib ko‘ring. «bilim» va «olim» natijasiga e’tibor bering!">
+  <script type="text/plain" class="kod">
+import re
+SOZ = re.compile(r"(?P<ozak>\w+?)"
+                 r"(?P<koplik>lar)?"
+                 r"(?P<egalik>imiz|ingiz|im|ing|si|i|miz|ngiz|m|ng)?"
+                 r"(?P<kelishik>ning|ni|ga|ka|qa|dan|da)?")
+
+for soz in ["kitoblarimizdan", "talabalarning", "onamga", "uyda",
+            "daftari", "bilim", "olim"]:
+    m = SOZ.fullmatch(soz)
+    qismlar = [m.group("ozak")] + [m.group(g) for g in ("koplik", "egalik", "kelishik") if m.group(g)]
+    print(f"{soz:16} → {' + '.join(qismlar)}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Muammo: ko‘p ma’nolilik</span><p>«bilim» → «bil + im» («mening bilim» emas!), «olim» → «ol + im». Regex faqat <b>shaklga</b> qaraydi, ma’noni bilmaydi. Yechim — <b>o‘zaklar lug‘ati</b>: agar butun so‘z lug‘atda bo‘lsa, uni ajratmaslik; bir nechta tahlil bo‘lsa, o‘zagi lug‘atda borini tanlash. Bundan tashqari, o‘zbek tilida tovush o‘zgarishlari bor: «shahar» → «shah<b>ri</b>», «og‘iz» → «og‘<b>zi</b>», «burun» → «bur<b>ni</b>» — ularni istisnolar jadvali hal qiladi. Professional morfologik analizatorlar (masalan, turkiy tillar uchun Apertium loyihasidagi) <b>chekli holatli transduktorlar</b> (FST) — chiqishi bor avtomatlar asosida quriladi. Bu yo‘nalishni 15-ma’ruzada davom ettiramiz.</p></div>
+
+  <div class="w-order" data-title="«Daftarlaringizdagi» so‘zini yasang" data-desc="Morfemalarni so‘zdagi to‘g‘ri tartibda joylashtiring."><script type="application/json">
+  ["<b>daftar</b> — o‘zak","<b>lar</b> — ko‘plik","<b>ingiz</b> — egalik (II shaxs, ko‘plik)","<b>da</b> — o‘rin-payt kelishigi","<b>gi</b> — sifat yasovchi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>re.findall("\bot\b", s)</code></td><td><code>\b</code> backspace belgisiga aylanadi — hech narsa topilmaydi</td><td><code>r"\bot\b"</code> — xom satr</td></tr>
+    <tr><td><code>\d+.\d+</code> o‘nli son uchun</td><td>nuqta — «har qanday belgi»: «12a34» ham mos</td><td><code>\d+\.\d+</code></td></tr>
+    <tr><td><code>«.*»</code> bir nechta iqtibos bor matnda</td><td>ochko‘z: birinchi « dan oxirgi » gacha oladi</td><td><code>«.*?»</code> yoki <code>«[^»]*»</code></td></tr>
+    <tr><td><code>re.match</code> bilan matn o‘rtasidan izlash</td><td><code>match</code> faqat satr boshidan tekshiradi</td><td><code>re.search</code></td></tr>
+    <tr><td><code>\w+</code> bilan o‘zbek so‘zlari</td><td>«o‘zbek» → «o», «zbek»</td><td>apostrofni sinfga qo‘shish</td></tr>
+    <tr><td>DFA’da jadvalda yo‘q belgini tekshirmaslik</td><td><code>KeyError</code> — dastur yiqiladi</td><td><code>.get(c)</code> va «o‘lik» holat</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: sanalarni ajratish" data-desc="Bir qatorli matndan dd.mm.yyyy ko‘rinishidagi barcha sanalarni «yyyy-mm-dd» formatida, har birini alohida qatorda chiqarish kerak. Sana bo‘lmasa — «Sana yo‘q». Dasturda 3 ta xato bor." data-stdin="Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+sanalar = re.findall("(\d{2}).(\d{2}).(\d{4})", matn)
+for kun, oy, yil in sanalar:
+    print(f"{yil}-{kun}-{oy}")
+if sanalar:
+    print("Sana yo‘q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567","out":"2027-01-21\n2027-02-04","nom":"ikkita sana + tuzoq"},{"in":"Sana: 01.09.1991","out":"1991-09-01"},{"in":"Bugun dars yo‘q","out":"Sana yo‘q"},{"in":"Kod 12a34b5678 va 31.12.2026","out":"2026-12-31","nom":"nuqta o‘rnida harf"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+sanalar = re.findall(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", matn)
+for kun, oy, yil in sanalar:
+    print(f"{yil}-{oy}-{kun}")
+if not sanalar:
+    print("Sana yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating.</p>
+  <div class="w-py" data-title="1. Matndagi sonlar yig‘indisi" data-desc="Bir qatorli matn kiritiladi. Undagi barcha butun sonlarni (raqamlar ketma-ketligi) regex bilan toping va yig‘indisini chiqaring." data-stdin="120 nafar talaba, 15 ta o‘qituvchi va 3 ta mehmon">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"120 nafar talaba, 15 ta o‘qituvchi va 3 ta mehmon","out":"138"},{"in":"2026-yil 1-sentabr","out":"2027"},{"in":"son yo‘q","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+print(sum(int(x) for x in re.findall(r"\d+", matn)))
+  </script></div>
+  <div class="w-py" data-title="2. Telefon raqamlarini normallashtirish" data-desc="Bir qatorda bir nechta telefon raqami bor (turli ko‘rinishda: +998 90 123-45-67, 901234567, 90 123 45 67). Har birini «+998XXXXXXXXX» ko‘rinishida alohida qatorda chiqaring. Raqam 9 xonali milliy qismdan iborat (oldida +998 bo‘lishi ham, bo‘lmasligi ham mumkin)." data-stdin="Qo‘ng‘iroq qiling: +998 90 123-45-67 yoki 93 555 66 77">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Qo‘ng‘iroq qiling: +998 90 123-45-67 yoki 93 555 66 77","out":"+998901234567\n+998935556677"},{"in":"tel 901112233","out":"+998901112233"},{"in":"+998-97-000-11-22, 88 777 66 55.","out":"+998970001122\n+998887776655"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+for t in re.findall(r"(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}", matn):
+    print("+998" + re.sub(r"\D", "", t)[-9:])
+  </script></div>
+  <div class="w-py" data-title="3. Avtomat: «-ning» bilan tugaydigan so‘zlar" data-desc="Bir qatorli matn kiritiladi (kichik harflarda, so‘zlar bo‘shliq bilan ajratilgan). Har bir so‘zni chekli avtomat (holatlar lug‘ati) bilan tekshiring va «ning» bilan tugaydigan so‘zlar sonini chiqaring. endswith va regex ishlatmang — maqsad avtomat yozish." data-stdin="talabalarning kitobi universitetning kutubxonasida">
+  <script type="text/plain" class="kod">
+DELTA = {
+    "q0": {"n": "q1"},
+    # davom ettiring: q1 → «i» → q2 → «n» → q3 → «g» → q4 (qabul)
+}
+
+def tugaydimi(soz):
+    holat = "q0"
+    for c in soz:
+        holat = DELTA[holat].get(c, "q1" if c == "n" else "q0")
+    return holat == "q4"
+
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"talabalarning kitobi universitetning kutubxonasida","out":"2"},{"in":"ning ninning nin","out":"2","nom":"ninning — takrorli andoza"},{"in":"kitob daftar","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+DELTA = {
+    "q0": {"n": "q1"},
+    "q1": {"n": "q1", "i": "q2"},
+    "q2": {"n": "q3"},
+    "q3": {"g": "q4", "n": "q1", "i": "q2"},
+    "q4": {"n": "q1"},
+}
+
+def tugaydimi(soz):
+    holat = "q0"
+    for c in soz:
+        holat = DELTA[holat].get(c, "q1" if c == "n" else "q0")
+    return holat == "q4"
+
+matn = input()
+print(sum(1 for s in matn.split() if tugaydimi(s)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Regex — satrlar to‘plamini tavsiflovchi andoza: <code>[ ]</code> sinf, <code>* + ? {n,m}</code> takror, <code>^ $ \b</code> langar, <code>( )</code> guruh, <code>|</code> tanlash.</li>
+    <li>Python: <code>re.findall / finditer / search / fullmatch / sub / split</code>; andozani <code>r"…"</code> ichida yozing.</li>
+    <li>DFA = (Q, Σ, δ, q₀, F); so‘zni bir marta o‘qiydi — O(n); oxirgi holat F da bo‘lsa — qabul.</li>
+    <li>Klini teoremasi: regex ⇔ chekli avtomat. Regex dvigatellari ichida avtomat yoki backtracking ishlaydi.</li>
+    <li>O‘zbek so‘zi: o‘zak → ko‘plik → egalik → kelishik — morfotaktik avtomat; regex guruhlari bilan ajratiladi, lekin lug‘atsiz xato bo‘lishi mumkin.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📱</span><b>Ro‘yxatdan o‘tish formasi</b>Telefon, email, parol talablari regex bilan tekshiriladi.</div>
+    <div><span class="e">🚇</span><b>Metro turniketi, lift, svetofor</b>Hammasi — chekli avtomatlar.</div>
+    <div><span class="e">🤖</span><b>Telegram bot</b>«/start», «/help» buyruqlari va suhbat bosqichlari — avtomat holatlari.</div>
+  </div>
+  <div class="w-match" data-title="Regex va uning ma’nosi"><script type="application/json">
+  [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","dd.mm.yyyy ko‘rinishidagi sana"],["<code>^[A-Z]</code>","bosh harf bilan boshlanadigan satr"],["<code>(lar)?</code>","ixtiyoriy ko‘plik qo‘shimchasi"],["<code>\\s+</code>","bir yoki ko‘p bo‘shliq belgisi"],["<code>ga|ka|qa</code>","jo‘nalish kelishigi variantlari"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Har qanday muntazam ifoda uchun unga teng kuchli chekli avtomat mavjud.","a":true,"e":"Klini teoremasi."},
+   {"s":"DFA’da bitta holatdan bitta belgi bo‘yicha ikki xil holatga o‘tish mumkin.","a":false,"e":"Bu NFA xususiyati. DFA’da o‘tish yagona."},
+   {"s":"<code>a*</code> andozasi bo‘sh satrga ham mos keladi.","a":true,"e":"* — nol yoki ko‘p marta."},
+   {"s":"Chekli avtomat ixtiyoriy chuqurlikdagi qavslar to‘g‘riligini tekshira oladi.","a":false,"e":"Buning uchun cheksiz xotira (stek) kerak; chekli avtomat faqat chekli holat eslay oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>re.findall(r\"\\d+\", \"12 ta olma, 7 ta nok\")</code> natijasi?","o":["['12', '7']","[12, 7]","['1', '2', '7']","19"],"a":0,"e":"findall satrlar ro‘yxatini qaytaradi."},
+   {"q":"Qaysi andoza «kitob», «kitoblar», «kitoblarni» ni to‘liq tavsiflaydi, lekin «kitobni» ni emas?","o":["<code>kitob(lar(ni)?)?</code>","<code>kitob(lar)?(ni)?</code>","<code>kitob.*</code>","<code>kitob(lar|ni)</code>"],"a":0,"e":"«ni» faqat «lar» dan keyin kelishi mumkin — ichma-ich guruh."},
+   {"q":"<code>?</code> kvantifikatori nimani bildiradi?","o":["0 yoki 1 marta","1 yoki ko‘p","0 yoki ko‘p","aynan 1 marta"],"a":0,"e":"Ixtiyoriy element."},
+   {"q":"<code>\\b</code> nima?","o":["So‘z chegarasi","Bo‘shliq belgisi","Har qanday harf","Satr oxiri"],"a":0,"e":"Harf/raqam va boshqa belgi orasidagi nol uzunlikdagi pozitsiya."},
+   {"q":"DFA beshligidagi F nimani bildiradi?","o":["Qabul qiluvchi holatlar to‘plami","O‘tish funksiyasi","Alifbo","Boshlang‘ich holat"],"a":0,"e":"F ⊆ Q."},
+   {"q":"n uzunlikdagi so‘zni DFA necha qadamda tekshiradi?","o":["n","n²","2ⁿ","log n"],"a":0,"e":"Har bir belgi uchun bitta o‘tish."},
+   {"q":"Klini teoremasi nimani tasdiqlaydi?","o":["Regex va chekli avtomatlar bir xil tillar sinfini tavsiflaydi","Har qanday masalani avtomat yechadi","NFA DFA dan kuchliroq","Regex har doim chiziqli vaqtda ishlaydi"],"a":0,"e":"Muntazam tillar sinfi."},
+   {"q":"<code>«.*?»</code> andozasidagi <code>*?</code> qanday ishlaydi?","o":["Eng qisqa moslikni oladi (dangasa)","Eng uzun moslikni oladi","Nol marta takrorlanadi","Xato beradi"],"a":0,"e":"Lazy kvantifikator."},
+   {"q":"O‘zbek otidagi qo‘shimchalarning to‘g‘ri tartibi:","o":["o‘zak + ko‘plik + egalik + kelishik","o‘zak + kelishik + ko‘plik + egalik","o‘zak + egalik + ko‘plik + kelishik","tartib erkin"],"a":0,"e":"kitob + lar + imiz + dan."},
+   {"q":"Nima uchun regex-morfoanalizator «bilim» so‘zini «bil + im» deb xato ajratadi?","o":["U faqat shaklga qaraydi, o‘zaklar lug‘atini bilmaydi","Regexda xato bor","«im» qo‘shimchasi mavjud emas","fullmatch noto‘g‘ri ishlaydi"],"a":0,"e":"Ko‘p ma’nolilikni lug‘at va qo‘shimcha qoidalar hal qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Muntazam ifoda nima va u qaysi uch asosiy amal orqali quriladi?</summary><p>Satrlar to‘plamini tavsiflovchi formula; birlashtirish (ketma-ket yozish), tanlash (<code>|</code>) va takrorlash (<code>*</code>).</p></details>
+    <details class="qa"><summary><code>*</code>, <code>+</code>, <code>?</code>, <code>{n,m}</code> kvantifikatorlarining farqi nimada?</summary><p>0+, 1+, 0 yoki 1, n dan m gacha marta takrorlanish.</p></details>
+    <details class="qa"><summary>Ochko‘z va dangasa kvantifikatorlar farqini misol bilan tushuntiring.</summary><p><code>«.*»</code> birinchi « dan oxirgi » gacha oladi; <code>«.*?»</code> esa har bir iqtibosni alohida oladi.</p></details>
+    <details class="qa"><summary><code>re.search</code>, <code>re.match</code> va <code>re.fullmatch</code> qanday farqlanadi?</summary><p>search — istalgan joydan birinchi moslik; match — faqat satr boshidan; fullmatch — butun satr andozaga mos bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Deterministik chekli avtomatni ta’riflang.</summary><p>(Q, Σ, δ, q₀, F): holatlar, alifbo, o‘tish funksiyasi (har bir holat va belgi uchun yagona keyingi holat), boshlang‘ich holat, qabul qiluvchi holatlar.</p></details>
+    <details class="qa"><summary>Avtomat so‘zni qanday tekshiradi va bu qancha vaqt oladi?</summary><p>q₀ dan boshlab har bir belgi bo‘yicha δ orqali o‘tadi; oxirida holat F da bo‘lsa — qabul. O(n) vaqt, O(1) qo‘shimcha xotira.</p></details>
+    <details class="qa"><summary>DFA va NFA farqi nimada? Ular kuchi bo‘yicha farq qiladimi?</summary><p>NFA’da bir xil belgi bo‘yicha bir nechta o‘tish va ε-o‘tishlar bo‘lishi mumkin. Kuchi bir xil: har bir NFA ni to‘plamlar konstruksiyasi bilan DFA ga aylantirish mumkin.</p></details>
+    <details class="qa"><summary>Klini teoremasining amaliy ahamiyati nimada?</summary><p>Regex (yozish uchun qulay) avtomatga (bajarish uchun tez) aylantirilishi mumkin — grep, leksik analizatorlar shunday ishlaydi.</p></details>
+    <details class="qa"><summary>Morfotaktika nima? O‘zbek oti uchun avtomatini chizing.</summary><p>Morfemalar tartibi qoidalari. START → (o‘zak) → O‘ZAK → [lar] → KO‘PLIK → [egalik] → EGALIK → [kelishik] → KELISHIK, har bir qo‘shimcha ixtiyoriy.</p></details>
+    <details class="qa"><summary>Regex asosidagi morfologik tahlilning cheklovlari qanday?</summary><p>Ko‘p ma’nolilik (bilim → bil+im), tovush o‘zgarishlari (shahar → shahri), so‘z turkumini bilmaslik. Yechim — o‘zaklar lug‘ati, istisnolar va FST.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«O‘zbek tilidagi matnlarni qayta ishlash algoritmlarining o‘ziga xos xususiyatlari»</b> (6 soat). Variantingiz bo‘yicha regex yoki chekli avtomatga asoslangan dastur yozing va hisobotda o‘zbek tilining qaysi xususiyati (apostroflar, ikki harfli tovushlar, agglyutinatsiya, lotin-kirill yozuvlari, tovush o‘zgarishlari) hisobga olinganini tushuntiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Matndan barcha sanalarni (dd.mm.yyyy, «15-mart», «2026-yil 1-sentabr») ajratib, yagona yyyy-mm-dd formatga keltiruvchi regex yozing.",
+   "Telefon raqamlarini (turli formatlar) topib, +998XXXXXXXXX ko‘rinishiga keltiring va operator kodlari bo‘yicha guruhlang.",
+   "«-lar» ko‘plik qo‘shimchasi bilan kelgan barcha so‘zlarni topib, o‘zaklarini chiqaring (regex guruhlari).",
+   "Egalik qo‘shimchali so‘zlarni (I, II, III shaxs) aniqlab, shaxs bo‘yicha sanovchi dastur yozing.",
+   "Kelishik qo‘shimchalarini aniqlovchi chekli avtomatni lug‘at ko‘rinishida yozing va 20 ta so‘zda sinang.",
+   "Morfotaktik avtomat: «o‘zak+qo‘shimcha+…» ko‘rinishidagi yozuvlar tartibini tekshiruvchi dastur (xato joyini ko‘rsatsin).",
+   "Matndagi email manzillari va veb-saytlarni ajratib, domenlar bo‘yicha statistika chiqaring.",
+   "Gaplarga ajratuvchi regex: qisqartmalar («va h.k.», «t.y.») ni hisobga olgan holda matnni gaplarga bo‘ling.",
+   "Kirill yozuvidagi so‘zlarni lotin yozuvidagilardan ajratuvchi regex yozing va har biri sonini chiqaring.",
+   "Pul summalarini («12 500 so‘m», «3,5 mln so‘m», «$20») topib, so‘mga keltirib yig‘indisini hisoblang.",
+   "O‘zbek so‘zlarini bo‘g‘inlarga ajratuvchi avtomat/regex yozing (masalan, ki-tob-lar).",
+   "Ijtimoiy tarmoq postidan heshteglar (#…) va eslatmalarni (@…) ajratib, eng ko‘p uchraganlarini chiqaring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur xatosiz ishlaydi, kamida 10 ta sinov misolida to‘g‘ri natija</td><td>2</td></tr>
+    <tr><td>Regex/avtomat to‘g‘ri tuzilgan va izohlangan (yoki holatlar diagrammasi chizilgan)</td><td>1</td></tr>
+    <tr><td>O‘zbek tilining o‘ziga xos xususiyatlari hisobga olingan</td><td>1</td></tr>
+    <tr><td>Hisobot: cheklovlar va xato holatlar tahlili</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Regex</b>Andozalar oilasini ixcham tavsiflovchi til: sinflar, kvantifikatorlar, langarlar, guruhlar.</div>
+    <div><b>re moduli</b>findall, finditer, search, fullmatch, sub, split; har doim r"…".</div>
+    <div><b>Ochko‘z/dangasa</b>.* — eng uzun, .*? — eng qisqa moslik.</div>
+    <div><b>DFA</b>(Q, Σ, δ, q₀, F); O(n) vaqtda, jadval bo‘yicha ishlaydi.</div>
+    <div><b>NFA → DFA</b>Tompson va to‘plamlar konstruksiyalari; kuchi bir xil.</div>
+    <div><b>Klini</b>Regex ⇔ chekli avtomat; qavslar kabi masalalarga yetmaydi.</div>
+    <div><b>Morfotaktika</b>o‘zak → ko‘plik → egalik → kelishik — avtomat bilan tekshiriladi.</div>
+    <div><b>Cheklov</b>Shaklga asoslangan tahlil ko‘p ma’nolilikda xato qiladi — lug‘at va FST kerak.</div>
+  </div>
+</section>

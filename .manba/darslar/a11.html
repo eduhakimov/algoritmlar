@@ -1,0 +1,720 @@
+<!--meta
+{
+  "lead": "«kun» so‘zini bittadan harf almashtirib «non» ga aylantira olasizmi? Har qadamda haqiqiy so‘z hosil bo‘lishi shart. Bu — Lyuis Kerroll o‘ylab topgan «so‘z narvoni» jumbog‘i, va uning eng qisqa yechimini <b>kenglik bo‘yicha qidiruv (BFS)</b> bir zumda topadi. Bu laboratoriya ishida BFS va DFS ni graflarda mustaqil yozasiz, so‘ng ular yordamida so‘zlar orasidagi bog‘lanishlarni aniqlaysiz: bog‘lanish bormi, qancha «uzoq», qaysi so‘zlar bitta ma’no oilasiga kiradi va eng qisqa so‘z narvoni qanday.",
+  "goals": [
+    "BFS yordamida grafni qatlamlar (masofalar) bo‘yicha aylanib chiqa olasiz",
+    "DFS yordamida ikki uch orasida yo‘l mavjudligini va bog‘lanishli komponentalarni aniqlay olasiz",
+    "BFS da «ota» lug‘ati orqali eng qisqa yo‘lni tiklay olasiz",
+    "ikki so‘z bir harf bilan farq qilishini tekshiruvchi funksiya yozib, so‘zlar grafini qura olasiz",
+    "so‘z narvoni masalasini BFS bilan yecha olasiz",
+    "sinonimlar grafida bir ma’no oilasiga kiruvchi so‘zlarni topa olasiz"
+  ],
+  "z": "Har so‘zdan har so‘zga yo‘l",
+  "pyto": "BFS kodini yod oling — u laboratoriya ishining yarmini yechadi: <b>navbat + tashrif to‘plami + (kerak bo‘lsa) ota lug‘ati</b>. Qolgani — «qo‘shnilar kim?» degan savolga to‘g‘ri javob berish 👾."
+}
+-->
+<div class="hook"><b class="q">«kun» → … → «non»: eng kami bilan necha qadam?</b><p>Qoidalar: har qadamda faqat bitta harfni almashtirish mumkin va har bir oraliq so‘z haqiqiy o‘zbekcha so‘z bo‘lishi kerak. <i>kun → kul → gul → gol → sol → son → non</i> — 6 qadam. Yaxshi, lekin bundan ham qisqasi bor! Insonga bunday jumboq qiyin, chunki variantlar juda ko‘p. Kompyuter esa so‘zlarni graf uchlari, «bir harf farqi»ni qirra deb oladi va BFS bilan to‘lqin kabi qidiradi — birinchi yetib kelgan yo‘l <b>kafolatli eng qisqa</b> bo‘ladi. Pastdagi o‘yinda o‘zingiz sinab ko‘ring.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"BFS (kenglik bo‘yicha qidiruv)","d":"Navbat bilan qatlam-qatlam aylanish: avval 1 qadamdagilar, keyin 2 qadamdagilar… Vaznsiz grafda eng qisqa yo‘l."},
+   {"t":"DFS (chuqurlik bo‘yicha qidiruv)","d":"Stek yoki rekursiya bilan bir yo‘ldan oxirigacha borish, so‘ng orqaga qaytish. Yo‘l bormi, komponentalar."},
+   {"t":"Qatlam (level)","d":"Boshlang‘ich uchdan bir xil masofadagi uchlar to‘plami. BFS ularni ketma-ket ochadi."},
+   {"t":"Ota lug‘ati (parent)","d":"<code>ota[v] = u</code> — v ga qaysi uchdan kelindi. Maqsaddan ortga yurib, yo‘l tiklanadi."},
+   {"t":"Bog‘lanishli komponenta","d":"O‘zaro yo‘l bilan bog‘langan uchlarning maksimal guruhi. Sinonimlar grafida — «ma’no oilasi»."},
+   {"t":"So‘z narvoni (word ladder)","d":"Bir so‘zdan ikkinchisiga har qadamda bitta harf almashtirib, faqat haqiqiy so‘zlar orqali o‘tish jumbog‘i."},
+   {"t":"Xemming masofasi","d":"Bir xil uzunlikdagi ikki so‘zning farq qiladigan pozitsiyalari soni. «kun» va «kon» — 1."},
+   {"t":"Noaniq (fuzzy) qidiruv","d":"So‘zni aniq emas, «yaqin» variantlari bilan izlash: imlo xatolariga chidamli lug‘at qidiruvi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>7-ma’ruzada BFS va DFS ni animatsiyada ko‘rdingiz. Bugun ularni shablon sifatida mustahkamlaymiz — ko‘pchilik graf masalalari shu ikki shablonning ozgina o‘zgartirilgan variantidir.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:#29ADFF">BFS shabloni</h4><pre class="code"><span class="tk">from</span> collections <span class="tk">import</span> deque
+<span class="tk">def</span> <span class="tb">bfs</span>(graf, s):
+    masofa = {s: <span class="tn">0</span>}
+    ota = {s: <span class="tk">None</span>}
+    navbat = deque([s])
+    <span class="tk">while</span> navbat:
+        u = navbat.popleft()
+        <span class="tk">for</span> v <span class="tk">in</span> graf[u]:
+            <span class="tk">if</span> v <span class="tk">not in</span> masofa:
+                masofa[v] = masofa[u] + <span class="tn">1</span>
+                ota[v] = u
+                navbat.append(v)
+    <span class="tk">return</span> masofa, ota</pre></div>
+    <div class="card"><h4 style="margin-top:0;color:#FF77A8">DFS shabloni (rekursiv)</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs</span>(graf, u, korilgan):
+    korilgan.add(u)
+    <span class="tk">for</span> v <span class="tk">in</span> graf[u]:
+        <span class="tk">if</span> v <span class="tk">not in</span> korilgan:
+            dfs(graf, v, korilgan)
+    <span class="tk">return</span> korilgan
+
+<span class="tc"># s dan yetib boriladigan barcha uchlar:</span>
+<span class="tc"># dfs(graf, s, set())</span></pre></div>
+  </div>
+  <div class="table-wrap"><div class="cap">11.1-jadval. Masala → algoritm</div>
+  <table><thead><tr><th>Savol</th><th>Algoritm</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>A dan B ga yo‘l bormi?</td><td>BFS yoki DFS</td><td>B ∈ korilgan</td></tr>
+    <tr><td>A dan B gacha eng kam qadam?</td><td>BFS</td><td><code>masofa[B]</code></td></tr>
+    <tr><td>Yo‘lning o‘zi?</td><td>BFS + ota</td><td>B → ota[B] → … → A, teskari</td></tr>
+    <tr><td>Graf necha «orol»dan iborat?</td><td>DFS/BFS har ko‘rilmagan uchdan</td><td>komponentalar soni</td></tr>
+    <tr><td>A dan k qadam uzoqdagilar?</td><td>BFS</td><td><code>masofa[v] == k</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Yo‘l mavjudligini tekshirish uchun DFS ham, BFS ham yaraydi.","a":true,"e":"Ikkalasi ham yetib boriladigan barcha uchlarni topadi."},
+   {"s":"Eng qisqa yo‘l uzunligini DFS bilan ham kafolatli topish mumkin.","a":false,"e":"Vaznsiz grafda kafolatni BFS beradi."},
+   {"s":"BFS da masofa lug‘ati tashrif to‘plami vazifasini ham bajara oladi.","a":true,"e":"<code>v not in masofa</code> — «v hali ochilmagan» degani."},
+   {"s":"Komponentalarni sanash uchun DFS ni faqat bir marta chaqirish yetarli.","a":false,"e":"Har bir hali ko‘rilmagan uchdan yangi DFS boshlanadi; chaqiruvlar soni = komponentalar soni."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya yo‘riqnomasi" data-sub="Yo‘riqnoma">
+  <h2>Laboratoriya ishi yo‘riqnomasi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>BFS va DFS algoritmlarini mustaqil amalga oshirish; ular yordamida so‘zlar orasidagi bog‘lanishlarni (yo‘l mavjudligi, masofa, eng qisqa zanjir, ma’no oilalari) aniqlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Brauzer (ushbu sahifadagi Python), ixtiyoriy Python 3.10+ (<code>collections.deque</code>). Qog‘oz — BFS qatlamlarini qo‘lda chizish uchun. 3–4 harfli o‘zbekcha so‘zlar ro‘yxati (kamida 30 ta).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Qo‘lda BFS</div><p>Namunaviy topshiriq 1 dagi grafda BFS qatlamlarini qog‘ozda hisoblang, so‘ng kod bilan solishtiring.</p></li>
+    <li><div class="st-title">Shablonlarni yozing</div><p>BFS va DFS ni yoddan, qarab ko‘chirmasdan yozishga harakat qiling.</p></li>
+    <li><div class="st-title">So‘z narvoni o‘yini</div><p>Vidjetda kamida 3 ta juftlik uchun o‘z yechimingizni BFS yechimi bilan solishtiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar (7 ta) va Boss</div><p>🧪 Tekshirish bilan avtomatik tekshiring.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi ro‘yxat bo‘yicha tayyorlang.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Qo‘lda bajarilgan BFS qatlamlari va DFS tartibi (namunaviy graf uchun)</li>
+    <li data-pts="3">7 ta mustaqil topshiriq kodi va 🧪 Tekshirish natijalari</li>
+    <li data-pts="1">So‘z narvoni o‘yini: 3 ta juftlik, sizning va BFS ning qadamlar soni</li>
+    <li data-pts="2">Boss: so‘z narvoni dasturi va o‘z lug‘atingizdagi 2 ta misol</li>
+    <li data-pts="1">BFS va DFS qaysi masalada qulay — jadval ko‘rinishida xulosa</li>
+    <li data-pts="1">Kod izohlari va toza yozilishi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Graflarda qidirish" data-sub="11.1-mavzu">
+  <h2>Graflarda qidirish algoritmlari</h2>
+  <p class="lead-p">Avval «oddiy» graflarda qidiruv shablonlarini mashq qilamiz. Har bir namunani «👣 Qadamma-qadam» bilan bajarib, navbat va tashrif to‘plami qanday o‘zgarishini kuzating.</p>
+
+  <h3>Namunaviy topshiriq 1. BFS qatlamlari</h3>
+  <p><b>Shart:</b> «Do‘stlik» grafi berilgan. Aziz uchun do‘stlar (1-qatlam), do‘stlarning do‘stlari (2-qatlam) va hokazolarni chiqaring — ijtimoiy tarmoqlardagi «Siz tanishingiz mumkin» funksiyasi aynan 2-qatlamni ko‘rsatadi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Masofa lug‘ati</div><p><code>masofa = {start: 0}</code> — bir vaqtning o‘zida «tashrif» belgisi ham.</p></li>
+    <li><div class="st-title">BFS</div><p>Navbatdan olingan u ning har bir yangi qo‘shnisiga <code>masofa[u] + 1</code>.</p></li>
+    <li><div class="st-title">Qatlamlarga guruhlash</div><p><code>qatlam.setdefault(d, []).append(v)</code> — masofa bo‘yicha guruhlab, har birini saralab chiqaramiz.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: do‘stlik qatlamlari" data-trace data-desc="Boshlang‘ich odamni «Sardor» ga o‘zgartiring.">
+  <script type="text/plain" class="kod">
+from collections import deque
+dostlar = [("Aziz", "Malika"), ("Aziz", "Bobur"), ("Malika", "Dilnoza"),
+           ("Bobur", "Dilnoza"), ("Dilnoza", "Sardor"), ("Sardor", "Kamola"),
+           ("Bobur", "Jasur")]
+graf = {}
+for a, b in dostlar:
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+
+start = "Aziz"
+masofa = {start: 0}
+navbat = deque([start])
+while navbat:
+    u = navbat.popleft()
+    for v in graf[u]:
+        if v not in masofa:
+            masofa[v] = masofa[u] + 1
+            navbat.append(v)
+
+qatlam = {}
+for v, d in masofa.items():
+    qatlam.setdefault(d, []).append(v)
+for d in sorted(qatlam):
+    print(f"{d}-qatlam: {', '.join(sorted(qatlam[d]))}")
+print("Siz tanishingiz mumkin:", sorted(qatlam.get(2, [])))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Komponentalar (DFS)</h3>
+  <p><b>Shart:</b> grafning nechta bog‘lanishli qismdan («orol»dan) iboratligini va har bir qism tarkibini aniqlang. G‘oya: barcha uchlarni ketma-ket ko‘rib chiqamiz; hali ko‘rilmagan uch uchrasa — undan DFS boshlaymiz, DFS topgan barcha uchlar — bitta komponenta.</p>
+  <div class="w-py" data-title="Namuna 2: komponentalar" data-trace>
+  <script type="text/plain" class="kod">
+qirralar = [("olma", "nok"), ("nok", "uzum"), ("mashina", "avtobus"),
+            ("avtobus", "metro"), ("qalam", "daftar")]
+graf = {}
+for a, b in qirralar:
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+
+def dfs(u, korilgan):
+    korilgan.add(u)
+    for v in graf[u]:
+        if v not in korilgan:
+            dfs(v, korilgan)
+    return korilgan
+
+hammasi = set()
+komponentalar = []
+for v in sorted(graf):
+    if v not in hammasi:
+        k = dfs(v, set())
+        hammasi |= k
+        komponentalar.append(sorted(k))
+print("Komponentalar soni:", len(komponentalar))
+for k in komponentalar:
+    print("  ", k)
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="BFS/DFS bashoratlari"><script type="application/json">
+  [{"t":"Qatlam","task":"<p>Graf: A–B, A–C, B–D, C–D, D–E. A dan BFS.</p>","predict":{"q":"E nechanchi qatlamda?","o":["2","3","4","1"],"a":1},"result":"<b>3</b>-qatlam: A → B → D → E","why":"D 2-qatlamda (B yoki C orqali), E — D ning yangi qo‘shnisi.","more":"Ikki xil eng qisqa yo‘l bor: A-B-D-E va A-C-D-E. BFS ulardan birini (qo‘shnilar tartibiga qarab) topadi."},
+   {"t":"Komponentalar","task":"<p>7 ta uch va 4 ta qirra: 1–2, 2–3, 4–5, 6–7.</p>","predict":{"q":"Nechta komponenta?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Har bir «orol» — alohida komponenta.","more":"Agar 8-uch hech qaysi qirrada bo‘lmasa, u ham alohida (4-) komponenta bo‘lardi."},
+   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"Algoritm qanday bo‘lib qoladi?","o":["Baribir BFS","DFS ga o‘xshash (stek)","Ishlamaydi","Cheksiz sikl"],"a":1},"result":"<b>Stek</b> — DFS ga o‘xshash tartib","why":"Oxiridan olish — LIFO. Masofalar endi eng qisqa bo‘lmasligi mumkin.","more":"BFS uchun — <code>deque.popleft()</code>."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–4)</h3>
+  <p class="lead-p">Kiritish: 1-qatorda n, keyingi n qatorda <code>a b</code> (yo‘naltirilmagan qirra), so‘ng topshiriqda ko‘rsatilgan qo‘shimcha qatorlar. Aniqlik uchun qo‘shnilarni <b>alifbo tartibida</b> ko‘rib chiqing.</p>
+
+  <div class="w-py" data-title="1. BFS qatlamlari" data-trace data-desc="Oxirgi qatorda boshlang‘ich uch. Har bir qatlamni «d: uch1 uch2 …» ko‘rinishida (uchlar alifbo tartibida) chiqaring." data-stdin="5\nA B\nA C\nB D\nC D\nD E\nA">
+  <script type="text/plain" class="kod">
+from collections import deque
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"boshqa komponenta ko‘rinmaydi"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+s = input()
+masofa = {s: 0}
+navbat = deque([s])
+while navbat:
+    u = navbat.popleft()
+    for v in sorted(graf.get(u, [])):
+        if v not in masofa:
+            masofa[v] = masofa[u] + 1
+            navbat.append(v)
+qatlam = {}
+for v, d in masofa.items():
+    qatlam.setdefault(d, []).append(v)
+for d in sorted(qatlam):
+    print(f"{d}: {' '.join(sorted(qatlam[d]))}")
+  </script></div>
+
+  <div class="w-py" data-title="2. Yo‘l bormi? (DFS)" data-trace data-desc="Oxirgi qatorda ikki uch. Ular orasida yo‘l bo‘lsa «Ha», aks holda «Yo‘q» chiqaring." data-stdin="4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum">
+  <script type="text/plain" class="kod">
+n = int(input())
+graf = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"o‘zi o‘ziga"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"grafda yo‘q uch"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+s, t = input().split()
+korilgan = set()
+stek = [s]
+while stek:
+    u = stek.pop()
+    if u in korilgan:
+        continue
+    korilgan.add(u)
+    for v in graf.get(u, []):
+        if v not in korilgan:
+            stek.append(v)
+print("Ha" if t in korilgan else "Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. Komponentalar" data-trace data-desc="1-qatorda barcha uchlar (bo‘sh joy bilan), 2-qatorda n, so‘ng n ta qirra. 1-qatorda komponentalar sonini, keyin har bir komponentani alohida qatorda (uchlar alifbo tartibida, komponentalar birinchi uchi bo‘yicha alifbo tartibida) chiqaring." data-stdin="olma nok uzum mashina avtobus metro qalam\n4\nolma nok\nnok uzum\nmashina avtobus\navtobus metro">
+  <script type="text/plain" class="kod">
+uchlar = input().split()
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma nok uzum mashina avtobus metro qalam\n4\nolma nok\nnok uzum\nmashina avtobus\navtobus metro","out":"3\navtobus mashina metro\nnok olma uzum\nqalam"},{"in":"a b c\n0","out":"3\na\nb\nc"},{"in":"x y z\n2\nx y\ny z","out":"1\nx y z"}]</script>
+  <script type="text/plain" class="yechim">
+uchlar = input().split()
+n = int(input())
+graf = {v: [] for v in uchlar}
+for _ in range(n):
+    a, b = input().split()
+    graf[a].append(b)
+    graf[b].append(a)
+korilgan = set()
+komp = []
+for v in sorted(uchlar):
+    if v in korilgan:
+        continue
+    k = []
+    stek = [v]
+    korilgan.add(v)
+    while stek:
+        u = stek.pop()
+        k.append(u)
+        for w in graf[u]:
+            if w not in korilgan:
+                korilgan.add(w)
+                stek.append(w)
+    komp.append(sorted(k))
+print(len(komp))
+for k in komp:
+    print(" ".join(k))
+  </script></div>
+
+  <div class="w-py" data-title="4. Eng qisqa yo‘lni tiklash" data-trace data-desc="Oxirgi qatorda ikki uch. BFS (qo‘shnilar alifbo tartibida) bilan eng qisqa yo‘lni «a → b → c» ko‘rinishida chiqaring; yo‘l bo‘lmasa — «Yo‘l yo‘q»." data-stdin="6\nAndijon Namangan\nAndijon Farg‘ona\nNamangan Toshkent\nFarg‘ona Qo‘qon\nQo‘qon Toshkent\nToshkent Jizzax\nAndijon Jizzax">
+  <script type="text/plain" class="kod">
+from collections import deque
+n = int(input())
+graf = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nAndijon Namangan\nAndijon Farg‘ona\nNamangan Toshkent\nFarg‘ona Qo‘qon\nQo‘qon Toshkent\nToshkent Jizzax\nAndijon Jizzax","out":"Andijon → Namangan → Toshkent → Jizzax"},{"in":"6\nAndijon Namangan\nAndijon Farg‘ona\nNamangan Toshkent\nFarg‘ona Qo‘qon\nQo‘qon Toshkent\nToshkent Jizzax\nQo‘qon Namangan","out":"Qo‘qon → Toshkent → Namangan"},{"in":"2\na b\nc d\na d","out":"Yo‘l yo‘q"},{"in":"1\na b\nb b","out":"b"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+s, t = input().split()
+ota = {s: None}
+navbat = deque([s])
+while navbat:
+    u = navbat.popleft()
+    if u == t:
+        break
+    for v in sorted(graf.get(u, [])):
+        if v not in ota:
+            ota[v] = u
+            navbat.append(v)
+if t not in ota:
+    print("Yo‘l yo‘q")
+else:
+    yol = []
+    x = t
+    while x is not None:
+        yol.append(x)
+        x = ota[x]
+    print(" → ".join(reversed(yol)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘zlar bog‘lanishlari" data-sub="11.2-mavzu">
+  <h2>So‘zlar orasidagi bog‘lanishlarni aniqlash</h2>
+  <p class="lead-p">Endi uchlar — so‘zlar. «Bog‘lanish»ning ikki xil turini ko‘rib chiqamiz: <b>shakliy</b> (so‘zlar bir harf bilan farq qiladi — so‘z narvoni, imlo xatolarini tuzatish) va <b>ma’noviy</b> (sinonimlar, assotsiatsiyalar — ma’no oilalari).</p>
+
+  <h3>Laboratoriya: so‘z narvoni</h3>
+  <p>Lug‘atdagi uch harfli so‘zlar — uchlar; bir harf bilan farq qiluvchi so‘zlar — qo‘shni. <b>O‘yin rejimi:</b> boshlang‘ich so‘zdan boshlab, faqat yonib turgan qo‘shni so‘zlarni bosib maqsadga yeting. <b>🌊 BFS</b> tugmasi esa barcha so‘zlarni boshlang‘ich so‘zdan masofasi bo‘yicha ustunlarga (qatlamlarga) joylab, eng qisqa narvonni ko‘rsatadi.</p>
+  <div class="card" id="a11-lad">
+    <style>
+      #a11-lad .a11-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #a11-lad .a11-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #a11-lad select{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px;font-family:var(--f-mono)}
+      #a11-lad .a11-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0B1020;border:3px solid var(--accent);padding:10px;min-height:48px}
+      #a11-lad .a11-chain b{font:700 1rem var(--f-mono);padding:5px 10px;background:#FFEC27;color:#000}
+      #a11-lad .a11-chain i{color:#80808F;font-style:normal}
+      #a11-lad .a11-board{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:6px}
+      #a11-lad .a11-col{min-width:74px;display:flex;flex-direction:column;gap:4px}
+      #a11-lad .a11-col h5{margin:0 0 2px;font:400 .55rem 'Press Start 2P',monospace;color:#29ADFF;text-align:center}
+      #a11-lad .a11-w{font:600 .85rem var(--f-mono);padding:5px 4px;text-align:center;border:2px solid #3A3F5C;background:#111428;color:#C2C3C7;cursor:default}
+      #a11-lad .a11-w.nb{border-color:#00E436;color:#00E436;cursor:pointer;background:rgba(0,228,54,.08)}
+      #a11-lad .a11-w.cur{background:#FF004D;color:#fff;border-color:#FFF1E8}
+      #a11-lad .a11-w.goal{border-color:#FFEC27;color:#FFEC27}
+      #a11-lad .a11-w.path{background:#FFEC27;color:#000;border-color:#FFEC27}
+      #a11-lad .a11-msg{font:.88rem/1.5 var(--f-mono);color:var(--text-2);margin-top:8px;min-height:1.5em}
+    </style>
+    <p class="a11-h">▶ SO‘Z NARVONI · WORD LADDER</p>
+    <div class="a11-bar">
+      <label>Start: <select class="a11-s"></select></label>
+      <label>Maqsad: <select class="a11-t"></select></label>
+      <button class="btn sm a11-new" type="button">🎮 O‘yin</button>
+      <button class="btn sm primary a11-bfs" type="button">🌊 BFS</button>
+      <button class="btn sm a11-undo" type="button">↶ Orqaga</button>
+    </div>
+    <div class="a11-chain"></div>
+    <div class="a11-board"></div>
+    <div class="a11-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-lad'); if(!w) return;
+    var W=['kun','kon','son','non','nom','tom','tol','tor','bor','dor','zor','gul','kul','gol','sol','sel','bel','ter','ser','sut','tut','tuz','muz','yuz','yoz','soz','siz','biz','qiz','ota','ona'].sort();
+    function nb(a,b){ if(a.length!==b.length) return false; var d=0; for(var i=0;i<a.length;i++) if(a[i]!==b[i]) d++; return d===1; }
+    var G={}; W.forEach(function(a){ G[a]=W.filter(function(b){return nb(a,b);}); });
+    var ss=w.querySelector('.a11-s'), ts=w.querySelector('.a11-t'), chain=[], mode='play', bfsRes=null;
+    W.forEach(function(x){ ss.add(new Option(x,x)); ts.add(new Option(x,x)); }); ss.value='kun'; ts.value='non';
+    function bfs(s){ var d={}, p={}, q=[s]; d[s]=0; p[s]=null; while(q.length){ var u=q.shift(); G[u].forEach(function(v){ if(d[v]===undefined){ d[v]=d[u]+1; p[v]=u; q.push(v);} }); } return {d:d,p:p}; }
+    function draw(){
+      var cur=chain[chain.length-1], t=ts.value, R=bfs(ss.value), maxd=0, cols={}, un=[];
+      W.forEach(function(x){ var d=R.d[x]; if(d===undefined){un.push(x);return;} maxd=Math.max(maxd,d); (cols[d]=cols[d]||[]).push(x); });
+      var path={}; if(mode==='bfs'&&R.d[t]!==undefined){ var x=t; while(x!==null){ path[x]=1; x=R.p[x]; } }
+      var html=''; for(var d=0;d<=maxd;d++){ html+='<div class="a11-col"><h5>'+d+'</h5>'+(cols[d]||[]).map(cell).join('')+'</div>'; }
+      if(un.length) html+='<div class="a11-col"><h5>∞</h5>'+un.map(cell).join('')+'</div>';
+      function cell(x){ var c='a11-w'; if(mode==='bfs'&&path[x]) c+=' path'; else if(x===cur&&mode==='play') c+=' cur'; else if(mode==='play'&&G[cur].indexOf(x)>=0) c+=' nb'; if(x===t&&!path[x]) c+=' goal'; return '<div class="'+c+'" data-w="'+x+'">'+x+'</div>'; }
+      w.querySelector('.a11-board').innerHTML=html;
+      var sh=mode==='bfs'&&R.d[t]!==undefined?(function(){var a=[],x=t;while(x!==null){a.unshift(x);x=R.p[x];}return a;})():chain;
+      w.querySelector('.a11-chain').innerHTML=sh.map(function(x){return '<b>'+x+'</b>';}).join('<i>→</i>');
+      var m; var opt=R.d[t];
+      if(mode==='bfs') m=opt===undefined?'BFS: «'+t+'» ga yo‘l yo‘q — u boshqa komponentada.':'🌊 BFS: eng qisqa narvon — '+opt+' qadam. Ustunlar — qatlamlar (masofa '+ss.value+' dan).';
+      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ Yetib keldingiz! ')+(chain.length-1)+' qadam (eng kami: '+opt+').';
+      else m='Siz «'+cur+'» dasiz. Yashil so‘zlardan birini bosing. Maqsad: «'+t+'»'+(opt===undefined?' (diqqat: unga yo‘l yo‘q!)':'')+'.';
+      w.querySelector('.a11-msg').textContent=m;
+      Array.prototype.forEach.call(w.querySelectorAll('.a11-w.nb'),function(el){ el.addEventListener('click',function(){ if(chain[chain.length-1]===t) return; chain.push(el.dataset.w); draw(); }); });
+    }
+    function play(){ mode='play'; chain=[ss.value]; draw(); }
+    w.querySelector('.a11-new').addEventListener('click',play);
+    w.querySelector('.a11-bfs').addEventListener('click',function(){ mode='bfs'; draw(); });
+    w.querySelector('.a11-undo').addEventListener('click',function(){ if(mode==='play'&&chain.length>1){ chain.pop(); draw(); } });
+    ss.addEventListener('change',play); ts.addEventListener('change',function(){ draw(); });
+    play();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Kuzating</span><p>«kun» dan «non» ga eng qisqa narvon atigi 2 qadam: <i>kun → kon → non</i> (6 qadamli «kul–gul–gol» yo‘li bilan solishtiring!). Ustunlarga qarang: BFS so‘zlarni «kun» dan uzoqligi bo‘yicha qatlamlarga ajratdi. «∞» ustunidagi <i>ota</i> va <i>ona</i> ga esa umuman yo‘l yo‘q: ular faqat bir-biri bilan bog‘langan — alohida komponenta. Maqsadni «ona» qilib, o‘zingiz tekshiring.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Bir harf farqi va so‘zlar grafi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Farqni sanash</div><p>Uzunliklar teng bo‘lsa, <code>sum(1 for x, y in zip(a, b) if x != y)</code> — Xemming masofasi. Bir harf farqi ↔ masofa 1.</p></li>
+    <li><div class="st-title">Grafni qurish</div><p>Har bir juftlikni tekshirish — O(n²) taqqoslash. Kichik lug‘at uchun yetarli. Katta lug‘atlarda «andoza» hiylasi ishlatiladi: <i>kun</i> → <code>_un</code>, <code>k_n</code>, <code>ku_</code> kalitlari bo‘yicha guruhlash.</p></li>
+    <li><div class="st-title">BFS</div><p>Odatdagi shablon — faqat qo‘shnilar grafdan olinadi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: so‘zlar grafi va narvon" data-trace data-desc="Boshlang‘ich va maqsad so‘zni o‘zgartiring: tuz → yoz, tom → bor.">
+  <script type="text/plain" class="kod">
+from collections import deque
+lugat = ["kun", "kon", "son", "non", "nom", "tom", "tol", "tor", "bor",
+         "gul", "kul", "gol", "sol", "soz", "yoz", "yuz", "muz", "tuz"]
+
+def bir_harf(a, b):
+    return len(a) == len(b) and sum(1 for x, y in zip(a, b) if x != y) == 1
+
+graf = {s: [t for t in lugat if bir_harf(s, t)] for s in lugat}
+print("kun qo‘shnilari:", graf["kun"])
+
+def narvon(s, t):
+    ota = {s: None}
+    navbat = deque([s])
+    while navbat:
+        u = navbat.popleft()
+        if u == t:
+            break
+        for v in graf[u]:
+            if v not in ota:
+                ota[v] = u
+                navbat.append(v)
+    if t not in ota:
+        return None
+    yol = []
+    while t is not None:
+        yol.append(t)
+        t = ota[t]
+    return yol[::-1]
+
+print(narvon("kun", "non"))
+print(narvon("kun", "tuz"))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Ma’no oilalari (sinonimlar komponentalari)</h3>
+  <p>Sinonimlik lug‘atlarda odatda juftliklar sifatida beriladi: «katta — ulkan», «ulkan — bahaybat». Ular orqali «katta» va «bahaybat» ham bog‘langan — garchi to‘g‘ridan-to‘g‘ri juftlik bo‘lmasa ham. Grafning bog‘lanishli komponentasi — bitta <b>ma’no oilasi</b>. Diqqat: uzun zanjirlarda ma’no «siljib» ketishi mumkin, shuning uchun amalda masofaga chegara qo‘yiladi (masalan, 2 qadamgacha).</p>
+  <div class="w-py" data-title="Namuna 4: ma’no oilalari" data-trace>
+  <script type="text/plain" class="kod">
+from collections import deque
+juftlar = [("katta", "ulkan"), ("ulkan", "bahaybat"), ("katta", "yirik"),
+           ("chiroyli", "go‘zal"), ("go‘zal", "ko‘rkam"), ("tez", "chaqqon")]
+graf = {}
+for a, b in juftlar:
+    graf.setdefault(a, set()).add(b)
+    graf.setdefault(b, set()).add(a)
+
+def oila(soz, chegara=99):
+    masofa = {soz: 0}
+    navbat = deque([soz])
+    while navbat:
+        u = navbat.popleft()
+        if masofa[u] == chegara:
+            continue
+        for v in graf[u]:
+            if v not in masofa:
+                masofa[v] = masofa[u] + 1
+                navbat.append(v)
+    return {v: d for v, d in masofa.items() if v != soz}
+
+print("katta:", oila("katta"))
+print("katta (1 qadam):", oila("katta", 1))
+print("ko‘rkam:", oila("ko‘rkam"))
+  </script></div>
+
+  <div class="callout tip"><span class="ct">Fuzzy qidiruvga ko‘prik</span><p>Foydalanuvchi lug‘atga «kitop» deb yozsa, u yo‘q. Ammo «bir harf farqi» bo‘yicha qo‘shnilarni izlasak — «kitob» topiladi! Elektron lug‘atlardagi «Ehtimol, siz … demoqchimisiz?» funksiyasi shunday ishlaydi. Harf qo‘shish va o‘chirishni ham hisobga oluvchi umumiyroq o‘lchov — <b>Levenshteyn masofasi</b> — 17-laboratoriyada dinamik dasturlash bilan hisoblanadi.</p></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="So‘zlar bog‘lanishi bashoratlari"><script type="application/json">
+  [{"t":"Bir harf farqi","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","Xato"],"a":1},"result":"<code>False</code>","why":"Uzunliklar har xil — Xemming masofasi aniqlanmagan, funksiya darhol False qaytaradi.","more":"Harf qo‘shish/o‘chirishni hisobga olish uchun Levenshteyn masofasi kerak."},
+   {"t":"Zanjir uzunligi","task":"<p>Lug‘at: <code>tuz, muz, yuz, yoz, soz, son</code>.</p>","predict":{"q":"tuz → son eng qisqa narvon necha qadam?","o":["3","4","5","Yo‘l yo‘q"],"a":1},"result":"<b>4</b>: tuz → yuz → yoz → soz → son","why":"tuz–yuz (t→y), yuz–yoz (u→o), yoz–soz (y→s), soz–son (z→n).","more":"muz bu yo‘lda kerak emas, lekin u ham tuz va yuz bilan qo‘shni."},
+   {"t":"Ma’no siljishi","task":"<p>Juftliklar: «issiq–qaynoq», «qaynoq–jo‘shqin», «jo‘shqin–g‘ayratli».</p>","predict":{"q":"«issiq» va «g‘ayratli» bitta komponentadami?","o":["Ha","Yo‘q"],"a":0},"result":"<b>Ha</b>, 3 qadam masofada","why":"Graf bo‘yicha bog‘langan. Ammo ma’no jihatidan ular sinonim emas — zanjir bo‘ylab ma’no «siljidi».","more":"Shuning uchun amalda masofa chegarasi qo‘yiladi yoki qirralarga ishonchlilik vazni beriladi."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (5–7)</h3>
+  <div class="w-py" data-title="5. Bir harf farqimi?" data-trace data-desc="Ikki so‘z kiritiladi. Ular bir xil uzunlikda va aynan bitta pozitsiyada farq qilsa «Ha», aks holda «Yo‘q»." data-stdin="kitob\nkitop">
+  <script type="text/plain" class="kod">
+a = input()
+b = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"bir xil so‘z"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 ta farq"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"uzunlik har xil"},{"in":"son\nsoz","out":"Ha"}]</script>
+  <script type="text/plain" class="yechim">
+a = input()
+b = input()
+if len(a) == len(b) and sum(1 for x, y in zip(a, b) if x != y) == 1:
+    print("Ha")
+else:
+    print("Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. So‘z narvoni uzunligi" data-trace data-desc="1-qator — lug‘at so‘zlari, 2-qator — boshlang‘ich va maqsad so‘z. Eng qisqa narvondagi qadamlar sonini chiqaring; yo‘l bo‘lmasa yoki so‘z lug‘atda bo‘lmasa — −1." data-stdin="kun kon son non nom kul gul gol sol\nkun non">
+  <script type="text/plain" class="kod">
+from collections import deque
+lugat = input().split()
+s, t = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"faqat uzun yo‘l"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+lugat = input().split()
+s, t = input().split()
+
+def bir_harf(a, b):
+    return len(a) == len(b) and sum(1 for x, y in zip(a, b) if x != y) == 1
+
+if s not in lugat or t not in lugat:
+    print(-1)
+else:
+    masofa = {s: 0}
+    navbat = deque([s])
+    while navbat:
+        u = navbat.popleft()
+        for v in lugat:
+            if v not in masofa and bir_harf(u, v):
+                masofa[v] = masofa[u] + 1
+                navbat.append(v)
+    print(masofa.get(t, -1))
+  </script></div>
+
+  <div class="w-py" data-title="7. Ma’nodoshlar oilasi" data-trace data-desc="1-qatorda n, keyingi n qatorda sinonim juftliklari, oxirgi qatorda so‘z. Shu so‘z bilan zanjir orqali bog‘langan barcha so‘zlarni (o‘zidan tashqari) alifbo tartibida chiqaring; bo‘lmasa — «Ma’nodosh topilmadi»." data-stdin="5\nkatta ulkan\nulkan bahaybat\nkatta yirik\nchiroyli go‘zal\ngo‘zal ko‘rkam\nbahaybat">
+  <script type="text/plain" class="kod">
+n = int(input())
+graf = {}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nkatta ulkan\nulkan bahaybat\nkatta yirik\nchiroyli go‘zal\ngo‘zal ko‘rkam\nbahaybat","out":"katta ulkan yirik"},{"in":"5\nkatta ulkan\nulkan bahaybat\nkatta yirik\nchiroyli go‘zal\ngo‘zal ko‘rkam\nko‘rkam","out":"chiroyli go‘zal"},{"in":"1\ntez chaqqon\nsekin","out":"Ma’nodosh topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+x = input()
+korilgan = {x}
+stek = [x]
+while stek:
+    u = stek.pop()
+    for v in graf.get(u, []):
+        if v not in korilgan:
+            korilgan.add(v)
+            stek.append(v)
+korilgan.discard(x)
+print(" ".join(sorted(korilgan)) if korilgan else "Ma’nodosh topilmadi")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Tashrif belgisi qo‘yilmaydi</td><td>so‘zlar grafida cheksiz aylanish (kun → kon → kun …)</td><td><code>masofa</code>/<code>ota</code> lug‘ati yoki <code>set</code></td></tr>
+    <tr><td>Yo‘lni tiklashda <code>reverse</code> unutiladi</td><td>yo‘l maqsaddan boshiga qarab chiqadi</td><td><code>yol[::-1]</code></td></tr>
+    <tr><td>Topilmagan maqsad uchun <code>ota[t]</code></td><td>KeyError</td><td>avval <code>if t not in ota</code></td></tr>
+    <tr><td>Bir harf farqida uzunlik tekshirilmaydi</td><td><code>zip</code> qisqa so‘z bo‘yicha to‘xtaydi: «kun» va «kunlar» «0 farq»</td><td><code>len(a) == len(b)</code> sharti</td></tr>
+    <tr><td>Qo‘shnilar tartibi belgilanmaydi</td><td>bir nechta eng qisqa yo‘l bo‘lsa, natija «sakraydi»</td><td><code>sorted(qo‘shnilar)</code></td></tr>
+    <tr><td>Katta lug‘atda har qadamda barcha so‘zlarni solishtirish</td><td>sekin (n² taqqoslash)</td><td>grafni bir marta quring yoki «andoza» guruhlash</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: yo‘l tiklovchi" data-desc="BFS bilan eng qisqa yo‘lni chiqarishi kerak. Dastur qotib qoladi yoki yo‘lni teskari chiqaradi. 3 ta xatoni toping." data-stdin="3\na b\nb c\nc d\na d">
+  <script type="text/plain" class="kod">
+from collections import deque
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+s, t = input().split()
+ota = {s: None}
+navbat = deque([s])
+while navbat:
+    u = navbat.popleft()
+    for v in graf[u]:
+        ota[v] = u
+        navbat.append(v)
+yol = []
+x = t
+while x:
+    yol.append(x)
+    x = ota[x]
+print(" → ".join(yol))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\na b\nb c\nc d\na d","out":"a → b → c → d"},{"in":"3\na b\nb c\nc d\nd b","out":"d → c → b"},{"in":"2\nx y\nx z\ny z","out":"y → x → z"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+n = int(input())
+graf = {}
+for _ in range(n):
+    a, b = input().split()
+    graf.setdefault(a, []).append(b)
+    graf.setdefault(b, []).append(a)
+s, t = input().split()
+ota = {s: None}
+navbat = deque([s])
+while navbat:
+    u = navbat.popleft()
+    for v in graf[u]:
+        if v not in ota:
+            ota[v] = u
+            navbat.append(v)
+yol = []
+x = t
+while x is not None:
+    yol.append(x)
+    x = ota[x]
+print(" → ".join(reversed(yol)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: so‘z narvoni va «Ehtimol, siz…» taklifi</h3>
+    <p>1-qatorda lug‘at so‘zlari, 2-qatorda ikki so‘z: boshlang‘ich va maqsad. Dastur:</p>
+    <ul>
+      <li>agar biror so‘z lug‘atda bo‘lmasa — lug‘atdagi undan <b>bir harf farq qiluvchi</b> so‘zlarni (alifbo tartibida) taklif qilsin: <code>«kitop» lug‘atda yo‘q. Ehtimol: kitob</code> (bunday so‘z bo‘lmasa — <code>Ehtimol: -</code>); boshlang‘ich so‘z birinchi tekshiriladi va faqat bitta xabar chiqadi;</li>
+      <li>aks holda BFS (qo‘shnilar <b>alifbo tartibida</b>) bilan eng qisqa narvonni <code>kun → kon → non (2)</code> ko‘rinishida chiqarsin; yo‘l bo‘lmasa — <code>Narvon yo‘q</code>.</li>
+    </ul>
+    <p><span class="xp">+60 XP</span></p>
+    <div class="w-py" data-title="Narvon + fuzzy" data-trace data-stdin="kun kon son non nom tom tol kul gul gol sol soz yoz yuz tuz muz\nkun non" data-rows="20">
+    <script type="text/plain" class="kod">
+from collections import deque
+lugat = input().split()
+s, t = input().split()
+
+def bir_harf(a, b):
+    return len(a) == len(b) and sum(1 for x, y in zip(a, b) if x != y) == 1
+
+# 1) lug‘atda bormi? yo‘q bo‘lsa — taklif
+# 2) BFS narvon
+    </script>
+    <script type="application/json" class="testlar">[{"in":"kun kon son non nom tom tol kul gul gol sol soz yoz yuz tuz muz\nkun non","out":"kun → kon → non (2)"},{"in":"kun kon son non nom tom tol kul gul gol sol soz yoz yuz tuz muz\ntuz tom","out":"tuz → yuz → yoz → soz → sol → tol → tom (6)"},{"in":"kun kon son non nom tom tol kul gul gol sol soz yoz yuz tuz muz\nkin non","out":"«kin» lug‘atda yo‘q. Ehtimol: kon kun"},{"in":"kun kon son non nom tom tol kul gul gol sol soz yoz yuz tuz muz\nkun xat","out":"«xat» lug‘atda yo‘q. Ehtimol: -"},{"in":"kun kon qiz biz\nkun biz","out":"Narvon yo‘q"},{"in":"kun kon son\nson son","out":"son (0)"}]</script>
+    <script type="text/plain" class="yechim">
+from collections import deque
+lugat = input().split()
+s, t = input().split()
+
+def bir_harf(a, b):
+    return len(a) == len(b) and sum(1 for x, y in zip(a, b) if x != y) == 1
+
+yoq = [x for x in (s, t) if x not in lugat]
+if yoq:
+    x = yoq[0]
+    taklif = sorted(w for w in lugat if bir_harf(x, w))
+    print(f"«{x}» lug‘atda yo‘q. Ehtimol: {' '.join(taklif) if taklif else '-'}")
+else:
+    graf = {u: sorted(v for v in lugat if bir_harf(u, v)) for u in lugat}
+    ota = {s: None}
+    navbat = deque([s])
+    while navbat:
+        u = navbat.popleft()
+        if u == t:
+            break
+        for v in graf[u]:
+            if v not in ota:
+                ota[v] = u
+                navbat.append(v)
+    if t not in ota:
+        print("Narvon yo‘q")
+    else:
+        yol = []
+        x = t
+        while x is not None:
+            yol.append(x)
+            x = ota[x]
+        yol.reverse()
+        print(" → ".join(yol), f"({len(yol) - 1})")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Vaznsiz grafda ikki so‘z orasidagi eng kam qadamli zanjirni qaysi algoritm topadi?","o":["BFS","DFS","Ikkilik qidiruv","Pufakchali saralash"],"a":0,"e":"BFS qatlam-qatlam kengayadi — birinchi yetib kelish eng qisqa."},
+   {"q":"BFS da topilgan yo‘lni tiklash uchun nima saqlanadi?","o":["Har bir uchning otasi (qaysi uchdan kelingani)","Faqat tashrif to‘plami","Stek","Qirralar soni"],"a":0,"e":"Maqsaddan ota bo‘yicha ortga yurib, yo‘l teskari tartibda yig‘iladi."},
+   {"q":"«son» va «soz» so‘zlarining Xemming masofasi?","o":["1","2","0","3"],"a":0,"e":"Faqat oxirgi harf farq qiladi."},
+   {"q":"Sinonimlar grafida «ma’no oilasi» grafning qaysi tushunchasiga mos?","o":["Bog‘lanishli komponenta","Barg","Sikl","Ildiz"],"a":0,"e":"O‘zaro yo‘l bilan bog‘langan so‘zlar guruhi."},
+   {"q":"Graf 4 ta komponentadan iborat. Komponentalarni sanash algoritmida DFS necha marta yangidan boshlanadi?","o":["4","1","Uchlar soni marta","Qirralar soni marta"],"a":0,"e":"Har bir hali ko‘rilmagan komponentadan bir marta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>BFS shablonining asosiy qismlarini ayting.</summary><p>Navbat (deque), tashrif/masofa lug‘ati, kerak bo‘lsa ota lug‘ati; navbatdan olish → ko‘rilmagan qo‘shnilarni belgilab navbatga qo‘shish.</p></details>
+    <details class="qa"><summary>Yo‘l mavjudligini DFS bilan qanday tekshirasiz?</summary><p>Boshlang‘ich uchdan DFS bajarib, yetib borilgan uchlar to‘plamida maqsad bor-yo‘qligini tekshiramiz.</p></details>
+    <details class="qa"><summary>Bog‘lanishli komponentalar qanday sanaladi?</summary><p>Barcha uchlar bo‘ylab yuriladi; ko‘rilmagan uch uchrasa — undan DFS/BFS boshlanadi va hisoblagich 1 ga oshadi; topilgan uchlar bitta komponenta.</p></details>
+    <details class="qa"><summary>BFS da eng qisqa yo‘l qanday tiklanadi?</summary><p>Har yangi ochilgan v uchun ota[v] = u yoziladi. Maqsaddan ota bo‘yicha boshlang‘ich uchgacha yurib, ro‘yxat teskari aylantiriladi.</p></details>
+    <details class="qa"><summary>So‘z narvoni masalasida graf qanday quriladi?</summary><p>Uchlar — lug‘at so‘zlari; ikki so‘z bir xil uzunlikda va aynan bitta pozitsiyada farq qilsa, ular qirra bilan bog‘lanadi.</p></details>
+    <details class="qa"><summary>Xemming masofasi va Levenshteyn masofasining farqi nimada?</summary><p>Xemming — faqat bir xil uzunlikdagi so‘zlar uchun, almashtirishlar soni. Levenshteyn — qo‘shish, o‘chirish va almashtirishlarning eng kam soni, har xil uzunlikda ham ishlaydi.</p></details>
+    <details class="qa"><summary>Sinonimlar zanjirida «ma’no siljishi» nima va uni qanday cheklash mumkin?</summary><p>Uzun zanjir bo‘ylab so‘zlar ma’nosi asta-sekin uzoqlashadi. BFS masofasiga chegara qo‘yish yoki qirralarga ishonchlilik vazni berish bilan cheklanadi.</p></details>
+    <details class="qa"><summary>Fuzzy qidiruvning so‘zlar grafi bilan qanday aloqasi bor?</summary><p>Lug‘atda yo‘q so‘z uchun uning grafdagi «qo‘shnilari» (bir harf farqli so‘zlar) — eng ehtimolli to‘g‘ri yozilish variantlari sifatida taklif qilinadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Fuzzy qidiruv algoritmlari va ularning elektron lug‘atlarda qo‘llanilishi»</b> (6 soat). Variantingiz bo‘yicha kamida 50 so‘zli lug‘at tuzing va graf qidiruvi asosidagi noaniq qidiruv dasturini yozing.</p>
+  <ol class="num-list">
+    <li>Lug‘atni fayl yoki ro‘yxat ko‘rinishida tayyorlang; «bir harf farqi» grafini quring va uning komponentalari sonini aniqlang.</li>
+    <li>Variant topshirig‘ini BFS/DFS yordamida bajaring.</li>
+    <li>5 ta noto‘g‘ri yozilgan so‘z bilan dasturingizni sinang va natijalar jadvalini tuzing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Imlo tuzatuvchi: lug‘atda yo‘q so‘z uchun bir harf farqli barcha variantlarni taklif qiling.","4 harfli so‘zlar narvoni: ikki so‘z orasidagi eng qisqa zanjir va BFS qatlamlari soni.","Lug‘atdagi eng «yolg‘iz» so‘zlar: bir harf farqli qo‘shnisi yo‘q so‘zlarni toping.","Eng «mashhur» so‘z: bir harf farqli qo‘shnilari eng ko‘p bo‘lgan so‘z va uning qo‘shnilari.","Fuzzy qidiruv: so‘zdan 2 qadamgacha (BFS chegarasi 2) uzoqlikdagi barcha so‘zlar.","Sinonimlar lug‘ati (30 juftlik): har bir ma’no oilasi va uning hajmi.","Klaviatura xatolari: qo‘shni tugmalar (q–w, a–s …) almashinuvini hisobga oluvchi taklif tizimi.","Lug‘at komponentalari: eng katta komponentadagi so‘zlar va uning «diametri» (eng uzun eng qisqa yo‘l).","O‘zak bo‘yicha guruhlash: bir xil o‘zakli so‘zlarni (prefiks orqali) graf komponentalariga ajrating.","Lotin–kirill transliteratsiya xatolari: «ch/ч», «sh/ш» almashinuvini hisobga oluvchi qidiruv.","Assotsiatsiyalar grafi (40 so‘z): ikki so‘z orasidagi eng qisqa assotsiativ zanjir.","Ikki xil uzunlikdagi so‘zlar uchun: bir harf qo‘shish/o‘chirish bilan bog‘langan so‘zlar grafi va narvon."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Lug‘at va so‘zlar grafi to‘g‘ri qurilgan</td><td>1</td></tr>
+    <tr><td>BFS/DFS to‘g‘ri qo‘llangan, natija to‘g‘ri</td><td>2</td></tr>
+    <tr><td>Noto‘g‘ri yozilgan 5 so‘z bilan sinov jadvali</td><td>1</td></tr>
+    <tr><td>Fuzzy qidiruvning cheklovlari haqida xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>BFS shabloni</b>deque + masofa/ota lug‘ati; qatlamlar, eng qisqa yo‘l.</div>
+    <div><b>DFS shabloni</b>Rekursiya yoki stek; yo‘l bormi, komponentalar.</div>
+    <div><b>Yo‘lni tiklash</b>ota bo‘yicha ortga yurish + reverse.</div>
+    <div><b>Komponentalar</b>Har ko‘rilmagan uchdan yangi qidiruv.</div>
+    <div><b>So‘zlar grafi</b>Bir harf farqi (Xemming = 1) — qirra.</div>
+    <div><b>So‘z narvoni</b>BFS — kafolatli eng qisqa zanjir.</div>
+    <div><b>Ma’no oilalari</b>Sinonimlar komponentalari; masofa chegarasi — ma’no siljishiga qarshi.</div>
+    <div><b>Fuzzy qidiruv</b>Yo‘q so‘z uchun grafdagi qo‘shnilar — «Ehtimol, siz…».</div>
+  </div>
+</section>

@@ -1,0 +1,705 @@
+<!--meta
+{
+  "lead": "Imlo lug‘ati 100 000 so‘zdan, gazeta korpusi esa millionlab so‘zdan iborat. Ularni pufakchali usul bilan tartiblash — bir necha soat, birlashtirish yoki tezkor tartiblash bilan — bir necha soniya. Bugungi laboratoriyada <b>merge sort</b> va <b>quick sort</b>ni o‘z qo‘lingiz bilan yozasiz, ularni arkada-poygada «yugurtirasiz», 20 000 so‘zli ro‘yxatda vaqtini o‘lchaysiz va eng muhimi — so‘zlarni <b>o‘zbek alifbosi tartibida</b> (o‘, g‘, sh, ch bilan!) to‘g‘ri joylashtirishni o‘rganasiz.",
+  "goals": [
+    "ikki tartiblangan ro‘yxatni birlashtirish (merge) amalini va unga asoslangan birlashtirib tartiblash algoritmini yoza olasiz",
+    "tezkor tartiblashning bo‘lish (partition) bosqichini Lomuto sxemasida amalga oshirib, taqqoslashlar sonini hisoblay olasiz",
+    "O(n²) va O(n log n) algoritmlarning katta ro‘yxatlardagi farqini tajribada o‘lchab, xulosa chiqara olasiz",
+    "sorted() funksiyasining key parametri bilan ko‘p mezonli (uzunlik, chastota, alifbo) tartiblashni bajara olasiz",
+    "o‘zbek lotin alifbosi tartibida (o‘, g‘, sh, ch alohida harf sifatida) so‘zlarni tartiblovchi kalit funksiya yoza olasiz",
+    "xotiraga sig‘maydigan ro‘yxatlarni bo‘laklab tartiblash va k ta ro‘yxatni birlashtirish (tashqi tartiblash) g‘oyasini qo‘llay olasiz"
+  ],
+  "z": "N log N — tezlik siri",
+  "pyto": "Laboratoriya qoidasi: avval kichik ro‘yxatda (5–8 so‘z) qo‘lda «qog‘ozda» bajarib ko‘ring, keyin kod yozing, so‘ng 👣 qadamma-qadam tugmasi bilan o‘zingizni tekshiring. Katta ro‘yxatga faqat shundan keyin o‘ting."
+}
+-->
+<div class="hook"><b class="q">Nega Python «olma»ni «o‘rik»dan keyin, «Zebo»ni esa «anor»dan oldin qo‘yadi?</b><p>Sinab ko‘ring: <code>sorted(["o‘rik", "olma", "anor", "Zebo"])</code> → <code>['Zebo', 'anor', 'olma', 'o‘rik']</code>. Katta harflar kichiklardan oldin, «o‘» esa oddiy «o» ning davomi bo‘lib qoldi. O‘zbek lug‘atida esa tartib boshqacha: A…Z dan keyin <b>O‘, G‘, Sh, Ch</b> keladi. Demak, «tez tartiblash» masalaning yarmi, xolos. Ikkinchi yarmi — <b>to‘g‘ri tartib</b>. Bugun ikkalasini ham hal qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Birlashtirish (merge)","d":"Ikki tartiblangan ro‘yxatdan bitta tartiblangan ro‘yxat yasash: har qadamda ikki «bosh» elementdan kichigi olinadi. O(n + m)."},
+   {"t":"Birlashtirib tartiblash (merge sort)","d":"«Bo‘l va hukmronlik qil»: ro‘yxatni ikkiga bo‘lish, har bir yarmini rekursiv tartiblash, keyin birlashtirish. Har doim O(n log n), qo‘shimcha O(n) xotira."},
+   {"t":"Tezkor tartiblash (quick sort)","d":"Tayanch (pivot) element tanlanadi; kichiklar chapga, kattalar o‘ngga o‘tkaziladi (partition), so‘ng har bir qism rekursiv tartiblanadi. O‘rtacha O(n log n), eng yomoni O(n²)."},
+   {"t":"Tayanch element (pivot)","d":"Quick sort’da ro‘yxatni ikkiga ajratuvchi element. Yomon tanlansa (masalan, tartiblangan ro‘yxatda oxirgi element), algoritm O(n²) ga tushadi."},
+   {"t":"Barqaror tartiblash (stable sort)","d":"Teng kalitli elementlarning o‘zaro tartibi saqlanadi. Merge sort va Python’ning sorted() — barqaror; klassik quick sort — yo‘q."},
+   {"t":"Tartiblash kaliti (key)","d":"Har bir element uchun hisoblanadigan va taqqoslashda ishlatiladigan qiymat: <code>sorted(sozlar, key=len)</code>."},
+   {"t":"Timsort","d":"Python’ning sorted() va list.sort() algoritmi (Tim Peters, 2002): merge sort va insertion sort gibridi, real ma’lumotlardagi tartiblangan bo‘laklardan foydalanadi."},
+   {"t":"Tashqi tartiblash (external sort)","d":"Operativ xotiraga sig‘maydigan ma’lumotni bo‘laklab tartiblab, so‘ng bo‘laklarni k-tomonlama birlashtirish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Tartib">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">Birlashtirib va tezkor tartiblash algoritmlarini dasturlash, ularning samaradorligini katta hajmdagi so‘zlar ro‘yxatida tajriba yo‘li bilan baholash hamda o‘zbek alifbosi qoidalariga mos tartiblashni amalga oshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter (yoki smartfon), zamonaviy brauzer; ushbu sahifadagi Python muhiti (Pyodide). Ixtiyoriy: Python 3.10+ va IDLE/VS Code, <code>time</code>, <code>random</code>, <code>heapq</code>, <code>collections</code> modullari.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatmani takrorlang</div><p>Merge va quick sort g‘oyasi, murakkabliklar jadvali (10 daqiqa).</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlarni bajaring</div><p>Har bir kodni ishga tushiring, 👣 bilan qadamma-qadam kuzating, so‘zlarni o‘zgartirib sinang.</p></li>
+    <li><div class="st-title">Tartiblash poygasini o‘tkazing</div><p>Tasodifiy, tartiblangan va teskari ma’lumotlarda natijalarni jadvalga yozing.</p></li>
+    <li><div class="st-title">Katta ro‘yxatda o‘lchang</div><p>16.2-banddagi tajriba: vaqtlar jadvali va xulosa.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar va Boss level</div><p>Har birini 🧪 Tekshirish orqali topshiring.</p></li>
+    <li><div class="st-title">Hisobot tayyorlang</div><p>Quyidagi shakl bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: ish nomi, talaba F.I.Sh., guruh, sana.</li>
+    <li data-pts="1">Merge sort va quick sort psevdokodi hamda ularning murakkabligi (eng yaxshi, o‘rtacha, eng yomon holat).</li>
+    <li data-pts="2">Tartiblash poygasi natijalari jadvali (3 xil ma’lumot × 3 algoritm, taqqoslashlar soni) va xulosa.</li>
+    <li data-pts="2">Katta ro‘yxat tajribasi: n = 1000, 2000, 4000 … uchun vaqtlar jadvali, O(n²) va O(n log n) o‘sishini izohlash.</li>
+    <li data-pts="2">Mustaqil topshiriqlar kodlari va 🧪 natijalari (ekran rasmi).</li>
+    <li data-pts="2">O‘zbek alifbosi bo‘yicha tartiblash kaliti va Boss level yechimi.</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>11-ma’ruzadagi pufakchali, tanlash va o‘rniga qo‘yish usullari har bir juftni «qo‘shni»lar orqali solishtiradi va eng yomon holatda <b>O(n²)</b> ta taqqoslash qiladi. 12-ma’ruzadagi samarali algoritmlar <b>bo‘l va hukmronlik qil</b> (divide and conquer) tamoyiliga tayanadi: masalani teng qismlarga bo‘lib, har birini rekursiv yechadi. Bo‘lishlar soni log₂n, har bir sathda jami O(n) ish → <b>O(n log n)</b>.</p>
+  <div class="table-wrap"><div class="cap">16.1-jadval. Tartiblash algoritmlari xulosasi</div>
+  <table><thead><tr><th>Algoritm</th><th>Eng yaxshi</th><th>O‘rtacha</th><th>Eng yomon</th><th>Qo‘shimcha xotira</th><th>Barqaror?</th></tr></thead><tbody>
+    <tr><td>O‘rniga qo‘yish (insertion)</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>ha</td></tr>
+    <tr><td>Birlashtirish (merge sort)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>ha</td></tr>
+    <tr><td>Tezkor (quick sort)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n) — stek</td><td>yo‘q</td></tr>
+    <tr><td>Timsort (Python sorted)</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>ha</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">FUNKSIYA</span> MergeSort(A):                    <span class="tk">FUNKSIYA</span> QuickSort(A, lo, hi):
+  <span class="tk">AGAR</span> |A| ≤ 1: <span class="tk">QAYTAR</span> A                     <span class="tk">AGAR</span> lo &lt; hi:
+  o‘rta ← |A| div 2                              p ← Partition(A, lo, hi)
+  L ← MergeSort(A[0..o‘rta−1])                    QuickSort(A, lo, p − 1)
+  R ← MergeSort(A[o‘rta..])                       QuickSort(A, p + 1, hi)
+  <span class="tk">QAYTAR</span> Merge(L, R)</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Merge sort tartiblangan ro‘yxatda ham O(n log n) ishlaydi.","a":true,"e":"U ma’lumot tartibiga qaramay har doim ikkiga bo‘lib, birlashtiradi."},
+   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"Tayanch element har safar eng kichik yoki eng katta bo‘lsa (masalan, tartiblangan ro‘yxat + oxirgi element), O(n²)."},
+   {"s":"Python’ning sorted() funksiyasi barqaror.","a":true,"e":"Timsort barqaror — shuning uchun ko‘p bosqichli tartiblash mumkin."},
+   {"s":"1 000 000 so‘zni O(n²) algoritm bilan tartiblash taxminan 10¹² taqqoslash talab qiladi.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Samarali tartiblash" data-sub="16.1-band">
+  <h2>Samarali tartiblash algoritmlari</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: birlashtirish amali, merge sort va quick sort. Har birida avval qadamlar, so‘ng kod, oxirida sinov.</p>
+
+  <h3>Namunaviy topshiriq 1. Ikki tartiblangan lug‘atni birlashtirish</h3>
+  <p><b>Shart:</b> ikki guruh talabalari o‘z lug‘atlarini alifbo tartibida tuzib keldi. Ularni bitta tartiblangan lug‘atga <b>qaytadan tartiblamasdan</b> birlashtiring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ikki ko‘rsatkich</div><p><code>i</code> — birinchi ro‘yxat boshida, <code>j</code> — ikkinchisi boshida.</p></li>
+    <li><div class="st-title">Kichigini olish</div><p><code>A[i] &lt;= B[j]</code> bo‘lsa — <code>A[i]</code> ni natijaga qo‘shib, <code>i</code> ni oshiramiz; aks holda <code>B[j]</code> ni. <code>&lt;=</code> barqarorlikni ta’minlaydi: teng bo‘lsa birinchi ro‘yxatdagi oldin turadi.</p></li>
+    <li><div class="st-title">Qoldiqni ulash</div><p>Ro‘yxatlardan biri tugagach, ikkinchisining qolgan qismi o‘zgarishsiz qo‘shiladi — u allaqachon tartiblangan.</p></li>
+    <li><div class="st-title">Murakkablik</div><p>Har bir qadamda bitta element natijaga o‘tadi → jami n + m qadam: <b>O(n + m)</b>.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: merge" data-trace data-desc="👣 tugmasi bilan i va j ko‘rsatkichlari qanday yurishini kuzating.">
+  <script type="text/plain" class="kod">
+def birlashtir(A, B):
+    natija, i, j = [], 0, 0
+    while i < len(A) and j < len(B):
+        if A[i] <= B[j]:
+            natija.append(A[i]); i += 1
+        else:
+            natija.append(B[j]); j += 1
+    natija.extend(A[i:])      # qoldiqlar
+    natija.extend(B[j:])
+    return natija
+
+guruh1 = ["anor", "kitob", "maktab", "talaba"]
+guruh2 = ["bola", "daftar", "kitob", "qalam"]
+print(birlashtir(guruh1, guruh2))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Merge sort so‘zlar uchun</h3>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy holat</div><p>Uzunligi 0 yoki 1 bo‘lgan ro‘yxat — allaqachon tartiblangan.</p></li>
+    <li><div class="st-title">Bo‘lish</div><p><code>o‘rta = len(A) // 2</code>; chap va o‘ng yarmini rekursiv tartiblash.</p></li>
+    <li><div class="st-title">Hukmronlik</div><p>Ikki tartiblangan yarmni 1-namunadagi <code>birlashtir</code> bilan qo‘shish.</p></li>
+    <li><div class="st-title">Daraxt</div><p>8 ta so‘z → 3 sath bo‘lish (8 → 4 → 2 → 1) va 3 sath birlashtirish. Har sathda jami 8 ta element ko‘chiriladi: 8 × 3 = 24 ≈ n log₂n.</p></li>
+  </ol>
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="Merge sort bo‘lish va birlashtirish daraxti">
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <rect x="160" y="8" width="360" height="30" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="28" fill="#F2F2F7">til ona bola anor uy ko‘z dars ish</text>
+        <rect x="40" y="62" width="250" height="28" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="165" y="81" fill="#29ADFF">til ona bola anor</text>
+        <rect x="390" y="62" width="250" height="28" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="515" y="81" fill="#29ADFF">uy ko‘z dars ish</text>
+        <rect x="10" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="80" y="130" fill="#B8B8C8">til | ona</text>
+        <rect x="180" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="250" y="130" fill="#B8B8C8">bola | anor</text>
+        <rect x="360" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="430" y="130" fill="#B8B8C8">uy | ko‘z</text>
+        <rect x="530" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="600" y="130" fill="#B8B8C8">dars | ish</text>
+        <rect x="40" y="160" width="250" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="165" y="179" fill="#34D399">anor bola ona til</text>
+        <rect x="390" y="160" width="250" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="515" y="179" fill="#34D399">dars ish ko‘z uy</text>
+        <rect x="120" y="200" width="440" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="219" fill="#34D399">anor bola dars ish ko‘z ona til uy</text>
+        <text x="660" y="81" fill="#80808F" font-size="10">bo‘lish</text><text x="660" y="179" fill="#80808F" font-size="10">birlashtirish</text>
+      </g>
+    </svg>
+    <figcaption><b>16.1-rasm.</b> 8 ta so‘zda merge sort: yuqorida bo‘lish, pastda birlashtirish (har juft avval o‘zaro birlashtiriladi)</figcaption>
+  </figure>
+  <div class="w-py" data-title="Namuna 2: merge sort" data-trace data-desc="Rasmdagi 8 ta so‘z. Ro‘yxatni o‘zingiznikiga almashtiring.">
+  <script type="text/plain" class="kod">
+def merge_sort(A):
+    if len(A) <= 1:
+        return A
+    orta = len(A) // 2
+    chap = merge_sort(A[:orta])
+    ong = merge_sort(A[orta:])
+    natija, i, j = [], 0, 0
+    while i < len(chap) and j < len(ong):
+        if chap[i] <= ong[j]:
+            natija.append(chap[i]); i += 1
+        else:
+            natija.append(ong[j]); j += 1
+    return natija + chap[i:] + ong[j:]
+
+print(merge_sort(["til", "ona", "bola", "anor", "uy", "ko‘z", "dars", "ish"]))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Quick sort: Lomuto bo‘lishi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tayanch</div><p>Oxirgi element <code>p = A[hi]</code>.</p></li>
+    <li><div class="st-title">Bo‘lish</div><p><code>i</code> — «kichiklar zonasi» chegarasi. <code>j</code> lo dan hi−1 gacha yuradi: <code>A[j] &lt; p</code> bo‘lsa, <code>A[i]</code> va <code>A[j]</code> almashtiriladi, <code>i</code> oshadi.</p></li>
+    <li><div class="st-title">Tayanchni joyiga qo‘yish</div><p>Oxirida <code>A[i]</code> ↔ <code>A[hi]</code>. Endi tayanch <b>yakuniy o‘rnida</b>: chapida kichiklar, o‘ngida kattalar.</p></li>
+    <li><div class="st-title">Rekursiya</div><p>Chap va o‘ng qismlar alohida tartiblanadi. Har bir bo‘lishda (hi − lo) ta taqqoslash.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: quick sort + hisoblagich" data-trace data-desc="Taqqoslashlar soni chiqariladi. Ro‘yxatni oldindan tartiblangan holga keltirib ko‘ring: taqqoslashlar qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+taqqos = 0
+
+def partition(A, lo, hi):
+    global taqqos
+    p = A[hi]
+    i = lo
+    for j in range(lo, hi):
+        taqqos += 1
+        if A[j] < p:
+            A[i], A[j] = A[j], A[i]
+            i += 1
+    A[i], A[hi] = A[hi], A[i]
+    return i
+
+def quick_sort(A, lo, hi):
+    if lo < hi:
+        p = partition(A, lo, hi)
+        quick_sort(A, lo, p - 1)
+        quick_sort(A, p + 1, hi)
+
+sozlar = ["qalam", "anor", "uy", "kitob", "dars", "maktab", "bola", "til"]
+quick_sort(sozlar, 0, len(sozlar) - 1)
+print(sozlar, "| taqqoslashlar:", taqqos)
+  </script></div>
+
+  <h3>Arkada: tartiblash poygasi</h3>
+  <p>Uchta algoritm bir xil so‘zlar ro‘yxatini parallel tartiblaydi. Har bir ustun — so‘z, balandligi — uning alifbodagi o‘rni (sichqonchani ustun ustiga olib boring). Hisoblagichlar taqqoslashlar va yozish/almashtirishlar sonini ko‘rsatadi. Barcha algoritmlar bir xil tezlikda — <b>bir xil miqdordagi amal</b> bajaradi, shuning uchun kim birinchi tugatsa, o‘sha kamroq ish qilgan.</p>
+  <div class="card" id="a16-race">
+    <style>
+      #a16-race .a16-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a16-race select{padding:7px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .9rem var(--f-mono)}
+      #a16-race .a16-lane{margin-top:12px;padding:10px;background:#0B0B10;border:2px solid #29ADFF;border-radius:6px}
+      #a16-race .a16-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:700 .66rem 'Press Start 2P',monospace;color:#FFEC27;margin-bottom:8px}
+      #a16-race .a16-head .r{color:#34D399}
+      #a16-race .a16-bars{display:flex;align-items:flex-end;gap:1px;height:90px}
+      #a16-race .a16-bars i{flex:1;background:#29ADFF;min-width:2px}
+      #a16-race .a16-bars i.t{background:#FFEC27}
+      #a16-race .a16-bars i.d{background:#34D399}
+    </style>
+    <h4 style="margin-top:0">👾 SORT RACE</h4>
+    <div class="a16-ctl">
+      <label>n = <select class="a16-n"><option>16</option><option selected>32</option><option>64</option></select></label>
+      <label>Ma’lumot: <select class="a16-k"><option value="r">tasodifiy</option><option value="s">tartiblangan</option><option value="v">teskari</option><option value="d">ko‘p takror</option></select></label>
+      <button class="btn sm primary a16-go" type="button">▶ START</button>
+      <button class="btn sm a16-new" type="button">🎲 Yangi ro‘yxat</button>
+    </div>
+    <div class="a16-lanes"></div>
+    <p class="a16-res" style="margin:10px 0 0;font-family:var(--f-mono)"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-race'); if(!w) return;
+    var BOG=['ki','tob','mak','tab','da','lar','qa','lam','ta','la','ba','o‘','qi','tuv','chi','bo','g‘ir','sh','on','ish','ma','ro','yo‘l','dars','til','an','dor','ko‘','zi','sa','vat'];
+    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK (oxirgi pivot)'};
+    var data=[], words=[], lanes={}, timer=null;
+    function rnd(n){ return Math.floor(Math.random()*n); }
+    function makeData(){
+      var n=+w.querySelector('.a16-n').value, k=w.querySelector('.a16-k').value, set={};
+      words=[]; while(words.length<n){ var s=BOG[rnd(BOG.length)]+BOG[rnd(BOG.length)]; if(k==='d'){ words.push(['olma','anor','gilos','nok'][rnd(4)]); continue; } if(!set[s]){ set[s]=1; words.push(s); } }
+      var srt=words.slice().sort(); data=words.map(function(x){ return srt.indexOf(x)+1; });
+      if(k==='s'){ data.sort(function(a,b){return a-b;}); } else if(k==='v'){ data.sort(function(a,b){return b-a;}); }
+      words=data.map(function(v){ return srt[v-1]; });
+    }
+    function ops(a,alg){
+      a=a.slice(); var o=[], n=a.length;
+      if(alg==='ins'){ for(var i=1;i<n;i++){ var key=a[i], j=i-1; while(j>=0){ o.push(['c',j,i]); if(a[j]>key){ a[j+1]=a[j]; o.push(['w',j+1,a[j]]); j--; } else break; } a[j+1]=key; o.push(['w',j+1,key]); } }
+      else if(alg==='mer'){ var aux=a.slice();
+        (function ms(lo,hi){ if(lo>=hi) return; var m=(lo+hi)>>1; ms(lo,m); ms(m+1,hi);
+          for(var k=lo;k<=hi;k++) aux[k]=a[k]; var i=lo,j=m+1;
+          for(var k2=lo;k2<=hi;k2++){ if(i>m){ a[k2]=aux[j++]; } else if(j>hi){ a[k2]=aux[i++]; } else { o.push(['c',i,j]); if(aux[j]<aux[i]) a[k2]=aux[j++]; else a[k2]=aux[i++]; } o.push(['w',k2,a[k2]]); } })(0,n-1); }
+      else { (function qs(lo,hi){ if(lo>=hi) return; var p=a[hi], i=lo; for(var j=lo;j<hi;j++){ o.push(['c',j,hi]); if(a[j]<p){ var t=a[i]; a[i]=a[j]; a[j]=t; o.push(['s',i,j]); i++; } } var t2=a[i]; a[i]=a[hi]; a[hi]=t2; o.push(['s',i,hi]); qs(lo,i-1); qs(i+1,hi); })(0,n-1); }
+      return o;
+    }
+    function build(){
+      stop(); var box=w.querySelector('.a16-lanes'); box.innerHTML=''; lanes={};
+      ['ins','mer','qui'].forEach(function(alg){
+        var d=document.createElement('div'); d.className='a16-lane';
+        d.innerHTML='<div class="a16-head"><span>'+NAMES[alg]+'</span><span class="c">CMP 0</span><span class="x">WRITE 0</span><span class="r"></span></div><div class="a16-bars"></div>';
+        var bars=d.querySelector('.a16-bars'), arr=data.slice(), els=[];
+        arr.forEach(function(v,i){ var b=document.createElement('i'); b.style.height=(v/data.length*100)+'%'; b.title=words[i]; bars.appendChild(b); els.push(b); });
+        box.appendChild(d); lanes[alg]={d:d,arr:arr,els:els,ops:ops(data,alg),k:0,cmp:0,wr:0,done:false};
+      });
+      w.querySelector('.a16-res').textContent='Har bir algoritm uchun amallar soni: '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
+    }
+    function paint(L,hl){ L.els.forEach(function(e,i){ e.style.height=(L.arr[i]/data.length*100)+'%'; e.className=L.done?'d':(hl&&hl.indexOf(i)>=0?'t':''); e.title=String(L.arr[i]); }); L.d.querySelector('.c').textContent='CMP '+L.cmp; L.d.querySelector('.x').textContent='WRITE '+L.wr; }
+    var place=0;
+    function tick(){
+      var per=Math.max(1,Math.round(data.length/16)), alive=false;
+      ['ins','mer','qui'].forEach(function(a){ var L=lanes[a]; if(L.done) return; var hl=[];
+        for(var s=0;s<per&&L.k<L.ops.length;s++){ var o=L.ops[L.k++]; if(o[0]==='c'){ L.cmp++; hl=[o[1],o[2]]; } else if(o[0]==='w'){ L.arr[o[1]]=o[2]; L.wr++; hl=[o[1]]; } else { var t=L.arr[o[1]]; L.arr[o[1]]=L.arr[o[2]]; L.arr[o[2]]=t; L.wr++; hl=[o[1],o[2]]; } }
+        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 1-o‘rin','🥈 2-o‘rin','🥉 3-o‘rin'][place]; }
+        else alive=true; paint(L,hl); });
+      if(!alive) stop();
+    }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+    w.querySelector('.a16-go').addEventListener('click',function(){ build(); place=0; timer=setInterval(tick,40); });
+    w.querySelector('.a16-new').addEventListener('click',function(){ makeData(); build(); });
+    w.querySelector('.a16-n').addEventListener('change',function(){ makeData(); build(); });
+    w.querySelector('.a16-k').addEventListener('change',function(){ makeData(); build(); });
+    makeData(); build();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Tajriba jadvali (hisobot uchun)</span><p>n = 64 da to‘rt xil ma’lumot uchun har bir algoritmning taqqoslashlar sonini yozing. «Tartiblangan» ma’lumotda insertion birinchi bo‘lishi, quick sort esa (oxirgi element tayanch bo‘lgani uchun) eng sekinga aylanishi kerak — nima uchun?</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Tartiblangan ro‘yxatda quick sort","task":"<p>8 ta allaqachon tartiblangan so‘zga Lomuto quick sort (oxirgi element — tayanch) qo‘llandi.</p>","predict":{"q":"Taqqoslashlar soni qancha?","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Har safar tayanch eng katta element bo‘ladi — bo‘lish 1 ta elementni «ajratadi», xolos. Bu n(n−1)/2 — O(n²).","more":"Yechim: tasodifiy yoki «uchtaning medianasi» tayanch tanlash."},
+   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"Natija qaysi?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Xato"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() barqaror: teng kalitli (1 va 1) elementlar asl tartibini saqlaydi."},
+   {"t":"Merge xotirasi","task":"<p>1 000 000 so‘zli ro‘yxat merge sort bilan tartiblanyapti.</p>","predict":{"q":"Qo‘shimcha xotira taxminan qancha?","o":["yana ~1 000 000 element","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Birlashtirishda natija uchun yangi ro‘yxat yaratiladi. Quick sort esa joyida ishlaydi — faqat rekursiya steki O(log n)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Katta ro‘yxatni tartiblash" data-sub="16.2-band">
+  <h2>Katta hajmdagi so‘zlar ro‘yxatini tartiblash</h2>
+  <p class="lead-p">Endi haqiqiy hajm: o‘n minglab so‘z. Bu yerda uchta savol tug‘iladi: (1) qaysi algoritm amalda tez? (2) so‘zlarni <b>qanday tartibda</b> joylashtirish kerak (o‘zbek alifbosi, uzunlik, chastota)? (3) ma’lumot xotiraga sig‘masa nima qilish kerak?</p>
+
+  <h3>1-tajriba: vaqtni o‘lchaymiz</h3>
+  <p>Quyidagi dastur bo‘g‘inlardan tasodifiy «o‘zbekcha» so‘zlar yasaydi va uch usulda tartiblaydi. Insertion sort atayin kichikroq ro‘yxatda ishlatiladi — aks holda brauzer «qotib» qoladi. Natijalarni hisobot jadvaliga yozing.</p>
+  <div class="w-py" data-tez data-title="Tajriba: insertion vs merge vs sorted()" data-desc="Birinchi ishga tushirish bir necha soniya olishi mumkin. N ni o‘zgartirib (masalan, 1000 → 2000) insertion vaqti taxminan necha marta oshishini kuzating.">
+  <script type="text/plain" class="kod">
+import random, time
+random.seed(2026)
+BOGINLAR = ["ki", "tob", "mak", "tab", "da", "lar", "qa", "lam", "ta", "la", "ba",
+            "o‘", "qi", "tuv", "chi", "bo", "g‘", "ish", "ma", "ro", "dars", "til", "yo‘l"]
+
+def soz():
+    return "".join(random.choice(BOGINLAR) for _ in range(random.randint(2, 4)))
+
+def insertion(A):
+    A = A[:]
+    for i in range(1, len(A)):
+        x, j = A[i], i - 1
+        while j >= 0 and A[j] > x:
+            A[j + 1] = A[j]; j -= 1
+        A[j + 1] = x
+    return A
+
+def merge_sort(A):
+    if len(A) <= 1: return A
+    o = len(A) // 2
+    L, R = merge_sort(A[:o]), merge_sort(A[o:])
+    res, i, j = [], 0, 0
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]: res.append(L[i]); i += 1
+        else: res.append(R[j]); j += 1
+    return res + L[i:] + R[j:]
+
+N = 2000
+kichik = [soz() for _ in range(N)]
+katta = [soz() for _ in range(20 * N)]
+for nom, f, data in [("insertion", insertion, kichik), ("merge sort", merge_sort, kichik),
+                     ("merge sort", merge_sort, katta), ("sorted()", sorted, katta)]:
+    t = time.perf_counter(); natija = f(data); dt = time.perf_counter() - t
+    assert natija == sorted(data)
+    print(f"{nom:11} n = {len(data):6}  →  {dt * 1000:8.1f} ms")
+  </script></div>
+  <div class="callout info"><span class="ct">Nega sorted() eng tez?</span><p>Python’ning <code>sorted()</code> — Timsort, u C tilida yozilgan va real ma’lumotdagi tartiblangan «bo‘laklarni» (run) topib, ularni birlashtiradi. O‘zimiz Python’da yozgan merge sort ham O(n log n), lekin har bir qadam interpretator orqali bajariladi. <b>Amaliy xulosa:</b> algoritmni tushunish uchun o‘zingiz yozasiz, real loyihada esa <code>sorted()</code> + to‘g‘ri <b>kalit</b> ishlatasiz.</p></div>
+
+  <h3>2-tajriba: o‘zbek alifbosi tartibi</h3>
+  <p>Python satrlarni belgilarning kod nuqtalari bo‘yicha solishtiradi: katta harflar (65–90) kichiklardan (97–122) oldin, <code>‘</code> (8216) esa barcha harflardan keyin keladi. O‘zbek lotin alifbosida esa tartib shunday: <b>A B D E F G H I J K L M N O P Q R S T U V X Y Z O‘ G‘ Sh Ch</b>. Demak, kalit funksiya so‘zni <b>harflarga</b> (sh, ch, o‘, g‘ — bitta harf) ajratib, har bir harfni alifbodagi raqamiga almashtirishi kerak.</p>
+  <div class="table-wrap"><div class="cap">16.2-jadval. sorted() va o‘zbek alifbosi tartibi</div>
+  <table><thead><tr><th>Ro‘yxat</th><th>sorted() natijasi</th><th>O‘zbek alifbosi bo‘yicha</th></tr></thead><tbody>
+    <tr><td>o‘rik, olma, zira</td><td>olma, o‘rik, zira ✕</td><td>olma, zira, o‘rik</td></tr>
+    <tr><td>sut, shakar, sabzi</td><td>sabzi, shakar, sut ✕</td><td>sabzi, sut, shakar</td></tr>
+    <tr><td>Zebo, anor</td><td>Zebo, anor ✕</td><td>anor, Zebo</td></tr>
+    <tr><td>choy, gul, g‘isht</td><td>choy, gul, g‘isht ✕</td><td>gul, g‘isht, choy</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="O‘zbek alifbosi bo‘yicha tartiblash kaliti" data-trace data-desc="kalit() har bir so‘zni sonlar ro‘yxatiga aylantiradi; Python ro‘yxatlarni element-element (leksikografik) solishtiradi. 👣 bilan «shakar» qanday kalitga aylanishini ko‘ring.">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+ORIN = {h: i for i, h in enumerate(ALIFBO)}
+
+def kalit(soz):
+    soz = soz.lower()
+    natija, i = [], 0
+    while i < len(soz):
+        juft = soz[i:i + 2]
+        if juft in ORIN:                 # o‘, g‘, sh, ch
+            natija.append(ORIN[juft]); i += 2
+        else:
+            natija.append(ORIN.get(soz[i], 100 + ord(soz[i]))); i += 1
+    return natija
+
+sozlar = ["shakar", "sut", "o‘rik", "olma", "Zebo", "choy", "g‘isht", "gul", "anor"]
+print("sorted():", sorted(sozlar))
+print("o‘zbekcha:", sorted(sozlar, key=kalit))
+  </script></div>
+  <div class="callout note"><span class="ct">E’tibor bering</span><p>Kalit ichida <code>lower()</code> bor, lekin chiqishda so‘zlar asl ko‘rinishida qoladi — kalit faqat <b>taqqoslash</b> uchun ishlatiladi. «Is’hoq» kabi so‘zlardagi tutuq belgisi «s» va «h» ni ajratib turadi, shuning uchun u «sh» deb o‘qilmaydi. Biz tutuqni (’) alifbodan tashqari belgi sifatida oxirga suramiz; amaliy lug‘atlarda u odatda tartiblashda hisobga olinmaydi.</p></div>
+
+  <h3>3-tajriba: ko‘p mezonli tartiblash</h3>
+  <p>Kalit sifatida <b>kortej</b> qaytarilsa, Python avval birinchi element bo‘yicha, teng bo‘lsa ikkinchisi bo‘yicha solishtiradi. Masalan, chastota lug‘ati uchun: avval chastota <b>kamayish</b> tartibida (<code>-son</code>), teng bo‘lsa so‘z alifbo bo‘yicha.</p>
+  <div class="w-py" data-title="Chastota lug‘ati: kalit = (−son, so‘z)" data-desc="Matnni o‘zgartiring. Ikkinchi qatorda — uzunlik bo‘yicha (teng bo‘lsa alifbo) tartib.">
+  <script type="text/plain" class="kod">
+from collections import Counter
+matn = ("kitob bilim manbai kitob o‘qigan talaba bilim oladi "
+        "talaba kitob bilan do‘st bilim kuch")
+son = Counter(matn.split())
+for soz, n in sorted(son.items(), key=lambda x: (-x[1], x[0]))[:5]:
+    print(f"{soz:8} {n}")
+print(sorted(set(matn.split()), key=lambda s: (len(s), s)))
+  </script></div>
+
+  <h3>4-tajriba: xotiraga sig‘maydigan ro‘yxat — tashqi tartiblash</h3>
+  <p>Butun internet korpusi (masalan, 50 GB matn) noutbuk xotirasiga sig‘maydi. Yechim — <b>tashqi tartiblash</b>: (1) faylni xotiraga sig‘adigan bo‘laklarga bo‘lish; (2) har bir bo‘lakni alohida tartiblab, diskka yozish; (3) barcha tartiblangan bo‘laklarni <b>k-tomonlama birlashtirish</b> — har qadamda k ta «bosh» elementdan eng kichigini olish. Eng kichikni tez topish uchun <b>uyum</b> (heap) ishlatiladi: <code>heapq.merge</code>.</p>
+  <div class="w-py" data-title="Tashqi tartiblash simulyatsiyasi" data-desc="«Xotira» faqat 4 ta so‘z sig‘diradi deb faraz qilamiz.">
+  <script type="text/plain" class="kod">
+import heapq
+katta_fayl = ["til", "ona", "bola", "anor", "uy", "ko‘z", "dars", "ish", "gul", "nok", "kun"]
+XOTIRA = 4
+bolaklar = [sorted(katta_fayl[i:i + XOTIRA]) for i in range(0, len(katta_fayl), XOTIRA)]
+for b in bolaklar:
+    print("tartiblangan bo‘lak:", b)
+print("k-tomonlama birlashtirish:", list(heapq.merge(*bolaklar)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. So‘zlar bir qatorda bo‘shliq bilan kiritiladi. Ko‘rsatilgan topshiriqlarda <code>sorted()</code> va <code>.sort()</code> dan foydalanmang — algoritmni o‘zingiz yozing.</p>
+
+  <div class="w-py" data-title="1. Ikki tartiblangan ro‘yxatni birlashtirish" data-desc="Ikki qatorda alifbo tartibidagi so‘zlar beriladi. Ularni sorted() ishlatmasdan bitta tartiblangan ro‘yxatga birlashtirib, bo‘shliq bilan chiqaring." data-stdin="anor kitob talaba\nbola daftar kitob qalam">
+  <script type="text/plain" class="kod">
+A = input().split()
+B = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"anor kitob talaba\nbola daftar kitob qalam","out":"anor bola daftar kitob kitob qalam talaba"},{"in":"a b c\nd e","out":"a b c d e","nom":"biri tugaydi"},{"in":"uy\nanor bola","out":"anor bola uy"}]</script>
+  <script type="text/plain" class="yechim">
+A = input().split()
+B = input().split()
+R, i, j = [], 0, 0
+while i < len(A) and j < len(B):
+    if A[i] <= B[j]:
+        R.append(A[i]); i += 1
+    else:
+        R.append(B[j]); j += 1
+R += A[i:] + B[j:]
+print(*R)
+  </script></div>
+
+  <div class="w-py" data-title="2. Merge sort" data-desc="So‘zlar kiritiladi. Ularni o‘zingiz yozgan merge sort bilan tartiblab, bo‘shliq bilan chiqaring." data-stdin="til ona bola anor uy dars ish">
+  <script type="text/plain" class="kod">
+def merge_sort(A):
+    # asosiy holat, bo‘lish va birlashtirishni yozing
+    return A
+
+print(*merge_sort(input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"til ona bola anor uy dars ish","out":"anor bola dars ish ona til uy"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob"},{"in":"z y x w v u t","out":"t u v w x y z","nom":"teskari"}]</script>
+  <script type="text/plain" class="yechim">
+def merge_sort(A):
+    if len(A) <= 1:
+        return A
+    o = len(A) // 2
+    L, R = merge_sort(A[:o]), merge_sort(A[o:])
+    res, i, j = [], 0, 0
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]:
+            res.append(L[i]); i += 1
+        else:
+            res.append(R[j]); j += 1
+    return res + L[i:] + R[j:]
+
+print(*merge_sort(input().split()))
+  </script></div>
+
+  <div class="w-py" data-title="3. Quick sort va taqqoslashlar" data-desc="So‘zlar kiritiladi. Lomuto bo‘lishi (tayanch — oxirgi element) bilan quick sort yozing. Birinchi qatorda tartiblangan so‘zlar, ikkinchisida «Taqqoslashlar: K» (har bir A[j] &lt; p tekshiruvi sanaladi)." data-stdin="qalam anor uy kitob dars">
+  <script type="text/plain" class="kod">
+A = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"qalam anor uy kitob dars","out":"anor dars kitob qalam uy\nTaqqoslashlar: 6"},{"in":"a b c d e","out":"a b c d e\nTaqqoslashlar: 10","nom":"tartiblangan — eng yomon holat"},{"in":"uy","out":"uy\nTaqqoslashlar: 0"}]</script>
+  <script type="text/plain" class="yechim">
+A = input().split()
+k = 0
+def qs(lo, hi):
+    global k
+    if lo >= hi:
+        return
+    p, i = A[hi], lo
+    for j in range(lo, hi):
+        k += 1
+        if A[j] < p:
+            A[i], A[j] = A[j], A[i]
+            i += 1
+    A[i], A[hi] = A[hi], A[i]
+    qs(lo, i - 1)
+    qs(i + 1, hi)
+qs(0, len(A) - 1)
+print(*A)
+print("Taqqoslashlar:", k)
+  </script></div>
+
+  <div class="w-py" data-title="4. Uzunlik, keyin alifbo" data-desc="So‘zlar kiritiladi (takrorlar bo‘lishi mumkin). Takrorlarni olib tashlab, avval uzunlik bo‘yicha o‘sish, teng uzunlikda alifbo tartibida chiqaring (sorted va key ishlatish mumkin)." data-stdin="kitob uy ona daftar uy bola til">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob uy ona daftar uy bola til","out":"uy ona til bola kitob daftar"},{"in":"bb a ccc aa","out":"a aa bb ccc"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+print(*sorted(set(sozlar), key=lambda s: (len(s), s)))
+  </script></div>
+
+  <div class="w-py" data-title="5. Chastota bo‘yicha top-3" data-desc="Matn kiritiladi (kichik harflar, bo‘shliq bilan). Eng ko‘p uchragan 3 ta so‘zni «so‘z: son» ko‘rinishida chiqaring: chastota kamayishi bo‘yicha, teng bo‘lsa alifbo bo‘yicha. So‘zlar 3 tadan kam bo‘lsa — borini." data-stdin="kitob bilim kitob talaba bilim kitob dars">
+  <script type="text/plain" class="kod">
+matn = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob bilim kitob talaba bilim kitob dars","out":"kitob: 3\nbilim: 2\ndars: 1"},{"in":"b a b a c","out":"a: 2\nb: 2\nc: 1","nom":"tenglikda alifbo"},{"in":"salom","out":"salom: 1"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import Counter
+c = Counter(input().split())
+for s, n in sorted(c.items(), key=lambda x: (-x[1], x[0]))[:3]:
+    print(f"{s}: {n}")
+  </script></div>
+
+  <div class="w-py" data-title="6. O‘zbek alifbosi tartibida" data-desc="So‘zlar kiritiladi (katta-kichik harf aralash bo‘lishi mumkin, apostrof — ‘). O‘zbek lotin alifbosi tartibida (A…Z, O‘, G‘, Sh, Ch; registrga befarq) asl ko‘rinishida chiqaring." data-stdin="choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq","out":"bodom gul olma sut yong‘oq Zira o‘rik g‘isht shakar choy"},{"in":"Shahlo Sardor Sevara Chinor","out":"Sardor Sevara Shahlo Chinor"},{"in":"bog‘ bor bola","out":"bola bor bog‘","nom":"g‘ r dan keyin"}]</script>
+  <script type="text/plain" class="yechim">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+ORIN = {h: i for i, h in enumerate(ALIFBO)}
+def kalit(s):
+    s, r, i = s.lower(), [], 0
+    while i < len(s):
+        if s[i:i + 2] in ORIN:
+            r.append(ORIN[s[i:i + 2]]); i += 2
+        else:
+            r.append(ORIN.get(s[i], 100 + ord(s[i]))); i += 1
+    return r
+print(*sorted(input().split(), key=kalit))
+  </script></div>
+
+  <div class="w-py" data-title="7. Inversiyalar soni (merge orqali)" data-desc="Ikki hakam so‘zlarni reytingladi. Ikkinchi hakam tartibini birinchisinikiga qanchalik «zid» ekanini o‘lchash uchun sonlar ketma-ketligidagi inversiyalar (i &lt; j va a[i] &gt; a[j] juftlar) sonini toping. O(n log n) — merge sort’ni o‘zgartirib yozing." data-stdin="3 1 2 5 4">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 1 2 5 4","out":"3"},{"in":"1 2 3 4","out":"0"},{"in":"5 4 3 2 1","out":"10"},{"in":"2 2 1","out":"2","nom":"teng elementlar"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+def sanash(A):
+    if len(A) <= 1:
+        return A, 0
+    o = len(A) // 2
+    L, x = sanash(A[:o])
+    R, y = sanash(A[o:])
+    res, i, j, inv = [], 0, 0, x + y
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]:
+            res.append(L[i]); i += 1
+        else:
+            res.append(R[j]); j += 1
+            inv += len(L) - i
+    return res + L[i:] + R[j:], inv
+print(sanash(a)[1])
+  </script></div>
+
+  <div class="w-py" data-title="8. k ta tartiblangan lug‘atni birlashtirish" data-desc="Birinchi qatorda k, keyingi k qatorda alifbo tartibidagi so‘zlar. Hammasini bitta tartiblangan ro‘yxatga birlashtirib, takrorlarsiz chiqaring. Maslahat: heapq.merge." data-stdin="3\nanor kitob\nbola kitob uy\ndaftar">
+  <script type="text/plain" class="kod">
+import heapq
+k = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\nanor kitob\nbola kitob uy\ndaftar","out":"anor bola daftar kitob uy"},{"in":"2\na c e\nb d f","out":"a b c d e f"},{"in":"1\nuy","out":"uy"}]</script>
+  <script type="text/plain" class="yechim">
+import heapq
+k = int(input())
+rlar = [input().split() for _ in range(k)]
+natija = []
+for s in heapq.merge(*rlar):
+    if not natija or natija[-1] != s:
+        natija.append(s)
+print(*natija)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Merge’da qoldiqni qo‘shishni unutish</td><td>elementlar «yo‘qoladi»</td><td><code>res + L[i:] + R[j:]</code></td></tr>
+    <tr><td>Merge’da <code>&lt;</code> ishlatish</td><td>teng elementlarda barqarorlik buziladi</td><td><code>L[i] &lt;= R[j]</code></td></tr>
+    <tr><td>Rekursiyada asosiy holat yo‘q</td><td>RecursionError</td><td><code>if len(A) &lt;= 1: return A</code></td></tr>
+    <tr><td>Quick sort’da <code>qs(lo, p)</code></td><td>tayanch qayta tartiblanadi, ba’zan cheksiz rekursiya</td><td><code>qs(lo, p − 1)</code>, <code>qs(p + 1, hi)</code></td></tr>
+    <tr><td>O‘zbekcha so‘zlarni oddiy <code>sorted()</code> bilan</td><td>o‘, g‘, sh, ch va bosh harflar noto‘g‘ri joyda</td><td>harflar bo‘yicha kalit funksiya</td></tr>
+    <tr><td>Katta ro‘yxatga insertion sort</td><td>daqiqalab kutish</td><td>O(n log n) algoritm yoki <code>sorted()</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: buzilgan merge sort" data-desc="So‘zlar kiritiladi, dastur ularni tartiblab chiqarishi kerak. Dasturda 3 ta xato bor." data-stdin="til ona bola anor uy">
+  <script type="text/plain" class="kod">
+def ms(A):
+    o = len(A) // 2
+    L, R = ms(A[:o]), ms(A[o:])
+    res, i, j = [], 0, 0
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]:
+            res.append(L[i]); j += 1
+        else:
+            res.append(R[j]); j += 1
+    return res
+print(*ms(input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"til ona bola anor uy","out":"anor bola ona til uy"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob"}]</script>
+  <script type="text/plain" class="yechim">
+def ms(A):
+    if len(A) <= 1:
+        return A
+    o = len(A) // 2
+    L, R = ms(A[:o]), ms(A[o:])
+    res, i, j = [], 0, 0
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]:
+            res.append(L[i]); i += 1
+        else:
+            res.append(R[j]); j += 1
+    return res + L[i:] + R[j:]
+print(*ms(input().split()))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: imlo lug‘ati generatori</h3>
+    <p>Bir qatorli o‘zbekcha matn kiritiladi. Undan <b>alifbo ko‘rsatkichli lug‘at</b> yasang: <span class="xp">+60 XP</span></p>
+    <ul class="checklist">
+      <li data-pts="1">matnni kichik harflarga o‘tkazing; <code>o</code> yoki <code>g</code> dan keyingi har qanday apostrof (<code>' ` ʻ ’ ‘</code>) → <code>‘</code>, boshqa joydagi apostrof → <code>’</code> (tutuq);</li>
+      <li data-pts="1">so‘zlarni <code>re.findall(r"[a-z‘’]+", matn)</code> bilan ajratib, takrorlarni olib tashlang;</li>
+      <li data-pts="1">so‘zlarni o‘zbek alifbosi tartibida saralang (tutuq <code>’</code> kalitda e’tiborsiz qoldiriladi);</li>
+      <li data-pts="1">bosh harf bo‘yicha guruhlab chiqaring: <code>B: bor, bog‘bon, bog‘ida</code> — harf katta (O‘, G‘, Sh, Ch), so‘zlar «, » bilan; guruhlar alifbo tartibida.</li>
+    </ul>
+    <div class="w-py" data-title="Lug‘at generatori" data-stdin="Shahar bog‘ida o'rik, olma va gilos pishdi. Choyxonada choy, non bor. Bog'bon g‘oyat xursand!" data-rows="18">
+    <script type="text/plain" class="kod">
+import re
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+matn = input().lower()
+# 1) apostroflar  2) so‘zlar  3) kalit  4) guruhlash
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Shahar bog‘ida o'rik, olma va gilos pishdi. Choyxonada choy, non bor. Bog'bon g‘oyat xursand!","out":"B: bor, bog‘bon, bog‘ida\nG: gilos\nN: non\nO: olma\nP: pishdi\nV: va\nX: xursand\nO‘: o‘rik\nG‘: g‘oyat\nSh: shahar\nCh: choy, choyxonada"},{"in":"Ma'no va san'at — ma'no!","out":"M: ma’no\nS: san’at\nV: va","nom":"tutuq"},{"in":"Sut, sabzi, shakar, CHOY, ChOY","out":"S: sabzi, sut\nSh: shakar\nCh: choy"}]</script>
+    <script type="text/plain" class="yechim">
+import re
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+ORIN = {h: i for i, h in enumerate(ALIFBO)}
+matn = input().lower()
+belgilar = []
+for i, b in enumerate(matn):
+    if b in "'`ʻ’‘":
+        belgilar.append("‘" if i > 0 and matn[i - 1] in "og" else "’")
+    else:
+        belgilar.append(b)
+sozlar = set(re.findall(r"[a-z‘’]+", "".join(belgilar)))
+
+def harflar(s):
+    r, i = [], 0
+    s = s.replace("’", "")
+    while i < len(s):
+        if s[i:i + 2] in ORIN:
+            r.append(s[i:i + 2]); i += 2
+        else:
+            r.append(s[i]); i += 1
+    return r
+
+def kalit(s):
+    return [ORIN.get(h, 100) for h in harflar(s)]
+
+guruhlar = {}
+for s in sorted(sozlar, key=kalit):
+    guruhlar.setdefault(harflar(s)[0], []).append(s)
+for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
+    print(f"{h[0].upper() + h[1:]}: {', '.join(guruhlar[h])}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Merge sort’ning eng yomon holatdagi vaqt murakkabligi:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Bo‘lish chuqurligi log n, har sathda O(n)."},
+   {"q":"Qaysi holatda Lomuto quick sort (oxirgi element tayanch) O(n²) ga tushadi?","o":["Ro‘yxat allaqachon tartiblangan bo‘lsa","Ro‘yxat tasodifiy bo‘lsa","Ro‘yxatda 2 ta element bo‘lsa","Hech qachon"],"a":0,"e":"Tayanch har safar eng katta — bo‘lish nomutanosib."},
+   {"q":"<code>sorted(sozlar, key=lambda s: (-len(s), s))</code> qanday tartiblaydi?","o":["Uzunlik kamayishi, teng bo‘lsa alifbo","Uzunlik o‘sishi, teng bo‘lsa teskari alifbo","Faqat alifbo","Teskari alifbo"],"a":0,"e":"Kortejning birinchi elementi −uzunlik."},
+   {"q":"O‘zbek alifbosi tartibida qaysi biri birinchi keladi?","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"Z dan keyin O‘, G‘, Sh, Ch."},
+   {"q":"Xotiraga sig‘maydigan 50 GB so‘zlar faylini tartiblashning to‘g‘ri yo‘li:","o":["Bo‘laklab tartiblab, k-tomonlama birlashtirish","Insertion sort bilan bevosita","Faylni ikkilik qidirish","Pufakchali tartiblash"],"a":0,"e":"Tashqi tartiblash — merge g‘oyasi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ikki tartiblangan ro‘yxatni birlashtirish algoritmini tushuntiring. Uning murakkabligi qanday?</summary><p>Ikki ko‘rsatkich bilan har qadamda kichik «bosh» element olinadi, oxirida qoldiq ulanadi. O(n + m).</p></details>
+    <details class="qa"><summary>«Bo‘l va hukmronlik qil» tamoyili merge sort’da qanday namoyon bo‘ladi?</summary><p>Bo‘lish — ikki yarmga; hukmronlik — har birini rekursiv tartiblash; birlashtirish — merge.</p></details>
+    <details class="qa"><summary>Lomuto bo‘lishi qanday ishlaydi?</summary><p>Tayanch — oxirgi element; i — kichiklar zonasi chegarasi; A[j] &lt; p bo‘lsa almashtirish va i++; oxirida tayanch A[i] ga qo‘yiladi.</p></details>
+    <details class="qa"><summary>Quick sort’ning eng yomon holatidan qanday qochish mumkin?</summary><p>Tayanchni tasodifiy yoki «uchtaning medianasi» usulida tanlash; ko‘p takrorli ma’lumot uchun uch yo‘lli bo‘lish.</p></details>
+    <details class="qa"><summary>Barqaror tartiblash nima va u qachon muhim?</summary><p>Teng kalitli elementlarning asl tartibi saqlanadi. Ko‘p bosqichli tartiblashda (avval alifbo, so‘ng chastota) muhim.</p></details>
+    <details class="qa"><summary>Nima uchun o‘zbekcha so‘zlarni oddiy sorted() bilan tartiblash noto‘g‘ri?</summary><p>U kod nuqtalarini solishtiradi: bosh harflar oldin, ‘ belgisi harflardan keyin, sh/ch esa ikki harf deb qaraladi. O‘zbek alifbosida A…Z dan keyin O‘, G‘, Sh, Ch keladi.</p></details>
+    <details class="qa"><summary>O‘zbek alifbosi bo‘yicha kalit funksiya qanday tuziladi?</summary><p>So‘z kichik harflarga o‘tkaziladi, harflarga (digraflar bitta) ajratiladi va har bir harf alifbodagi o‘rni bilan almashtiriladi; ro‘yxatlar leksikografik solishtiriladi.</p></details>
+    <details class="qa"><summary>Tashqi tartiblash bosqichlarini ayting.</summary><p>Bo‘laklarga bo‘lish → har birini xotirada tartiblab diskka yozish → k ta bo‘lakni uyum yordamida birlashtirish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ma’lumotlarni tartiblash algoritmlarini taqqoslash: pufakchali, tanlash, o‘rniga qo‘yish va tezkor tartiblash»</b> (6 soat). Variantingizdagi ma’lumot to‘plamida kamida 4 ta algoritmni (pufakchali, tanlash, o‘rniga qo‘yish, tezkor; qo‘shimcha — merge sort) taqqoslang: taqqoslashlar soni va vaqt jadvali, grafik va xulosa.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["10 000 ta tasodifiy o‘zbekcha so‘z (bo‘g‘inlardan) — alifbo bo‘yicha; n = 500, 1000, 2000, 4000 uchun vaqtlar jadvali.",
+   "Gazeta matnidan olingan so‘zlar — chastota kamayishi bo‘yicha; barqaror va barqaror bo‘lmagan algoritmlar natijasini solishtiring.",
+   "Allaqachon tartiblangan 5000 so‘z — qaysi algoritm eng tez, qaysi biri eng sekin va nima uchun?",
+   "Teskari tartibdagi 5000 so‘z — quick sort uchun uch xil tayanch tanlash usulini taqqoslang.",
+   "Talabalar ro‘yxati (familiya, ism, ball) — avval ball kamayishi, teng bo‘lsa familiya bo‘yicha.",
+   "Ko‘p takrorlangan so‘zlar (faqat 20 xil so‘z, 10 000 marta) — ikki yo‘lli va uch yo‘lli quick sort’ni taqqoslang.",
+   "O‘zbek alifbosi (o‘, g‘, sh, ch) bo‘yicha 3000 so‘z — oddiy sorted() va kalitli tartiblash farqlarini jadvalda ko‘rsating.",
+   "So‘zlar uzunligi bo‘yicha (teng bo‘lsa alifbo) — merge sort’ni kalit funksiya qabul qiladigan qilib yozing.",
+   "Kitob matnidagi gaplar — gap uzunligi (so‘zlar soni) bo‘yicha tartiblang va eng uzun 10 ta gapni chiqaring.",
+   "Ikki xil korpusdan olingan tartiblangan lug‘atlarni birlashtiring va umumiy so‘zlarni toping (merge g‘oyasi).",
+   "Tashqi tartiblash: 100 000 so‘zli faylni 1000 so‘zli bo‘laklarga bo‘lib tartiblab, heapq.merge bilan birlashtiring.",
+   "Inversiyalar soni: ikki talabaning bir xil so‘zlar ro‘yxatini tartiblash natijalari qanchalik farq qilishini o‘lchang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kamida 4 ta algoritm to‘g‘ri yozilgan va natijasi <code>sorted()</code> bilan tekshirilgan</td><td>2</td></tr>
+    <tr><td>Taqqoslashlar soni va vaqt jadvali (kamida 4 xil n)</td><td>1</td></tr>
+    <tr><td>Grafik yoki diagramma, O(n²) va O(n log n) o‘sishining izohi</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi vaziyatda qaysi algoritm afzal</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Merge</b>Ikki tartiblangan ro‘yxat O(n + m) da birlashadi — merge sort va tashqi tartiblash asosi.</div>
+    <div><b>Merge sort</b>Har doim O(n log n), barqaror, lekin O(n) qo‘shimcha xotira.</div>
+    <div><b>Quick sort</b>O‘rtacha O(n log n), joyida; tayanch yomon tanlansa O(n²).</div>
+    <div><b>Tajriba</b>n ikki barobar oshsa: O(n²) — 4 barobar, O(n log n) — ~2 barobar sekinlashadi.</div>
+    <div><b>Amaliyot</b>Real loyihada sorted() + to‘g‘ri key; algoritmni tushunish uchun — o‘zingiz yozing.</div>
+    <div><b>O‘zbek alifbosi</b>A…Z, O‘, G‘, Sh, Ch — harflarga ajratuvchi kalit funksiya kerak.</div>
+    <div><b>Katta hajm</b>Xotiraga sig‘masa — bo‘laklab tartiblash + k-tomonlama birlashtirish.</div>
+  </div>
+</section>

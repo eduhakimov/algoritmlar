@@ -1,0 +1,470 @@
+<!--meta
+{
+  "lead": "Ma’ruzada blok-sxema belgilarini va psevdokod qoidalarini o‘rgandingiz. Bugun ular bilan qo‘l bilan ishlaymiz: <b>blok-sxema konstruktori</b>da har bir qadamga to‘g‘ri shakl tanlaysiz, psevdokodni Python’ga o‘girasiz va aksincha — kodga qarab psevdokod yozasiz. Matnni qayta ishlash algoritmlari (bo‘shliqlar, harflar chastotasi, raqamlar) ustida mashq qilib, oxirida <b>lotin → kirill transliteratori</b> boss’ini yengasiz.",
+  "goals": [
+    "algoritm qadamlari uchun blok-sxemaning to‘g‘ri belgilarini tanlay olasiz",
+    "chiziqli, tarmoqlanuvchi va siklik algoritmlarni blok-sxemada to‘g‘ri bog‘lay olasiz",
+    "berilgan psevdokodni Python dasturiga xatosiz o‘gira olasiz",
+    "tayyor Python kodiga qarab uning psevdokodini va blok-sxemasini tiklay olasiz",
+    "matnni qayta ishlash algoritmlarini (belgilarni sanash, chastota, ajratish) psevdokodda ifodalay olasiz",
+    "ikki harfli birikmalarni (sh, ch, o‘, g‘) hisobga oluvchi transliteratsiya algoritmini yoza olasiz"
+  ],
+  "z": "Chiz → yoz → ishlat",
+  "pyto": "Psevdokoddan Python’ga o‘tishning oltin qoidasi: <b>bitta psevdokod qatori ≈ bitta Python qatori</b>. AGAR → <code>if</code>, TOKI → <code>while</code>, HAR BIR → <code>for</code>, ← → <code>=</code>. Chekinishni ham aynan saqlang 👾"
+}
+-->
+<div class="hook"><b class="q">Nima uchun Google muhandislari doskaga chizadi?</b><p>Katta IT kompaniyalarda yangi funksiya (masalan, YouTube izohlaridagi spam filtri) kodlanishidan oldin jamoa uni doskada sxema yoki psevdokod bilan muhokama qiladi. Sabab oddiy: 10 qatorli psevdokodni 5 kishi 2 daqiqada tushunadi va xatoni topadi, 500 qatorli kodni esa — bir kunda ham emas. Bugun «doskada fikrlash» san’atini matn bilan ishlaydigan algoritmlarda mashq qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Terminator","d":"Oval (yumaloq burchakli) blok: BOSHLASH yoki TUGASH."},
+   {"t":"Kiritish/chiqarish bloki","d":"Parallelogramm: «matnni kiritish», «natijani chiqarish»."},
+   {"t":"Jarayon bloki","d":"To‘rtburchak: hisoblash yoki qiymat berish, masalan <code>k ← k + 1</code>."},
+   {"t":"Shart bloki","d":"Romb: savol, ikki chiqish — «ha» va «yo‘q»."},
+   {"t":"Psevdokod","d":"Algoritmning tabiiy tilga yaqin, tuzilmaviy kalit so‘zli (AGAR, TOKI, HAR BIR) yozuvi."},
+   {"t":"Chastota (frequency)","d":"Belgi yoki so‘zning matnda necha marta uchrashi. Matn tahlilining asosiy ko‘rsatkichi."},
+   {"t":"Transliteratsiya","d":"Matnni bir yozuvdan boshqasiga harfma-harf o‘tkazish: lotin «shahar» → kirill «шаҳар»."},
+   {"t":"Ochko‘z moslash (greedy match)","d":"Har qadamda eng uzun mos keladigan birikmani tanlash: avval «sh» ni tekshirish, keyin «s» ni."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Algoritmlarni blok-sxema va psevdokod ko‘rinishida ifodalash, ular orasida va dastur kodi bilan o‘zaro o‘tish ko‘nikmasini shakllantirish; matnni qayta ishlash algoritmlarini rasmiy ifodalashni o‘rganish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Brauzer (Python shu sahifada ishlaydi). Blok-sxema chizish uchun: qog‘oz va qalam yoki bepul <b>diagrams.net (draw.io)</b> onlayn muharriri. Ixtiyoriy: Python 3.10+, VS Code.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani takrorlang.</li>
+    <li>Blok-sxema konstruktorida ikkala darajani to‘g‘ri yeching.</li>
+    <li>Namunaviy topshiriqlarni bajaring: psevdokod → Python, Python → psevdokod.</li>
+    <li>Mustaqil topshiriqlarni bajaring: har biri uchun psevdokod berilgan — uni Python’ga o‘giring va testdan o‘tkazing.</li>
+    <li>Kamida ikkita topshiriq uchun blok-sxemani draw.io’da chizing.</li>
+    <li>Boss level — transliterator.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul va ishning maqsadi</li>
+    <li data-pts="2">Konstruktorning ikkala darajasi natijasi (ekran rasmi)</li>
+    <li data-pts="3">Mustaqil topshiriqlar: psevdokod + Python kodi + testlar natijasi</li>
+    <li data-pts="2">Kamida 2 ta topshiriq uchun standart belgilardagi blok-sxema (draw.io yoki qo‘lda)</li>
+    <li data-pts="2">Boss level: algoritm psevdokodi, kod va o‘zingizning 3 ta testingiz</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">2.1-jadval. Blok-sxema ↔ psevdokod ↔ Python</div>
+  <table><thead><tr><th>Blok</th><th>Psevdokod</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Oval</td><td><code>BOSHLASH</code> / <code>TUGASH</code></td><td>—</td></tr>
+    <tr><td>Parallelogramm</td><td><code>KIRITISH matn</code>, <code>CHIQARISH k</code></td><td><code>matn = input()</code>, <code>print(k)</code></td></tr>
+    <tr><td>To‘rtburchak</td><td><code>k ← k + 1</code></td><td><code>k = k + 1</code></td></tr>
+    <tr><td>Romb + ikki yo‘l</td><td><code>AGAR … U HOLDA … AKS HOLDA … TAMOM</code></td><td><code>if …: … else: …</code></td></tr>
+    <tr><td>Romb + qaytuvchi strelka</td><td><code>TOKI … BAJAR … TAMOM</code></td><td><code>while …:</code></td></tr>
+    <tr><td>Oltiburchak (sikl chegarasi)</td><td><code>HAR BIR h ∈ matn UCHUN … TAMOM</code></td><td><code>for h in matn:</code></td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Amal va blok"><script type="application/json">
+  [["Foydalanuvchidan gap so‘rash","Parallelogramm"],["unli ← unli + 1","To‘rtburchak"],["Harf unlimi?","Romb"],["Algoritm oxiri","Oval"],["Har bir so‘z uchun takrorlash","Oltiburchak"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Blok-sxema va psevdokod" data-sub="2-lab">
+  <h2>Blok-sxema va psevdokod</h2>
+  <p class="lead-p">Blok-sxemani to‘g‘ri chizish uchun har bir qadamning <b>turini</b> aniqlash kerak: bu kiritishmi, hisoblashmi yoki savolmi? Quyidagi konstruktorda aynan shu ko‘nikmani mashq qilasiz.</p>
+
+  <h3>Blok-sxema konstruktori</h3>
+  <p>Har bir qadam uchun blok turini tanlang va <b>✔ TEKSHIR</b>ni bosing. Konstruktor tanlovingiz asosida blok-sxemani chizadi: to‘g‘ri bloklar yashil, xatolari qizil hoshiyada bo‘ladi. Strelkalar — siklni va tarmoqlanishni ko‘rsatadi.</p>
+  <div class="card" id="a02-q">
+    <style>
+      #a02-q{background:#000;border:4px solid #000;box-shadow:0 0 0 4px #FF77A8,8px 8px 0 4px rgba(0,0,0,.45);color:#FFF1E8}
+      #a02-q .px{font-family:'Press Start 2P',monospace;font-size:.58rem;line-height:1.8}
+      #a02-q .a02-top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+      #a02-q button{font-family:'Press Start 2P',monospace;font-size:.55rem;padding:9px 10px;border:3px solid #000;background:#29ADFF;color:#000;cursor:pointer;box-shadow:3px 3px 0 #5F574F}
+      #a02-q button.on{background:#FFEC27}#a02-q button.chk{background:#00E436}
+      #a02-q .a02-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:720px){#a02-q .a02-g{grid-template-columns:1fr}}
+      #a02-q .a02-row{display:grid;grid-template-columns:28px 1fr 150px;gap:6px;align-items:center;padding:5px 0;border-bottom:1px dashed #1D2B53}
+      #a02-q .a02-row b{font-family:'Press Start 2P',monospace;font-size:.55rem;color:#FFEC27}
+      #a02-q .a02-row span{font:600 .9rem var(--f-mono)}
+      #a02-q select{background:#1D2B53;color:#FFF1E8;border:2px solid #29ADFF;padding:5px;font:600 .8rem var(--f-mono)}
+      #a02-q .a02-row.ok select{border-color:#00E436}#a02-q .a02-row.bad select{border-color:#FF004D}
+      #a02-q svg{width:100%;height:auto;background:#0B0E1A;border:3px solid #1D2B53;display:block}
+      #a02-q .a02-msg{margin-top:10px;padding:10px;border:3px solid #5F574F;min-height:44px}
+    </style>
+    <div class="a02-top"><span class="px">🧩 KONSTRUKTOR · <span class="a02-name"></span></span><span><button type="button" data-l="0">LV1</button> <button type="button" data-l="1">LV2</button></span></div>
+    <div class="a02-g">
+      <div><div class="a02-rows"></div><div style="margin-top:10px"><button type="button" class="chk a02-chk">✔ TEKSHIR</button></div><div class="a02-msg px">Har bir qadam uchun blok turini tanlang.</div></div>
+      <div><svg class="a02-svg" viewBox="0 0 400 700" role="img" aria-label="Blok-sxema"></svg></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-q'); if(!w) return;
+    var TY={T:'Oval (boshlash/tugash)',IO:'Parallelogramm (kiritish/chiqarish)',P:'To‘rtburchak (jarayon)',D:'Romb (shart)'};
+    var LV=[
+      {name:'GAPDAGI SO‘ZLAR SONI',s:[['T','BOSHLASH'],['IO','matn ni kiritish'],['P','k ← 1;  i ← 0'],['D','i < len(matn)?'],['D','matn[i] = " " ?'],['P','k ← k + 1'],['P','i ← i + 1',1],['IO','k ni chiqarish'],['T','TUGASH']],
+        e:[{f:3,t:7,s:'R',o:150,l:'yo‘q'},{f:4,t:6,s:'R',o:115,l:'yo‘q'},{f:6,t:3,s:'L',o:135}],dl:{3:'ha',4:'ha'}},
+      {name:'UNLI BILAN BOSHLANADIMI?',s:[['T','BOSHLASH'],['IO','soz ni kiritish'],['P','h ← soz[0] (kichik harf)'],['D','h ∈ {a,e,i,o,u}?'],['IO','«Unli» ni chiqarish',1],['IO','«Undosh» ni chiqarish'],['T','TUGASH']],
+        e:[{f:3,t:5,s:'R',o:150,l:'yo‘q'},{f:4,t:6,s:'L',o:135}],dl:{3:'ha'}}
+    ];
+    var lv=0, rows=w.querySelector('.a02-rows'), svg=w.querySelector('.a02-svg'), msg=w.querySelector('.a02-msg');
+    function setLv(n){ lv=n; var L=LV[n]; w.querySelector('.a02-name').textContent=L.name; rows.innerHTML='';
+      L.s.forEach(function(st,i){ var r=document.createElement('div'); r.className='a02-row';
+        var opts='<option value="">— tanlang —</option>'; Object.keys(TY).forEach(function(k){ opts+='<option value="'+k+'">'+TY[k]+'</option>'; });
+        r.innerHTML='<b>'+(i+1)+'</b><span></span><select aria-label="blok turi">'+opts+'</select>'; r.querySelector('span').textContent=st[1]; rows.appendChild(r); });
+      w.querySelectorAll('[data-l]').forEach(function(b){ b.classList.toggle('on',+b.dataset.l===n); });
+      msg.textContent='Har bir qadam uchun blok turini tanlang.'; draw(null); }
+    var NS='http://www.w3.org/2000/svg';
+    function el(t,a,txt){ var e=document.createElementNS(NS,t); for(var k in a) e.setAttribute(k,a[k]); if(txt!==undefined) e.textContent=txt; svg.appendChild(e); return e; }
+    function draw(ch){
+      svg.innerHTML=''; var L=LV[lv], n=L.s.length, H=Math.min(76,640/n), cx=200, bw=170, bh=40;
+      svg.setAttribute('viewBox','0 0 400 '+(n*H+30));
+      var d=el('defs',{}); var m=document.createElementNS(NS,'marker'); m.setAttribute('id','a02ar');m.setAttribute('viewBox','0 0 10 10');m.setAttribute('refX','9');m.setAttribute('refY','5');m.setAttribute('markerWidth','7');m.setAttribute('markerHeight','7');m.setAttribute('orient','auto');
+      var p=document.createElementNS(NS,'path'); p.setAttribute('d','M0,0 L10,5 L0,10 z'); p.setAttribute('fill','#C2C3C7'); m.appendChild(p); d.appendChild(m);
+      function Y(i){ return 20+i*H+bh/2; }
+      for(var i=0;i<n-1;i++){ if(L.s[i][2]) continue; el('line',{x1:cx,y1:Y(i)+bh/2,x2:cx,y2:Y(i+1)-bh/2-2,stroke:'#C2C3C7','stroke-width':2,'marker-end':'url(#a02ar)'}); if(L.dl[i]) el('text',{x:cx+8,y:Y(i)+bh/2+14,fill:'#00E436','font-size':12,'font-family':'monospace'},L.dl[i]); }
+      L.e.forEach(function(e){ var y1=Y(e.f), y2=Y(e.t), x0=e.s==='R'?cx+bw/2:cx-bw/2, xo=e.s==='R'?cx+e.o:cx-e.o;
+        el('polyline',{points:x0+','+y1+' '+xo+','+y1+' '+xo+','+y2+' '+(x0+(e.s==='R'?2:-2))+','+y2,fill:'none',stroke:'#C2C3C7','stroke-width':2,'marker-end':'url(#a02ar)'});
+        if(e.l) el('text',{x:x0+(e.s==='R'?6:-40),y:y1-6,fill:'#FF004D','font-size':12,'font-family':'monospace'},e.l); });
+      L.s.forEach(function(st,i){ var ty=ch?ch[i]||'P':st[0], y=Y(i), col=ch?(ch[i]===st[0]?'#00E436':'#FF004D'):'#5F574F', a={fill:'#1D2B53',stroke:col,'stroke-width':3};
+        if(ty==='T'){ a.x=cx-bw/2;a.y=y-bh/2;a.width=bw;a.height=bh;a.rx=20; el('rect',a); }
+        else if(ty==='IO'){ a.points=(cx-bw/2+16)+','+(y-bh/2)+' '+(cx+bw/2)+','+(y-bh/2)+' '+(cx+bw/2-16)+','+(y+bh/2)+' '+(cx-bw/2)+','+(y+bh/2); el('polygon',a); }
+        else if(ty==='D'){ a.points=cx+','+(y-bh/2-6)+' '+(cx+bw/2)+','+y+' '+cx+','+(y+bh/2+6)+' '+(cx-bw/2)+','+y; el('polygon',a); }
+        else { a.x=cx-bw/2;a.y=y-bh/2;a.width=bw;a.height=bh; el('rect',a); }
+        el('text',{x:cx,y:y+4,fill:'#FFF1E8','font-size':12,'font-family':'monospace','text-anchor':'middle'},st[1]); });
+    }
+    w.querySelector('.a02-chk').addEventListener('click',function(){
+      var L=LV[lv], sel=rows.querySelectorAll('select'), rs=rows.querySelectorAll('.a02-row'), ch=[], ok=0, empty=0;
+      for(var i=0;i<sel.length;i++){ ch.push(sel[i].value); if(!sel[i].value) empty++; var g=sel[i].value===L.s[i][0]; if(g) ok++; rs[i].className='a02-row '+(g?'ok':'bad'); }
+      draw(ch);
+      if(ok===L.s.length) msg.innerHTML='🏆 BARCHASI TO‘G‘RI! '+ok+'/'+L.s.length+' <span style="color:#FFEC27">+'+(20+lv*10)+' XP</span>'+(lv===0?' Endi LV2 ni oching.':'');
+      else msg.innerHTML='✔ '+ok+'/'+L.s.length+' to‘g‘ri.'+(empty?' Tanlanmagan qadamlar: '+empty+'.':'')+' Qizil bloklarni qayta ko‘rib chiqing: savol → romb, hisoblash → to‘rtburchak, kiritish/chiqarish → parallelogramm.';
+    });
+    w.querySelectorAll('[data-l]').forEach(function(b){ b.addEventListener('click',function(){ setLv(+b.dataset.l); }); });
+    setLv(0);
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Bo‘shliqlar orqali so‘zlarni sanash</h3>
+  <p>Konstruktorning 1-darajasidagi algoritm — <code>split()</code> ishlatmasdan so‘zlarni sanash. G‘oya: bitta bo‘sh joy bilan ajratilgan gapda so‘zlar soni = bo‘shliqlar soni + 1.</p>
+  <ol class="steps">
+    <li><div class="st-title">Psevdokod</div><pre class="code"><span class="code-cap">psevdokod</span>BOSHLASH
+  KIRITISH matn
+  k ← 1;  i ← 0
+  TOKI i &lt; uzunlik(matn) BAJAR
+    AGAR matn[i] = " " U HOLDA
+      k ← k + 1
+    TAMOM
+    i ← i + 1
+  TAMOM
+  CHIQARISH k
+TUGASH</pre></li>
+    <li><div class="st-title">Python’ga o‘girish</div><p>Har bir qatorni bittadan o‘giramiz. <code>TOKI</code> → <code>while</code>, <code>AGAR</code> → <code>if</code>, <code>TAMOM</code> — chekinishning tugashi.</p></li>
+    <li><div class="st-title">Cheklovni ayting!</div><p>Algoritm faqat «so‘zlar orasida aynan bitta bo‘sh joy» bo‘lsa to‘g‘ri ishlaydi. «salom  dunyo» (ikki bo‘shliq) uchun 3 deydi. Bu — algoritmning <b>qo‘llanish sohasi</b>. Uni hujjatda albatta yozish kerak.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: psevdokoddan Python’ga" data-stdin="men algoritm fanini sevaman" data-trace>
+  <script type="text/plain" class="kod">
+matn = input()
+k = 1
+i = 0
+while i < len(matn):
+    if matn[i] == " ":
+        k = k + 1
+    i = i + 1
+print(k)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Koddan psevdokodga (teskari muhandislik)</h3>
+  <p>Ba’zan tayyor kod berilgan bo‘ladi, uni tushunib, hujjatlashtirish kerak. Quyidagi kodning psevdokod qatorlarini to‘g‘ri tartibga keltiring.</p>
+  <pre class="code"><span class="code-cap">python</span>gap = input()
+katta = 0
+for soz in gap.split():
+    if soz[0].isupper():
+        katta = katta + 1
+print(katta)</pre>
+  <div class="w-order" data-title="Psevdokodni tiklang"><script type="application/json">
+  ["KIRITISH gap","katta ← 0","HAR BIR soz ∈ so‘zlar(gap) UCHUN","  AGAR soz ning birinchi harfi katta U HOLDA katta ← katta + 1","TAMOM","CHIQARISH katta"]
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Psevdokodni «qo‘lda» bajaring"><script type="application/json">
+  [{"t":"TOKI sikli","task":"<pre class=\"code\">s ← \"ana\";  i ← 0;  k ← 0\nTOKI i &lt; 3 BAJAR\n  AGAR s[i] = \"a\" U HOLDA k ← k + 1\n  i ← i + 1\nTAMOM\nCHIQARISH k</pre>","predict":{"q":"Nima chiqadi?","o":["1","2","3","0"],"a":1},"result":"<code>2</code>","why":"s[0] = a (k=1), s[1] = n, s[2] = a (k=2)."},
+   {"t":"i ← i + 1 unutilsa","task":"<pre class=\"code\">i ← 0\nTOKI i &lt; uzunlik(s) BAJAR\n  CHIQARISH s[i]\nTAMOM</pre>","predict":{"q":"Nima bo‘ladi?","o":["So‘z harflari chiqadi","Birinchi harf cheksiz chiqaveradi","Xato","Hech narsa"],"a":1},"result":"cheksiz sikl","why":"i hech qachon o‘zgarmaydi, shart doim rost — natijaviylik buzildi.","more":"TOKI siklida shart o‘zgaruvchisini sikl ichida o‘zgartirishni unutmang."},
+   {"t":"Shartning ikki tarmog‘i","task":"<pre class=\"code\">soz ← \"Ertak\"\nAGAR soz[0] ∈ {a,e,i,o,u} U HOLDA CHIQARISH \"Unli\"\nAKS HOLDA CHIQARISH \"Undosh\"</pre>","predict":{"q":"Natija (algoritm aynan shunday yozilgan bo‘lsa)?","o":["Unli","Undosh","Xato","Ikkalasi"],"a":1},"result":"<code>Undosh</code>","why":"«E» katta harf, to‘plamda esa kichik harflar. Psevdokodda ham «kichik harfga o‘tkazish» qadamini unutmaslik kerak."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–3): psevdokodni Python’ga o‘giring</h3>
+  <div class="w-py" data-title="1. Harflar va bo‘shliqlar" data-desc="Psevdokod: KIRITISH matn; h ← 0; b ← 0; HAR BIR belgi ∈ matn UCHUN: AGAR belgi harf U HOLDA h ← h+1, AKS HOLDA AGAR belgi = &quot; &quot; U HOLDA b ← b+1; CHIQARISH «Harflar: h», «Bo‘shliqlar: b» (ikki qatorda). Harfni tekshirish: belgi.isalpha()." data-stdin="Salom, aziz do‘stim!">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Salom, aziz do‘stim!","out":"Harflar: 15\nBo‘shliqlar: 2","nom":"‘ harf emas"},{"in":"abc","out":"Harflar: 3\nBo‘shliqlar: 0"},{"in":"1 2 3","out":"Harflar: 0\nBo‘shliqlar: 2"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+h = 0
+b = 0
+for belgi in matn:
+    if belgi.isalpha():
+        h = h + 1
+    elif belgi == " ":
+        b = b + 1
+print("Harflar:", h)
+print("Bo‘shliqlar:", b)
+  </script></div>
+
+  <div class="w-py" data-title="2. Unli yoki undosh (konstruktordagi LV2)" data-desc="Konstruktorning 2-darajasidagi blok-sxemani Python’ga o‘giring: so‘z kiritiladi, birinchi harfi (kichik harfga o‘tkazilgan) unli bo‘lsa «Unli», aks holda «Undosh»." data-stdin="Ertak">
+  <script type="text/plain" class="kod">
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Ertak","out":"Unli","nom":"katta E"},{"in":"kitob","out":"Undosh"},{"in":"o‘rik","out":"Unli","nom":"o‘"},{"in":"Shahar","out":"Undosh"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+h = soz[0].lower()
+if h in "aeiou":
+    print("Unli")
+else:
+    print("Undosh")
+  </script></div>
+
+  <div class="w-py" data-title="3. Birinchi unlining o‘rni" data-desc="Psevdokod: KIRITISH soz; i ← 0; joy ← 0; TOKI i &lt; uzunlik(soz) VA joy = 0 BAJAR: AGAR soz[i] unli (kichik harfda) U HOLDA joy ← i + 1; i ← i + 1; TAMOM; CHIQARISH joy. (Joy 1 dan sanaladi, unli bo‘lmasa — 0.)" data-stdin="strategiya">
+  <script type="text/plain" class="kod">
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"strategiya","out":"4"},{"in":"Olma","out":"1","nom":"katta O"},{"in":"brrr","out":"0","nom":"unlisiz"},{"in":"kitob","out":"2"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+i = 0
+joy = 0
+while i < len(soz) and joy == 0:
+    if soz[i].lower() in "aeiou":
+        joy = i + 1
+    i = i + 1
+print(joy)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Matnni qayta ishlash" data-sub="2-lab">
+  <h2>Matnni qayta ishlash algoritmlarini ifodalash</h2>
+  <p class="lead-p">Matnni qayta ishlash algoritmlarining ko‘pi bitta sxemaga tushadi: <b>matnni birliklarga ajrat → har bir birlik uchun nimadir hisobla → natijani yig‘</b>. Endi shunday algoritmlarni psevdokodda ifodalab, kodga o‘giramiz.</p>
+
+  <h3>Namunaviy topshiriq 3. Harflar chastotasi</h3>
+  <p>Kompyuter lingvistikasida harf va so‘zlar chastotasi — juda ko‘p vazifalarning asosi: tilni avtomatik aniqlash, shifrlarni ochish, klaviatura joylashuvini loyihalash. Algoritm «lug‘at» (Python’da <code>dict</code>) tuzilmasidan foydalanadi: kalit — harf, qiymat — soni.</p>
+  <ol class="steps">
+    <li><div class="st-title">Psevdokod</div><pre class="code"><span class="code-cap">psevdokod</span>KIRITISH matn
+sanoq ← bo‘sh lug‘at
+HAR BIR h ∈ kichik_harf(matn) UCHUN
+  AGAR h harf U HOLDA
+    AGAR h ∈ sanoq U HOLDA sanoq[h] ← sanoq[h] + 1
+    AKS HOLDA sanoq[h] ← 1
+  TAMOM
+TAMOM
+HAR BIR h ∈ tartiblangan(sanoq kalitlari) UCHUN
+  CHIQARISH h, sanoq[h]
+TAMOM</pre></li>
+    <li><div class="st-title">Python</div><p><code>sanoq = {}</code>, <code>h in sanoq</code>, <code>sanoq[h] += 1</code>, <code>sorted(sanoq)</code> — psevdokodning to‘g‘ridan-to‘g‘ri tarjimasi. Qisqaroq usul: <code>sanoq[h] = sanoq.get(h, 0) + 1</code>.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: harflar chastotasi" data-stdin="Ona tili — ona yurt tili" data-desc="Matnni o‘zgartiring. Eng ko‘p uchragan harfni topa olasizmi?">
+  <script type="text/plain" class="kod">
+matn = input()
+sanoq = {}
+for h in matn.lower():
+    if h.isalpha():
+        if h in sanoq:
+            sanoq[h] = sanoq[h] + 1
+        else:
+            sanoq[h] = 1
+for h in sorted(sanoq):
+    print(h, sanoq[h], "█" * sanoq[h])
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Ingliz tilida eng ko‘p uchraydigan harf — <b>e</b>. Shu kabi chastota jadvallari har bir til uchun o‘ziga xos bo‘lgani sababli, qisqa matn qaysi tilda yozilganini ham harflar chastotasi bo‘yicha taxmin qilish mumkin. O‘zbek tilidagi matnda qaysi harf yetakchi ekanini mustaqil ishda katta matn ustida o‘zingiz aniqlang!</p></div>
+
+  <h3>Mustaqil topshiriqlar (4–6)</h3>
+  <div class="w-py" data-title="4. Harf, raqam, boshqa" data-desc="Psevdokod: KIRITISH matn; HAR BIR belgi uchun: harf bo‘lsa h++, raqam bo‘lsa r++ (isdigit), bo‘sh joy bo‘lmasa va harf/raqam ham bo‘lmasa b++. CHIQARISH «h r b» (bitta qatorda, bo‘sh joy bilan)." data-stdin="2026-yil, 1-sentabr!">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2026-yil, 1-sentabr!","out":"10 5 4"},{"in":"salom","out":"5 0 0"},{"in":"+998 90 123 45 67","out":"0 12 1"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+h = r = b = 0
+for belgi in matn:
+    if belgi.isalpha():
+        h += 1
+    elif belgi.isdigit():
+        r += 1
+    elif belgi != " ":
+        b += 1
+print(h, r, b)
+  </script></div>
+
+  <div class="w-py" data-title="5. So‘zlarni raqamlab chiqarish" data-desc="Psevdokod: KIRITISH gap; n ← 1; HAR BIR soz ∈ so‘zlar(gap) UCHUN: CHIQARISH n, «. », soz; n ← n + 1. Natija: «1. men», «2. kitob» … (har biri yangi qatorda)." data-stdin="men kitob o‘qiyman">
+  <script type="text/plain" class="kod">
+gap = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman","out":"1. men\n2. kitob\n3. o‘qiyman"},{"in":"algoritm","out":"1. algoritm"},{"in":"a  b","out":"1. a\n2. b","nom":"ikki bo‘shliq"}]</script>
+  <script type="text/plain" class="yechim">
+gap = input()
+n = 1
+for soz in gap.split():
+    print(f"{n}. {soz}")
+    n = n + 1
+  </script></div>
+
+  <div class="w-py" data-title="6. Eng ko‘p uchragan harf" data-desc="Matndagi harflar (kichik harfga o‘tkazib, faqat isalpha()) chastotasini hisoblang va eng ko‘p uchraganini «harf: son» ko‘rinishida chiqaring. Bir nechta harf teng bo‘lsa — alifbo bo‘yicha birinchisi." data-stdin="Ona tili — ona yurt tili">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Ona tili — ona yurt tili","out":"i: 4","nom":"namuna"},{"in":"abba","out":"a: 2","nom":"teng — alifbo bo‘yicha"},{"in":"Kompyuter lingvistikasi","out":"i: 4"},{"in":"zzz yy","out":"z: 3"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+sanoq = {}
+for h in matn.lower():
+    if h.isalpha():
+        sanoq[h] = sanoq.get(h, 0) + 1
+eng = None
+for h in sorted(sanoq):
+    if eng is None or sanoq[h] > sanoq[eng]:
+        eng = h
+print(f"{eng}: {sanoq[eng]}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Romb ichiga hisoblash yozish</td><td>Sxema noto‘g‘ri o‘qiladi</td><td>Romb — faqat savol</td></tr>
+    <tr><td>TOKI siklida o‘zgaruvchi o‘zgarmaydi</td><td>Cheksiz sikl</td><td>Sikl tanasida <code>i ← i + 1</code></td></tr>
+    <tr><td>Psevdokoddagi «TAMOM» ni Python’da chekinish bilan ko‘rsatmaslik</td><td>Amal sikl ichiga yoki tashqarisiga noto‘g‘ri tushadi</td><td>Chekinish — blok chegarasi</td></tr>
+    <tr><td>Lug‘atda yo‘q kalitga <code>sanoq[h] += 1</code></td><td>KeyError</td><td>Avval tekshirish yoki <code>sanoq.get(h, 0) + 1</code></td></tr>
+    <tr><td>Transliteratsiyada avval bitta harfni tekshirish</td><td>«sh» → «сҳ» bo‘lib qoladi</td><td>Ochko‘z moslash: avval ikki harfli birikma</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: chastota" data-desc="Dastur matndagi «a» harfi necha marta uchrashini (katta-kichik farqsiz) va matndagi so‘zlar sonini chiqarishi kerak. Psevdokod to‘g‘ri, lekin Python’ga o‘girishda 3 ta xato qilingan." data-stdin="Ana Andijon atrofi">
+  <script type="text/plain" class="kod">
+matn = input()
+a = 0
+for h in matn:
+    if h == "a":
+        a = a + 1
+        print("a harfi:", a)
+print("So‘zlar:", len(matn.split(" a")))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Ana Andijon atrofi","out":"a harfi: 4\nSo‘zlar: 3"},{"in":"kitob","out":"a harfi: 0\nSo‘zlar: 1"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+a = 0
+for h in matn.lower():
+    if h == "a":
+        a = a + 1
+print("a harfi:", a)
+print("So‘zlar:", len(matn.split()))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: lotin → kirill transliteratori</h3>
+    <p>O‘zbek tilida ikki yozuv yonma-yon yashaydi, shuning uchun transliteratsiya — haqiqiy amaliy vazifa (masalan, eski kirill hujjatlarini lotinga o‘tkazish yoki aksincha). Sizning vazifangiz — <b>soddalashtirilgan</b> lotin → kirill transliteratori. Matn kichik harflarda kiritiladi. <span class="xp">+60 XP</span></p>
+    <div class="table-wrap"><div class="cap">Moslik jadvali (soddalashtirilgan)</div>
+    <table><tbody>
+      <tr><td><b>Juft:</b> sh→ш, ch→ч, o‘→ў, g‘→ғ, ya→я, yu→ю, yo→ё</td></tr>
+      <tr><td><b>Yakka:</b> a→а, b→б, d→д, e→е, f→ф, g→г, h→ҳ, i→и, j→ж, k→к, l→л, m→м, n→н, o→о, p→п, q→қ, r→р, s→с, t→т, u→у, v→в, x→х, y→й, z→з, ’→ъ</td></tr>
+      <tr><td>Jadvalda yo‘q belgilar (bo‘shliq, tinish belgilari, raqamlar) o‘zgarmaydi.</td></tr>
+    </tbody></table></div>
+    <pre class="code"><span class="code-cap">psevdokod (ochko‘z moslash)</span>KIRITISH matn;  natija ← "";  i ← 0
+TOKI i &lt; uzunlik(matn) BAJAR
+  AGAR matn[i..i+1] ∈ JUFT U HOLDA
+    natija ← natija + JUFT[matn[i..i+1]];  i ← i + 2
+  AKS HOLDA
+    natija ← natija + (YAKKA[matn[i]] yoki matn[i]);  i ← i + 1
+  TAMOM
+TAMOM
+CHIQARISH natija</pre>
+    <div class="callout note"><span class="ct">Lingvistik izoh</span><p>Haqiqiy qoidalar murakkabroq: so‘z boshidagi «e» kirillda «э» bo‘ladi (ertak → эртак), ba’zi o‘zlashma so‘zlarda «ts» → «ц», «s» va «h» alohida tovush bo‘lgan holatlar (is’hoq) ham bor. Testlarda bunday so‘zlar ishlatilmagan — lekin hisobotda bu cheklovlarni albatta yozing.</p></div>
+    <div class="w-py" data-title="Transliterator" data-stdin="toshkent shahri" data-rows="18">
+    <script type="text/plain" class="kod">
+JUFT = {"sh": "ш", "ch": "ч", "o‘": "ў", "g‘": "ғ", "ya": "я", "yu": "ю", "yo": "ё"}
+YAKKA = {"a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "ҳ", "i": "и",
+         "j": "ж", "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "q": "қ",
+         "r": "р", "s": "с", "t": "т", "u": "у", "v": "в", "x": "х", "y": "й", "z": "з", "’": "ъ"}
+matn = input()
+# psevdokodni shu yerda Python’ga o‘giring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"toshkent shahri","out":"тошкент шаҳри"},{"in":"choyxona","out":"чойхона"},{"in":"o‘g‘il","out":"ўғил","nom":"o‘ va g‘"},{"in":"dunyo yangi","out":"дунё янги","nom":"yo, ya"},{"in":"ma’no","out":"маъно","nom":"tutuq belgisi"},{"in":"yulduz, 2026-yil!","out":"юлдуз, 2026-йил!","nom":"raqam va belgilar"}]</script>
+    <script type="text/plain" class="yechim">
+JUFT = {"sh": "ш", "ch": "ч", "o‘": "ў", "g‘": "ғ", "ya": "я", "yu": "ю", "yo": "ё"}
+YAKKA = {"a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "ҳ", "i": "и",
+         "j": "ж", "k": "к", "l": "л", "m": "м", "n": "н", "o": "о", "p": "п", "q": "қ",
+         "r": "р", "s": "с", "t": "т", "u": "у", "v": "в", "x": "х", "y": "й", "z": "з", "’": "ъ"}
+matn = input()
+natija = ""
+i = 0
+while i < len(matn):
+    juft = matn[i:i + 2]
+    if juft in JUFT:
+        natija = natija + JUFT[juft]
+        i = i + 2
+    else:
+        natija = natija + YAKKA.get(matn[i], matn[i])
+        i = i + 1
+print(natija)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"«TOKI i &lt; n BAJAR» Python’da qanday yoziladi?","o":["<code>while i &lt; n:</code>","<code>for i &lt; n:</code>","<code>if i &lt; n:</code>","<code>until i &lt; n:</code>"],"a":0,"e":"Shartli sikl — while."},
+   {"q":"Blok-sxemada «matn[i] = \" \" ?» qaysi blokda?","o":["Romb","To‘rtburchak","Parallelogramm","Oval"],"a":0,"e":"Savol — romb."},
+   {"q":"Chastotani hisoblashda <code>sanoq[h] = sanoq.get(h, 0) + 1</code> nima uchun qulay?","o":["Kalit yo‘q bo‘lsa 0 deb olib, KeyError’ning oldini oladi","Lug‘atni tartiblaydi","Harflarni kichik qiladi","Tezroq chiqaradi"],"a":0,"e":"get(h, 0) — kalit bo‘lmasa standart qiymat 0."},
+   {"q":"Transliteratsiyada nima uchun avval ikki harfli birikma tekshiriladi?","o":["Aks holda «sh» → «сҳ» bo‘lib qoladi","Tezroq ishlashi uchun","Kirill alifbosi qisqaroq bo‘lgani uchun","Bu shart emas"],"a":0,"e":"Ochko‘z moslash: eng uzun moslik birinchi."},
+   {"q":"Bo‘shliqlar soni + 1 = so‘zlar soni algoritmi qachon xato beradi?","o":["So‘zlar orasida bir nechta bo‘shliq bo‘lsa","Gapda raqam bo‘lsa","Gap katta harf bilan boshlansa","Hech qachon"],"a":0,"e":"Har bir ortiqcha bo‘shliq «yangi so‘z» deb sanaladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Blok-sxemaning to‘rtta asosiy blokini va ularning vazifasini ayting.</summary><p>Oval — boshlash/tugash; parallelogramm — kiritish/chiqarish; to‘rtburchak — jarayon; romb — shart.</p></details>
+    <details class="qa"><summary>Siklni blok-sxemada qanday tasvirlaysiz?</summary><p>Sikl tanasidan keyin strelka shart blokiga qaytadi; shart yolg‘on bo‘lganda «yo‘q» chiqishi sikldan tashqariga olib chiqadi.</p></details>
+    <details class="qa"><summary>Psevdokodni Python’ga o‘girishning asosiy qoidalari qanday?</summary><p>← → =, AGAR → if, AKS HOLDA → else, TOKI → while, HAR BIR → for, TAMOM → chekinishning tugashi, KIRITISH → input(), CHIQARISH → print().</p></details>
+    <details class="qa"><summary>«Teskari muhandislik» (koddan psevdokodga) nima uchun kerak?</summary><p>Tayyor kodni tushunish, hujjatlashtirish, xatoni topish va boshqa tilga ko‘chirish uchun.</p></details>
+    <details class="qa"><summary>Harflar chastotasini hisoblash algoritmi qanday tuzilmadan foydalanadi?</summary><p>Lug‘at (dict): kalit — harf, qiymat — uchrashlar soni. Har bir harf uchun qiymat bittaga oshiriladi.</p></details>
+    <details class="qa"><summary>«Ochko‘z moslash» nima? Transliteratsiya misolida tushuntiring.</summary><p>Har qadamda eng uzun mos birikmani tanlash: avval «sh» (ikki harf) tekshiriladi, mos kelmasa — «s» (bitta harf).</p></details>
+    <details class="qa"><summary>Algoritmning qo‘llanish sohasini (cheklovlarini) nima uchun hujjatlash kerak?</summary><p>Foydalanuvchi algoritm qaysi holatlarda to‘g‘ri ishlamasligini bilishi kerak: masalan, ikki bo‘shliq yoki so‘z boshidagi «e» (э).</p></details>
+    <details class="qa"><summary>isalpha() va isdigit() qanday farqlanadi?</summary><p>isalpha() — belgi harf bo‘lsa True; isdigit() — raqam bo‘lsa True. Tutuq belgisi (‘, ’) ikkalasida ham False.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Masalani matematik modelga keltirish va algoritm tuzish»</b> (6 soat). Variantingiz bo‘yicha: 1) masalaning qo‘yilishi va modelini yozing; 2) algoritmni <b>blok-sxema</b> (draw.io) va <b>psevdokod</b> ko‘rinishida ifodalang; 3) Python’ga o‘giring; 4) 4 ta test bilan tekshiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Matndagi undosh harflar chastotasi jadvali (faqat undoshlar).","Gapdagi so‘zlarni uzunligi bo‘yicha guruhlash: 1 harfli, 2 harfli, … (lug‘at bilan).","Matndagi har bir so‘z necha marta uchrashini hisoblash (so‘z chastotasi).","Kirill → lotin soddalashtirilgan transliteratori (ш→sh, ч→ch, ў→o‘, ғ→g‘ va yakka harflar).","Matndagi raqamlar yig‘indisi (har bir raqam alohida: «a1b23» → 1+2+3 = 6).","Gapdagi so‘zlarni birinchi harfi bo‘yicha guruhlash (lug‘at: harf → so‘zlar ro‘yxati).","Matndagi tinish belgilari statistikasi (har bir belgi necha marta).","So‘zdagi harflarni alifbo tartibida chiqarish (anagramma «kaliti»).","Matndagi bosh harf bilan boshlangan so‘zlar ro‘yxati (atoqli otlar nomzodlari).","Gapdagi eng ko‘p unliga ega so‘z (teng bo‘lsa — birinchisi).","Matndagi «sh», «ch», «ng» birikmalari necha martadan uchrashini sanash.","Matndagi so‘zlarni lotin harflari bilan yozilgan va boshqa belgilar aralashganlariga ajratish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Masalaning qo‘yilishi va modeli</td><td>1</td></tr>
+    <tr><td>Blok-sxema standart belgilarda, sikl va shartlar to‘g‘ri bog‘langan</td><td>1</td></tr>
+    <tr><td>Psevdokod aniq va kod bilan qatorma-qator mos</td><td>1</td></tr>
+    <tr><td>Python dasturi va 4 ta test</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Blok turi</b>Savol — romb, hisob — to‘rtburchak, kiritish/chiqarish — parallelogramm, chegara — oval.</div>
+    <div><b>Sikl</b>Shartga qaytuvchi strelka; o‘zgaruvchini sikl ichida o‘zgartiring.</div>
+    <div><b>Psevdokod → Python</b>Bir qator ≈ bir qator; TAMOM = chekinish tugashi.</div>
+    <div><b>Teskari yo‘l</b>Koddan psevdokod va blok-sxema tiklash — hujjatlash va tushunish vositasi.</div>
+    <div><b>Chastota</b>Lug‘at (dict): kalit → son; get(h, 0) + 1.</div>
+    <div><b>Ochko‘z moslash</b>Avval eng uzun birikma: sh, ch, o‘, g‘ — keyin yakka harf.</div>
+    <div><b>Cheklovlar</b>Algoritm qaysi holatda xato qilishini hujjatda yozing.</div>
+  </div>
+</section>

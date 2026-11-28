@@ -1,0 +1,599 @@
+<!--meta
+{
+  "lead": "Final bosqich! Butun kurs davomida yig‘gan «qurollaringiz» — xesh-jadval, daraxt, graf, rekursiya, saralash, andoza qidirish, regex va avtomatlar — bugun bitta maydonga chiqadi: <b>kompyuter lingvistikasi</b>. Imlo tekshiruvchi, qidiruv tizimi, lotin-kirill o‘girgich va morfologik analizator qanday ishlashini algoritm darajasida ko‘rib chiqamiz va o‘zbek tili uchun kichik, lekin haqiqiy «lingvistik dvigatel» yig‘amiz.",
+  "goals": [
+    "kompyuter lingvistikasining asosiy vazifalarini (so‘zlarni taqqoslash, matnda izlash, morfologik va sintaktik tahlil) bir-biridan farqlay olasiz",
+    "kompyuter lingvistikasining qo‘llanilish yo‘nalishlarini va ularda ishlatiladigan algoritmlarni (xeshlash, DP, regex, avtomat, graf) bog‘lay olasiz",
+    "so‘zlar o‘xshashligini Hamming, Levenshtein va Jaccard (n-gram) o‘lchovlari bilan hisoblay olasiz",
+    "TF-IDF yordamida hujjatlarni so‘rovga moslik bo‘yicha reytinglay olasiz",
+    "o‘zbek so‘zini lug‘at va qo‘shimchalar jadvali asosida morfemalarga ajratuvchi algoritmni tushuntira va yoza olasiz",
+    "oddiy o‘zbek gapida bo‘laklarni (ega, kesim, to‘ldiruvchi, hol) qoidalar asosida aniqlay olasiz"
+  ],
+  "z": "Til + algoritm = super kuch",
+  "pyto": "Bu dars — kursning «final boss»i. Har bir bo‘limda «Qaysi ma’ruzadagi algoritm ishlayapti?» degan savolni o‘zingizga bering: Levenshtein — dinamik dasturlash, teskari indeks — xesh-jadval, morfotaktika — avtomat, sintaksis — daraxt va rekursiya."
+}
+-->
+<div class="hook"><b class="q">«Kitoblarmizda» so‘zida xato bor. Kompyuter buni qanday sezadi?</b><p>Imlo tekshiruvchi so‘zni lug‘atdan izlaydi — topilmaydi. Keyin uni <b>o‘zak va qo‘shimchalarga</b> ajratishga urinadi: «kitob + lar + miz + da» — lekin «-miz» egalik qo‘shimchasi faqat unlidan keyin keladi, undoshdan («r») keyin «-imiz» bo‘lishi kerak! So‘ng lug‘atdan <b>eng o‘xshash</b> shaklni topib, «kitoblarimizda» variantini taklif qiladi. Bitta qizil to‘lqinli chiziq ortida — morfologik tahlil, so‘zlarni taqqoslash va qidiruv algoritmlari turadi. Bugun ularni birma-bir ochamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Kompyuter lingvistikasi","d":"Tabiiy tilni kompyuterda modellashtirish va qayta ishlash bilan shug‘ullanuvchi fan. Ingliz tilidagi yaqin atama — NLP (Natural Language Processing)."},
+   {"t":"Korpus","d":"Tahlil uchun yig‘ilgan katta hajmdagi matnlar to‘plami (gazeta, kitob, internet matnlari). Statistik algoritmlarning «xom ashyosi»."},
+   {"t":"Lemma va o‘zak","d":"Lemma — so‘zning lug‘atdagi asosiy shakli (kitoblarimizda → kitob). O‘zak — qo‘shimchalar olib tashlangandan keyin qolgan qism."},
+   {"t":"Stemming va lemmatizatsiya","d":"Stemming — qo‘shimchalarni qoidalar bo‘yicha «kesish» (tez, ba’zan xato). Lemmatizatsiya — lug‘at yordamida aniq lemmani topish."},
+   {"t":"Morfologik tahlil","d":"So‘zni morfemalarga ajratish va har biriga grammatik ma’no berish: kitob (ot) + lar (ko‘plik) + imiz (egalik, I sh. ko‘p.) + da (o‘rin-payt k.)."},
+   {"t":"Sintaktik tahlil (parsing)","d":"Gapdagi so‘zlar orasidagi bog‘lanishni aniqlash: qaysi so‘z ega, qaysi biri kesim, qaysi biri to‘ldiruvchi. Natija — sintaktik daraxt."},
+   {"t":"So‘z turkumi tegi (POS tag)","d":"Har bir tokenga turkum belgisi: OT, FE’L, SIFAT, OLMOSH… Teglash (POS tagging) sintaktik tahlilning birinchi qadami."},
+   {"t":"Levenshtein masofasi","d":"Bir so‘zni ikkinchisiga aylantirish uchun zarur bo‘lgan eng kam qo‘shish, o‘chirish va almashtirishlar soni. kitob → kitop: 1."},
+   {"t":"N-gram","d":"Ketma-ket n ta element (belgi yoki so‘z). «kitob» ning belgi bigramlari: ki, it, to, ob. O‘xshashlik, til modeli va antiplagiatda ishlatiladi."},
+   {"t":"TF-IDF","d":"So‘zning hujjat uchun «vazni»: hujjatda ko‘p (TF), lekin boshqa hujjatlarda kam (IDF) uchrasa — kalit so‘z. Qidiruv natijalarini reytinglashda qo‘llanadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy vazifalar" data-sub="15.1-mavzu">
+  <h2>So‘zlarni taqqoslash, matnni izlash va morfologik hamda sintaktik tahlil</h2>
+  <p class="lead-p">Inson gapni bir zumda tushunadi. Kompyuter uchun esa «Talabalar kutubxonadan kitoblarni oldi» — shunchaki 41 ta belgi. Uni «tushunish» uchun matn bir necha <b>tahlil sathlari</b>dan o‘tkaziladi. Har bir sath — o‘z algoritmlari bilan alohida masala.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Til tahlili sathlari piramidasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <polygon points="40,230 640,230 590,190 90,190" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="340" y="215" fill="#29ADFF">GRAFEMATIK: belgilar, tokenlar, gaplar (13-ma’ruza)</text>
+        <polygon points="90,186 590,186 545,146 135,146" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="171" fill="#34D399">MORFOLOGIK: o‘zak + qo‘shimchalar (14-ma’ruza, bugun)</text>
+        <polygon points="135,142 545,142 500,102 180,102" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="127" fill="#FFEC27">SINTAKTIK: ega, kesim, daraxt</text>
+        <polygon points="180,98 500,98 455,58 225,58" fill="#18181F" stroke="#FB7185" stroke-width="2"/><text x="340" y="83" fill="#FB7185">SEMANTIK: ma’no</text>
+        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">PRAGMATIK</text>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> Til tahlili sathlari: pastdan yuqoriga — har bir sath oldingisining natijasidan foydalanadi</figcaption>
+  </figure>
+  <p>Bitta gap misolida to‘rt asosiy vazifa qanday ko‘rinishini jadvalda ko‘ring:</p>
+  <div class="table-wrap"><div class="cap">15.1-jadval. «Talabalar kutubxonadan kitoblarni oldi» gapining tahlili</div>
+  <table><thead><tr><th>Token</th><th>Morfologik tahlil</th><th>Turkum</th><th>Sintaktik vazifa</th></tr></thead><tbody>
+    <tr><td>Talabalar</td><td>talaba + <b>lar</b> (ko‘plik)</td><td>OT</td><td>ega</td></tr>
+    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b> (chiqish k.)</td><td>OT</td><td>o‘rin holi</td></tr>
+    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b> (tushum k.)</td><td>OT</td><td>vositasiz to‘ldiruvchi</td></tr>
+    <tr><td>oldi</td><td>ol + <b>di</b> (o‘tgan zamon, III shaxs)</td><td>FE’L</td><td>kesim</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>So‘zlarni taqqoslash</h4><p>«kitob» va «kitop» qanchalik o‘xshash? Imlo tuzatish, fuzzy qidiruv, takrorlarni topish. <b>Algoritmlar:</b> Levenshtein (DP), n-gram Jaccard.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Matnni izlash</h4><p>Millionlab hujjatdan kerakli ma’lumotni topish va reytinglash. <b>Algoritmlar:</b> teskari indeks (xesh), KMP/regex, TF-IDF.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Morfologik tahlil</h4><p>So‘zni morfemalarga ajratish va lemmani topish. <b>Algoritmlar:</b> lug‘at (xesh/trie), qo‘shimchalar jadvali, avtomat, backtracking.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Sintaktik tahlil</h4><p>Gap tuzilishini aniqlash. <b>Algoritmlar:</b> qoidaviy teglash, grammatika va rekursiv tushish, daraxtlar.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Nega o‘zbek tili alohida e’tibor talab qiladi?</span><p>O‘zbek tili — <b>agglyutinativ</b>: bitta o‘zakdan qo‘shimchalar yordamida yuzlab so‘z shakli yasaladi (kitob, kitobim, kitoblarimizdagi, kitobxonlik…). Ingliz tili uchun ishlaydigan «barcha so‘z shakllari lug‘ati» usuli o‘zbek tilida juda katta lug‘at talab qiladi. Bundan tashqari: ikki yozuv (lotin va kirill), apostroflar muammosi, erkinroq so‘z tartibi, tovush o‘zgarishlari (shahar → shahri). Shuning uchun o‘zbek tili uchun morfologik tahlil algoritmlari ayniqsa muhim.</p></div>
+</section>
+
+<section class="sec" data-toc="Qo‘llanilish yo‘nalishlari" data-sub="15.2-mavzu">
+  <h2>Kompyuter lingvistikasida algoritmlarning qo‘llanilish yo‘nalishlari</h2>
+  <p class="lead-p">Telefoningizda kuniga o‘nlab marta lingvistik algoritmlar ishlaydi: klaviatura keyingi so‘zni taklif qiladi, ovozli yordamchi buyruqni tushunadi, tarjimon chet tilidagi postni o‘giradi. Quyidagi jadval yo‘nalishlarni shu kursda o‘rgangan algoritmlar bilan bog‘laydi.</p>
+  <div class="table-wrap"><div class="cap">15.2-jadval. Yo‘nalishlar va ularning algoritmik «yuragi»</div>
+  <table><thead><tr><th>Yo‘nalish</th><th>Hayotiy misol</th><th>Asosiy algoritmlar (kursdagi o‘rni)</th></tr></thead><tbody>
+    <tr><td>Imlo tekshiruv va tuzatish</td><td>Word, telefon klaviaturasi</td><td>xesh-lug‘at (10), Levenshtein — DP (17-lab.), morfologik tahlil</td></tr>
+    <tr><td>Axborot qidiruvi</td><td>Google, Telegram qidiruvi, lex.uz</td><td>teskari indeks (10), TF-IDF, saralash (11–12)</td></tr>
+    <tr><td>Transliteratsiya</td><td>lotin ↔ kirill o‘girgichlar</td><td>qoidalar jadvali, chekli avtomat (14)</td></tr>
+    <tr><td>Morfologik analizator</td><td>imlo, qidiruv, tarjima uchun asos</td><td>lug‘at, qo‘shimchalar avtomati, backtracking (8, 14)</td></tr>
+    <tr><td>Mashina tarjimasi</td><td>Google Translate, Yandex Translate</td><td>tokenizatsiya, neyron tarmoqlar; ilgari — qoidalar va statistika</td></tr>
+    <tr><td>Nutqni tanish va sintez</td><td>ovozli yordamchilar, subtitrlar</td><td>graflarda eng yaxshi yo‘lni izlash (7), neyron modellar</td></tr>
+    <tr><td>Chatbotlar</td><td>bank va universitet Telegram botlari</td><td>regex/kalit so‘z, holatlar avtomati (14), intent tasnifi</td></tr>
+    <tr><td>Antiplagiat</td><td>diplom ishlarini tekshirish</td><td>n-gram, Rabin–Karp xeshlari (13), Jaccard</td></tr>
+    <tr><td>Matn tonalligi (sentiment)</td><td>izohlar ijobiy/salbiymi?</td><td>so‘zlar lug‘ati, chastota, tasniflagichlar</td></tr>
+    <tr><td>Nomlangan obyektlarni ajratish (NER)</td><td>matndan shaxs, joy, tashkilot nomlari</td><td>regex, lug‘atlar, ketma-ketlik modellari</td></tr>
+  </tbody></table></div>
+
+  <h3>Amaliy misol: kirill → lotin transliteratori</h3>
+  <p>O‘zbekistonda ikki yozuv parallel ishlatiladi, shuning uchun transliteratsiya — o‘zbek kompyuter lingvistikasining eng amaliy masalalaridan biri. Bir qarashda u oddiy «harfni harfga almashtirish», lekin <b>kontekstga bog‘liq</b> qoidalar bor: «е» so‘z boshida va unlidan keyin «ye» bo‘ladi (ер → yer, оила → oila, лекин «келди» → keldi), «ц» unlidan keyin «ts», boshqa holatda «s» (концерт → konsert, милиция → militsiya). Bu — avtomat kabi «oldingi belgiga qarab qaror qilish».</p>
+  <div class="w-py" data-title="Kirill → lotin transliteratori" data-trace data-desc="Matnni o‘zgartirib ko‘ring: «Ўзбекистон Республикаси», «Ер юзи», «шаҳар ҳаёти», «милиция», «концерт», «маъно».">
+  <script type="text/plain" class="kod">
+JADVAL = {"а":"a","б":"b","в":"v","г":"g","д":"d","ё":"yo","ж":"j","з":"z","и":"i",
+          "й":"y","к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s",
+          "т":"t","у":"u","ф":"f","х":"x","ш":"sh","ч":"ch","ъ":"’","ь":"","э":"e",
+          "ю":"yu","я":"ya","ў":"o‘","қ":"q","ғ":"g‘","ҳ":"h","ы":"i"}
+UNLILAR = "аеёиоуэюяў"
+
+def lotinga(matn):
+    natija = []
+    for i, harf in enumerate(matn):
+        kichik = harf.lower()
+        oldingi = matn[i - 1].lower() if i > 0 else " "
+        if kichik == "е":
+            lat = "ye" if (oldingi in UNLILAR or oldingi in "ъь" or not oldingi.isalpha()) else "e"
+        elif kichik == "ц":
+            lat = "ts" if oldingi in UNLILAR else "s"
+        else:
+            lat = JADVAL.get(kichik, harf)       # kirill bo‘lmasa — o‘zgarishsiz
+        if harf != kichik and lat:               # katta harf → birinchi harfi katta
+            lat = lat[0].upper() + lat[1:]
+        natija.append(lat)
+    return "".join(natija)
+
+print(lotinga("Ўзбекистон Республикаси"))
+print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва концерт, маъно"))
+  </script></div>
+  <div class="callout note"><span class="ct">Teskari yo‘nalish qiyinroq</span><p>Lotindan kirillga o‘girishda «sh» doim «ш» emas («Is’hoq» — «Исҳоқ»), «yo» doim «ё» emas («poyon»… aslida «поён», lekin «yo‘l» — «йўл»), «ts» esa «ц» yoki «тс» bo‘lishi mumkin. Bunday joylarda dastur istisnolar lug‘atiga yoki ehtimolliklarga tayanadi. Algoritm sodda ko‘rinsa ham, 100% to‘g‘ri transliteratsiya — haqiqiy lingvistik muammo.</p></div>
+
+  <div class="hayot">
+    <div><span class="e">⌨️</span><b>Klaviatura</b>Keyingi so‘z taklifi — so‘z bigramlari chastotasi yoki til modeli.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz va lex.uz</b>Qonunlar matnidan qidiruv — indeks va morfologiya.</div>
+    <div><span class="e">🎙</span><b>Ovozli xabar → matn</b>Nutqni tanish: tovushlardan eng ehtimolli so‘zlar ketma-ketligini izlash.</div>
+  </div>
+  <div class="w-match" data-title="Yo‘nalish ↔ algoritm"><script type="application/json">
+  [["Imlo tuzatish","Levenshtein masofasi (dinamik dasturlash)"],["Qidiruv tizimi","teskari indeks + TF-IDF reytingi"],["Transliteratsiya","kontekstli almashtirish qoidalari"],["Antiplagiat","n-gram xeshlari va Jaccard koeffitsienti"],["Chatbot suhbat bosqichlari","holatlar avtomati"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Taqqoslash va izlash" data-sub="15.3-mavzu">
+  <h2>So‘zlarni taqqoslash va matndan kerakli ma’lumotlarni izlash algoritmlari</h2>
+  <p class="lead-p">«kitob» va «kitop» — bir xilmi? Aniq tenglik nuqtai nazaridan — yo‘q. Lekin imlo tekshiruvchi uchun ular juda <b>o‘xshash</b>. Taqqoslash algoritmlari «teng / teng emas» o‘rniga <b>o‘xshashlik o‘lchovi</b>ni (son) qaytaradi.</p>
+
+  <h3>1. To‘rt daraja: tenglikdan o‘xshashlikkacha</h3>
+  <div class="table-wrap"><div class="cap">15.3-jadval. So‘zlarni taqqoslash usullari</div>
+  <table><thead><tr><th>Usul</th><th>G‘oya</th><th>Misol</th><th>Murakkablik</th></tr></thead><tbody>
+    <tr><td>Aniq tenglik</td><td><code>a == b</code></td><td>kitob = kitob</td><td>O(n)</td></tr>
+    <tr><td>Normallashgan tenglik</td><td>registr, apostrof, o‘zak bo‘yicha</td><td>KITOBLAR ≈ kitob</td><td>O(n)</td></tr>
+    <tr><td>Hamming masofasi</td><td>teng uzunlikdagi so‘zlarda farqli pozitsiyalar soni</td><td>kitob / kitop → 1</td><td>O(n)</td></tr>
+    <tr><td>Levenshtein masofasi</td><td>qo‘shish, o‘chirish, almashtirishlar minimal soni</td><td>kitob / kitoblar → 3</td><td>O(n·m) — DP</td></tr>
+    <tr><td>Jaccard (n-gram)</td><td>|A ∩ B| / |A ∪ B|, bunda A, B — bigramlar to‘plami</td><td>kitob / kitop → 0.6</td><td>O(n + m)</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Uch xil o‘xshashlik o‘lchovi" data-desc="So‘z juftlarini o‘zgartirib ko‘ring. Levenshtein bu yerda ikki qatorli DP bilan hisoblanadi — uning to‘liq jadvalini 17-laboratoriyada animatsiyada ko‘rasiz.">
+  <script type="text/plain" class="kod">
+def hamming(a, b):
+    if len(a) != len(b):
+        return None
+    return sum(x != y for x, y in zip(a, b))
+
+def levenshtein(a, b):
+    oldingi = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        joriy = [i]
+        for j, y in enumerate(b, 1):
+            joriy.append(min(oldingi[j] + 1,              # o‘chirish
+                             joriy[j - 1] + 1,            # qo‘shish
+                             oldingi[j - 1] + (x != y)))  # almashtirish
+        oldingi = joriy
+    return oldingi[-1]
+
+def jaccard(a, b, n=2):
+    A = {a[i:i + n] for i in range(len(a) - n + 1)}
+    B = {b[i:i + n] for i in range(len(b) - n + 1)}
+    return round(len(A & B) / len(A | B), 2) if A | B else 1.0
+
+for a, b in [("kitob", "kitop"), ("kitob", "kitoblar"), ("maktab", "maktap"), ("olma", "lola")]:
+    print(f"{a:8} {b:9} Hamming={hamming(a, b)}  Levenshtein={levenshtein(a, b)}  Jaccard={jaccard(a, b)}")
+  </script></div>
+
+  <h3>2. Imlo tuzatuvchi: eng yaqin so‘zni topish</h3>
+  <p>Lug‘at bor, foydalanuvchi esa xato so‘z yozdi. Eng sodda algoritm: lug‘atdagi <b>har bir</b> so‘z bilan Levenshtein masofasini hisoblab, eng kichigini tanlash. Lug‘at N so‘zdan iborat bo‘lsa, bu O(N·n·m). Katta lug‘atlarda nomzodlar avval tez filtr bilan qisqartiriladi (uzunlik farqi ≤ 2, umumiy bigramlar bor) — Jaccard aynan shunday «elak» bo‘ladi.</p>
+  <div class="w-py" data-title="Mini imlo tuzatuvchi" data-desc="Xato so‘zlar ro‘yxatini o‘zgartiring. Dastur avval bigram filtri, keyin Levenshtein bilan eng yaqin 2 ta so‘zni taklif qiladi.">
+  <script type="text/plain" class="kod">
+LUGAT = ["kitob", "kitobxon", "maktab", "daftar", "qalam", "talaba", "universitet",
+         "kutubxona", "o‘qituvchi", "dars", "imtihon", "stipendiya", "Andijon"]
+
+def lev(a, b):
+    d = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, y in enumerate(b, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
+    return d[-1]
+
+def bigramlar(s):
+    return {s[i:i + 2] for i in range(len(s) - 1)}
+
+def taklif(xato, k=2):
+    nomzodlar = [s for s in LUGAT if bigramlar(s.lower()) & bigramlar(xato)]   # elak
+    nomzodlar.sort(key=lambda s: (lev(xato, s.lower()), s))
+    return [(s, lev(xato, s.lower())) for s in nomzodlar[:k]]
+
+for soz in ["kitop", "universtet", "stependiya", "imtixon", "andjon"]:
+    print(f"{soz:12} → {taklif(soz)}")
+  </script></div>
+
+  <h3>3. Matndan kerakli ma’lumotni izlash: TF-IDF</h3>
+  <p>13-ma’ruzada teskari indeks qaysi hujjatlarda so‘z borligini aytdi. Lekin 1000 ta hujjat topilsa, qaysi biri <b>eng mos</b>? Bu — <b>reytinglash</b> masalasi. Klassik yechim — TF-IDF:</p>
+  <ul>
+    <li><b>TF</b> (term frequency) — so‘z hujjatda necha marta uchraydi (ko‘p bo‘lsa — hujjat shu mavzuda);</li>
+    <li><b>IDF</b> (inverse document frequency) = log(N / df), bunda df — so‘z uchragan hujjatlar soni. «va», «bu», «bilan» kabi so‘zlar hamma joyda bor — IDF ≈ 0, ular reytingga ta’sir qilmaydi;</li>
+    <li>Hujjat bahosi = so‘rovdagi har bir so‘z uchun TF × IDF yig‘indisi. Hujjatlar shu baho bo‘yicha <b>kamayish tartibida saralanadi</b>.</li>
+  </ul>
+  <div class="w-py" data-title="TF-IDF qidiruv dvigateli" data-desc="So‘rovni o‘zgartiring: «talaba stipendiya», «imtihon», «kutubxona kitob». IDF qiymatlariga e’tibor bering.">
+  <script type="text/plain" class="kod">
+import math
+from collections import Counter
+
+hujjatlar = {
+    "Yangilik-1": "talaba stipendiya oladi va talaba kitob o‘qiydi",
+    "Yangilik-2": "kutubxona yangi kitob oldi va kitob ko‘rgazmasi bo‘ldi",
+    "Yangilik-3": "imtihon jadvali e’lon qilindi va talaba tayyorlanmoqda",
+    "Yangilik-4": "stipendiya miqdori oshirildi",
+}
+N = len(hujjatlar)
+tf = {nom: Counter(matn.split()) for nom, matn in hujjatlar.items()}
+df = Counter(soz for c in tf.values() for soz in c)       # nechta hujjatda bor
+idf = {soz: math.log(N / df[soz]) for soz in df}
+
+def qidir(sorov):
+    baho = {nom: sum(tf[nom][s] * idf.get(s, 0) for s in sorov.split()) for nom in hujjatlar}
+    return sorted(((round(b, 3), nom) for nom, b in baho.items() if b > 0), reverse=True)
+
+print("IDF: va =", round(idf["va"], 3), "| stipendiya =", round(idf["stipendiya"], 3))
+print(qidir("talaba stipendiya"))
+  </script></div>
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Hamming masofasi","task":"<p>«maktab» va «maktap» uchun Hamming masofasi qancha?</p>","predict":{"q":"Javob:","o":["0","1","2","aniqlanmagan"],"a":1},"result":"<code>1</code>","why":"Faqat oxirgi pozitsiyada farq bor: b ≠ p."},
+   {"t":"Hamming va uzunlik","task":"<p>«kitob» va «kitoblar» uchun Hamming masofasi?</p>","predict":{"q":"Javob:","o":["3","0","aniqlanmagan (uzunliklar har xil)","8"],"a":2},"result":"aniqlanmagan","why":"Hamming faqat teng uzunlikdagi satrlar uchun. Bu holda Levenshtein = 3 (l, a, r qo‘shiladi)."},
+   {"t":"IDF","task":"<p>So‘z barcha N ta hujjatda uchraydi. Uning IDF qiymati?</p>","predict":{"q":"Javob:","o":["0","1","N","cheksiz"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"Hamma joyda uchraydigan so‘z hujjatlarni bir-biridan ajratmaydi — vazni nol."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Morfologik va sintaktik tahlil" data-sub="15.4-mavzu">
+  <h2>Morfologik va sintaktik tahlil algoritmlarining asosiy prinsiplari</h2>
+  <p class="lead-p">Morfologik tahlil so‘z <b>ichini</b>, sintaktik tahlil esa so‘zlar <b>orasini</b> o‘rganadi. 14-ma’ruzada regex bilan so‘zni ajratdik va uning kamchiligini — lug‘atsiz xatolarni ko‘rdik. Endi to‘liqroq algoritmni quramiz.</p>
+
+  <h3>1. Morfologik tahlilning to‘rt yondashuvi</h3>
+  <div class="table-wrap"><div class="cap">15.4-jadval. Morfologik tahlil yondashuvlari</div>
+  <table><thead><tr><th>Yondashuv</th><th>Qanday ishlaydi</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td>To‘liq shakllar lug‘ati</td><td>har bir so‘z shakli va uning tahlili xesh-jadvalda</td><td>O(1), aniq</td><td>agglyutinativ tilda juda katta, yangi so‘zlarni bilmaydi</td></tr>
+    <tr><td>Qo‘shimchalarni kesish (stemming)</td><td>qo‘shimchalar ro‘yxati bo‘yicha o‘ngdan kesish</td><td>sodda, tez, lug‘at shart emas</td><td>«bilim → bil», «olma → ol» kabi xatolar</td></tr>
+    <tr><td>O‘zaklar lug‘ati + qoidalar</td><td>kesish + o‘zakni lug‘atdan tekshirish, backtracking</td><td>aniqroq, lug‘at kichik</td><td>istisnolarni qo‘lda yozish kerak</td></tr>
+    <tr><td>Chekli holatli transduktor (FST)</td><td>o‘zak va qo‘shimchalar avtomati, chiqishda teglar</td><td>tez, ikki tomonlama (tahlil ↔ yasash)</td><td>qurish murakkab</td></tr>
+  </tbody></table></div>
+  <p>Biz uchinchi yondashuvni amalga oshiramiz. Algoritm so‘zni <b>o‘ngdan chapga</b> «yechadi», chunki o‘zbek tilida qo‘shimchalar o‘zakdan keyin keladi. Har bir «uyacha» (kelishik → egalik → ko‘plik → yasovchi) uchun ikki tanlov bor: qo‘shimchani kesish yoki o‘tkazib yuborish. Barcha variantlar <b>rekursiya bilan</b> (backtracking) ko‘rib chiqiladi va o‘zagi lug‘atda bo‘lgan tahlil tanlanadi. Qo‘shimcha shakli ham tekshiriladi: unlidan keyin «-m, -ng, -si, -miz, -ngiz», undoshdan keyin «-im, -ing, -i, -imiz, -ingiz» (fonotaktik qoida).</p>
+
+  <h3>Suffix Breaker: so‘zni «parchalang»</h3>
+  <p>So‘zni yozing yoki tugmalardan birini tanlang va <b>▶ START</b> bosing. Qo‘shimchalar o‘ngdan birma-bir «uzilib tushadi», pastda esa tahlil yig‘iladi. «bilim», «shahrimizda», «kitobm» so‘zlarini albatta sinab ko‘ring.</p>
+  <div class="card" id="m15-morf">
+    <style>
+      #m15-morf .m15-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #m15-morf input{flex:1 1 220px;padding:9px 12px;border-radius:8px;border:2px solid #FFEC27;background:#0B0B10;color:#FFEC27;font:700 1.05rem var(--f-mono)}
+      #m15-morf .m15-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #m15-morf .m15-stage{margin-top:12px;min-height:96px;padding:18px 12px;background:#0B0B10;border:2px solid #29ADFF;border-radius:6px;display:flex;justify-content:center;align-items:flex-end;gap:3px;flex-wrap:wrap;overflow:hidden}
+      #m15-morf .m15-l{width:30px;height:38px;display:flex;align-items:center;justify-content:center;font:700 18px var(--f-mono);color:#101014;background:#F2F2F7;border-bottom:4px solid #80808F;transition:transform .45s steps(6),opacity .45s steps(6),background .2s}
+      #m15-morf .m15-l.hot{background:#FFEC27;border-bottom-color:#C9B800}
+      #m15-morf .m15-l.fall{transform:translateY(60px) rotate(25deg);opacity:0}
+      #m15-morf .m15-l.root{background:#34D399;border-bottom-color:#0F5132}
+      #m15-morf .m15-parts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      #m15-morf .m15-p{padding:8px 10px;border:2px solid;border-radius:4px;background:#18181F;font:600 .85rem var(--f-mono)}
+      #m15-morf .m15-p b{display:block;font-size:1.05rem}
+      #m15-morf .m15-hud{font:700 .7rem 'Press Start 2P',monospace;color:#FFEC27;margin-top:10px;line-height:1.8}
+      #m15-morf .m15-log{margin-top:8px;font:500 .82rem/1.5 var(--f-mono);color:var(--text-2);max-height:120px;overflow:auto;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">👾 SUFFIX BREAKER</h4>
+    <div class="m15-ctl"><input class="m15-in" value="kitoblarimizdan" aria-label="So‘z"><button class="btn sm primary m15-go" type="button">▶ START</button></div>
+    <div class="m15-q"></div>
+    <div class="m15-stage"></div>
+    <div class="m15-parts"></div>
+    <div class="m15-hud"></div>
+    <div class="m15-log"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-morf'); if(!w) return;
+    var LEX=['kitob','maktab','daftar','talaba','ona','ota','uy','ish','til','so‘z','gap','shahar','qishloq','yurak','do‘st','bola','dars','xat','bilim','olim','kutubxona','universitet','o‘qituvchi','qalam','dala','olma','kun','yil','vatan','og‘iz','burun','o‘g‘il','ilm','bog‘','ko‘z','qo‘l','yo‘l','bosh'];
+    var ALT={'shahr':'shahar','og‘z':'og‘iz','burn':'burun','o‘g‘l':'o‘g‘il'};
+    var SLOTS=[
+      {n:'KELISHIK',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','chiqish k.'],['ni','tushum k.'],['ga','jo‘nalish k.'],['ka','jo‘nalish k. (k dan keyin)'],['qa','jo‘nalish k. (q dan keyin)'],['da','o‘rin-payt k.']]},
+      {n:'EGALIK',c:'#FB7185',s:[['ingiz','II sh. ko‘plik',0],['imiz','I sh. ko‘plik',0],['ngiz','II sh. ko‘plik',1],['miz','I sh. ko‘plik',1],['ing','II sh. birlik',0],['ng','II sh. birlik',1],['im','I sh. birlik',0],['si','III shaxs',1],['m','I sh. birlik',1],['i','III shaxs',0]]},
+      {n:'KO‘PLIK',c:'#FFEC27',s:[['lar','ko‘plik']]},
+      {n:'YASOVCHI',c:'#B8B8C8',s:[['chi','kasb egasi'],['lik','mavhum ot / joy'],['dosh','sherik'],['siz','sifat: -siz'],['li','sifat: -li']]}
+    ];
+    var QUICK=['kitoblarimizdan','ishchilarimizga','onamga','do‘stlaringizning','bilim','shahrimizda','qishloqqa','yurakka','bilimsizlar','kitobm'];
+    var inp=w.querySelector('.m15-in'), stage=w.querySelector('.m15-stage'), parts=w.querySelector('.m15-parts'), hud=w.querySelector('.m15-hud'), log=w.querySelector('.m15-log'), busy=false;
+    function letters(s){ var a=[], i=0; while(i<s.length){ var two=s.substr(i,2); if(two==='o‘'||two==='g‘'||two==='sh'||two==='ch'){ a.push(two); i+=2; } else { a.push(s[i]); i++; } } return a; }
+    var tried;
+    function analyze(word, k, acc, out){
+      if(k===SLOTS.length){ tried++; var stem=word, ok=LEX.indexOf(stem)>=0, alt=null; if(!ok&&ALT[stem]){ ok=true; alt=ALT[stem]; } out.push({stem:stem,ok:ok,alt:alt,suf:acc.slice()}); return; }
+      analyze(word,k+1,acc,out);
+      SLOTS[k].s.forEach(function(x){
+        if(word.length>x[0].length+1 && word.slice(-x[0].length)===x[0]){
+          var rest=word.slice(0,-x[0].length);
+          if(x.length>2){ var v=/[aeiou]$/.test(rest); if((x[2]===1)!==v) return; }
+          if(x[0]==='ka'&&!/k$/.test(rest)) return; if(x[0]==='qa'&&!/q$/.test(rest)) return;
+          acc.unshift({m:x[0],t:x[1],slot:SLOTS[k].n,c:SLOTS[k].c}); analyze(rest,k+1,acc,out); acc.shift();
+        }
+      });
+    }
+    function best(word){
+      tried=0; var out=[]; analyze(word,0,[],out);
+      var good=out.filter(function(a){return a.ok;});
+      if(good.length){ good.sort(function(a,b){ return (a.alt?1:0)-(b.alt?1:0) || a.suf.length-b.suf.length; }); return {a:good[0],all:out,good:good}; }
+      out.sort(function(a,b){ return b.suf.length-a.suf.length; }); return {a:out[0],all:out,good:[],guess:true};
+    }
+    function render(word){ stage.innerHTML=''; letters(word).forEach(function(l){ var d=document.createElement('div'); d.className='m15-l'; d.textContent=l; stage.appendChild(d); }); }
+    function card(txt,sub,color,title){ var d=document.createElement('div'); d.className='m15-p'; d.style.borderColor=color; d.style.color=color; var b=document.createElement('b'); b.textContent=txt; d.appendChild(b); d.appendChild(document.createTextNode(title+(sub?' · '+sub:''))); return d; }
+    function go(){
+      if(busy) return; var word=inp.value.trim().toLowerCase().replace(/['`ʻ’]/g,'‘'); if(!word) return; busy=true;
+      var r=best(word); render(word); parts.innerHTML=''; hud.textContent='VARIANTLAR: '+r.all.length+'  |  LUG‘ATDA: '+r.good.length;
+      log.textContent=r.all.map(function(a){ return (a.ok?'✓ ':'✕ ')+[a.stem].concat(a.suf.map(function(s){return s.m;})).join(' + ')+(a.alt?'  (o‘zak '+a.alt+' — tovush tushishi)':''); }).join('\n');
+      var sufs=r.a.suf.slice().reverse(), els=Array.prototype.slice.call(stage.children), cut=els.length, i=0, stack=[];
+      function next(){
+        if(i>=sufs.length){
+          els.slice(0,cut).forEach(function(e){ e.classList.add('root'); });
+          var root=card(r.a.alt||r.a.stem, r.a.ok?'lug‘atda bor':'lug‘atda yo‘q — taxmin', r.a.ok?'#34D399':'#FB7185', 'O‘ZAK');
+          parts.insertBefore(root,parts.firstChild);
+          hud.textContent+= r.guess?'  |  ⚠ ANIQ TAHLIL TOPILMADI':'  |  ✓ TAHLIL: '+[r.a.alt||r.a.stem].concat(r.a.suf.map(function(s){return s.m;})).join('+');
+          busy=false; return;
+        }
+        var s=sufs[i], n=letters(s.m).length, part=els.slice(cut-n,cut);
+        part.forEach(function(e){ e.classList.add('hot'); });
+        setTimeout(function(){ part.forEach(function(e){ e.classList.add('fall'); }); stack.unshift(s);
+          var c=card(s.m,s.t,s.c,s.slot); if(parts.firstChild) parts.insertBefore(c,parts.firstChild); else parts.appendChild(c);
+          setTimeout(function(){ part.forEach(function(e){ e.style.display='none'; }); cut-=n; i++; next(); },420); },450);
+      }
+      setTimeout(next,300);
+    }
+    QUICK.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=q; b.onclick=function(){ if(busy) return; inp.value=q; go(); }; w.querySelector('.m15-q').appendChild(b); });
+    w.querySelector('.m15-go').addEventListener('click',go);
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+    render(inp.value);
+  })();
+  </script>
+  <p>E’tibor bering: «kitobm» uchun dastur aniq tahlil topa olmaydi — «-m» faqat unlidan keyin keladi. Aynan shu mexanizm imlo tekshiruvchida xatoni sezadi. «shahrimizda» esa istisnolar jadvali tufayli to‘g‘ri — «shahar» o‘zagiga qaytariladi.</p>
+
+  <h3>Xuddi shu algoritm Python’da</h3>
+  <div class="w-py" data-title="Rekursiv morfologik analizator" data-desc="Uyachalar o‘ngdan chapga: kelishik, egalik, ko‘plik. Har bir uyachada «kesish» yoki «o‘tkazish» — backtracking. LUGAT ga yangi o‘zaklar qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+LUGAT = {"kitob", "talaba", "ona", "uy", "bilim", "olim", "maktab", "do‘st", "kutubxona"}
+UYACHALAR = [
+    ("kelishik", ["ning", "dan", "ni", "ga", "da"]),
+    ("egalik",   ["ingiz", "imiz", "ngiz", "miz", "ing", "ng", "im", "si", "m", "i"]),
+    ("ko‘plik",  ["lar"]),
+]
+UNLIDAN_KEYIN = {"ngiz", "miz", "ng", "si", "m"}
+
+def tahlil(soz, k=0):
+    if k == len(UYACHALAR):
+        return [[soz]] if soz in LUGAT else []
+    natijalar = tahlil(soz, k + 1)                 # 1) bu uyachani o‘tkazib yuborish
+    nom, qoshimchalar = UYACHALAR[k]
+    for q in qoshimchalar:                         # 2) qo‘shimchani kesib ko‘rish
+        if soz.endswith(q) and len(soz) > len(q) + 1:
+            qolgan = soz[:-len(q)]
+            unli = qolgan[-1] in "aeiou"
+            if nom == "egalik" and (q in UNLIDAN_KEYIN) != unli:
+                continue                           # fonotaktik qoida buzildi
+            for t in tahlil(qolgan, k + 1):
+                natijalar.append(t + [f"{q}<{nom}>"])
+    return natijalar
+
+for s in ["kitoblarimizdan", "onamga", "bilim", "talabalarning", "do‘stingiz", "kitobm"]:
+    print(f"{s:16} → {tahlil(s) or 'tahlil topilmadi'}")
+  </script></div>
+
+  <h3>2. Sintaktik tahlil: gap «skeleti»</h3>
+  <p>O‘zbek tilida asosiy so‘z tartibi — <b>Ega – To‘ldiruvchi – Kesim</b> (inglizcha SOV): kesim odatda gap oxirida turadi. Kelishik qo‘shimchalari esa so‘zning gapdagi vazifasini ko‘p hollarda o‘zi aytib turadi: «-ni» — vositasiz to‘ldiruvchi, «-ning» — qaratqich aniqlovchi, «-da», «-dan», «-ga» — hol yoki vositali to‘ldiruvchi. Bu — <b>qoidaviy</b> sintaktik tahlil uchun juda qulay xususiyat.</p>
+  <div class="table-wrap"><div class="cap">15.5-jadval. Sintaktik tahlil yondashuvlari</div>
+  <table><thead><tr><th>Yondashuv</th><th>G‘oya</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>Qoidaviy teglash</td><td>qo‘shimcha va lug‘at bo‘yicha turkum hamda vazifa berish</td><td>har bir so‘zga teg</td></tr>
+    <tr><td>Tarkibiy (kontekstsiz grammatika)</td><td>Gap → Ega Kesim; Ega → Aniqlovchi* Ot… qoidalari, rekursiv tushish bilan tahlil</td><td>tarkibiy daraxt</td></tr>
+    <tr><td>Bog‘liqlik (dependency) tahlili</td><td>har bir so‘z bitta «xo‘jayin» so‘zga bog‘lanadi, ildiz — kesim</td><td>bog‘liqlik daraxti (graf)</td></tr>
+    <tr><td>Statistik/neyron</td><td>belgilangan korpusdan o‘rganilgan model</td><td>ehtimolli daraxt</td></tr>
+  </tbody></table></div>
+  <figure class="fig">
+    <svg viewBox="0 0 660 210" role="img" aria-label="Bog‘liqlik daraxti">
+      <defs><marker id="m15ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <rect x="270" y="14" width="120" height="36" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="330" y="37" fill="#FFEC27">oldi (KESIM)</text>
+        <rect x="20" y="130" width="130" height="36" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="85" y="153" fill="#34D399">Talabalar</text>
+        <rect x="180" y="130" width="140" height="36" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="250" y="153" fill="#29ADFF">kutubxonadan</text>
+        <rect x="350" y="130" width="130" height="36" fill="#18181F" stroke="#FB7185" stroke-width="2"/><text x="415" y="153" fill="#FB7185">kitoblarni</text>
+        <rect x="510" y="130" width="130" height="36" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="575" y="153" fill="#B8B8C8">qiziqarli</text>
+        <path d="M300 50L95 128M320 50L255 128M345 50L410 128" stroke="#FFEC27" stroke-width="2" marker-end="url(#m15ar)"/>
+        <path d="M480 148H508" stroke="#FFEC27" stroke-width="2" marker-start="url(#m15ar)"/>
+        <g font-size="11"><text x="175" y="88" fill="#34D399">ega</text><text x="270" y="98" fill="#29ADFF">hol</text><text x="400" y="88" fill="#FB7185">to‘ldiruvchi</text><text x="575" y="190" fill="#B8B8C8">aniqlovchi → kitoblarni</text></g>
+      </g>
+    </svg>
+    <figcaption><b>15.2-rasm.</b> «Talabalar kutubxonadan qiziqarli kitoblarni oldi» gapining bog‘liqlik daraxti: ildiz — kesim, qolgan so‘zlar unga (yoki boshqa so‘zga) bog‘lanadi</figcaption>
+  </figure>
+  <div class="w-py" data-title="Qoidaviy gap bo‘laklari aniqlovchi" data-trace data-desc="Gapni o‘zgartirib ko‘ring: «Men kecha universitetga bordim.», «Akamning do‘sti Toshkentda yashaydi.»">
+  <script type="text/plain" class="kod">
+OLMOSHLAR = {"men", "sen", "u", "biz", "siz", "ular"}
+SIFATLAR = {"yangi", "katta", "qiziqarli", "chiroyli", "eski", "yaxshi"}
+PAYT = {"kecha", "bugun", "ertaga", "hozir"}
+FEL_OXIRI = ("di", "dim", "dik", "ding", "yapti", "moqda", "adi", "ydi")
+
+def bolaklar(gap):
+    sozlar = gap.lower().strip(".!?").split()
+    natija = []
+    for i, s in enumerate(sozlar):
+        if i == len(sozlar) - 1 and s.endswith(FEL_OXIRI):
+            vazifa = "KESIM"
+        elif s in SIFATLAR:
+            vazifa = "ANIQLOVCHI (sifat)"
+        elif s in PAYT:
+            vazifa = "PAYT HOLI"
+        elif s.endswith("ning"):
+            vazifa = "ANIQLOVCHI (qaratqich)"
+        elif s.endswith("ni"):
+            vazifa = "TO‘LDIRUVCHI"
+        elif s.endswith(("dan", "da", "ga", "ka", "qa")):
+            vazifa = "HOL / VOSITALI TO‘LD."
+        elif s in OLMOSHLAR or "EGA" not in [v for _, v in natija]:
+            vazifa = "EGA"
+        else:
+            vazifa = "?"
+        natija.append((s, vazifa))
+    return natija
+
+for soz, vazifa in bolaklar("Talabalar kutubxonadan qiziqarli kitoblarni oldi."):
+    print(f"{soz:14} → {vazifa}")
+  </script></div>
+  <div class="callout warn"><span class="ct">Qoidalar chegarasi</span><p>Qoidaviy tahlil sodda gaplarda yaxshi ishlaydi, lekin «Kitobni o‘qigan talaba keldi» (sifatdosh oborot), «Uyda kitob bor» (ega kelishiksiz o‘rtada) kabi gaplarda adashadi. Shuning uchun zamonaviy tizimlar katta <b>belgilangan korpus</b>lar (har bir so‘zi qo‘lda tahlil qilingan matnlar) asosida statistik va neyron modellarni o‘rgatadi. O‘zbek tili uchun bunday korpuslar va vositalar hozir faol yaratilmoqda — bu sizning kelajakdagi kasbiy maydoningiz.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Qo‘shimchani lug‘atsiz, ochko‘z kesish</td><td>«bilim → bil», «olma → ol», «tilla → til»</td><td>o‘zakni lug‘atdan tekshirish, backtracking</td></tr>
+    <tr><td>Qisqa qo‘shimchani oldin tekshirish</td><td>«kitobimizda» → «kitobimiz + d + a» kabi bema’ni bo‘lish</td><td>uzun qo‘shimchalarni oldin (imiz oldin im)</td></tr>
+    <tr><td>Hamming’ni turli uzunlikdagi so‘zlarga qo‘llash</td><td>natija ma’nosiz yoki xato</td><td>Levenshtein</td></tr>
+    <tr><td>TF-IDF’da IDF’ni hisobga olmaslik</td><td>«va», «bu» kabi so‘zlar reytingni egallab oladi</td><td>IDF = log(N/df) bilan ko‘paytirish</td></tr>
+    <tr><td>Transliteratsiyada «е» ni doim «e» qilish</td><td>«ер» → «er» (to‘g‘risi «yer»)</td><td>kontekst: so‘z boshi va unlidan keyin «ye»</td></tr>
+    <tr><td>Normallashtirmasdan taqqoslash</td><td>«O‘zbek» ≠ «o'zbek»</td><td>lower + apostroflar</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: Jaccard o‘xshashligi" data-desc="Ikki so‘z kiritiladi. Ularning belgi bigramlari to‘plamlari bo‘yicha Jaccard koeffitsientini 2 xona aniqlikda chiqarish kerak (registrga befarq). Dasturda 3 ta xato bor." data-stdin="Kitob\nkitop">
+  <script type="text/plain" class="kod">
+a = input()
+b = input()
+A = {a[i:i + 2] for i in range(len(a))}
+B = {b[i:i + 2] for i in range(len(b) - 1)}
+print(round(len(A | B) / len(A & B), 2))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob\nkitop","out":"0.6"},{"in":"maktab\nmaktab","out":"1.0"},{"in":"olma\nLOLA","out":"0.2"},{"in":"kitob\nkitoblar","out":"0.57"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().lower()
+b = input().lower()
+A = {a[i:i + 2] for i in range(len(a) - 1)}
+B = {b[i:i + 2] for i in range(len(b) - 1)}
+print(round(len(A & B) / len(A | B), 2))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating.</p>
+  <div class="w-py" data-title="1. Hamming masofasi" data-desc="Ikki so‘z kiritiladi. Uzunliklari teng bo‘lsa — Hamming masofasini, aks holda «Aniqlanmagan» deb chiqaring." data-stdin="maktab\nmaktap">
+  <script type="text/plain" class="kod">
+a = input()
+b = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maktab\nmaktap","out":"1"},{"in":"kitob\nkitob","out":"0"},{"in":"olma\nlola","out":"3"},{"in":"kitob\nkitoblar","out":"Aniqlanmagan"}]</script>
+  <script type="text/plain" class="yechim">
+a = input()
+b = input()
+if len(a) != len(b):
+    print("Aniqlanmagan")
+else:
+    print(sum(x != y for x, y in zip(a, b)))
+  </script></div>
+  <div class="w-py" data-title="2. Oddiy stemmer" data-desc="So‘z kiritiladi. Quyidagi tartibda, har bir guruhdan ko‘pi bilan bitta qo‘shimchani so‘z oxiridan kesing (kesishdan keyin kamida 3 harf qolishi shart): 1) kelishik: ning, dan, ni, ga, da; 2) egalik: imiz, ingiz, im, ing, i; 3) ko‘plik: lar. Har bir guruhda ro‘yxatdagi tartibda birinchi mos kelganini kesing. Natija — qolgan o‘zak." data-stdin="kitoblarimizdan">
+  <script type="text/plain" class="kod">
+GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
+            ["imiz", "ingiz", "im", "ing", "i"],
+            ["lar"]]
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"3 harfdan kam qolmasin"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
+  <script type="text/plain" class="yechim">
+GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
+            ["imiz", "ingiz", "im", "ing", "i"],
+            ["lar"]]
+soz = input()
+for guruh in GURUHLAR:
+    for q in guruh:
+        if soz.endswith(q) and len(soz) - len(q) >= 3:
+            soz = soz[:-len(q)]
+            break
+print(soz)
+  </script></div>
+  <div class="w-py" data-title="3. Eng mos hujjat" data-desc="Birinchi qatorda N — hujjatlar soni, keyingi N qatorda hujjatlar (so‘zlar bo‘shliq bilan), oxirgi qatorda so‘rov. Har bir hujjat bahosi = so‘rov so‘zlarining hujjatdagi uchrashlari soni yig‘indisi. Eng yuqori baholi hujjat raqamini (1 dan) chiqaring; tenglikda — kichik raqamlisi; hammasi 0 bo‘lsa — «Topilmadi»." data-stdin="3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"tenglik"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+hujjatlar = [input().split() for _ in range(n)]
+sorov = input().split()
+baholar = [sum(h.count(s) for s in sorov) for h in hujjatlar]
+eng = max(baholar)
+print(baholar.index(eng) + 1 if eng > 0 else "Topilmadi")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Tahlil sathlari: grafematik → morfologik → sintaktik → semantik → pragmatik.</li>
+    <li>Taqqoslash: aniq → normallashgan → Hamming (teng uzunlik) → Levenshtein (DP) → Jaccard (n-gram).</li>
+    <li>Izlash: teskari indeks topadi, TF-IDF reytinglaydi (IDF = log(N/df)).</li>
+    <li>Morfologik tahlil: o‘ngdan chapga uyachalar (kelishik → egalik → ko‘plik → yasovchi) + lug‘at + fonotaktika + backtracking.</li>
+    <li>Sintaksis: o‘zbek tilida SOV; kelishiklar vazifani ko‘rsatadi; natija — daraxt.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📱</span><b>T9 va avtotuzatish</b>Siz «rahmt» yozasiz — telefon «rahmat»ni taklif qiladi: Levenshtein + chastota.</div>
+    <div><span class="e">🔎</span><b>Qidiruv</b>«talabalar stipendiyasi» so‘rovi «stipendiya», «talaba» o‘zaklari bo‘yicha qidiriladi.</div>
+    <div><span class="e">🌐</span><b>Tarjimon</b>Har bir tarjima tokenizatsiya va morfologiyadan boshlanadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Levenshtein masofasi turli uzunlikdagi so‘zlar uchun ham aniqlangan.","a":true,"e":"Qo‘shish va o‘chirish amallari uzunlik farqini qoplaydi."},
+   {"s":"Barcha hujjatlarda uchraydigan so‘zning IDF qiymati eng katta bo‘ladi.","a":false,"e":"log(N/N) = 0 — eng kichik."},
+   {"s":"O‘zbek tilida qo‘shimchalar o‘zakdan oldin keladi, shuning uchun so‘z chapdan tahlil qilinadi.","a":false,"e":"Qo‘shimchalar o‘zakdan keyin keladi — tahlil o‘ngdan chapga."},
+   {"s":"«-ni» qo‘shimchasi ko‘pincha vositasiz to‘ldiruvchini ko‘rsatadi.","a":true,"e":"Tushum kelishigi: «kitobni oldi»."},
+   {"s":"Stemming har doim lug‘atdagi to‘g‘ri lemmani beradi.","a":false,"e":"Stemming qoidalar bo‘yicha kesadi va xato qilishi mumkin; lemmatizatsiya lug‘atdan foydalanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"So‘zni o‘zak va qo‘shimchalarga ajratish qaysi tahlil sathiga tegishli?","o":["Morfologik","Sintaktik","Semantik","Pragmatik"],"a":0,"e":"Morfologiya — so‘z tuzilishi."},
+   {"q":"«kitob» va «kitoblar» orasidagi Levenshtein masofasi:","o":["3","1","0","8"],"a":0,"e":"l, a, r — uchta qo‘shish."},
+   {"q":"«kitob» bigramlari to‘plami:","o":["{ki, it, to, ob}","{kit, ito, tob}","{k, i, t, o, b}","{ki, to, b}"],"a":0,"e":"Ketma-ket 2 belgidan iborat bo‘laklar."},
+   {"q":"TF-IDF’da IDF nimani o‘lchaydi?","o":["So‘zning hujjatlar orasida qanchalik kam uchrashini","So‘z uzunligini","Hujjat uzunligini","So‘zning gapdagi o‘rnini"],"a":0,"e":"Kam uchraydigan so‘z — ko‘proq ma’lumot beradi."},
+   {"q":"Imlo tuzatuvchi xato so‘z uchun nomzodni qanday tanlaydi?","o":["Lug‘atdagi so‘zlardan Levenshtein masofasi eng kichigini","Alifbo bo‘yicha birinchi so‘zni","Eng uzun so‘zni","Tasodifiy so‘zni"],"a":0,"e":"Ko‘pincha chastota ham hisobga olinadi."},
+   {"q":"O‘zbek otida qo‘shimchalarni o‘ngdan kesish tartibi:","o":["kelishik → egalik → ko‘plik → yasovchi","ko‘plik → kelishik → egalik","yasovchi → ko‘plik → egalik → kelishik","ixtiyoriy"],"a":0,"e":"Yasalish tartibining teskarisi."},
+   {"q":"Qaysi so‘z «-m» egalik qo‘shimchasini to‘g‘ri olgan?","o":["onam","kitobm","maktabm","dafterm"],"a":0,"e":"«-m» unlidan keyin, undoshdan keyin «-im»."},
+   {"q":"O‘zbek tilidagi asosiy so‘z tartibi:","o":["Ega – To‘ldiruvchi – Kesim (SOV)","Ega – Kesim – To‘ldiruvchi (SVO)","Kesim – Ega – To‘ldiruvchi","Qat’iy tartib yo‘q"],"a":0,"e":"Kesim odatda gap oxirida."},
+   {"q":"Kirill «ер» so‘zi lotin yozuvida qanday yoziladi?","o":["yer","er","ier","jer"],"a":0,"e":"«е» so‘z boshida «ye»."},
+   {"q":"Bog‘liqlik daraxtining ildizi odatda qaysi so‘z?","o":["Kesim","Ega","Birinchi so‘z","Eng uzun so‘z"],"a":0,"e":"Gapdagi boshqa so‘zlar bevosita yoki bilvosita kesimga bog‘lanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Kompyuter lingvistikasi nimani o‘rganadi? Uning asosiy vazifalarini sanang.</summary><p>Tabiiy tilni kompyuterda modellashtirish va qayta ishlash. Vazifalar: so‘zlarni taqqoslash, matnda izlash, morfologik va sintaktik tahlil, tarjima, nutqni tanish va boshqalar.</p></details>
+    <details class="qa"><summary>Til tahlili sathlarini ayting va har biriga misol keltiring.</summary><p>Grafematik (tokenlar), morfologik (kitob+lar), sintaktik (ega, kesim), semantik (ma’no), pragmatik (kontekst, maqsad).</p></details>
+    <details class="qa"><summary>Nima uchun o‘zbek tili uchun morfologik tahlil ayniqsa muhim?</summary><p>Agglyutinativ til: bitta o‘zakdan yuzlab shakl yasaladi; barcha shakllar lug‘ati juda katta bo‘ladi. Shuningdek ikki yozuv, apostroflar, tovush o‘zgarishlari.</p></details>
+    <details class="qa"><summary>Hamming va Levenshtein masofalarining farqi nimada?</summary><p>Hamming — teng uzunlikdagi satrlarda farqli pozitsiyalar soni; Levenshtein — qo‘shish, o‘chirish, almashtirish amallarining minimal soni, har qanday uzunlik uchun.</p></details>
+    <details class="qa"><summary>Jaccard koeffitsienti n-gramlar bo‘yicha qanday hisoblanadi?</summary><p>Ikki so‘zning n-gramlar to‘plamlari kesishmasi quvvatini birlashmasi quvvatiga bo‘lish: |A∩B| / |A∪B|.</p></details>
+    <details class="qa"><summary>TF-IDF qanday ishlaydi va nima uchun «va» so‘zi reytingga ta’sir qilmaydi?</summary><p>Baho = TF × log(N/df). «va» deyarli barcha hujjatlarda bor — df ≈ N, IDF ≈ 0.</p></details>
+    <details class="qa"><summary>Kirill-lotin transliteratsiyasining kontekstga bog‘liq qoidalariga misol keltiring.</summary><p>«е» so‘z boshida va unlidan keyin «ye», aks holda «e»; «ц» unlidan keyin «ts», aks holda «s»; «ъ» → tutuq.</p></details>
+    <details class="qa"><summary>Stemming va lemmatizatsiya farqi nimada?</summary><p>Stemming — qoidalar bo‘yicha qo‘shimchalarni kesish (tez, xato mumkin). Lemmatizatsiya — lug‘at yordamida aniq lug‘aviy shaklni topish.</p></details>
+    <details class="qa"><summary>Morfologik analizatorda backtracking nima uchun kerak?</summary><p>Bir so‘zni bir necha xil kesish mumkin (bilim / bil+im). Barcha variantlarni ko‘rib chiqib, o‘zagi lug‘atda bo‘lgan va qoidalarga mos tahlilni tanlash uchun.</p></details>
+    <details class="qa"><summary>Qoidaviy sintaktik tahlil o‘zbek gapida qanday belgilarga tayanadi va uning cheklovi nimada?</summary><p>So‘z tartibi (kesim oxirida) va kelishik qo‘shimchalari (-ni, -ning, -da…). Murakkab gaplarda (oborotlar, ega o‘rtada) adashadi — korpus asosidagi modellar kerak.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«So‘zlarni taqqoslash va matn o‘xshashligini aniqlash algoritmlari»</b> (6 soat). Variantingiz bo‘yicha Python dasturi yozing, kamida 20 ta o‘zbekcha so‘z yoki 5 ta matn bilan sinang va natijalarni jadval ko‘rinishida tahlil qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Imlo tuzatuvchi: 100 so‘zli lug‘at asosida xato so‘zga Levenshtein bo‘yicha 3 ta eng yaqin taklif bering.",
+   "Hamming, Levenshtein va Jaccard o‘lchovlarini 20 juft so‘zda hisoblab, qaysi biri imlo xatolarini yaxshiroq «sezishini» tahlil qiling.",
+   "Ikki matnning so‘z bigramlari bo‘yicha Jaccard o‘xshashligini hisoblovchi mini antiplagiat yozing.",
+   "TF-IDF: 6 ta yangilik matni uchun har bir hujjatning 3 ta kalit so‘zini aniqlang.",
+   "Kirill → lotin transliteratori: ё, ю, я, е, ц, ъ qoidalarini to‘liq hisobga oling va 30 ta so‘zda sinang.",
+   "Lotin → kirill transliteratori: sh, ch, o‘, g‘, yo, yu, ya va tutuqni hisobga oling; muammoli holatlarni hisobotda ko‘rsating.",
+   "Morfologik analizator: 30 ta o‘zakli lug‘at va kelishik/egalik/ko‘plik qo‘shimchalari bilan 50 ta so‘zni tahlil qiling.",
+   "Stemmer va lemmatizatorni (lug‘atli) 40 ta so‘zda taqqoslab, xatolar foizini hisoblang.",
+   "Qoidaviy gap bo‘laklari aniqlovchi: 15 ta sodda gapda ega, kesim, to‘ldiruvchi va hollarni toping; xato holatlarni tahlil qiling.",
+   "Kosinus o‘xshashligi: ikki matnni so‘z chastotalari vektori sifatida taqqoslang.",
+   "Familiya va ismlarni fuzzy qidirish: «Abdullaev / Abdullayev / Abdulaev» kabi variantlarni bir shaxs deb topuvchi dastur.",
+   "Takroriy gaplarni topish: matndagi deyarli bir xil gaplarni (Jaccard ≥ 0.7) aniqlab chiqaring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur xatosiz ishlaydi va o‘zbekcha ma’lumotlarda to‘g‘ri natija beradi</td><td>2</td></tr>
+    <tr><td>O‘xshashlik o‘lchovi to‘g‘ri tanlangan va asoslangan</td><td>1</td></tr>
+    <tr><td>O‘zbek tili xususiyatlari (apostrof, qo‘shimchalar) hisobga olingan</td><td>1</td></tr>
+    <tr><td>Natijalar jadvali va xulosalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Sathlar</b>Grafematik → morfologik → sintaktik → semantik → pragmatik.</div>
+    <div><b>Yo‘nalishlar</b>Imlo, qidiruv, tarjima, nutq, chatbot, antiplagiat, transliteratsiya — har birining ichida kursdagi algoritmlar.</div>
+    <div><b>Taqqoslash</b>Hamming (teng uzunlik), Levenshtein (DP), Jaccard (n-gram).</div>
+    <div><b>Izlash</b>Teskari indeks topadi, TF-IDF reytinglaydi.</div>
+    <div><b>Morfologiya</b>O‘ngdan chapga uyachalar + lug‘at + fonotaktika + backtracking.</div>
+    <div><b>Istisnolar</b>shahar → shahri, og‘iz → og‘zi: istisnolar jadvali yoki FST.</div>
+    <div><b>Sintaksis</b>SOV, kelishiklar vazifani ko‘rsatadi; natija — bog‘liqlik daraxti.</div>
+    <div><b>Kelajak</b>Korpus va neyron modellar — qoidalar ustiga qurilgan keyingi qavat.</div>
+  </div>
+</section>

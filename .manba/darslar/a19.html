@@ -1,0 +1,843 @@
+<!--meta
+{
+  "lead": "Ctrl+F, Google, antiplagiat tizimi, elektron lug‘at — hammasining yuragida bitta masala: <b>matndan andozani topish</b>. Bugun uchta algoritmni — sodda qidiruv, <b>KMP</b> va <b>Boyer–Mur–Xorspul</b>ni — o‘z qo‘lingiz bilan yozasiz, ularni «poyga»da solishtirasiz va matndan butun so‘zlar, birikmalar hamda «kitob*» kabi joker andozalarni izlaysiz.",
+  "goals": [
+    "sodda (to‘g‘ridan-to‘g‘ri) qidiruv algoritmini yozib, taqqoslashlar sonini hisoblay olasiz",
+    "andoza uchun prefiks-funksiyani (π) qurib, KMP algoritmi bilan barcha kirishlarni topa olasiz",
+    "Xorspul siljish jadvalini tuzib, uning nima uchun tez ishlashini tushuntira olasiz",
+    "matndan butun so‘z, so‘z birikmasi va konkordans (KWIC) bo‘yicha qidiruv dasturini yoza olasiz",
+    "* va ? belgili joker andozalarni dinamik dasturlash jadvali yordamida tekshira olasiz"
+  ],
+  "z": "Har siljish — bir qaror",
+  "pyto": "Qidiruv algoritmini baholashning eng halol usuli — <b>taqqoslashlar sonini sanash</b>. Vaqt kompyuterga bog‘liq, taqqoslashlar soni esa faqat algoritmga. Bugun har bir algoritmga hisoblagich qo‘yamiz."
+}
+-->
+<div class="hook"><b class="q">«O‘tkan kunlar»dan «Kumush» so‘zini qancha tez topish mumkin?</b><p>Romanda yuz minglab belgi bor. Eng sodda usul — andozani matn bo‘ylab bittadan surib, har safar boshidan solishtirish. Bu ishlaydi, lekin yomon holatda <b>n·m</b> ta taqqoslash qiladi. 1977-yilda Knut, Morris va Pratt, deyarli bir vaqtda Boyer va Mur ham «hech qachon orqaga qaytmaydigan» va «sakrab o‘tadigan» qidiruv usullarini e’lon qilishdi. Bugun siz ham shu algoritmlarni yozasiz — va ular nechta taqqoslashni tejashini o‘z ko‘zingiz bilan ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Andoza (pattern)","d":"Izlanayotgan satr, uzunligi <b>m</b>. Masalan, «kitob». Matn (text) uzunligi esa <b>n</b>."},
+   {"t":"Siljish (shift)","d":"Andozaning matnga nisbatan joylashuvi: s-siljishda andoza t[s..s+m−1] bilan solishtiriladi."},
+   {"t":"Sodda qidiruv (brute force)","d":"Har bir siljishda andozani boshidan solishtirib, keyin 1 ga surish. Eng yomon holatda O(n·m)."},
+   {"t":"Prefiks-funksiya π","d":"π[i] — andozaning p[0..i] qismidagi eng uzun xos prefiks, ayni paytda suffiks ham bo‘lgani uzunligi. «abab» uchun π = 0 0 1 2."},
+   {"t":"KMP (Knut–Morris–Pratt)","d":"π yordamida matnda hech qachon orqaga qaytmaydigan qidiruv. Har doim O(n + m)."},
+   {"t":"Xorspul (Boyer–Moore–Horspool)","d":"Andoza o‘ngdan chapga solishtiriladi, mos kelmasa oynaning oxirgi belgisiga qarab bir necha pozitsiyaga sakraladi."},
+   {"t":"Butun so‘z bo‘yicha qidiruv","d":"«kitob» ni topadi, lekin «kitoblar» ichidagi «kitob» ni emas. So‘z chegarasi tekshiriladi."},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context — so‘zning har bir kirishini chap va o‘ng konteksti bilan ko‘rsatish. Lingvistlarning asosiy asbobi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>Andoza bo‘yicha qidiruvning sodda, KMP va Xorspul algoritmlarini amalga oshirish, ularning samaradorligini taqqoslashlar soni orqali baholash; matndan berilgan so‘z va so‘z birikmalarini butun so‘z, registrga befarq va kontekst bilan izlovchi dastur yaratish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>Brauzer va shu sahifadagi Python muharriri</li><li>Andoza poygasi, π-jadval va joker-DP vizualizatorlari (sahifada)</li><li>Ixtiyoriy: Python 3.10+, VS Code</li><li>Sinov matnlari: maqola parchasi, lug‘at so‘zlari ro‘yxati</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Poygani kuzating</div><p>Andoza poygasida uchala algoritmni «ananas / ana» va «aaaaaaab / aaab» misollarida ishga tushiring, taqqoslashlar sonini daftarga yozing.</p></li>
+    <li><div class="st-title">π-jadvalni qo‘lda tuzing</div><p>«ababaca» va «abcabd» uchun π ni avval qog‘ozda, keyin vizualizatorda tekshiring.</p></li>
+    <li><div class="st-title">Namunalarni 👣 rejimida o‘rganing</div><p>Har bir namunada kiritishni o‘zgartirib, natijani oldindan ayting.</p></li>
+    <li><div class="st-title">9 ta mustaqil topshiriq</div><p>Har birida 🧪 Tekshirish barcha testlardan o‘tsin.</p></li>
+    <li><div class="st-title">Boss level va hisobot</div><p>Mini qidiruv tizimini yozib, hisobot shakli bo‘yicha topshiring.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">19.1-jadval. Andoza bo‘yicha qidiruv algoritmlari (n — matn, m — andoza uzunligi)</div>
+  <table><thead><tr><th>Algoritm</th><th>G‘oya</th><th>Tayyorlov</th><th>Qidiruv (eng yomon)</th><th>Amalda</th></tr></thead><tbody>
+    <tr><td>Sodda</td><td>har siljishda boshidan solishtirish</td><td>—</td><td>O(n·m)</td><td>tabiiy matnda ancha tez (mos kelmaslik tez topiladi)</td></tr>
+    <tr><td>KMP</td><td>π bilan «o‘rganilganini» eslab qolish</td><td>O(m)</td><td>O(n + m)</td><td>matnda orqaga qaytmaydi — oqimli ma’lumot uchun qulay</td></tr>
+    <tr><td>Xorspul</td><td>o‘ngdan solishtirish + sakrash jadvali</td><td>O(m + σ)</td><td>O(n·m)</td><td>uzun andozada ko‘pincha n/m ga yaqin — eng tezlaridan</td></tr>
+    <tr><td>Rabin–Karp</td><td>«sirpanuvchi» xesh bilan solishtirish</td><td>O(m)</td><td>O(n·m)</td><td>o‘rtacha O(n + m); ko‘p andozani birdan izlashda qulay</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><b>Python’da-chi?</b> <code>"ana" in s</code>, <code>s.find()</code>, <code>s.count()</code> ichida C tilida yozilgan, Boyer–Mur va Xorspul g‘oyalariga asoslangan optimallashtirilgan qidiruv ishlaydi. Amalda o‘shalardan foydalaning — bugun esa ularning «ichini» ochib ko‘ramiz. Diqqat: <code>s.count("ana")</code> kesishmaydigan kirishlarni sanaydi: <code>"ananas".count("ana")</code> → 1, garchi «ana» 0 va 2-pozitsiyada uchrasa ham.</div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"n = 10, m = 3 bo‘lsa, sodda qidiruvda 8 ta siljish tekshiriladi.","a":true,"e":"s = 0, 1, …, n − m: jami n − m + 1 = 8 ta siljish."},
+   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() birinchi kirishni qaytaradi — 0."},
+   {"s":"KMP algoritmida matn ko‘rsatkichi hech qachon orqaga qaytmaydi.","a":true,"e":"Mos kelmaslikda faqat andoza ko‘rsatkichi π bo‘yicha kamayadi."},
+   {"s":"Xorspul algoritmi andozani chapdan o‘ngga solishtiradi.","a":false,"e":"O‘ngdan chapga: oxirgi belgidan boshlab. Sakrash ham oynaning oxirgi belgisiga qarab aniqlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Andoza qidiruvi" data-sub="19.1-mavzu">
+  <h2>Andoza bo‘yicha qidirish</h2>
+  <p class="lead-p">Avval eng sodda algoritmni yozamiz va unga «taqqoslash hisoblagichi» o‘rnatamiz. Keyin poyga vizualizatorida uchta algoritmni yonma-yon kuzatamiz.</p>
+
+  <h3>Namunaviy topshiriq 1. Sodda qidiruv + hisoblagich</h3>
+  <ol class="steps">
+    <li><div class="st-title">Siljishlar</div><p>s 0 dan <code>n - m</code> gacha: <code>for s in range(n - m + 1)</code>. «+1» ni unutsangiz, oxirgi kirish topilmaydi.</p></li>
+    <li><div class="st-title">Ichki solishtirish</div><p><code>j</code> 0 dan boshlab, <code>t[s+j] == p[j]</code> ekan oldinga yuradi. Har bir solishtirish — <code>taqq += 1</code> (mos kelmagani ham!).</p></li>
+    <li><div class="st-title">Topildimi?</div><p>Agar <code>j == m</code> bo‘lsa — barcha belgilar mos keldi, s — kirish pozitsiyasi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: sodda qidiruv" data-stdin="ananas va banan\nana" data-trace data-desc="Birinchi qator — matn, ikkinchisi — andoza. 👣 rejimida s, j va taqq qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+t = input()
+p = input()
+n, m = len(t), len(p)
+topildi = []
+taqq = 0
+for s in range(n - m + 1):
+    j = 0
+    while j < m:
+        taqq += 1
+        if t[s + j] != p[j]:
+            break
+        j += 1
+    if j == m:
+        topildi.append(s)
+print("Pozitsiyalar:", topildi)
+print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
+  </script></div>
+
+  <h3>Laboratoriya asbobi: andoza poygasi 🏁</h3>
+  <p>Algoritmni tanlang va «Qadam» bilan yuring: yuqorida — matn, pastda — andoza joriy siljishda. Yashil — mos keldi, qizil — mos kelmadi. «🏁 Poyga» tugmasi uchala algoritmni bir vaqtda ishlatib, taqqoslashlar sonini solishtiradi. «aaaaaaaaab / aaab» kabi «yomon» misolni albatta sinang!</p>
+  <div class="card" id="a19-mt">
+    <style>
+      #a19-mt .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a19-mt .a19-in{display:grid;grid-template-columns:1fr 180px;gap:8px}
+      @media (max-width:640px){#a19-mt .a19-in{grid-template-columns:1fr}}
+      #a19-mt input,#a19-mt select{width:100%;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:7px 9px;font:.95rem var(--f-mono)}
+      #a19-mt .a19-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+      #a19-mt .a19-sc{overflow-x:auto;margin:12px 0 4px;padding-bottom:6px}
+      #a19-mt .a19-ln{display:flex;white-space:nowrap;transition:padding-left .18s steps(3)}
+      #a19-mt .a19-c{flex:0 0 24px;width:24px;height:30px;margin-right:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:2px;font:600 .95rem var(--f-mono);box-sizing:border-box}
+      #a19-mt .a19-c small{font-size:.5rem;opacity:.6;line-height:1}
+      #a19-mt .a19-ix .a19-c{border:0;height:14px;font-size:.55rem;opacity:.55}
+      #a19-mt .a19-pat .a19-c{background:rgba(41,173,255,.15);border-color:#29ADFF}
+      #a19-mt .a19-c.ok{background:#34D399!important;color:#101014;border-color:#34D399!important}
+      #a19-mt .a19-c.bad{background:#FB7185!important;color:#101014;border-color:#FB7185!important}
+      #a19-mt .a19-c.fd{box-shadow:inset 0 -5px 0 var(--accent)}
+      #a19-mt .a19-st{display:flex;flex-wrap:wrap;gap:6px;font:600 .82rem var(--f-mono)}
+      #a19-mt .a19-st span{padding:4px 8px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
+      #a19-mt .a19-log{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
+      #a19-mt .a19-race{margin-top:10px}
+      #a19-mt .a19-bar{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font:600 .8rem var(--f-mono)}
+      #a19-mt .a19-bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 12px);width:0;transition:width 1s steps(12)}
+    </style>
+    <p class="a19-h">ANDOZA POYGASI · 3 O‘YINCHI</p>
+    <div class="a19-in">
+      <input class="a19-t" type="text" aria-label="Matn" spellcheck="false" value="abracadabra bilan barabanchi">
+      <input class="a19-p" type="text" aria-label="Andoza" spellcheck="false" value="abra">
+    </div>
+    <div class="a19-row">
+      <select class="a19-alg" aria-label="Algoritm" style="width:auto"><option value="naive">Sodda</option><option value="kmp">KMP</option><option value="hors">Xorspul</option></select>
+      <button class="btn sm primary a19-step" type="button">▶ Qadam</button>
+      <button class="btn sm a19-auto" type="button">⏩ Avto</button>
+      <button class="btn sm a19-rst" type="button">↺ Qayta</button>
+      <button class="btn sm a19-go" type="button">🏁 Poyga</button>
+      <button class="btn sm a19-pr" type="button" data-t="aaaaaaaaaaaab" data-p="aaab">yomon holat</button>
+      <button class="btn sm a19-pr" type="button" data-t="o‘qituvchi o‘quvchilarga o‘qishni o‘rgatdi" data-p="o‘qi">o‘zbekcha</button>
+    </div>
+    <div class="a19-sc"><div class="a19-ln a19-ix"></div><div class="a19-ln a19-txt"></div><div class="a19-ln a19-pat"></div></div>
+    <div class="a19-st"></div>
+    <div class="a19-log">Algoritmni tanlang va «Qadam» ni bosing.</div>
+    <div class="a19-race"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-mt'); if(!w) return;
+    var tI=w.querySelector('.a19-t'), pI=w.querySelector('.a19-p'), alg=w.querySelector('.a19-alg'), ix=w.querySelector('.a19-ix'), tx=w.querySelector('.a19-txt'), pt=w.querySelector('.a19-pat'), st=w.querySelector('.a19-st'), log=w.querySelector('.a19-log'), race=w.querySelector('.a19-race');
+    var CW=26, T=[], P=[], EV=[], k=-1, timer=null;
+    function pre(p){ var m=p.length, pi=[], q=0; pi[0]=0; for(var i=1;i<m;i++){ while(q>0&&p[i]!==p[q]) q=pi[q-1]; if(p[i]===p[q]) q++; pi[i]=q; } return pi; }
+    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'» → andozani 1 pozitsiyaga suramiz'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'-pozitsiya! → 1 ga suramiz'; } } return ev; }
+    function kmp(t,p){ var n=t.length,m=p.length,pi=pre(p),q=0,ev=[]; if(m>n) return ev;
+      for(var i=0;i<n;i++){
+        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': andoza '+(q-pi[q-1])+' ga sakraydi, '+pi[q-1]+' ta belgi qayta solishtirilmaydi'}); q=pi[q-1]; }
+        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'» → matnda keyingi belgiga o‘tamiz'});
+        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' bilan davom etamiz'; q=pi[m-1]; }
+      } return ev; }
+    function hors(t,p){ var n=t.length,m=p.length,sh={},ev=[]; for(var a=0;a<m-1;a++) sh[p[a]]=m-1-a; var s=0;
+      while(s<=n-m){ var j=m-1; while(j>=0 && t[s+j]===p[j]){ ev.push({s:s,j:j,ok:true}); j--; }
+        var c=t[s+m-1], d=Object.prototype.hasOwnProperty.call(sh,c)?sh[c]:m;
+        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'! Oxirgi belgi «'+c+'» → '+d+' ga sakraymiz'; }
+        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'». Oyna oxiridagi belgi «'+c+'» → jadval bo‘yicha '+d+' ga sakraymiz'});
+        s+=d; } return ev; }
+    var F={naive:naive,kmp:kmp,hors:hors}, NOM={naive:'Sodda',kmp:'KMP',hors:'Xorspul'};
+    function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c===' '?'·':c; }
+    function cells(a,cls){ return a.map(function(c,i){ return '<div class="a19-c'+(cls&&cls[i]?' '+cls[i]:'')+'">'+esc(c)+'</div>'; }).join(''); }
+    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'Andoza matndan uzun — kirish yo‘q.':'«Qadam» ni bosing. Bu misolda '+NOM[alg.value]+' jami '+EV.length+' ta taqqoslash qiladi — sanab boring!'; }
+    function draw(){
+      var tc=T.map(function(){return '';}), pc=P.map(function(){return '';}), found=[], s=0;
+      for(var a=0;a<=k;a++) if(EV[a].found!==undefined) found.push(EV[a].found);
+      found.forEach(function(f){ for(var b=f;b<f+P.length;b++) tc[b]='fd'; });
+      if(k>=0){ var e=EV[k]; s=e.s; for(var a2=k;a2>=0 && EV[a2].s===s;a2--){ var e2=EV[a2]; var cl=e2.ok?'ok':'bad'; if(a2!==k && !e2.ok) continue; pc[e2.j]=cl; tc[s+e2.j]=(tc[s+e2.j]?tc[s+e2.j]+' ':'')+cl; } }
+      ix.innerHTML=T.map(function(c,i){ return '<div class="a19-c">'+i+'</div>'; }).join('');
+      tx.innerHTML=cells(T,tc); pt.innerHTML=cells(P,pc); pt.style.paddingLeft=(s*CW)+'px';
+      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>siljish s = '+s+'</span><span>taqqoslash: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
+      if(k>=0){ var e3=EV[k]; log.textContent=e3.note || ('t['+(e3.s+e3.j)+'] = «'+T[e3.s+e3.j]+'» = p['+e3.j+'] ✓'); }
+    }
+    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('Tamom')<0) log.textContent+='\n🏆 Tamom. Jami taqqoslashlar: '+EV.length+'.'; return; } k++; draw(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-auto').textContent='⏩ Avto'; }
+    w.querySelector('.a19-step').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,380); });
+    w.querySelector('.a19-rst').addEventListener('click',reset);
+    w.querySelector('.a19-go').addEventListener('click',function(){
+      var t=Array.from(tI.value), p=Array.from(pI.value); if(!p.length) return;
+      var r=['naive','kmp','hors'].map(function(a){ return [a,F[a](t,p).length]; }), mx=Math.max.apply(null,r.map(function(x){return x[1];}))||1;
+      race.innerHTML='<p class="a19-h" style="margin:6px 0">POYGA NATIJASI (kam — yaxshi)</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
+      setTimeout(function(){ race.querySelectorAll('i').forEach(function(i){ i.style.width=i.dataset.w+'%'; }); },30);
+    });
+    w.querySelectorAll('.a19-pr').forEach(function(b){ b.addEventListener('click',function(){ tI.value=b.dataset.t; pI.value=b.dataset.p; reset(); }); });
+    tI.addEventListener('input',reset); pI.addEventListener('input',reset); alg.addEventListener('change',reset); reset();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Prefiks-funksiya (π)</h3>
+  <p>KMP ning «sirli quroli» — π massivi. <b>π[i]</b> — <code>p[0..i]</code> satrining eng uzun <b>xos prefiksi</b> (butun satr emas), ayni paytda uning <b>suffiksi</b> ham bo‘lgani uzunligi. Masalan, «abab» uchun π[3] = 2, chunki «ab» ham boshida, ham oxirida bor.</p>
+  <ol class="steps">
+    <li><div class="st-title">k — joriy moslik uzunligi</div><p><code>k = π[i-1]</code>. Agar <code>p[i] == p[k]</code> bo‘lsa, moslik bittaga uzayadi: <code>k += 1</code>.</p></li>
+    <li><div class="st-title">Mos kelmasa — qisqaroq moslikka «tushamiz»</div><p><code>while k &gt; 0 and p[i] != p[k]: k = π[k-1]</code>. Bu — algoritmning eng nozik joyi: biz yangi solishtirishni boshidan emas, eng uzun «zaxira» moslikdan boshlaymiz.</p></li>
+    <li><div class="st-title">Nega O(m)?</div><p>k har qadamda ko‘pi bilan 1 ga oshadi va while ichida faqat kamayadi — shuning uchun jami kamayishlar soni ham m dan oshmaydi.</p></li>
+  </ol>
+  <div class="card" id="a19-pi">
+    <style>
+      #a19-pi .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a19-pi input{width:220px;max-width:100%;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:7px 9px;font:.95rem var(--f-mono)}
+      #a19-pi table{border-collapse:separate;border-spacing:3px;margin:12px 0;font:600 .95rem var(--f-mono)}
+      #a19-pi th{font:600 .7rem var(--f-mono);color:var(--muted);text-align:right;padding-right:6px}
+      #a19-pi td{width:30px;height:30px;text-align:center;border:2px solid var(--line);border-radius:2px}
+      #a19-pi td.i{border-color:var(--accent);background:rgba(var(--accent-rgb),.22)}
+      #a19-pi td.k{border-color:#29ADFF;background:rgba(41,173,255,.22)}
+      #a19-pi td.v{color:#34D399}
+      #a19-pi .a19-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
+      #a19-pi .a19-wrap{overflow-x:auto}
+    </style>
+    <p class="a19-h">π-JADVAL QURUVCHI</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <input type="text" value="ababaca" aria-label="Andoza" spellcheck="false">
+      <button class="btn sm primary a19-s" type="button">▶ Qadam</button>
+      <button class="btn sm a19-a" type="button">⏩ Hammasi</button>
+      <button class="btn sm a19-r" type="button">↺ Qayta</button>
+    </div>
+    <div class="a19-wrap"><table></table></div>
+    <div class="a19-log">Sariq — joriy i, ko‘k — p[k] (solishtirilayotgan prefiks oxiri).</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-pi'); if(!w) return;
+    var inp=w.querySelector('input'), tb=w.querySelector('table'), log=w.querySelector('.a19-log'), P=[], EV=[], k=-1;
+    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — bitta belgining xos prefiksi bo‘sh.'});
+      for(var i=1;i<m;i++){
+        while(q>0 && P[i]!==P[q]){ EV.push({i:i,k:q,pi:pi.slice(),note:'p['+i+'] = «'+P[i]+'» ≠ p['+q+'] = «'+P[q]+'» → k = π['+(q-1)+'] = '+pi[q-1]+' (qisqaroq moslikka tushamiz)'}); q=pi[q-1]; }
+        var eq=P[i]===P[q], old=q; if(eq) q++; pi[i]=q;
+        EV.push({i:i,k:old,pi:pi.slice(),note:eq?'p['+i+'] = «'+P[i]+'» = p['+old+'] → k = '+q+', π['+i+'] = '+q:'p['+i+'] = «'+P[i]+'» ≠ p[0] = «'+P[0]+'» → π['+i+'] = 0'});
+      } }
+    function draw(){ var e=k>=0?EV[k]:null, h='<tr><th>i</th>'+P.map(function(c,i){return '<td style="border:0;opacity:.6;font-size:.75rem">'+i+'</td>';}).join('')+'</tr>';
+      h+='<tr><th>p[i]</th>'+P.map(function(c,i){ var cl=e&&e.i===i?'i':(e&&e.k===i?'k':''); return '<td class="'+cl+'">'+(c===' '?'·':c.replace(/</g,'&lt;'))+'</td>'; }).join('')+'</tr>';
+      h+='<tr><th>π[i]</th>'+P.map(function(c,i){ var v=e&&e.pi[i]!==undefined?e.pi[i]:''; return '<td class="'+(v!==''?'v':'')+'">'+v+'</td>'; }).join('')+'</tr>';
+      tb.innerHTML=h; if(e) log.textContent=e.note; }
+    function reset(){ build(); k=-1; draw(); log.textContent='Sariq — joriy i, ko‘k — p[k] (solishtirilayotgan prefiks oxiri). Qadam bosing.'; }
+    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π tayyor: '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
+    w.querySelector('.a19-a').addEventListener('click',function(){ k=EV.length-1; draw(); log.textContent='✅ π = '+(EV.length?EV[k].pi.join(' '):''); });
+    w.querySelector('.a19-r').addEventListener('click',reset); inp.addEventListener('input',reset); reset();
+  })();
+  </script>
+  <div class="w-py" data-title="Namuna 2: prefiks-funksiya" data-stdin="ababaca" data-trace data-desc="«aabaaab», «abcabd», «aaaa» bilan sinang va natijani vizualizator bilan solishtiring.">
+  <script type="text/plain" class="kod">
+def prefiks(p):
+    m = len(p)
+    pi = [0] * m
+    k = 0
+    for i in range(1, m):
+        while k > 0 and p[i] != p[k]:
+            k = pi[k - 1]           # qisqaroq moslikka tushamiz
+        if p[i] == p[k]:
+            k += 1
+        pi[i] = k
+    return pi
+
+print(*prefiks(input()))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. KMP qidiruvi</h3>
+  <p>Qidiruv ham xuddi π ni qurishdek ishlaydi — faqat endi andoza o‘zi bilan emas, matn bilan solishtiriladi. <code>q</code> — hozir nechta belgi mos kelgani. <code>q == m</code> bo‘lsa — kirish topildi va <code>q = π[m-1]</code> bilan davom etamiz (kesishuvchi kirishlar ham topiladi).</p>
+  <div class="w-py" data-title="Namuna 3: KMP" data-stdin="abracadabra bilan barabanchi\nabra" data-trace data-desc="Birinchi qator — matn, ikkinchisi — andoza. Taqqoslashlar sonini sodda qidiruv bilan solishtiring.">
+  <script type="text/plain" class="kod">
+def prefiks(p):
+    pi, k = [0] * len(p), 0
+    for i in range(1, len(p)):
+        while k > 0 and p[i] != p[k]:
+            k = pi[k - 1]
+        if p[i] == p[k]:
+            k += 1
+        pi[i] = k
+    return pi
+
+def kmp(t, p):
+    pi, q, natija, taqq = prefiks(p), 0, [], 0
+    for i in range(len(t)):
+        while q > 0 and t[i] != p[q]:
+            taqq += 1
+            q = pi[q - 1]
+        taqq += 1
+        if t[i] == p[q]:
+            q += 1
+        if q == len(p):
+            natija.append(i - len(p) + 1)
+            q = pi[q - 1]
+    return natija, taqq
+
+t, p = input(), input()
+poz, taqq = kmp(t, p)
+print("Pozitsiyalar:", poz)
+print("Taqqoslashlar:", taqq)
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"count() va kesishuv","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"Nima chiqadi?","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() kesishmaydigan kirishlarni sanaydi: 0-pozitsiyadagi «ana» topilgach, qidiruv 3-pozitsiyadan davom etadi.","more":"Kesishuvchilarni sanash uchun sodda qidiruv yoki KMP kerak: ular 0 va 2 ni topadi."},
+   {"t":"π qiymati","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"π massivi qanday?","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"«aa» ning xos prefiks-suffiksi «a» (1), «aaa» niki «aa» (2), «aaaa» niki «aaa» (3).","more":"Bunday andoza sodda qidiruv uchun eng yomon holat, KMP uchun esa muammo emas."},
+   {"t":"Sodda qidiruv: yomon holat","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"Javob?","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 ta siljish (10 − 3 + 1), har birida 3 ta taqqoslash (a=a, a=a, a≠b): 8 · 3 = 24.","more":"KMP xuddi shu misolda 18 ta, Xorspul esa 8 ta taqqoslash qiladi — poygada tekshirib ko‘ring!"},
+   {"t":"Xorspul sakrashi","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"Javob?","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"«z» andozada umuman yo‘q — demak, bu oynani qamrab oluvchi hech bir siljish mos kelmaydi; andoza butun uzunligi (m = 5) ga sakraydi.","more":"Shuning uchun Xorspul uzun andozalarda juda tez: ko‘p hollarda taqqoslashlar soni n/m ga yaqin."},
+   {"t":"range chegarasi","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"Nima chiqadi?","o":["Hech narsa","3","2","4"],"a":0},"result":"<i>hech narsa chiqmaydi</i>","why":"range(3) → 0, 1, 2. «om» esa 3-pozitsiyada — oxirgi siljish tekshirilmadi.","more":"To‘g‘risi: <code>range(len(t) - len(p) + 1)</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘z va birikma izlash" data-sub="19.2-mavzu">
+  <h2>Matndan berilgan so‘z va birikmalarni izlash</h2>
+  <p class="lead-p">Lingvist «kitob» so‘zini izlaganda unga «kitobxon» ichidagi «kitob» kerak emas — unga <b>so‘z</b> kerak. Ba’zan esa aksincha, barcha shakllar kerak: kitoblar, kitobim, kitobga. Uch xil qidiruvni farqlaymiz.</p>
+  <div class="table-wrap"><div class="cap">19.2-jadval. Bitta matn — uch xil qidiruv natijasi</div>
+  <table><thead><tr><th>Matn: «Kitob, kitoblar va kitobxon. KITOB!»</th><th>So‘rov</th><th>Topiladi</th></tr></thead><tbody>
+    <tr><td>Qism-satr (registrga befarq)</td><td><code>kitob</code></td><td>4 ta: Kitob, <b>kitob</b>lar, <b>kitob</b>xon, KITOB</td></tr>
+    <tr><td>Butun so‘z</td><td><code>kitob</code></td><td>2 ta: Kitob, KITOB</td></tr>
+    <tr><td>Joker andoza</td><td><code>kitob*</code></td><td>4 ta so‘z: Kitob, kitoblar, kitobxon, KITOB</td></tr>
+    <tr><td>Joker andoza</td><td><code>kitob?ar</code></td><td>1 ta: kitoblar</td></tr>
+  </tbody></table></div>
+  <p><b>G‘oya:</b> butun so‘z va birikma qidiruvini <b>tokenlar</b> ustida bajaramiz (18-laboratoriyadagi tokenizator). Shunda tinish belgilari va ortiqcha bo‘sh joylar o‘z-o‘zidan yo‘qoladi, birikma esa — tokenlar ketma-ketligi. Qiziq fakt: sodda qidiruv ham, KMP ham faqat <code>==</code> amalini ishlatadi, shuning uchun ular <b>so‘zlar ro‘yxati</b> ustida ham aynan shunday ishlaydi — «alifbo» endi harflar emas, so‘zlar!</p>
+
+  <h3>Namunaviy topshiriq 4. Birikmani tokenlar ustida izlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ikkalasini ham tokenlash</div><p>Matn ham, so‘rov ham bir xil funksiya bilan tokenlanadi va kichik harfga o‘tkaziladi.</p></li>
+    <li><div class="st-title">Ro‘yxatlar ustida sodda qidiruv</div><p><code>T[s:s+m] == Q</code> — ro‘yxat kesimini solishtirish. Natija — token raqamlari (1 dan boshlab).</p></li>
+    <li><div class="st-title">Murakkablik</div><p>N ta token va M ta so‘zli birikma uchun O(N·M) — lekin endi N belgilar emas, so‘zlar soni (taxminan 6–7 marta kam).</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: birikma qidiruvi" data-stdin="Andijon davlat universiteti — viloyatdagi eng katta oliygoh. Men Andijon  davlat universitetida o‘qiyman, ADU talabasiman.\nandijon davlat universiteti" data-trace data-desc="«universitetida» nega topilmadi? So‘rovni «andijon davlat» ga o‘zgartiring.">
+  <script type="text/plain" class="kod">
+JOIN = "'`‘’ʻʼ-"
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i-1].isalnum() and s[i+1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:
+        natija.append(bufer)
+    return natija
+
+T = [x.lower() for x in tokenlar(input())]
+Q = [x.lower() for x in tokenlar(input())]
+m = len(Q)
+topildi = [s + 1 for s in range(len(T) - m + 1) if T[s:s + m] == Q]
+print("Tokenlar soni:", len(T))
+print("Birikma topilgan token raqamlari:", topildi)
+  </script></div>
+
+  <h3>Laboratoriya asbobi: joker andoza va DP jadvali 🧩</h3>
+  <p>Lug‘atda «kitob» bilan boshlanuvchi barcha so‘zlarni topish uchun <code>kitob*</code> andozasi qulay: <code>*</code> — istalgan (bo‘sh ham) belgilar ketma-ketligi, <code>?</code> — aynan bitta istalgan belgi. Uni tekshirish — klassik <b>dinamik dasturlash</b> masalasi (17-laboratoriyadagi Levenshteyn jadvaliga o‘xshash).</p>
+  <div class="callout def"><b>dp[i][j]</b> — so‘zning dastlabki <b>i</b> belgisi andozaning dastlabki <b>j</b> belgisiga mos keladimi? <br>• <code>p[j-1] == '*'</code>: <code>dp[i][j] = dp[i][j-1]</code> (* bo‘sh) <b>yoki</b> <code>dp[i-1][j]</code> (* yana bitta belgini «yutadi»). <br>• <code>p[j-1] == '?'</code> yoki <code>p[j-1] == w[i-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code>. <br>• aks holda — False. Boshlang‘ich: <code>dp[0][0] = True</code>; <code>dp[0][j]</code> faqat andoza boshi yulduzchalardan iborat bo‘lsa True. Javob — <code>dp[len(w)][len(p)]</code>.</div>
+  <div class="card" id="a19-dp">
+    <style>
+      #a19-dp .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a19-dp input{width:160px;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:7px 9px;font:.95rem var(--f-mono)}
+      #a19-dp .a19-wrap{overflow-x:auto;margin:12px 0}
+      #a19-dp table{border-collapse:separate;border-spacing:3px;font:600 .9rem var(--f-mono)}
+      #a19-dp th{width:30px;height:26px;color:var(--accent-2);font-weight:700}
+      #a19-dp td{width:30px;height:30px;text-align:center;border:2px solid var(--line);border-radius:2px;transition:background .15s steps(2)}
+      #a19-dp td.T{background:#34D399;color:#101014;border-color:#34D399}
+      #a19-dp td.F{color:var(--muted)}
+      #a19-dp td.cur{outline:3px solid var(--accent);outline-offset:1px}
+      #a19-dp td.src{border-color:#29ADFF;border-style:dashed}
+      #a19-dp .a19-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
+      #a19-dp .a19-res{font:700 .8rem 'Press Start 2P',monospace;margin-top:10px;line-height:1.6}
+    </style>
+    <p class="a19-h">JOKER ANDOZA · DP JADVALI</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <span>andoza</span><input class="a19-pp" type="text" value="k?tob*" spellcheck="false" aria-label="Andoza">
+      <span>so‘z</span><input class="a19-ww" type="text" value="kitoblar" spellcheck="false" aria-label="So‘z">
+      <button class="btn sm primary a19-s" type="button">▶ Katak</button>
+      <button class="btn sm a19-a" type="button">⏩ Avto</button>
+      <button class="btn sm a19-r" type="button">↺ Qayta</button>
+    </div>
+    <div class="a19-wrap"><table></table></div>
+    <div class="a19-log">Satrlar — so‘z belgilari (i), ustunlar — andoza belgilari (j). Yashil = True.</div>
+    <div class="a19-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-dp'); if(!w) return;
+    var pI=w.querySelector('.a19-pp'), wI=w.querySelector('.a19-ww'), tb=w.querySelector('table'), log=w.querySelector('.a19-log'), res=w.querySelector('.a19-res');
+    var P=[], W=[], dp=[], ord=[], k=0, timer=null;
+    function reset(){ stop(); P=Array.from(pI.value); W=Array.from(wI.value); dp=[]; ord=[]; k=0; res.textContent='';
+      for(var i=0;i<=W.length;i++){ dp.push([]); for(var j=0;j<=P.length;j++){ dp[i].push(null); ord.push([i,j]); } }
+      draw(-1,-1,[]); log.textContent='Satrlar — so‘z belgilari (i), ustunlar — andoza belgilari (j). Yashil = True. «Katak» ni bosing.'; }
+    function calc(i,j){
+      if(i===0&&j===0) return [true,[],'dp[0][0] = True: bo‘sh so‘z bo‘sh andozaga mos.'];
+      if(j===0) return [false,[],'dp['+i+'][0] = False: bo‘sh andoza bo‘sh bo‘lmagan so‘zga mos emas.'];
+      var c=P[j-1];
+      if(c==='*'){ var a=dp[i][j-1], b=i>0?dp[i-1][j]:false, src=[[i,j-1]]; if(i>0) src.push([i-1,j]);
+        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+'] (* bo‘sh) = '+(a?'T':'F')+(i>0?' yoki dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'» ni yutadi) = '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
+      if(i===0) return [false,[],'dp[0]['+j+'] = False: bo‘sh so‘z «'+c+'» ga mos kelmaydi.'];
+      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'«?» istalgan bitta belgiga mos':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
+      return [false,[],'«'+W[i-1]+'» ≠ «'+c+'» → False'];
+    }
+    function draw(ci,cj,src){
+      var h='<tr><th></th><th>ε</th>'+P.map(function(c){return '<th>'+c.replace(/</g,'&lt;')+'</th>';}).join('')+'</tr>';
+      for(var i=0;i<=W.length;i++){ h+='<tr><th>'+(i?W[i-1].replace(/</g,'&lt;'):'ε')+'</th>';
+        for(var j=0;j<=P.length;j++){ var v=dp[i][j], cl=v===null?'':(v?'T':'F'); if(i===ci&&j===cj) cl+=' cur'; src.forEach(function(s){ if(s[0]===i&&s[1]===j) cl+=' src'; }); h+='<td class="'+cl+'">'+(v===null?'':(v?'T':'·'))+'</td>'; }
+        h+='</tr>'; }
+      tb.innerHTML=h; }
+    function step(){ if(k>=ord.length){ stop(); return; } var c=ord[k++], r=calc(c[0],c[1]); dp[c[0]][c[1]]=r[0]; draw(c[0],c[1],r[1]); log.textContent=r[2];
+      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ MOS EMAS</span>'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-a').textContent='⏩ Avto'; }
+    w.querySelector('.a19-s').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,160); });
+    w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
+  })();
+  </script>
+  <div class="w-py" data-title="Namuna 5: joker andoza (DP)" data-stdin="kitob*\nkitob kitoblar kitobxon kitobat kitobiga daftar kitoblarim" data-trace data-desc="Birinchi qator — andoza, ikkinchisi — so‘zlar. «?ul*», «*lar», «k*b» bilan sinang.">
+  <script type="text/plain" class="kod">
+def mos(w, p):
+    n, m = len(w), len(p)
+    dp = [[False] * (m + 1) for _ in range(n + 1)]
+    dp[0][0] = True
+    for j in range(1, m + 1):
+        if p[j - 1] == "*":
+            dp[0][j] = dp[0][j - 1]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if p[j - 1] == "*":
+                dp[i][j] = dp[i][j - 1] or dp[i - 1][j]
+            elif p[j - 1] == "?" or p[j - 1] == w[i - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+    return dp[n][m]
+
+andoza = input()
+for soz in input().split():
+    if mos(soz, andoza):
+        print(soz)
+  </script></div>
+
+  <h3>Konkordans (KWIC) — lingvistning «mikroskopi»</h3>
+  <p>Korpus lingvistikasida so‘z qanday kontekstlarda ishlatilishini o‘rganish uchun <b>konkordans</b> tuziladi: har bir kirish chap va o‘ng qo‘shnilari bilan alohida qatorda. Bu sizga «kitob» so‘zi qaysi fe’llar bilan ko‘p kelishini (kitob o‘qimoq, kitob yozmoq…) ko‘rsatadi — buni <b>kollokatsiya</b> deyishadi. Quyidagi 9-topshiriqda o‘zingiz yozasiz.</p>
+  <pre class="code"><span class="code-cap">KWIC: «kitob», kontekst ±2 so‘z</span>                 [Kitob] bilim manbai
+       manbai Men [kitob] o‘qishni yaxshi
+yaxshi ko‘raman [kitob] do‘stim</pre>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">9 ta topshiriq: avval algoritmlarning o‘zi (1–5), keyin ularning lingvistik qo‘llanilishi (6–9). <code>find</code>, <code>count</code>, <code>re</code> va <code>fnmatch</code> dan foydalanmang — algoritmni o‘zingiz yozing.</p>
+
+  <div class="w-py" data-title="1. Barcha kirishlar (sodda)" data-desc="Birinchi qatorda matn, ikkinchisida andoza. Andozaning barcha (kesishuvchi ham) kirish pozitsiyalarini (0 dan) bo‘sh joy bilan chiqaring. Yo‘q bo‘lsa — «Topilmadi»." data-stdin="ananas\nana">
+  <script type="text/plain" class="kod">
+t = input()
+p = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"kesishuvchi"},{"in":"o‘qituvchi o‘quvchi\no‘","out":"0 11"},{"in":"salom\nom","out":"3","nom":"oxirida"},{"in":"kitob\nqalam","out":"Topilmadi"},{"in":"ab\nabc","out":"Topilmadi","nom":"andoza uzun"}]</script>
+  <script type="text/plain" class="yechim">
+t = input()
+p = input()
+n, m = len(t), len(p)
+poz = []
+for s in range(n - m + 1):
+    j = 0
+    while j < m and t[s + j] == p[j]:
+        j += 1
+    if j == m:
+        poz.append(str(s))
+print(" ".join(poz) if poz else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="2. Taqqoslashlar hisoblagichi" data-desc="Sodda qidiruvni bajaring va ikki qator chiqaring: «Topildi: k» va «Taqqoslashlar: c». Har bir t[s+j] va p[j] solishtirilishi — bitta taqqoslash (mos kelmagani ham)." data-stdin="aaaaaaaaaa\naab">
+  <script type="text/plain" class="kod">
+t = input()
+p = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aaaaaaaaaa\naab","out":"Topildi: 0\nTaqqoslashlar: 24","nom":"yomon holat"},{"in":"ananas\nana","out":"Topildi: 2\nTaqqoslashlar: 8"},{"in":"kitob\nk","out":"Topildi: 1\nTaqqoslashlar: 5"},{"in":"abc\nabcd","out":"Topildi: 0\nTaqqoslashlar: 0","nom":"siljish yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+t = input()
+p = input()
+topildi = taqq = 0
+for s in range(len(t) - len(p) + 1):
+    j = 0
+    while j < len(p):
+        taqq += 1
+        if t[s + j] != p[j]:
+            break
+        j += 1
+    if j == len(p):
+        topildi += 1
+print("Topildi:", topildi)
+print("Taqqoslashlar:", taqq)
+  </script></div>
+
+  <div class="w-py" data-title="3. Prefiks-funksiya" data-desc="Andoza kiritiladi. Uning π massivini bo‘sh joy bilan chiqaring." data-stdin="abcabd">
+  <script type="text/plain" class="kod">
+p = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"abcabd","out":"0 0 0 1 2 0"},{"in":"ababaca","out":"0 0 1 2 3 0 1"},{"in":"aaaa","out":"0 1 2 3"},{"in":"aabaaab","out":"0 1 0 1 2 2 3","nom":"zaxira moslikka tushish"},{"in":"x","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+p = input()
+pi = [0] * len(p)
+k = 0
+for i in range(1, len(p)):
+    while k > 0 and p[i] != p[k]:
+        k = pi[k - 1]
+    if p[i] == p[k]:
+        k += 1
+    pi[i] = k
+print(*pi)
+  </script></div>
+
+  <div class="w-py" data-title="4. KMP qidiruvi" data-desc="Matn va andoza kiritiladi. KMP algoritmi bilan barcha kirish pozitsiyalarini chiqaring (yo‘q bo‘lsa — «Topilmadi»). Matn ko‘rsatkichi orqaga qaytmasin!" data-stdin="abababab\nabab">
+  <script type="text/plain" class="kod">
+t = input()
+p = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"abababab\nabab","out":"0 2 4"},{"in":"aabaacaadaabaaba\naaba","out":"0 9 12"},{"in":"bolalar bolalarga\nlar","out":"4 12"},{"in":"salom\nxayr","out":"Topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+t = input()
+p = input()
+pi, k = [0] * len(p), 0
+for i in range(1, len(p)):
+    while k > 0 and p[i] != p[k]:
+        k = pi[k - 1]
+    if p[i] == p[k]:
+        k += 1
+    pi[i] = k
+poz, q = [], 0
+for i in range(len(t)):
+    while q > 0 and t[i] != p[q]:
+        q = pi[q - 1]
+    if t[i] == p[q]:
+        q += 1
+    if q == len(p):
+        poz.append(str(i - len(p) + 1))
+        q = pi[q - 1]
+print(" ".join(poz) if poz else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="5. Xorspul siljish jadvali" data-desc="Andoza kiritiladi (m — uzunligi). Oxirgisidan tashqari har bir belgi uchun siljish = m − 1 − (uning oxirgi uchragan indeksi). Belgilarni andozada birinchi uchragan tartibida «belgi:siljish» ko‘rinishida chiqaring, oxirida «boshqa:m»." data-stdin="kitob">
+  <script type="text/plain" class="kod">
+p = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"k:4 i:3 t:2 o:1 boshqa:5"},{"in":"banana","out":"b:5 a:2 n:1 boshqa:6","nom":"takrorlanuvchi belgi — oxirgisi"},{"in":"lar","out":"l:2 a:1 boshqa:3"},{"in":"aaa","out":"a:1 boshqa:3"}]</script>
+  <script type="text/plain" class="yechim">
+p = input()
+m = len(p)
+jadval = {}
+for k in range(m - 1):
+    jadval[p[k]] = m - 1 - k
+qismlar = [f"{c}:{s}" for c, s in jadval.items()]
+qismlar.append(f"boshqa:{m}")
+print(" ".join(qismlar))
+  </script></div>
+
+  <div class="w-py" data-title="6. Butun so‘z va qism-satr" data-desc="Matn va so‘z kiritiladi. Registrga befarq holda ikki son chiqaring: «Butun so‘z: a» (tokenlar orasida aynan shu so‘z) va «Qism-satr: b» (matnda kesishuvchi kirishlar soni). Tokenizator — 18-laboratoriyadagi qoida." data-stdin="Kitob, kitoblar va kitobxon. KITOB!\nkitob">
+  <script type="text/plain" class="kod">
+matn = input()
+soz = input()
+JOIN = "'`‘’ʻʼ-"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob, kitoblar va kitobxon. KITOB!\nkitob","out":"Butun so‘z: 2\nQism-satr: 4"},{"in":"Ona — ona tilim, onam!\nona","out":"Butun so‘z: 2\nQism-satr: 3"},{"in":"Ko‘k-qizil va ko‘k\nko‘k","out":"Butun so‘z: 1\nQism-satr: 2","nom":"defisli so‘z — bitta token"},{"in":"salom\nxayr","out":"Butun so‘z: 0\nQism-satr: 0"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input().lower()
+soz = input().lower()
+JOIN = "'`‘’ʻʼ-"
+tokenlar, bufer = [], ""
+for i in range(len(matn)):
+    c = matn[i]
+    if c.isalnum() or (c in JOIN and 0 < i < len(matn) - 1 and matn[i-1].isalnum() and matn[i+1].isalnum()):
+        bufer += c
+    elif bufer:
+        tokenlar.append(bufer)
+        bufer = ""
+if bufer:
+    tokenlar.append(bufer)
+butun = sum(1 for t in tokenlar if t == soz)
+qism = 0
+for s in range(len(matn) - len(soz) + 1):
+    if matn[s:s + len(soz)] == soz:
+        qism += 1
+print("Butun so‘z:", butun)
+print("Qism-satr:", qism)
+  </script></div>
+
+  <div class="w-py" data-title="7. Birikma qidiruvi" data-desc="Matn va so‘z birikmasi kiritiladi. Ikkalasini tokenlang (kichik harfda) va birikma boshlanadigan token raqamlarini (1 dan) bo‘sh joy bilan chiqaring. Yo‘q bo‘lsa — «Topilmadi»." data-stdin="Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti">
+  <script type="text/plain" class="kod">
+matn = input()
+birikma = input()
+JOIN = "'`‘’ʻʼ-"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti","out":"1 4"},{"in":"Sun’iy intellekt va sun’iy  INTELLEKT, intellekt sun’iy emas.\nsun’iy intellekt","out":"1 4"},{"in":"Toshkent davlat texnika universiteti\ndavlat universiteti","out":"Topilmadi","nom":"oraliqda boshqa so‘z"},{"in":"ha ha ha\nha ha","out":"1 2","nom":"kesishuvchi"}]</script>
+  <script type="text/plain" class="yechim">
+JOIN = "'`‘’ʻʼ-"
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i-1].isalnum() and s[i+1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:
+        natija.append(bufer)
+    return [x.lower() for x in natija]
+
+T = tokenlar(input())
+Q = tokenlar(input())
+m = len(Q)
+poz = [str(s + 1) for s in range(len(T) - m + 1) if T[s:s + m] == Q]
+print(" ".join(poz) if poz else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="8. Joker andoza filtri" data-desc="Birinchi qatorda andoza (* va ? bilan), ikkinchisida so‘zlar. Andozaga mos so‘zlarni kiritilgan tartibda bo‘sh joy bilan chiqaring; mos so‘z bo‘lmasa — «Mos so‘z yo‘q». DP jadvalidan foydalaning." data-stdin="*lar\nkitoblar daftar bolalar olma lar qalamlari">
+  <script type="text/plain" class="kod">
+andoza = input()
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"*lar\nkitoblar daftar bolalar olma lar qalamlari","out":"kitoblar bolalar lar","nom":"* bo‘sh ham bo‘ladi"},{"in":"?ul\ngul kul pul gulla tul ul","out":"gul kul pul tul"},{"in":"k*b\nkitob kab kb kitobi kub","out":"kitob kab kb kub"},{"in":"*\nbir ikki","out":"bir ikki"},{"in":"a?\nolma nok","out":"Mos so‘z yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+def mos(w, p):
+    n, m = len(w), len(p)
+    dp = [[False] * (m + 1) for _ in range(n + 1)]
+    dp[0][0] = True
+    for j in range(1, m + 1):
+        if p[j - 1] == "*":
+            dp[0][j] = dp[0][j - 1]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            if p[j - 1] == "*":
+                dp[i][j] = dp[i][j - 1] or dp[i - 1][j]
+            elif p[j - 1] == "?" or p[j - 1] == w[i - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+    return dp[n][m]
+
+andoza = input()
+sozlar = input().split()
+mos_sozlar = [s for s in sozlar if mos(s, andoza)]
+print(" ".join(mos_sozlar) if mos_sozlar else "Mos so‘z yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="9. Konkordans (KWIC)" data-desc="Matn va so‘z kiritiladi. Matnni tokenlang; so‘zning har bir butun-so‘z kirishi (registrga befarq) uchun bitta qator chiqaring: chapdagi 2 token, [kirish asl ko‘rinishda], o‘ngdagi 2 token — bo‘sh joy bilan. Kontekst yetmasa — boricha. Kirish bo‘lmasa — «Topilmadi»." data-stdin="Kitob — bilim manbai. Men kitob o‘qishni yaxshi ko‘raman, kitob do‘stim.\nkitob">
+  <script type="text/plain" class="kod">
+matn = input()
+soz = input().lower()
+JOIN = "'`‘’ʻʼ-"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Men kitob o‘qishni yaxshi ko‘raman, kitob do‘stim.\nkitob","out":"[Kitob] bilim manbai\nmanbai Men [kitob] o‘qishni yaxshi\nyaxshi ko‘raman [kitob] do‘stim"},{"in":"Ona yurtim, ona tilim — ONA!\nona","out":"[Ona] yurtim ona\nOna yurtim [ona] tilim ONA\nona tilim [ONA]"},{"in":"Salom dunyo\nxayr","out":"Topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+soz = input().lower()
+JOIN = "'`‘’ʻʼ-"
+T, bufer = [], ""
+for i in range(len(matn)):
+    c = matn[i]
+    if c.isalnum() or (c in JOIN and 0 < i < len(matn) - 1 and matn[i-1].isalnum() and matn[i+1].isalnum()):
+        bufer += c
+    elif bufer:
+        T.append(bufer)
+        bufer = ""
+if bufer:
+    T.append(bufer)
+bor = False
+for k in range(len(T)):
+    if T[k].lower() == soz:
+        bor = True
+        print(" ".join(T[max(0, k - 2):k] + ["[" + T[k] + "]"] + T[k + 1:k + 3]))
+if not bor:
+    print("Topilmadi")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>range(n - m)</code></td><td>oxirgi siljish tekshirilmaydi — matn oxiridagi kirish yo‘qoladi</td><td><code>range(n - m + 1)</code></td></tr>
+    <tr><td>KMP’da topilgandan keyin <code>q = 0</code></td><td>kesishuvchi kirishlar («abababab» da «abab») yo‘qoladi</td><td><code>q = pi[q - 1]</code></td></tr>
+    <tr><td>π da <code>while</code> o‘rniga <code>if</code></td><td>«aabaaab» kabi andozalarda noto‘g‘ri π</td><td>mos kelmaguncha takror tushish: <code>while k &gt; 0 and …</code></td></tr>
+    <tr><td><code>s.count(p)</code> bilan kirishlarni sanash</td><td>kesishuvchilar sanalmaydi</td><td>har bir siljishni tekshirish</td></tr>
+    <tr><td>butun so‘zni <code>" " + soz + " "</code> bilan izlash</td><td>gap boshidagi, vergul/nuqta yonidagi so‘zlar topilmaydi</td><td>tokenlash va tokenlarni solishtirish</td></tr>
+    <tr><td>registr va apostrofni normallamaslik</td><td>«Kitob» / «kitob», «o'qish» / «o‘qish» topilmaydi</td><td>ikkala tomonni ham <code>lower()</code> + apostrof normalizatsiyasi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: KMP" data-desc="KMP qidiruvi barcha kirishlarni (kesishuvchilarini ham) topishi kerak, lekin dasturda 3 ta xato bor. π ni ham, qidiruvni ham tekshiring." data-stdin="aabaabaab\naabaab">
+  <script type="text/plain" class="kod">
+t = input()
+p = input()
+pi, k = [0] * len(p), 0
+for i in range(len(p)):
+    if k > 0 and p[i] != p[k]:
+        k = pi[k - 1]
+    if p[i] == p[k]:
+        k += 1
+    pi[i] = k
+poz, q = [], 0
+for i in range(len(t)):
+    while q > 0 and t[i] != p[q]:
+        q = pi[q - 1]
+    if t[i] == p[q]:
+        q += 1
+    if q == len(p):
+        poz.append(i - len(p))
+        q = 0
+print(*poz)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aabaabaab\naabaab","out":"0 3","nom":"kesishuvchi"},{"in":"aabaaabaaab\naaab","out":"3 7"},{"in":"ananas\nana","out":"0 2"}]</script>
+  <script type="text/plain" class="yechim">
+t = input()
+p = input()
+pi, k = [0] * len(p), 0
+for i in range(1, len(p)):
+    while k > 0 and p[i] != p[k]:
+        k = pi[k - 1]
+    if p[i] == p[k]:
+        k += 1
+    pi[i] = k
+poz, q = [], 0
+for i in range(len(t)):
+    while q > 0 and t[i] != p[q]:
+        q = pi[q - 1]
+    if t[i] == p[q]:
+        q += 1
+    if q == len(p):
+        poz.append(i - len(p) + 1)
+        q = pi[q - 1]
+print(*poz)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: mini qidiruv tizimi 🔎</h3>
+    <p>Universitet kutubxonasi uchun «qidiruv tizimi» yozing. Birinchi qatorda hujjatlar soni <b>N</b>, keyingi N qatorda — hujjatlar (har biri bir qator), oxirgi qatorda — so‘rov (so‘z yoki birikma). Har bir hujjatda so‘rov necha marta <b>butun birikma</b> sifatida uchrashini (tokenlar ustida, registrga befarq, kesishuvchilarini ham) sanang. Natija: uchragan hujjatlar <b>kamayish</b> tartibida, teng bo‘lsa — hujjat raqami bo‘yicha, «2-hujjat: 3» ko‘rinishida. Hech qayerda bo‘lmasa — «Hech narsa topilmadi». <span class="xp">+70 XP</span></p>
+    <p><b>Maslahat:</b> tokenizator + 7-topshiriqdagi ro‘yxat ustida qidiruv. Saralash: <code>sorted(natija, key=lambda x: (-x[1], x[0]))</code>. Kengaytirish g‘oyasi (ixtiyoriy): so‘rov apostroflarini normallang, KMP ni token ro‘yxati ustida ishlating.</p>
+    <div class="w-py" data-title="Mini qidiruv tizimi" data-stdin="3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+hujjatlar = [input() for _ in range(n)]
+sorov = input()
+JOIN = "'`‘’ʻʼ-"
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar","out":"3-hujjat: 3\n1-hujjat: 2\n2-hujjat: 1"},{"in":"4\nAndijon davlat universiteti.\nAndijon shahri.\nAndijon davlat universiteti va Andijon davlat universiteti!\nToshkent davlat universiteti\nandijon davlat universiteti","out":"3-hujjat: 2\n1-hujjat: 1","nom":"birikma"},{"in":"2\nSalom dunyo\nXayr dunyo\nkitob","out":"Hech narsa topilmadi"},{"in":"2\nha ha ha\nha ha\nha ha","out":"1-hujjat: 2\n2-hujjat: 1","nom":"kesishuvchi birikma"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+hujjatlar = [input() for _ in range(n)]
+sorov = input()
+JOIN = "'`‘’ʻʼ-"
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i-1].isalnum() and s[i+1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:
+        natija.append(bufer)
+    return [x.lower() for x in natija]
+
+Q = tokenlar(sorov)
+natija = []
+for k, h in enumerate(hujjatlar, 1):
+    T = tokenlar(h)
+    soni = sum(1 for s in range(len(T) - len(Q) + 1) if T[s:s + len(Q)] == Q)
+    if soni > 0:
+        natija.append((k, soni))
+if not natija:
+    print("Hech narsa topilmadi")
+for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
+    print(f"{k}-hujjat: {soni}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Hisobot shakli" data-sub="Topshirish">
+  <h2>Laboratoriya hisoboti</h2>
+  <ul class="checklist">
+    <li data-pts="10">Titul, ish maqsadi va qisqa nazariy qism (sodda, KMP, Xorspul g‘oyasi)</li>
+    <li data-pts="15">Poyga jadvali: kamida 4 ta misolda uchala algoritmning taqqoslashlar soni va xulosa</li>
+    <li data-pts="15">«ababaca» va «aabaaab» uchun qo‘lda tuzilgan π jadvali (qadamlari bilan)</li>
+    <li data-pts="30">9 ta mustaqil topshiriq kodi va 🧪 natijalari skrinshoti</li>
+    <li data-pts="20">Boss level: o‘zingiz tuzgan kamida 5 ta hujjatli to‘plamda 3 ta so‘rov natijasi</li>
+    <li data-pts="10">Xulosa: qaysi vaziyatda qaysi algoritm afzal</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"«abcab» andozasi uchun π massivi qaysi?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
+   {"q":"KMP algoritmining eng yomon holatdagi vaqt murakkabligi qanday?","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"π ni qurish O(m), qidiruv O(n): matn ko‘rsatkichi hech qachon orqaga qaytmaydi."},
+   {"q":"Xorspul algoritmida oyna oxiridagi belgi andozada umuman yo‘q bo‘lsa, andoza qancha suriladi?","o":["m ga (butun uzunligiga)","1 ga","m − 1 ga","0 ga"],"a":0,"e":"Bu belgini qamrab oladigan hech bir siljish mos kelmaydi, shuning uchun to‘liq m ga sakraladi."},
+   {"q":"«kitob» so‘zini butun so‘z sifatida izlaganda qaysi biri topiladi?","o":["«Kitob, daftar»","«kitoblar»","«kitobxon»","«kitobim»"],"a":0,"e":"Butun so‘z qidiruvida token aynan «kitob» bo‘lishi kerak; vergul tokenizatsiyada tashlab yuboriladi."},
+   {"q":"Joker andoza DP sida <code>p[j-1] == '*'</code> bo‘lsa, dp[i][j] qanday hisoblanadi?","o":["dp[i][j-1] or dp[i-1][j]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","har doim True"],"a":0,"e":"* yoki bo‘sh ketma-ketlikni bildiradi (chapdagi katak), yoki yana bitta belgini yutadi (yuqoridagi katak)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Andoza bo‘yicha qidiruv masalasi qanday qo‘yiladi?</summary><p>Uzunligi n bo‘lgan matn va uzunligi m bo‘lgan andoza berilgan; andozaning matndagi barcha kirish pozitsiyalarini (yoki birinchisini, yoki sonini) topish kerak.</p></details>
+    <details class="qa"><summary>Sodda qidiruv qachon eng sekin ishlaydi?</summary><p>Andoza va matnda ko‘p takrorlanuvchi belgilar bo‘lib, mos kelmaslik faqat andoza oxirida aniqlanganda (t = «aaaa…a», p = «aa…ab»): taxminan (n − m + 1)·m taqqoslash.</p></details>
+    <details class="qa"><summary>Prefiks-funksiya nimani bildiradi? «abab» uchun hisoblang.</summary><p>π[i] — p[0..i] ning eng uzun xos prefiks-suffiksi uzunligi. «abab»: 0 0 1 2.</p></details>
+    <details class="qa"><summary>KMP nima uchun matnda orqaga qaytmaydi?</summary><p>Mos kelmaslik bo‘lganda andozaning qaysi qismi allaqachon mos kelgani π dan ma’lum; andoza π[q−1] ga suriladi va solishtirish matnning shu belgisidan davom etadi.</p></details>
+    <details class="qa"><summary>Xorspul siljish jadvali qanday tuziladi?</summary><p>Andozaning oxirgisidan boshqa har bir belgisi uchun siljish = m − 1 − (oxirgi uchragan indeksi); andozada yo‘q belgilar uchun — m.</p></details>
+    <details class="qa"><summary>Butun so‘z bo‘yicha qidiruv qism-satr qidiruvidan nimasi bilan farq qiladi?</summary><p>Topilgan joyning ikki chetida so‘z chegarasi bo‘lishi kerak. Amalda matn tokenlanadi va tokenlar solishtiriladi.</p></details>
+    <details class="qa"><summary>So‘z birikmasini qanday izlash qulay?</summary><p>Matn va birikma tokenlanib, kichik harfga o‘tkaziladi; so‘ng token ro‘yxati ustida sodda qidiruv yoki KMP bajariladi. Ortiqcha bo‘sh joylar va tinish belgilari o‘z-o‘zidan ahamiyatsiz bo‘ladi.</p></details>
+    <details class="qa"><summary>Konkordans (KWIC) nima va u lingvistikada nima uchun kerak?</summary><p>So‘zning har bir kirishini chap va o‘ng konteksti bilan ko‘rsatuvchi ro‘yxat. U so‘z ma’nolari, kollokatsiyalar va qo‘llanish xususiyatlarini o‘rganishda ishlatiladi.</p></details>
+    <details class="qa"><summary>Joker andozani tekshirish nega dinamik dasturlash masalasi?</summary><p>* belgisi turli uzunlikdagi bo‘laklarga mos kelishi mumkin; barcha variantlarni sinash eksponensial bo‘lishi mumkin. DP jadvali har bir (i, j) juftlik natijasini bir marta hisoblab, O(n·m) vaqtda javob beradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Plagiatni aniqlash va qidiruv tizimlarida matn izlash algoritmlari»</b> (6 soat). Variantingiz bo‘yicha dastur yozing, kamida 2 ta algoritm samaradorligini taqqoslashlar soni (yoki vaqt) bo‘yicha solishtiring va natijalarni jadval hamda qisqa xulosa ko‘rinishida rasmiylashtiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ikki matnning umumiy 5 so‘zli birikmalari (shingllar) sonini topib, plagiat foizini hisoblang.",
+   "Rabin–Karp algoritmini yozing va uni sodda qidiruv bilan 10 000 belgili matnda taqqoslang.",
+   "Boyer–Mur algoritmining «yomon belgi» qoidasini to‘liq amalga oshiring va Xorspul bilan solishtiring.",
+   "Bir nechta andozani bir vaqtda izlash: 20 ta kalit so‘zni matndan topuvchi dastur (har biri uchun KMP yoki xesh asosida).",
+   "Elektron lug‘at uchun «kitob*», «*lar», «?ul» kabi joker so‘rovlarini qo‘llab-quvvatlovchi qidiruv (kamida 200 so‘zli lug‘at).",
+   "Konkordans tuzuvchi: berilgan so‘z uchun ±3 kontekstli KWIC jadval va eng ko‘p uchragan qo‘shni so‘zlar (kollokatsiyalar) ro‘yxati.",
+   "Talabalar insholarida takrorlangan gaplarni topuvchi dastur (gaplarni normallab, ikki matnning umumiy gaplarini toping).",
+   "Kesishuvchi va kesishmaydigan kirishlar: ikki xil sanoqni beruvchi funksiyalar va ularning farqini ko‘rsatuvchi 10 ta test.",
+   "Registrga va apostrofga befarq qidiruv: «O'zbekiston», «Oʻzbekiston», «o‘zbekiston» bir xil topilsin; topilgan joylarni [ ] bilan belgilab chiqaring.",
+   "Sodda qidiruv, KMP va Xorspul uchun taqqoslashlar sonini 5 xil matn turida (tabiiy matn, DNK satri «ACGT», ikkilik satr, takroriy satr, tasodifiy satr) taqqoslab, grafik chizing.",
+   "So‘z shakllari bo‘yicha qidiruv: «kitob» so‘rovi kitoblar, kitobim, kitobga… kabi shakllarni ham topsin (affikslar ro‘yxati asosida).",
+   "Ikki xil qidiruv tizimi: butun so‘z va qism-satr bo‘yicha natijalarni 3 ta so‘rovda solishtirib, aniqlik (precision) va to‘liqlik (recall) ni hisoblang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur variant shartini to‘liq bajaradi, testlardan o‘tadi</td><td>2</td></tr>
+    <tr><td>Kamida 2 ta algoritm taqqoslangan, natijalar jadvalda</td><td>1</td></tr>
+    <tr><td>Haqiqiy o‘zbek matnlarida sinov (manbalari bilan)</td><td>1</td></tr>
+    <tr><td>Algoritm tavsifi, murakkablik bahosi va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Sodda qidiruv</b>Har siljishda boshidan solishtiradi; oddiy, lekin eng yomon holatda O(n·m).</div>
+    <div><b>π — xotira</b>Prefiks-funksiya andozaning o‘zidagi takrorlarni eslab qoladi va KMP ni O(n + m) qiladi.</div>
+    <div><b>Xorspul — sakrash</b>O‘ngdan solishtirish va siljish jadvali amalda eng kam taqqoslash beradi.</div>
+    <div><b>Taqqoslash — o‘lchov</b>Algoritmni hisoblagich bilan baholang: vaqt kompyuterga, taqqoslashlar soni algoritmga bog‘liq.</div>
+    <div><b>So‘z — token</b>Butun so‘z va birikmalarni tokenlar ustida izlang; algoritmlar o‘zgarmaydi, «alifbo» o‘zgaradi.</div>
+    <div><b>Joker = DP</b>* va ? andozalari jadval bilan O(n·m) da tekshiriladi.</div>
+    <div><b>KWIC</b>Konkordans so‘zni kontekstda ko‘rsatadi — korpus lingvistikasining asosiy asbobi.</div>
+  </div>
+</section>

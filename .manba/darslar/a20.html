@@ -1,0 +1,648 @@
+<!--meta
+{
+  "lead": "14-ma’ruzada muntazam ifodalar va chekli avtomatlar nazariyasini ko‘rdingiz. Bugun ular bilan <b>amalda</b> ishlaymiz: bitta qatorlik andoza bilan matndan so‘zlar, sonlar, sanalar, telefon raqamlari, email va hashtaglarni «tortib olamiz», bank SMS’ini tahlil qiluvchi parser yozamiz va regex ichida yashiringan <b>avtomat</b>ni qadamma-qadam kuzatamiz.",
+  "goals": [
+    "re modulining asosiy funksiyalari (findall, finditer, search, fullmatch, sub, split) bilan matnni tahlil qila olasiz",
+    "belgi sinflari, kvantifikatorlar, guruhlar va langarlardan foydalanib andoza tuza olasiz",
+    "o‘zbek so‘zlari (o‘, g‘, tutuq), sonlar, sanalar, telefon va pul summalarini ajratuvchi muntazam ifodalar yoza olasiz",
+    "guruhlar va re.sub yordamida topilgan ma’lumotni yagona formatga (normal ko‘rinishga) keltira olasiz",
+    "oddiy muntazam ifodaga mos chekli avtomatni chizib, uning ishini qadamma-qadam tushuntira olasiz"
+  ],
+  "z": "Bir qator — ming qator kod",
+  "pyto": "Regex yozishning 3 qadami: <b>1)</b> topilishi kerak bo‘lgan 3–4 ta misolni yozing; <b>2)</b> topilmasligi kerak bo‘lgan 2–3 ta «tuzoq»ni yozing; <b>3)</b> andozani bo‘lakma-bo‘lak quring va har qadamda regex arkadasida sinang."
+}
+-->
+<div class="hook"><b class="q">10 000 ta Telegram e’londan barcha telefon raqamlarini 1 soniyada qanday ajratib olasiz?</b><p>E’lonlar har xil yozilgan: «+998 90 123 45 67», «(91) 234-56-78», «93-555-44-33», «998971112233»… Har bir holat uchun if-else yozsangiz, yuzlab qator kod chiqadi. Muntazam ifoda (regular expression, regex) bilan esa — bitta qator: <code>\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code>. Bu «sehr» emas: Python bu andozani <b>chekli avtomat</b>ga aylantirib, matnni belgi-belgi o‘qib chiqadi. Bugun ikkalasini ham ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Muntazam ifoda (regex)","d":"Satrlar to‘plamini tavsiflovchi andoza. <code>\\d{4}</code> — «ketma-ket 4 ta raqam»."},
+   {"t":"Belgi sinfi","d":"Kvadrat qavsdagi to‘plam: <code>[aeiou]</code>, <code>[0-9]</code>, inkor: <code>[^0-9]</code>. Qisqa shakllar: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
+   {"t":"Kvantifikator","d":"Takrorlanish soni: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 yoki 1), <code>{n}</code>, <code>{n,m}</code>."},
+   {"t":"Guruh (group)","d":"Qavs ichidagi qism: <code>(\\d{2})\\.(\\d{2})</code>. Topilgan bo‘lakni alohida olish (<code>m.group(1)</code>) va <code>\\1</code> bilan qayta ishlatish mumkin."},
+   {"t":"Langar (anchor)","d":"Pozitsiyani bildiradi, belgini emas: <code>^</code> — boshi, <code>$</code> — oxiri, <code>\\b</code> — so‘z chegarasi."},
+   {"t":"Ochko‘z / dangasa","d":"<code>.+</code> imkon qadar ko‘p belgini oladi (greedy), <code>.+?</code> — imkon qadar kam (lazy)."},
+   {"t":"Chekli avtomat (FA)","d":"Holatlar va o‘tishlardan iborat mashina. Har qanday muntazam ifodaga unga ekvivalent chekli avtomat mavjud (Klini teoremasi)."},
+   {"t":"Parser","d":"Erkin matndan tuzilmali ma’lumot (maydonlar) ajratuvchi dastur: SMS → sana, summa, balans."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>Python’ning <code>re</code> moduli yordamida matnni tahlil qilish; o‘zbek tilidagi matnlardan so‘z, raqam, sana, telefon, pul summasi va maxsus belgilarni ajratuvchi muntazam ifodalarni ishlab chiqish va sinash; muntazam ifoda bilan chekli avtomat o‘rtasidagi bog‘liqlikni amalda ko‘rish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>Brauzer va shu sahifadagi Python muharriri (<code>import re</code>)</li><li>Regex arkadasi va chekli avtomat vizualizatori (sahifada)</li><li>Ixtiyoriy: regex101.com (Python rejimi), VS Code</li><li>Sinov matnlari: e’lonlar, yangiliklar, bank SMS’lari (o‘ylab topilgan)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Sintaksisni takrorlang</div><p>20.1-jadvalni ko‘rib, «Isinish» testini bajaring.</p></li>
+    <li><div class="st-title">Regex arkadasida tajriba</div><p>Har bir tayyor andozani (so‘z, son, sana, telefon…) ishga tushiring va bittadan «tuzoq» misol qo‘shib, natijani kuzating.</p></li>
+    <li><div class="st-title">Avtomatni kuzating</div><p>Son tanuvchi avtomatda «-12,5», «2025», «3.», «12a» satrlarini qadamma-qadam o‘tkazing.</p></li>
+    <li><div class="st-title">8 ta mustaqil topshiriq</div><p>Har birida 🧪 Tekshirish barcha testlardan o‘tsin.</p></li>
+    <li><div class="st-title">Boss level va hisobot</div><p>Bank SMS parserini yozing va hisobot shakli bo‘yicha topshiring.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="grid c2">
+  <div class="table-wrap"><div class="cap">20.1-jadval. Asosiy sintaksis</div>
+  <table><thead><tr><th>Andoza</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>.</code></td><td>yangi qatordan boshqa istalgan belgi</td></tr>
+    <tr><td><code>\d</code> <code>\s</code> <code>\w</code></td><td>raqam / bo‘sh joy / so‘z belgisi (harf, raqam, _)</td></tr>
+    <tr><td><code>[a-z‘’]</code> <code>[^,]</code></td><td>to‘plamdagi bitta belgi / to‘plamda yo‘q belgi</td></tr>
+    <tr><td><code>a* a+ a?</code></td><td>0+ / 1+ / 0 yoki 1 marta</td></tr>
+    <tr><td><code>\d{2,4}</code></td><td>2 dan 4 tagacha raqam</td></tr>
+    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;nom&gt;…)</code></td><td>guruh / saqlanmaydigan guruh / nomli guruh</td></tr>
+    <tr><td><code>a|b</code></td><td>a yoki b</td></tr>
+    <tr><td><code>^ $ \b</code></td><td>boshi / oxiri / so‘z chegarasi</td></tr>
+    <tr><td><code>\. \( \+</code></td><td>maxsus belgining o‘zi (ekranlash)</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">20.2-jadval. re moduli funksiyalari</div>
+  <table><thead><tr><th>Funksiya</th><th>Natija</th></tr></thead><tbody>
+    <tr><td><code>re.findall(p, s)</code></td><td>barcha mosliklar ro‘yxati (guruh bo‘lsa — guruhlar)</td></tr>
+    <tr><td><code>re.finditer(p, s)</code></td><td>Match obyektlari: <code>m.group()</code>, <code>m.start()</code></td></tr>
+    <tr><td><code>re.search(p, s)</code></td><td>birinchi moslik yoki <code>None</code></td></tr>
+    <tr><td><code>re.fullmatch(p, s)</code></td><td>butun satr andozaga mosmi (validatsiya)</td></tr>
+    <tr><td><code>re.sub(p, r, s)</code></td><td>almashtirish; <code>r"\2.\1"</code> — guruhlar bilan</td></tr>
+    <tr><td><code>re.split(p, s)</code></td><td>andoza bo‘yicha bo‘lish</td></tr>
+    <tr><td><code>re.compile(p, re.I)</code></td><td>andozani bir marta «kompilyatsiya» qilish; <code>re.I</code> — registrga befarq</td></tr>
+  </tbody></table></div>
+  </div>
+  <div class="callout warn"><b>Har doim r"…" (raw string) yozing!</b> Oddiy satrda <code>"\b"</code> — «backspace» belgisi, <code>r"\b"</code> esa so‘z chegarasi. Raw string’da teskari chiziq Python tomonidan «yeyilmaydi» va to‘g‘ridan-to‘g‘ri regex’ga yetib boradi.</div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"<code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> natijasi <code>['5', '12']</code>.","a":true,"e":"findall satrlar ro‘yxatini qaytaradi — sonlar emas! Kerak bo‘lsa, <code>int()</code> ga o‘giring."},
+   {"s":"<code>.</code> belgisi andozada nuqtaning o‘zini bildiradi.","a":false,"e":"<code>.</code> — istalgan belgi. Nuqtaning o‘zi — <code>\\.</code>."},
+   {"s":"<code>re.search</code> moslik topmasa <code>None</code> qaytaradi.","a":true,"e":"Shuning uchun <code>m = re.search(...)</code> dan keyin <code>if m:</code> tekshiruvi shart."},
+   {"s":"<code>\\d{2,4}</code> andozasi «12345» satrida avval «12» ni topadi.","a":false,"e":"Kvantifikatorlar ochko‘z: avval imkon qadar ko‘p — «1234» ni oladi."},
+   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch butun satr andozaga mos bo‘lishini talab qiladi; «-yil» ortiqcha."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Regex bilan tahlil" data-sub="20.1-mavzu">
+  <h2>Muntazam ifodalar yordamida matnni tahlil qilish</h2>
+  <p class="lead-p">Regex — bu matn uchun «qidiruv tili». Avval arkadada qo‘l bilan o‘ynab ko‘ramiz, keyin xuddi shu andozalarni Python’ga ko‘chiramiz.</p>
+
+  <h3>Laboratoriya asbobi: regex arkadasi 🎯</h3>
+  <p>Andozani yozing — mosliklar matnda darhol rangli bo‘lib yonadi, pastdagi jadvalda esa har bir moslikning pozitsiyasi va guruhlari chiqadi. Tayyor andozalarni bosib ko‘ring, keyin ularni «buzib» tajriba qiling.</p>
+  <div class="card" id="a20-rx">
+    <style>
+      #a20-rx .a20-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a20-rx .a20-pat{display:flex;gap:6px;align-items:center}
+      #a20-rx .a20-pat span{font:700 1.1rem var(--f-mono);color:var(--accent)}
+      #a20-rx input[type=text],#a20-rx textarea{width:100%;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:8px 10px;font:.95rem var(--f-mono)}
+      #a20-rx textarea{min-height:92px;margin-top:8px;resize:vertical}
+      #a20-rx input.err{border-color:#FB7185}
+      #a20-rx .a20-pr{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+      #a20-rx .a20-view{margin-top:10px;padding:12px;border-radius:6px;background:var(--code-bg);color:#D8D8E4;font:.95rem/1.9 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #a20-rx mark{color:#101014;border-radius:2px;padding:1px 0;box-shadow:0 2px 0 rgba(0,0,0,.4)}
+      #a20-rx mark.m0{background:#FFEC27}#a20-rx mark.m1{background:#29ADFF}
+      #a20-rx .a20-st{margin-top:8px;font:700 .72rem 'Press Start 2P',monospace;line-height:1.7}
+      #a20-rx .a20-tw{overflow-x:auto;margin-top:8px;max-height:240px;overflow-y:auto}
+      #a20-rx table{font:.82rem var(--f-mono)}
+      #a20-rx .a20-note{font-size:.8rem;color:var(--muted);margin-top:6px}
+    </style>
+    <p class="a20-h">REGEX ARKADASI · HIGH SCORE</p>
+    <div class="a20-pat"><span>r"</span><input class="a20-p" type="text" spellcheck="false" aria-label="Andoza" value="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"><span>"</span><label style="white-space:nowrap;font-size:.85rem"><input class="a20-i" type="checkbox"> re.I</label></div>
+    <div class="a20-pr">
+      <button class="btn sm a20-b" type="button" data-p="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*">so‘z (o‘zbek)</button>
+      <button class="btn sm a20-b" type="button" data-p="\w+">\w+ (tuzoq!)</button>
+      <button class="btn sm a20-b" type="button" data-p="-?\d+(?:[.,]\d+)?">son</button>
+      <button class="btn sm a20-b" type="button" data-p="\b(\d{2})\.(\d{2})\.(\d{4})\b">sana</button>
+      <button class="btn sm a20-b" type="button" data-p="(\d{4})-yil (\d{1,2})-(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)">matnli sana</button>
+      <button class="btn sm a20-b" type="button" data-p="\b\d{1,2}:\d{2}\b">vaqt</button>
+      <button class="btn sm a20-b" type="button" data-p="(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})">telefon</button>
+      <button class="btn sm a20-b" type="button" data-p="[\w.+-]+@[\w-]+(?:\.[\w-]+)+">email</button>
+      <button class="btn sm a20-b" type="button" data-p="[#@][A-Za-z0-9_‘’]+">#hashtag / @mention</button>
+      <button class="btn sm a20-b" type="button" data-p="(\d{1,3}(?: \d{3})+|\d+) ?so‘m">pul</button>
+      <button class="btn sm a20-b" type="button" data-p="<.+>">&lt;.+&gt; ochko‘z</button>
+      <button class="btn sm a20-b" type="button" data-p="<.+?>">&lt;.+?&gt; dangasa</button>
+    </div>
+    <textarea class="a20-t" spellcheck="false" aria-label="Matn">O‘zbekiston kubogi finali 2025-yil 5-oktabrda Andijonda bo‘ladi. Chiptalar 25.09.2025 dan sotuvda, narxi 45 000 so‘m (VIP — 120 000 so‘m). Ma’lumot: +998 90 123 45 67, (74) 223-45-67, info@futbol.uz. Boshlanishi 18:30. Harorat -3,5 daraja. #FutbolUz @andijon_news <b>muhim</b> <i>e’lon</i></textarea>
+    <div class="a20-view"></div>
+    <div class="a20-st"></div>
+    <div class="a20-tw"><table><thead><tr><th>#</th><th>moslik</th><th>start</th><th>guruhlar</th></tr></thead><tbody></tbody></table></div>
+    <p class="a20-note">Eslatma: arkada brauzerdagi JavaScript regex dvigatelida ishlaydi. Bu yerdagi andozalarning deyarli barchasi Python’da ham xuddi shunday ishlaydi; farqlar: JS’da <code>\w</code> faqat lotin harflari, Python’da esa barcha Unicode harflari (kirill, ʻ…); nomli guruh JS’da <code>(?&lt;nom&gt;…)</code>, Python’da <code>(?P&lt;nom&gt;…)</code> (arkada ikkalasini ham qabul qiladi).</p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-rx'); if(!w) return;
+    var pI=w.querySelector('.a20-p'), iI=w.querySelector('.a20-i'), tI=w.querySelector('.a20-t'), view=w.querySelector('.a20-view'), st=w.querySelector('.a20-st'), tb=w.querySelector('tbody');
+    function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function run(){
+      var src=pI.value.replace(/\(\?P</g,'(?<'), t=tI.value, re;
+      try{ re=new RegExp(src,'gu'+(iI.checked?'i':'')); pI.classList.remove('err'); }
+      catch(e){ pI.classList.add('err'); view.textContent=t; st.innerHTML='<span style="color:#FB7185">✘ ANDOZADA XATO</span>'; tb.innerHTML='<tr><td colspan="4">'+esc(e.message)+'</td></tr>'; return; }
+      if(!src){ view.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
+      var h='', last=0, n=0, rows='';
+      for(var m of t.matchAll(re)){ if(m[0]==='') continue; h+=esc(t.slice(last,m.index))+'<mark class="m'+(n%2)+'">'+esc(m[0])+'</mark>'; last=m.index+m[0].length;
+        if(n<60) rows+='<tr><td>'+n+'</td><td>'+esc(m[0])+'</td><td>'+m.index+'</td><td>'+(m.length>1?esc(JSON.stringify(Array.prototype.slice.call(m,1).map(function(x){return x===undefined?null:x;}))):'—')+'</td></tr>';
+        n++; }
+      h+=esc(t.slice(last)); view.innerHTML=h;
+      st.innerHTML=n?'<span style="color:#34D399">★ MOSLIKLAR: '+n+'</span>':'<span style="color:#FB7185">MOSLIK YO‘Q</span>';
+      tb.innerHTML=rows;
+    }
+    w.querySelectorAll('.a20-b').forEach(function(b){ b.addEventListener('click',function(){ pI.value=b.dataset.p; run(); }); });
+    pI.addEventListener('input',run); tI.addEventListener('input',run); iI.addEventListener('change',run); run();
+  })();
+  </script>
+  <div class="callout tip"><b>Arkadada sinab ko‘ring:</b> 1) «\w+ (tuzoq!)» — «O‘zbekiston» qanday bo‘linadi? 2) «son» andozasi «2025-yil» dan nimani oldi va nega «-yil» emas? 3) «&lt;.+&gt;» bilan «&lt;.+?&gt;» farqini toping. 4) «so‘z» andozasida <code>[A-Za-z]</code> ni <code>[A-Za-z0-9]</code> ga o‘zgartiring — nima o‘zgardi?</div>
+
+  <h3>Namunaviy topshiriq 1. O‘zbek so‘zlari andozasi</h3>
+  <p><b>Shart:</b> matndagi barcha so‘zlarni ajrating. So‘z — lotin harflari ketma-ketligi; uning ichida apostrof (o‘, g‘, tutuq) yoki defis bo‘lishi mumkin, lekin faqat harflar orasida.</p>
+  <ol class="steps">
+    <li><div class="st-title">Asos: harflar bloki</div><p><code>[A-Za-z]+</code> — kamida bitta harf.</p></li>
+    <li><div class="st-title">Qo‘shimcha bo‘laklar</div><p><code>(?:[-'‘’ʻʼ`][A-Za-z]+)*</code> — «ajratgich + harflar» bloki 0 yoki ko‘p marta. Shuning uchun «O‘g‘il» = O + ‘g + ‘il, «ko‘k-qizil» = ko + ‘k + -qizil.</p></li>
+    <li><div class="st-title">Nega (?: …)?</div><p>Agar oddiy qavs <code>( )</code> ishlatsak, findall <b>faqat guruhni</b> qaytaradi. <code>(?: )</code> — guruhlash, lekin saqlamaslik.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: so‘zlarni ajratish" data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!" data-trace data-desc="Andozani \w+ ga almashtirib, natijani solishtiring.">
+  <script type="text/plain" class="kod">
+import re
+SOZ = r"[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"
+matn = input()
+sozlar = re.findall(SOZ, matn)
+print("So‘zlar:", sozlar)
+print("Soni:", len(sozlar))
+print("\\w+ bilan:", re.findall(r"\w+", matn))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. re.sub bilan normalizatsiya</h3>
+  <p>18-laboratoriyada apostroflarni sikl bilan normallagan edik. Regex bilan bu — ikki qator: <b>guruh</b> o/g harfini «eslab qoladi», <code>\1</code> esa uni qaytarib qo‘yadi. Qo‘shimcha ravishda ketma-ket bo‘sh joylarni bittaga keltiramiz.</p>
+  <div class="w-py" data-title="Namuna 2: regex bilan normallash" data-stdin="O'zbekiston   ma'naviyati,  g`alaba  va  oʻsish" data-trace data-desc="Uchinchi qadamni (tutuq) olib tashlab ko‘ring — natija qanday buziladi?">
+  <script type="text/plain" class="kod">
+import re
+s = input()
+s = re.sub(r"([oOgG])['`‘’ʻʼ]", r"\1‘", s)    # o‘, g‘
+s = re.sub(r"['`ʻʼ]", "’", s)                  # qolganlari — tutuq
+s = re.sub(r"\s+", " ", s).strip()              # bo‘sh joylar
+print(s)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Guruhlar va finditer</h3>
+  <p>Guruhlar — regex’ning eng kuchli tomoni: andoza nafaqat «topadi», balki topilgan bo‘lakni <b>maydonlarga</b> ajratadi. Nomli guruhlar kodni o‘qishli qiladi: <code>m["kun"]</code>.</p>
+  <div class="w-py" data-title="Namuna 3: sanalarni maydonlarga ajratish" data-stdin="Imtihonlar 12.01.2026 dan 25.01.2026 gacha, qayta topshirish 05.02.2026." data-trace data-desc="Har bir sana uchun kun, oy, yil va pozitsiya chiqadi.">
+  <script type="text/plain" class="kod">
+import re
+OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
+         "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+SANA = re.compile(r"\b(?P<kun>\d{2})\.(?P<oy>\d{2})\.(?P<yil>\d{4})\b")
+for m in SANA.finditer(input()):
+    oy_nomi = OYLAR[int(m["oy"]) - 1]
+    print(f"{m.start():>3}: {int(m['kun'])}-{oy_nomi}, {m['yil']}-yil")
+  </script></div>
+
+  <h3>Chekli avtomat: regex «ichida» nima bor?</h3>
+  <p>Klini teoremasiga ko‘ra, har bir muntazam ifodaga uni tanuvchi chekli avtomat mos keladi. Quyida <code>[-+]?\d+([.,]\d+)?</code> (ishorali, ixtiyoriy kasr qismli son) andozasining avtomati. Satr kiriting va belgi-belgi yuring: avtomat har bir belgida bitta o‘tish qiladi. Satr tugaganda <b>qabul qiluvchi</b> (ikki chiziqli) holatda bo‘lsa — satr andozaga mos.</p>
+  <div class="card" id="a20-fa">
+    <style>
+      #a20-fa .a20-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a20-fa input{width:180px;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:7px 9px;font:1rem var(--f-mono)}
+      #a20-fa svg{width:100%;max-width:600px;display:block;margin:10px auto}
+      #a20-fa .st circle{fill:var(--surface-2);stroke:var(--line-2);stroke-width:2.5}
+      #a20-fa .st text{fill:var(--text);font:700 13px var(--f-mono);text-anchor:middle;dominant-baseline:central}
+      #a20-fa .st.on circle{fill:var(--accent);stroke:var(--accent)}
+      #a20-fa .st.on text{fill:#101014}
+      #a20-fa .ed{fill:none;stroke:var(--line-2);stroke-width:2.5}
+      #a20-fa .ed.on{stroke:var(--accent);stroke-width:4}
+      #a20-fa .lb{fill:var(--text-2);font:600 12px var(--f-mono);text-anchor:middle}
+      #a20-fa .a20-tape{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;font:700 1rem var(--f-mono)}
+      #a20-fa .a20-tape span{width:28px;height:32px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:2px}
+      #a20-fa .a20-tape span.done{opacity:.45}
+      #a20-fa .a20-tape span.cur{border-color:var(--accent);background:rgba(var(--accent-rgb),.25)}
+      #a20-fa .a20-log{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
+      #a20-fa .a20-v{font:700 .78rem 'Press Start 2P',monospace;margin-top:8px;line-height:1.6;text-align:center}
+    </style>
+    <p class="a20-h">CHEKLI AVTOMAT · [-+]?\d+([.,]\d+)?</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+      <input type="text" value="-12,5" spellcheck="false" aria-label="Satr">
+      <button class="btn sm primary a20-s" type="button">▶ Belgi</button>
+      <button class="btn sm a20-a" type="button">⏩ Avto</button>
+      <button class="btn sm a20-r" type="button">↺ Qayta</button>
+      <button class="btn sm a20-q" type="button" data-v="2025">2025</button>
+      <button class="btn sm a20-q" type="button" data-v="3.">3.</button>
+      <button class="btn sm a20-q" type="button" data-v="+0.75">+0.75</button>
+      <button class="btn sm a20-q" type="button" data-v="12a">12a</button>
+      <button class="btn sm a20-q" type="button" data-v="-">-</button>
+    </div>
+    <svg viewBox="0 0 560 185" role="img" aria-label="Son tanuvchi chekli avtomat">
+      <defs><marker id="a20-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--text-2)"></path></marker></defs>
+      <path class="ed" id="a20-es" d="M8,110 L34,110" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e01" d="M79,96 L144,59" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e12" d="M186,59 L251,96" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e02" d="M85,110 L244,110" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e22" d="M258,132 C238,176 302,176 282,132" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e23" d="M295,110 L364,110" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e34" d="M415,110 L484,110" marker-end="url(#a20-ar)"></path>
+      <path class="ed" id="a20-e44" d="M498,132 C478,176 542,176 522,132" marker-end="url(#a20-ar)"></path>
+      <text class="lb" x="100" y="68">− +</text><text class="lb" x="232" y="68">0-9</text><text class="lb" x="165" y="102">0-9</text>
+      <text class="lb" x="270" y="181">0-9</text><text class="lb" x="330" y="102">. ,</text><text class="lb" x="450" y="102">0-9</text><text class="lb" x="510" y="181">0-9</text>
+      <g class="st" id="a20-q0"><circle cx="60" cy="110" r="24"></circle><text x="60" y="110">q0</text></g>
+      <g class="st" id="a20-q1"><circle cx="165" cy="45" r="24"></circle><text x="165" y="45">q1</text></g>
+      <g class="st" id="a20-q2"><circle cx="270" cy="110" r="24"></circle><circle cx="270" cy="110" r="18" style="fill:none"></circle><text x="270" y="110">q2</text></g>
+      <g class="st" id="a20-q3"><circle cx="390" cy="110" r="24"></circle><text x="390" y="110">q3</text></g>
+      <g class="st" id="a20-q4"><circle cx="510" cy="110" r="24"></circle><circle cx="510" cy="110" r="18" style="fill:none"></circle><text x="510" y="110">q4</text></g>
+    </svg>
+    <div class="a20-tape"></div>
+    <div class="a20-v"></div>
+    <div class="a20-log">q0 — boshlang‘ich holat. q2 va q4 — qabul qiluvchi holatlar.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-fa'); if(!w) return;
+    var inp=w.querySelector('input'), tape=w.querySelector('.a20-tape'), log=w.querySelector('.a20-log'), ver=w.querySelector('.a20-v');
+    var S=[], i=0, q='q0', timer=null, edge='a20-es';
+    var IZOH={q0:'boshlang‘ich',q1:'ishora o‘qildi',q2:'butun qism (QABUL)',q3:'ajratgich o‘qildi',q4:'kasr qism (QABUL)'};
+    function d(q,c){ var dig=/[0-9]/.test(c);
+      if(q==='q0'){ if(c==='-'||c==='+') return ['q1','a20-e01']; if(dig) return ['q2','a20-e02']; }
+      if(q==='q1'&&dig) return ['q2','a20-e12'];
+      if(q==='q2'){ if(dig) return ['q2','a20-e22']; if(c==='.'||c===',') return ['q3','a20-e23']; }
+      if((q==='q3'||q==='q4')&&dig) return ['q4',q==='q3'?'a20-e34':'a20-e44'];
+      return null; }
+    function draw(){
+      ['q0','q1','q2','q3','q4'].forEach(function(s){ w.querySelector('#a20-'+s).classList.toggle('on',s===q); });
+      w.querySelectorAll('.ed').forEach(function(e){ e.classList.toggle('on',e.id===edge); });
+      tape.innerHTML=S.map(function(c,k){ return '<span class="'+(k<i?'done':(k===i?'cur':''))+'">'+c.replace(/</g,'&lt;')+'</span>'; }).join('');
+    }
+    function reset(){ stop(); S=Array.from(inp.value); i=0; q='q0'; edge='a20-es'; ver.textContent=''; draw(); log.textContent='q0 — boshlang‘ich holat. q2 va q4 — qabul qiluvchi (ikki chiziqli) holatlar. «Belgi» ni bosing.'; }
+    function fin(ok,msg){ stop(); ver.innerHTML=ok?'<span style="color:#34D399">✔ QABUL QILINDI</span>':'<span style="color:#FB7185">✘ RAD ETILDI</span>'; log.textContent=msg; }
+    function step(){
+      if(q===null) return;
+      if(i>=S.length){ var ok=(q==='q2'||q==='q4'); edge=''; draw(); fin(ok,'Satr tugadi. Oxirgi holat: '+q+' ('+IZOH[q]+'). '+(ok?'Bu qabul qiluvchi holat → satr andozaga MOS.':'Bu qabul qiluvchi holat emas → satr andozaga mos EMAS.')); q=null; return; }
+      var c=S[i], r=d(q,c);
+      if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'» belgisi uchun '+old+' holatidan o‘tish yo‘q → avtomat «halokat» holatiga tushdi. Satr mos EMAS.'); q=null; return; }
+      log.textContent=q+' —«'+c+'»→ '+r[0]+'   ('+IZOH[r[0]]+')'; q=r[0]; edge=r[1]; i++; draw();
+    }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ Avto'; }
+    w.querySelector('.a20-s').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,650); });
+    w.querySelector('.a20-r').addEventListener('click',reset);
+    w.querySelectorAll('.a20-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.dataset.v; reset(); }); });
+    inp.addEventListener('input',reset); reset();
+  })();
+  </script>
+  <div class="w-py" data-title="Avtomatni Python’da yozamiz" data-stdin="-12,5" data-trace data-desc="Bu — yuqoridagi avtomatning o‘zi: o‘tishlar lug‘ati + bitta sikl. Natijani re.fullmatch bilan solishtiring.">
+  <script type="text/plain" class="kod">
+import re
+
+def sinf(c):
+    if c.isdigit(): return "raqam"
+    if c in "+-": return "ishora"
+    if c in ".,": return "ajratgich"
+    return "boshqa"
+
+OTISH = {("q0", "ishora"): "q1", ("q0", "raqam"): "q2",
+         ("q1", "raqam"): "q2", ("q2", "raqam"): "q2",
+         ("q2", "ajratgich"): "q3", ("q3", "raqam"): "q4",
+         ("q4", "raqam"): "q4"}
+QABUL = {"q2", "q4"}
+
+s = input()
+q = "q0"
+for c in s:
+    q = OTISH.get((q, sinf(c)))
+    if q is None:
+        break
+print("Avtomat:", "MOS" if q in QABUL else "MOS EMAS")
+print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "MOS EMAS")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Ochko‘z kvantifikator","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"Nechta element chiqadi?","o":["1 ta — butun satr","4 ta teg","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> ochko‘z: birinchi &lt; dan boshlab imkon qadar uzoqqa — oxirgi &gt; gacha boradi.","more":"Dangasa variant <code>&lt;.+?&gt;</code> 4 ta tegni alohida topadi."},
+   {"t":"findall va guruhlar","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"Andozada guruhlar bo‘lsa, findall butun moslikni emas, guruhlar kortejini qaytaradi.","more":"Butun moslik kerak bo‘lsa — <code>(?:…)</code> yoki <code>finditer</code> va <code>m.group(0)</code>."},
+   {"t":"\\w va o‘zbek harfi","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘ (U+2018) so‘z belgisi emas — \\w unga mos kelmaydi.","more":"Agar matnda ʻ (U+02BB) ishlatilsa, Python’dagi \\w uni harf deb oladi: «Bogʻbon» bitta so‘z bo‘ladi."},
+   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[] — hech narsa","['on']","['on', 'on']","Xato"],"a":0},"result":"<code>[]</code>","why":"Oddiy satrda <code>\"\\b\"</code> — backspace belgisi (kodi 8). Regex «backspace + on + backspace» ni qidiradi.","more":"<code>r\"\\bon\\b\"</code> yozilsa, <code>['on']</code> chiqadi."},
+   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","Xato"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"Oxirgi nuqtadan keyin ham bo‘lish bajariladi — oxirida bo‘sh satr qoladi.","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘z, raqam, sana" data-sub="20.2-mavzu">
+  <h2>So‘z, raqam, sana va belgilarni ajratish</h2>
+  <p class="lead-p">Matndan «nomli birliklar»ni ajratish — kompyuter lingvistikasining klassik masalasi (inglizchada <i>named entity recognition</i> ning eng sodda, qoidaga asoslangan shakli). Quyidagi jadval — sizning «andozalar kutubxonangiz».</p>
+  <div class="table-wrap"><div class="cap">20.3-jadval. O‘zbek matnlari uchun tayyor andozalar</div>
+  <table><thead><tr><th>Nima</th><th>Andoza</th><th>Topadi</th><th>Tuzoq (topmasligi kerak)</th></tr></thead><tbody>
+    <tr><td>So‘z</td><td><code>[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*</code></td><td>o‘zbek, ma’no, ko‘k-qizil</td><td>‘ chetdagi qo‘shtirnoq</td></tr>
+    <tr><td>Butun son</td><td><code>-?\d+</code></td><td>2025, -3</td><td>—</td></tr>
+    <tr><td>O‘nli son</td><td><code>-?\d+(?:[.,]\d+)?</code></td><td>3.5, -12,5</td><td>«1, 2, 3» (vergul+bo‘sh joy)</td></tr>
+    <tr><td>Ming ajratgichli son</td><td><code>\d{1,3}(?: \d{3})+</code></td><td>1 250 000</td><td>«2 ta 350»</td></tr>
+    <tr><td>Sana (raqamli)</td><td><code>\b\d{2}\.\d{2}\.\d{4}\b</code></td><td>25.09.2025</td><td>3.14159</td></tr>
+    <tr><td>Sana (matnli)</td><td><code>(\d{4})-yil (\d{1,2})-(yanvar|…|dekabr)</code></td><td>2025-yil 5-oktabrda</td><td>«5-sinf»</td></tr>
+    <tr><td>Vaqt</td><td><code>\b([01]?\d|2[0-3]):[0-5]\d\b</code></td><td>18:30, 9:05</td><td>25:70</td></tr>
+    <tr><td>Telefon</td><td><code>(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code></td><td>+998 90 123 45 67, (91) 234-56-78</td><td>—</td></tr>
+    <tr><td>Email</td><td><code>[\w.+-]+@[\w-]+(?:\.[\w-]+)+</code></td><td>info@adu.uz</td><td>«@andijon»</td></tr>
+    <tr><td>Hashtag / mention</td><td><code>#\w+</code> / <code>@\w+</code></td><td>#FutbolUz, @adu_uz</td><td>email ichidagi @</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><b>O‘zbek tiliga xos nozikliklar.</b> 1) Sonlarda kasr ajratgichi sifatida ko‘pincha <b>vergul</b> yoziladi (3,5 kg), dasturlashda esa nuqta. 2) Katta sonlar bo‘sh joy bilan guruhlanadi (1 250 000 so‘m). 3) Sanalar ko‘pincha <b>qo‘shimcha</b> bilan keladi: «5-oktabrda», «2025-yilgacha» — andozada so‘z oxirini <code>\b</code> bilan qattiq yopmang. 4) Tartib son defis bilan yoziladi: «5-sinf», «2-kurs» — bu sana emas!</div>
+
+  <h3>Namunaviy topshiriq 4. Mini «NER»: bir matndan hammasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Andozalar lug‘ati</div><p>Har bir tur uchun nom va andoza: <code>{"SANA": r"…", "VAQT": r"…", …}</code>. Tartib muhim: avval «katta» tuzilmalar (telefon, sana), keyin «kichik» (son).</p></li>
+    <li><div class="st-title">Topilganini «bo‘yash»</div><p>Bir bo‘lak ikki marta olinmasligi uchun topilgan joyni <code>re.sub</code> bilan bo‘sh joyga almashtiramiz (uzunlik saqlanadi).</p></li>
+    <li><div class="st-title">Pozitsiya bo‘yicha saralash</div><p>Natijalar matndagi tartibda chiqishi uchun <code>(start, tur, qiymat)</code> kortejlarini saralaymiz.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: nomli birliklar" data-stdin="Final 25.09.2025 kuni 18:30 da. Chipta 45 000 so‘m, tel: +998 90 123 45 67, info@futbol.uz #FutbolUz" data-trace data-desc="Matnga yangi birliklar qo‘shing va natijani kuzating.">
+  <script type="text/plain" class="kod">
+import re
+ANDOZA = [
+    ("TELEFON", r"(?:\+?998[\s-]?)?\(?\d{2}\)?[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}"),
+    ("EMAIL",   r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
+    ("SANA",    r"\b\d{2}\.\d{2}\.\d{4}\b"),
+    ("VAQT",    r"\b(?:[01]?\d|2[0-3]):[0-5]\d\b"),
+    ("PUL",     r"(?:\d{1,3}(?: \d{3})+|\d+) ?so‘m"),
+    ("HASHTAG", r"#\w+"),
+    ("SON",     r"-?\d+(?:[.,]\d+)?"),
+]
+matn = input()
+ish = matn
+topilgan = []
+for tur, p in ANDOZA:
+    for m in re.finditer(p, ish):
+        topilgan.append((m.start(), tur, m.group()))
+    ish = re.sub(p, lambda m: " " * len(m.group()), ish)
+for start, tur, qiymat in sorted(topilgan):
+    print(f"{tur:8} {qiymat}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq. Barchasida <code>import re</code> dan foydalaning. Har bir andozani avval arkadada sinab, keyin Python’ga ko‘chirish tavsiya etiladi.</p>
+
+  <div class="w-py" data-title="1. Sonlar va yig‘indi" data-desc="Matndagi barcha butun sonlarni (manfiylarini ham: «-5») toping. Ikki qator: «Sonlar: …» (bo‘sh joy bilan; son bo‘lmasa — bo‘sh) va «Yig‘indi: S»." data-stdin="2025-yilda 12 ta guruh, harorat -5 daraja">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Do‘konda 12 ta olma va 7 ta nok bor","out":"Sonlar: 12 7\nYig‘indi: 19"},{"in":"Harorat -5 daraja, ertaga 3","out":"Sonlar: -5 3\nYig‘indi: -2","nom":"manfiy"},{"in":"Hech narsa yo‘q","out":"Sonlar:\nYig‘indi: 0","nom":"son yo‘q"},{"in":"100 dan 1 ayirsak 99","out":"Sonlar: 100 1 99\nYig‘indi: 200"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+sonlar = [int(x) for x in re.findall(r"-?\d+", matn)]
+print("Sonlar:", " ".join(str(x) for x in sonlar))
+print("Yig‘indi:", sum(sonlar))
+  </script></div>
+
+  <div class="w-py" data-title="2. Sanani ISO formatga" data-desc="Matndagi barcha «kk.oo.yyyy» sanalarni «yyyy-oo-kk» (ISO 8601) ko‘rinishiga almashtiring, qolgan matn o‘zgarmasin. re.sub va guruhlardan foydalaning." data-stdin="Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.","out":"Ariza 2025-09-05 da berildi, javob 2025-09-12 gacha."},{"in":"Pi soni 3.14159 ga teng","out":"Pi soni 3.14159 ga teng","nom":"sana emas"},{"in":"Muddat: 31.12.2025.","out":"Muddat: 2025-12-31.","nom":"oxirida nuqta"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+print(re.sub(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", r"\3-\2-\1", matn))
+  </script></div>
+
+  <div class="w-py" data-title="3. Telefon raqamlarini normallash" data-desc="Matndan O‘zbekiston telefon raqamlarini toping (+998 bilan yoki usiz; bo‘sh joy, defis, qavslar bilan) va har birini alohida qatorda «+998XXXXXXXXX» ko‘rinishida chiqaring. Raqam bo‘lmasa — «Raqam topilmadi»." data-stdin="Murojaat: +998 90 123 45 67 yoki (91) 234-56-78.">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Murojaat: +998 90 123 45 67 yoki (91) 234-56-78.","out":"+998901234567\n+998912345678"},{"in":"Tel: 93-555-44-33, 998 97 1112233","out":"+998935554433\n+998971112233"},{"in":"Telefonim yo‘q","out":"Raqam topilmadi"},{"in":"+998-88-777-66-55 ga qo‘ng‘iroq qiling","out":"+998887776655"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+TEL = r"(?<!\d)(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})(?!\d)"
+raqamlar = ["+998" + "".join(g) for g in re.findall(TEL, matn)]
+print("\n".join(raqamlar) if raqamlar else "Raqam topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="4. Email va hashtaglar" data-desc="Matndan avval barcha email manzillarni («Email: …»), keyin barcha hashtaglarni («Hashtag: …») alohida qatorlarda chiqaring. Hashtagda harf, raqam, _ bo‘lishi mumkin. Email ichidagi @ mention emas!" data-stdin="Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025","out":"Email: info@adu.uz\nEmail: rektor.yordamchi@adu.uz\nHashtag: #ADU\nHashtag: #Andijon2025"},{"in":"#talaba_hayoti va #IT haqida","out":"Hashtag: #talaba_hayoti\nHashtag: #IT","nom":"faqat hashtag"},{"in":"Pochta: test.user+uz@mail.co.uz","out":"Email: test.user+uz@mail.co.uz","nom":"murakkab domen"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+for e in re.findall(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+", matn):
+    print("Email:", e)
+for h in re.findall(r"#\w+", matn):
+    print("Hashtag:", h)
+  </script></div>
+
+  <div class="w-py" data-title="5. O‘zbek so‘zlari: regex tokenizator" data-desc="Faqat so‘zlarni (lotin harflari, ichida apostrof yoki defis bo‘lishi mumkin) ajrating. Ikki qator: «Soni: n» va so‘zlar « | » bilan. Raqamlar so‘z emas." data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!","out":"Soni: 6\nO‘g‘lim | ma’ruzani | yil | ko‘k-qizil | daftarga | yozdi"},{"in":"'Salom', — dedi u.","out":"Soni: 3\nSalom | dedi | u","nom":"chetdagi apostrof"},{"in":"Oʻzbekiston g'alabasi","out":"Soni: 2\nOʻzbekiston | g'alabasi","nom":"turli apostroflar"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+sozlar = re.findall(r"[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*", matn)
+print("Soni:", len(sozlar))
+print(" | ".join(sozlar))
+  </script></div>
+
+  <div class="w-py" data-title="6. Pul summalari" data-desc="Matndagi barcha «… so‘m» summalarini toping (son bo‘sh joy bilan guruhlangan bo‘lishi mumkin: «1 250 000 so‘m»; son bilan «so‘m» orasida bo‘sh joy bo‘lmasligi ham mumkin). «Jami: S so‘m» deb chiqaring." data-stdin="Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m","out":"Jami: 1269500 so‘m"},{"in":"2 ta kitob 350 so‘mdan","out":"Jami: 350 so‘m","nom":"son so‘mga tegishli emas"},{"in":"Bepul","out":"Jami: 0 so‘m"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+summalar = re.findall(r"(\d{1,3}(?: \d{3})+|\d+) ?so‘m", matn)
+print("Jami:", sum(int(s.replace(" ", "")) for s in summalar), "so‘m")
+  </script></div>
+
+  <div class="w-py" data-title="7. Matnli sanalar" data-desc="«2025-yil 5-sentabr» ko‘rinishidagi sanalarni (oy nomidan keyin qo‘shimcha bo‘lishi mumkin: «5-sentabrda») toping va har birini «05.09.2025» ko‘rinishida alohida qatorda chiqaring. Topilmasa — «Sana yo‘q»." data-stdin="Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.">
+  <script type="text/plain" class="kod">
+import re
+OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
+         "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.","out":"05.09.2025\n12.09.2025"},{"in":"Mustaqillik 1991-yil 31-avgustda e’lon qilingan.","out":"31.08.1991"},{"in":"U 5-sinfda o‘qiydi","out":"Sana yo‘q","nom":"tartib son — sana emas"},{"in":"Muddat: 2026-yil 1-may","out":"01.05.2026"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
+         "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
+matn = input()
+p = r"(\d{4})-yil (\d{1,2})-(" + "|".join(OYLAR) + ")"
+topildi = re.findall(p, matn)
+for yil, kun, oy in topildi:
+    print(f"{int(kun):02d}.{OYLAR.index(oy) + 1:02d}.{yil}")
+if not topildi:
+    print("Sana yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="8. Avtomobil raqamini tekshirish" data-desc="Davlat raqami kiritiladi. «01 A 123 BC» ko‘rinishi (2 raqam, harf, 3 raqam, 2 harf) — «Jismoniy shaxs», «01 123 ABC» (2 raqam, 3 raqam, 3 harf) — «Yuridik shaxs», boshqasi — «Noto‘g‘ri». Harflar — faqat katta lotin harflari. re.fullmatch dan foydalaning." data-stdin="60 A 777 AA">
+  <script type="text/plain" class="kod">
+import re
+raqam = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"60 A 777 AA","out":"Jismoniy shaxs"},{"in":"01 123 ABC","out":"Yuridik shaxs"},{"in":"60 a 777 aa","out":"Noto‘g‘ri","nom":"kichik harflar"},{"in":"60 A 7777 AA","out":"Noto‘g‘ri","nom":"4 raqam"},{"in":"60 A 777 AA 1","out":"Noto‘g‘ri","nom":"ortiqcha qism (fullmatch!)"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+raqam = input()
+if re.fullmatch(r"\d{2} [A-Z] \d{3} [A-Z]{2}", raqam):
+    print("Jismoniy shaxs")
+elif re.fullmatch(r"\d{2} \d{3} [A-Z]{3}", raqam):
+    print("Yuridik shaxs")
+else:
+    print("Noto‘g‘ri")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>"\d+"</code> raw stringsiz</td><td>ko‘pincha ishlaydi, lekin <code>"\b"</code> da jim buziladi (SyntaxWarning)</td><td>har doim <code>r"…"</code></td></tr>
+    <tr><td>nuqtani ekranlamaslik: <code>\d{2}.\d{2}</code></td><td>«12-05», «12a05» ham sana bo‘lib qoladi</td><td><code>\d{2}\.\d{2}</code></td></tr>
+    <tr><td>findall’da kerakmas guruh</td><td>butun moslik o‘rniga faqat guruh qaytadi</td><td><code>(?:…)</code></td></tr>
+    <tr><td><code>re.search</code> bilan validatsiya</td><td>«abc12345» ham «5 xonali son» deb o‘tadi</td><td><code>re.fullmatch</code></td></tr>
+    <tr><td><code>m.group()</code> ni None ustida chaqirish</td><td><code>AttributeError: 'NoneType'…</code></td><td>avval <code>if m:</code></td></tr>
+    <tr><td><code>.+</code> bilan «orasidagi»ni olish</td><td>ochko‘zlik tufayli birinchi va oxirgi chegara orasidagi hammasi olinadi</td><td><code>.+?</code> yoki <code>[^&gt;]+</code></td></tr>
+    <tr><td><code>\w</code> bilan o‘zbek so‘zlari</td><td>o‘, g‘ dagi ‘ da so‘z bo‘linadi</td><td>apostrofni andozaga aniq qo‘shing</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: vaqt va sana" data-desc="Dastur matndagi vaqtlarni (SS:DD) va sanalarni (kk.oo.yyyy) ajratib, «Vaqt: …» va «Sana: …» qatorlarini (topilish tartibida) chiqarishi kerak. 4 ta xatoni toping." data-stdin="Uchrashuv 12.05.2025 kuni 14:30 da, 9:05 da emas.">
+  <script type="text/plain" class="kod">
+import re
+matn = input()
+for v in re.findall("\b\d{1,2}:\d{2}\b", matn):
+    print("Vaqt:", v)
+for s in re.findall(r"(\d{2}).(\d{2}).(\d{4})", matn):
+    print("Sana:", s)
+m = re.search(r"\d{2}\.\d{2}\.\d{5}", matn)
+print("Birinchi sana yili:", m.group()[-4:])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Uchrashuv 12.05.2025 kuni 14:30 da, 9:05 da emas.","out":"Vaqt: 14:30\nVaqt: 9:05\nSana: 12.05.2025\nBirinchi sana yili: 2025"},{"in":"Tug‘ilgan kun: 01.01.2007, soat 7:15","out":"Vaqt: 7:15\nSana: 01.01.2007\nBirinchi sana yili: 2007"}]</script>
+  <script type="text/plain" class="yechim">
+import re
+matn = input()
+for v in re.findall(r"\b\d{1,2}:\d{2}\b", matn):
+    print("Vaqt:", v)
+for s in re.findall(r"\d{2}\.\d{2}\.\d{4}", matn):
+    print("Sana:", s)
+m = re.search(r"\d{2}\.\d{2}\.(\d{4})", matn)
+if m:
+    print("Birinchi sana yili:", m.group(1))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: bank SMS parseri 💳</h3>
+    <p>Moliyaviy ilova foydalanuvchining bank SMS’laridan avtomatik xarajatlar jadvali tuzmoqchi. Bir qator SMS kiritiladi (format o‘ylab topilgan, lekin haqiqiysiga o‘xshash):</p>
+    <pre class="code">Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS</pre>
+    <p>Dastur 7 qator chiqarsin: <span class="xp">+70 XP</span></p>
+    <pre class="code">Karta: *4417
+Sana: 2025-11-15
+Vaqt: 14:32
+Amal: Xarid
+Summa: 125000.00
+Joy: KORZINKA ANDIJON
+Balans: 1234567.89</pre>
+    <p>Qoidalar: summa va balansdagi bo‘sh joylar olib tashlanadi; joy — «UZS, » dan keyin nuqtagacha; joy bo‘lmasa (masalan, «To‘ldirish» amalida) — «Joy: —». Amal — vaqt va summa orasidagi so‘z(lar). SMS formatga mos kelmasa — faqat «Format noma’lum».</p>
+    <p><b>Maslahat:</b> bitta katta andoza o‘rniga bir nechta kichik <code>re.search</code> yozing va har birida nomli guruhdan foydalaning. Avval «Format noma’lum» holatini tekshiring: sana-vaqt-amal-summa qismi topilmasa — chiqish.</p>
+    <div class="w-py" data-title="Bank SMS parseri" data-stdin="Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS" data-rows="16">
+    <script type="text/plain" class="kod">
+import re
+sms = input()
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS","out":"Karta: *4417\nSana: 2025-11-15\nVaqt: 14:32\nAmal: Xarid\nSumma: 125000.00\nJoy: KORZINKA ANDIJON\nBalans: 1234567.89"},{"in":"Karta *0921: 01.12.2025 09:05 To‘ldirish 500 000.00 UZS. Balans: 1 734 567.89 UZS","out":"Karta: *0921\nSana: 2025-12-01\nVaqt: 09:05\nAmal: To‘ldirish\nSumma: 500000.00\nJoy: —\nBalans: 1734567.89","nom":"joysiz"},{"in":"Karta *7788: 31.12.2025 23:59 Naqd yechish 1 000 000.00 UZS, BANKOMAT ADU. Balans: 85 000.50 UZS","out":"Karta: *7788\nSana: 2025-12-31\nVaqt: 23:59\nAmal: Naqd yechish\nSumma: 1000000.00\nJoy: BANKOMAT ADU\nBalans: 85000.50","nom":"ikki so‘zli amal"},{"in":"Salom! Ertaga uchrashamizmi?","out":"Format noma’lum"}]</script>
+    <script type="text/plain" class="yechim">
+import re
+sms = input()
+asosiy = re.search(r"(?P<kun>\d{2})\.(?P<oy>\d{2})\.(?P<yil>\d{4}) (?P<vaqt>\d{2}:\d{2}) (?P<amal>\D+?) (?P<summa>\d[\d ]*\.\d{2}) UZS", sms)
+if not asosiy:
+    print("Format noma’lum")
+else:
+    karta = re.search(r"Karta (\*\d{4})", sms)
+    joy = re.search(r"UZS, ([^.]+)\.", sms)
+    balans = re.search(r"Balans: ([\d ]+\.\d{2})", sms)
+    print("Karta:", karta.group(1) if karta else "—")
+    print(f"Sana: {asosiy['yil']}-{asosiy['oy']}-{asosiy['kun']}")
+    print("Vaqt:", asosiy["vaqt"])
+    print("Amal:", asosiy["amal"])
+    print("Summa:", asosiy["summa"].replace(" ", ""))
+    print("Joy:", joy.group(1) if joy else "—")
+    print("Balans:", balans.group(1).replace(" ", "") if balans else "—")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Hisobot shakli" data-sub="Topshirish">
+  <h2>Laboratoriya hisoboti</h2>
+  <ul class="checklist">
+    <li data-pts="10">Titul, ish maqsadi, 20.1–20.2-jadvallar asosida qisqa nazariy qism</li>
+    <li data-pts="15">Regex arkadasi tajribalari: 4 ta savolga javob va skrinshotlar</li>
+    <li data-pts="15">Son tanuvchi avtomat: 5 ta satr uchun holatlar ketma-ketligi jadvali (q0 → …)</li>
+    <li data-pts="30">8 ta mustaqil topshiriq kodi va 🧪 natijalari skrinshoti</li>
+    <li data-pts="20">Boss level: bank SMS parseri + o‘zingiz o‘ylab topgan yana 2 ta SMS formati</li>
+    <li data-pts="10">Xulosa: regex qachon qulay, qachon oddiy kod (yoki tokenizator) yaxshiroq</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qaysi andoza «25.09.2025» ga mos, lekin «25-09-2025» ga mos emas?","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"Ekranlangan nuqta faqat nuqtaga mos; ekranlanmagan . esa defisga ham mos keladi."},
+   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"Bitta guruh bo‘lsa, findall shu guruh qiymatlari ro‘yxatini qaytaradi."},
+   {"q":"Foydalanuvchi kiritgan pochta indeksi aynan 6 ta raqam ekanini qaysi funksiya to‘g‘ri tekshiradi?","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"search va match satrning bir qismiga mos kelsa ham True beradi («1234567» yoki «170100a»)."},
+   {"q":"Har qanday muntazam ifodani tanuvchi qurilma qaysi?","o":["Chekli avtomat","Stek","Ikkilik daraxt","Xesh-jadval"],"a":0,"e":"Klini teoremasi: muntazam tillar sinfi aynan chekli avtomatlar taniydigan tillar sinfi bilan bir xil."},
+   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 va \\2 — birinchi va ikkinchi guruhga havola; ular o‘rin almashadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Muntazam ifoda nima va u matnni qayta ishlashda qanday vazifalarni bajaradi?</summary><p>Satrlar to‘plamini tavsiflovchi andoza. U izlash (search, findall), ajratish (guruhlar), almashtirish (sub), bo‘lish (split) va tekshirish (fullmatch) uchun ishlatiladi.</p></details>
+    <details class="qa"><summary><code>*</code>, <code>+</code>, <code>?</code> va <code>{n,m}</code> kvantifikatorlarining farqi nimada?</summary><p>* — 0 yoki ko‘p, + — 1 yoki ko‘p, ? — 0 yoki 1, {n,m} — n dan m gacha marta takrorlanish.</p></details>
+    <details class="qa"><summary>Ochko‘z va dangasa kvantifikatorlar qanday farqlanadi?</summary><p>Ochko‘z (.+) imkon qadar ko‘p belgini oladi, dangasa (.+?) — imkon qadar kam. «&lt;b&gt;x&lt;/b&gt;» da &lt;.+&gt; butun satrni, &lt;.+?&gt; esa har bir tegni alohida oladi.</p></details>
+    <details class="qa"><summary>Guruhlar nima uchun kerak? Nomli guruhga misol keltiring.</summary><p>Topilgan bo‘lakning qismlarini alohida olish, qayta ishlatish (\1) va almashtirishda tartibini o‘zgartirish uchun. <code>(?P&lt;yil&gt;\d{4})</code> → <code>m["yil"]</code>.</p></details>
+    <details class="qa"><summary>search, match va fullmatch farqi nimada?</summary><p>search — satrning istalgan joyidan; match — faqat boshidan; fullmatch — butun satr andozaga mos bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Nega <code>\w+</code> o‘zbek so‘zlarini noto‘g‘ri ajratadi va buni qanday tuzatish mumkin?</summary><p>o‘ va g‘ dagi ‘ (U+2018) so‘z belgisi emas. Andozaga apostrof variantlarini aniq qo‘shish kerak: <code>[A-Za-z]+(?:['‘’ʻʼ`][A-Za-z]+)*</code> yoki matnni ʻ (U+02BB) ga normallash.</p></details>
+    <details class="qa"><summary>Chekli avtomat qanday tuzilgan va satrni qanday «qabul qiladi»?</summary><p>Holatlar to‘plami, boshlang‘ich holat, qabul qiluvchi holatlar va o‘tish funksiyasidan iborat. Satr belgi-belgi o‘qiladi, har belgida bitta o‘tish bajariladi; oxirida qabul qiluvchi holatda bo‘lsa — satr qabul qilinadi.</p></details>
+    <details class="qa"><summary>O‘zbek matnlaridan son va sanalarni ajratishda qanday o‘ziga xosliklar bor?</summary><p>Kasr ajratgichi vergul bo‘lishi, minglar bo‘sh joy bilan guruhlanishi, sanalarga qo‘shimcha qo‘shilishi (5-oktabrda), tartib sonlar defis bilan yozilishi (5-sinf) hisobga olinadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«O‘zbek tilidagi matnlarni qayta ishlash algoritmlarining o‘ziga xos xususiyatlari»</b> (6 soat). Variantingiz bo‘yicha muntazam ifodalarga asoslangan dastur yozing, kamida 10 ta «topilishi kerak» va 5 ta «tuzoq» misoldan iborat sinov jadvalini tuzing hamda o‘zbek yozuviga xos qiyinchiliklarni tahlil qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Lotin va kirill yozuvidagi o‘zbek so‘zlarini ajratuvchi andozalar va kirill → lotin transliteratori (ш → sh, ў → o‘, ғ → g‘…).",
+   "Matnli sanalarning barcha shakllari: «5-sentabr», «2025-yil 5-sentabr», «5 sentabr 2025», «sentabrning 5-kuni» → yagona format.",
+   "Sonlarni so‘z bilan yozilganini ajratish: «o‘n besh», «ikki yuz o‘ttiz» → 15, 230 (regex + lug‘at).",
+   "O‘zbek ismi-sharifini ajratish: familiya (-ov, -ova, -yev, -yeva), ism, otasining ismi (o‘g‘li, qizi).",
+   "Manzillarni ajratish: viloyat, tuman, ko‘cha, uy raqami («Andijon sh., Navoiy ko‘chasi, 12-uy»).",
+   "Pul summalari: «15 ming so‘m», «1,5 mln so‘m», «2 500 000 so‘m», «$120» → so‘mdagi yagona son.",
+   "Telegram post tahlili: hashtag, mention, havola, emoji va telefonlarni ajratib, har bir tur bo‘yicha statistika.",
+   "Hujjat rekvizitlari: buyruq raqami («№ 125-Q»), sana, pasport seriyasi («AB 1234567») va JShShIR (14 raqam) ni ajratish va tekshirish.",
+   "Qo‘shimchali so‘zlardan o‘zakni ajratish: «-lar», «-ning», «-ga», «-da», «-dan» qo‘shimchalarini regex bilan topish.",
+   "Imlo xatolarini topish: «o'» o‘rniga «o» (ozbek), tutuqning tushib qolishi (talim), qo‘sh undosh xatolari uchun andozalar.",
+   "Bank va operator SMS’larining 5 xil formati uchun universal parser va natijalarni CSV ko‘rinishida chiqarish.",
+   "Ob-havo matnidan harorat (+12°C, -3 daraja), vaqt oralig‘i (12:00–15:00) va hodisalar (yomg‘ir, qor) ni ajratish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Andozalar variant shartidagi barcha shakllarni to‘g‘ri topadi</td><td>2</td></tr>
+    <tr><td>Sinov jadvali: ≥ 10 ijobiy va ≥ 5 «tuzoq» misol</td><td>1</td></tr>
+    <tr><td>O‘zbek yozuviga xos muammolar tahlili (apostrof, qo‘shimcha, vergul…)</td><td>1</td></tr>
+    <tr><td>Kod sifati, izohlar, kamida bitta andoza uchun chekli avtomat chizmasi</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Regex — matn uchun til</b>Belgi sinflari, kvantifikatorlar, guruhlar va langarlar bilan istalgan «shakl» tasvirlanadi.</div>
+    <div><b>Har doim r"…"</b>Raw string teskari chiziqlarni saqlaydi; \b, \d, \. aynan regex’ga yetib boradi.</div>
+    <div><b>To‘g‘ri funksiya</b>findall — hammasi, search — birinchisi, fullmatch — validatsiya, sub — almashtirish.</div>
+    <div><b>Guruhlar — maydonlar</b>(?P&lt;nom&gt;…) bilan erkin matn tuzilmali ma’lumotga aylanadi.</div>
+    <div><b>O‘zbek matni</b>\w ga ishonmang: apostrof, vergulli kasr, bo‘sh joyli minglar, qo‘shimchali sanalarni hisobga oling.</div>
+    <div><b>Regex = avtomat</b>Har bir muntazam ifoda ortida holatlar va o‘tishlardan iborat chekli avtomat turadi.</div>
+    <div><b>Tuzoqlar bilan sinang</b>Andoza nafaqat kerakli narsani topishi, balki keraksizini topmasligi ham kerak.</div>
+  </div>
+</section>

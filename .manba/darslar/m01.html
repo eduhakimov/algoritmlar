@@ -1,0 +1,549 @@
+<!--meta
+{
+  "lead": "Telefoningiz «salom» deb yozishingiz bilan keyingi so‘zni taklif qiladi, Google Translate gapni bir zumda tarjima qiladi, imlo tekshirgich xatoni qizil chiziq bilan belgilaydi. Bularning barchasi ortida bitta tushuncha turadi — <b>algoritm</b>. Bu darsda algoritm nima ekanini, uning turlarini va har qanday haqiqiy algoritm ega bo‘lishi shart bo‘lgan <b>to‘rtta xossa</b>ni o‘rganasiz. Pikselli robotga buyruq berib, birinchi algoritmlaringizni shu sahifaning o‘zida tuzasiz.",
+  "goals": [
+    "algoritm tushunchasini ta’riflab, uning informatika va kompyuter lingvistikasidagi o‘rnini misollar bilan tushuntira olasiz",
+    "ijrochi va ijrochining buyruqlar tizimi (IBT) tushunchalarini farqlay olasiz",
+    "chiziqli, tarmoqlanuvchi, takrorlanuvchi va aralash algoritmlarni ajrata olasiz hamda algoritmlarni boshqa belgilar bo‘yicha tasniflay olasiz",
+    "aniqlik, diskretlik, natijaviylik va ommaviylik xossalarini misolda tekshira olasiz",
+    "xossasi buzilgan «algoritm»ni topib, uni to‘g‘rilay olasiz",
+    "so‘z va gaplar ustida bajariladigan eng sodda algoritmlarni Python’da ishga tushira olasiz"
+  ],
+  "z": "Game start: algoritm",
+  "pyto": "Salom! Men 👾 Piksel — algoritmlar olamidagi yo‘ldoshingiz. Bu fanda biz sonlar bilan emas, ko‘proq <b>so‘zlar, gaplar va matnlar</b> bilan o‘ynaymiz — axir siz bo‘lajak kompyuter lingvistisiz. Kod bloklarini bemalol o‘zgartiring: <b>↺ Asl kod</b> hammasini joyiga qaytaradi."
+}
+-->
+<div class="hook"><b class="q">Nega telefon «kitob» so‘zidan keyin «o‘qish»ni taklif qiladi?</b><p>Klaviatura sizning fikringizni o‘qimaydi. U juda aniq qoidalar ketma-ketligini bajaradi: oxirgi yozilgan so‘zni oladi, o‘z lug‘atida shu so‘zdan keyin eng ko‘p kelgan so‘zlarni qidiradi, ularni chastotasi bo‘yicha tartiblaydi va birinchi uchtasini ekranga chiqaradi. Har safar, har bir foydalanuvchi uchun — xuddi shu qadamlar. Mana shu qadamlar ketma-ketligi <b>algoritm</b> deyiladi. Bugun o‘yin boshlanadi: <b>PRESS START</b> 🎮</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atama ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Algoritm (algorithm)","d":"Qo‘yilgan masalani yechish uchun ijrochi bajarishi kerak bo‘lgan aniq, cheklangan sondagi buyruqlar ketma-ketligi."},
+   {"t":"Ijrochi (executor)","d":"Algoritmni bajaruvchi: inson, robot, kompyuter, dastur. Ijrochi faqat o‘ziga tanish buyruqlarni bajara oladi."},
+   {"t":"IBT — ijrochining buyruqlar tizimi","d":"Ijrochi tushunadigan va bajara oladigan barcha buyruqlar to‘plami. Robot uchun: «oldinga», «chapga», «o‘ngga», «ol»."},
+   {"t":"Dastur (program)","d":"Algoritmning kompyuter tushunadigan til (masalan, Python) da yozilgan ko‘rinishi."},
+   {"t":"Chiziqli algoritm","d":"Buyruqlar yozilgan tartibda, hech qanday shartsiz, bittadan bir marta bajariladi."},
+   {"t":"Tarmoqlanuvchi algoritm","d":"Shartga qarab ikki yoki undan ortiq yo‘ldan biri tanlanadi (AGAR … U HOLDA … AKS HOLDA)."},
+   {"t":"Takrorlanuvchi (siklik) algoritm","d":"Ba’zi buyruqlar bir necha marta takrorlanadi: masalan, so‘zning har bir harfi uchun bir xil amal."},
+   {"t":"Diskretlik","d":"Algoritm alohida, aniq ajratilgan qadamlardan iborat bo‘lishi; keyingi qadam oldingisi tugagach boshlanadi."},
+   {"t":"Natijaviylik","d":"Algoritm chekli qadamdan keyin albatta tugashi va natija (yoki «yechim yo‘q» degan javob) berishi."},
+   {"t":"Ommaviylik","d":"Algoritm bitta emas, bir turdagi masalalarning butun sinfi uchun — turli kiruvchi ma’lumotlar bilan ishlashi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Algoritm tushunchasi" data-sub="1.1-mavzu">
+  <h2>Algoritm tushunchasi va uning informatika fanidagi o‘rni</h2>
+  <p class="lead-p">Har kuni siz o‘nlab algoritmlarni bajarasiz: choy damlaysiz, metroda bekat almashtirasiz, Payme’da to‘lov qilasiz. Hammasida bir xil narsa bor: <b>maqsad</b>, <b>boshlang‘ich holat</b> va maqsadga olib boruvchi <b>qadamlar ketma-ketligi</b>.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Algoritm</strong> — ijrochi uchun qo‘yilgan masalani yechishga qaratilgan, aniq belgilangan va chekli sondagi buyruqlar (amallar) ketma-ketligi. Algoritm kiruvchi ma’lumotlarni (<i>input</i>) chiquvchi natijaga (<i>output</i>) aylantiradi.</p></div>
+
+  <h3>So‘zning kelib chiqishi: al-Xorazmiy</h3>
+  <p>«Algoritm» so‘zi buyuk vatandoshimiz, IX asrda yashagan olim <b>Muhammad ibn Muso al-Xorazmiy</b> nomidan kelib chiqqan. Uning hind raqamlari bilan hisoblash haqidagi risolasi XII asrda lotin tiliga tarjima qilinib, «Algoritmi de numero Indorum» («Al-Xorazmiy hind hisobi haqida») deb atalgan. Yevropada «algoritmi» so‘zi asta-sekin «o‘nlik sanoq tizimida hisoblash qoidalari», keyinchalik esa umuman «aniq qoidalar ketma-ketligi» ma’nosini oldi. «Algebra» so‘zi ham al-Xorazmiyning boshqa kitobi nomidagi «al-jabr» so‘zidan olingan.</p>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Eng qadimgi algoritmlardan biri — ikki sonning eng katta umumiy bo‘luvchisini topuvchi <b>Evklid algoritmi</b> (miloddan avvalgi III asr). U bugun ham kriptografiyada ishlatiladi. Demak, algoritm kompyuterdan ancha oldin paydo bo‘lgan!</p></div>
+
+  <h3>Ijrochi va uning buyruqlar tizimi</h3>
+  <p>Algoritm doim kimgadir yoki nimagadir mo‘ljallanadi. Bu — <b>ijrochi</b>. Ijrochi faqat o‘zining <b>buyruqlar tizimi</b>dagi (IBT) buyruqlarni bajara oladi. Siz do‘stingizga «Chorsu bozoriga bor» deysiz va u boradi. Lekin Yandex Go haydovchisi ilovasiga «bozorga» deb yozish yetmaydi — unga aniq manzil yoki xaritadagi nuqta kerak. Kompyuter esa yanada «qaysar» ijrochi: u faqat dasturlash tilidagi buyruqlarni tushunadi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🧑</div><h4>Inson</h4><p>Keng IBT: «choy damla», «matnni tahrir qil». Noaniq buyruqni ham taxmin qilib bajaradi.</p></div>
+    <div class="feature"><div class="ic">🤖</div><h4>Robot</h4><p>Tor IBT: «oldinga», «buril», «ol». IBTda yo‘q buyruqni bajarolmaydi.</p></div>
+    <div class="feature"><div class="ic">💻</div><h4>Kompyuter</h4><p>IBT — protsessor buyruqlari. Biz unga Python kabi tillar orqali buyruq beramiz.</p></div>
+  </div>
+
+  <h3>Laboratoriya: piksel-robotga algoritm tuzing</h3>
+  <p>Quyidagi 8-bit robotning IBT’si atigi to‘rtta buyruqdan iborat: <b>⬆ OLDINGA</b> (bir katak), <b>↺ CHAPGA</b> (joyida 90° chapga burilish), <b>↻ O‘NGGA</b> (90° o‘ngga) va <b>✋ OL</b> (turgan katakdagi harfni olish). Vazifa — harflarni kerakli tartibda yig‘ib, berilgan <b>so‘zni</b> hosil qilish. Buyruqlarni tugmalar bilan qo‘shing va <b>▶ BAJAR</b>ni bosing. Robot to‘siqqa yoki maydon chetiga urilsa, ijrochi «buyruqni bajara olmayman» deydi — xuddi haqiqiy kompyuter kabi.</p>
+  <div class="card" id="m01-robot">
+    <style>
+      #m01-robot{background:#1D2B53;border:4px solid #000;box-shadow:0 0 0 4px #FFEC27,8px 8px 0 4px rgba(0,0,0,.45);color:#FFF1E8}
+      #m01-robot .m01-px{font-family:'Press Start 2P',monospace;font-size:.62rem;letter-spacing:0;line-height:1.7}
+      #m01-robot .m01-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+      #m01-robot .m01-lv{display:flex;gap:6px}
+      #m01-robot button{font-family:'Press Start 2P',monospace;font-size:.58rem;padding:8px 10px;border:3px solid #000;background:#29ADFF;color:#000;cursor:pointer;box-shadow:3px 3px 0 #000}
+      #m01-robot button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #000}
+      #m01-robot button.on{background:#FFEC27}
+      #m01-robot button.cmd{background:#00E436}
+      #m01-robot button.red{background:#FF004D;color:#FFF1E8}
+      #m01-robot button.go{background:#FFA300}
+      #m01-robot .m01-wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+      @media (max-width:700px){#m01-robot .m01-wrap{grid-template-columns:1fr}}
+      #m01-robot canvas{width:100%;max-width:480px;image-rendering:pixelated;border:3px solid #000;background:#000;display:block}
+      #m01-robot .m01-prog{min-height:92px;background:#000;border:3px solid #5F574F;padding:8px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+      #m01-robot .m01-chip{font-family:'Press Start 2P',monospace;font-size:.52rem;padding:5px 6px;background:#7E2553;color:#FFF1E8;border:2px solid #000}
+      #m01-robot .m01-chip.cur{background:#FFEC27;color:#000}
+      #m01-robot .m01-cmds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #m01-robot .m01-msg{margin-top:10px;padding:10px;background:#000;border:3px solid #5F574F;min-height:46px}
+      #m01-robot .m01-word{font-family:'Press Start 2P',monospace;font-size:.8rem;color:#FFEC27}
+    </style>
+    <div class="m01-top">
+      <div class="m01-px">🎮 ROBOT-LINGVIST · <span class="m01-goal"></span></div>
+      <div class="m01-lv"><button type="button" data-lv="0">LV1</button><button type="button" data-lv="1">LV2</button><button type="button" data-lv="2">LV3</button></div>
+    </div>
+    <div class="m01-wrap">
+      <div><canvas width="320" height="240" aria-label="Robot maydoni"></canvas></div>
+      <div>
+        <div class="m01-px" style="margin-bottom:6px">DASTUR (algoritm):</div>
+        <div class="m01-prog"></div>
+        <div class="m01-cmds">
+          <button type="button" class="cmd" data-c="F">⬆ OLDINGA</button>
+          <button type="button" class="cmd" data-c="L">↺ CHAPGA</button>
+          <button type="button" class="cmd" data-c="R">↻ O‘NGGA</button>
+          <button type="button" class="cmd" data-c="P">✋ OL</button>
+        </div>
+        <div class="m01-cmds">
+          <button type="button" class="go m01-run">▶ BAJAR</button>
+          <button type="button" class="m01-back">⌫</button>
+          <button type="button" class="red m01-clr">🗑 TOZALA</button>
+        </div>
+        <div class="m01-px">YIG‘ILDI: <span class="m01-word">—</span></div>
+      </div>
+    </div>
+    <div class="m01-msg m01-px">Darajani tanlang va robotga dastur yozing. Maslahat: robot dastlab <b>o‘ngga</b> qarab turibdi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-robot'); if(!w) return;
+    var cv=w.querySelector('canvas'), g=cv.getContext('2d'); g.imageSmoothingEnabled=false;
+    var LV=[
+      {word:'ONA', L:{'2,0':'O','4,0':'N','4,2':'A','6,1':'E','1,3':'U'}, wall:['3,1','5,2']},
+      {word:'KITOB', L:{'2,0':'K','2,2':'I','5,2':'T','5,4':'O','1,4':'B','4,0':'S','3,3':'M'}, wall:['3,0','6,3','4,5']},
+      {word:'LUG‘AT', L:{'0,2':'L','3,2':'U','3,5':'G‘','6,5':'A','6,1':'T','5,3':'Q','1,4':'E'}, wall:['1,1','2,1','4,4','7,2']}
+    ];
+    var NAMES={F:'⬆',L:'↺',R:'↻',P:'✋'}, DX=[1,0,-1,0], DY=[0,1,0,-1];
+    var lv=0, prog=[], st, timer=null;
+    function reset(){ st={x:0,y:0,d:0,got:'',taken:{},err:null}; }
+    function draw(cur){
+      g.fillStyle='#000';g.fillRect(0,0,320,240);
+      for(var y=0;y<6;y++)for(var x=0;x<8;x++){ g.fillStyle=((x+y)%2)?'#1D2B53':'#162142'; g.fillRect(x*40,y*40,40,40); }
+      var Lv=LV[lv];
+      Lv.wall.forEach(function(k){var p=k.split(','),x=+p[0]*40,y=+p[1]*40; g.fillStyle='#5F574F';g.fillRect(x+2,y+2,36,36); g.fillStyle='#83769C';g.fillRect(x+2,y+2,36,6);g.fillRect(x+2,y+20,36,4);});
+      Object.keys(Lv.L).forEach(function(k){ if(st.taken[k]) return; var p=k.split(','),x=+p[0]*40,y=+p[1]*40;
+        g.fillStyle='#FFEC27';g.fillRect(x+6,y+6,28,28); g.fillStyle='#FFA300';g.fillRect(x+6,y+30,28,4);
+        g.fillStyle='#000';g.font='bold 14px "Press Start 2P", monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(Lv.L[k],x+20,y+19); });
+      var rx=st.x*40, ry=st.y*40;
+      g.fillStyle=st.err?'#FF004D':'#00E436'; g.fillRect(rx+8,ry+10,24,22);
+      g.fillStyle='#000'; g.fillRect(rx+12,ry+15,5,5); g.fillRect(rx+23,ry+15,5,5); g.fillRect(rx+13,ry+25,14,3);
+      g.fillStyle='#FFF1E8'; g.fillRect(rx+18,ry+4,4,6);
+      g.fillStyle='#FF77A8'; var ex=rx+20+DX[st.d]*14, ey=ry+21+DY[st.d]*14; g.fillRect(ex-3,ey-3,6,6);
+      w.querySelector('.m01-word').textContent=st.got||'—';
+      var chips=w.querySelectorAll('.m01-chip'); for(var i=0;i<chips.length;i++) chips[i].className='m01-chip'+(i===cur?' cur':'');
+    }
+    function showProg(){ var box=w.querySelector('.m01-prog'); box.innerHTML='';
+      prog.forEach(function(c,i){ var s=document.createElement('span'); s.className='m01-chip'; s.textContent=(i+1)+'.'+NAMES[c]; box.appendChild(s); });
+      if(!prog.length) box.innerHTML='<span class="m01-px" style="color:#5F574F">bo‘sh…</span>'; }
+    function msg(t){ w.querySelector('.m01-msg').innerHTML=t; }
+    function step(c){
+      var Lv=LV[lv];
+      if(c==='L') st.d=(st.d+3)%4; else if(c==='R') st.d=(st.d+1)%4;
+      else if(c==='F'){ var nx=st.x+DX[st.d], ny=st.y+DY[st.d];
+        if(nx<0||ny<0||nx>7||ny>5) return 'Maydon cheti! Ijrochi «OLDINGA» buyrug‘ini bajara olmaydi.';
+        if(Lv.wall.indexOf(nx+','+ny)>=0) return 'Devor! Bu katakka o‘tib bo‘lmaydi.';
+        st.x=nx; st.y=ny; }
+      else if(c==='P'){ var k=st.x+','+st.y; if(!Lv.L[k]||st.taken[k]) return 'Bu katakda harf yo‘q — «OL» buyrug‘ini bajarib bo‘lmaydi.'; st.got+=Lv.L[k]; st.taken[k]=1; }
+      return null;
+    }
+    function run(){
+      if(timer) return; if(!prog.length){ msg('Avval dastur yozing: kamida bitta buyruq.'); return; }
+      reset(); var i=0; draw(-1); msg('▶ Bajarilmoqda…');
+      timer=setInterval(function(){
+        if(i>=prog.length){ clearInterval(timer); timer=null; finish(); return; }
+        var e=step(prog[i]); draw(i);
+        if(e){ st.err=e; draw(i); clearInterval(timer); timer=null; msg('💥 '+(i+1)+'-buyruqda xato. '+e+'<br>Algoritmni tuzating va qayta urinib ko‘ring.'); return; }
+        i++;
+      },330);
+    }
+    function finish(){
+      var t=LV[lv].word;
+      if(st.got===t) msg('🏆 STAGE CLEAR! «'+t+'» so‘zi '+prog.length+' ta buyruqda yig‘ildi. <span style="color:#FFEC27">+'+(10*(lv+1))+' XP</span><br>Endi buyruqlar sonini kamaytirib ko‘ring — bu algoritm <b>samaradorligi</b> haqida o‘ylashning boshlanishi.');
+      else if(t.indexOf(st.got)===0) msg('⏳ Dastur tugadi, lekin so‘z to‘liq emas: «'+(st.got||'—')+'». Algoritm natijaga yetmadi — buyruqlar qo‘shing.');
+      else msg('❌ Yig‘ilgan so‘z «'+st.got+'», kerak edi «'+t+'». Harflar tartibi muhim!');
+    }
+    function setLv(n){ lv=n; prog=[]; reset(); showProg(); draw(-1);
+      var b=w.querySelectorAll('[data-lv]'); for(var i=0;i<b.length;i++) b[i].classList.toggle('on',+b[i].dataset.lv===n);
+      w.querySelector('.m01-goal').textContent='SO‘Z: '+LV[n].word; msg('Maqsad: «'+LV[n].word+'» so‘zini yig‘ing. Kulrang kataklar — devor.'); }
+    w.querySelectorAll('[data-lv]').forEach(function(b){ b.addEventListener('click',function(){ if(!timer) setLv(+b.dataset.lv); }); });
+    w.querySelectorAll('[data-c]').forEach(function(b){ b.addEventListener('click',function(){ if(timer) return; if(prog.length>=60){msg('Juda uzun dastur!');return;} prog.push(b.dataset.c); showProg(); }); });
+    w.querySelector('.m01-back').addEventListener('click',function(){ if(!timer){ prog.pop(); showProg(); } });
+    w.querySelector('.m01-clr').addEventListener('click',function(){ if(!timer){ prog=[]; reset(); showProg(); draw(-1); } });
+    w.querySelector('.m01-run').addEventListener('click',run);
+    setLv(0);
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ draw(-1); });
+  })();
+  </script>
+  <p>Robot bilan o‘ynab, algoritmning eng muhim belgilarini his qildingiz: buyruqlar <b>tartibi</b> muhim, har bir buyruq <b>IBT’dan</b> olinadi, dastur bir xil bo‘lsa, robot har safar <b>bir xil</b> natija beradi.</p>
+
+  <h3>Algoritm informatikada: «Algoritm + ma’lumotlar = dastur»</h3>
+  <p>Shveytsariyalik olim Niklaus Virt 1976-yilda chiqqan kitobini shunday nomlagan: <b>«Algorithms + Data Structures = Programs»</b>. Bu formula informatika fanining yuragini ifodalaydi: har qanday dastur — ma’lumotlarni saqlash usuli (tuzilma) va ular ustida bajariladigan amallar (algoritm) birikmasi. Shu sababli bu fanda biz ikkalasini ham o‘rganamiz: ro‘yxat, stek, navbat, daraxt, graf — tuzilmalar; qidirish, tartiblash, andoza bo‘yicha qidirish — algoritmlar.</p>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Kompyuter lingvistikasida algoritmlar qayerda ishlaydi?</div>
+  <table><thead><tr><th>Xizmat</th><th>Qanday algoritm?</th><th>Bu fanda qayerda</th></tr></thead><tbody>
+    <tr><td>Imlo tekshirgich (Word, telefon)</td><td>So‘zni lug‘atdan qidirish, o‘xshash so‘zlarni topish</td><td>Qidirish, xeshlash, 15-ma’ruza</td></tr>
+    <tr><td>Avtomatik to‘ldirish (T9, Gboard)</td><td>So‘z boshlanishi bo‘yicha qidirish, chastota bo‘yicha tartiblash</td><td>Daraxtlar, tartiblash</td></tr>
+    <tr><td>Google / Yandex qidiruvi</td><td>Matndan so‘z izlash, indeks, natijalarni tartiblash</td><td>Andoza bo‘yicha qidirish</td></tr>
+    <tr><td>Mashina tarjimasi</td><td>Matnni gap va so‘zlarga ajratish, morfologik tahlil</td><td>Satrlar, avtomatlar, 15-ma’ruza</td></tr>
+    <tr><td>Telegram spam-filtri</td><td>Matndagi so‘zlar bo‘yicha qaror qabul qilish</td><td>Tarmoqlanuvchi algoritmlar, to‘plamlar</td></tr>
+  </tbody></table></div>
+
+  <p>Endi birinchi «lingvistik» algoritmni kompyuterda bajaramiz. Algoritm so‘zdagi unli harflarni sanaydi. O‘zbek lotin alifbosida 6 ta unli bor: <b>a, e, i, o, u, o‘</b>. <code>o‘</code> harfi «o» va tutuq belgisidan iborat bo‘lgani uchun «o»ni sanash uni ham qamrab oladi.</p>
+  <div class="w-py" data-title="Birinchi algoritm: unlilarni sanash" data-stdin="kompyuter" data-trace data-desc="▶ bosing (birinchi yuklanish 5–15 soniya). So‘ng «Kiritiladigan qiymatlar»ga boshqa so‘z yozing: lingvistika, o‘zbekiston, algoritm. 👣 tugmasi algoritmni qadamma-qadam ko‘rsatadi.">
+  <script type="text/plain" class="kod">
+soz = input()               # 1. so‘zni o‘qish
+unlilar = "aeiouAEIOU"      # 2. unlilar ro‘yxati
+soni = 0                    # 3. hisoblagichni nolga tenglash
+for harf in soz:            # 4. har bir harf uchun:
+    if harf in unlilar:     #    agar unli bo‘lsa —
+        soni = soni + 1     #    hisoblagichga 1 qo‘shish
+print(soz, "so‘zida", soni, "ta unli bor")   # 5. natija
+  </script></div>
+  <div class="callout tip"><span class="ct">Qiziq fakt</span><p>O‘zbek tilida har bir bo‘g‘inda aynan bitta unli bo‘ladi. Demak, yuqoridagi algoritm aslida so‘zdagi <b>bo‘g‘inlar sonini</b> ham topadi: «kom-pyu-ter» — 3 ta unli, 3 ta bo‘g‘in. Lingvistik bilim + algoritm = kompyuter lingvistikasi 😉</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"«Algoritm» so‘zi al-Xorazmiy nomining lotincha shaklidan kelib chiqqan.","a":true,"e":"Uning risolasi lotin tilida «Algoritmi de numero Indorum» deb atalgan."},
+   {"s":"Algoritm faqat kompyuter uchun yoziladi.","a":false,"e":"Ijrochi inson, robot, mexanizm ham bo‘lishi mumkin. Evklid algoritmi kompyuterdan 2000 yil oldin paydo bo‘lgan."},
+   {"s":"Ijrochi o‘z buyruqlar tizimida yo‘q buyruqni bajara olmaydi.","a":true,"e":"Shuning uchun algoritm aynan ijrochining IBT’sidagi buyruqlar bilan yoziladi."},
+   {"s":"Dastur — algoritmning dasturlash tilidagi yozuvi.","a":true,"e":"Bir algoritmni Python, C++, Java’da yozish mumkin — algoritm bir, dasturlar turlicha."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Turlari va tasnifi" data-sub="1.2-mavzu">
+  <h2>Algoritmlarning asosiy turlari va tasnifi</h2>
+  <p class="lead-p">Har qanday algoritm, hatto Google Translate kabi ulkan tizim ham, uchta «g‘isht»dan quriladi: <b>ketma-ketlik</b>, <b>tarmoqlanish</b> va <b>takrorlanish</b>. Bu — tuzilmaviy dasturlashning asosiy g‘oyasi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 720 300" role="img" aria-label="Uchta asosiy algoritm tuzilmasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <text x="110" y="22" fill="#FFEC27" font-size="13" font-weight="700">CHIZIQLI</text>
+        <rect x="45" y="40" width="130" height="36" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="110" y="63" fill="#FFF1E8">so‘zni o‘qi</text>
+        <line x1="110" y1="76" x2="110" y2="100" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/>
+        <rect x="45" y="102" width="130" height="36" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="110" y="125" fill="#FFF1E8">n = len(so‘z)</text>
+        <line x1="110" y1="138" x2="110" y2="162" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/>
+        <rect x="45" y="164" width="130" height="36" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="110" y="187" fill="#FFF1E8">n ni chiqar</text>
+
+        <text x="360" y="22" fill="#FFEC27" font-size="13" font-weight="700">TARMOQLANUVCHI</text>
+        <polygon points="360,40 440,80 360,120 280,80" fill="#1D2B53" stroke="#FFA300" stroke-width="2"/><text x="360" y="77" fill="#FFF1E8">1-harf</text><text x="360" y="92" fill="#FFF1E8">unlimi?</text>
+        <line x1="280" y1="80" x2="250" y2="80" stroke="#C2C3C7" stroke-width="2"/><line x1="250" y1="80" x2="250" y2="150" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="440" y1="80" x2="470" y2="80" stroke="#C2C3C7" stroke-width="2"/><line x1="470" y1="80" x2="470" y2="150" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/>
+        <text x="265" y="72" fill="#00E436">ha</text><text x="455" y="72" fill="#FF004D">yo‘q</text>
+        <rect x="195" y="152" width="110" height="36" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="250" y="175" fill="#FFF1E8">«unli»</text>
+        <rect x="415" y="152" width="110" height="36" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="470" y="175" fill="#FFF1E8">«undosh»</text>
+
+        <text x="620" y="22" fill="#FFEC27" font-size="13" font-weight="700">TAKRORLANUVCHI</text>
+        <polygon points="620,40 690,75 620,110 550,75" fill="#1D2B53" stroke="#FFA300" stroke-width="2"/><text x="620" y="72" fill="#FFF1E8">harf</text><text x="620" y="87" fill="#FFF1E8">qoldimi?</text>
+        <line x1="620" y1="110" x2="620" y2="140" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/><text x="633" y="128" fill="#00E436">ha</text>
+        <rect x="560" y="142" width="120" height="36" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="620" y="165" fill="#FFF1E8">harfni ishla</text>
+        <polyline points="560,160 535,160 535,75 548,75" fill="none" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/>
+        <line x1="690" y1="75" x2="710" y2="75" stroke="#C2C3C7" stroke-width="2"/><line x1="710" y1="75" x2="710" y2="230" stroke="#C2C3C7" stroke-width="2" marker-end="url(#m01ar)"/><text x="700" y="66" fill="#FF004D">yo‘q</text>
+        <text x="680" y="250" fill="#C2C3C7">tugash</text>
+      </g>
+      <defs><marker id="m01ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#C2C3C7"/></marker></defs>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Uchta asosiy tuzilma: chiziqli, tarmoqlanuvchi va takrorlanuvchi (sikl). Ularning birikmasi — aralash algoritm.</figcaption>
+  </figure>
+
+  <div class="tabs">
+    <div class="tab" data-label="Chiziqli">
+      <p><b>Chiziqli algoritm</b>da buyruqlar yozilgan tartibda bir martadan bajariladi. Hech qanday tanlov, hech qanday takror yo‘q. Masalan: ism va familiyani o‘qib, «Familiya I.» ko‘rinishidagi qisqa yozuvni hosil qilish.</p>
+      <div class="w-py" data-title="Chiziqli: qisqa ism" data-stdin="Aziz\nKarimov">
+      <script type="text/plain" class="kod">
+ism = input()
+familiya = input()
+qisqa = familiya + " " + ism[0] + "."
+print(qisqa)
+      </script></div>
+    </div>
+    <div class="tab" data-label="Tarmoqlanuvchi">
+      <p><b>Tarmoqlanuvchi algoritm</b>da shart tekshiriladi va natijaga qarab yo‘llardan biri tanlanadi. Masalan: so‘z unli bilan boshlanadimi?</p>
+      <div class="w-py" data-title="Tarmoqlanuvchi: birinchi harf" data-stdin="olma">
+      <script type="text/plain" class="kod">
+soz = input()
+if soz[0].lower() in "aeiou":
+    print("Unli bilan boshlanadi")
+else:
+    print("Undosh bilan boshlanadi")
+      </script></div>
+    </div>
+    <div class="tab" data-label="Takrorlanuvchi">
+      <p><b>Takrorlanuvchi (siklik) algoritm</b>da bir guruh buyruqlar bir necha marta bajariladi. Masalan: so‘zni harfma-harf, ustun ko‘rinishida chiqarish — xuddi eski arkada o‘yinlaridagi «yuguruvchi yozuv» kabi.</p>
+      <div class="w-py" data-title="Takrorlanuvchi: harfma-harf" data-stdin="ARKADA">
+      <script type="text/plain" class="kod">
+soz = input()
+for i in range(len(soz)):
+    print(" " * i + soz[i])
+      </script></div>
+    </div>
+    <div class="tab" data-label="Aralash">
+      <p><b>Aralash algoritm</b> — yuqoridagilarning birikmasi. Haqiqiy dasturlarning deyarli hammasi aralash. Masalan: gapdagi so‘zlardan faqat uzunligi 5 dan katta bo‘lganlarini chiqarish — sikl ichida shart.</p>
+      <div class="w-py" data-title="Aralash: uzun so‘zlar" data-stdin="Andijon davlat universiteti talabalari algoritm o‘rganmoqda">
+      <script type="text/plain" class="kod">
+gap = input()
+for soz in gap.split():        # takrorlanish
+    if len(soz) > 5:           # tarmoqlanish
+        print(soz, len(soz))
+      </script></div>
+    </div>
+  </div>
+
+  <h3>Boshqa belgilar bo‘yicha tasnif</h3>
+  <p>Tuzilmadan tashqari algoritmlarni yana bir necha belgi bo‘yicha guruhlash mumkin. Bu tasniflar keyingi darslarda tez-tez uchraydi.</p>
+  <div class="table-wrap"><div class="cap">1.2-jadval. Algoritmlar tasnifi</div>
+  <table><thead><tr><th>Belgi</th><th>Turlari</th><th>Lingvistik misol</th></tr></thead><tbody>
+    <tr><td>Tuzilmasi bo‘yicha</td><td>chiziqli, tarmoqlanuvchi, takrorlanuvchi, aralash</td><td>yuqoridagi 4 ta misol</td></tr>
+    <tr><td>Natijaning oldindan aniqligi</td><td><b>deterministik</b> (bir xil kirishga doim bir xil natija) va <b>ehtimoliy</b> (tasodifiy tanlov ishlatadi)</td><td>so‘zni lug‘atdan qidirish — deterministik; «kun so‘zi»ni tasodifiy tanlash — ehtimoliy</td></tr>
+    <tr><td>Bajarilish usuli</td><td><b>ketma-ket</b> va <b>parallel</b></td><td>million hujjatni bir nechta serverda bir vaqtda indekslash — parallel</td></tr>
+    <tr><td>O‘ziga murojaat qilishi</td><td><b>iterativ</b> (sikl bilan) va <b>rekursiv</b> (o‘zini o‘zi chaqiradi)</td><td>gap tuzilishini qism-gaplarga bo‘lib tahlil qilish — rekursiv (8-ma’ruza)</td></tr>
+    <tr><td>Natija aniqligi</td><td><b>aniq</b> va <b>taqribiy (evristik)</b></td><td>so‘zni harfma-harf solishtirish — aniq; «bu xabar spam bo‘lishi ehtimoli 92%» — taqribiy</td></tr>
+    <tr><td>Ifodalanish shakli</td><td>so‘zlar bilan, formula, blok-sxema, psevdokod, dastur</td><td>2-ma’ruzada batafsil</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Bitta algoritm bir vaqtda bir necha guruhga kiradi. Masalan, so‘zdagi unlilarni sanash algoritmi — <b>aralash</b> (sikl + shart), <b>deterministik</b>, <b>iterativ</b> va <b>aniq</b>.</p></div>
+
+  <div class="w-match" data-title="Algoritm turini moslang"><script type="application/json">
+  [["Ism va familiyadan «Karimov A.» yasash","Chiziqli"],["Gap oxiridagi belgiga qarab «so‘roq» yoki «darak» deyish","Tarmoqlanuvchi"],["Matndagi har bir so‘zni kichik harfga o‘tkazish","Takrorlanuvchi"],["Har bir so‘zni tekshirib, faqat ot so‘zlarni ajratish","Aralash"],["Viktorina uchun lug‘atdan tasodifiy 10 ta so‘z tanlash","Ehtimoliy"],["Gapni qism-gaplarga bo‘lib, har birini xuddi shu usulda tahlil qilish","Rekursiv"]]
+  </script></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: qaysi tarmoq ishlaydi?"><script type="application/json">
+  [{"t":"Katta harf","task":"<pre class=\"code\">soz = \"Olma\"\nif soz[0] in \"aeiou\":\n    print(\"unli\")\nelse:\n    print(\"undosh\")</pre>","predict":{"q":"Nima chiqadi?","o":["unli","undosh","Xato","Hech narsa"],"a":1},"result":"<code>undosh</code>","why":"<code>\"O\"</code> katta harf, <code>\"aeiou\"</code> satrida esa faqat kichik harflar bor. Kompyuter uchun «O» va «o» — turli belgilar!","more":"Yechim: <code>soz[0].lower() in \"aeiou\"</code> — avval kichik harfga o‘tkazib tekshirish."},
+   {"t":"Sikl necha marta?","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘zbek\":\n    soni = soni + 1\nprint(soni)</pre>","predict":{"q":"Natija?","o":["5","6","4","7"],"a":1},"result":"<code>6</code>","why":"Kompyuter uchun <code>o‘</code> — ikki belgi: <code>o</code> va <code>‘</code>. Shuning uchun «o‘zbek» satri 6 belgidan iborat, garchi unda 5 ta harf bo‘lsa ham.","more":"Bu — o‘zbek tilidagi matnlarni qayta ishlashning muhim nozikligi. Kelgusi darslarda <code>o‘</code>, <code>g‘</code>, <code>sh</code>, <code>ch</code> ni bitta harf sifatida sanashni o‘rganamiz."},
+   {"t":"Aralash algoritm","task":"<pre class=\"code\">for s in \"men algoritm sevaman\".split():\n    if len(s) &gt; 3:\n        print(s)</pre>","predict":{"q":"Nechta qator chiqadi?","o":["1","2","3","0"],"a":1},"result":"<code>algoritm</code> va <code>sevaman</code>","why":"«men» — 3 harf, shart <code>&gt; 3</code> bajarilmaydi. Qolgan ikki so‘z uzunroq.","more":"Chegaraviy qiymat (aynan 3) — xatolar eng ko‘p yashaydigan joy."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Asosiy xossalari" data-sub="1.3-mavzu">
+  <h2>Algoritmlarning asosiy xossalari: aniqlik, diskretlik, natijaviylik va ommaviylik</h2>
+  <p class="lead-p">Har qanday ko‘rsatmalar to‘plami ham algoritm bo‘lavermaydi. Retsept, yo‘riqnoma yoki «maslahat» haqiqiy algoritm bo‘lishi uchun to‘rtta xossaga ega bo‘lishi kerak. Ulardan birortasi buzilsa — ijrochi (ayniqsa kompyuter) ishni bajara olmaydi.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aniqlik (determinatsiya)</h4><p>Har bir buyruq bir ma’noli va ijrochiga tushunarli bo‘lishi kerak; uni bajarish uchun «taxmin» yoki «did» kerak bo‘lmasligi lozim. Bir xil kiruvchi ma’lumotlar bilan algoritm <b>doim bir xil natija</b> beradi.</p><p style="margin:0"><b>Buzilish:</b> «so‘zni <i>chiroyliroq</i> qilib yozing», «<i>bir oz</i> tuz soling».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧱 Diskretlik</h4><p>Algoritm alohida, ketma-ket bajariladigan <b>qadamlarga</b> bo‘lingan. Har bir qadam to‘liq tugagach, keyingisiga o‘tiladi. Qadamlarni sanab chiqish mumkin.</p><p style="margin:0"><b>Buzilish:</b> «matnni bir butun his qilib, birdaniga tarjimasini yozing».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🏁 Natijaviylik (cheklilik)</h4><p>Chekli sondagi qadamdan so‘ng algoritm albatta <b>tugashi</b> va natija berishi kerak. «Yechim yo‘q» degan javob ham natija hisoblanadi.</p><p style="margin:0"><b>Buzilish:</b> «so‘z lug‘atda chiqquncha sahifalarni tasodifan ochavering» — so‘z lug‘atda bo‘lmasa, jarayon hech qachon tugamaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🌍 Ommaviylik</h4><p>Algoritm bitta masala uchun emas, <b>bir turdagi masalalar sinfi</b> uchun yaraydi: har qanday so‘z, har qanday gap, har qanday son bilan ishlaydi.</p><p style="margin:0"><b>Buzilish:</b> «Bu algoritm faqat “kitob” so‘zidagi harflarni sanaydi: javob 5».</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Qo‘shimcha xossalar</span><p>Ba’zi darsliklarda yana <b>tushunarlilik</b> (buyruqlar ijrochining IBT’sidan olinadi) va <b>samaradorlik</b> (natijaga oqilona vaqt va xotira sarfi bilan erishish) ham sanaladi. Samaradorlik bilan 3-ma’ruzada jiddiy shug‘ullanamiz.</p></div>
+
+  <h3>Natijaviylikni kompyuterda tekshiramiz</h3>
+  <p>Quyidagi kodda ikki «algoritm» bor. Birinchisi so‘zni boshidan oxirigacha bir marta ko‘rib chiqadi va albatta tugaydi. Ikkinchisi esa «tasodifiy harf tanlab, kerakli harf chiqquncha urinish»ga asoslangan. Agar kerakli harf so‘zda bo‘lmasa, u cheksiz ishlaydi. Shuning uchun biz ataylab <b>urinishlar chegarasi</b>ni qo‘ydik — bu natijaviylikni ta’minlashning amaliy usuli.</p>
+  <div class="w-py" data-title="Tugaydimi yoki yo‘q?" data-stdin="kitob\nz" data-desc="So‘z va izlanayotgan harfni kiriting. «z» harfini «kitob» ichidan qidirib ko‘ring, so‘ng «t» ni.">
+  <script type="text/plain" class="kod">
+import random
+soz = input()
+harf = input()
+
+# 1-usul: tartib bilan ko‘rib chiqish — har doim tugaydi
+topildi = False
+qadam = 0
+for h in soz:
+    qadam += 1
+    if h == harf:
+        topildi = True
+        break
+print("1-usul:", "topildi" if topildi else "yo‘q", "| qadamlar:", qadam)
+
+# 2-usul: tasodifiy urinish — chegara bo‘lmasa, «yo‘q» holatda tugamaydi!
+urinish = 0
+while urinish < 1000:          # ← natijaviylikni ta’minlovchi chegara
+    urinish += 1
+    if random.choice(soz) == harf:
+        print("2-usul: topildi | urinishlar:", urinish)
+        break
+else:
+    print("2-usul: 1000 urinishdan keyin to‘xtatildi")
+  </script></div>
+
+  <h3>O‘yin: xossa detektori</h3>
+  <p>Ekranda «algoritmga da’vogar» ko‘rsatmalar paydo bo‘ladi. Qaysi xossa buzilganini toping yoki «hammasi joyida» deb belgilang. Sizda 3 ta ❤ bor. Har to‘g‘ri javob — +10 ochko.</p>
+  <div class="card" id="m01-xossa">
+    <style>
+      #m01-xossa{background:#000;border:4px solid #000;box-shadow:0 0 0 4px #FF77A8,8px 8px 0 4px rgba(0,0,0,.45);color:#FFF1E8}
+      #m01-xossa .m01x-hud{display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:.62rem;color:#FFEC27;margin-bottom:12px;gap:8px;flex-wrap:wrap}
+      #m01-xossa .m01x-card{min-height:92px;padding:14px;border:3px dashed #29ADFF;background:#1D2B53;font-size:1.02rem;line-height:1.5}
+      #m01-xossa .m01x-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+      #m01-xossa button{font-family:'Press Start 2P',monospace;font-size:.55rem;line-height:1.6;padding:10px 8px;border:3px solid #000;background:#29ADFF;color:#000;cursor:pointer;box-shadow:3px 3px 0 #5F574F}
+      #m01-xossa button.ok{background:#00E436}
+      #m01-xossa button:disabled{opacity:.45;cursor:default}
+      #m01-xossa .m01x-fb{margin-top:12px;min-height:44px;padding:10px;border:3px solid #5F574F}
+      #m01-xossa .m01x-fb.g{border-color:#00E436}#m01-xossa .m01x-fb.b{border-color:#FF004D}
+      #m01-xossa .m01x-next{background:#FFA300;margin-top:10px}
+    </style>
+    <div class="m01x-hud"><span class="m01x-lvl">KARTA 1/9</span><span class="m01x-sc">OCHKO 0</span><span class="m01x-hp">❤❤❤</span></div>
+    <div class="m01x-card"></div>
+    <div class="m01x-btns">
+      <button type="button" data-a="0">🎯 ANIQLIK</button><button type="button" data-a="1">🧱 DISKRETLIK</button>
+      <button type="button" data-a="2">🏁 NATIJAVIYLIK</button><button type="button" data-a="3">🌍 OMMAVIYLIK</button>
+      <button type="button" class="ok" data-a="4">✓ HAMMASI JOYIDA</button>
+    </div>
+    <div class="m01x-fb">Javobni tanlang.</div>
+    <button type="button" class="m01x-next" hidden>KEYINGI ▶</button>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-xossa'); if(!w) return;
+    var C=[
+      {t:'Osh uchun: guruchni <b>bir oz</b> suvda <b>yetarlicha</b> qaynating.',a:0,e:'«Bir oz», «yetarlicha» — noaniq buyruqlar. Ikki ijrochi ikki xil natija oladi: aniqlik buzilgan.'},
+      {t:'1) Kiritilgan so‘zning harflarini birma-bir sanang. 2) So‘z tugagach, sonni chiqaring.',a:4,e:'Qadamlar aniq, chekli, har qanday so‘z uchun ishlaydi — to‘liq algoritm.'},
+      {t:'Bu algoritm faqat «kitob» so‘zidagi harflar sonini topadi: 1) 5 ni chiqaring.',a:3,e:'Faqat bitta holat uchun yaraydi — ommaviylik buzilgan. Haqiqiy algoritm istalgan so‘z bilan ishlashi kerak.'},
+      {t:'1 ga 1 ni qo‘sha boring; yig‘indi manfiy bo‘lganda to‘xtang va uni chiqaring.',a:2,e:'Musbat sonlarni qo‘shib, hech qachon manfiy son hosil bo‘lmaydi — jarayon cheksiz: natijaviylik buzilgan.'},
+      {t:'Gapni ko‘zdan kechirib, ma’nosini «his qiling» va tarjimasini birdaniga yozing.',a:1,e:'Alohida qadamlar yo‘q — jarayon diskret emas. Kompyuter «his qilish»ni bajara olmaydi.'},
+      {t:'Agar so‘z <b>chiroyli</b> bo‘lsa, uni alohida ro‘yxatga yozing.',a:0,e:'«Chiroyli» — sub’ektiv tushuncha. Shart aniq bo‘lishi kerak: masalan, «uzunligi 5 dan katta bo‘lsa».'},
+      {t:'Ikki sonning kattasini toping: 1) a va b ni o‘qing; 2) a > b bo‘lsa a ni, aks holda b ni chiqaring; 3) tugating.',a:4,e:'Aniq, diskret, chekli va istalgan ikki son uchun ishlaydi.'},
+      {t:'Faqat 2026-yil 1-sentabr uchun hafta kunini aniqlaydi.',a:3,e:'Bitta sana uchun yaraydi — ommaviylik yo‘q. Sana kiruvchi ma’lumot bo‘lishi kerak.'},
+      {t:'Lug‘atdan so‘zni topish: sahifalarni tasodifan ocha bering, so‘z chiqquncha davom eting.',a:2,e:'So‘z lug‘atda bo‘lmasa, jarayon tugamaydi: natijaviylik buzilgan. Yechim — sahifalarni tartib bilan ko‘rish yoki urinishlar chegarasi.'}
+    ];
+    var i=0, sc=0, hp=3, done=false, NM=['aniqlik','diskretlik','natijaviylik','ommaviylik','hammasi joyida'];
+    var card=w.querySelector('.m01x-card'), fb=w.querySelector('.m01x-fb'), nx=w.querySelector('.m01x-next'), bs=w.querySelectorAll('[data-a]');
+    function show(){ card.innerHTML=C[i].t; fb.className='m01x-fb'; fb.textContent='Javobni tanlang.'; nx.hidden=true;
+      for(var k=0;k<bs.length;k++) bs[k].disabled=false;
+      w.querySelector('.m01x-lvl').textContent='KARTA '+(i+1)+'/'+C.length; }
+    function hud(){ w.querySelector('.m01x-sc').textContent='OCHKO '+sc; w.querySelector('.m01x-hp').textContent=hp>0?new Array(hp+1).join('❤'):'💀'; }
+    for(var k=0;k<bs.length;k++) bs[k].addEventListener('click',function(){
+      if(done) return; var a=+this.dataset.a, c=C[i];
+      for(var j=0;j<bs.length;j++) bs[j].disabled=true;
+      if(a===c.a){ sc+=10; fb.className='m01x-fb g'; fb.innerHTML='✅ To‘g‘ri! '+c.e; }
+      else { hp--; fb.className='m01x-fb b'; fb.innerHTML='❌ Javob: <b>'+NM[c.a]+'</b>. '+c.e; }
+      hud();
+      if(hp<=0){ done=true; card.innerHTML='<b style="color:#FF004D">GAME OVER</b> — ochko: '+sc+'. Xossalar ta’riflarini qayta o‘qib, qaytadan boshlang.'; nx.hidden=false; nx.textContent='↺ QAYTA BOSHLASH'; return; }
+      if(i===C.length-1){ done=true; nx.hidden=false; nx.textContent='↺ QAYTA O‘YNASH'; card.innerHTML='<b style="color:#00E436">YOU WIN!</b> Yakuniy ochko: '+sc+' / '+(C.length*10)+'. '+(sc===C.length*10?'Mukammal natija — xossa ustasi! 🏆':'Xato qilgan kartalarni yana bir bor o‘ylab ko‘ring.'); return; }
+      nx.hidden=false; nx.textContent='KEYINGI ▶';
+    });
+    nx.addEventListener('click',function(){ if(done){ i=0; sc=0; hp=3; done=false; hud(); show(); return; } i++; show(); });
+    hud(); show();
+  })();
+  </script>
+
+  <h3>Xossalarni Python’da «his qilish»</h3>
+  <p>Quyidagi funksiya so‘zdagi harflarni (<code>o‘</code>, <code>g‘</code>, <code>sh</code>, <code>ch</code>, <code>ng</code> ni bitta harf deb) sanaydi. To‘rtta xossani ham tekshirib ko‘ring: buyruqlar aniq; qadamlar alohida; sikl so‘z tugagach to‘xtaydi; istalgan so‘z bilan ishlaydi.</p>
+  <div class="w-py" data-title="O‘zbekcha harf sanagich" data-stdin="sho‘rva" data-trace data-desc="«sho‘rva» so‘zida kompyuter 7 ta belgi ko‘radi, lekin o‘zbek alifbosi bo‘yicha 5 ta harf: sh-o‘-r-v-a. Boshqa so‘zlar: «choyxona», «g‘ildirak», «tong».">
+  <script type="text/plain" class="kod">
+soz = input().lower()
+juftlar = ["o‘", "g‘", "sh", "ch", "ng"]
+i = 0
+harflar = []
+while i < len(soz):                 # natijaviylik: i har qadamda oshadi
+    if soz[i:i+2] in juftlar:       # aniqlik: shart bir ma’noli
+        harflar.append(soz[i:i+2])
+        i = i + 2
+    else:
+        harflar.append(soz[i])
+        i = i + 1
+print("Belgilar:", len(soz))
+print("Harflar:", len(harflar), harflar)
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat: lingvistik nozik joy</span><p>«ng» har doim ham bitta tovush emas: «tong»da u bitta tovush [ŋ], lekin «tongi» kabi so‘zlarda ham, «sen-ga» kabi qo‘shimchali shakllarda ham n va g alohida eshitiladi. Demak, oddiy algoritm ba’zan xato qiladi — haqiqiy lingvistik dasturlarda bunday holatlar uchun <b>istisnolar lug‘ati</b> ishlatiladi. Algoritmning «aniqligi» uning <b>to‘g‘riligini</b> kafolatlamaydi!</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri tasavvur</th><th>Nima uchun xato?</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Algoritm — bu dastur»</td><td>Dastur — algoritmning bitta tildagi yozuvi</td><td>Bitta algoritm ko‘p tillarda, blok-sxemada, so‘z bilan ifodalanadi</td></tr>
+    <tr><td>«Ko‘rsatmalar bor bo‘lsa — bu algoritm»</td><td>Ko‘rsatmalar noaniq yoki cheksiz bo‘lishi mumkin</td><td>To‘rtta xossani tekshiring</td></tr>
+    <tr><td>«Algoritm tugamasa ham, baribir natija beradi»</td><td>Cheksiz jarayon natija bermaydi</td><td>Natijaviylik: chekli qadam + natija (yoki «yo‘q»)</td></tr>
+    <tr><td>«“O” va “o” bir xil harf»</td><td>Kompyuter uchun — ikki xil belgi</td><td>Taqqoslashdan oldin <code>.lower()</code></td></tr>
+    <tr><td>«o‘zbek» — 5 belgi</td><td><code>o‘</code> ikki belgidan iborat</td><td>len("o‘zbek") = 6; harflarni alohida algoritm sanaydi</td></tr>
+    <tr><td>«Aniq algoritm doim to‘g‘ri javob beradi»</td><td>Aniqlik — bir ma’nolilik, to‘g‘rilik emas</td><td>Algoritmni turli (chegaraviy) misollarda sinash kerak</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: unli bilan boshlanadimi?" data-desc="Dastur so‘z unli bilan boshlansa «Ha», aks holda «Yo‘q» chiqarishi kerak (katta-kichik harf farqi yo‘q). Unda 4 ta xato bor: ishga tushiring, xato xabarini o‘qing va tuzating." data-stdin="Olma">
+  <script type="text/plain" class="kod">
+soz = input()
+if soz[1] in "aeiou"
+    print("Ha")
+else:
+print("Yo‘q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Olma","out":"Ha","nom":"katta O"},{"in":"kitob","out":"Yo‘q"},{"in":"uzum","out":"Ha"},{"in":"Toshkent","out":"Yo‘q"},{"in":"ertak","out":"Ha","nom":"e harfi"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+if soz[0].lower() in "aeiou":
+    print("Ha")
+else:
+    print("Yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>Algoritm</b> — ijrochi uchun masalani yechadigan aniq, chekli buyruqlar ketma-ketligi. Nomi — al-Xorazmiydan.</li>
+    <li><b>Ijrochi</b> faqat o‘z <b>IBT</b>’sidagi buyruqlarni bajaradi. Dastur — algoritmning dasturlash tilidagi yozuvi.</li>
+    <li>Asosiy tuzilmalar: <b>chiziqli</b>, <b>tarmoqlanuvchi</b>, <b>takrorlanuvchi</b>; ularning birikmasi — <b>aralash</b>.</li>
+    <li>Tasnif: deterministik/ehtimoliy, ketma-ket/parallel, iterativ/rekursiv, aniq/taqribiy.</li>
+    <li>4 xossa: <b>aniqlik</b>, <b>diskretlik</b>, <b>natijaviylik</b>, <b>ommaviylik</b>.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">⌨</span><b>Gboard / T9</b>So‘z taklif qilish — qidirish va chastota bo‘yicha tartiblash algoritmi.</div>
+    <div><span class="e">🌐</span><b>Google Translate</b>Gapni so‘zlarga ajratish, tahlil, tarjima — minglab algoritmlar zanjiri.</div>
+    <div><span class="e">🎮</span><b>Arkada o‘yinlari</b>Pac-Man arvohlari ham algoritm bo‘yicha harakatlanadi — har birining o‘z «xarakteri» (qoidasi) bor.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Natijaviylik — algoritm chekli qadamdan keyin tugashi.","a":true,"e":"«Yechim yo‘q» degan javob ham natija hisoblanadi."},
+   {"s":"Ommaviylik — algoritmni ko‘p odam bir vaqtda ishlatishi.","a":false,"e":"Ommaviylik — algoritmning bir turdagi masalalar sinfiga (turli kiruvchi ma’lumotlarga) yaroqliligi."},
+   {"s":"Sikl ichida shart bo‘lgan algoritm — aralash algoritm.","a":true,"e":"Takrorlanish va tarmoqlanish birikmasi."},
+   {"s":"Ehtimoliy algoritm bir xil kirishga har safar bir xil natija beradi.","a":false,"e":"U tasodifiy tanlovdan foydalanadi, natija o‘zgarishi mumkin. Doim bir xil natija — deterministik algoritm belgisi."},
+   {"s":"Diskretlik — algoritmning alohida qadamlarga bo‘linganligi.","a":true,"e":"Har bir qadam tugagach, keyingisi boshlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Algoritmning eng to‘g‘ri ta’rifi qaysi?","o":["Masalani yechish uchun ijrochi bajaradigan aniq, chekli buyruqlar ketma-ketligi","Kompyuter dasturi","Har qanday ko‘rsatmalar to‘plami","Matematik formula"],"a":0,"e":"Algoritm kompyuterdan mustaqil tushuncha; dastur — uning bir ko‘rinishi."},
+   {"q":"«Algoritm» so‘zi kimning nomi bilan bog‘liq?","o":["Muhammad al-Xorazmiy","Abu Rayhon Beruniy","Ibn Sino","Mirzo Ulug‘bek"],"a":0,"e":"Al-Xorazmiy risolasining lotincha tarjimasi «Algoritmi de numero Indorum»."},
+   {"q":"Ijrochining buyruqlar tizimi (IBT) nima?","o":["Ijrochi bajara oladigan barcha buyruqlar to‘plami","Algoritmning blok-sxemasi","Dasturlash tili kompilyatori","Natijalar jadvali"],"a":0,"e":"Algoritm faqat IBT’dagi buyruqlardan tuziladi."},
+   {"q":"«Gap oxiri “?” bo‘lsa “so‘roq gap”, aks holda “darak gap” deb chiqar» — qanday algoritm?","o":["Tarmoqlanuvchi","Chiziqli","Takrorlanuvchi","Rekursiv"],"a":0,"e":"Shartga qarab ikki yo‘ldan biri tanlanadi."},
+   {"q":"«Matndagi har bir so‘zni teskari yoz» — qanday algoritm?","o":["Takrorlanuvchi","Chiziqli","Tarmoqlanuvchi","Ehtimoliy"],"a":0,"e":"Har bir so‘z uchun bir xil amal takrorlanadi."},
+   {"q":"«Guruchni yetarlicha qaynating» ko‘rsatmasida qaysi xossa buzilgan?","o":["Aniqlik","Diskretlik","Ommaviylik","Natijaviylik"],"a":0,"e":"«Yetarlicha» — noaniq, turli ijrochilar turlicha tushunadi."},
+   {"q":"«Faqat “salom” so‘zini teskari yozadi» — qaysi xossa yo‘q?","o":["Ommaviylik","Aniqlik","Diskretlik","Natijaviylik"],"a":0,"e":"Algoritm bitta holat uchun yaramaydi — u masalalar sinfi uchun bo‘lishi kerak."},
+   {"q":"Cheksiz takrorlanib, hech qachon natija bermaydigan jarayonda qaysi xossa buzilgan?","o":["Natijaviylik","Ommaviylik","Aniqlik","Diskretlik"],"a":0,"e":"Natijaviylik — chekli qadamdan keyin tugash va natija berish."},
+   {"q":"Python’da <code>len(\"o‘g‘il\")</code> nechaga teng?","o":["6","4","5","3"],"a":0,"e":"o, ‘, g, ‘, i, l — 6 belgi. O‘zbek alifbosi bo‘yicha esa 4 harf: o‘-g‘-i-l."},
+   {"q":"Virtning mashhur formulasi qaysi?","o":["Algoritmlar + ma’lumotlar tuzilmalari = dasturlar","Dastur = kod + test","Algoritm = formula + sikl","Ma’lumot = bilim + axborot"],"a":0,"e":"N. Virtning 1976-yilgi kitobi nomi: «Algorithms + Data Structures = Programs»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Algoritm nima? Ta’rif bering va kundalik hayotdan 2 ta misol keltiring.</summary><p>Ijrochi uchun masalani yechishga qaratilgan aniq, chekli buyruqlar ketma-ketligi. Misollar: choy damlash tartibi, Payme’da to‘lov qilish qadamlari, so‘zni lug‘atdan qidirish.</p></details>
+    <details class="qa"><summary>«Algoritm» so‘zining kelib chiqish tarixini so‘zlab bering.</summary><p>IX asr olimi Muhammad al-Xorazmiyning hind hisobi haqidagi risolasi lotin tiliga «Algoritmi de numero Indorum» deb tarjima qilingan; «algoritmi» keyinchalik «hisoblash qoidalari», so‘ng «aniq qoidalar ketma-ketligi» ma’nosini olgan.</p></details>
+    <details class="qa"><summary>Ijrochi va IBT tushunchalarini robot misolida tushuntiring.</summary><p>Ijrochi — algoritmni bajaruvchi (robot). IBT — u tushunadigan buyruqlar: oldinga, chapga, o‘ngga, ol. IBT’da yo‘q buyruqni (masalan, «sakra») robot bajara olmaydi.</p></details>
+    <details class="qa"><summary>Algoritm va dasturning farqi nimada?</summary><p>Algoritm — yechim g‘oyasi va qadamlar ketma-ketligi; dastur — shu algoritmning muayyan dasturlash tilidagi yozuvi. Bitta algoritmga turli tillarda ko‘plab dasturlar mos keladi.</p></details>
+    <details class="qa"><summary>Algoritmning uchta asosiy tuzilmasini misollar bilan ayting.</summary><p>Chiziqli (ism-familiyadan qisqa yozuv), tarmoqlanuvchi (so‘z unli bilan boshlanadimi), takrorlanuvchi (so‘zdagi har bir harfni chiqarish). Birikmasi — aralash.</p></details>
+    <details class="qa"><summary>Deterministik va ehtimoliy algoritmlar qanday farqlanadi?</summary><p>Deterministik algoritm bir xil kirishga doim bir xil natija beradi; ehtimoliy algoritm tasodifiy tanlovdan foydalanadi va natijasi har safar farq qilishi mumkin.</p></details>
+    <details class="qa"><summary>Aniqlik va diskretlik xossalarini tushuntiring.</summary><p>Aniqlik — har bir buyruq bir ma’noli, ijrochi uni taxminsiz bajaradi. Diskretlik — algoritm alohida, ketma-ket bajariladigan qadamlardan iborat.</p></details>
+    <details class="qa"><summary>Natijaviylik buzilgan «algoritm»ga misol keltiring va uni qanday tuzatish mumkin?</summary><p>«So‘z chiqquncha lug‘at sahifalarini tasodifan ochavering» — so‘z lug‘atda bo‘lmasa, tugamaydi. Tuzatish: sahifalarni tartib bilan ko‘rish yoki urinishlar sonini cheklash.</p></details>
+    <details class="qa"><summary>Ommaviylik xossasi nima uchun muhim?</summary><p>Algoritm bir marta yoziladi va millionlab turli kiruvchi ma’lumotlar bilan ishlatiladi. Faqat bitta holatni yechuvchi «algoritm» amalda foydasiz.</p></details>
+    <details class="qa"><summary>Nega Python’da <code>len("o‘zbek")</code> 6 ga teng, harflar esa 5 ta?</summary><p><code>o‘</code> harfi lotin yozuvida ikki belgi bilan (o + ‘) ifodalanadi. Kompyuter belgilarni sanaydi; harflarni sanash uchun alohida algoritm kerak.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Algoritmlarning asosiy xususiyatlari va ularning amaliy masalalarda qo‘llanilishi»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi masala uchun algoritmni oddiy so‘zlar bilan, raqamlangan qadamlar ko‘rinishida yozing.</li>
+    <li>Algoritmning to‘rtta xossasini bittalab tekshiring: har biri uchun «nega bu xossa bajariladi» degan bir gapli izoh yozing.</li>
+    <li>Algoritmni turi bo‘yicha tasniflang (tuzilmasi, deterministikligi, iterativ/rekursivligi).</li>
+    <li>Algoritmni Python’da yozib, kamida 3 ta turli so‘z yoki gap bilan sinang (shulardan biri — chegaraviy holat: bo‘sh satr, bitta harf yoki <code>o‘</code>, <code>g‘</code> bor so‘z).</li>
+    <li>Bonus: xuddi shu masala uchun bitta xossasi ataylab buzilgan «yolg‘on algoritm» tuzib, qaysi xossa buzilganini ko‘rsating.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["So‘zdagi undosh harflar sonini topish.","So‘z bosh harf bilan yozilganini (atoqli ot bo‘lishi mumkinligini) aniqlash.","Gapdagi so‘zlar sonini topish.","So‘zning birinchi va oxirgi harfini almashtirib chiqarish.","Ism va familiyadan «F. I.» ko‘rinishidagi qisqartma yasash.","So‘z palindrom ekanini aniqlash (kiyik, qozoq, non).","Gapdagi eng qisqa so‘zni topish.","So‘zdagi «a» harflarini «*» bilan almashtirish.","So‘z oxirgi harfi unli yoki undosh ekanini aniqlash.","Gapdagi so‘zlarni teskari tartibda chiqarish.","So‘zda ikki bir xil harf yonma-yon kelishini (masalan, «katta», «Muhammad») aniqlash.","So‘zdagi bo‘g‘inlar sonini (unlilar soni orqali) topish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Algoritm so‘zlar bilan aniq, raqamlangan qadamlarda yozilgan</td><td>1</td></tr>
+    <tr><td>To‘rtta xossa har biri asoslab tekshirilgan</td><td>1</td></tr>
+    <tr><td>Algoritm turi to‘g‘ri tasniflangan</td><td>1</td></tr>
+    <tr><td>Python dasturi xatosiz ishlaydi, 3 ta sinov (shu jumladan chegaraviy holat) ko‘rsatilgan</td><td>2</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Algoritm</b>Masalani yechuvchi aniq, chekli buyruqlar ketma-ketligi; nomi al-Xorazmiydan.</div>
+    <div><b>Ijrochi va IBT</b>Ijrochi faqat o‘z buyruqlar tizimidagi buyruqlarni bajaradi.</div>
+    <div><b>Algoritm ≠ dastur</b>Dastur — algoritmning dasturlash tilidagi yozuvi.</div>
+    <div><b>3 tuzilma</b>Chiziqli, tarmoqlanuvchi, takrorlanuvchi; birikmasi — aralash.</div>
+    <div><b>Tasnif</b>Deterministik/ehtimoliy, ketma-ket/parallel, iterativ/rekursiv, aniq/taqribiy.</div>
+    <div><b>4 xossa</b>Aniqlik, diskretlik, natijaviylik, ommaviylik — biri buzilsa, algoritm emas.</div>
+    <div><b>Lingvistika</b>Matn bilan ishlashda belgi ≠ harf: <code>o‘</code>, <code>g‘</code>, <code>sh</code>, <code>ch</code> ga e’tibor.</div>
+    <div><b>Keyingi qadam</b>2-ma’ruzada algoritmlarni blok-sxema va psevdokod bilan chizishni o‘rganamiz.</div>
+  </div>
+</section>

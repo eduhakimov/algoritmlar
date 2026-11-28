@@ -1,0 +1,668 @@
+<!--meta
+{
+  "lead": "Word’da <b>Ctrl+Z</b> bosganingizda oxirgi yozganingiz o‘chadi; Telegram bot xabarlarga <b>kelish tartibida</b> javob beradi; imlo tekshiruvchi so‘zni lug‘atda <b>bir zumda</b> topadi. Bu uch «sehr» ortida uchta tuzilma turadi: <b>stek</b>, <b>navbat</b> va <b>to‘plam</b>. Bugun ularni ichidan ko‘rasiz va matnlarni qayta ishlashda ishlatasiz.",
+  "goals": [
+    "stek, navbat va to‘plamning matnlarni qayta ishlashdagi o‘rnini misollar bilan tushuntira olasiz",
+    "stekning LIFO tamoyilini va push, pop, peek amallarini Python’da amalga oshira olasiz",
+    "navbatning FIFO tamoyilini tushunib, collections.deque bilan samarali navbat tuza olasiz",
+    "to‘plam amallari (birlashma, kesishma, ayirma) yordamida matnlardagi so‘zlarni taqqoslay olasiz",
+    "qavslar muvozanati, «bekor qilish» (undo), palindrom va noyob so‘zlar masalalarini yecha olasiz",
+    "har bir tuzilma amallarining murakkabligini baholab, masalaga mos tuzilmani tanlay olasiz"
+  ],
+  "z": "Oxirgi kirgan — birinchi chiqadi",
+  "pyto": "Eslab qolish oson: <b>stek</b> — likopchalar ustuni (ustidan olasiz), <b>navbat</b> — kassadagi odamlar (birinchi kelgan birinchi ketadi), <b>to‘plam</b> — mehmonlar ro‘yxati (har kim faqat bir marta yoziladi) 👾"
+}
+-->
+<div class="hook"><b class="q">Ctrl+Z qanday qilib aynan oxirgi amalingizni «eslaydi»?</b><p>Siz matn yozyapsiz: «Salom» yozdingiz, keyin « do‘stim», keyin «!» qo‘ydingiz. Ctrl+Z bossangiz — avval «!» yo‘qoladi, yana bossangiz — « do‘stim». Muharrir har bir amalni <b>ustma-ust</b> taxlab boradi va eng ustidagini birinchi oladi. Bu tuzilma <b>stek</b> deyiladi. Bugun undan tashqari yana ikki «qahramon» bilan tanishasiz: navbat va to‘plam.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Stek (stack)","d":"Elementlar faqat bir uchidan — <b>cho‘qqisidan</b> qo‘shiladigan va olinadigan chiziqli tuzilma."},
+   {"t":"LIFO","d":"Last In, First Out — «oxirgi kirgan birinchi chiqadi». Stekning ishlash tamoyili."},
+   {"t":"push / pop / peek","d":"Stekka qo‘shish / cho‘qqidan olish / cho‘qqidagini olmasdan ko‘rish."},
+   {"t":"Navbat (queue)","d":"Elementlar bir uchidan (oxiridan) qo‘shilib, ikkinchi uchidan (boshidan) olinadigan tuzilma."},
+   {"t":"FIFO","d":"First In, First Out — «birinchi kirgan birinchi chiqadi». Navbatning tamoyili."},
+   {"t":"enqueue / dequeue","d":"Navbat oxiriga qo‘shish / navbat boshidan olish."},
+   {"t":"deque","d":"Double-ended queue — ikki uchli navbat. Python’da <code>collections.deque</code>: ikkala uchida ham O(1) amallar."},
+   {"t":"To‘plam (set)","d":"Takrorlanmas elementlar majmuasi. Tartib yo‘q, lekin «bormi?» savoliga juda tez (o‘rtacha O(1)) javob beradi."},
+   {"t":"Stop-so‘z","d":"Matn ma’nosiga kam ta’sir qiladigan ko‘p uchraydigan so‘z: «va», «bilan», «uchun», «ham». Odatda to‘plamda saqlanadi."},
+   {"t":"Jakkard o‘xshashligi","d":"Ikki to‘plam o‘xshashligi: |A ∩ B| / |A ∪ B|. Matnlar qanchalik o‘xshashligini o‘lchashning eng sodda usuli."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Matnda qo‘llanilishi" data-sub="5.1-mavzu">
+  <h2>Ularning matnlarni qayta ishlashdagi qo‘llanilishi,</h2>
+  <p class="lead-p">4-ma’ruzada ro‘yxat — «hamma narsaga qodir», lekin har doim ham eng tez emas ekanini ko‘rdik. Stek, navbat va to‘plam — bu ro‘yxatga <b>cheklov</b> qo‘yilgan tuzilmalar. Cheklov ularni zaiflashtirmaydi, aksincha: «faqat ustidan ol» yoki «faqat boshidan ol» qoidasi algoritmni sodda, tez va xatosiz qiladi.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🥞</div><h4>Stek — LIFO</h4><p>Oxirgi qo‘shilgan birinchi olinadi. «Orqaga qaytish» kerak bo‘lgan joyda: undo, qavslar, brauzerdagi «Orqaga» tugmasi.</p></div>
+    <div class="feature"><div class="ic">🚶</div><h4>Navbat — FIFO</h4><p>Birinchi kelgan birinchi xizmat oladi. Ketma-ket qayta ishlash: xabarlar, so‘rovlar, chop etish navbati, matn oqimi.</p></div>
+    <div class="feature"><div class="ic">🎯</div><h4>To‘plam — noyoblik</h4><p>Har element bir marta. «Bormi?» savoli: stop-so‘zlar, imlo lug‘ati, noyob so‘zlar, matnlarni taqqoslash.</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">5.1-jadval. Matnlarni qayta ishlashda uch tuzilma</div>
+  <table><thead><tr><th>Masala</th><th>Tuzilma</th><th>Nega aynan u?</th></tr></thead><tbody>
+    <tr><td>Matn muharriridagi «Bekor qilish» (Ctrl+Z)</td><td>Stek</td><td>eng oxirgi amal birinchi bekor qilinadi</td></tr>
+    <tr><td>Qavslar va qo‘shtirnoqlar («», (), []) to‘g‘ri yopilganmi?</td><td>Stek</td><td>oxirgi ochilgan qavs birinchi yopilishi kerak</td></tr>
+    <tr><td>So‘z yoki gapni teskari o‘girish</td><td>Stek</td><td>qo‘yilgan tartibning teskarisida chiqadi</td></tr>
+    <tr><td>Telegram bot kelgan xabarlarga javob berishi</td><td>Navbat</td><td>adolat: kim oldin yozsa, o‘sha oldin javob oladi</td></tr>
+    <tr><td>Katta matnni bo‘lak-bo‘lak (oqim) o‘qish, bigramlar uchun «sirpanuvchi oyna»</td><td>Navbat (deque)</td><td>yangi so‘z oxiriga kiradi, eskisi boshidan chiqadi</td></tr>
+    <tr><td>Stop-so‘zlarni olib tashlash</td><td>To‘plam</td><td>har so‘z uchun «stop-so‘zmi?» — O(1)</td></tr>
+    <tr><td>Matnning lug‘at boyligi (noyob so‘zlar soni)</td><td>To‘plam</td><td>takrorlar avtomatik yo‘qoladi</td></tr>
+    <tr><td>Ikki matn o‘xshashligi, plagiatning sodda belgisi</td><td>To‘plam</td><td>kesishma va birlashma amallari tayyor</td></tr>
+  </tbody></table></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Dasturning o‘zi ham stek ustida ishlaydi! Funksiya boshqa funksiyani chaqirganda, qaytish manzili <b>chaqiruvlar stekiga</b> (call stack) yoziladi. Funksiya tugagach, stek cho‘qqisidan manzil olinib, dastur o‘sha joyga qaytadi. Rekursiyani (8-ma’ruza) tushunishning kaliti — aynan shu stek. Mashhur dasturchilar sayti «Stack Overflow» ham stekning to‘lib ketishi (overflow) xatosi nomi bilan atalgan.</p></div>
+
+  <div class="w-match" data-title="Vaziyat → tuzilma"><script type="application/json">
+  [["Brauzerdagi «Orqaga» tugmasi","Stek"],["Printerga yuborilgan hujjatlar","Navbat"],["Imlo tekshiruvchining so‘zlar lug‘ati","To‘plam"],["Matnni harfma-harf teskari o‘girish","Stek"],["Call-markazga kelgan qo‘ng‘iroqlar","Navbat"],["Ikki insho uchun umumiy so‘zlar","To‘plam"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Stek va LIFO" data-sub="5.2-mavzu">
+  <h2>Stek tuzilmasi va LIFO tamoyili</h2>
+  <p class="lead-p">Oshxonadagi likopchalar ustunini eslang: yangi likopcha <b>ustiga</b> qo‘yiladi, olishda ham <b>ustidagisi</b> olinadi. Pastdagi likopchani olish uchun avval ustidagilarni olish kerak. Bu — stek.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Stek</strong> (stack) — elementlar faqat bir uchidan, ya’ni <b>cho‘qqisidan</b> (top) qo‘shiladigan va olinadigan chiziqli ma’lumotlar tuzilmasi. U <b>LIFO</b> (Last In, First Out — oxirgi kirgan birinchi chiqadi) tamoyili asosida ishlaydi.</p></div>
+
+  <div class="table-wrap"><div class="cap">5.2-jadval. Stek ADT amallari va Python’dagi ifodasi</div>
+  <table><thead><tr><th>Amal</th><th>Ma’nosi</th><th>Python (<code>stek = []</code>)</th><th>Murakkablik</th></tr></thead><tbody>
+    <tr><td><b>push(x)</b></td><td>cho‘qqiga qo‘shish</td><td><code>stek.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td><b>pop()</b></td><td>cho‘qqidan olish (va o‘chirish)</td><td><code>stek.pop()</code></td><td>O(1)</td></tr>
+    <tr><td><b>peek() / top()</b></td><td>cho‘qqini ko‘rish (o‘chirmasdan)</td><td><code>stek[-1]</code></td><td>O(1)</td></tr>
+    <tr><td><b>is_empty()</b></td><td>bo‘shmi?</td><td><code>not stek</code> yoki <code>len(stek) == 0</code></td><td>O(1)</td></tr>
+    <tr><td><b>size()</b></td><td>elementlar soni</td><td><code>len(stek)</code></td><td>O(1)</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Ikki xavfli holat</span><p><b>Stek bo‘shatilishi</b> (underflow) — bo‘sh stekdan <code>pop()</code> qilish: Python’da <code>IndexError: pop from empty list</code>. <b>Stek to‘lishi</b> (overflow) — chegaralangan stekka joy qolmaganda qo‘shish (masalan, cheksiz rekursiyada <code>RecursionError</code>). Shuning uchun <code>pop()</code> dan oldin doim <code>if stek:</code> tekshiring.</p></div>
+
+  <p>Python ro‘yxatining <b>oxiri</b> — tayyor stek cho‘qqisi: <code>append</code> va <code>pop()</code> ikkalasi ham O(1). Ammo ADT g‘oyasini aniq ko‘rsatish uchun stekni alohida sinf sifatida yozamiz:</p>
+  <div class="w-py" data-title="Stek sinfi" data-trace data-desc="«👣 Qadamma-qadam» bilan ichki ro‘yxat qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+class Stek:
+    def __init__(self):
+        self._e = []
+    def push(self, x):
+        self._e.append(x)
+    def pop(self):
+        if not self._e:
+            raise IndexError("Stek bo‘sh!")
+        return self._e.pop()
+    def peek(self):
+        return self._e[-1] if self._e else None
+    def bosh(self):
+        return len(self._e) == 0
+
+s = Stek()
+for soz in ["Salom", "do‘stim", "!"]:
+    s.push(soz)
+    print("push:", soz, "→ cho‘qqi:", s.peek())
+while not s.bosh():
+    print("pop :", s.pop())
+  </script></div>
+
+  <h3>Simulyator: stek minorasi va qavslar hakami 👾</h3>
+  <p>Chapdagi qatorga matn yozing (yoki tayyorini qoldiring) va <b>▶ Tekshirish</b>ni bosing. Hakam belgilarni bittadan o‘qiydi: ochuvchi qavs — minoraga <b>push</b>; yopuvchi qavs — minora cho‘qqisi bilan solishtirib <b>pop</b>. Qo‘lda ham o‘ynab ko‘ring: PUSH va POP tugmalari.</p>
+  <div class="card" id="m05-stek">
+    <style>
+      #m05-stek .m05-g{display:grid;grid-template-columns:1fr 170px;gap:16px}
+      @media (max-width:640px){#m05-stek .m05-g{grid-template-columns:1fr}}
+      #m05-stek .m05-str{font:600 1.05rem var(--f-mono);line-height:2.1;word-break:break-all;padding:8px 10px;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);min-height:48px}
+      #m05-stek .m05-str span{padding:2px 1px}
+      #m05-stek .m05-str span.cur{background:#FFEC27;color:#101014}
+      #m05-stek .m05-str span.okk{color:#00E436}
+      #m05-stek .m05-str span.bad{background:#FF004D;color:#fff}
+      #m05-stek .m05-tower{display:flex;flex-direction:column-reverse;align-items:center;gap:3px;height:250px;padding:8px;border:2px solid var(--accent);border-top:none;background:repeating-linear-gradient(0deg,transparent 0 22px,rgba(255,255,255,.03) 22px 24px);overflow:hidden}
+      #m05-stek .m05-b{width:120px;padding:6px 0;text-align:center;font:700 .9rem var(--f-mono);color:#101014;box-shadow:inset -4px -4px 0 rgba(0,0,0,.25),inset 4px 4px 0 rgba(255,255,255,.35);animation:m05drop .25s ease-out}
+      @keyframes m05drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+      #m05-stek .m05-top{font:700 .58rem 'Press Start 2P',monospace;text-align:center;color:var(--accent);margin-bottom:4px}
+      #m05-stek .m05-ctl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+      #m05-stek .m05-ctl input{flex:1;min-width:200px;padding:8px 10px;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #m05-stek .m05-log{margin-top:10px;padding:10px 12px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:46px}
+      #m05-stek .m05-hud{font:700 .62rem 'Press Start 2P',monospace;color:var(--accent-2);margin-top:8px}
+    </style>
+    <h4 style="margin-top:0">🕹 Stek minorasi</h4>
+    <div class="m05-ctl"><input class="m05-in" value="Talaba (Aziz [1-kurs]) «Algoritmlar» fanini {sevadi}" aria-label="matn"></div>
+    <div class="m05-ctl">
+      <button class="btn sm primary m05-run" type="button">▶ Tekshirish</button>
+      <button class="btn sm m05-ex" type="button" data-s="(salom]">Misol: (salom]</button>
+      <button class="btn sm m05-ex" type="button" data-s="«Kitob (yangi»)">Misol: «Kitob (yangi»)</button>
+      <button class="btn sm m05-ex" type="button" data-s="[[a](b)">Misol: [[a](b)</button>
+      <button class="btn sm m05-push" type="button">PUSH 🧱</button>
+      <button class="btn sm m05-pop" type="button">POP ⬆</button>
+    </div>
+    <div class="m05-g">
+      <div><div class="m05-str"></div><div class="m05-hud">QADAM: <span class="m05-q">0</span> · STEK HAJMI: <span class="m05-h">0</span></div><div class="m05-log">Matnni yozing va ▶ bosing.</div></div>
+      <div><div class="m05-top">▼ CHO‘QQI (TOP)</div><div class="m05-tower"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-stek'); if(!w) return;
+    var OCH={'(':')','[':']','{':'}','«':'»'}, YOP={')':'(',']':'[','}':'{','»':'«'};
+    var RANG={'(':'#FFEC27','[':'#29ADFF','{':'#00E436','«':'#FF77A8'};
+    var tw=w.querySelector('.m05-tower'), st=w.querySelector('.m05-str'), log=w.querySelector('.m05-log'), inp=w.querySelector('.m05-in');
+    var stek=[], tm=null, qadam=0, nPush=0;
+    var BLOK=['so‘z','gap','harf','matn','token','bo‘g‘in','qo‘shimcha','o‘zak'];
+    function tower(){ tw.innerHTML=''; for(var i=0;i<stek.length;i++){ var d=document.createElement('div'); d.className='m05-b'; d.style.background=RANG[stek[i].v]||'#FFA300'; d.textContent=stek[i].t; tw.appendChild(d);} w.querySelector('.m05-h').textContent=stek.length; }
+    function chars(s){ return Array.from(s); }
+    function showStr(cs,cur,cls){ var h=''; for(var i=0;i<cs.length;i++){ var c=cs[i].replace(/&/g,'&amp;').replace(/</g,'&lt;'); var k=(i===cur?(cls||'cur'):(cls==='bad'||i>cur?'':'okk')); if(!(cs[i] in OCH||cs[i] in YOP)&&i!==cur) k=''; h+='<span class="'+k+'">'+(c===' '?'&nbsp;':c)+'</span>'; } st.innerHTML=h; }
+    function run(){
+      if(tm) clearTimeout(tm); stek=[]; tower(); qadam=0;
+      var cs=chars(inp.value), i=0;
+      (function step(){
+        if(i>=cs.length){
+          showStr(cs,-1);
+          if(stek.length){ log.textContent='❌ Matn tugadi, lekin stekda '+stek.length+' ta yopilmagan qavs qoldi: '+stek.map(function(x){return x.v;}).join(' ')+'\nXulosa: MUVOZANATDA EMAS'; }
+          else { log.textContent='✅ Matn tugadi va stek bo‘sh. Barcha qavslar to‘g‘ri yopilgan!\nXulosa: MUVOZANATDA'; }
+          return;
+        }
+        var c=cs[i]; qadam++; w.querySelector('.m05-q').textContent=qadam;
+        if(c in OCH){ stek.push({v:c,t:c+'  '+OCH[c]}); tower(); showStr(cs,i); log.textContent='«'+c+'» — ochuvchi qavs → PUSH. Endi u kutib turadi, uni «'+OCH[c]+'» yopishi kerak.'; }
+        else if(c in YOP){
+          if(!stek.length){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'» yopuvchi qavs, lekin stek BO‘SH — uni ochgan qavs yo‘q!\nXulosa: MUVOZANATDA EMAS'; return; }
+          var t=stek[stek.length-1];
+          if(t.v!==YOP[c]){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'» keldi, lekin cho‘qqida «'+t.v+'» turibdi (u «'+OCH[t.v]+'» ni kutyapti).\nXulosa: MUVOZANATDA EMAS — qavslar kesishib ketgan'; return; }
+          stek.pop(); tower(); showStr(cs,i); log.textContent='«'+c+'» cho‘qqidagi «'+t.v+'» ga mos → POP. ✔';
+        } else { showStr(cs,i); log.textContent='«'+c+'» — qavs emas, o‘tkazib yuboramiz.'; i++; tm=setTimeout(step,60); return; }
+        i++; tm=setTimeout(step,650);
+      })();
+    }
+    w.querySelector('.m05-run').addEventListener('click',run);
+    w.querySelectorAll('.m05-ex').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.getAttribute('data-s'); run(); }); });
+    w.querySelector('.m05-push').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(stek.length>=9){ log.textContent='STACK OVERFLOW! 💥 Minora to‘ldi (bu simulyatorda chegara — 9 ta). Haqiqiy dasturda chegaralangan stek ham shunday xato beradi.'; return; } var b=BLOK[nPush++%BLOK.length]; stek.push({v:'x',t:b}); tower(); log.textContent='PUSH «'+b+'» → u endi cho‘qqida. peek() = «'+b+'»'; });
+    w.querySelector('.m05-pop').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(!stek.length){ log.textContent='STACK UNDERFLOW! 🕳 Bo‘sh stekdan pop() — Python’da: IndexError: pop from empty list'; return; } var x=stek.pop(); tower(); log.textContent='POP → «'+x.t+'» olindi (u eng oxirgi qo‘shilgan edi — LIFO).'+(stek.length?' Yangi cho‘qqi: «'+stek[stek.length-1].t+'»':' Stek bo‘sh.'); });
+    showStr(chars(inp.value),-1); tower();
+  })();
+  </script>
+
+  <div class="w-trials" data-title="Bashorat qiling: stek bilan ishlash"><script type="application/json">
+  [{"t":"Tartibni toping","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"Nima chiqadi?","o":["KITOB","BOTIK","K","Xato"],"a":1},"result":"<code>BOTIK</code>","why":"Harflar K, I, T, O, B tartibida kirib, teskari tartibda chiqadi (LIFO). Stek — teskari o‘girishning eng tabiiy usuli.","more":"«BOTIK» ham o‘zbekcha so‘z — tasodif 🙂"},
+   {"t":"peek va pop farqi","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> — faqat ko‘rish (peek), ro‘yxat o‘zgarmaydi; <code>pop()</code> — olib, o‘chiradi.","more":""},
+   {"t":"Bo‘sh stek","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"Nima bo‘ladi?","o":["x","None","IndexError","Bo‘sh qator"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"Ikkinchi pop() bo‘sh stekdan olishga urinadi — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Navbat va to‘plam" data-sub="5.3-mavzu">
+  <h2>Navbat va to‘plamlarning tuzilishi hamda asosiy amallari</h2>
+
+  <h3>Navbat (queue) va FIFO</h3>
+  <p class="lead-p">Bank kassasi, Payme orqali to‘lov so‘rovlari, Telegram bot xabarlari — bularning barchasida adolat qoidasi ishlaydi: <b>kim birinchi kelsa, o‘sha birinchi xizmat oladi</b>.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Navbat</strong> (queue) — elementlar bir uchidan (<b>oxiri</b>, rear) qo‘shiladigan va ikkinchi uchidan (<b>boshi</b>, front) olinadigan chiziqli tuzilma. U <b>FIFO</b> (First In, First Out — birinchi kirgan birinchi chiqadi) tamoyili bilan ishlaydi.</p></div>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Navbat amallari: oddiy ro‘yxat va deque</div>
+  <table><thead><tr><th>Amal</th><th><code>list</code> bilan</th><th>murakkablik</th><th><code>deque</code> bilan</th><th>murakkablik</th></tr></thead><tbody>
+    <tr><td>enqueue (oxiriga)</td><td><code>q.append(x)</code></td><td>O(1)</td><td><code>q.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td>dequeue (boshidan)</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">O(n)</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">O(1)</b></td></tr>
+    <tr><td>boshini ko‘rish</td><td><code>q[0]</code></td><td>O(1)</td><td><code>q[0]</code></td><td>O(1)</td></tr>
+    <tr><td>bo‘shmi?</td><td><code>not q</code></td><td>O(1)</td><td><code>not q</code></td><td>O(1)</td></tr>
+  </tbody></table></div>
+  <p>Nega <code>list.pop(0)</code> sekin? 4-ma’ruzadagi simulyatorni eslang: boshidan olinsa, <b>qolgan barcha</b> elementlar chapga suriladi. <code>collections.deque</code> esa ikki uchli bog‘langan bloklardan qurilgan — ikkala uchida ham surish yo‘q. Farqni o‘lchab ko‘ramiz:</p>
+  <div class="w-py" data-title="list.pop(0) vs deque.popleft()" data-desc="n ni 20000, 50000 ga o‘zgartirib ko‘ring: list vaqti tez o‘sadi, deque esa deyarli chiziqli.">
+  <script type="text/plain" class="kod">
+import time
+from collections import deque
+
+n = 30000
+xabarlar = ["xabar" + str(i) for i in range(n)]
+
+q = list(xabarlar)
+t = time.perf_counter()
+while q:
+    q.pop(0)
+t_list = time.perf_counter() - t
+
+d = deque(xabarlar)
+t = time.perf_counter()
+while d:
+    d.popleft()
+t_deque = time.perf_counter() - t
+
+print(f"list.pop(0)     : {t_list*1000:8.1f} ms")
+print(f"deque.popleft() : {t_deque*1000:8.1f} ms")
+print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
+  </script></div>
+
+  <h3>Simulyator: Telegram bot navbati 👾</h3>
+  <p>Bot bir vaqtda faqat bitta xabarga javob bera oladi. Xabarlar navbatga tushadi. «Xabar keldi» — enqueue, «Bot javob berdi» — dequeue. «Avto» rejimda xabarlar tasodifiy tezlikda keladi — bot ulgurmasa, navbat uzayadi!</p>
+  <div class="card" id="m05-q">
+    <style>
+      #m05-q .m05q-belt{display:flex;gap:6px;align-items:center;min-height:74px;padding:10px;border:2px solid var(--accent-2);background:repeating-linear-gradient(90deg,var(--code-bg) 0 18px,#141a2e 18px 20px);overflow-x:auto}
+      #m05-q .m05q-m{flex:0 0 auto;max-width:150px;padding:8px 10px;font:600 .8rem var(--f-mono);background:#29ADFF;color:#101014;box-shadow:3px 3px 0 rgba(0,0,0,.5);animation:m05in .3s ease-out}
+      #m05-q .m05q-m.first{background:#FFEC27}
+      @keyframes m05in{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+      #m05-q .m05q-lab{display:flex;justify-content:space-between;font:700 .56rem 'Press Start 2P',monospace;color:var(--accent-2);margin:6px 0}
+      #m05-q .m05q-bot{margin-top:10px;padding:10px 12px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:44px}
+      #m05-q .m05q-st{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font:700 .6rem 'Press Start 2P',monospace}
+      #m05-q .m05q-st span{padding:6px 8px;border:2px dashed var(--line-2)}
+    </style>
+    <h4 style="margin-top:0">🤖 @AndDU_bot xabarlar navbati</h4>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:8px">
+      <button class="btn sm m05q-add" type="button">📩 Xabar keldi (enqueue)</button>
+      <button class="btn sm primary m05q-srv" type="button">💬 Bot javob berdi (dequeue)</button>
+      <button class="btn sm m05q-auto" type="button">⏯ Avto rejim</button>
+    </div>
+    <div class="m05q-lab" style="margin-top:12px"><span>◀ BOSHI (FRONT) — CHIQISH</span><span>OXIRI (REAR) — KIRISH ◀</span></div>
+    <div class="m05q-belt"></div>
+    <div class="m05q-st"><span>NAVBATDA: <b class="m05q-n">0</b></span><span>JAVOB BERILDI: <b class="m05q-d">0</b></span><span>ENG UZUN NAVBAT: <b class="m05q-mx">0</b></span></div>
+    <div class="m05q-bot">Bot tayyor. Xabar kutilmoqda…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-q'); if(!w) return;
+    var XAB=[['Dilnoza','Dars jadvali qanday?'],['Bekzod','Stipendiya qachon?'],['Madina','Kutubxona ochiqmi?'],['Sardor','Imtihon nechanchi xonada?'],['Nilufar','Wi-Fi paroli?'],['Jasur','Rektorat qayerda?'],['Ozoda','Sertifikat tayyormi?'],['Aziz','Laboratoriya nechida?']];
+    var q=[], k=0, done=0, mx=0, auto=null;
+    var belt=w.querySelector('.m05q-belt'), bot=w.querySelector('.m05q-bot');
+    function draw(){ belt.innerHTML=q.length?'':'<i style="color:var(--muted)">navbat bo‘sh</i>'; q.forEach(function(m,i){ var d=document.createElement('div'); d.className='m05q-m'+(i===0?' first':''); d.textContent=m[0]+': '+m[1]; belt.appendChild(d); }); w.querySelector('.m05q-n').textContent=q.length; w.querySelector('.m05q-d').textContent=done; mx=Math.max(mx,q.length); w.querySelector('.m05q-mx').textContent=mx; }
+    function add(){ var m=XAB[k++%XAB.length]; q.push(m); draw(); bot.textContent='📩 '+m[0]+' yozdi → navbat OXIRIGA qo‘shildi (q.append). Navbatda '+q.length+' ta xabar.'; }
+    function srv(){ if(!q.length){ bot.textContent='😴 Navbat bo‘sh — javob beradigan xabar yo‘q (dequeue mumkin emas).'; return; } var m=q.shift(); done++; draw(); bot.textContent='💬 Bot '+m[0]+'ga javob berdi: «'+m[1]+'» — u navbat BOSHIDA edi (q.popleft). FIFO: birinchi yozgan birinchi javob oldi.'; }
+    w.querySelector('.m05q-add').addEventListener('click',add);
+    w.querySelector('.m05q-srv').addEventListener('click',srv);
+    w.querySelector('.m05q-auto').addEventListener('click',function(){
+      if(auto){ clearInterval(auto); auto=null; this.textContent='⏯ Avto rejim'; return; }
+      this.textContent='⏸ To‘xtatish';
+      auto=setInterval(function(){ if(Math.random()<0.55) add(); else srv(); if(q.length>8){ srv(); } },900);
+    });
+    draw();
+  })();
+  </script>
+
+  <h3>To‘plam (set)</h3>
+  <p>Mehmonlar ro‘yxatini tasavvur qiling: bir odamni ikki marta yozish ma’nosiz. Bizni faqat «u ro‘yxatda <b>bormi?</b>» savoli qiziqtiradi. To‘plam aynan shu savolga juda tez javob beradi.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>To‘plam</strong> (set) — <b>takrorlanmas</b> elementlar majmuasi. Python’da u xesh-jadval (10-ma’ruza) asosida qurilgan: elementning «xesh-kodi» uning joyini darhol ko‘rsatadi. Shuning uchun <code>x in to‘plam</code> o‘rtacha <b>O(1)</b>, ro‘yxatda esa O(n). Bunga to‘lov: to‘plamda <b>tartib va indeks yo‘q</b>, elementlar o‘zgarmas (str, int, tuple) bo‘lishi kerak.</p></div>
+  <figure class="fig">
+    <svg viewBox="0 0 640 220" role="img" aria-label="To‘plam amallari Venn diagrammasi">
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <circle cx="250" cy="110" r="95" fill="#29ADFF" fill-opacity=".18" stroke="#29ADFF" stroke-width="3"/>
+        <circle cx="390" cy="110" r="95" fill="#FF77A8" fill-opacity=".18" stroke="#FF77A8" stroke-width="3"/>
+        <text x="200" y="22" fill="#29ADFF">A = 1-gap so‘zlari</text>
+        <text x="440" y="22" fill="#FF77A8">B = 2-gap so‘zlari</text>
+        <text x="205" y="100" fill="#F2F2F7">men</text><text x="205" y="125" fill="#F2F2F7">o‘qiyman</text>
+        <text x="320" y="100" fill="#FFEC27">kitob</text><text x="320" y="125" fill="#FFEC27">har kuni</text>
+        <text x="435" y="100" fill="#F2F2F7">u</text><text x="435" y="125" fill="#F2F2F7">yozadi</text>
+        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">A ∩ B</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
+        <text x="320" y="214" fill="#B8B8C8" font-size="12">A ∪ B — ikkala doiradagi hammasi · A △ B — kesishmadan tashqari hammasi</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> «men har kuni kitob o‘qiyman» va «u har kuni kitob yozadi» gaplari to‘plamlari</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">5.4-jadval. To‘plam amallari</div>
+  <table><thead><tr><th>Amal</th><th>Python</th><th>Natija (yuqoridagi misolda)</th></tr></thead><tbody>
+    <tr><td>Qo‘shish / o‘chirish</td><td><code>A.add(x)</code>, <code>A.remove(x)</code>, <code>A.discard(x)</code></td><td><code>remove</code> yo‘q elementda xato beradi, <code>discard</code> — yo‘q</td></tr>
+    <tr><td>Bormi?</td><td><code>x in A</code></td><td><code>"kitob" in A</code> → True</td></tr>
+    <tr><td>Birlashma</td><td><code>A | B</code></td><td>7 ta so‘z</td></tr>
+    <tr><td>Kesishma</td><td><code>A &amp; B</code></td><td>{har, kuni, kitob}</td></tr>
+    <tr><td>Ayirma</td><td><code>A - B</code></td><td>{men, o‘qiyman}</td></tr>
+    <tr><td>Simmetrik ayirma</td><td><code>A ^ B</code></td><td>{men, o‘qiyman, u, yozadi}</td></tr>
+    <tr><td>Qism to‘plammi?</td><td><code>A &lt;= B</code></td><td>False</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="To‘plam amallari" data-desc="Gaplarni o‘zgartiring. Jakkard koeffitsiyenti 1 ga yaqin bo‘lsa — matnlar so‘z tarkibi bo‘yicha deyarli bir xil.">
+  <script type="text/plain" class="kod">
+A = set("men har kuni kitob o‘qiyman".split())
+B = set("u har kuni kitob yozadi".split())
+print("A ∪ B:", sorted(A | B))
+print("A ∩ B:", sorted(A & B))
+print("A − B:", sorted(A - B))
+print("A △ B:", sorted(A ^ B))
+jakkard = len(A & B) / len(A | B)
+print(f"Jakkard o‘xshashligi: {jakkard:.2f}")
+
+A.add("kitob")          # bor element — hech narsa o‘zgarmaydi
+A.discard("gazeta")     # yo‘q element — xato ham yo‘q
+print(len(A), "ta element")
+  </script></div>
+
+  <h3>Simulyator: so‘zlar Venn diagrammasi 👾</h3>
+  <p>Ikki gap yozing — simulyator ularni to‘plamlarga aylantirib, Venn diagrammasi bo‘yicha joylaydi va Jakkard o‘xshashligini hisoblaydi. Masalan, ikki talabaning bir mavzudagi inshosidan bittadan gap kiritib ko‘ring.</p>
+  <div class="card" id="m05-venn">
+    <style>
+      #m05-venn textarea{width:100%;box-sizing:border-box;min-height:52px;padding:8px;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #m05-venn .m05v-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+      @media (max-width:640px){#m05-venn .m05v-g{grid-template-columns:1fr}}
+      #m05-venn .m05v-z{padding:10px;min-height:90px;border:3px solid}
+      #m05-venn .m05v-z h5{margin:0 0 8px;font:700 .56rem 'Press Start 2P',monospace}
+      #m05-venn .m05v-z span{display:inline-block;margin:2px;padding:3px 7px;font:600 .8rem var(--f-mono);background:var(--surface-2)}
+      #m05-venn .m05v-bar{height:18px;border:2px solid var(--accent);margin-top:12px;background:var(--surface)}
+      #m05-venn .m05v-bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#FFEC27 0 10px,#FFA300 10px 12px);transition:width .4s}
+    </style>
+    <h4 style="margin-top:0">🎯 Ikki gap — ikki to‘plam</h4>
+    <label>A gap<textarea class="m05v-a">Algoritm masalani yechish uchun aniq qadamlar ketma-ketligi</textarea></label>
+    <label>B gap<textarea class="m05v-b">Algoritm bu masalani yechishning aniq qadamlari</textarea></label>
+    <label style="display:block;margin-top:6px"><input type="checkbox" class="m05v-low" checked> katta-kichik harfni farqlamaslik va tinish belgilarini olib tashlash</label>
+    <div class="m05v-g">
+      <div class="m05v-z" style="border-color:#29ADFF"><h5 style="color:#29ADFF">FAQAT A (A − B)</h5><div class="m05v-1"></div></div>
+      <div class="m05v-z" style="border-color:#FFEC27"><h5 style="color:#FFEC27">UMUMIY (A ∩ B)</h5><div class="m05v-2"></div></div>
+      <div class="m05v-z" style="border-color:#FF77A8"><h5 style="color:#FF77A8">FAQAT B (B − A)</h5><div class="m05v-3"></div></div>
+    </div>
+    <div class="m05v-bar"><i style="width:0"></i></div>
+    <p class="m05v-res" style="font-family:var(--f-mono);margin:8px 0 0"></p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-venn'); if(!w) return;
+    function tok(s,low){ if(low){ s=s.toLowerCase().replace(/[.,!?;:()«»"—–\-]/g,' '); } return new Set(s.split(/\s+/).filter(Boolean)); }
+    function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+    function chip(arr){ return arr.length?arr.sort().map(function(x){return '<span>'+esc(x)+'</span>';}).join(''):'<i style="color:var(--muted)">∅ bo‘sh</i>'; }
+    function upd(){
+      var low=w.querySelector('.m05v-low').checked, A=tok(w.querySelector('.m05v-a').value,low), B=tok(w.querySelector('.m05v-b').value,low);
+      var fa=[],um=[],fb=[]; A.forEach(function(x){ (B.has(x)?um:fa).push(x); }); B.forEach(function(x){ if(!A.has(x)) fb.push(x); });
+      w.querySelector('.m05v-1').innerHTML=chip(fa); w.querySelector('.m05v-2').innerHTML=chip(um); w.querySelector('.m05v-3').innerHTML=chip(fb);
+      var bir=fa.length+um.length+fb.length, j=bir?um.length/bir:0;
+      w.querySelector('.m05v-bar i').style.width=Math.round(j*100)+'%';
+      w.querySelector('.m05v-res').textContent='|A| = '+A.size+', |B| = '+B.size+', |A ∩ B| = '+um.length+', |A ∪ B| = '+bir+'  →  Jakkard = '+um.length+'/'+bir+' = '+j.toFixed(2);
+    }
+    w.addEventListener('input',upd); w.addEventListener('change',upd); upd();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Kuzating</span><p>«masalani» va «masalaning», «qadamlar» va «qadamlari» — to‘plam uchun <b>turli</b> so‘zlar! O‘zbek tili agglyutinativ til: so‘zga qo‘shimchalar qo‘shilib, yangi shakllar hosil bo‘ladi. Shuning uchun matnlarni taqqoslashdan oldin so‘zlarni o‘zakka keltirish (stemming) kerak bo‘ladi — bu haqda 14–15-ma’ruzalarda.</p></div>
+</section>
+
+<section class="sec" data-toc="Matnlarni qayta ishlash" data-sub="5.4-mavzu">
+  <h2>Stek, navbat va to‘plamlardan matnlarni qayta ishlashda foydalanish</h2>
+  <p class="lead-p">Endi nazariyani ishga solamiz: to‘rtta haqiqiy masala — qavslar tekshiruvi, «bekor qilish» tugmasi, palindrom va stop-so‘zlar filtri.</p>
+
+  <h3>1. Qavslar muvozanati (stek)</h3>
+  <p>Simulyatordagi hakamning Python’dagi kodi. Algoritm: belgilarni chapdan o‘ngga o‘qiymiz; ochuvchi qavs — push; yopuvchi qavs — stek bo‘sh bo‘lsa yoki cho‘qqi mos kelmasa — xato, aks holda pop; oxirida stek bo‘sh bo‘lishi shart.</p>
+  <div class="w-trace" data-title="Qavslar hakami qadamma-qadam">
+  <script type="text/plain" class="kod">
+matn = "(a[b]c)"
+juft = {")": "(", "]": "["}
+stek = []
+togri = True
+for belgi in matn:
+    if belgi in "([":
+        stek.append(belgi)
+    elif belgi in ")]":
+        if not stek or stek.pop() != juft[belgi]:
+            togri = False
+            break
+if stek:
+    togri = False
+print("Muvozanatda" if togri else "Xato")
+  </script></div>
+
+  <h3>2. «Bekor qilish» va «qaytarish» (ikki stek)</h3>
+  <p>Matn muharririda ikkita stek bor: <b>undo</b> (bajarilgan amallar) va <b>redo</b> (bekor qilinganlar). Yangi amal undo stekiga tushadi va redo stekini tozalaydi. Ctrl+Z — undo’dan olib redo’ga; Ctrl+Y — teskarisi.</p>
+  <div class="w-py" data-title="Mini-muharrir: undo/redo" data-trace data-desc="Buyruqlar ro‘yxatini o‘zgartiring: yozish, undo va redo’ni aralashtiring. Natijani oldindan ayting.">
+  <script type="text/plain" class="kod">
+matn = ""
+undo, redo = [], []
+buyruqlar = ["yoz:Salom", "yoz: do‘stim", "yoz:!", "undo", "undo", "redo", "yoz:?"]
+for b in buyruqlar:
+    if b.startswith("yoz:"):
+        bolak = b[4:]
+        matn += bolak
+        undo.append(bolak)
+        redo.clear()                    # yangi amal «kelajak»ni o‘chiradi
+    elif b == "undo" and undo:
+        bolak = undo.pop()
+        matn = matn[:len(matn) - len(bolak)]
+        redo.append(bolak)
+    elif b == "redo" and redo:
+        bolak = redo.pop()
+        matn += bolak
+        undo.append(bolak)
+    print(f"{b:<14} → «{matn}»")
+  </script></div>
+
+  <h3>3. Palindrom: stek va navbat birga</h3>
+  <p>Palindrom — ikki tomondan bir xil o‘qiladigan so‘z yoki ibora: «kiyik», «non», «tut», «qiziq»… Harflarni ham stekka, ham navbatga solamiz: stek ularni <b>teskari</b>, navbat esa <b>to‘g‘ri</b> tartibda beradi. Agar ikkalasidan chiqqanlar doim teng bo‘lsa — palindrom.</p>
+  <div class="w-py" data-title="Palindrom tekshirgich" data-trace data-stdin="Kiyik">
+  <script type="text/plain" class="kod">
+from collections import deque
+soz = input("So‘z yoki ibora: ").lower().replace(" ", "")
+stek = list(soz)
+navbat = deque(soz)
+palindrom = True
+while navbat:
+    if stek.pop() != navbat.popleft():
+        palindrom = False
+        break
+print(soz, "— palindrom ✅" if palindrom else "— palindrom emas ❌")
+  </script></div>
+
+  <h3>4. Stop-so‘zlar va noyob so‘zlar (to‘plam)</h3>
+  <p>Kalit so‘zlarni ajratishda birinchi qadam — stop-so‘zlarni tashlab yuborish. Ular to‘plamda saqlanadi, chunki har bir so‘z uchun «stop-so‘zmi?» savoli beriladi — to‘plamda bu O(1).</p>
+  <div class="w-py" data-title="Kalit so‘zlar nomzodlari" data-desc="Matnni o‘zgartiring yoki STOP to‘plamini kengaytiring.">
+  <script type="text/plain" class="kod">
+STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "da", "eng"}
+matn = """Algoritm bu masalani yechish uchun qadamlar ketma-ketligi.
+Algoritm aniq va tushunarli bo‘lishi kerak. Har bir qadam esa bajariladigan bo‘lsin."""
+tozalangan = matn.lower().replace(".", " ").replace(",", " ")
+tokenlar = tozalangan.split()
+mazmunli = [t for t in tokenlar if t not in STOP]
+print("Jami tokenlar     :", len(tokenlar))
+print("Stop-so‘zsiz       :", len(mazmunli))
+print("Noyob so‘zlar      :", len(set(mazmunli)))
+print("Lug‘at boyligi (TTR):", round(len(set(tokenlar)) / len(tokenlar), 2))
+print(sorted(set(mazmunli)))
+  </script></div>
+  <div class="callout note"><span class="ct">TTR nima?</span><p><b>Type-Token Ratio</b> — noyob so‘zlar (type) sonining barcha so‘zlar (token) soniga nisbati. U matnning lug‘at boyligini ko‘rsatadi: bir xil so‘zlarni ko‘p takrorlovchi matnda TTR past bo‘ladi. Lingvistlar undan muallif uslubini va matn murakkabligini baholashda foydalanadi (matn uzunligiga sezgir ekanini ham unutmang).</p></div>
+
+  <div class="w-order" data-title="Qavslar muvozanati algoritmi" data-desc="Qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Bo‘sh stek yaratiladi","Matn belgilari chapdan o‘ngga bittadan o‘qiladi","Ochuvchi qavs bo‘lsa — stekka push qilinadi","Yopuvchi qavs bo‘lsa — stek bo‘sh yoki cho‘qqi mos emasligi tekshiriladi (bo‘lsa — xato), aks holda pop","Matn tugagach stek bo‘shligi tekshiriladi: bo‘sh bo‘lsa — muvozanatda"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Bo‘sh stekdan <code>pop()</code></td><td>IndexError (underflow)</td><td><code>if stek: stek.pop()</code></td></tr>
+    <tr><td>Navbat uchun <code>list.pop(0)</code></td><td>katta navbatda juda sekin — O(n)</td><td><code>deque.popleft()</code></td></tr>
+    <tr><td>Stekni <code>stek[0]</code> orqali «ko‘rish»</td><td>cho‘qqini emas, eng pastini ko‘rasiz</td><td><code>stek[-1]</code></td></tr>
+    <tr><td><code>bosh = {}</code> — bo‘sh to‘plam deb o‘ylash</td><td>bu bo‘sh <b>lug‘at</b> (dict)!</td><td><code>bosh = set()</code></td></tr>
+    <tr><td><code>A.remove(x)</code> — x yo‘q</td><td>KeyError</td><td><code>A.discard(x)</code></td></tr>
+    <tr><td><code>to‘plam[0]</code></td><td>TypeError — to‘plamda indeks yo‘q</td><td><code>sorted(to‘plam)[0]</code> yoki sikl</td></tr>
+    <tr><td>Qavslar tekshiruvida oxirida stekni tekshirmaslik</td><td>«((a)» to‘g‘ri deb topiladi</td><td>oxirida <code>not stek</code> sharti</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: qavslar hakami" data-desc="Dastur matndagi () va [] qavslar muvozanatini tekshirib, «Muvozanatda» yoki «Xato» deb chiqarishi kerak. Dasturda 3 ta xato bor (testlarning har biri boshqa xatoni ushlaydi)." data-stdin="(a[b)c]">
+  <script type="text/plain" class="kod">
+matn = input()
+juft = {")": "(", "]": "["}
+stek = []
+xato = False
+for b in matn:
+    if b in "([":
+        stek.append(b)
+    elif b in ")]":
+        if stek.pop(0) != juft[b]:
+            xato = True
+if xato:
+    print("Xato")
+else:
+    print("Muvozanatda")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"kesishgan qavslar"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"bo‘sh stekdan pop"},{"in":"((a)","out":"Xato","nom":"yopilmagan qavs"},{"in":"matn","out":"Muvozanatda","nom":"qavssiz"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+juft = {")": "(", "]": "["}
+stek = []
+xato = False
+for b in matn:
+    if b in "([":
+        stek.append(b)
+    elif b in ")]":
+        if not stek or stek.pop() != juft[b]:
+            xato = True
+            break
+if xato or stek:
+    print("Xato")
+else:
+    print("Muvozanatda")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>Stek</b> — LIFO: <code>append</code> (push), <code>pop()</code>, <code>[-1]</code> (peek). Hammasi O(1).</li>
+    <li><b>Navbat</b> — FIFO: <code>deque.append</code> + <code>deque.popleft</code>. <code>list.pop(0)</code> — O(n), ishlatmang.</li>
+    <li><b>To‘plam</b> — takrorsiz, tartibsiz, <code>in</code> — O(1). Bo‘sh to‘plam: <code>set()</code>.</li>
+    <li>Amallar: <code>|</code> birlashma, <code>&amp;</code> kesishma, <code>-</code> ayirma, <code>^</code> simmetrik ayirma.</li>
+    <li>Matnda: stek — qavslar, undo, teskari tartib; navbat — oqim, xabarlar; to‘plam — stop-so‘zlar, noyob so‘zlar, o‘xshashlik.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">↩️</span><b>Brauzer tarixi</b>«Orqaga» — stek cho‘qqisidan sahifa olinadi, «Oldinga» — ikkinchi stekdan.</div>
+    <div><span class="e">🖨</span><b>Printer navbati</b>Kafedra printeriga yuborilgan hujjatlar yuborilish tartibida chop etiladi.</div>
+    <div><span class="e">🔤</span><b>Imlo tekshiruvi</b>Telefon klaviaturasi siz yozgan so‘zni lug‘at to‘plamida bir zumda tekshiradi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Stekda eng birinchi qo‘shilgan element birinchi olinadi.","a":false,"e":"Stek — LIFO: oxirgi qo‘shilgan birinchi olinadi. Birinchi qo‘shilgan birinchi olinadigani — navbat (FIFO)."},
+   {"s":"<code>set(\"kitob kitob daftar\".split())</code> da 2 ta element bor.","a":true,"e":"Takrorlangan «kitob» bir marta qoladi: {kitob, daftar}."},
+   {"s":"<code>deque.popleft()</code> ham, <code>list.pop(0)</code> ham O(1).","a":false,"e":"list.pop(0) barcha elementlarni suradi — O(n)."},
+   {"s":"Qavslar muvozanatini tekshirishda navbat ishlatiladi.","a":false,"e":"Oxirgi ochilgan qavs birinchi yopilishi kerak — bu LIFO, ya’ni stek."},
+   {"s":"<code>A &amp; B</code> — ikkala to‘plamda ham bor elementlar.","a":true,"e":"Bu kesishma (intersection)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating.</p>
+  <div class="w-py" data-title="1. So‘zlarni teskari tartibda (stek)" data-desc="Gap kiritiladi. So‘zlarni stekka joylab, pop() yordamida teskari tartibda bo‘sh joy bilan chiqaring. [::-1] va reverse() ishlatmang." data-stdin="men har kuni kitob o‘qiyman">
+  <script type="text/plain" class="kod">
+stek = input().split()
+natija = []
+# stekdan bittadan olib natijaga qo‘shing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men har kuni kitob o‘qiyman","out":"o‘qiyman kitob kuni har men"},{"in":"salom","out":"salom"},{"in":"bir ikki","out":"ikki bir"}]</script>
+  <script type="text/plain" class="yechim">
+stek = input().split()
+natija = []
+while stek:
+    natija.append(stek.pop())
+print(" ".join(natija))
+  </script></div>
+
+  <div class="w-py" data-title="2. Lug‘at boyligi" data-desc="Matn (bir qator, kichik harflarda, tinish belgisiz) kiritiladi. «Tokenlar: N», «Noyob: M» va noyob so‘zlarni alifbo tartibida bo‘sh joy bilan chiqaring." data-stdin="kitob o‘qi kitob yoz daftar yoz">
+  <script type="text/plain" class="kod">
+tokenlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob o‘qi kitob yoz daftar yoz","out":"Tokenlar: 6\nNoyob: 4\ndaftar kitob o‘qi yoz"},{"in":"a a a","out":"Tokenlar: 3\nNoyob: 1\na"},{"in":"ona tili","out":"Tokenlar: 2\nNoyob: 2\nona tili"}]</script>
+  <script type="text/plain" class="yechim">
+tokenlar = input().split()
+noyob = set(tokenlar)
+print("Tokenlar:", len(tokenlar))
+print("Noyob:", len(noyob))
+print(" ".join(sorted(noyob)))
+  </script></div>
+
+  <div class="w-py" data-title="3. Umumiy so‘zlar" data-desc="Ikki gap kiritiladi (kichik harflarda). Ikkala gapda ham uchraydigan so‘zlarni alifbo tartibida chiqaring; umumiy so‘z bo‘lmasa — «Umumiy so‘z yo‘q»." data-stdin="men kitob o‘qiyman\nu kitob yozadi">
+  <script type="text/plain" class="kod">
+a = set(input().split())
+b = set(input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman\nu kitob yozadi","out":"kitob"},{"in":"bugun havo issiq\nertaga havo issiq bo‘ladi","out":"havo issiq"},{"in":"olma\nnok","out":"Umumiy so‘z yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+a = set(input().split())
+b = set(input().split())
+umumiy = a & b
+if umumiy:
+    print(" ".join(sorted(umumiy)))
+else:
+    print("Umumiy so‘z yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="4. Bot navbati (deque)" data-desc="Birinchi qatorda buyruqlar soni n. Keyin n ta buyruq: «KELDI ism» — ism navbat oxiriga qo‘shiladi; «JAVOB» — navbat boshidagi ism olinib, «Javob: ism» chiqariladi (navbat bo‘sh bo‘lsa — «Navbat bo‘sh»). Oxirida «Qoldi: K» chiqaring." data-stdin="5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB">
+  <script type="text/plain" class="kod">
+from collections import deque
+q = deque()
+n = int(input())
+for _ in range(n):
+    buyruq = input().split()
+    # davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"bo‘sh navbatdan javob"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
+  <script type="text/plain" class="yechim">
+from collections import deque
+q = deque()
+n = int(input())
+for _ in range(n):
+    buyruq = input().split()
+    if buyruq[0] == "KELDI":
+        q.append(buyruq[1])
+    elif buyruq[0] == "JAVOB":
+        if q:
+            print("Javob:", q.popleft())
+        else:
+            print("Navbat bo‘sh")
+print("Qoldi:", len(q))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Stek qaysi tamoyil asosida ishlaydi?","o":["LIFO","FIFO","Tasodifiy tartib","Alifbo tartibi"],"a":0,"e":"Last In, First Out — oxirgi kirgan birinchi chiqadi."},
+   {"q":"Bo‘sh stekka 1, 2, 3 push qilindi, keyin ikki marta pop. Cho‘qqida nima qoldi?","o":["1","2","3","Stek bo‘sh"],"a":0,"e":"pop → 3, pop → 2, cho‘qqida 1 qoladi."},
+   {"q":"Bo‘sh navbatga A, B, C qo‘shildi, keyin bitta dequeue. Navbat boshida kim?","o":["B","A","C","Navbat bo‘sh"],"a":0,"e":"FIFO: A chiqdi, endi boshida B."},
+   {"q":"Python’da samarali navbat uchun qaysi tuzilma tavsiya etiladi?","o":["collections.deque","list (pop(0) bilan)","set","tuple"],"a":0,"e":"deque ikkala uchida ham O(1) amal bajaradi."},
+   {"q":"Matn muharriridagi «Bekor qilish» (undo) qaysi tuzilmaga asoslanadi?","o":["Stek","Navbat","To‘plam","Lug‘at"],"a":0,"e":"Eng oxirgi amal birinchi bekor qilinadi — LIFO."},
+   {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"Noyob so‘zlar: va, men, sen, u — 4 ta."},
+   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Ayirma: birinchisida bor, ikkinchisida yo‘q elementlar."},
+   {"q":"Bo‘sh to‘plam qanday yaratiladi?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} — bo‘sh lug‘at (dict)."},
+   {"q":"«(a[b)c]» satri uchun qavslar hakami qaysi belgida xato topadi?","o":["birinchi «)» da — cho‘qqida «[» turibdi","«]» da","oxirida — stek bo‘sh emas","xato yo‘q"],"a":0,"e":"«)» kelganda cho‘qqida «[» bor — juftlik mos emas."},
+   {"q":"Nega stop-so‘zlar ro‘yxat emas, to‘plamda saqlanadi?","o":["«in» tekshiruvi to‘plamda o‘rtacha O(1), ro‘yxatda O(n)","To‘plam kamroq xotira egallaydi","To‘plam so‘zlarni alifbo bo‘yicha saralaydi","Ro‘yxatda so‘z saqlab bo‘lmaydi"],"a":0,"e":"Har bir token uchun «stop-so‘zmi?» so‘raladi — to‘plam buni xesh orqali tez bajaradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Stek nima? LIFO tamoyilini hayotiy misol bilan tushuntiring.</summary><p>Elementlar faqat cho‘qqidan qo‘shiladigan va olinadigan tuzilma. Likopchalar ustuni: oxirgi qo‘yilgani birinchi olinadi.</p></details>
+    <details class="qa"><summary>Stekning asosiy amallarini va ularning Python’dagi ifodasini ayting.</summary><p>push — <code>append(x)</code>, pop — <code>pop()</code>, peek — <code>[-1]</code>, bo‘shmi — <code>not s</code>. Barchasi O(1).</p></details>
+    <details class="qa"><summary>Stek to‘lishi (overflow) va bo‘shatilishi (underflow) nima?</summary><p>Overflow — chegaralangan stekka joy qolmaganda qo‘shish; underflow — bo‘sh stekdan olish. Python’da underflow IndexError beradi.</p></details>
+    <details class="qa"><summary>Navbat stekdan nimasi bilan farq qiladi?</summary><p>Navbatda qo‘shish oxiridan, olish boshidan bo‘ladi (FIFO); stekda ikkalasi ham bir uchidan (LIFO).</p></details>
+    <details class="qa"><summary>Nega navbat uchun <code>list.pop(0)</code> emas, <code>deque</code> ishlatiladi?</summary><p>pop(0) qolgan barcha elementlarni suradi — O(n). deque.popleft() surishsiz — O(1).</p></details>
+    <details class="qa"><summary>To‘plamning ro‘yxatdan asosiy farqlari qanday?</summary><p>Takrorlanmas elementlar, tartib va indeks yo‘q, <code>in</code> tekshiruvi o‘rtacha O(1); elementlar o‘zgarmas turdagi bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>To‘plamlar ustidagi to‘rt asosiy amalni ayting.</summary><p>Birlashma (<code>|</code>), kesishma (<code>&amp;</code>), ayirma (<code>-</code>), simmetrik ayirma (<code>^</code>).</p></details>
+    <details class="qa"><summary>Qavslar muvozanatini tekshirish algoritmini tushuntiring.</summary><p>Ochuvchi qavs — push; yopuvchi — stek bo‘sh yoki cho‘qqi mos bo‘lmasa xato, aks holda pop; oxirida stek bo‘sh bo‘lsa muvozanatda.</p></details>
+    <details class="qa"><summary>Palindromni stek va navbat yordamida qanday tekshirish mumkin?</summary><p>Harflar ikkalasiga solinadi; stek teskari, navbat to‘g‘ri tartibda beradi; barcha juftliklar teng bo‘lsa — palindrom.</p></details>
+    <details class="qa"><summary>Jakkard o‘xshashligi qanday hisoblanadi va qayerda ishlatiladi?</summary><p>|A ∩ B| / |A ∪ B|. Ikki matn so‘z tarkibining o‘xshashligini baholashda — masalan, takroriy yoki ko‘chirilgan matnlarni dastlabki aniqlashda.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ro‘yxat, stek, navbat va daraxt ma’lumotlar tuzilmalarining algoritmlardagi o‘rni»</b> (6 soat). Ushbu darsga oid qismi — stek, navbat va to‘plam.</p>
+  <ol class="num-list">
+    <li><code>Stek</code> va <code>Navbat</code> sinflarini yozing (navbat — ikki stek yordamida!). Har bir amal murakkabligini izohda ko‘rsating.</li>
+    <li>Variantingiz bo‘yicha masalani yeching, kamida 5 ta test (shu jumladan chegaraviy holatlar) bilan sinang.</li>
+    <li>Hisobotda tuzilma tanlovini asoslang va algoritmni blok-sxema yoki psevdokod bilan bering.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Matndagi (), [], {} va «» qavslar muvozanatini tekshiring; xato bo‘lsa, xato belgisining o‘rnini (indeksini) chiqaring.",
+   "Gapdagi har bir so‘zni alohida teskari o‘giring, so‘zlar tartibi saqlansin (stek yordamida): «men kitob» → «nem botik».",
+   "Berilgan iboralar ro‘yxatidan palindromlarni ajrating (bo‘sh joy va katta-kichik harf hisobga olinmasin).",
+   "Matn muharriri: yoz, o‘chir (oxirgi k belgi), undo, redo buyruqlarini qo‘llab-quvvatlovchi dastur yozing.",
+   "Navbat yordamida «issiq kartoshka» o‘yinini modellashtiring: n ta o‘yinchi, har k-chi o‘yindan chiqadi; g‘olibni toping.",
+   "Ikki matnning umumiy, faqat birinchisida va faqat ikkinchisida uchraydigan so‘zlarini hamda Jakkard koeffitsiyentini toping.",
+   "Stop-so‘zlar to‘plamini (kamida 20 ta) tuzing va matndan kalit so‘z nomzodlarini chastota bo‘yicha chiqaring.",
+   "deque bilan «sirpanuvchi oyna» tuzing: matndagi barcha ketma-ket 3 so‘zlik birikmalarni (trigramlarni) chiqaring.",
+   "Brauzer tarixini ikki stek bilan modellashtiring: ochish, orqaga, oldinga buyruqlari.",
+   "Ikki stekdan foydalanib navbat yasang va 10 ta amal bilan uning FIFO ekanini isbotlang.",
+   "Matndagi so‘zlardan faqat bir marta uchraydiganlarini (hapax legomena) to‘plamlar yordamida toping.",
+   "Talabalarning ikki guruhi a’zolari (ism ro‘yxatlari) bo‘yicha: ikkala to‘garakda ham qatnashadiganlar, faqat bittasida qatnashadiganlarni chiqaring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur to‘g‘ri ishlaydi, kamida 5 ta test bilan sinalgan</td><td>2</td></tr>
+    <tr><td>Mos tuzilma tanlangan va tanlov asoslangan (LIFO/FIFO/noyoblik)</td><td>1</td></tr>
+    <tr><td>Chegaraviy holatlar (bo‘sh stek/navbat, bo‘sh matn) hisobga olingan</td><td>1</td></tr>
+    <tr><td>Blok-sxema yoki psevdokod, kod izohlari va murakkablik bahosi bor</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Stek = LIFO</b>Faqat cho‘qqi: push, pop, peek — O(1). Python’da list oxiri.</div>
+    <div><b>Navbat = FIFO</b>Oxiriga qo‘shiladi, boshidan olinadi. Python’da deque (popleft — O(1)).</div>
+    <div><b>To‘plam</b>Takrorsiz, tartibsiz; «bormi?» — o‘rtacha O(1). Bo‘sh to‘plam — set().</div>
+    <div><b>To‘plam amallari</b>| birlashma, &amp; kesishma, − ayirma, ^ simmetrik ayirma.</div>
+    <div><b>Stek matnda</b>Qavslar muvozanati, undo/redo, teskari o‘girish, palindrom.</div>
+    <div><b>Navbat matnda</b>Xabarlar oqimi, so‘rovlarni navbat bilan qayta ishlash, sirpanuvchi oyna.</div>
+    <div><b>To‘plam matnda</b>Stop-so‘zlar, noyob so‘zlar, TTR, Jakkard o‘xshashligi.</div>
+    <div><b>Xavfsizlik</b>pop() dan oldin bo‘shlikni tekshiring; {} — dict, set() — to‘plam.</div>
+  </div>
+</section>

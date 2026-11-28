@@ -1,0 +1,701 @@
+<!--meta
+{
+  "lead": "O‘zbek tilining milliy korpusidan olingan 1 000 000 so‘zni pufakchali usulda tartiblash uchun yarim trilliongacha taqqoslash kerak — oddiy kompyuterda bu soatlab vaqt. <b>Birlashtirish</b> va <b>tezkor tartiblash</b> esa xuddi shu ishni taxminan 20 million taqqoslashda, bir necha soniyada bajaradi. Sir — «bo‘lib tashla va hukmronlik qil» strategiyasida. Bu darsda ikkala algoritmni qadamma-qadam o‘rganasiz, o‘zingiz «birlashtirasiz», «bo‘laklaysiz» va ularni poygada bellashtirasiz.",
+  "goals": [
+    "«bo‘lib tashla va hukmronlik qil» (divide and conquer) strategiyasini tushuntira olasiz",
+    "ikki tartiblangan ro‘yxatni birlashtirish (merge) amalini qo‘lda va Python’da bajara olasiz",
+    "birlashtirish orqali tartiblash algoritmini rekursiv yozib, uning O(n log n) ekanini asoslay olasiz",
+    "tezkor tartiblashning bosqichlarini (tayanch tanlash, bo‘laklash, rekursiya) qadamma-qadam bajara olasiz",
+    "tayanch element tanlovi tezkor tartiblash samaradorligiga qanday ta’sir qilishini ko‘rsata olasiz",
+    "ikki algoritmni vaqt, xotira va barqarorlik bo‘yicha taqqoslab, vaziyatga mosini tanlay olasiz"
+  ],
+  "z": "Bo‘l va yut",
+  "pyto": "Bugungi ikki qahramon ham rekursiv — 8-ma’ruzani eslang: katta masala → kichik masalalar → asosiy holat. Merge sort «avval bo‘ladi, keyin ishlaydi», quick sort esa «avval ishlaydi, keyin bo‘ladi». Shu bir jumlani eslab qolsangiz, yarim dars sizniki 👾"
+}
+-->
+<div class="hook"><b class="q">1000 ta imtihon varaqasini 10 daqiqada qanday tartiblash mumkin?</b><p>Dekanatga 1000 ta varaqa keldi, ularni familiya bo‘yicha tartiblash kerak. Bitta laborant bittalab joyiga suqib qo‘ysa — kun bo‘yi ishlaydi. Aqlli dekan esa varaqalarni 10 ta yordamchiga 100 tadan <b>bo‘lib beradi</b>, har biri o‘z qismini tartiblaydi, so‘ng tartiblangan dastalar juft-juft <b>birlashtiriladi</b>: ikki dastaning ustidagi varaqalardan alifboda oldin keladiganini olib, yangi dastaga qo‘yish kifoya. Bu — birlashtirish orqali tartiblashning aynan o‘zi. Bugun nega bu usul «katta» ma’lumotlar uchun oddiy algoritmlardan minglab marta tezroq ekanini ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Bo‘lib tashla va hukmronlik qil (divide and conquer)","d":"Masalani kichik qismlarga bo‘lish, har birini (ko‘pincha rekursiv) yechish va natijalarni birlashtirish strategiyasi."},
+   {"t":"Birlashtirish (merge)","d":"Ikki tartiblangan ro‘yxatdan bitta tartiblangan ro‘yxat hosil qilish: ikkala «bosh» elementdan kichigi olinadi. O(n₁ + n₂)."},
+   {"t":"Birlashtirish orqali tartiblash (merge sort)","d":"Massivni teng ikkiga bo‘lish, har bir yarmini rekursiv tartiblash va birlashtirish. Doim O(n log n). 1945-yilda Jon fon Neyman taklif qilgan."},
+   {"t":"Tezkor tartiblash (quicksort)","d":"Tayanch element tanlash, massivni undan kichik va katta qismlarga bo‘laklash va qismlarni rekursiv tartiblash. Muallifi — Toni Xoar (1959)."},
+   {"t":"Tayanch element (pivot)","d":"Tezkor tartiblashda bo‘laklash uchun tanlangan element: chapga — undan kichiklar, o‘ngga — kattalar."},
+   {"t":"Bo‘laklash (partition)","d":"Massivni tayanch atrofida qayta joylash amali. Lomuto va Xoar sxemalari mashhur. O(n)."},
+   {"t":"O(n log n)","d":"«Chiziqli-logarifmik» murakkablik. n = 1 000 000 da ~20 000 000 amal (n² da esa 10¹² amal)."},
+   {"t":"Rekursiya chuqurligi","d":"Ichma-ich chaqiruvlar soni. Merge sortda ~log₂ n; tezkor tartiblashda eng yomon holatda n gacha yetadi."},
+   {"t":"Qo‘shimcha xotira","d":"Merge sort birlashtirish uchun O(n) yordamchi massiv talab qiladi; quicksort joyida ishlaydi (faqat rekursiya steki)."},
+   {"t":"Gibrid algoritm","d":"Bir nechta algoritm kuchli tomonlarini birlashtiruvchi algoritm: Timsort (Python), Introsort (C++ std::sort)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Birlashtirish orqali tartiblash" data-sub="12.1-mavzu">
+  <h2>Birlashtirish orqali tartiblash algoritmining ishlash prinsipi</h2>
+  <p class="lead-p">Birlashtirish orqali tartiblash (merge sort) uch qadamdan iborat: <b>bo‘l</b> — massivni teng ikkiga, <b>hukmronlik qil</b> — har bir yarmini xuddi shu usul bilan rekursiv tartibla, <b>birlashtir</b> — ikki tartiblangan yarmini bittaga qo‘sh. Rekursiya bitta elementli massivda to‘xtaydi: bitta element har doim tartibli!</p>
+
+  <h3>Yurak: ikki tartiblangan ro‘yxatni birlashtirish</h3>
+  <p>Ikkita tartiblangan dasta bor. Ikkala dastaning <b>ustki</b> (eng kichik) elementlarini taqqoslaymiz, kichigini natijaga olamiz. Dastalardan biri tugaguncha takrorlaymiz, so‘ng qolganini oxiriga qo‘shamiz. Har bir taqqoslash natijaga bitta element qo‘shadi, shuning uchun birlashtirish <b>O(n₁ + n₂)</b> — chiziqli vaqt.</p>
+
+  <div class="card" id="m12-mrg">
+    <style>
+      #m12-mrg{border:3px solid #00E436;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #m12-mrg .m12-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#00E436;margin:0 0 12px;line-height:1.7}
+      #m12-mrg .m12-pile{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;min-height:48px;padding:6px;background:#0B1020;border:2px solid #5F574F}
+      #m12-mrg .m12-lab{font:700 .58rem 'Press Start 2P',monospace;color:#C2C3C7;min-width:74px}
+      #m12-mrg .m12-c{font:700 .92rem var(--f-mono);padding:8px 10px;background:#1D2B53;color:#FFF1E8;border:3px solid #29ADFF;border-radius:2px}
+      #m12-mrg button.m12-c{cursor:pointer;border-color:#FFEC27;background:#3a3410;transform:translateY(-4px)}
+      #m12-mrg button.m12-c:hover{background:#5a5014}
+      #m12-mrg .m12-c.out{border-color:#00E436;background:#0f2e18}
+      #m12-mrg .m12-c.bad{animation:m12sh .4s steps(4)}
+      @keyframes m12sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+      #m12-mrg .m12-msg{font:.9rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #00E436;min-height:40px;white-space:pre-wrap;margin-top:8px}
+    </style>
+    <p class="m12-h">▶ BIRLASHTIRISH O‘YINI · USTKI KARTALARDAN KICHIGINI BOSING</p>
+    <div class="m12-pile m12-L"></div>
+    <div class="m12-pile m12-R"></div>
+    <div class="m12-pile m12-O"></div>
+    <div class="row"><button class="btn sm m12-new" type="button">🎲 Yangi dastalar</button></div>
+    <div class="m12-msg">Chap (A) va o‘ng (B) dastalar alifbo bo‘yicha tartiblangan. Sariq kartalardan alifboda oldin keladiganini bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-mrg'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var POOL=["anor","bahor","daryo","erkin","futbol","gilam","hikoya","ilm","jasorat","kitob","lola","maktab","non","olma","paxta","qalam","ruchka","sabr","tong","uzum","vatan","xalq","yulduz","zamin"];
+    var A,B,O,cmp,err;
+    function init(){ var p=POOL.slice(); for(var k=p.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=p[k];p[k]=p[r];p[r]=t;} A=p.slice(0,5).sort(); B=p.slice(5,10).sort(); O=[]; cmp=0; err=0; draw(); msg('Sariq kartalardan alifboda oldin keladiganini bosing.'); }
+    function msg(t){q('.m12-msg').textContent=t;}
+    function pile(lab,arr,side,isOut){ var h='<span class="m12-lab">'+lab+'</span>'; for(var i=0;i<arr.length;i++){ if(i===0&&!isOut&&A.length&&B.length) h+='<button type="button" class="m12-c" data-s="'+side+'">'+arr[i]+'</button>'; else h+='<span class="m12-c'+(isOut?' out':'')+'">'+arr[i]+'</span>'; } if(!arr.length)h+='<span style="color:#5F574F">(bo‘sh)</span>'; return h; }
+    function draw(){ q('.m12-L').innerHTML=pile('A DASTA',A,'A'); q('.m12-R').innerHTML=pile('B DASTA',B,'B'); q('.m12-O').innerHTML=pile('NATIJA',O,'',true);
+      w.querySelectorAll('button.m12-c').forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-s'),b);});}); }
+    function pick(s,btn){
+      var good=A[0]<=B[0]?'A':'B'; cmp++;
+      if(s!==good){ err++; btn.classList.add('bad'); msg('✕ «'+(s==='A'?A[0]:B[0])+'» emas: «'+(good==='A'?A[0]:B[0])+'» alifboda oldin keladi.'); cmp--; return; }
+      O.push(s==='A'?A.shift():B.shift());
+      if(!A.length||!B.length){ var rest=A.length?A:B, nm=A.length?'A':'B'; var rs=rest.slice(); O=O.concat(rest); A=[];B=[]; draw();
+        msg('🏆 '+(rs.length?nm+' dastada qolgan '+rs.length+' ta karta ('+rs.join(', ')+') taqqoslashsiz oxiriga qo‘shildi — ular allaqachon tartibli!\n':'')+'Natija tayyor: '+cmp+' ta taqqoslash, '+err+' ta xato. 10 ta elementni birlashtirish uchun ko‘pi bilan 9 taqqoslash kerak.'); return; }
+      draw(); msg('✓ To‘g‘ri! Natijada '+O.length+' ta karta. Endi «'+A[0]+'» va «'+B[0]+'».');
+    }
+    q('.m12-new').addEventListener('click',init); init();
+  })();
+  </script>
+
+  <div class="w-py" data-trace data-title="birlashtir(): ikki tartiblangan ro‘yxat">
+  <script type="text/plain" class="kod">
+def birlashtir(a, b):
+    natija = []
+    i = j = 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:          # <= — barqarorlik uchun
+            natija.append(a[i]); i += 1
+        else:
+            natija.append(b[j]); j += 1
+    natija.extend(a[i:])          # qolganlari (biri bo‘sh bo‘ladi)
+    natija.extend(b[j:])
+    return natija
+
+print(birlashtir(["anor", "non", "uzum"], ["behi", "olma"]))
+  </script></div>
+
+  <h3>To‘liq algoritm: bo‘lish daraxti</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 680 330" role="img" aria-label="Merge sort daraxti: [38,27,43,3,9,82,10]">
+      <g font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
+        <text x="16" y="34" fill="#FF77A8" font-size="11" text-anchor="start">BO‘L</text>
+        <rect x="210" y="14" width="260" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="340" y="34" fill="#FFF1E8">38 27 43 3 9 82 10</text>
+        <rect x="110" y="68" width="160" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="190" y="88" fill="#FFF1E8">38 27 43 3</text>
+        <rect x="420" y="68" width="130" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="485" y="88" fill="#FFF1E8">9 82 10</text>
+        <rect x="60" y="122" width="90" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="105" y="142" fill="#FFF1E8">38 27</text>
+        <rect x="190" y="122" width="90" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="235" y="142" fill="#FFF1E8">43 3</text>
+        <rect x="390" y="122" width="90" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="435" y="142" fill="#FFF1E8">9 82</text>
+        <rect x="520" y="122" width="60" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="550" y="142" fill="#FFF1E8">10</text>
+        <path d="M300 44 L190 68 M380 44 L485 68 M160 98 L105 122 M220 98 L235 122 M470 98 L435 122 M500 98 L550 122" stroke="#5F574F" stroke-width="2"/>
+        <text x="16" y="196" fill="#00E436" font-size="11" text-anchor="start">BIRLASHTIR</text>
+        <rect x="60" y="176" width="90" height="30" fill="#0f2e18" stroke="#00E436" stroke-width="2"/><text x="105" y="196" fill="#FFF1E8">27 38</text>
+        <rect x="190" y="176" width="90" height="30" fill="#0f2e18" stroke="#00E436" stroke-width="2"/><text x="235" y="196" fill="#FFF1E8">3 43</text>
+        <rect x="390" y="176" width="90" height="30" fill="#0f2e18" stroke="#00E436" stroke-width="2"/><text x="435" y="196" fill="#FFF1E8">9 82</text>
+        <rect x="520" y="176" width="60" height="30" fill="#0f2e18" stroke="#00E436" stroke-width="2"/><text x="550" y="196" fill="#FFF1E8">10</text>
+        <rect x="110" y="230" width="160" height="30" fill="#0f2e18" stroke="#00E436" stroke-width="2"/><text x="190" y="250" fill="#FFF1E8">3 27 38 43</text>
+        <rect x="420" y="230" width="130" height="30" fill="#0f2e18" stroke="#00E436" stroke-width="2"/><text x="485" y="250" fill="#FFF1E8">9 10 82</text>
+        <rect x="210" y="284" width="260" height="30" fill="#0f2e18" stroke="#FFEC27" stroke-width="3"/><text x="340" y="304" fill="#FFEC27">3 9 10 27 38 43 82</text>
+        <path d="M105 206 L160 230 M235 206 L220 230 M435 206 L470 230 M550 206 L500 230 M190 260 L300 284 M485 260 L380 284" stroke="#5F574F" stroke-width="2"/>
+      </g>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> Birlashtirish orqali tartiblash: yuqorida bo‘lish (ko‘k), pastda birlashtirish (yashil). Har bir qavatda jami n ta element ishlanadi, qavatlar soni ≈ log₂ n</figcaption>
+  </figure>
+  <div class="w-py" data-title="Merge sort: rekursiv chaqiruvlarni kuzatamiz" data-desc="Chekinish (bo‘sh joy) rekursiya chuqurligini ko‘rsatadi. sozlar ro‘yxatini o‘zgartirib ko‘ring.">
+  <script type="text/plain" class="kod">
+def birlashtir(a, b):
+    natija, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            natija.append(a[i]); i += 1
+        else:
+            natija.append(b[j]); j += 1
+    return natija + a[i:] + b[j:]
+
+def merge_sort(a, chuqurlik=0):
+    print("  " * chuqurlik + "bo‘l:", a)
+    if len(a) <= 1:                       # asosiy holat
+        return a
+    o = len(a) // 2
+    chap = merge_sort(a[:o], chuqurlik + 1)
+    ong = merge_sort(a[o:], chuqurlik + 1)
+    natija = birlashtir(chap, ong)
+    print("  " * chuqurlik + "birlashtir →", natija)
+    return natija
+
+sozlar = ["tong", "anor", "sabr", "ilm", "kitob", "daryo"]
+print(merge_sort(sozlar))
+  </script></div>
+
+  <h3>Nega O(n log n)?</h3>
+  <p>Daraxtni qavatlarga ajratib qarang. Har bir qavatda barcha bo‘laklar birgalikda <b>n ta</b> elementni o‘z ichiga oladi va ularni birlashtirish jami <b>O(n)</b> ish. Massiv har qavatda ikkiga bo‘linadi, shuning uchun qavatlar soni <b>log₂ n</b> ga teng (n = 8 → 3 qavat, n = 1 000 000 → ~20 qavat). Jami: <b>n · log₂ n</b>. Bu baho massiv qanday bo‘lishidan qat’i nazar — eng yaxshi, o‘rtacha va eng yomon holatda bir xil.</p>
+  <div class="table-wrap"><div class="cap">12.1-jadval. n² va n·log₂n ning o‘sishi</div>
+  <table><thead><tr><th>n</th><th>n² (oddiy algoritmlar)</th><th>n·log₂n (merge sort)</th><th>Necha marta tez?</th></tr></thead><tbody>
+    <tr><td>10</td><td>100</td><td>≈ 33</td><td>≈ 3</td></tr>
+    <tr><td>1 000</td><td>1 000 000</td><td>≈ 10 000</td><td>≈ 100</td></tr>
+    <tr><td>100 000</td><td>10 000 000 000</td><td>≈ 1 700 000</td><td>≈ 6 000</td></tr>
+    <tr><td>1 000 000</td><td>10¹²</td><td>≈ 20 000 000</td><td>≈ 50 000</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Narxi bor</span><p>Merge sort birlashtirish paytida natijani <b>yangi massivga</b> yozadi — qo‘shimcha <b>O(n)</b> xotira kerak. 10 million so‘zli korpusni tartiblashda bu jiddiy masala bo‘lishi mumkin. Buning evaziga algoritm <b>barqaror</b> (<code>&lt;=</code> tufayli) va doim bashorat qilinadigan tezlikda ishlaydi.</p></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 12.1-mavzu"><script type="application/json">
+  [{"s":"Ikki tartiblangan ro‘yxatni birlashtirish uchun ularni qayta tartiblash kerak.","a":false,"e":"Faqat ustki elementlarni taqqoslab, kichigini olish yetarli — O(n₁ + n₂)."},
+   {"s":"Merge sort teskari tartibdagi massivda ham O(n log n) vaqtda ishlaydi.","a":true,"e":"Uning ishi massivdagi qiymatlarga emas, faqat uzunlikka bog‘liq."},
+   {"s":"Merge sortda rekursiya massiv uzunligi 0 yoki 1 bo‘lganda to‘xtaydi.","a":true,"e":"Bu asosiy holat: bitta elementli massiv tartibli."},
+   {"s":"Merge sort joyida (O(1) qo‘shimcha xotira bilan) ishlaydi.","a":false,"e":"Klassik variant birlashtirish uchun O(n) yordamchi xotira talab qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tezkor tartiblash" data-sub="12.2-mavzu">
+  <h2>Tezkor tartiblash algoritmi va uning bosqichlari</h2>
+  <p class="lead-p">Tezkor tartiblash (quicksort) ham «bo‘lib tashla va hukmronlik qil» usulida ishlaydi, lekin teskari tartibda: merge sort avval <b>mexanik bo‘ladi</b>, ishni oxirida (birlashtirishda) qiladi; quicksort esa ishni <b>bo‘lishning o‘zida</b> qiladi, oxirida birlashtirish kerak emas.</p>
+  <div class="callout info"><span class="ct">Tarixdan: kompyuter lingvistikasi bilan bog‘liq kashfiyot</span><p>Tezkor tartiblashni ingliz olimi <b>Toni Xoar</b> (C. A. R. Hoare) 1959-yilda Moskva davlat universitetida mashina tarjimasi loyihasida ishlayotganda o‘ylab topgan: rus tilidagi gapning so‘zlarini lug‘atdan tezroq izlash uchun ularni avval tartiblash kerak edi. Ya’ni bugungi eng mashhur tartiblash algoritmlaridan biri aynan <b>tilni qayta ishlash</b> masalasidan tug‘ilgan!</p></div>
+
+  <h3>To‘rt bosqich</h3>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy holat</div><p>Massivda 0 yoki 1 element bo‘lsa — u tartibli, hech narsa qilmaymiz.</p></li>
+    <li><div class="st-title">Tayanch elementni tanlash</div><p>Massivdan bitta elementni <b>tayanch</b> (pivot) qilib tanlaymiz: oxirgi, birinchi, o‘rtadagi yoki tasodifiy.</p></li>
+    <li><div class="st-title">Bo‘laklash (partition)</div><p>Elementlarni shunday qayta joylaymizki, tayanchdan <b>kichiklar chapda</b>, <b>katta yoki tenglar o‘ngda</b> bo‘lsin, tayanchning o‘zi esa ular orasida — o‘zining <b>yakuniy joyida</b>!</p></li>
+    <li><div class="st-title">Rekursiya</div><p>Chap va o‘ng qismlarni xuddi shu usul bilan alohida tartiblaymiz. Birlashtirish shart emas — qismlar allaqachon to‘g‘ri tartibda turibdi.</p></li>
+  </ol>
+
+  <p>G‘oyani tushunish uchun avval «o‘qishga qulay», lekin xotirani ayamaydigan variant:</p>
+  <div class="w-py" data-trace data-title="Tezkor tartiblash: tushunarli variant">
+  <script type="text/plain" class="kod">
+def quick(a):
+    if len(a) <= 1:
+        return a
+    tayanch = a[0]
+    kichik = [x for x in a[1:] if x < tayanch]
+    katta = [x for x in a[1:] if x >= tayanch]
+    return quick(kichik) + [tayanch] + quick(katta)
+
+print(quick(["olma", "anor", "uzum", "behi", "nok", "gilos"]))
+  </script></div>
+
+  <h3>Joyida bo‘laklash: Lomuto sxemasi</h3>
+  <p>Haqiqiy quicksort qo‘shimcha ro‘yxatlar yaratmaydi — elementlarni <b>joyida</b> almashtiradi. Lomuto sxemasida tayanch — oxirgi element <code>p = a[hi]</code>; <code>i</code> — «kichiklar» zonasining chegarasi. <code>j</code> chapdan o‘ngga yuradi: <code>a[j] &lt; p</code> bo‘lsa, u <code>a[i]</code> bilan almashtiriladi va zona kengayadi. Oxirida tayanch <code>a[i]</code> bilan almashtirilib, o‘z joyiga qo‘yiladi. Quyidagi simulyatorda har bir qadamni o‘zingiz yurgizing.</p>
+
+  <div class="card" id="m12-part">
+    <style>
+      #m12-part{border:3px solid #FFA300;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #m12-part .m12-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#FFA300;margin:0 0 12px;line-height:1.7}
+      #m12-part .m12-arr{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;margin:10px 0 2px}
+      #m12-part .m12-cell{text-align:center;font:700 1rem var(--f-mono);padding:12px 0;border:3px solid #5F574F;background:#0B1020;color:#FFF1E8;border-radius:2px}
+      #m12-part .m12-cell.lt{background:#0f2e18;border-color:#00E436}
+      #m12-part .m12-cell.ge{background:#3a1030;border-color:#FF77A8}
+      #m12-part .m12-cell.pv{background:#3a3410;border-color:#FFEC27;color:#FFEC27}
+      #m12-part .m12-cell.done{background:#FFEC27;color:#000;border-color:#FFEC27}
+      #m12-part .m12-cell.cur{outline:3px dashed #29ADFF;outline-offset:2px}
+      #m12-part .m12-ptr{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;font:700 .6rem 'Press Start 2P',monospace;text-align:center;min-height:20px}
+      #m12-part .m12-ptr span:nth-child(odd){color:#00E436}
+      #m12-part .m12-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--text-2);margin:6px 0}
+      #m12-part .m12-leg i{display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px}
+      #m12-part .m12-msg{font:.9rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #FFA300;min-height:44px;white-space:pre-wrap;margin-top:8px}
+    </style>
+    <p class="m12-h">▶ BO‘LAKLASH · LOMUTO SXEMASI</p>
+    <div class="m12-arr"></div>
+    <div class="m12-ptr"></div>
+    <div class="m12-leg"><span><i style="background:#00E436"></i>&lt; tayanch</span><span><i style="background:#FF77A8"></i>≥ tayanch</span><span><i style="background:#5F574F"></i>hali ko‘rilmagan</span><span><i style="background:#FFEC27"></i>tayanch</span></div>
+    <div class="row"><button class="btn sm primary m12-st" type="button">⏭ Keyingi qadam</button><button class="btn sm m12-all" type="button">⏩ Oxirigacha</button><button class="btn sm m12-nw" type="button">🎲 Yangi massiv</button></div>
+    <div class="m12-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-part'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var a,i,j,hi,fin,cmp,sw,last;
+    function init(){ a=[];for(var k=0;k<9;k++)a.push(10+Math.floor(Math.random()*90)); hi=8;i=0;j=0;fin=false;cmp=0;sw=0;last=-1; draw(); msg('Tayanch p = a[8] = '+a[hi]+'. i = 0 (kichiklar zonasi hozircha bo‘sh), j = 0 dan boshlaymiz.'); }
+    function msg(t){q('.m12-msg').textContent=t;}
+    function draw(){
+      var h='',p='';
+      for(var k=0;k<9;k++){ var c='m12-cell'; if(fin){ c+=(k===i?' done':(k<i?' lt':' ge')); } else if(k===hi)c+=' pv'; else if(k<i)c+=' lt'; else if(k<j)c+=' ge'; if(!fin&&k===j&&j<hi)c+=' cur'; h+='<div class="'+c+'">'+a[k]+'</div>';
+        var lb=[]; if(!fin&&k===i)lb.push('i'); if(!fin&&k===j&&j<hi)lb.push('j'); p+='<span>'+lb.join(' ')+'</span>'; }
+      q('.m12-arr').innerHTML=h; q('.m12-ptr').innerHTML=p;
+    }
+    function step(){
+      if(fin){msg('Bo‘laklash tugagan. 🎲 bilan yangi massiv oling.');return false;}
+      var p=a[hi];
+      if(j<hi){ cmp++;
+        if(a[j]<p){ var s=''; if(i!==j){var t=a[i];a[i]=a[j];a[j]=t;sw++;s=' → a['+i+'] ⇄ a['+j+'] almashtirildi';} else s=' → u allaqachon zona chegarasida'; i++; j++; draw(); msg('a['+(j-1)+'] < '+p+': kichiklar zonasiga'+s+'. Endi i = '+i+'.'); }
+        else { j++; draw(); msg('a['+(j-1)+'] = '+a[j-1]+' ≥ '+p+': joyida qoladi (pushti zona). i o‘zgarmaydi = '+i+'.'); }
+        return true; }
+      if(i!==hi){var t2=a[i];a[i]=a[hi];a[hi]=t2;sw++;}
+      fin=true; draw();
+      msg('Oxirgi qadam: tayanch '+p+' ni a['+i+'] bilan almashtiramiz → u o‘zining YAKUNIY joyida (sariq).\nChapda '+i+' ta kichik, o‘ngda '+(8-i)+' ta katta-teng element. Jami: '+cmp+' taqqoslash, '+sw+' almashtirish.\nEndi chap va o‘ng qismlar rekursiv ravishda xuddi shunday bo‘laklanadi.');
+      return false;
+    }
+    q('.m12-st').addEventListener('click',step);
+    q('.m12-all').addEventListener('click',function(){var g=0;while(step()&&g<20)g++;});
+    q('.m12-nw').addEventListener('click',init); init();
+  })();
+  </script>
+
+  <div class="w-py" data-trace data-title="Joyida quicksort (Lomuto)">
+  <script type="text/plain" class="kod">
+def bolakla(a, lo, hi):
+    p = a[hi]                  # tayanch — oxirgi element
+    i = lo
+    for j in range(lo, hi):
+        if a[j] < p:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+    a[i], a[hi] = a[hi], a[i]  # tayanch o‘z joyiga
+    return i
+
+def quicksort(a, lo, hi):
+    if lo < hi:
+        k = bolakla(a, lo, hi)
+        quicksort(a, lo, k - 1)
+        quicksort(a, k + 1, hi)
+
+a = [29, 71, 13, 54, 8, 42]
+quicksort(a, 0, len(a) - 1)
+print(a)
+  </script></div>
+
+  <h3>Tayanch tanlash — hammasi shunga bog‘liq</h3>
+  <p>Tayanch massivni <b>teng ikkiga</b> bo‘lsa — rekursiya chuqurligi log₂ n, jami ish <b>O(n log n)</b>. Agar tayanch har gal <b>eng kichik yoki eng katta</b> element bo‘lib chiqsa, bir qism bo‘sh, ikkinchisi n−1 elementli bo‘ladi — chuqurlik n, ish <b>O(n²)</b>. Oxirgi elementni tayanch qilib olgan Lomuto sxemasi uchun eng yomon holat… <b>allaqachon tartiblangan massiv</b>! Lug‘atlar ko‘pincha deyarli tartibli bo‘lgani uchun bu xavf real.</p>
+  <div class="table-wrap"><div class="cap">12.2-jadval. Tayanch tanlash strategiyalari</div>
+  <table><thead><tr><th>Strategiya</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td>Birinchi / oxirgi element</td><td>eng sodda</td><td>tartibli va teskari massivda O(n²)</td></tr>
+    <tr><td>O‘rtadagi element</td><td>tartibli massivda ham yaxshi</td><td>maxsus tuzilgan massivlarda baribir yomon bo‘lishi mumkin</td></tr>
+    <tr><td>Tasodifiy element</td><td>O(n²) ehtimoli juda kichik — kutilgan vaqt O(n log n)</td><td>tasodifiy son generatori kerak</td></tr>
+    <tr><td>Uchtaning medianasi (birinchi, o‘rta, oxirgi)</td><td>amalda juda yaxshi bo‘linish</td><td>biroz murakkabroq kod</td></tr>
+  </tbody></table></div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Tartibli massiv va oxirgi tayanch","task":"<p>[1, 2, 3, 4, 5, 6, 7, 8] massivi Lomuto quicksort (tayanch — oxirgi) bilan tartiblanadi.</p>","predict":{"q":"Rekursiya chuqurligi taxminan qancha?","o":["3 (log₂ 8)","8 ga yaqin","1","16"],"a":1},"result":"chuqurlik ≈ n, taqqoslashlar 7+6+…+1 = 28","why":"Har gal tayanch — eng katta element: o‘ng qism bo‘sh, chap qism faqat bittaga kichrayadi.","more":"Python’da n = 2000 bo‘lsa, bunday quicksort «RecursionError: maximum recursion depth exceeded» bilan to‘xtashi mumkin!"},
+   {"t":"Bitta bo‘laklashdan keyin","task":"<p>[7, 2, 9, 4, 5] ni tayanch = 5 bilan Lomuto bo‘laklashdan o‘tkazamiz.</p>","predict":{"q":"5 qaysi indeksga tushadi?","o":["0","2","4","1"],"a":1},"result":"[2, 4, <b>5</b>, 7, 9] — indeks 2","why":"5 dan kichiklar ikkita (2 va 4), shuning uchun tayanch 2-indeksda turadi — bu uning yakuniy joyi.","more":"Bo‘laklashdan keyin tayanch hech qachon boshqa joyga ko‘chmaydi."},
+   {"t":"Barqarorlik","task":"<p>Juftliklar [(5,\"a\"), (3,\"b\"), (5,\"c\"), (1,\"d\")] birinchi element bo‘yicha joyida quicksort bilan tartiblanadi.</p>","predict":{"q":"(5,\"a\") va (5,\"c\") tartibi saqlanishi kafolatlanadimi?","o":["Ha, doim","Yo‘q, kafolat yo‘q","Faqat tasodifiy tayanchda","Faqat teskari massivda"],"a":1},"result":"Kafolat yo‘q — joyida quicksort barqaror emas","why":"Bo‘laklashdagi uzoq masofali almashtirishlar teng elementlar tartibini buzishi mumkin.","more":"Barqarorlik kerak bo‘lsa — merge sort yoki Python’ning sorted() (Timsort)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Samaradorlikni taqqoslash" data-sub="12.3-mavzu">
+  <h2>Birlashtirish va tezkor tartiblash algoritmlarining samaradorligini taqqoslash</h2>
+  <p class="lead-p">Ikkala algoritm ham o‘rtacha O(n log n). Unda qaysi biri yaxshiroq? Javob — «vaziyatga qarab». Keling, avval poygada ko‘ramiz, so‘ng jadvalga yig‘amiz.</p>
+
+  <div class="card" id="m12-race">
+    <style>
+      #m12-race{border:3px solid #29ADFF;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #m12-race .m12-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#29ADFF;margin:0 0 12px;line-height:1.7}
+      #m12-race .m12-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:.9rem}
+      #m12-race select{padding:6px 8px;border-radius:3px;border:2px solid var(--line-2);background:var(--bg-2);color:var(--text)}
+      #m12-race .m12-lane{margin:8px 0;padding:6px;background:#0B1020;border:2px solid #5F574F}
+      #m12-race .m12-lh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font:700 .6rem 'Press Start 2P',monospace;color:#FFF1E8;line-height:1.8;margin-bottom:4px}
+      #m12-race .m12-lh i{font-style:normal;color:#FFEC27}
+      #m12-race canvas{display:block;width:100%;height:96px;image-rendering:pixelated}
+      #m12-race .m12-res{font:.88rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #29ADFF;white-space:pre-wrap;min-height:40px}
+    </style>
+    <p class="m12-h">▶ O(N LOG N) POYGASI · MERGE vs QUICK vs INSERTION</p>
+    <div class="m12-ctl">
+      <label>Ma’lumot: <select class="m12-d"><option value="r">tasodifiy</option><option value="s">tartiblangan</option><option value="v">teskari tartib</option><option value="f">ko‘p takroriy</option></select></label>
+      <label>Quick tayanchi: <select class="m12-p"><option value="last">oxirgi</option><option value="mid">o‘rtadagi</option><option value="rnd">tasodifiy</option></select></label>
+      <label>n = <select class="m12-n"><option>30</option><option selected>60</option><option>100</option></select></label>
+    </div>
+    <div class="m12-ctl">
+      <button class="btn sm primary m12-go" type="button">▶ Start</button>
+      <button class="btn sm m12-nw" type="button">🎲 Yangi ma’lumot</button>
+      <label>Tezlik <input type="range" class="m12-sp" min="1" max="10" value="7" aria-label="tezlik"></label>
+    </div>
+    <div class="m12-lanes"></div>
+    <div class="m12-res">Ma’lumot turini va tayanchni tanlang, ▶ Start bosing. Avval «tartiblangan + oxirgi tayanch» kombinatsiyasini sinang!</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m12-race'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var ALG=[{id:'mer',nom:'MERGE SORT',col:'#00E436',s:'yozish'},{id:'qui',nom:'QUICK SORT',col:'#FFA300',s:'almashtirish'},{id:'ins',nom:'INSERTION',col:'#29ADFF',s:'surish'}];
+    function* mer(a,st){var n=a.length,b=new Array(n);
+      function* ms(lo,hi){if(hi-lo<2)return;var mid=(lo+hi)>>1;yield* ms(lo,mid);yield* ms(mid,hi);var i=lo,j=mid,k=0;
+        while(i<mid&&j<hi){st.c++;yield {h:[i,j]};if(a[i]<=a[j])b[k++]=a[i++];else b[k++]=a[j++];}
+        while(i<mid)b[k++]=a[i++];while(j<hi)b[k++]=a[j++];
+        for(var t=0;t<k;t++){a[lo+t]=b[t];st.s++;yield {h:[lo+t],x:1};}}
+      yield* ms(0,n);st.all=1;}
+    function* qui(a,st,pv){
+      function sw(x,y){var t=a[x];a[x]=a[y];a[y]=t;}
+      function* qs(lo,hi){st.d++;st.md=Math.max(st.md,st.d);
+        if(lo>=hi){if(lo===hi)st.fin[lo]=1;st.d--;return;}
+        var p=pv==='mid'?(lo+hi)>>1:(pv==='rnd'?lo+Math.floor(Math.random()*(hi-lo+1)):hi);
+        if(p!==hi){sw(p,hi);st.s++;yield {h:[p,hi],x:1};}
+        var x=a[hi],i=lo;
+        for(var j=lo;j<hi;j++){st.c++;yield {h:[j,hi]};if(a[j]<x){if(i!==j){sw(i,j);st.s++;yield {h:[i,j],x:1};}i++;}}
+        if(i!==hi){sw(i,hi);st.s++;yield {h:[i,hi],x:1};}
+        st.fin[i]=1;yield* qs(lo,i-1);yield* qs(i+1,hi);st.d--;}
+      yield* qs(0,a.length-1);st.all=1;}
+    function* ins(a,st){var n=a.length;for(var i=1;i<n;i++){st.p=i;var j=i;while(j>0){st.c++;yield {h:[j-1,j]};if(a[j-1]>a[j]){var t=a[j];a[j]=a[j-1];a[j-1]=t;st.s++;yield {h:[j-1,j],x:1};j--;}else break;}}st.all=1;}
+    var base=[],L=[],timer=null,tick=0,place=0,lanes=q('.m12-lanes');
+    lanes.innerHTML=ALG.map(function(g){return '<div class="m12-lane"><div class="m12-lh"><span style="color:'+g.col+'">'+g.nom+'</span><span>TAQQ <i class="c">0</i> · '+g.s.toUpperCase()+' <i class="s">0</i></span><span class="r">…</span></div><canvas width="640" height="96"></canvas></div>';}).join('');
+    function data(){var n=parseInt(q('.m12-n').value,10),t=q('.m12-d').value,a=[],i;
+      for(i=1;i<=n;i++)a.push(t==='f'?1+Math.floor((i-1)*5/n):i);
+      if(t==='v')a.reverse(); else if(t!=='s'){for(i=a.length-1;i>0;i--){var r=Math.floor(Math.random()*(i+1));var y=a[i];a[i]=a[r];a[r]=y;}}
+      return a;}
+    function setup(nd){stop();if(nd||!base.length)base=data();tick=0;place=0;var pv=q('.m12-p').value;
+      L=ALG.map(function(g,k){var a=base.slice(),st={c:0,s:0,p:0,fin:{},all:0,d:0,md:0};
+        var it=g.id==='mer'?mer(a,st):(g.id==='qui'?qui(a,st,pv):ins(a,st));
+        return {g:g,a:a,st:st,it:it,ev:null,done:false,cv:lanes.querySelectorAll('canvas')[k],hd:lanes.querySelectorAll('.m12-lh')[k]};});
+      L.forEach(draw);q('.m12-res').textContent='Tayyor: n = '+base.length+'. ▶ Start.';}
+    function draw(l){var cv=l.cv,c=cv.getContext('2d'),W=cv.width,Hh=cv.height,n=l.a.length,mx=Math.max.apply(null,base),bw=W/n;
+      c.fillStyle='#0B1020';c.fillRect(0,0,W,Hh);
+      for(var i=0;i<n;i++){var col='#5F7FBF';
+        if(l.done||l.st.fin[i])col='#00E436';else if(i<l.st.p)col='#2E8B57';
+        if(!l.done&&l.ev&&l.ev.h.indexOf(i)>=0)col=l.ev.x?'#FF004D':'#FFEC27';
+        var hg=Math.round(l.a[i]/mx*(Hh-6)),x=Math.floor(i*bw),bwid=Math.max(1,Math.floor(bw)-1);c.fillStyle=col;
+        for(var y=Hh;y>Hh-hg;y-=4)c.fillRect(x,y-3,bwid,3);}
+      l.hd.querySelector('.c').textContent=l.st.c;l.hd.querySelector('.s').textContent=l.st.s;}
+    function step(){var alive=false;tick++;
+      L.forEach(function(l){if(l.done)return;var r=l.it.next();
+        if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇':place===2?'🥈':'🥉')+' '+(tick-1)+' tik';}
+        else{l.ev=r.value;alive=true;}draw(l);});
+      if(!alive){stop();var s='🏁 Natija ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'ko‘p takroriy'})[q('.m12-d').value]+', n = '+base.length+', quick tayanchi: '+({last:'oxirgi',mid:'o‘rtadagi',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
+        L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' taqqoslash + '+l.st.s+' '+l.g.s+(l.g.id==='qui'?' · rekursiya chuqurligi '+l.st.md:'')+'\n';});
+        q('.m12-res').textContent=s;}
+      return alive;}
+    function stop(){if(timer){clearInterval(timer);timer=null;}q('.m12-go').textContent='▶ Start';}
+    q('.m12-go').addEventListener('click',function(){if(timer){stop();return;}
+      if(L.every(function(l){return l.done;}))setup(false);
+      var sp=parseInt(q('.m12-sp').value,10);q('.m12-go').textContent='⏸ Pauza';q('.m12-res').textContent='Poyga ketmoqda…';
+      timer=setInterval(function(){for(var k=0;k<sp*sp/4+1;k++){if(!step())break;}},40);});
+    q('.m12-nw').addEventListener('click',function(){setup(true);});
+    ['.m12-d','.m12-n','.m12-p'].forEach(function(s){q(s).addEventListener('change',function(){setup(true);});});
+    setup(true);
+  })();
+  </script>
+
+  <p>Endi o‘lchovni Python’da, kattaroq n bilan bajaramiz. Har bir algoritmga taqqoslashlar hisoblagichini qo‘shdik:</p>
+  <div class="w-py" data-title="Laboratoriya: taqqoslashlarni sanaymiz" data-desc="n ni 200, 400, 800 qilib o‘zgartiring. Tartiblangan massivda quicksort (oxirgi tayanch) qanday o‘zgarishini kuzating. n ni juda katta qilmang — rekursiya chegarasi bor.">
+  <script type="text/plain" class="kod">
+import random
+n = 400
+
+def merge_sort(a, h):
+    if len(a) <= 1:
+        return a
+    o = len(a) // 2
+    x, y = merge_sort(a[:o], h), merge_sort(a[o:], h)
+    r, i, j = [], 0, 0
+    while i < len(x) and j < len(y):
+        h[0] += 1
+        if x[i] <= y[j]:
+            r.append(x[i]); i += 1
+        else:
+            r.append(y[j]); j += 1
+    return r + x[i:] + y[j:]
+
+def quick(a, lo, hi, h):
+    if lo >= hi:
+        return
+    p, i = a[hi], lo
+    for j in range(lo, hi):
+        h[0] += 1
+        if a[j] < p:
+            a[i], a[j] = a[j], a[i]; i += 1
+    a[i], a[hi] = a[hi], a[i]
+    quick(a, lo, i - 1, h); quick(a, i + 1, hi, h)
+
+for nom, data in [("tasodifiy", random.sample(range(n), n)), ("tartiblangan", list(range(n)))]:
+    h1, h2 = [0], [0]
+    merge_sort(data[:], h1)
+    b = data[:]; quick(b, 0, n - 1, h2)
+    print(f"{nom:13} merge: {h1[0]:6}   quick: {h2[0]:6}   n²/2 = {n*n//2}")
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">12.3-jadval. Birlashtirish va tezkor tartiblash: yakuniy taqqoslash</div>
+  <table><thead><tr><th>Ko‘rsatkich</th><th>Merge sort</th><th>Quicksort</th></tr></thead><tbody>
+    <tr><td>Eng yaxshi holat</td><td>O(n log n)</td><td>O(n log n)</td></tr>
+    <tr><td>O‘rtacha holat</td><td>O(n log n)</td><td>O(n log n) — amalda ko‘pincha tezroq (kichik konstanta)</td></tr>
+    <tr><td>Eng yomon holat</td><td><b>O(n log n)</b> — kafolatlangan</td><td><b>O(n²)</b> — yomon tayanch tanlovida</td></tr>
+    <tr><td>Qo‘shimcha xotira</td><td>O(n) — yordamchi massiv</td><td>O(log n) — faqat rekursiya steki (o‘rtacha)</td></tr>
+    <tr><td>Barqaror</td><td>✅ ha</td><td>❌ yo‘q (joyida variant)</td></tr>
+    <tr><td>Joyida</td><td>❌ yo‘q</td><td>✅ ha</td></tr>
+    <tr><td>Bog‘langan ro‘yxat, tashqi xotira (diskdagi katta fayl)</td><td>✅ juda mos — ketma-ket o‘qiydi</td><td>kam mos — tasodifiy murojaat ko‘p</td></tr>
+    <tr><td>Amalda qayerda?</td><td>Python va Java (obyektlar) — Timsort asosida</td><td>C++ <code>std::sort</code> (Introsort), Java primitivlar — ikki tayanchli quicksort</td></tr>
+  </tbody></table></div>
+
+  <h3>Qaysi birini tanlash kerak?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Merge sort tanlang, agar…</h4><ul><li>barqarorlik shart (avval familiya, keyin ball bo‘yicha);</li><li>eng yomon holat ham kafolatli bo‘lishi kerak;</li><li>ma’lumot xotiraga sig‘maydi — diskdagi ulkan korpusni bo‘laklab tartiblash (tashqi tartiblash);</li><li>bog‘langan ro‘yxatni tartiblash kerak.</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Quicksort tanlang, agar…</h4><ul><li>xotira cheklangan, joyida tartiblash kerak;</li><li>ma’lumot massivda va tasodifiy taqsimlangan;</li><li>tayanch yaxshi tanlanadi (tasodifiy / uchtaning medianasi);</li><li>barqarorlik muhim emas (masalan, oddiy sonlar).</li></ul></div>
+  </div>
+  <div class="callout tip"><span class="ct">Amaliy maslahat</span><p>Kundalik Python dasturlarida o‘zingiz yozgan merge yoki quick sortdan emas, <code>sorted()</code> / <code>list.sort()</code> dan foydalaning: ular C tilida yozilgan, barqaror va har qanday holatda O(n log n). O‘z algoritmingizni yozish — <b>tushunish</b> va maxsus holatlar (tashqi tartiblash, o‘zbek alifbosi kaliti) uchun.</p></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Merge sortda asosiy holatni unutish</td><td>RecursionError — cheksiz bo‘lish</td><td><code>if len(a) &lt;= 1: return a</code></td></tr>
+    <tr><td>Birlashtirishda qolgan elementlarni qo‘shmaslik</td><td>natijada elementlar yo‘qoladi</td><td><code>natija + a[i:] + b[j:]</code></td></tr>
+    <tr><td><code>a[i] &lt; b[j]</code> (<code>&lt;=</code> o‘rniga)</td><td>natija tartibli, lekin barqarorlik yo‘qoladi</td><td>teng bo‘lsa chap yarmidan oling: <code>&lt;=</code></td></tr>
+    <tr><td>Tezkor tartiblashda tayanchni rekursiyaga qo‘shib yuborish</td><td>cheksiz rekursiya (tayanch qismda qoladi)</td><td><code>quick(lo, k−1)</code> va <code>quick(k+1, hi)</code></td></tr>
+    <tr><td>Tartibli ma’lumotda oxirgi tayanch</td><td>O(n²) va RecursionError</td><td>tasodifiy yoki o‘rta tayanch</td></tr>
+    <tr><td>Merge sort natijasini qaytarmaslik (<code>return</code> yo‘q)</td><td>None qaytadi — TypeError</td><td>har bir tarmoqda <code>return</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: merge sort" data-desc="Funksiya bir qatordagi so‘zlarni alifbo tartibida chiqarishi kerak. 3 ta xato bor." data-stdin="tong anor sabr ilm">
+  <script type="text/plain" class="kod">
+def ms(a):
+    o = len(a) // 2
+    x = ms(a[:o])
+    y = ms(a[o:])
+    r, i, j = [], 0, 0
+    while i < len(x) and j < len(y):
+        if x[i] <= y[j]:
+            r.append(x[i]); i += 1
+        else:
+            r.append(y[j]); j += 1
+    return r
+
+print(*ms(input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"tong anor sabr ilm","out":"anor ilm sabr tong"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob","nom":"bitta so‘z"}]</script>
+  <script type="text/plain" class="yechim">
+def ms(a):
+    if len(a) <= 1:
+        return a
+    o = len(a) // 2
+    x = ms(a[:o])
+    y = ms(a[o:])
+    r, i, j = [], 0, 0
+    while i < len(x) and j < len(y):
+        if x[i] <= y[j]:
+            r.append(x[i]); i += 1
+        else:
+            r.append(y[j]); j += 1
+    return r + x[i:] + y[j:]
+
+print(*ms(input().split()))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Bo‘lib tashla va hukmronlik qil: bo‘l → rekursiv yech → birlashtir.</li>
+    <li>Merge sort: teng ikkiga bo‘l, yarimlarni tartibla, <b>birlashtir</b> (ikki «bosh»dan kichigi). Doim O(n log n), O(n) xotira, barqaror.</li>
+    <li>Quicksort: tayanch tanla, <b>bo‘lakla</b> (kichiklar chapga), qismlarni rekursiv tartibla. O‘rtacha O(n log n), eng yomon O(n²), joyida.</li>
+    <li>Tayanch — quicksortning taqdiri: tartibli massiv + oxirgi tayanch = O(n²). Tasodifiy yoki medianali tayanch.</li>
+    <li>Amalda: <code>sorted()</code> (Timsort) — barqaror va kafolatli.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🗂</span><b>Korpus indeksi</b>Milliardlab so‘zli korpus xotiraga sig‘maydi: bo‘laklab tartiblanadi va merge bilan birlashtiriladi (tashqi tartiblash).</div>
+    <div><span class="e">🛒</span><b>Uzum filtri</b>«Narx bo‘yicha arzonidan» — serverdagi tartiblash; teng narxlilar «ommabopligi» tartibida qolishi uchun barqarorlik kerak.</div>
+    <div><span class="e">📚</span><b>Lug‘atlarni qo‘shish</b>Ikki tayyor alifboli lug‘atni bitta qilish — bitta birlashtirish amali, qayta tartiblash shart emas.</div>
+  </div>
+  <div class="w-match" data-title="Tushuncha va izoh"><script type="application/json">
+  [["Birlashtirish (merge)","Ikki tartiblangan ro‘yxatdan bittasini O(n) da hosil qilish"],["Bo‘laklash (partition)","Tayanchdan kichiklarni chapga, kattalarni o‘ngga joylash"],["Tayanch (pivot)","Bo‘laklash uchun tanlangan element"],["log₂ n","Merge sort daraxtidagi qavatlar soni"],["O(n²)","Tartibli massiv + oxirgi tayanch bilan quicksort"],["O(n) xotira","Merge sortning narxi"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Quicksortda bo‘laklashdan keyin tayanch o‘zining yakuniy joyida turadi.","a":true,"e":"Chapda faqat kichiklar, o‘ngda katta-tenglar — demak u boshqa joyga ko‘chmaydi."},
+   {"s":"Merge sort quicksortdan har doim tezroq.","a":false,"e":"O‘rtacha holatda quicksort ko‘pincha tezroq (joyida, keshga qulay); merge sortning ustunligi — kafolat va barqarorlik."},
+   {"s":"Tasodifiy tayanch quicksortning eng yomon holatini butunlay yo‘q qiladi.","a":false,"e":"Ehtimolini juda kichik qiladi, lekin nazariy jihatdan O(n²) mumkin."},
+   {"s":"Ikki tartiblangan lug‘atni birlashtirish uchun ularni qo‘shib, qayta tartiblash eng samarali yo‘l.","a":false,"e":"Birlashtirish O(n), qayta tartiblash O(n log n)."},
+   {"s":"Python sorted() barqaror tartiblaydi.","a":true,"e":"Timsort — merge asosidagi barqaror algoritm."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Topshiriqlarda <code>sort()</code> va <code>sorted()</code> ishlatmang. <code>input()</code> taklif matnisiz.</p>
+  <div class="w-py" data-title="1. Ikki lug‘atni birlashtirish" data-desc="Ikki qatorda alifbo tartibidagi so‘zlar (bo‘sh joy bilan). Ularni birlashtirish algoritmi bilan bitta tartiblangan qatorga keltiring." data-stdin="anor non uzum\nbehi olma">
+  <script type="text/plain" class="kod">
+a = input().split()
+b = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"anor non uzum\nbehi olma","out":"anor behi non olma uzum"},{"in":"a b c\nd e","out":"a b c d e","nom":"birinchisi tugaydi"},{"in":"kitob\nanor daftar qalam","out":"anor daftar kitob qalam"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+b = input().split()
+r, i, j = [], 0, 0
+while i < len(a) and j < len(b):
+    if a[i] <= b[j]:
+        r.append(a[i]); i += 1
+    else:
+        r.append(b[j]); j += 1
+r += a[i:] + b[j:]
+print(*r)
+  </script></div>
+
+  <div class="w-py" data-title="2. Merge sort: birlashtirishlar soni" data-desc="Bir qatorda butun sonlar. Merge sort bilan tartiblang. Birinchi qatorda natijani, ikkinchisida «Taqqoslashlar: K» ni chiqaring (birlashtirishdagi har bir x[i] &lt;= y[j] tekshiruvi — 1 ta)." data-stdin="38 27 43 3 9 82 10">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"38 27 43 3 9 82 10","out":"3 9 10 27 38 43 82\nTaqqoslashlar: 13"},{"in":"1 2 3 4","out":"1 2 3 4\nTaqqoslashlar: 4"},{"in":"5","out":"5\nTaqqoslashlar: 0"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+k = 0
+def ms(a):
+    global k
+    if len(a) <= 1:
+        return a
+    o = len(a) // 2
+    x, y = ms(a[:o]), ms(a[o:])
+    r, i, j = [], 0, 0
+    while i < len(x) and j < len(y):
+        k += 1
+        if x[i] <= y[j]:
+            r.append(x[i]); i += 1
+        else:
+            r.append(y[j]); j += 1
+    return r + x[i:] + y[j:]
+print(*ms(a))
+print("Taqqoslashlar:", k)
+  </script></div>
+
+  <div class="w-py" data-title="3. Bitta bo‘laklash" data-desc="Bir qatorda butun sonlar; tayanch — oxirgi element. Tayanchdan kichiklarni (asl tartibda), so‘ng « | tayanch | », so‘ng qolganlarini (asl tartibda) chiqaring. Qism bo‘sh bo‘lsa, «-» yozing." data-stdin="7 2 9 4 5">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+p = a[-1]
+  </script>
+  <script type="application/json" class="testlar">[{"in":"7 2 9 4 5","out":"2 4 | 5 | 7 9"},{"in":"3 1 2 9","out":"3 1 2 | 9 | -"},{"in":"8 6 1","out":"- | 1 | 8 6"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+p = a[-1]
+kichik = [x for x in a[:-1] if x < p]
+katta = [x for x in a[:-1] if x >= p]
+chap = " ".join(map(str, kichik)) or "-"
+ong = " ".join(map(str, katta)) or "-"
+print(f"{chap} | {p} | {ong}")
+  </script></div>
+
+  <div class="w-py" data-title="4. Quicksort: so‘zlar" data-desc="Bir qatorda so‘zlar. Tezkor tartiblash (istalgan variant) bilan alifbo tartibida chiqaring." data-stdin="olma anor uzum behi nok gilos">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi nok gilos","out":"anor behi gilos nok olma uzum"},{"in":"til til gap","out":"gap til til","nom":"takroriy so‘z"},{"in":"a","out":"a"}]</script>
+  <script type="text/plain" class="yechim">
+def quick(a):
+    if len(a) <= 1:
+        return a
+    p = a[len(a) // 2]
+    return quick([x for x in a if x < p]) + [x for x in a if x == p] + quick([x for x in a if x > p])
+print(*quick(input().split()))
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss: lug‘atlar sintezi</h3>
+    <p>Birinchi qatorda <code>k</code> — lug‘atlar soni. Keyingi <code>k</code> qatorning har birida <b>alifbo tartibidagi</b> so‘zlar (bitta lug‘at). Barcha lug‘atlarni bitta alifboli lug‘atga birlashtiring, <b>takroriy so‘zlarni bir marta</b> qoldiring va natijani bitta qatorda chiqaring. Faqat birlashtirish amalidan foydalaning (juft-juft yoki ketma-ket). <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Lug‘atlar sintezi" data-stdin="3\nanor kitob olma\nbehi kitob til\nanor daftar">
+    <script type="text/plain" class="kod">
+k = int(input())
+lugatlar = [input().split() for _ in range(k)]
+    </script>
+    <script type="application/json" class="testlar">[{"in":"3\nanor kitob olma\nbehi kitob til\nanor daftar","out":"anor behi daftar kitob olma til"},{"in":"1\nbir ikki","out":"bir ikki"},{"in":"2\na a b\nb c","out":"a b c","nom":"lug‘at ichida ham takror"}]</script>
+    <script type="text/plain" class="yechim">
+def birlashtir(a, b):
+    r, i, j = [], 0, 0
+    while i < len(a) and j < len(b):
+        if a[i] <= b[j]:
+            r.append(a[i]); i += 1
+        else:
+            r.append(b[j]); j += 1
+    return r + a[i:] + b[j:]
+
+k = int(input())
+lugatlar = [input().split() for _ in range(k)]
+natija = []
+for l in lugatlar:
+    natija = birlashtir(natija, l)
+yakun = []
+for s in natija:
+    if not yakun or yakun[-1] != s:
+        yakun.append(s)
+print(*yakun)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="12-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"«Bo‘lib tashla va hukmronlik qil» strategiyasining to‘g‘ri tartibi qaysi?","o":["Bo‘lish → qismlarni yechish → birlashtirish","Birlashtirish → bo‘lish → yechish","Saralash → qidirish → bo‘lish","Yechish → bo‘lish → tekshirish"],"a":0,"e":"Divide → conquer → combine."},
+   {"q":"Uzunliklari 4 va 6 bo‘lgan ikki tartiblangan ro‘yxatni birlashtirish uchun ko‘pi bilan nechta taqqoslash kerak?","o":["9","10","24","4"],"a":0,"e":"Har bir taqqoslash natijaga bitta element qo‘shadi; oxirgi element taqqoslashsiz: 4 + 6 − 1 = 9."},
+   {"q":"Merge sortning eng yomon holatdagi murakkabligi:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Bo‘lish har doim teng — log n qavat × n ish."},
+   {"q":"Merge sortning asosiy kamchiligi:","o":["O(n) qo‘shimcha xotira","Barqaror emasligi","Eng yomon holatda O(n²)","Faqat sonlar bilan ishlashi"],"a":0,"e":"Birlashtirish yordamchi massivga yoziladi."},
+   {"q":"Tezkor tartiblashning muallifi va yili:","o":["Toni Xoar, 1959","Jon fon Neyman, 1945","Tim Peters, 2002","Donald Knut, 1968"],"a":0,"e":"Xoar uni mashina tarjimasi ustida ishlayotganda o‘ylab topgan."},
+   {"q":"Lomuto bo‘laklashidan keyin tayanch haqida nima to‘g‘ri?","o":["U o‘zining yakuniy joyida turadi","U massiv boshida turadi","U o‘rtada turadi","Uning joyi noma’lum"],"a":0,"e":"Chapda — kichiklar, o‘ngda — katta-tenglar."},
+   {"q":"Oxirgi element tayanch bo‘lgan quicksort uchun eng yomon kirish qaysi?","o":["Allaqachon tartiblangan massiv","Tasodifiy massiv","Barcha elementlari turli massiv","Juft uzunlikdagi massiv"],"a":0,"e":"Har gal tayanch eng katta — bo‘linish n−1 va 0."},
+   {"q":"Quicksortning o‘rtacha qo‘shimcha xotirasi:","o":["O(log n) — rekursiya steki","O(n)","O(n²)","O(1) har doim"],"a":0,"e":"Joyida ishlaydi, faqat rekursiya chaqiruvlari uchun stek."},
+   {"q":"Qaysi holatda merge sort aniq afzal?","o":["Barqarorlik va kafolatlangan O(n log n) kerak bo‘lsa","Xotira juda kam bo‘lsa","Massiv 5 elementli bo‘lsa","Faqat butun sonlar bo‘lsa"],"a":0,"e":"Barqarorlik + kafolat — merge sortning kuchli tomoni."},
+   {"q":"n = 1 000 000 bo‘lganda n·log₂n taxminan nechaga teng?","o":["20 000 000","1 000 000 000 000","1 000 000","20 000"],"a":0,"e":"log₂ 1 000 000 ≈ 20."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>«Bo‘lib tashla va hukmronlik qil» strategiyasini tushuntiring.</summary><p>Masala bir xil turdagi kichikroq masalalarga bo‘linadi, ular (odatda rekursiv) yechiladi va natijalari birlashtirilib, asl masala yechimi olinadi. Merge sort va quicksort shu strategiyaga asoslangan.</p></details>
+    <details class="qa"><summary>Ikki tartiblangan ro‘yxat qanday birlashtiriladi va bu necha qadam oladi?</summary><p>Ikkala ro‘yxatning joriy (eng kichik) elementlari taqqoslanadi, kichigi natijaga qo‘shiladi; biri tugagach, ikkinchisining qolgani qo‘shiladi. O(n₁ + n₂) qadam.</p></details>
+    <details class="qa"><summary>Merge sortning ishlash prinsipini bosqichma-bosqich ayting.</summary><p>Uzunlik ≤ 1 bo‘lsa — qaytarish; aks holda o‘rtadan bo‘lish, ikki yarmini rekursiv tartiblash, so‘ng birlashtirish.</p></details>
+    <details class="qa"><summary>Nega merge sortning murakkabligi O(n log n)?</summary><p>Bo‘lish daraxtida log₂ n ta qavat bor, har bir qavatda jami n ta element birlashtiriladi (O(n) ish). Jami n·log₂ n.</p></details>
+    <details class="qa"><summary>Tezkor tartiblashning bosqichlari qanday?</summary><p>Asosiy holatni tekshirish, tayanch tanlash, bo‘laklash (kichiklar chapga, kattalar o‘ngga, tayanch o‘rtaga) va ikki qismni rekursiv tartiblash.</p></details>
+    <details class="qa"><summary>Lomuto bo‘laklash sxemasi qanday ishlaydi?</summary><p>Tayanch — oxirgi element; i — kichiklar zonasi chegarasi. j chapdan o‘ngga yurib, a[j] &lt; p bo‘lsa a[i] bilan almashtiriladi va i oshiriladi. Oxirida a[i] va tayanch almashtiriladi.</p></details>
+    <details class="qa"><summary>Tayanch tanlovi quicksort tezligiga qanday ta’sir qiladi?</summary><p>Teng bo‘linish — O(n log n); har gal eng kichik/katta element tanlansa — O(n²) va rekursiya chuqurligi n. Tasodifiy yoki uchtaning medianasi xavfni kamaytiradi.</p></details>
+    <details class="qa"><summary>Merge sort va quicksortni xotira bo‘yicha taqqoslang.</summary><p>Merge sort — O(n) yordamchi massiv; quicksort — joyida, o‘rtacha O(log n) stek xotirasi (eng yomon holatda O(n)).</p></details>
+    <details class="qa"><summary>Qaysi algoritm barqaror va nima uchun?</summary><p>Merge sort — teng elementlarda chap yarmidan olinadi (<code>&lt;=</code>). Joyida quicksort barqaror emas — bo‘laklashdagi uzoq almashtirishlar teng elementlar tartibini buzadi.</p></details>
+    <details class="qa"><summary>Python, Java va C++ kutubxonalarida qaysi tartiblash algoritmlari ishlatiladi?</summary><p>Python — Timsort (merge + o‘rniga qo‘yish); Java — obyektlar uchun Timsort, primitivlar uchun ikki tayanchli quicksort; C++ std::sort — odatda Introsort (quicksort + heapsort + o‘rniga qo‘yish).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Algoritmlarning xotira sarfini baholash va turli algoritmlarni taqqoslash»</b> (6 soat). Variantingiz bo‘yicha merge sort va quicksortni (hamda kerak bo‘lsa 11-ma’ruzadagi algoritmlarni) yozing, <b>taqqoslashlar soni, vaqt</b> (<code>time.perf_counter()</code>) va <b>qo‘shimcha xotira</b> (yaratilgan yordamchi ro‘yxatlar hajmi yoki rekursiya chuqurligi) bo‘yicha jadval tuzing; natijalarni grafik yoki jadval bilan izohlang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Tasodifiy sonlar (n = 1000, 5000, 10000): merge sort va quicksort (oxirgi tayanch) — vaqt va taqqoslashlar.",
+   "Tartiblangan massiv: quicksort uchun oxirgi, o‘rta va tasodifiy tayanchni taqqoslang; rekursiya chuqurligini o‘lchang.",
+   "O‘zbekcha matndan olingan 2000 so‘z: merge sort va pufakchali tartiblashning vaqtini taqqoslang.",
+   "Merge sortning qo‘shimcha xotirasini o‘lchang: yaratilgan yordamchi ro‘yxatlar umumiy uzunligini sanang.",
+   "Quicksortning «uchtaning medianasi» variantini yozing va oddiy variant bilan taqqoslang.",
+   "Ko‘p takroriy qiymatli massiv (faqat 1–10, n = 5000): Lomuto quicksort va uch yo‘nalishli (&lt;, =, &gt;) quicksortni taqqoslang.",
+   "Pastdan yuqoriga (iterativ, rekursiyasiz) merge sortni yozing va rekursiv variant bilan taqqoslang.",
+   "Talabalar (ism, ball) ro‘yxati: merge sortning barqarorligini quicksort bilan solishtirib, misolda ko‘rsating.",
+   "Gibrid algoritm: kichik bo‘laklarda (n ≤ 16) o‘rniga qo‘yishga o‘tuvchi merge sort yozing; tezlikni o‘lchang.",
+   "Uchta tartiblangan lug‘atni (har biri 300+ so‘z) birlashtirish: ketma-ket birlashtirish va hammasini qo‘shib qayta tartiblashni taqqoslang.",
+   "K-chi eng kichik elementni topish (quickselect) algoritmini yozing va to‘liq tartiblash bilan taqqoslang.",
+   "O‘z merge sort, quicksort va Python sorted() funksiyasini n = 10⁴ va 10⁵ da vaqt bo‘yicha taqqoslang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Algoritmlar to‘g‘ri ishlaydi (sort/sorted faqat taqqoslash uchun)</td><td>2</td></tr>
+    <tr><td>Vaqt, taqqoslashlar va xotira o‘lchovlari jadvalda</td><td>1</td></tr>
+    <tr><td>Natijalar nazariy baholar (O(n log n), O(n²), O(n) xotira) bilan izohlangan</td><td>1</td></tr>
+    <tr><td>Kod toza, izohli, xulosa asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Strategiya</b>Bo‘lib tashla va hukmronlik qil: bo‘l → yech → birlashtir.</div>
+    <div><b>Birlashtirish</b>Ikki tartiblangan ro‘yxat → bitta, O(n). Merge sortning yuragi.</div>
+    <div><b>Merge sort</b>Doim O(n log n), barqaror, lekin O(n) qo‘shimcha xotira.</div>
+    <div><b>Quicksort</b>Tayanch + bo‘laklash + rekursiya; o‘rtacha O(n log n), joyida, barqaror emas.</div>
+    <div><b>Tayanch</b>Yomon tanlov (tartibli massiv + oxirgi tayanch) → O(n²). Tasodifiy yoki mediana.</div>
+    <div><b>n log n vs n²</b>Million element uchun ~20 mln va 10¹² amal — farq ming martalab.</div>
+    <div><b>Tanlov</b>Kafolat va barqarorlik → merge; xotira tejash → quick; kundalik ish → sorted().</div>
+    <div><b>Lingvistika</b>Quicksort mashina tarjimasidan tug‘ilgan; korpus va lug‘atlarni birlashtirish — merge.</div>
+  </div>
+</section>

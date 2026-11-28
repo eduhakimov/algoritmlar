@@ -1,0 +1,745 @@
+<!--meta
+{
+  "lead": "13-ma’ruzada satr va matn qanday tuzilishini ko‘rdingiz. Bugun laboratoriyada matnni <b>belgilar, so‘zlar va gaplarga</b> «kesib» beradigan o‘z tokenizatoringizni yozasiz — va nega oddiy <code>split()</code> va <code>title()</code> o‘zbek matnida adashishini o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "satr ustidagi asosiy amallar (indeks, kesim, metodlar, ord/chr) yordamida matnni belgi darajasida tahlil qila olasiz",
+    "o‘zbek matnidagi apostrof variantlarini (‘ ’ ' ʻ `) bitta ko‘rinishga keltiruvchi normalizatsiya algoritmini yoza olasiz",
+    "matnni so‘zlarga ajratuvchi tokenizatorni «so‘z ichida / tashqarida» holatlari yordamida tuza olasiz",
+    "qisqartma va o‘nli kasrlarni hisobga olib, matnni gaplarga ajrata olasiz",
+    "algoritmni chegaraviy holatlarda (bo‘sh satr, ketma-ket bo‘sh joy, ko‘p nuqta) sinab, laboratoriya hisobotini tayyorlay olasiz"
+  ],
+  "z": "Matnni bo‘lakla — keyin tahlil qil",
+  "pyto": "Kompyuter lingvistining oltin qoidasi: <b>avval normalizatsiya, keyin tokenizatsiya, keyin tahlil</b>. Apostroflar bir xil bo‘lmasa, «o‘zbek» va «o'zbek» ikki xil so‘z bo‘lib qoladi — va butun statistikangiz buziladi."
+}
+-->
+<div class="hook"><b class="q">Nega Python «O‘zbekiston» so‘zini ikki bo‘lakka bo‘lib yubordi?</b><p>Siz Telegram kanalingizdagi postlarni tahlil qilmoqchisiz: qaysi so‘z ko‘p ishlatilgan? Internetdan topilgan «tayyor» kod <code>re.findall(r"\w+", matn)</code> ni ishga tushirasiz va natijada… <code>['O', 'zbekiston', 'ma', 'no']</code>. Chunki <b>‘</b> belgisi Python uchun harf emas, tinish belgisi! Ingliz tili uchun yozilgan algoritmlar o‘zbek matniga to‘g‘ridan-to‘g‘ri tushmaydi. Bugun matnni <b>to‘g‘ri</b> bo‘laklaydigan algoritmlarni o‘zimiz yozamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Satr (string)","d":"Belgilarning tartiblangan, o‘zgarmas (immutable) ketma-ketligi. Python’da <code>str</code>. <code>s[0]</code> — birinchi belgi, <code>s[-1]</code> — oxirgisi."},
+   {"t":"Belgi (character)","d":"Satrning bitta elementi: harf, raqam, bo‘sh joy, tinish belgisi. Har bir belgining Unicode kod nuqtasi bor: <code>ord('a') = 97</code>."},
+   {"t":"Unicode kod nuqtasi","d":"Belgining jahon jadvalidagi raqami: ‘ — U+2018, ʻ — U+02BB, ' — U+0027. Ko‘zga bir xil ko‘rinadi, kompyuter uchun — butunlay boshqa belgilar."},
+   {"t":"Normalizatsiya","d":"Matnni yagona ko‘rinishga keltirish: apostroflarni birlashtirish, ortiqcha bo‘sh joylarni olib tashlash, kichik harfga o‘tkazish."},
+   {"t":"Tokenizatsiya (tokenization)","d":"Matnni ma’noli birliklarga — tokenlarga (so‘z, son, tinish belgisi) ajratish. Har qanday NLP tizimining birinchi qadami."},
+   {"t":"Token","d":"Tokenizatsiya natijasidagi bitta bo‘lak: «O‘zbekiston», «2025-yil», «!»."},
+   {"t":"Gap chegarasi (sentence boundary)","d":"Bir gap tugab, keyingisi boshlanadigan joy. Odatda . ! ? dan keyin, lekin «prof.» yoki «3.5» da emas."},
+   {"t":"Tutuq belgisi","d":"O‘zbek yozuvidagi ’ belgisi (ma’no, san’at, ta’lim). U o‘ va g‘ dagi ‘ dan farqli: alohida tovush to‘xtalishini bildiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>Matnni belgi, so‘z va gap darajasida qayta ishlovchi algoritmlarni ishlab chiqish; o‘zbek yozuvining o‘ziga xos belgilarini (o‘, g‘, tutuq) hisobga oluvchi normalizatsiya va tokenizatsiya dasturini yaratish va uni sinov to‘plamlari bilan tekshirish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>Kompyuter yoki smartfon, zamonaviy brauzer (Chrome, Edge, Firefox)</li><li>Shu sahifadagi Python muharriri (Pyodide — Python brauzerda ishlaydi)</li><li>Ixtiyoriy: kompyuterdagi Python 3.10+ va VS Code yoki IDLE</li><li>Sinov matnlari: yangilik, Telegram post, SMS (sahifada berilgan)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatmani takrorlang</div><p>Satr metodlari jadvalini ko‘rib chiqing va «Isinish» testini bajaring.</p></li>
+    <li><div class="st-title">Belgi rentgenida tajriba qiling</div><p>O‘z ismingiz va «o'zbek / oʻzbek / o‘zbek» yozuvlarini kiritib, kod nuqtalarini solishtiring.</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlarni bajaring</div><p>Har bir namunani 👣 (qadamma-qadam) rejimida kuzating, kiritishni o‘zgartirib qayta ishga tushiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar</div><p>8 ta topshiriqni oson → qiyin tartibida yeching; har birida 🧪 Tekshirish barcha testlardan o‘tsin.</p></li>
+    <li><div class="st-title">Boss level va hisobot</div><p>«Matn pasporti» dasturini yozing, natijalarni rasmga olib, hisobot shakli bo‘yicha topshiring.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">18.1-jadval. Matn bilan ishlashdagi asosiy satr amallari</div>
+  <table><thead><tr><th>Amal</th><th>Misol</th><th>Natija</th></tr></thead><tbody>
+    <tr><td>Uzunlik</td><td><code>len("o‘zbek")</code></td><td><code>6</code> (‘ ham belgi!)</td></tr>
+    <tr><td>Indeks, kesim</td><td><code>s[0]</code>, <code>s[-1]</code>, <code>s[2:5]</code>, <code>s[::-1]</code></td><td>birinchi, oxirgi, bo‘lak, teskari</td></tr>
+    <tr><td>Harf registri</td><td><code>s.lower()</code>, <code>s.upper()</code>, <code>s.capitalize()</code></td><td>kichik / katta / birinchisi katta</td></tr>
+    <tr><td>Bo‘lish, birlashtirish</td><td><code>s.split()</code>, <code>" ".join(ls)</code></td><td>so‘zlar ro‘yxati / satr</td></tr>
+    <tr><td>Tozalash</td><td><code>s.strip(".,!?")</code></td><td>chetdagi belgilarni olib tashlaydi</td></tr>
+    <tr><td>Izlash, sanash</td><td><code>s.find("x")</code>, <code>s.count("a")</code></td><td>indeks (yo‘q bo‘lsa −1) / soni</td></tr>
+    <tr><td>Almashtirish</td><td><code>s.replace("'", "‘")</code></td><td>yangi satr (eski satr o‘zgarmaydi)</td></tr>
+    <tr><td>Belgi turi</td><td><code>c.isalpha()</code>, <code>c.isdigit()</code>, <code>c.isspace()</code></td><td>True / False</td></tr>
+    <tr><td>Kod nuqtasi</td><td><code>ord("‘")</code>, <code>chr(8216)</code></td><td><code>8216</code>, <code>‘</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><b>O‘zbek matni uchun 3 ta «tuzoq».</b> 1) <code>"o‘".isalpha()</code> → <code>False</code>, chunki ‘ — tinish belgisi. 2) <code>"o‘zbekiston".title()</code> → <code>"O‘Zbekiston"</code> — title() ‘ dan keyingi harfni ham katta qiladi. 3) Bir matnda o‘ harfi to‘rt xil yozilishi mumkin: <code>o‘</code>, <code>oʻ</code>, <code>o'</code>, <code>o`</code> — va kompyuter ularni to‘rt xil so‘z deb hisoblaydi.</div>
+  <div class="callout info"><b>Bilasizmi?</b> Unicode standarti o‘zbek tilidagi o‘ va g‘ uchun maxsus <b>ʻ</b> (U+02BB, «modifier letter turned comma») belgisini tavsiya qiladi. U <b>harf</b> toifasiga kiradi, shuning uchun <code>"ʻ".isalpha()</code> → <code>True</code>. Amalda esa klaviaturada yo‘qligi sababli ko‘pchilik ' yoki ‘ yozadi. Bu darslikda o‘ va g‘ uchun ‘, tutuq uchun ’ ishlatiladi.</div>
+  <div class="w-tf" data-title="Isinish: 5 ta fikr"><script type="application/json">
+  [{"s":"<code>len(\"g‘isht\")</code> natijasi 6 ga teng.","a":true,"e":"g, ‘, i, s, h, t — 6 ta belgi. Lingvistik jihatdan esa 4 ta harf (g‘, i, sh, t)!"},
+   {"s":"<code>s.replace(\"a\", \"o\")</code> chaqirilgandan keyin <code>s</code> ning o‘zi o‘zgaradi.","a":false,"e":"Satr o‘zgarmas: replace yangi satr qaytaradi. <code>s = s.replace(...)</code> deb yozish kerak."},
+   {"s":"<code>\"Salom  dunyo\".split(\" \")</code> natijasida bo‘sh satr ham paydo bo‘ladi.","a":true,"e":"Ikki bo‘sh joy orasida «hech narsa» bor: <code>['Salom', '', 'dunyo']</code>. Argumentsiz <code>split()</code> esa bo‘sh joylar guruhini bitta ajratgich deb oladi."},
+   {"s":"<code>\"o‘zbek\".isalpha()</code> natijasi True.","a":false,"e":"‘ (U+2018) — tinish belgisi, shuning uchun butun satr «faqat harflardan iborat» emas."},
+   {"s":"<code>\"Kitob\".find(\"x\")</code> xato (exception) chiqaradi.","a":false,"e":"find() topilmasa −1 qaytaradi. Xato chiqaradigani — <code>index()</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Satrlar bilan ishlash" data-sub="18.1-mavzu">
+  <h2>Satr va matnlarni qayta ishlash</h2>
+  <p class="lead-p">Matnga ishlov berish har doim belgi darajasidan boshlanadi: har bir belgi nima — harfmi, raqammi, tinish belgisimi? Avval «rentgen» bilan ko‘ramiz, keyin xuddi shu ishni Python’da qilamiz.</p>
+
+  <h3>Laboratoriya asbobi: belgi rentgeni 👾</h3>
+  <p>Matn kiriting — har bir belgi alohida «piksel» bo‘lib ko‘rinadi: ustida belgi, ostida uning Unicode kodi. Rangi — belgining turi. Plitkani bosing: Python uni <code>isalpha()</code> deb hisoblaydimi, ko‘rasiz. Keyin «Normallash» tugmasini bosib, barcha apostroflar qanday birlashishini kuzating.</p>
+  <div class="card" id="a18-xr">
+    <style>
+      #a18-xr .a18-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a18-xr textarea{width:100%;min-height:64px;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:8px 10px;font:1rem var(--f-mono);resize:vertical}
+      #a18-xr .a18-tl{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;max-height:260px;overflow:auto}
+      #a18-xr .a18-t{min-width:40px;padding:4px 3px 3px;border:2px solid var(--line-2);border-radius:3px;text-align:center;font-family:var(--f-mono);line-height:1.15;cursor:pointer;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+      #a18-xr .a18-t b{display:block;font-size:1.05rem;min-height:1.2em}
+      #a18-xr .a18-t small{font-size:.56rem;opacity:.85}
+      #a18-xr .a18-t.L{border-color:#29ADFF;background:rgba(41,173,255,.13)}
+      #a18-xr .a18-t.D{border-color:#FFEC27;background:rgba(255,236,39,.13)}
+      #a18-xr .a18-t.S{border-style:dashed;opacity:.65}
+      #a18-xr .a18-t.P{border-color:#FB7185;background:rgba(251,113,133,.13)}
+      #a18-xr .a18-t.A{border-color:#34D399;background:rgba(52,211,153,.2);animation:a18blink 1s steps(2) infinite}
+      #a18-xr .a18-t.sel{outline:3px solid var(--accent);outline-offset:1px}
+      @keyframes a18blink{50%{box-shadow:3px 3px 0 rgba(0,0,0,.35),0 0 0 3px rgba(52,211,153,.45)}}
+      #a18-xr .a18-st{display:flex;flex-wrap:wrap;gap:6px;font:600 .82rem var(--f-mono)}
+      #a18-xr .a18-st span{padding:4px 8px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line)}
+      #a18-xr .a18-inf{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:2.6em}
+      #a18-xr .a18-bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+    </style>
+    <p class="a18-h">BELGI RENTGENI · PLAYER 1</p>
+    <textarea aria-label="Matn" spellcheck="false">O'zbekiston — oʻz taqdirini o‘zi belgilagan yurt! Ma’no 2025-yil.</textarea>
+    <div class="a18-bt">
+      <button class="btn sm primary a18-norm" type="button">✨ Apostroflarni normallash</button>
+      <button class="btn sm a18-pr" type="button" data-t="o'zbek oʻzbek o‘zbek o`zbek">4 xil «o‘zbek»</button>
+      <button class="btn sm a18-pr" type="button" data-t="San'at va ta'lim — ma’naviyat g'unchasi.">tutuq va g‘</button>
+      <button class="btn sm a18-pr" type="button" data-t="Narxi: 12 500 so‘m (3.5 kg)">raqamlar</button>
+    </div>
+    <div class="a18-tl"></div>
+    <div class="a18-st"></div>
+    <div class="a18-inf">Plitkani bosing…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-xr'); if(!w) return;
+    var ta=w.querySelector('textarea'), tl=w.querySelector('.a18-tl'), st=w.querySelector('.a18-st'), inf=w.querySelector('.a18-inf');
+    var APO="'`‘’ʻʼ";
+    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
+    function tur(c){ if(APO.indexOf(c)>=0) return 'A'; if(/\p{L}/u.test(c)) return 'L'; if(/\p{N}/u.test(c)) return 'D'; if(/\s/.test(c)) return 'S'; return 'P'; }
+    function hex(c){ var h=c.codePointAt(0).toString(16).toUpperCase(); while(h.length<4) h='0'+h; return 'U+'+h; }
+    function alpha(c){ return /\p{L}/u.test(c); }
+    function draw(){
+      var s=Array.from(ta.value), cnt={L:0,D:0,S:0,P:0,A:0}, h='';
+      s.forEach(function(c,i){ var t=tur(c); cnt[t]++; h+='<div class="a18-t '+t+'" data-i="'+i+'"><b>'+(c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+hex(c)+'</small></div>'; });
+      tl.innerHTML=h;
+      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>bo‘sh joy: '+cnt.S+'</span><span style="color:#FB7185">tinish: '+cnt.P+'</span><span style="color:#34D399">apostrof: '+cnt.A+'</span>';
+      var v={}; s.forEach(function(c){ if(APO.indexOf(c)>=0) v[c]=1; });
+      var k=Object.keys(v).length;
+      inf.textContent = k>1 ? '⚠ Matnda '+k+' xil apostrof bor: '+Object.keys(v).join(' ')+'\nKompyuter uchun «o\'zbek» va «o‘zbek» — ikki xil so‘z. Normallash kerak!' : 'Plitkani bosing — belgining Python’dagi xossalarini ko‘rasiz.';
+    }
+    tl.addEventListener('click',function(e){
+      var t=e.target.closest('.a18-t'); if(!t) return;
+      tl.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');}); t.classList.add('sel');
+      var c=Array.from(ta.value)[+t.dataset.i];
+      inf.textContent='belgi: '+(c===' '?'(bo‘sh joy)':c)+'   indeks: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
+    });
+    w.querySelector('.a18-norm').addEventListener('click',function(){
+      var s=Array.from(ta.value), r='';
+      for(var i=0;i<s.length;i++){ var c=s[i]; if(APO.indexOf(c)>=0){ var p=i>0?s[i-1]:''; r+= 'oOgG'.indexOf(p)>=0 && p!=='' ? '‘' : '’'; } else r+=c; }
+      ta.value=r; draw(); inf.textContent='✅ Normallandi: o va g dan keyingi apostrof → ‘ (U+2018), qolganlari → tutuq ’ (U+2019).';
+    });
+    w.querySelectorAll('.a18-pr').forEach(function(b){ b.addEventListener('click',function(){ ta.value=b.dataset.t; draw(); }); });
+    ta.addEventListener('input',draw); draw();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Belgilar statistikasi</h3>
+  <p><b>Shart:</b> bir qator matn kiritiladi. Undagi harflar, raqamlar, bo‘sh joylar va boshqa belgilar sonini chiqaring. o‘ va g‘ dagi apostrofni <b>harf qismi</b> deb hisoblang (lingvistik nuqtai nazardan to‘g‘ri).</p>
+  <ol class="steps">
+    <li><div class="st-title">Hisoblagichlar</div><p>To‘rtta o‘zgaruvchi: <code>harf = raqam = bosh = boshqa = 0</code>. Matnni <code>for</code> bilan belgi-belgi aylanamiz.</p></li>
+    <li><div class="st-title">Apostrof — maxsus holat</div><p>Belgi apostrof bo‘lsa va undan oldingi belgi <code>o</code> yoki <code>g</code> bo‘lsa — u harfning bo‘lagi. Buning uchun indeks kerak: <code>for i in range(len(s))</code>.</p></li>
+    <li><div class="st-title">Tartib muhim</div><p>Avval maxsus holat (apostrof), keyin umumiy holatlar (<code>isalpha</code>, <code>isdigit</code>, <code>isspace</code>), oxirida — «boshqa».</p></li>
+    <li><div class="st-title">Sinov</div><p>«O‘g‘il 2 ta.» → harf 8 (O, ‘, g, ‘, i, l, t, a), raqam 1, bo‘sh joy 2, boshqa 1.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: belgilar statistikasi" data-stdin="O‘g‘il 2 ta." data-trace data-desc="👣 rejimida i, c va hisoblagichlar qanday o‘zgarishini kuzating. Keyin o‘z matningizni kiriting.">
+  <script type="text/plain" class="kod">
+s = input()
+APOS = "'`‘’ʻʼ"
+harf = raqam = bosh = boshqa = 0
+for i in range(len(s)):
+    c = s[i]
+    if c in APOS and i > 0 and s[i - 1].lower() in "og":
+        harf += 1            # o‘ / g‘ ning bo‘lagi
+    elif c.isalpha():
+        harf += 1
+    elif c.isdigit():
+        raqam += 1
+    elif c.isspace():
+        bosh += 1
+    else:
+        boshqa += 1
+print("Harflar:", harf)
+print("Raqamlar:", raqam)
+print("Bo‘sh joylar:", bosh)
+print("Boshqa:", boshqa)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Apostrof normalizatsiyasi</h3>
+  <p><b>Shart:</b> matndagi barcha apostrof variantlarini (<code>' ` ‘ ’ ʻ ʼ</code>) ikki xil belgiga keltiring: o/g dan keyin kelsa — <b>‘</b> (o‘, g‘ harfi), aks holda — <b>’</b> (tutuq belgisi). Bu — o‘zbek matnlarini qayta ishlashning birinchi, eng muhim qadami.</p>
+  <ol class="steps">
+    <li><div class="st-title">Natija uchun yangi satr</div><p>Satr o‘zgarmas, shuning uchun natijani <code>natija = ""</code> ga belgi-belgi qo‘shib boramiz (yoki ro‘yxatga yig‘ib, oxirida <code>"".join()</code>).</p></li>
+    <li><div class="st-title">Oldingi belgiga qarash</div><p><code>s[i-1]</code> — oldingi belgi. <code>i &gt; 0</code> shartini unutmang: aks holda <code>s[-1]</code> — oxirgi belgi bo‘lib qoladi!</p></li>
+    <li><div class="st-title">Murakkablik</div><p>Har bir belgi bir marta ko‘riladi — <b>O(n)</b>. <code>replace()</code> ni 6 marta chaqirish ham O(n), lekin u «o dan keyinmi?» degan savolga javob bera olmaydi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: normalizatsiya" data-stdin="O'zbekiston ma'naviyati va g`alabasi — oʻz taʼlimida" data-trace data-desc="Kiritishni o‘zgartiring: «San'at», «bog'», «e'lon» bilan sinang.">
+  <script type="text/plain" class="kod">
+def normallash(s):
+    APOS = "'`‘’ʻʼ"
+    natija = []
+    for i in range(len(s)):
+        c = s[i]
+        if c in APOS:
+            if i > 0 and s[i - 1] in "oOgG":
+                natija.append("‘")      # o‘, g‘
+            else:
+                natija.append("’")      # tutuq: ma’no
+        else:
+            natija.append(c)
+    return "".join(natija)
+
+matn = input()
+print(normallash(matn))
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"title() va o‘zbek harfi","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"Nima chiqadi?","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","Xato"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() har bir «harf bo‘lmagan» belgidan keyingi harfni katta qiladi. ‘ harf emas — demak, z «yangi so‘z boshi» bo‘lib qoladi.","more":"Yechim: har bir so‘zga <code>w[0].upper() + w[1:].lower()</code> yoki <code>w.capitalize()</code>."},
+   {"t":"split(\" \") va split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"Nima chiqadi?","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") har bir bo‘sh joyda kesadi: <code>['', '', 'Andijon', '', '', 'shahri', '']</code> — 7 ta. split() esa chetdagi va ketma-ket bo‘sh joylarni e’tiborsiz qoldiradi.","more":"So‘z sanashda deyarli har doim argumentsiz split() kerak."},
+   {"t":"Satr o‘zgarmas","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>TypeError</b>: 'str' object does not support item assignment","why":"Satrdagi belgini joyida almashtirib bo‘lmaydi.","more":"<code>s = \"S\" + s[1:]</code> — yangi satr yasash."},
+   {"t":"Teskari satr","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"Nima chiqadi?","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code> — belgilar: z, o, ‘, g","why":"Belgilar teskari tartibda: z, o, ‘, g. Ekranda «zo‘g» ko‘rinadi, lekin endi ‘ g ga emas, o ga «yopishgan» — lingvistik jihatdan bu so‘z buzildi.","more":"O‘zbek so‘zini harflar bo‘yicha teskari qilish uchun avval uni <b>harflarga</b> (g‘, o, z) ajratish kerak — bu 21-laboratoriyada kerak bo‘ladi."},
+   {"t":"Belgi kodi","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"Nima chiqadi?","o":["True","False","Xato","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"Ko‘zga o‘xshash, lekin Unicode jadvalida boshqa-boshqa belgilar.","more":"Shuning uchun normalizatsiya — majburiy qadam."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘z va gap ajratish" data-sub="18.2-mavzu">
+  <h2>So‘z, gap va belgilarni ajratish</h2>
+  <p class="lead-p">Endi belgilardan bir pog‘ona yuqoriga chiqamiz: <b>so‘zlar</b> va <b>gaplar</b>. Bu ishni bajaradigan algoritm — <b>tokenizator</b>. Google Translate ham, ChatGPT ham, imlo tekshirgich ham matnni avval tokenlarga ajratadi.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">❌ Sodda usul: <code>split()</code></h4><p>«Salom, dunyo!» → <code>['Salom,', 'dunyo!']</code>. Vergul va undov so‘zga yopishib qoladi: «dunyo!» va «dunyo» ikki xil so‘z bo‘lib sanaladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">✅ Holatli usul (state machine)</h4><p>Belgi-belgi yuramiz. Ikki holat bor: <b>SO‘Z ICHIDA</b> va <b>TASHQARIDA</b>. So‘z belgisi kelsa — bufer to‘ladi, kelmasa — bufer token sifatida saqlanadi.</p></div>
+  </div>
+  <div class="callout def"><b>So‘z belgisi qoidasi (bu laboratoriyada):</b> harf yoki raqam — har doim so‘z belgisi. Apostrof (<code>' ` ‘ ’ ʻ ʼ</code>) va defis (<code>-</code>) — faqat <b>ikki tomonida</b> harf yoki raqam bo‘lsa (o‘zbek, ma’no, ko‘k-qizil, 2025-yil). Aks holda — ajratgich.</div>
+
+  <h3>Laboratoriya asbobi: tokenizator arkadasi 🕹</h3>
+  <p>«Qadam» tugmasi kursorni bitta belgiga suradi. Holat chirog‘i, bufer va tayyor tokenlarni kuzating. «Gaplar» rejimida esa algoritm har bir nuqta, undov va so‘roq belgisida «gap tugadimi?» degan qarorni qanday qabul qilishini ko‘rasiz.</p>
+  <div class="card" id="a18-tk">
+    <style>
+      #a18-tk .a18-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
+      #a18-tk input[type=text]{width:100%;box-sizing:border-box;background:var(--code-bg);color:#F2F2F7;border:2px solid var(--line-2);border-radius:6px;padding:8px 10px;font:1rem var(--f-mono)}
+      #a18-tk .a18-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+      #a18-tk .a18-tape{display:flex;flex-wrap:wrap;gap:2px;margin:12px 0;font-family:var(--f-mono)}
+      #a18-tk .a18-c{width:26px;height:34px;display:flex;align-items:center;justify-content:center;border:2px solid var(--line);border-radius:2px;font-size:1rem;position:relative}
+      #a18-tk .a18-c.cur{border-color:var(--accent);background:rgba(var(--accent-rgb),.25);transform:translateY(-4px)}
+      #a18-tk .a18-c.sep{opacity:.4}
+      #a18-tk .a18-lamp{display:inline-block;padding:5px 10px;border-radius:3px;font:700 .75rem 'Press Start 2P',monospace;border:2px solid}
+      #a18-tk .a18-lamp.in{color:#34D399;border-color:#34D399;background:rgba(52,211,153,.12)}
+      #a18-tk .a18-lamp.out{color:#FB7185;border-color:#FB7185;background:rgba(251,113,133,.1)}
+      #a18-tk .a18-buf{font:600 .95rem var(--f-mono);padding:5px 10px;background:var(--surface-2);border-radius:3px;min-width:80px}
+      #a18-tk .a18-out{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:34px}
+      #a18-tk .a18-chip{padding:5px 9px;border-radius:3px;font:600 .9rem var(--f-mono);color:#101014;box-shadow:3px 3px 0 rgba(0,0,0,.35)}
+      #a18-tk .a18-log{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
+      #a18-tk .a18-mode.on{outline:2px solid var(--accent)}
+    </style>
+    <p class="a18-h">TOKENIZATOR ARKADASI · INSERT COIN</p>
+    <input type="text" aria-label="Matn" spellcheck="false" value="Prof. Karimov 3.5 soat gapirdi. O‘quvchilar ko‘k-qizil bayroq ko‘tardi!">
+    <div class="a18-row">
+      <button class="btn sm a18-mode on" type="button" data-m="soz">🔤 So‘zlar</button>
+      <button class="btn sm a18-mode" type="button" data-m="gap">📜 Gaplar</button>
+      <span style="flex:1"></span>
+      <button class="btn sm primary a18-step" type="button">▶ Qadam</button>
+      <button class="btn sm a18-auto" type="button">⏩ Avto</button>
+      <button class="btn sm a18-rst" type="button">↺ Qayta</button>
+    </div>
+    <div class="a18-tape"></div>
+    <div class="a18-row"><span class="a18-lamp out">TASHQARIDA</span><span>bufer:</span><span class="a18-buf">""</span><span class="a18-cnt" style="font-family:var(--f-mono)"></span></div>
+    <div class="a18-out"></div>
+    <div class="a18-log">«Qadam» ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-tk'); if(!w) return;
+    var inp=w.querySelector('input'), tape=w.querySelector('.a18-tape'), lamp=w.querySelector('.a18-lamp'), bufEl=w.querySelector('.a18-buf'), out=w.querySelector('.a18-out'), log=w.querySelector('.a18-log'), cnt=w.querySelector('.a18-cnt');
+    var COL=['#FFEC27','#29ADFF','#34D399','#FF77A8','#FFA300','#C29BFF','#7EE8FA'];
+    var JOIN="'`‘’ʻʼ-", QISQ=['prof.','dots.','akad.','mas.'];
+    var mode='soz', s=[], i=0, buf='', toks=[], owner=[], bosh=0, timer=null, done=false;
+    function an(c){ return c!==undefined && /[\p{L}\p{N}]/u.test(c); }
+    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='«Qadam» ni bosing. Rejim: '+(mode==='soz'?'so‘zlar':'gaplar')+'.'; }
+    function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c; }
+    function draw(){
+      var h='';
+      s.forEach(function(c,k){ var o=owner[k], st=''; if(o>=0) st='background:'+COL[o%COL.length]+';color:#101014;border-color:'+COL[o%COL.length]; h+='<div class="a18-c'+(k===i&&!done?' cur':'')+(o===-2?' sep':'')+'" style="'+st+'">'+(c===' '?'·':esc(c))+'</div>'; });
+      tape.innerHTML=h;
+      out.innerHTML=toks.map(function(t,k){ return '<span class="a18-chip" style="background:'+COL[k%COL.length]+'">'+t.replace(/</g,'&lt;')+'</span>'; }).join('');
+      bufEl.textContent='"'+buf+'"';
+      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'SO‘Z ICHIDA':'TASHQARIDA'):(inW?'GAP ICHIDA':'GAP KUTILMOQDA');
+      cnt.textContent=(mode==='soz'?'tokenlar: ':'gaplar: ')+toks.length;
+    }
+    function flushWord(){ if(buf){ toks.push(buf); for(var k=i-buf.length;k<i;k++) owner[k]=toks.length-1; buf=''; } }
+    function stepSoz(){
+      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'Matn tugadi → buferdagi «'+had+'» token bo‘ldi. ':'Matn tugadi. ')+'Jami '+toks.length+' ta token. 🏆'; return; }
+      var c=s[i], ok=an(c) || (JOIN.indexOf(c)>=0 && an(s[i-1]) && an(s[i+1]));
+      if(ok){ buf+=c; log.textContent='«'+c+'» — so‘z belgisi'+(JOIN.indexOf(c)>=0?' (ikki tomonida harf/raqam bor, shuning uchun so‘z ichida qoladi)':'')+' → buferga qo‘shildi.'; i++; }
+      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'» — ajratgich. '+(had?'Bufer «'+had+'» → yangi token!':'Bufer bo‘sh — hech narsa qilinmaydi.'); i++; }
+    }
+    function stepGap(){
+      var n=s.length;
+      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Matn tugadi. '+(q?'Qoldiq «'+q+'» ham gap sifatida saqlandi. ':'')+'Jami '+toks.length+' ta gap. 🏆'; return; }
+      var c=s[i];
+      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'» — gap davom etmoqda.'; return; }
+      var j=i; while(j+1<n && '.!?'.indexOf(s[j+1])>=0) j++;
+      var gap=s.slice(bosh,j+1).join(''), sozlar=gap.trim().split(/\s+/), oxirgi=sozlar[sozlar.length-1].toLowerCase();
+      var keyingi=s.slice(j+1).join(''), kl=keyingi.replace(/^\s+/,'');
+      var sabab='', tugadi=false;
+      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'» — qisqartma, gap tugamadi.';
+      else if(kl==='') { tugadi=true; sabab='matn oxiri — gap tugadi.'; }
+      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'» dan keyin bo‘sh joy yo‘q («'+s[j+1]+'») — bu o‘nli kasr yoki qisqartma, gap tugamadi.';
+      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='bo‘sh joy + katta harf «'+kl[0]+'» — yangi gap boshlanadi!'; }
+      else sabab='keyingi so‘z kichik harf bilan — gap tugamadi.';
+      if(tugadi){ toks.push(gap.trim()); for(var k=bosh;k<=j;k++) owner[k]=toks.length-1; bosh=j+1; buf=''; }
+      else buf=gap.trim();
+      log.textContent='«'+s.slice(i,j+1).join('')+'» topildi → '+sabab; i=j+1;
+    }
+    function step(){ if(done) return; if(mode==='soz') stepSoz(); else stepGap(); draw(); if(done) stop(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Avto'; }
+    w.querySelector('.a18-step').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step, mode==='soz'?170:120); });
+    w.querySelector('.a18-rst').addEventListener('click',reset);
+    w.querySelectorAll('.a18-mode').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a18-mode').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
+    inp.addEventListener('input',reset); reset();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 3. Holatli tokenizator</h3>
+  <p><b>Shart:</b> matn kiritiladi. Yuqoridagi «so‘z belgisi qoidasi» bo‘yicha uni tokenlarga ajrating va tokenlarni <code> | </code> bilan ajratib chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Yordamchi funksiya</div><p><code>soz_belgisimi(s, i)</code> — i-belgi so‘zga tegishlimi? Harf/raqam bo‘lsa — ha. Apostrof yoki defis bo‘lsa — ikki qo‘shnisini tekshiramiz (chegaradan chiqmaslik uchun <code>0 &lt; i &lt; len(s) - 1</code>).</p></li>
+    <li><div class="st-title">Bufer</div><p><code>bufer</code> — hozir yig‘ilayotgan so‘z. So‘z belgisi → <code>bufer += c</code>; ajratgich → bufer bo‘sh bo‘lmasa, uni <code>tokenlar</code> ga qo‘shib, tozalaymiz.</p></li>
+    <li><div class="st-title">Oxirgi tokenni unutmang!</div><p>Matn harf bilan tugasa, sikldan keyin buferda so‘z qoladi. Eng ko‘p uchraydigan xato — shu yerda.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: tokenizator" data-stdin="O‘zbekiston — go‘zal yurt! Ko‘k-qizil bayroq, 2025-yil." data-trace data-desc="👣 rejimida bufer va tokenlar ro‘yxatini kuzating. «'Salom' — dedi u.» bilan ham sinang.">
+  <script type="text/plain" class="kod">
+JOIN = "'`‘’ʻʼ-"
+
+def soz_belgisimi(s, i):
+    c = s[i]
+    if c.isalnum():
+        return True
+    if c in JOIN and 0 < i < len(s) - 1:
+        return s[i - 1].isalnum() and s[i + 1].isalnum()
+    return False
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        if soz_belgisimi(s, i):
+            bufer += s[i]
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:                      # oxirgi so‘z!
+        natija.append(bufer)
+    return natija
+
+print(" | ".join(tokenlar(input())))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Gaplarga ajratish</h3>
+  <p><b>Shart:</b> matnni gaplarga ajrating. Gap <code>. ! ?</code> (yoki ularning ketma-ketligi: <code>...</code>, <code>?!</code>) bilan tugaydi, <b>lekin</b>: 1) belgidan keyin bo‘sh joy va katta harf kelishi kerak (yoki matn tugashi); 2) <code>prof.</code>, <code>dots.</code>, <code>akad.</code>, <code>mas.</code> qisqartmalari gapni tugatmaydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Tinish belgilari guruhi</div><p><code>...</code> ni uchta gap tugashi deb olmaslik uchun j ko‘rsatkichi bilan guruhning oxirigacha yuramiz.</p></li>
+    <li><div class="st-title">Uchta tekshiruv</div><p>Oxirgi so‘z qisqartma emasmi? Keyin bo‘sh joy bormi? Keyingi so‘z katta harfdami? Hammasi «ha» bo‘lsa — gap chegarasi.</p></li>
+    <li><div class="st-title">«3.5» nega xavfsiz?</div><p>Nuqtadan keyin raqam turibdi, bo‘sh joy yo‘q — 2-shart bajarilmaydi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: gaplarga ajratish" data-stdin="Prof. Karimov 3.5 soat ma’ruza o‘qidi. Zo‘r! Nahotki?! Ha, rost..." data-trace data-desc="Har bir gap alohida qatorda, tartib raqami bilan chiqadi.">
+  <script type="text/plain" class="kod">
+QISQ = {"prof.", "dots.", "akad.", "mas."}
+
+def gaplar(matn):
+    natija, bosh, i, n = [], 0, 0, len(matn)
+    while i < n:
+        if matn[i] in ".!?":
+            j = i
+            while j + 1 < n and matn[j + 1] in ".!?":
+                j += 1                       # ... yoki ?! — bitta guruh
+            oxirgi = matn[bosh:j + 1].split()[-1].lower()
+            keyingi = matn[j + 1:].lstrip()
+            chegara = keyingi == "" or (matn[j + 1] == " " and keyingi[0].isupper())
+            if chegara and oxirgi not in QISQ:
+                natija.append(matn[bosh:j + 1].strip())
+                bosh = j + 1
+            i = j + 1
+        else:
+            i += 1
+    if matn[bosh:].strip():
+        natija.append(matn[bosh:].strip())
+    return natija
+
+for k, g in enumerate(gaplar(input()), 1):
+    print(f"{k}) {g}")
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">18.2-jadval. Uch usulni taqqoslash</div>
+  <table><thead><tr><th>Usul</th><th>«Salom, dunyo!»</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td><code>s.split()</code></td><td><code>['Salom,', 'dunyo!']</code></td><td>juda sodda, tez</td><td>tinish belgilari so‘zga yopishadi</td></tr>
+    <tr><td><code>s.split()</code> + <code>strip(".,!?")</code></td><td><code>['Salom', 'dunyo']</code></td><td>oddiy matnlar uchun yetarli</td><td>«so‘z—so‘z» (tire bo‘sh joysiz) ajralmaydi</td></tr>
+    <tr><td>Holatli tokenizator</td><td><code>['Salom', 'dunyo']</code></td><td>har qanday ajratgichni to‘g‘ri ishlaydi, apostrof/defisni biladi</td><td>kodi uzunroq (lekin baribir O(n))</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. 🧪 Tekshirish tugmasi chegaraviy holatlarni ham sinaydi: bo‘sh joylar, ko‘p nuqta, apostrof variantlari.</p>
+
+  <div class="w-py" data-title="1. So‘zlar soni" data-desc="Bir qator matn kiritiladi (so‘zlar orasida bir nechta bo‘sh joy bo‘lishi mumkin). «So‘zlar: N» ko‘rinishida so‘zlar sonini chiqaring. So‘z — bo‘sh joylar bilan ajratilgan bo‘lak." data-stdin="Bugun   havo  juda   yaxshi">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Bugun   havo  juda   yaxshi","out":"So‘zlar: 4","nom":"ko‘p bo‘sh joy"},{"in":"   Salom   ","out":"So‘zlar: 1","nom":"chetda bo‘sh joy"},{"in":"Men Andijonda o‘qiyman","out":"So‘zlar: 3"},{"in":"    ","out":"So‘zlar: 0","nom":"faqat bo‘sh joylar"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+print("So‘zlar:", len(matn.split()))
+  </script></div>
+
+  <div class="w-py" data-title="2. Apostrof normalizatsiyasi" data-desc="Matndagi barcha apostroflarni (' ` ‘ ’ ʻ ʼ) almashtiring: o, O, g, G dan keyin — ‘, boshqa joyda — ’ (tutuq). replace() ni ketma-ket chaqirish yetmaydi — oldingi belgiga qarang." data-stdin="o'zbek tili va san'at">
+  <script type="text/plain" class="kod">
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"o'zbek tili va san'at","out":"o‘zbek tili va san’at"},{"in":"Oʻgʻil bola","out":"O‘g‘il bola","nom":"ʻ (U+02BB)"},{"in":"G`alaba ta'limda","out":"G‘alaba ta’limda","nom":"` belgisi"},{"in":"ma’no bo‘ldi","out":"ma’no bo‘ldi","nom":"allaqachon to‘g‘ri"},{"in":"'Salom'","out":"’Salom’","nom":"chetdagi apostrof"}]</script>
+  <script type="text/plain" class="yechim">
+s = input()
+APOS = "'`‘’ʻʼ"
+natija = ""
+for i in range(len(s)):
+    if s[i] in APOS:
+        if i > 0 and s[i - 1] in "oOgG":
+            natija += "‘"
+        else:
+            natija += "’"
+    else:
+        natija += s[i]
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-title="3. Gaplar soni" data-desc="Matndagi gaplar sonini «Gaplar: N» deb chiqaring. Ketma-ket kelgan . ! ? belgilari (..., ?!) bitta gap oxiri hisoblanadi. Matn tinish belgisisiz tugasa, oxirgi qism ham gap. (Qisqartmalarni hisobga olmang.)" data-stdin="Salom! Qalaysiz? Yaxshi.">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Salom! Qalaysiz? Yaxshi.","out":"Gaplar: 3"},{"in":"Kutdim... Keldi","out":"Gaplar: 2","nom":"... va oxirida nuqtasiz"},{"in":"Nima?! Rostdanmi","out":"Gaplar: 2","nom":"?!"},{"in":"Bir gap","out":"Gaplar: 1"},{"in":"Ha.  ","out":"Gaplar: 1","nom":"oxirida bo‘sh joy"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+gaplar = 0
+qism = ""
+for i in range(len(matn)):
+    c = matn[i]
+    if c in ".!?":
+        if i + 1 == len(matn) or matn[i + 1] not in ".!?":
+            gaplar += 1
+            qism = ""
+    else:
+        qism += c
+if qism.strip():
+    gaplar += 1
+print("Gaplar:", gaplar)
+  </script></div>
+
+  <div class="w-py" data-title="4. o‘ — alohida unli" data-desc="Kichik harflardagi, normallangan (o‘ uchun ‘) matn kiritiladi. O‘zbek tilidagi 6 ta unli: a, e, i, o, u, o‘. Har birining sonini «a:2 e:0 i:1 o:1 u:0 o‘:1» ko‘rinishida chiqaring. Diqqat: o‘ dagi o oddiy o hisoblanmaydi!" data-stdin="o‘zbek tili boy">
+  <script type="text/plain" class="kod">
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"o‘zbek tili boy","out":"a:0 e:1 i:2 o:1 u:0 o‘:1"},{"in":"go‘zal o‘lka","out":"a:2 e:0 i:0 o:0 u:0 o‘:2"},{"in":"kutubxona","out":"a:1 e:0 i:0 o:1 u:2 o‘:0"},{"in":"sh","out":"a:0 e:0 i:0 o:0 u:0 o‘:0","nom":"unlisiz"}]</script>
+  <script type="text/plain" class="yechim">
+s = input()
+sanoq = {"a": 0, "e": 0, "i": 0, "o": 0, "u": 0, "o‘": 0}
+i = 0
+while i < len(s):
+    if s[i] == "o" and i + 1 < len(s) and s[i + 1] == "‘":
+        sanoq["o‘"] += 1
+        i += 2
+        continue
+    if s[i] in "aeiou":
+        sanoq[s[i]] += 1
+    i += 1
+print(" ".join(f"{k}:{v}" for k, v in sanoq.items()))
+  </script></div>
+
+  <div class="w-py" data-title="5. Eng uzun so‘z" data-desc="Matnni split() bilan bo‘ling, har bir so‘zning chetidagi tinish belgilarini strip(&quot;.,!?;:«»()&quot;) bilan olib tashlang. Eng uzun so‘zni va uning uzunligini «so‘z (n)» ko‘rinishida chiqaring. Teng bo‘lsa — birinchi uchragani." data-stdin="Assalomu alaykum, O‘zbekistonning yoshlari!">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Assalomu alaykum, O‘zbekistonning yoshlari!","out":"O‘zbekistonning (15)"},{"in":"Kitob, qalam, daftar.","out":"daftar (6)","nom":"tinish belgisi hisoblanmaydi"},{"in":"olma nok uzum","out":"olma (4)","nom":"teng — birinchisi"},{"in":"«Mustaqillik»","out":"Mustaqillik (11)","nom":"qo‘shtirnoq"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+eng = ""
+for soz in matn.split():
+    soz = soz.strip(".,!?;:«»()")
+    if len(soz) > len(eng):
+        eng = soz
+print(f"{eng} ({len(eng)})")
+  </script></div>
+
+  <div class="w-py" data-title="6. To‘g‘ri bosh harflar" data-desc="Har bir so‘zni bosh harf bilan, qolganini kichik harf bilan yozing (so‘zlar orasida bitta bo‘sh joy qoldiring). title() ishlatmang — u «O‘Zbekiston» qilib yuboradi!" data-stdin="o‘zbekiston respublikasi">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"o‘zbekiston respublikasi","out":"O‘zbekiston Respublikasi"},{"in":"ANDIJON   davlat UNIVERSITETI","out":"Andijon Davlat Universiteti","nom":"aralash registr, ko‘p bo‘sh joy"},{"in":"g‘alaba kuni","out":"G‘alaba Kuni"},{"in":"a","out":"A","nom":"bitta harf"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+sozlar = []
+for w in matn.split():
+    sozlar.append(w[0].upper() + w[1:].lower())
+print(" ".join(sozlar))
+  </script></div>
+
+  <div class="w-py" data-title="7. Tokenizator" data-desc="Namuna 3 dagi qoidani o‘zingiz yozing: harf/raqam — so‘z belgisi; apostrof (' ` ‘ ’ ʻ ʼ) va defis — faqat ikki tomonida harf/raqam bo‘lsa. Tokenlarni « | » bilan chiqaring; token bo‘lmasa — «Token yo‘q»." data-stdin="O‘zbekiston — go‘zal yurt!">
+  <script type="text/plain" class="kod">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston — go‘zal yurt!","out":"O‘zbekiston | go‘zal | yurt"},{"in":"Ko‘k-qizil bayroq, 2025-yil.","out":"Ko‘k-qizil | bayroq | 2025-yil","nom":"defis"},{"in":"'Salom' — dedi u.","out":"Salom | dedi | u","nom":"chetdagi apostroflar"},{"in":"ma’no-mazmun","out":"ma’no-mazmun"},{"in":"... !!! ---","out":"Token yo‘q","nom":"faqat belgilar"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+tokenlar, bufer = [], ""
+for i in range(len(matn)):
+    c = matn[i]
+    ok = c.isalnum() or (c in JOIN and 0 < i < len(matn) - 1 and matn[i - 1].isalnum() and matn[i + 1].isalnum())
+    if ok:
+        bufer += c
+    elif bufer:
+        tokenlar.append(bufer)
+        bufer = ""
+if bufer:
+    tokenlar.append(bufer)
+if tokenlar:
+    print(" | ".join(tokenlar))
+else:
+    print("Token yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="8. Gaplarga ajratish (qisqartmalar bilan)" data-desc="Namuna 4 qoidasi bo‘yicha matnni gaplarga ajrating va «1) …» ko‘rinishida chiqaring. Qisqartmalar: prof., dots., akad., mas. (katta-kichik harf farqsiz)." data-stdin="Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?">
+  <script type="text/plain" class="kod">
+matn = input()
+QISQ = {"prof.", "dots.", "akad.", "mas."}
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?","out":"1) Dots. Aliyeva keldi.\n2) Dars 2.5 soat davom etdi!\n3) Zo‘r?"},{"in":"Mevalar, mas. olma va nok, arzonladi. Ha...","out":"1) Mevalar, mas. olma va nok, arzonladi.\n2) Ha...","nom":"mas. va ..."},{"in":"Salom! qalaysiz? Men yaxshi","out":"1) Salom! qalaysiz?\n2) Men yaxshi","nom":"kichik harf — gap davomi"},{"in":"Akad. Prof. Usmonov.","out":"1) Akad. Prof. Usmonov.","nom":"ikki qisqartma ketma-ket"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+QISQ = {"prof.", "dots.", "akad.", "mas."}
+natija, bosh, i, n = [], 0, 0, len(matn)
+while i < n:
+    if matn[i] in ".!?":
+        j = i
+        while j + 1 < n and matn[j + 1] in ".!?":
+            j += 1
+        oxirgi = matn[bosh:j + 1].split()[-1].lower()
+        keyingi = matn[j + 1:].lstrip()
+        if (keyingi == "" or (matn[j + 1] == " " and keyingi[0].isupper())) and oxirgi not in QISQ:
+            natija.append(matn[bosh:j + 1].strip())
+            bosh = j + 1
+        i = j + 1
+    else:
+        i += 1
+if matn[bosh:].strip():
+    natija.append(matn[bosh:].strip())
+for k, g in enumerate(natija, 1):
+    print(f"{k}) {g}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>matn.split(" ")</code> bilan so‘z sanash</td><td>ketma-ket bo‘sh joylardan bo‘sh «so‘zlar» paydo bo‘ladi</td><td><code>matn.split()</code></td></tr>
+    <tr><td>sikldan keyin buferni saqlamaslik</td><td>oxirgi so‘z yo‘qoladi</td><td><code>if bufer: tokenlar.append(bufer)</code></td></tr>
+    <tr><td><code>s[i-1]</code> ni <code>i = 0</code> da tekshirish</td><td><code>s[-1]</code> — matnning <b>oxirgi</b> belgisi olinadi, mantiqiy xato</td><td>avval <code>i &gt; 0</code></td></tr>
+    <tr><td><code>s[i+1]</code> ni oxirgi belgida tekshirish</td><td><code>IndexError</code></td><td><code>i + 1 &lt; len(s)</code> shartini oldin yozing</td></tr>
+    <tr><td><code>title()</code> yoki <code>\w+</code> o‘zbek matnida</td><td>«O‘Zbekiston», «O» + «zbekiston»</td><td>o‘z qoidangiz yoki normallashdan keyin maxsus andoza</td></tr>
+    <tr><td><code>s.replace(...)</code> natijasini saqlamaslik</td><td>matn o‘zgarmaydi</td><td><code>s = s.replace(...)</code></td></tr>
+    <tr><td>har bir nuqtani gap oxiri deb olish</td><td>«3.5», «prof.», «...» gaplarni bo‘lib yuboradi</td><td>guruh + bo‘sh joy + katta harf + qisqartmalar ro‘yxati</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: so‘z hisoblagich" data-desc="Dastur matndagi so‘zlar sonini va eng ko‘p takrorlangan so‘zni (kichik harfda, tinish belgilarisiz) chiqarishi kerak. Teng bo‘lsa — birinchi uchragani. Unda kamida 4 ta xato bor (tire «—» so‘z emasligini ham unutmang)." data-stdin="Kitob — bilim manbai. Kitob o‘qing, kitob!">
+  <script type="text/plain" class="kod">
+matn = input()
+sozlar = matn.split(" ")
+sanoq = {}
+for s in sozlar:
+    s.strip(".,!?—")
+    s = s.lower
+    sanoq[s] = sanoq[s] + 1
+eng = max(sanoq, key=sanoq.get)
+print("So‘zlar:", len(sozlar))
+print("Eng ko‘p:", eng, sanoq[eng])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob!","out":"So‘zlar: 6\nEng ko‘p: kitob 3","nom":"tire so‘z emas"},{"in":"Olma  olma nok","out":"So‘zlar: 3\nEng ko‘p: olma 2","nom":"ikki bo‘sh joy"},{"in":"Bir ikki","out":"So‘zlar: 2\nEng ko‘p: bir 1"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+sozlar = []
+for s in matn.split():
+    s = s.strip(".,!?—").lower()
+    if s:
+        sozlar.append(s)
+sanoq = {}
+for s in sozlar:
+    sanoq[s] = sanoq.get(s, 0) + 1
+eng = max(sanoq, key=sanoq.get)
+print("So‘zlar:", len(sozlar))
+print("Eng ko‘p:", eng, sanoq[eng])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Matn pasporti» 🪪</h3>
+    <p>Gazeta tahririyati har bir maqola uchun avtomatik «pasport» yaratmoqchi. Bir qator matn kiritiladi. Dastur quyidagi 6 qatorni chiqarsin: <span class="xp">+60 XP</span></p>
+    <pre class="code">Belgilar: 62                ← len(matn)
+So‘zlar: 8                  ← 7-topshiriqdagi tokenizator bo‘yicha
+Gaplar: 3                   ← 3-topshiriqdagi qoida bo‘yicha
+O‘rtacha uzunlik: 6.5       ← tokenlar uzunliklarining o‘rtachasi, 1 xona aniqlikda
+Eng uzun: Andijonda         ← eng uzun token (teng bo‘lsa — birinchisi)
+Eng ko‘p: bayram (2)        ← kichik harfdagi eng ko‘p token; teng bo‘lsa — alifbo bo‘yicha birinchisi</pre>
+    <p>(Misol standart kiritish uchun: «Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.»)</p>
+    <p><b>Maslahat:</b> tokenizator va gap sanovchini alohida funksiya qiling (oldingi topshiriqlardan ko‘chiring). Eng ko‘p so‘z uchun lug‘at + <code>min(sanoq, key=lambda s: (-sanoq[s], s))</code>. Tokenlar bo‘lmasa (matn faqat belgilardan iborat), o‘rtacha uzunlik o‘rniga 0.0 chiqaring — lekin testlarda bunday holat yo‘q.</p>
+    <div class="w-py" data-title="Matn pasporti" data-stdin="Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand." data-rows="16">
+    <script type="text/plain" class="kod">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+
+def tokenlar(s):
+    pass
+
+def gaplar_soni(s):
+    pass
+
+# pasportni chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.","out":"Belgilar: 62\nSo‘zlar: 8\nGaplar: 3\nO‘rtacha uzunlik: 6.5\nEng uzun: Andijonda\nEng ko‘p: bayram (2)"},{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"Belgilar: 49\nSo‘zlar: 7\nGaplar: 2\nO‘rtacha uzunlik: 5.4\nEng uzun: manbai\nEng ko‘p: kitob (3)","nom":"tire — token emas"},{"in":"Ko‘k-qizil bayroq 2025-yil hilpiradi","out":"Belgilar: 36\nSo‘zlar: 4\nGaplar: 1\nO‘rtacha uzunlik: 8.2\nEng uzun: Ko‘k-qizil\nEng ko‘p: 2025-yil (1)","nom":"hamma teng — alifbo bo‘yicha"}]</script>
+    <script type="text/plain" class="yechim">
+matn = input()
+JOIN = "'`‘’ʻʼ-"
+
+def tokenlar(s):
+    natija, bufer = [], ""
+    for i in range(len(s)):
+        c = s[i]
+        if c.isalnum() or (c in JOIN and 0 < i < len(s) - 1 and s[i - 1].isalnum() and s[i + 1].isalnum()):
+            bufer += c
+        elif bufer:
+            natija.append(bufer)
+            bufer = ""
+    if bufer:
+        natija.append(bufer)
+    return natija
+
+def gaplar_soni(s):
+    soni, qism = 0, ""
+    for i in range(len(s)):
+        if s[i] in ".!?":
+            if i + 1 == len(s) or s[i + 1] not in ".!?":
+                soni += 1
+                qism = ""
+        else:
+            qism += s[i]
+    if qism.strip():
+        soni += 1
+    return soni
+
+t = tokenlar(matn)
+print("Belgilar:", len(matn))
+print("So‘zlar:", len(t))
+print("Gaplar:", gaplar_soni(matn))
+ortacha = sum(len(x) for x in t) / len(t) if t else 0
+print(f"O‘rtacha uzunlik: {ortacha:.1f}")
+eng_uzun = ""
+for x in t:
+    if len(x) > len(eng_uzun):
+        eng_uzun = x
+print("Eng uzun:", eng_uzun)
+sanoq = {}
+for x in t:
+    x = x.lower()
+    sanoq[x] = sanoq.get(x, 0) + 1
+eng = min(sanoq, key=lambda s: (-sanoq[s], s))
+print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Hisobot shakli" data-sub="Topshirish">
+  <h2>Laboratoriya hisoboti</h2>
+  <p>Hisobot elektron shaklda (PDF yoki Word) yoki skrinshotlar to‘plami sifatida topshiriladi. Quyidagi ro‘yxatni belgilab boring — ballar avtomatik qo‘shiladi.</p>
+  <ul class="checklist">
+    <li data-pts="10">Titul: F.I.Sh., guruh, laboratoriya ishi raqami va mavzusi, sana</li>
+    <li data-pts="10">Ish maqsadi va qisqa nazariy qism (o‘z so‘zlaringiz bilan, 5–7 gap)</li>
+    <li data-pts="20">Belgi rentgeni tajribasi: 4 xil «o‘zbek» yozuvining kodlari jadvali va xulosa</li>
+    <li data-pts="30">8 ta mustaqil topshiriq kodi va 🧪 natijasi skrinshoti</li>
+    <li data-pts="20">Boss level: «Matn pasporti» o‘zingiz tanlagan yangilik matnida (manbasi bilan)</li>
+    <li data-pts="10">Xulosa: qaysi holatlarda split() yetarli, qachon tokenizator kerak</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>\"  a  b \".split()</code> natijasi qaysi?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"Argumentsiz split() bo‘sh joylar guruhini bitta ajratgich deb oladi va chetdagilarni tashlab yuboradi."},
+   {"q":"Holatli tokenizatorda sikl tugagach nima qilish shart?","o":["Buferda qolgan so‘zni tokenlarga qo‘shish","Tokenlarni saralash","Buferni chop etish","Hech narsa"],"a":0,"e":"Matn harf bilan tugasa, oxirgi so‘z ajratgichsiz qoladi va faqat sikldan keyin saqlanadi."},
+   {"q":"Nima uchun «3.5 kg» dagi nuqta gap chegarasi emas?","o":["Nuqtadan keyin bo‘sh joy emas, raqam keladi","Nuqta raqamdan keyin kelgan","Gap juda qisqa","Python o‘nli sonlarni avtomatik taniydi"],"a":0,"e":"Gap chegarasi qoidasi: belgi + bo‘sh joy + katta harf (yoki matn oxiri)."},
+   {"q":"«ma'no» va «ma’no» so‘zlari chastota lug‘atida qanday hisoblanadi (normalizatsiyasiz)?","o":["Ikki xil so‘z","Bitta so‘z","Xato chiqadi","Hisobga olinmaydi"],"a":0,"e":"' (U+0027) va ’ (U+2019) — turli belgilar, demak satrlar ham turli. Shuning uchun normalizatsiya birinchi qadam."},
+   {"q":"Matn uzunligi n bo‘lsa, holatli tokenizatorning vaqt murakkabligi qanday?","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"Har bir belgi bir marta ko‘riladi va O(1) amal bajariladi (buferga qo‘shish ham amortizatsiyalangan O(1) deb olinadi)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Satr nima va u nega «o‘zgarmas» deyiladi?</summary><p>Satr — belgilarning tartiblangan ketma-ketligi. Undagi belgini joyida almashtirib bo‘lmaydi (<code>s[0] = "A"</code> — xato); har qanday o‘zgartirish (<code>replace</code>, <code>upper</code>) yangi satr qaytaradi.</p></details>
+    <details class="qa"><summary>Normalizatsiya nima va u nega tokenizatsiyadan oldin bajariladi?</summary><p>Matnni yagona ko‘rinishga keltirish (apostroflar, registr, bo‘sh joylar). Aks holda bir so‘zning turli yozilishlari turli tokenlar bo‘lib, statistika va qidiruv buziladi.</p></details>
+    <details class="qa"><summary>O‘zbek matnida apostrofning qanday vazifalari bor?</summary><p>Ikki xil: 1) o‘ va g‘ harflarining qismi (‘, tavsiya etilgani ʻ U+02BB); 2) tutuq belgisi — ma’no, san’at, ta’lim (’, tavsiya etilgani ʼ U+02BC).</p></details>
+    <details class="qa"><summary>Holatli (state machine) tokenizator qanday ishlaydi?</summary><p>Matn belgi-belgi o‘qiladi. So‘z belgisi kelsa, u buferga qo‘shiladi (SO‘Z ICHIDA). Ajratgich kelsa, bufer bo‘sh bo‘lmasa token sifatida saqlanadi va tozalanadi (TASHQARIDA). Oxirida buferdagi qoldiq ham saqlanadi.</p></details>
+    <details class="qa"><summary>Apostrof va defis qachon so‘z ichida hisoblanadi?</summary><p>Ikki tomonida ham harf yoki raqam bo‘lsa: o‘zbek, ma’no, ko‘k-qizil, 2025-yil. Chetda turgan apostrof (qo‘shtirnoq o‘rnida) yoki bo‘sh joylar orasidagi tire — ajratgich.</p></details>
+    <details class="qa"><summary>Gap chegarasini aniqlashda qanday qiyinchiliklar bor?</summary><p>Nuqta o‘nli kasrda (3.5), qisqartmada (prof., mas.), ko‘p nuqtada (...) uchraydi. Shuning uchun belgilar guruhi, keyingi bo‘sh joy va katta harf, qisqartmalar ro‘yxati tekshiriladi.</p></details>
+    <details class="qa"><summary>Nega <code>"o‘zbekiston".title()</code> noto‘g‘ri natija beradi?</summary><p>title() harf bo‘lmagan har bir belgidan keyingi harfni so‘z boshi deb, katta qiladi; ‘ harf emas, shuning uchun «O‘Zbekiston» chiqadi.</p></details>
+    <details class="qa"><summary>Tokenizator va gaplarga ajratish algoritmlarining murakkabligi qanday?</summary><p>Ikkalasi ham chiziqli — O(n): har bir belgi o‘zgarmas miqdordagi tekshiruvlar bilan bir marta ko‘riladi.</p></details>
+    <details class="qa"><summary><code>split()</code> va <code>split(" ")</code> farqi nimada?</summary><p>split(" ") har bir bo‘sh joyda kesadi va bo‘sh satrlar hosil qiladi; split() esa istalgan bo‘sh joy belgilari (probel, tab, yangi qator) guruhini bitta ajratgich deb oladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Matndan gaplar va so‘zlarni avtomatik ajratish algoritmlari»</b> (6 soat). Variantingizdagi matn turi uchun normalizatsiya + tokenizatsiya + gaplarga ajratish dasturini yozing. Kamida 3 ta haqiqiy matnda (manbasi bilan) sinab, natijalarni jadvalga kiriting va algoritm xato qilgan joylarni tahlil qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Telegram yangiliklar kanali posti: emoji, hashtag (#Andijon) va havolalarni alohida token turi sifatida ajrating.",
+   "Gazeta maqolasi: qisqartmalar ro‘yxatini (prof., dots., t.f.n., va b.) kengaytiring va gaplarni to‘g‘ri ajrating.",
+   "SMS xabarlar: raqamlar (summa, sana, vaqt) bitta token bo‘lib qolsin — «12.05.2025», «14:30», «15 000».",
+   "Badiiy matn (hikoya): to‘g‘ridan-to‘g‘ri nutq — «Keling, — dedi u.» — ni gaplarga ajratish qoidasini ishlab chiqing.",
+   "She’r: misralar (qatorlar) va bandlarni ajrating; har bir misradagi so‘zlar va bo‘g‘inlar (unlilar soni) ni sanang.",
+   "Rasmiy hujjat (buyruq): «1.», «2.1.» kabi band raqamlari gap chegarasi emasligini hisobga oling.",
+   "Kirill yozuvidagi o‘zbek matni: Ў, Қ, Ғ, Ҳ harflari bilan ishlaydigan tokenizator yozing va lotin varianti bilan solishtiring.",
+   "Ilmiy maqola annotatsiyasi: formulalar (x=3.5), foizlar (12%) va iqtiboslar [1,2] ni alohida token qiling.",
+   "Internet sharhlari (Uzum, Telegram izohlari): apostrof va harflar turli-tuman yozilgan matnni to‘liq normallang (o'/oʻ/o`, takrorlangan harflar «zooor»).",
+   "Ikki tilli matn (o‘zbek + rus/ingliz so‘zlari aralash): har bir tokenning yozuvini (lotin/kirill) aniqlang.",
+   "Qonun matni (Konstitutsiya moddalari): moddalar, qismlar va gaplarni ierarxik tarzda ajrating.",
+   "Maktab darsligi matni: gaplar o‘rtacha uzunligi va eng uzun gapni topib, matnning o‘qilish murakkabligini baholang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Normalizatsiya va tokenizatsiya variant shartiga mos, to‘g‘ri ishlaydi</td><td>2</td></tr>
+    <tr><td>Gaplarga ajratish qoidalari (qisqartma, raqam, ko‘p nuqta) hisobga olingan</td><td>1</td></tr>
+    <tr><td>3 ta haqiqiy matnda sinov jadvali va xatolar tahlili</td><td>1</td></tr>
+    <tr><td>Algoritm tavsifi (psevdokod yoki blok-sxema), murakkablik bahosi, kod sifati</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Belgi — eng kichik birlik</b>Har bir belgining Unicode kodi bor; ko‘zga o‘xshash belgilar (' ‘ ʻ) kompyuter uchun turlicha.</div>
+    <div><b>Avval normalizatsiya</b>Apostroflar, registr, bo‘sh joylar bir xil bo‘lmasa, so‘zlar statistikasi buziladi.</div>
+    <div><b>split() — boshlanishi xolos</b>U tinish belgilarini so‘zga yopishtirib qoldiradi; strip() yoki tokenizator kerak.</div>
+    <div><b>Holatli tokenizator</b>SO‘Z ICHIDA / TASHQARIDA holatlari + bufer. Oxirgi tokenni unutmang!</div>
+    <div><b>Kontekst qoidasi</b>Apostrof va defis — ikki tomonida harf bo‘lsa so‘z qismi.</div>
+    <div><b>Gap chegarasi</b>Belgilar guruhi + bo‘sh joy + katta harf + qisqartmalar ro‘yxati.</div>
+    <div><b>Chiziqli vaqt</b>Barcha algoritmlar matnni bir marta o‘tib chiqadi — O(n).</div>
+  </div>
+</section>

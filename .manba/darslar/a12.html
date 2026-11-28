@@ -1,0 +1,631 @@
+<!--meta
+{
+  "lead": "«Kitoblarimizdagilar» — bitta so‘z, lekin ichida beshta qism: kitob + lar + imiz + da + gi + lar. O‘zbek tili — <b>agglyutinativ</b> til: so‘zga qo‘shimchalar xuddi LEGO bo‘laklaridek ketma-ket ulanadi. Ularni ajratishning eng tabiiy usuli — <b>rekursiya</b>: oxirgi qo‘shimchani uzamiz va qolgan so‘zni xuddi shu funksiyaga beramiz. Bu laboratoriyada rekursiv algoritmlarni yozasiz, so‘z tarkibini va gap tuzilishini qadamma-qadam tahlil qilasiz.",
+  "goals": [
+    "rekursiv funksiyada asosiy va rekursiv holatlarni to‘g‘ri tashkil eta olasiz",
+    "chaqiruvlar stekini kuzatib, rekursiv funksiya natijasini oldindan ayta olasiz",
+    "satrlar ustida rekursiv algoritmlar (teskari aylantirish, palindrom, sanash) yoza olasiz",
+    "o‘zbekcha so‘zni rekursiv ravishda o‘zak va qo‘shimchalarga ajrata olasiz",
+    "qavsli yozuvdagi gap tuzilishini rekursiv tahlil qilib, daraxt ko‘rinishida chiqara olasiz",
+    "qoidaga asoslangan tahlilning cheklovlarini (xato ajratishlar) aniqlab, tuzatish yo‘lini taklif qila olasiz"
+  ],
+  "z": "So‘zni qatlamlab och",
+  "pyto": "Rekursiv funksiya yozishdan oldin ikki savolga javob bering: <b>1) Qachon to‘xtayman?</b> (asosiy holat) <b>2) Masalani qanday kichraytiraman?</b> (rekursiv holat). Javob qog‘ozda tayyor bo‘lsa, kod o‘zi yoziladi 👾"
+}
+-->
+<div class="hook"><b class="q">Matryoshka qo‘g‘irchog‘ini qanday ochasiz?</b><p>Kattasini ochasiz — ichida kichikrog‘i. Uni ham ochasiz — yana kichikrog‘i… toki ochilmaydigan eng kichik qo‘g‘irchoq chiqquncha. Har bir qadam <b>bir xil</b> (och!), faqat qo‘g‘irchoq kichrayib boradi, oxirida esa <b>to‘xtash</b> nuqtasi bor. Bu — rekursiya. O‘zbekcha so‘z ham matryoshka: <code>maktabdoshlarimizga</code> → <code>maktabdoshlarimiz</code> + <code>ga</code> → <code>maktabdoshlar</code> + <code>imiz</code> → … → <code>maktab</code>. Bugun shu «ochish» mashinasini quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Rekursiya (recursion)","d":"Funksiyaning o‘zini o‘zi (kichikroq ma’lumot bilan) chaqirishi."},
+   {"t":"Asosiy holat (base case)","d":"Rekursiya to‘xtaydigan, javob to‘g‘ridan-to‘g‘ri qaytariladigan shart: bo‘sh satr, bitta harf, o‘zak topildi."},
+   {"t":"Rekursiv holat","d":"Masalani kichraytirib, funksiyani qayta chaqirish: <code>teskari(s[1:]) + s[0]</code>."},
+   {"t":"Chaqiruvlar steki (call stack)","d":"Tugallanmagan chaqiruvlar saqlanadigan LIFO tuzilma. Har bir chaqiruv — stekdagi bitta «kadr»."},
+   {"t":"Agglyutinatsiya","d":"So‘z yasash va o‘zgartirishda qo‘shimchalarning o‘zakka ketma-ket, aniq tartibda ulanishi. O‘zbek, turk, qozoq tillariga xos."},
+   {"t":"O‘zak (root)","d":"So‘zning boshqa qismlarga bo‘linmaydigan, asosiy leksik ma’noli qismi: <i>kitob</i>, <i>maktab</i>, <i>ish</i>."},
+   {"t":"Qo‘shimcha (affiks)","d":"O‘zakka qo‘shiladigan qism: yasovchi (-chi, -lik), ko‘plik (-lar), egalik (-im, -imiz), kelishik (-ning, -ga, -da…)."},
+   {"t":"Qavsli yozuv (bracket notation)","d":"Gap tuzilishini daraxt sifatida yozish: <code>(Gap (Ega Men) (Kesim o‘qidim))</code>. Rekursiv tahlil uchun qulay."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Rekursiv algoritmlarni loyihalash (asosiy va rekursiv holatlar), chaqiruvlar stekini tahlil qilish ko‘nikmasini shakllantirish va rekursiyani o‘zbek tilidagi so‘zlarning morfem tarkibini hamda gaplarning sintaktik tuzilishini bosqichma-bosqich tahlil qilishga qo‘llash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><ul><li>Kompyuter (Windows/Linux/macOS) yoki planshet</li><li>Python 3.10+ (IDLE, Thonny yoki VS Code) — yoki shu sahifadagi brauzer muhiti</li><li>Daftar: rekursiya daraxtlari va stek holatlarini chizish uchun</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatmani o‘qing</div><p>8-ma’ruzadagi asosiy va rekursiv holat tushunchalarini takrorlang.</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlarni bajaring</div><p>Har birini «👣 Qadamma-qadam» rejimida kuzating, stek holatini daftarga chizing.</p></li>
+    <li><div class="st-title">Sinov ishlarida bashorat qiling</div><p>Natijani avval o‘zingiz ayting, keyin tekshiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlarni yeching</div><p>Kamida 6 ta topshiriq «🧪 Tekshirish»dan o‘tishi kerak.</p></li>
+    <li><div class="st-title">Boss topshiriq va hisobot</div><p>Gap daraxtini chiqaruvchi dasturni yozing va hisobotni topshiring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: ism-familiya, guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Har bir mustaqil topshiriq uchun: asosiy holat va rekursiv holat (so‘z bilan) + kod</li>
+    <li data-pts="1">Bitta funksiya uchun chaqiruvlar steki rasmi (masalan, <code>teskari("ona")</code>)</li>
+    <li data-pts="1">So‘z tahlili: 5 ta o‘z so‘zingiz bo‘yicha natija va xato ajratishlar tahlili</li>
+    <li data-pts="1">Boss topshiriq natijasi (gap daraxti) va xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Rekursiv funksiya «retsepti»</div>
+  <table><thead><tr><th>Qism</th><th>Savol</th><th>Satrlar uchun odatiy javob</th></tr></thead><tbody>
+    <tr><td><b>Asosiy holat</b></td><td>Qachon javob tayyor?</td><td><code>s == ""</code> yoki <code>len(s) &lt;= 1</code></td></tr>
+    <tr><td><b>Kichraytirish</b></td><td>Masalani qanday kichikroq qilaman?</td><td><code>s[1:]</code> (boshini olib), <code>s[:-1]</code> (oxirini olib), <code>s[1:-1]</code> (ikki chetini)</td></tr>
+    <tr><td><b>Yig‘ish</b></td><td>Kichik javobdan kattasini qanday olaman?</td><td><code>+ s[0]</code>, <code>1 + …</code>, <code>[…] + [qism]</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">shablon</span><span class="tk">def</span> <span class="tf">f</span>(s):
+    <span class="tk">if</span> <span class="tc"># asosiy holat</span> s == <span class="ts">""</span>:
+        <span class="tk">return</span> <span class="tc">... tayyor javob</span>
+    <span class="tk">return</span> <span class="tc">... f(kichikroq s) bilan yig‘ish</span></pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Asosiy holatsiz rekursiv funksiya Python’da RecursionError bilan to‘xtaydi.","a":true,"e":"Python chaqiruvlar chuqurligini cheklaydi (sukut bo‘yicha taxminan 1000)."},
+   {"s":"Har bir rekursiv chaqiruvda ma’lumot asosiy holatga yaqinlashishi kerak.","a":true,"e":"Aks holda rekursiya hech qachon tugamaydi."},
+   {"s":"Chaqiruvlar steki FIFO (navbat) tamoyilida ishlaydi.","a":false,"e":"Stek — LIFO: oxirgi chaqirilgan funksiya birinchi tugaydi."},
+   {"s":"Har qanday rekursiv algoritmni sikl bilan ham yozish mumkin.","a":true,"e":"Ha, ba’zan qo‘shimcha (qo‘lda boshqariladigan) stek kerak bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Rekursiv algoritmlar" data-sub="12.1-ish">
+  <h2>Rekursiv algoritmlar</h2>
+  <p class="lead-p">Satrlar — rekursiya uchun ideal material: har bir satr «birinchi harf + qolgan satr» ko‘rinishida yoziladi, qolgan satr esa yana satr. Ikkita namunaviy topshiriqni qadamma-qadam bajaramiz.</p>
+
+  <h3>Namunaviy topshiriq 1. So‘zni teskari aylantirish</h3>
+  <p><b>Shart:</b> so‘z kiritiladi, uni teskari tartibda chiqaring. Sikl va <code>[::-1]</code> ishlatmang.</p>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy holat</div><p>Bo‘sh satrning teskarisi — bo‘sh satr: <code>if s == "": return ""</code>.</p></li>
+    <li><div class="st-title">Kichraytirish</div><p><code>"kitob"</code> = <code>"k"</code> + <code>"itob"</code>. Kichikroq masala — <code>"itob"</code> ni teskari aylantirish.</p></li>
+    <li><div class="st-title">Yig‘ish</div><p><code>teskari("itob")</code> = <code>"boti"</code> deb ishonamiz («rekursiv ishonch»). Javob: <code>"boti" + "k"</code> = <code>"botik"</code>.</p></li>
+    <li><div class="st-title">Stekni kuzatish</div><p>Qadamma-qadam rejimida stekda 6 ta kadr hosil bo‘lishini (5 harf + bo‘sh satr) va ular teskari tartibda yopilishini ko‘ring.</p></li>
+  </ol>
+  <div class="w-trace" data-title="teskari(&quot;kitob&quot;): stek qanday o‘sadi va kamayadi?">
+  <script type="text/plain" class="kod">
+def teskari(s):
+    if s == "":
+        return ""
+    return teskari(s[1:]) + s[0]
+
+print(teskari("kitob"))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Palindromni tekshirish</h3>
+  <p><b>Shart:</b> so‘z ikki tomondan bir xil o‘qiladimi? O‘zbek tilida bunday so‘zlar bor: <i>kiyik, qiziq, non, tut, ana</i>.</p>
+  <ol class="steps">
+    <li><div class="st-title">Asosiy holat</div><p>Uzunligi 0 yoki 1 bo‘lgan satr — palindrom: <code>True</code>.</p></li>
+    <li><div class="st-title">Erta chiqish</div><p>Chetki harflar teng bo‘lmasa — darhol <code>False</code>. Qolganini tekshirish shart emas.</p></li>
+    <li><div class="st-title">Kichraytirish</div><p>Chetlar teng bo‘lsa — ichki qism <code>s[1:-1]</code> palindrommi?</p></li>
+  </ol>
+  <div class="w-py" data-trace data-title="Palindrom: kiyik, qiziq, kitob" data-desc="Ro‘yxatga o‘z so‘zlaringizni qo‘shing. Katta harf bilan yozilsa ham ishlashi uchun lower() qo‘shilgan.">
+  <script type="text/plain" class="kod">
+def palindrom(s):
+    if len(s) <= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return palindrom(s[1:-1])
+
+for soz in ["kiyik", "Qiziq", "kitob", "non"]:
+    print(soz, "→", palindrom(soz.lower()))
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Asosiy holat yo‘q","task":"<pre class=\"code\">def sana(s):\n    return 1 + sana(s[1:])\nprint(sana(\"ona\"))</pre>","predict":{"q":"Nima bo‘ladi?","o":["3","0","RecursionError","IndexError"],"a":2},"result":"<b>RecursionError</b>: maximum recursion depth exceeded","why":"<code>\"\"[1:]</code> ham <code>\"\"</code> — xato bermaydi, shuning uchun funksiya bo‘sh satr bilan cheksiz chaqirilaveradi.","more":"Tuzatish: <code>if s == \"\": return 0</code>."},
+   {"t":"Yig‘ish tartibi","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"Natija?","o":["ato","ota","oat","Xato"],"a":1},"result":"<code>ota</code>","why":"Birinchi harf oldinga qo‘yilyapti — so‘z o‘zgarmay qaytadi. Teskari aylantirish uchun <code>f(s[1:]) + s[0]</code>.","more":"Yig‘ish bosqichidagi tartib natijani butunlay o‘zgartiradi."},
+   {"t":"Chop etish chaqiruvdan keyin","task":"<pre class=\"code\">def chiqar(s):\n    if s:\n        chiqar(s[1:])\n        print(s[0], end=\"\")\nchiqar(\"gul\")</pre>","predict":{"q":"Ekranda nima ko‘rinadi?","o":["gul","lug","g","Hech narsa"],"a":1},"result":"<code>lug</code>","why":"Har bir kadr avval ichki chaqiruvni tugatadi, keyin o‘z harfini chiqaradi. Eng ichki kadr («l») birinchi chop etadi.","more":"print chaqiruvdan oldin bo‘lsa, «gul» chiqardi."},
+   {"t":"Uzun matn","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>(teskari — 1-namunadagi funksiya)</p>","predict":{"q":"Nima bo‘ladi?","o":["5000","RecursionError","0","Juda sekin, lekin ishlaydi"],"a":1},"result":"<b>RecursionError</b>","why":"Har bir harf — bitta kadr. 5000 kadr Python’ning sukut bo‘yicha chegarasidan (≈1000) oshadi.","more":"Uzun matnlar uchun sikl yoki <code>s[::-1]</code>; rekursiya — tuzilmasi rekursiv bo‘lgan ma’lumotlar (daraxt, ichma-ich qavs) uchun."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–3)</h3>
+  <p class="lead-p">Har bir funksiyani <b>rekursiv</b> yozing (sikl ishlatmang). <code>input()</code> taklif matnisiz.</p>
+  <div class="w-py" data-title="1. Unli harflar soni" data-desc="So‘z kiritiladi (kichik harflarda). Undagi unli harflar (a, e, i, o, u) sonini rekursiv funksiya bilan sanang. o‘ ham unli — undagi ‘ belgisi hisobga olinmaydi, o esa sanaladi." data-stdin="kitob">
+  <script type="text/plain" class="kod">
+def unlilar(s):
+    # asosiy holat?
+    # rekursiv holat?
+    pass
+
+print(unlilar(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"2"},{"in":"o‘qituvchi","out":"4"},{"in":"maktab","out":"2"},{"in":"sht","out":"0","nom":"unlisiz"}]</script>
+  <script type="text/plain" class="yechim">
+def unlilar(s):
+    if s == "":
+        return 0
+    return (1 if s[0] in "aeiou" else 0) + unlilar(s[1:])
+
+print(unlilar(input()))
+  </script></div>
+
+  <div class="w-py" data-title="2. Palindrom so‘z" data-desc="So‘z kiritiladi (katta-kichik harf aralash bo‘lishi mumkin). Rekursiv tekshiring: palindrom bo‘lsa «Ha», aks holda «Yo‘q»." data-stdin="Kiyik">
+  <script type="text/plain" class="kod">
+def palindrom(s):
+    pass
+
+soz = input().lower()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kiyik","out":"Ha"},{"in":"qiziq","out":"Ha"},{"in":"kitob","out":"Yo‘q"},{"in":"tut","out":"Ha"},{"in":"olma","out":"Yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+def palindrom(s):
+    if len(s) <= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return palindrom(s[1:-1])
+
+soz = input().lower()
+print("Ha" if palindrom(soz) else "Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. Gapni teskari tartibda" data-desc="Gap kiritiladi. So‘zlarini teskari tartibda chiqaring (so‘zlarning o‘zi o‘zgarmaydi). So‘zlar ro‘yxati ustida rekursiv funksiya yozing." data-stdin="Men kitob o‘qiyman">
+  <script type="text/plain" class="kod">
+def teskari_gap(sozlar):
+    pass
+
+print(" ".join(teskari_gap(input().split())))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman","out":"o‘qiyman kitob Men"},{"in":"Andijon bahori go‘zal","out":"go‘zal bahori Andijon"},{"in":"Salom","out":"Salom"}]</script>
+  <script type="text/plain" class="yechim">
+def teskari_gap(sozlar):
+    if len(sozlar) <= 1:
+        return sozlar
+    return teskari_gap(sozlar[1:]) + [sozlar[0]]
+
+print(" ".join(teskari_gap(input().split())))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘z va gap tahlili" data-sub="12.2-ish">
+  <h2>So‘z tarkibi va gap tuzilishini bosqichma-bosqich tahlil qilish</h2>
+  <p class="lead-p">O‘zbek tilida so‘z shakli qat’iy tartibda yasaladi: <b>o‘zak + yasovchi + ko‘plik + egalik + kelishik</b>. Masalan: <code>ish + chi + lar + imiz + ga</code>. Demak, so‘zni <b>oxiridan boshlab</b> «yechish» mumkin: oxirgi qo‘shimchani topamiz, uni ajratamiz va qolgan qismga xuddi shu amalni qo‘llaymiz. Bu algoritm <b>stemming</b> (o‘zakni ajratish) deyiladi va qidiruv tizimlari, imlo tekshiruvchilar, korpus tahlilida ishlatiladi.</p>
+
+  <div class="table-wrap"><div class="cap">12.2-jadval. Laboratoriyada ishlatiladigan qo‘shimchalar (soddalashtirilgan ro‘yxat)</div>
+  <table><thead><tr><th>Turi</th><th>Qo‘shimchalar</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><span style="color:#00E436">■</span> Yasovchi</td><td>-chi, -lik, -dosh, -siz, -li, -gi</td><td>ish<b>chi</b>, shahar<b>lik</b>, sinf<b>dosh</b>, uy<b>dagi</b></td></tr>
+    <tr><td><span style="color:#29ADFF">■</span> Ko‘plik</td><td>-lar</td><td>kitob<b>lar</b></td></tr>
+    <tr><td><span style="color:#FF77A8">■</span> Egalik</td><td>-im, -ing, -i, -si, -imiz, -ingiz, -miz, -ngiz</td><td>kitob<b>imiz</b>, ona<b>si</b></td></tr>
+    <tr><td><span style="color:#FFA300">■</span> Kelishik</td><td>-ning, -ni, -ga, -ka, -qa, -da, -dan</td><td>maktab<b>dan</b>, bola<b>ning</b></td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq 3. Rekursiv qo‘shimcha ajratgich</h3>
+  <ol class="steps">
+    <li><div class="st-title">Qo‘shimchalar ro‘yxati — uzunidan qisqasiga</div><p><code>-imiz</code> ni <code>-miz</code> va <code>-i</code> dan oldin tekshirish kerak, aks holda <code>kitobimiz</code> → <code>kitob + i + miz</code> (noto‘g‘ri) bo‘lib qoladi, to‘g‘risi esa <code>kitob + imiz</code>. Eng uzun mos qo‘shimchani olish — <b>«ochko‘z» (greedy)</b> qoida.</p></li>
+    <li><div class="st-title">Ikki asosiy holat</div><p>(a) So‘z <b>o‘zaklar lug‘atida</b> bor — to‘xtaymiz; (b) hech qanday qo‘shimcha mos kelmadi — qolgan qism o‘zak deb qabul qilinadi.</p></li>
+    <li><div class="st-title">Himoya sharti</div><p>Qo‘shimcha uzilgandan keyin kamida 2 harf qolishi shart, aks holda <code>uy</code> dan <code>-i</code> … kabi «bo‘sh o‘zak» chiqib qoladi.</p></li>
+    <li><div class="st-title">Rekursiv holat</div><p><code>ajrat(so‘z) = ajrat(so‘z − qo‘shimcha) + [qo‘shimcha]</code>.</p></li>
+  </ol>
+
+  <p>Quyidagi «MORFEM-ARKADA»da algoritm ishini kuzating: chapda — chaqiruvlar steki (har bir blok — bitta kadr), o‘ngda — natija. Avval lug‘atni o‘chirib «kishining» so‘zini tahlil qiling, keyin lug‘atni yoqing — farqni ko‘ring.</p>
+  <div class="card" id="a12-stk">
+    <style>
+      #a12-stk{border:3px solid #FFEC27;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #a12-stk .a12-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#FFEC27;margin:0 0 12px;line-height:1.7}
+      #a12-stk .a12-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+      #a12-stk input[type=text]{flex:1 1 180px;padding:8px 10px;border-radius:3px;border:2px solid var(--line-2);background:#0B1020;color:#F2F2F7;font:600 1rem var(--f-mono)}
+      #a12-stk .a12-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a12-stk .a12-pre button{font:.8rem var(--f-mono);padding:4px 8px;border:2px solid #5F574F;background:#1D2B53;color:#FFF1E8;border-radius:2px;cursor:pointer}
+      #a12-stk .a12-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:640px){#a12-stk .a12-g{grid-template-columns:1fr}}
+      #a12-stk .a12-stack{display:flex;flex-direction:column-reverse;gap:4px;min-height:230px;padding:8px;background:#0B1020;border:2px solid #5F574F;justify-content:flex-start}
+      #a12-stk .a12-fr{font:600 .82rem var(--f-mono);padding:7px 9px;background:#1D2B53;color:#FFF1E8;border:2px solid #29ADFF;border-radius:2px;animation:a12in .3s steps(3)}
+      #a12-stk .a12-fr.top{border-color:#FFEC27;background:#3a3410}
+      #a12-stk .a12-fr.base{border-color:#00E436;background:#0f2e18}
+      #a12-stk .a12-fr.ret{border-color:#FF77A8;background:#3a1030}
+      @keyframes a12in{0%{transform:translateY(-12px);opacity:0}100%{transform:none;opacity:1}}
+      #a12-stk .a12-lab{font:700 .55rem 'Press Start 2P',monospace;color:#C2C3C7;margin:0 0 6px;line-height:1.7}
+      #a12-stk .a12-out{min-height:230px;padding:10px;background:#0B1020;border:2px solid #5F574F}
+      #a12-stk .a12-ch{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0 12px}
+      #a12-stk .a12-m{font:700 .95rem var(--f-mono);padding:8px 9px;border:3px solid;border-radius:2px;color:#FFF1E8}
+      #a12-stk .a12-note{font:.86rem var(--f-mono);color:#C2C3C7;white-space:pre-wrap}
+    </style>
+    <p class="a12-h">▶ MORFEM-ARKADA · REKURSIV QO‘SHIMCHA AJRATGICH</p>
+    <div class="a12-ctl">
+      <input type="text" class="a12-in" value="kitoblarimizdagilar" aria-label="so‘z" maxlength="30">
+      <button class="btn sm primary a12-go" type="button">▶ Tahlil</button>
+      <label style="font-size:.88rem"><input type="checkbox" class="a12-lex" checked> o‘zaklar lug‘ati (2-asosiy holat)</label>
+    </div>
+    <div class="a12-pre"></div>
+    <div class="a12-g">
+      <div><p class="a12-lab">CHAQIRUVLAR STEKI ↑</p><div class="a12-stack"></div></div>
+      <div><p class="a12-lab">NATIJA</p><div class="a12-out"><div class="a12-ch"></div><div class="a12-note">So‘z yozing va ▶ Tahlil bosing.</div></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a12-stk'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var Q=[["ingiz","egalik"],["imiz","egalik"],["ngiz","egalik"],["ning","kelishik"],["dosh","yasovchi"],["lar","ko‘plik"],["dan","kelishik"],["lik","yasovchi"],["chi","yasovchi"],["siz","yasovchi"],["miz","egalik"],["ing","egalik"],["im","egalik"],["si","egalik"],["ni","kelishik"],["ga","kelishik"],["ka","kelishik"],["qa","kelishik"],["da","kelishik"],["gi","yasovchi"],["li","yasovchi"],["i","egalik"]];
+    var COL={"o‘zak":"#FFEC27","yasovchi":"#00E436","ko‘plik":"#29ADFF","egalik":"#FF77A8","kelishik":"#FFA300"};
+    var LEX=["kitob","maktab","uy","bola","talaba","kishi","olma","daftar","shahar","gul","til","ish","dars","ona","ota","do‘st","qalam","xalq","vatan","sinf","o‘qituvchi","bog‘","yo‘l","so‘z","gap","non","suv"];
+    var PRE=["kitoblarimizdagilar","sinfdoshlarimizga","ishchilarning","kishining","o‘qituvchilarimizdan","shaharliklar","maktabdagilar","bolalarimizni"];
+    var timer=null;
+    q('.a12-pre').innerHTML=PRE.map(function(p){return '<button type="button">'+p+'</button>';}).join('');
+    w.querySelectorAll('.a12-pre button').forEach(function(b){b.addEventListener('click',function(){q('.a12-in').value=b.textContent;run();});});
+    function plan(s,lex){
+      var calls=[],cur=s;
+      while(true){
+        if(lex&&LEX.indexOf(cur)>=0){calls.push({w:cur,base:'o‘zak lug‘atda bor'});break;}
+        var hit=null; for(var k=0;k<Q.length;k++){ if(cur.length-Q[k][0].length>=2&&cur.slice(-Q[k][0].length)===Q[k][0]){hit=Q[k];break;} }
+        if(!hit){calls.push({w:cur,base:'hech bir qo‘shimcha mos kelmadi'});break;}
+        calls.push({w:cur,suf:hit[0],t:hit[1]}); cur=cur.slice(0,-hit[0].length);
+        if(calls.length>15)break;
+      }
+      return calls;
+    }
+    function chips(parts){return parts.map(function(p){return '<span class="a12-m" style="border-color:'+COL[p.t]+';background:'+COL[p.t]+'22">'+(p.t==='o‘zak'?'':'-')+p.s+'</span>';}).join('<span style="color:#5F574F">+</span>');}
+    function run(){
+      if(timer){clearTimeout(timer);timer=null;}
+      var s=q('.a12-in').value.trim().toLowerCase().replace(/['`ʻ’]/g,'‘'); if(!s)return;
+      var calls=plan(s,q('.a12-lex').checked), st=q('.a12-stack'), steps=[], i;
+      st.innerHTML=''; q('.a12-ch').innerHTML='';
+      for(i=0;i<calls.length;i++)steps.push({k:'push',i:i});
+      for(i=calls.length-1;i>=0;i--)steps.push({k:'pop',i:i});
+      var parts=[], n=0;
+      (function next(){
+        if(n>=steps.length){ q('.a12-note').textContent='✅ Tahlil tugadi: '+calls.length+' ta chaqiruv, stekning eng katta chuqurligi '+calls.length+'.\nO‘zak: «'+calls[calls.length-1].w+'». Rang: sariq — o‘zak, yashil — yasovchi, ko‘k — ko‘plik, pushti — egalik, to‘q sariq — kelishik.'; timer=null; return; }
+        var e=steps[n++], c=calls[e.i], fr=st.children;
+        for(var k=0;k<fr.length;k++)fr[k].classList.remove('top');
+        if(e.k==='push'){
+          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ ASOSIY HOLAT':'  ⟶ -'+c.suf+' topildi'); st.appendChild(d);
+          q('.a12-note').textContent=c.base?('Asosiy holat: '+c.base+'.\najrat("'+c.w+'") = ["'+c.w+'"] — rekursiya to‘xtaydi, endi kadrlar teskari tartibda yopiladi.'):('«'+c.w+'» oxirida -'+c.suf+' ('+c.t+') bor.\najrat("'+c.w+'") = ajrat("'+c.w.slice(0,-c.suf.length)+'") + ["'+c.suf+'"] — ichki chaqiruv stekka qo‘shiladi.');
+        } else {
+          if(c.base)parts=[{s:c.w,t:'o‘zak'}]; else parts.push({s:c.suf,t:c.t});
+          var top=st.lastElementChild; if(top){top.className='a12-fr ret';top.textContent='ajrat("'+c.w+'") → ['+parts.map(function(p){return '"'+p.s+'"';}).join(', ')+']';}
+          q('.a12-ch').innerHTML=chips(parts);
+          q('.a12-note').textContent='Kadr yopildi va natijani yuqoridagi (chaqirgan) kadrga qaytardi.';
+          timer=setTimeout(function(){ if(st.lastElementChild)st.removeChild(st.lastElementChild); if(st.lastElementChild)st.lastElementChild.classList.add('top'); next(); },520); return;
+        }
+        timer=setTimeout(next,650);
+      })();
+    }
+    q('.a12-go').addEventListener('click',run);
+    q('.a12-in').addEventListener('keydown',function(e){if(e.key==='Enter')run();});
+    q('.a12-lex').addEventListener('change',run);
+  })();
+  </script>
+
+  <div class="w-py" data-trace data-title="Qo‘shimcha ajratgich: Python’dagi kodi">
+  <script type="text/plain" class="kod">
+Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
+     "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
+OZAKLAR = {"kitob", "maktab", "uy", "kishi", "ish", "sinf"}
+
+def ajrat(soz):
+    if soz in OZAKLAR:                      # 1-asosiy holat
+        return [soz]
+    for q in Q:
+        if soz.endswith(q) and len(soz) - len(q) >= 2:
+            return ajrat(soz[:-len(q)]) + [q]   # rekursiv holat
+    return [soz]                            # 2-asosiy holat
+
+for s in ["kitoblarimizda", "kishining", "ishchilarga"]:
+    print(" + ".join(ajrat(s)))
+  </script></div>
+  <div class="callout warn"><span class="ct">Qoidaga asoslangan tahlilning cheklovi</span><p>Lug‘atsiz rejimda <code>kishining</code> → <code>kish + i + ning</code> chiqadi: algoritm o‘zakdagi «i» ni egalik qo‘shimchasi deb o‘yladi. <code>olmaning</code> esa to‘g‘ri ajratiladi. Bunday xatolarni kamaytirish uchun real tizimlar <b>o‘zaklar lug‘ati</b>, qo‘shimchalarning <b>ketma-ketlik qoidalari</b> (masalan, kelishikdan keyin ko‘plik kelmaydi) va unli-undosh moslashuvini hisobga oladi. Bu — 21-laboratoriyadagi morfologik tahlil uchun ko‘prik.</p></div>
+
+  <h3>Gap tuzilishi — tabiiy rekursiv tuzilma</h3>
+  <p>Gap bo‘laklari bir-birining ichiga joylashadi: kesim guruhida to‘ldiruvchi, ega guruhida aniqlovchi bo‘lishi mumkin. Tilshunoslar buni <b>sintaktik daraxt</b> bilan ifodalaydi, kompyuterda esa ko‘pincha <b>qavsli yozuv</b>da saqlanadi (korpuslar — «treebank»lar shunday formatda).</p>
+  <figure class="fig">
+    <svg viewBox="0 0 620 230" role="img" aria-label="«Men kitobni o‘qidim» gapining daraxti">
+      <g font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
+        <path d="M310 46 L150 96 M310 46 L430 96 M150 126 L150 176 M430 126 L340 176 M430 126 L520 176" stroke="#5F574F" stroke-width="3"/>
+        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">Gap</text>
+        <rect x="100" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="150" y="116" fill="#FFF1E8">Ega</text>
+        <rect x="380" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="430" y="116" fill="#FFF1E8">Kesim</text>
+        <rect x="270" y="176" width="140" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="340" y="196" fill="#FFF1E8">To‘ldiruvchi</text>
+        <text x="150" y="196" fill="#FFEC27">Men</text>
+        <text x="340" y="226" fill="#FFEC27">kitobni</text>
+        <text x="520" y="196" fill="#FFEC27">o‘qidim</text>
+      </g>
+    </svg>
+    <figcaption><b>12.1-rasm.</b> <code>(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))</code> yozuvining daraxti</figcaption>
+  </figure>
+  <h3>Namunaviy topshiriq 4. Qavsli yozuvni o‘qish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tokenlarga ajratish</div><p>Qavslar atrofiga bo‘sh joy qo‘yib, <code>split()</code>: <code>["(", "Gap", "(", "Ega", "Men", ")", …]</code>.</p></li>
+    <li><div class="st-title">Rekursiv o‘qish</div><p><code>(</code> uchrasa — keyingi token belgi (Gap, Ega…), so‘ng <code>)</code> gacha bolalarni o‘qiymiz. Bola yana <code>(</code> bilan boshlansa — <b>o‘sha funksiyani o‘zini</b> chaqiramiz.</p></li>
+    <li><div class="st-title">Natija</div><p>Har bir tugun — <code>(belgi, [bolalar])</code> korteji; barg — oddiy satr (so‘z).</p></li>
+  </ol>
+  <div class="w-py" data-trace data-title="Qavsli yozuvdan daraxt" data-rows="16">
+  <script type="text/plain" class="kod">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+def oqi(t, i):                 # t[i] == "("
+    belgi = t[i + 1]
+    i += 2
+    bolalar = []
+    while t[i] != ")":
+        if t[i] == "(":
+            bola, i = oqi(t, i)  # rekursiya!
+            bolalar.append(bola)
+        else:
+            bolalar.append(t[i])
+            i += 1
+    return (belgi, bolalar), i + 1
+
+daraxt, _ = oqi(tokenlar("(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))"), 0)
+print(daraxt)
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (4–7)</h3>
+  <div class="w-py" data-title="4. Qo‘shimchalarga ajratish" data-desc="So‘z kiritiladi (kichik harflarda). Berilgan Q ro‘yxati (uzunidan qisqasiga) bo‘yicha rekursiv ajrating: eng uzun mos qo‘shimcha, uzilgandan keyin kamida 2 harf qolsin. Natija: «o‘zak + q1 + q2 …»." data-stdin="kitoblarimizda">
+  <script type="text/plain" class="kod">
+Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
+     "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
+
+def ajrat(soz):
+    pass
+
+print(" + ".join(ajrat(input().strip())))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda","out":"kitob + lar + imiz + da"},{"in":"ishchilarga","out":"ish + chi + lar + ga"},{"in":"sinfdoshlarimiz","out":"sinf + dosh + lar + imiz"},{"in":"maktabdagilar","out":"maktab + da + gi + lar"},{"in":"uy","out":"uy","nom":"qo‘shimchasiz"}]</script>
+  <script type="text/plain" class="yechim">
+Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
+     "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
+
+def ajrat(soz):
+    for q in Q:
+        if soz.endswith(q) and len(soz) - len(q) >= 2:
+            return ajrat(soz[:-len(q)]) + [q]
+    return [soz]
+
+print(" + ".join(ajrat(input().strip())))
+  </script></div>
+
+  <div class="w-py" data-title="5. O‘zakni lug‘at bilan topish" data-desc="Birinchi qatorda o‘zaklar lug‘ati (bo‘sh joy bilan), ikkinchisida so‘z. 4-topshiriqdagi Q bilan, lekin so‘z lug‘atda bo‘lsa — to‘xtab, faqat o‘zakni chiqaring: «O‘zak: …». Lug‘atdagi o‘zakka yetib bo‘lmasa (qo‘shimcha topilmay qolsa) — «Noma’lum: …» va qolgan qism." data-stdin="kishi kitob\nkishining">
+  <script type="text/plain" class="kod">
+Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
+     "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
+lugat = set(input().split())
+soz = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"lug‘at xatoni tuzatadi"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
+  <script type="text/plain" class="yechim">
+Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
+     "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
+lugat = set(input().split())
+soz = input().strip()
+
+def ozak(s):
+    if s in lugat:
+        return "O‘zak: " + s
+    for q in Q:
+        if s.endswith(q) and len(s) - len(q) >= 2:
+            return ozak(s[:-len(q)])
+    return "Noma’lum: " + s
+
+print(ozak(soz))
+  </script></div>
+
+  <div class="w-py" data-title="6. Daraxt chuqurligi" data-desc="Bir qatorda qavsli yozuvdagi gap. Daraxt chuqurligini rekursiv hisoblang: so‘z (barg) — 0, tugun — 1 + bolalari chuqurliklarining eng kattasi." data-stdin="(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))">
+  <script type="text/plain" class="kod">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+def oqi(t, i):
+    belgi = t[i + 1]; i += 2; bolalar = []
+    while t[i] != ")":
+        if t[i] == "(":
+            bola, i = oqi(t, i); bolalar.append(bola)
+        else:
+            bolalar.append(t[i]); i += 1
+    return (belgi, bolalar), i + 1
+
+daraxt, _ = oqi(tokenlar(input()), 0)
+# chuqurlik funksiyasini yozing
+  </script>
+  <script type="application/json" class="testlar">[{"in":"(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))","out":"3"},{"in":"(Gap (Ega (Aniqlovchi Andijon) bahori) (Kesim go‘zal))","out":"3"},{"in":"(Gap Salom)","out":"1"},{"in":"(Gap (Ega Biz) (Kesim (Hol (Aniqlovchi yangi) maktabda) o‘qiymiz))","out":"4"}]</script>
+  <script type="text/plain" class="yechim">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+def oqi(t, i):
+    belgi = t[i + 1]; i += 2; bolalar = []
+    while t[i] != ")":
+        if t[i] == "(":
+            bola, i = oqi(t, i); bolalar.append(bola)
+        else:
+            bolalar.append(t[i]); i += 1
+    return (belgi, bolalar), i + 1
+
+def chuqurlik(tugun):
+    if isinstance(tugun, str):
+        return 0
+    return 1 + max(chuqurlik(b) for b in tugun[1])
+
+daraxt, _ = oqi(tokenlar(input()), 0)
+print(chuqurlik(daraxt))
+  </script></div>
+
+  <div class="w-py" data-title="7. Gap bo‘laklari" data-desc="Bir qatorda qavsli yozuvdagi gap. Har bir so‘zni (bargni) chapdan o‘ngga, o‘zi bevosita joylashgan tugun belgisi bilan «Belgi: so‘z» ko‘rinishida chiqaring." data-stdin="(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))">
+  <script type="text/plain" class="kod">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+def oqi(t, i):
+    belgi = t[i + 1]; i += 2; bolalar = []
+    while t[i] != ")":
+        if t[i] == "(":
+            bola, i = oqi(t, i); bolalar.append(bola)
+        else:
+            bolalar.append(t[i]); i += 1
+    return (belgi, bolalar), i + 1
+
+daraxt, _ = oqi(tokenlar(input()), 0)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))","out":"Ega: Men\nTo‘ldiruvchi: kitobni\nKesim: o‘qidim"},{"in":"(Gap (Ega (Aniqlovchi Andijon) bahori) (Kesim go‘zal))","out":"Aniqlovchi: Andijon\nEga: bahori\nKesim: go‘zal"},{"in":"(Gap Salom)","out":"Gap: Salom"}]</script>
+  <script type="text/plain" class="yechim">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+def oqi(t, i):
+    belgi = t[i + 1]; i += 2; bolalar = []
+    while t[i] != ")":
+        if t[i] == "(":
+            bola, i = oqi(t, i); bolalar.append(bola)
+        else:
+            bolalar.append(t[i]); i += 1
+    return (belgi, bolalar), i + 1
+
+def barglar(tugun):
+    belgi, bolalar = tugun
+    for b in bolalar:
+        if isinstance(b, str):
+            print(f"{belgi}: {b}")
+        else:
+            barglar(b)
+
+daraxt, _ = oqi(tokenlar(input()), 0)
+barglar(daraxt)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Asosiy holat yo‘q yoki hech qachon bajarilmaydi</td><td>RecursionError</td><td>avval asosiy holatni yozing va uni sinang</td></tr>
+    <tr><td>Rekursiv chaqiruv natijasini <code>return</code> qilmaslik</td><td>funksiya <code>None</code> qaytaradi</td><td><code>return ajrat(...) + [q]</code></td></tr>
+    <tr><td>Qo‘shimchalar qisqasidan uzuniga tekshirilgan</td><td><code>kitobimiz</code> → noto‘g‘ri bo‘linish</td><td>ro‘yxatni uzunlik bo‘yicha kamayish tartibida bering</td></tr>
+    <tr><td>Himoya sharti (≥ 2 harf) yo‘q</td><td><code>uyi</code> → <code>u + yi</code> kabi ma’nosiz o‘zaklar</td><td><code>len(soz) − len(q) &gt;= 2</code></td></tr>
+    <tr><td>Apostroflar har xil (<code>o'</code>, <code>oʻ</code>, <code>o‘</code>)</td><td>lug‘atdagi o‘zak topilmaydi</td><td>tahlildan oldin normallashtirish</td></tr>
+    <tr><td>Juda uzun matnni harfma-harf rekursiya bilan qayta ishlash</td><td>RecursionError</td><td>uzun chiziqli ma’lumot uchun sikl; rekursiya — ichma-ich tuzilmalar uchun</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: harflar soni" data-desc="Rekursiv funksiya so‘zdagi berilgan harf necha marta uchrashini sanashi kerak. Birinchi qatorda so‘z, ikkinchisida harf. 3 ta xato bor." data-stdin="kitobxonlik\nk">
+  <script type="text/plain" class="kod">
+def sana(s, h):
+    if s[0] == h:
+        1 + sana(s[1:], h)
+    return sana(s, h)
+
+soz = input()
+harf = input()
+print(sana(soz, harf))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitobxonlik\nk","out":"2"},{"in":"olma\nz","out":"0"},{"in":"qiziq\nq","out":"2"},{"in":"a\na","out":"1"}]</script>
+  <script type="text/plain" class="yechim">
+def sana(s, h):
+    if s == "":
+        return 0
+    if s[0] == h:
+        return 1 + sana(s[1:], h)
+    return sana(s[1:], h)
+
+soz = input()
+harf = input()
+print(sana(soz, harf))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: sintaktik daraxt printeri</h3>
+    <p>Qavsli yozuvdagi gap kiritiladi. Uni daraxt ko‘rinishida chiqaring: har bir tugun belgisi va har bir so‘z alohida qatorda, <b>har bir daraja uchun 2 ta bo‘sh joy</b> chekinish bilan (ildiz — chekinishsiz). Tartib — chapdan o‘ngga, avval tugun, keyin uning bolalari. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Daraxt printeri" data-stdin="(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))" data-rows="18">
+    <script type="text/plain" class="kod">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+# oqi() funksiyasini yozing (yoki yuqoridan oling) va daraxtni chiqaring
+    </script>
+    <script type="application/json" class="testlar">[{"in":"(Gap (Ega Men) (Kesim (To‘ldiruvchi kitobni) o‘qidim))","out":"Gap\n  Ega\n    Men\n  Kesim\n    To‘ldiruvchi\n      kitobni\n    o‘qidim"},{"in":"(Gap Salom)","out":"Gap\n  Salom"},{"in":"(Gap (Ega (Aniqlovchi Andijon) bahori) (Kesim go‘zal))","out":"Gap\n  Ega\n    Aniqlovchi\n      Andijon\n    bahori\n  Kesim\n    go‘zal"}]</script>
+    <script type="text/plain" class="yechim">
+def tokenlar(s):
+    return s.replace("(", " ( ").replace(")", " ) ").split()
+
+def oqi(t, i):
+    belgi = t[i + 1]; i += 2; bolalar = []
+    while t[i] != ")":
+        if t[i] == "(":
+            bola, i = oqi(t, i); bolalar.append(bola)
+        else:
+            bolalar.append(t[i]); i += 1
+    return (belgi, bolalar), i + 1
+
+def chiqar(tugun, d=0):
+    if isinstance(tugun, str):
+        print("  " * d + tugun)
+        return
+    print("  " * d + tugun[0])
+    for b in tugun[1]:
+        chiqar(b, d + 1)
+
+daraxt, _ = oqi(tokenlar(input()), 0)
+chiqar(daraxt)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Rekursiv funksiyaning majburiy ikki qismi qaysilar?","o":["Asosiy holat va rekursiv holat","Sikl va shart","Kiritish va chiqarish","Stek va navbat"],"a":0,"e":"Asosiy holat to‘xtatadi, rekursiv holat masalani kichraytiradi."},
+   {"q":"<code>ajrat(\"kitoblarda\")</code> chaqirilganda (lug‘atsiz) stekning eng katta chuqurligi nechaga teng?","o":["3","2","1","10"],"a":0,"e":"kitoblarda → kitoblar → kitob (asosiy holat): 3 ta kadr."},
+   {"q":"Nega qo‘shimchalar uzunidan qisqasiga tekshiriladi?","o":["Eng uzun mos qo‘shimchani (masalan, -imiz ni -i o‘rniga) olish uchun","Tezroq ishlashi uchun","Python talab qilgani uchun","Alifbo tartibi uchun"],"a":0,"e":"Ochko‘z (greedy) qoida: aks holda -imiz o‘rniga -i ... noto‘g‘ri bo‘linish yuz beradi."},
+   {"q":"Qavsli yozuvni o‘qishda rekursiya qachon chaqiriladi?","o":["Navbatdagi token «(» bo‘lsa","Navbatdagi token «)» bo‘lsa","Har bir so‘zda","Faqat oxirida"],"a":0,"e":"Yangi qavs — yangi ichki tugun, uni o‘sha funksiya o‘qiydi."},
+   {"q":"Lug‘atsiz ajratgich «kishining» so‘zini qanday ajratadi?","o":["kish + i + ning","kishi + ning","kishin + ing","kishining"],"a":0,"e":"O‘zakdagi «i» egalik qo‘shimchasi deb olinadi — shuning uchun o‘zaklar lug‘ati kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Rekursiya nima? Asosiy va rekursiv holatlarni misol bilan tushuntiring.</summary><p>Funksiyaning o‘zini kichikroq ma’lumot bilan chaqirishi. <code>teskari(s)</code> da asosiy holat — <code>s == ""</code>, rekursiv holat — <code>teskari(s[1:]) + s[0]</code>.</p></details>
+    <details class="qa"><summary>Chaqiruvlar steki qanday ishlaydi?</summary><p>Har bir chaqiruv stekka kadr (parametrlar, lokal o‘zgaruvchilar, qaytish nuqtasi) qo‘shadi; funksiya tugaganda kadr olib tashlanadi. LIFO: oxirgi chaqirilgan birinchi tugaydi.</p></details>
+    <details class="qa"><summary>Nega asosiy holatsiz rekursiya xato beradi?</summary><p>Chaqiruvlar to‘xtamaydi, stek to‘lib ketadi; Python chuqurlik chegarasida (~1000) RecursionError chiqaradi.</p></details>
+    <details class="qa"><summary>Palindromni rekursiv tekshirish algoritmini ayting.</summary><p>Uzunlik ≤ 1 — True; chetki harflar farq qilsa — False; aks holda ichki qism <code>s[1:-1]</code> uchun takrorlash.</p></details>
+    <details class="qa"><summary>Agglyutinativ til nima va u rekursiv tahlilga qanday mos keladi?</summary><p>So‘z o‘zakka qo‘shimchalarning ketma-ket ulanishidan hosil bo‘ladi. Oxirgi qo‘shimchani uzib, qolganiga xuddi shu tahlilni qo‘llash mumkin — bu rekursiyaning tabiiy shakli.</p></details>
+    <details class="qa"><summary>Qo‘shimcha ajratgichda qaysi asosiy holatlar bor?</summary><p>(1) So‘z o‘zaklar lug‘atida bor; (2) hech bir qo‘shimcha mos kelmaydi (yoki uzilgandan keyin 2 harfdan kam qoladi).</p></details>
+    <details class="qa"><summary>Qoidaga asoslangan qo‘shimcha ajratgich qanday xatolarga yo‘l qo‘yadi va ularni qanday kamaytirish mumkin?</summary><p>O‘zak oxiridagi harflarni qo‘shimcha deb olishi (kishi → kish + i). Kamaytirish: o‘zaklar lug‘ati, qo‘shimchalar ketma-ketligi qoidalari, unli-undosh moslashuvi, statistik modellar.</p></details>
+    <details class="qa"><summary>Qavsli yozuv nima va uni rekursiv qanday o‘qiysiz?</summary><p>Daraxtni matnda ifodalash: <code>(Belgi bola1 bola2 …)</code>. «(» dan keyin belgi o‘qiladi, «)» gacha bolalar o‘qiladi; bola «(» bilan boshlansa — funksiya o‘zini chaqiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«O‘zbek tilidagi matnlarni qayta ishlash algoritmlarining o‘ziga xos xususiyatlari»</b> (6 soat). Variantingiz bo‘yicha rekursiv dastur yozing va hisobotda o‘zbek tilining qaysi xususiyati (agglyutinatsiya, apostrofli harflar, unli-undosh moslashuvi, qo‘shimchalar tartibi) algoritmga qanday ta’sir qilganini tushuntiring. Kamida 10 ta so‘z yoki 5 ta gap bilan sinang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Fe’l qo‘shimchalarini ajratish: -yap, -di, -man, -san, -miz, -dingiz, -moqda kabi qo‘shimchalar ro‘yxati bilan rekursiv ajratgich (o‘qiyapmiz, yozdingiz…).",
+   "Ot so‘z turkumi uchun ajratgichni kengaytiring: -cha (kichraytirish), -gina, -dek qo‘shimchalarini qo‘shing va xatolarni tahlil qiling.",
+   "Rekursiv so‘z yasash: o‘zak va qo‘shimchalar ro‘yxatidan barcha mumkin bo‘lgan shakllarni (kitob, kitoblar, kitoblarim…) hosil qiling.",
+   "Kelishik qo‘shimchalarini aniqlash: gapdagi har bir so‘zning kelishigini rekursiv ajratgich yordamida toping.",
+   "Apostrof normallashtiruvchi + ajratgich: o', o`, oʻ, o’ yozuvlarini birxillashtirib, so‘ng tahlil qiling.",
+   "Qavsli yozuvdagi gapni tekshiruvchi: qavslar muvozanatini rekursiv tekshiring va xato joyini ko‘rsating.",
+   "Gap daraxtidan barcha ega va kesimlarni ajratib chiqaruvchi rekursiv funksiya (5 ta gap uchun).",
+   "Bo‘g‘inlarga ajratish: so‘zni (unli harflar bo‘yicha) bo‘g‘inlarga rekursiv ajrating (ki-tob, mak-tab, o‘-qi-tuv-chi).",
+   "Rekursiv anagrammalar: 4–5 harfli so‘z harflaridan barcha o‘rin almashtirishlarni hosil qilib, lug‘atda borlarini toping.",
+   "Qo‘shma so‘zlar: «belbog‘», «toshbaqa» kabi so‘zlarni lug‘atdagi ikki so‘zga rekursiv bo‘lish (word segmentation).",
+   "Ichma-ich gaplar: qo‘shma gapni (vergul, «va», «lekin» bo‘yicha) sodda gaplarga rekursiv bo‘lib, daraxt chiqaring.",
+   "Taqqoslash: rekursiv va iterativ (sikl bilan) qo‘shimcha ajratgichlarni yozib, natijalari bir xilligini va tezligini tekshiring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Rekursiv funksiya to‘g‘ri ishlaydi, asosiy va rekursiv holatlar aniq</td><td>2</td></tr>
+    <tr><td>O‘zbek tilining xususiyati hisobga olingan va hisobotda izohlangan</td><td>1</td></tr>
+    <tr><td>Kamida 10 ta sinov, xato natijalar tahlili</td><td>1</td></tr>
+    <tr><td>Chaqiruvlar steki chizmasi, kod toza va izohli</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki savol</b>Qachon to‘xtayman? Qanday kichraytiraman? — har bir rekursiv funksiyaning asosi.</div>
+    <div><b>Stek</b>Har chaqiruv — kadr; LIFO tartibida yopiladi. Chop etish joyi natija tartibini belgilaydi.</div>
+    <div><b>Satrlar</b>s[0] + s[1:], s[1:-1] — teskari aylantirish, palindrom, sanash.</div>
+    <div><b>Agglyutinatsiya</b>O‘zbek so‘zi — o‘zak + qo‘shimchalar zanjiri; oxiridan rekursiv yechiladi.</div>
+    <div><b>Ochko‘z qoida</b>Eng uzun mos qo‘shimcha birinchi; himoya sharti — kamida 2 harf.</div>
+    <div><b>Lug‘at</b>Qoidalar xato qiladi (kishi → kish + i); o‘zaklar lug‘ati — ikkinchi asosiy holat.</div>
+    <div><b>Gap daraxti</b>Qavsli yozuv rekursiv o‘qiladi; chuqurlik, barglar, chiroyli chiqarish — barchasi rekursiya.</div>
+  </div>
+</section>

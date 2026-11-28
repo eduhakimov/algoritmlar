@@ -1,0 +1,639 @@
+<!--meta
+{
+  "lead": "Telegram’da «o‘zbek» deb qidirasiz — «o'zbek» deb yozilgan xabarlar topilmaydi. Ctrl+F bir zumda 300 sahifalik kitobdan so‘zni topadi, antiplagiat tizimi esa minglab ishlardan bir xil jumlani. Bularning hammasi ortida <b>satrlar bilan ishlash</b> va <b>andoza bo‘yicha qidirish</b> algoritmlari turadi. Bugun ularni arkada-arenada «jang qildirib» ko‘ramiz: naiv, KMP va Boyer–Moore–Horspool — kim kamroq taqqoslash bilan g‘alaba qiladi?",
+  "goals": [
+    "satr, belgi, kod nuqtasi (Unicode) va tokenizatsiya tushunchalarini o‘zbek matni misolida tushuntira olasiz",
+    "o‘zbek matnidagi apostrof turlarini (' ‘ ʻ `) aniqlab, matnni normallashtiruvchi algoritm yoza olasiz",
+    "matndan belgi, so‘z va qism satrni izlashning chiziqli algoritmlarini, butun so‘z bo‘yicha qidirish va teskari indeksni qo‘llay olasiz",
+    "naiv andoza qidirish algoritmini yozib, uning O(n·m) murakkabligini asoslay olasiz",
+    "KMP algoritmining prefiks-funksiyasini qo‘lda va Python’da hisoblay olasiz",
+    "Boyer–Moore–Horspool va Rabin–Karp g‘oyalarini tushuntirib, vaziyatga mos algoritmni tanlay olasiz"
+  ],
+  "z": "Matnda ov: andoza topildi!",
+  "pyto": "Arkadada har bir taqqoslash — bitta tanga. Kim kamroq tanga sarflab andozani topsa, o‘sha yutadi. Bugungi «boss»lar — KMP va Horspool. Ularning sirini bilib olsangiz, Ctrl+F qanday ishlashini endi hech qachon unutmaysiz."
+}
+-->
+<div class="hook"><b class="q">Nega «o‘zbek» so‘zi «o'zbek» bilan bir xil emas?</b><p>Ko‘zingizga ikkalasi bir xil ko‘rinadi. Kompyuter uchun esa birinchisida <code>‘</code> (U+2018), ikkinchisida <code>'</code> (U+0027) — <b>butunlay boshqa belgilar</b>. Shuning uchun qidiruv «topilmadi» deydi. Matn bilan ishlaydigan har bir dastur (qidiruv tizimi, imlo tekshiruvchi, tarjimon, chatbot) avval matnni <b>tushunadigan ko‘rinishga keltiradi</b>, keyin unda <b>andoza qidiradi</b>. Bugun aynan shu ikki ishni algoritm darajasida o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Satr (string)","d":"Belgilarning tartiblangan ketma-ketligi: <code>\"kitob\"</code>. Har bir belgining o‘z <b>indeksi</b> bor (0 dan boshlanadi)."},
+   {"t":"Belgi va kod nuqtasi (code point)","d":"Unicode jadvalidagi har bir belgining raqami. <code>ord(\"a\")</code> → 97, <code>ord(\"‘\")</code> → 8216 (U+2018)."},
+   {"t":"Normallashtirish (normalization)","d":"Matnni yagona ko‘rinishga keltirish: harflarni kichiklashtirish, apostrof turlarini bitta belgiga almashtirish, ortiqcha bo‘shliqlarni olib tashlash."},
+   {"t":"Tokenizatsiya (tokenization)","d":"Matnni ma’noli bo‘laklarga — <b>tokenlar</b>ga (so‘z, son, tinish belgisi) ajratish. Matn tahlilining birinchi qadami."},
+   {"t":"Matn (text) va andoza (pattern)","d":"Qidiruv masalasida: uzunligi <i>n</i> bo‘lgan katta satr — matn T, topilishi kerak bo‘lgan uzunligi <i>m</i> bo‘lgan satr — andoza P."},
+   {"t":"Naiv algoritm (brute force)","d":"Andozani matnning har bir pozitsiyasiga qo‘yib, belgi-belgi solishtirish. Eng yomon holatda O(n·m)."},
+   {"t":"Prefiks-funksiya (π)","d":"KMP uchun jadval: π[i] — andozaning 0..i qismida <b>ham prefiks, ham suffiks</b> bo‘lgan eng uzun (o‘zidan qisqa) satr uzunligi."},
+   {"t":"KMP algoritmi","d":"Knuth–Morris–Pratt (1977). Moslik buzilganda matnda orqaga qaytmaydi — π-jadval yordamida andozani «aqlli» suradi. Murakkabligi O(n + m)."},
+   {"t":"Boyer–Moore–Horspool","d":"Andozani o‘ngdan chapga solishtiradi; moslik bo‘lmasa, «yomon belgi» jadvaliga qarab andozani birdaniga bir necha pozitsiyaga suradi. Amalda juda tez."},
+   {"t":"Rabin–Karp","d":"Andoza va matn bo‘laklarining <b>xeshini</b> solishtiradi; xesh mos kelsagina belgilarni tekshiradi. Bir vaqtda ko‘p andoza izlashda qulay."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Satr va matn tushunchalari" data-sub="13.1-mavzu">
+  <h2>Satr va matnlarni qayta ishlash tushunchalari</h2>
+  <p class="lead-p">Kompyuter lingvistikasida eng ko‘p ishlanadigan ma’lumot — <b>matn</b>. Gazeta maqolasi, Telegram xabari, kitob, sud qarori — hammasi kompyuter xotirasida <b>satr</b> ko‘rinishida saqlanadi. Matnni qayta ishlash algoritmlarini tushunish uchun avval satr qanday tuzilganini bilish kerak.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Satr</strong> (string) — alifbo belgilaridan tuzilgan chekli ketma-ketlik: <i>s = s<sub>0</sub>s<sub>1</sub>…s<sub>n−1</sub></i>, bu yerda <i>n</i> — satr uzunligi. <strong>Matnni qayta ishlash</strong> — satrlar ustida izlash, almashtirish, ajratish, taqqoslash va o‘zgartirish amallarini bajaruvchi algoritmlar majmuasi.</p></div>
+
+  <h3>Satr — indeksli «katakchalar qatori»</h3>
+  <p>Satrni arkada o‘yinidagi kataklar qatori deb tasavvur qiling: har bir katakda bitta belgi, har bir katakning raqami (indeksi) bor. Python’da indeks 0 dan boshlanadi, manfiy indeks esa oxiridan sanaydi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 150" role="img" aria-label="kitoblar satrining indekslari">
+      <g font-family="IBM Plex Mono, monospace" font-size="18" text-anchor="middle">
+        <g fill="#18181F" stroke="#FFEC27" stroke-width="2">
+          <rect x="30" y="40" width="64" height="54"/><rect x="94" y="40" width="64" height="54"/><rect x="158" y="40" width="64" height="54"/><rect x="222" y="40" width="64" height="54"/><rect x="286" y="40" width="64" height="54"/><rect x="350" y="40" width="64" height="54"/><rect x="414" y="40" width="64" height="54"/><rect x="478" y="40" width="64" height="54"/>
+        </g>
+        <g fill="#F2F2F7"><text x="62" y="74">k</text><text x="126" y="74">i</text><text x="190" y="74">t</text><text x="254" y="74">o</text><text x="318" y="74">b</text><text x="382" y="74">l</text><text x="446" y="74">a</text><text x="510" y="74">r</text></g>
+        <g fill="#29ADFF" font-size="13"><text x="62" y="30">0</text><text x="126" y="30">1</text><text x="190" y="30">2</text><text x="254" y="30">3</text><text x="318" y="30">4</text><text x="382" y="30">5</text><text x="446" y="30">6</text><text x="510" y="30">7</text></g>
+        <g fill="#FB7185" font-size="13"><text x="62" y="114">-8</text><text x="126" y="114">-7</text><text x="190" y="114">-6</text><text x="254" y="114">-5</text><text x="318" y="114">-4</text><text x="382" y="114">-3</text><text x="446" y="114">-2</text><text x="510" y="114">-1</text></g>
+        <text x="600" y="60" fill="#FFEC27" font-size="12">len = 8</text>
+        <text x="600" y="82" fill="#80808F" font-size="12">s[0:5]</text>
+        <text x="600" y="100" fill="#80808F" font-size="12">"kitob"</text>
+        <rect x="30" y="126" width="320" height="6" fill="#34D399"/>
+        <text x="190" y="146" fill="#34D399" font-size="12">s[0:5] — o‘zak</text>
+        <rect x="350" y="126" width="192" height="6" fill="#29ADFF"/>
+        <text x="446" y="146" fill="#29ADFF" font-size="12">s[-3:] — qo‘shimcha</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> «kitoblar» satri: musbat va manfiy indekslar, kesmalar (slice) yordamida o‘zak va qo‘shimchani ajratish</figcaption>
+  </figure>
+
+  <h3>Belgi, bayt va Unicode: o‘zbek matnining «tuzog‘i»</h3>
+  <p>Kompyuter belgini emas, <b>sonni</b> saqlaydi. Har bir belgiga Unicode standartida raqam — <b>kod nuqtasi</b> berilgan. Fayl yoki internet orqali uzatishda esa bu raqam baytlarga aylantiriladi (eng keng tarqalgan usul — <b>UTF-8</b>): lotin harflari 1 bayt, apostroflar va kirill harflari 2–3 bayt oladi.</p>
+  <p>O‘zbek lotin yozuvida <b>oʻ</b> va <b>gʻ</b> harflari ikki belgi bilan yoziladi, va ikkinchi belgi — apostrof — amalda kamida 5 xil ko‘rinishda uchraydi:</p>
+  <div class="table-wrap"><div class="cap">13.1-jadval. O‘zbek matnlarida uchraydigan «apostroflar»</div>
+  <table><thead><tr><th>Belgi</th><th>Kod nuqtasi</th><th>Nomi</th><th>Qayerda uchraydi</th></tr></thead><tbody>
+    <tr><td><code>'</code></td><td>U+0027</td><td>oddiy apostrof</td><td>klaviaturadan tez yozilganda (eng ko‘p)</td></tr>
+    <tr><td><code>‘</code></td><td>U+2018</td><td>chap tirnoq</td><td>Word avtoalmashtirishi, nashriyot matnlari</td></tr>
+    <tr><td><code>ʻ</code></td><td>U+02BB</td><td>harf-modifikator</td><td>oʻ, gʻ uchun tavsiya etilgan belgi</td></tr>
+    <tr><td><code>`</code></td><td>U+0060</td><td>teskari urg‘u</td><td>chat va SMS’larda</td></tr>
+    <tr><td><code>’</code> / <code>ʼ</code></td><td>U+2019 / U+02BC</td><td>o‘ng tirnoq / tutuq</td><td>tutuq belgisi: ma’no, san’at</td></tr>
+  </tbody></table></div>
+  <p>Demak, «o‘g‘il» so‘zi kompyuter uchun 25 xil (5 × 5) ko‘rinishda yozilishi mumkin! Har qanday qidiruv yoki chastota hisoblashdan oldin matnni <b>normallashtirish</b> shart. Quyidagi kodda bir xil ko‘ringan so‘zlarning ichini «rentgen» qilamiz:</p>
+  <div class="w-py" data-title="Rentgen: belgilar va kod nuqtalari" data-desc="Ishga tushiring. Keyin so‘zlar ro‘yxatiga o‘zingiz «g‘isht» so‘zini turli apostroflar bilan qo‘shib ko‘ring.">
+  <script type="text/plain" class="kod">
+sozlar = ["o'zbek", "o‘zbek", "oʻzbek", "o`zbek"]
+for s in sozlar:
+    kodlar = [hex(ord(b)) for b in s[:2]]
+    print(s, "| uzunlik:", len(s), "| baytlar:", len(s.encode("utf-8")), "| ilk 2 belgi:", kodlar)
+print("Hammasi tengmi?", len(set(sozlar)) == 1)
+  </script></div>
+
+  <h3>Normallashtirish algoritmi</h3>
+  <p>Normallashtirish — bu matnni yagona standartga keltiruvchi <b>chiziqli</b> algoritm: har bir belgi bir marta ko‘riladi, demak murakkabligi O(n).</p>
+  <ol class="steps">
+    <li><div class="st-title">Kichik harfga o‘tkazish</div><p><code>"Andijon"</code> va <code>"ANDIJON"</code> bir xil so‘z. <code>s.lower()</code>.</p></li>
+    <li><div class="st-title">Apostroflarni birlashtirish</div><p><b>o</b> va <b>g</b> dan keyingi har qanday apostrof → <code>‘</code>; boshqa joydagi apostrof (tutuq) → <code>’</code>.</p></li>
+    <li><div class="st-title">Bo‘shliqlarni tozalash</div><p>Ketma-ket bir nechta bo‘shliq, tabulyatsiya, yangi qator → bitta bo‘shliq: <code>" ".join(s.split())</code>.</p></li>
+    <li><div class="st-title">(Ixtiyoriy) tinish belgilarini olib tashlash</div><p>Chastota hisoblash uchun «kitob,» va «kitob» bir xil bo‘lishi kerak.</p></li>
+  </ol>
+  <div class="w-py" data-title="Normallashtiruvchi" data-trace data-desc="Funksiya apostroflarni birlashtiradi va bo‘shliqlarni tozalaydi. 👣 Qadamma-qadam tugmasi bilan har bir belgi qanday almashishini kuzating.">
+  <script type="text/plain" class="kod">
+APOSTROFLAR = "'`‘’ʻʼ"
+
+def normallashtir(matn):
+    matn = matn.lower()
+    natija = []
+    for i, b in enumerate(matn):
+        if b in APOSTROFLAR:
+            oldingi = matn[i - 1] if i > 0 else ""
+            natija.append("‘" if oldingi in "og" else "’")
+        else:
+            natija.append(b)
+    return " ".join("".join(natija).split())
+
+print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
+  </script></div>
+
+  <h3>Matnni qayta ishlash konveyeri</h3>
+  <p>Professional tizimlarda (qidiruv, tarjima, ovozli yordamchi) matn bir necha bosqichdan iborat <b>konveyer</b> (pipeline) orqali o‘tadi. Har bir bosqich — alohida algoritm:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 130" role="img" aria-label="Matnni qayta ishlash konveyeri">
+      <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">XOM MATN</text><text x="65" y="76" fill="#80808F" font-size="10">"O'zbek  tili!"</text>
+        <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">TOZALASH</text><text x="205" y="76" fill="#80808F" font-size="10">belgilar, bo‘shliq</text>
+        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
+        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
+        <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">TAHLIL</text><text x="640" y="76" fill="#80808F" font-size="10">qidiruv, sanash</text>
+        <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
+        <text x="350" y="118" fill="#80808F" font-size="11">har bir bosqich — O(n) dan iborat chiziqli o‘tish</text>
+      </g>
+    </svg>
+    <figcaption><b>13.2-rasm.</b> Matnni qayta ishlash konveyeri: xom matndan tahlilgacha</figcaption>
+  </figure>
+
+  <h3>Python’da asosiy satr amallari va ularning narxi</h3>
+  <div class="table-wrap"><div class="cap">13.2-jadval. Satr amallari va vaqt murakkabligi (n — satr uzunligi)</div>
+  <table><thead><tr><th>Amal</th><th>Misol</th><th>Natija</th><th>Murakkablik</th></tr></thead><tbody>
+    <tr><td>uzunlik</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>O(1)</td></tr>
+    <tr><td>indeks</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>O(1)</td></tr>
+    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k) — k ta belgi nusxalanadi</td></tr>
+    <tr><td>kichik harf</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>O(n)</td></tr>
+    <tr><td>bo‘lish</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>O(n)</td></tr>
+    <tr><td>birlashtirish</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O(umumiy uzunlik)</td></tr>
+    <tr><td>almashtirish</td><td><code>s.replace("'", "‘")</code></td><td>yangi satr</td><td>O(n)</td></tr>
+    <tr><td>qidirish</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>indeks / True</td><td>O(n·m) eng yomon holatda*</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat: satrlar o‘zgarmas</span><p>Python’da satr <b>o‘zgarmas</b> (immutable): <code>s[0] = "K"</code> xato beradi. Har bir <code>s = s + b</code> amali <b>yangi satr</b> yaratib, eskisini to‘liq nusxalaydi. Sikl ichida n marta qo‘shish O(n²) ga olib kelishi mumkin. To‘g‘ri yo‘l — bo‘laklarni ro‘yxatga yig‘ib, oxirida bir marta <code>"".join(royxat)</code> qilish (yuqoridagi normallashtiruvchida aynan shunday qildik).</p></div>
+  <p><small>* CPython’ning <code>find</code> va <code>in</code> amallari aslida Boyer–Moore va boshqa g‘oyalar aralashmasidan iborat optimallashtirilgan algoritmdan foydalanadi, shuning uchun amalda ancha tez ishlaydi.</small></p>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 13.1-mavzu"><script type="application/json">
+  [{"s":"<code>len(\"o‘g‘il\")</code> natijasi 4 ga teng.","a":false,"e":"Har bir apostrof alohida belgi: o, ‘, g, ‘, i, l — 6 ta belgi."},
+   {"s":"<code>\"o'zbek\" == \"o‘zbek\"</code> ifodasi <code>False</code> qaytaradi.","a":true,"e":"Apostroflar turli kod nuqtalariga ega: U+0027 va U+2018."},
+   {"s":"Normallashtirish algoritmi matnni bir marta o‘qib chiqadi, shuning uchun uning murakkabligi O(n).","a":true,"e":"Har bir belgi uchun o‘zgarmas miqdordagi ish bajariladi."},
+   {"s":"Python’da <code>s[0] = \"K\"</code> yozib satrning birinchi harfini o‘zgartirish mumkin.","a":false,"e":"Satr o‘zgarmas. Yangi satr yasaladi: <code>s = \"K\" + s[1:]</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Belgi, so‘z, satr izlash" data-sub="13.2-mavzu">
+  <h2>Matndan belgilar, so‘zlar va satrlarni izlash algoritmlari</h2>
+  <p class="lead-p">Qidiruvning uch darajasi bor: <b>belgi</b> (matnda nechta «q» harfi bor?), <b>so‘z</b> (gapda «kitob» so‘zi bormi?) va <b>qism satr</b> (matnda «lar» qayerlarda uchraydi?). Har biri uchun eng sodda algoritm — matnni boshidan oxirigacha bir marta o‘qib chiqish, ya’ni <b>chiziqli o‘tish</b>.</p>
+
+  <h3>1. Belgi izlash va harflar chastotasi</h3>
+  <p>Kriptografiya, tilni avtomatik aniqlash va klaviatura dizaynida harflar chastotasi juda muhim. Masalan, «q» va «x» harflari o‘zbek tilida ingliz tiliga qaraganda ancha ko‘p uchraydi — shu belgilar orqali dastur matn tilini taxmin qila oladi. Lekin o‘zbek alifbosida <b>sh, ch, o‘, g‘</b> — ikki belgi bilan yoziladigan <b>bitta harf</b>. Oddiy belgi sanash ularni ikkiga bo‘lib yuboradi. Shuning uchun avval matnni <b>harflarga</b> (grafemalarga) ajratamiz:</p>
+  <div class="w-py" data-title="O‘zbek harflarini sanash" data-trace data-desc="«shoshqaloq» so‘zida nechta «sh» harfi bor? Oddiy belgi sanash 2 ta «s» va 2 ta «h» deydi, to‘g‘ri javob esa — 2 ta «sh». 👣 bilan i ko‘rsatkichi qanday sakrashini kuzating.">
+  <script type="text/plain" class="kod">
+QOSHALOQ = ["sh", "ch", "o‘", "g‘"]
+
+def harflarga_ajrat(soz):
+    harflar = []
+    i = 0
+    while i < len(soz):
+        juft = soz[i:i + 2]
+        if juft in QOSHALOQ:
+            harflar.append(juft)
+            i += 2          # ikki belgini bitta harf sifatida o‘tamiz
+        else:
+            harflar.append(soz[i])
+            i += 1
+    return harflar
+
+h = harflarga_ajrat("shoshqaloq")
+print(h)
+print("sh soni:", h.count("sh"), "| harflar soni:", len(h))
+  </script></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Ba’zan «s» va «h» haqiqatan alohida harf bo‘ladi: <b>Is’hoq</b>, <b>as’hob</b>. Imlo qoidasiga ko‘ra bunday joyda ular orasiga tutuq belgisi (’) qo‘yiladi — aynan shu belgi algoritmga «bu sh emas» deb ishora beradi.</p></div>
+
+  <h3>2. So‘z izlash: qism satr emas, butun so‘z!</h3>
+  <p>«ot» (hayvon) so‘zini <code>"ot" in matn</code> bilan izlasangiz, «<b>ot</b>a», «<b>ot</b>ash», «s<b>ot</b>ib», «b<b>ot</b>ir» kabi so‘zlar ichidagi «ot» ham topiladi. Bu <b>qism satr</b> qidiruvi. <b>So‘z</b> qidiruvi uchun avval matnni tokenlarga ajratib, keyin har bir tokenni andoza bilan <b>to‘liq</b> solishtirish kerak:</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Qism satr</h4><pre class="code">matn = <span class="ts">"otam ot sotib oldi"</span>
+<span class="tb">print</span>(matn.count(<span class="ts">"ot"</span>))   <span class="tc"># 3 — noto‘g‘ri!</span></pre><p style="margin:0">«<b>ot</b>am», «<b>ot</b>», «s<b>ot</b>ib» — uchalasi sanaldi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Butun so‘z</h4><pre class="code">tokenlar = matn.split()
+<span class="tb">print</span>(tokenlar.count(<span class="ts">"ot"</span>))  <span class="tc"># 1 — to‘g‘ri</span></pre><p style="margin:0">Faqat aynan «ot» tokeni sanaladi.</p></div>
+  </div>
+
+  <h3>3. Teskari indeks — qidiruv tizimlarining yuragi</h3>
+  <p>Google yoki Telegram har safar barcha matnlarni boshidan o‘qib chiqmaydi — bu juda sekin bo‘lardi. Buning o‘rniga oldindan <b>teskari indeks</b> (inverted index) quriladi: har bir so‘z uchun u uchraydigan hujjatlar (yoki pozitsiyalar) ro‘yxati. Indeksni qurish bir marta O(N) vaqt oladi, keyingi har bir so‘rov esa lug‘atdan bitta murojaat — o‘rtacha O(1) (10-ma’ruzadagi xesh-jadval!).</p>
+  <div class="w-py" data-title="Mini qidiruv tizimi" data-desc="3 ta «hujjat» uchun teskari indeks quriladi. So‘rovni o‘zgartirib ko‘ring: «kitob», «andijon», «universitet».">
+  <script type="text/plain" class="kod">
+hujjatlar = [
+    "Andijon davlat universiteti talabalari kitob o‘qiydi",
+    "Kitob — bilim manbai. Talaba har kuni kitob o‘qisin",
+    "Andijon — qadimiy shahar",
+]
+indeks = {}
+for nomer, h in enumerate(hujjatlar):
+    for soz in h.lower().replace(".", " ").replace("—", " ").split():
+        indeks.setdefault(soz, set()).add(nomer)
+
+for soz in ["kitob", "andijon", "universitet"]:
+    print(f"{soz:12} → hujjatlar: {sorted(indeks.get(soz, []))}")
+print("Indeksdagi so‘zlar soni:", len(indeks))
+  </script></div>
+  <p>E’tibor bering: «universitet» topilmadi, chunki matnda «universiteti» bor. Qidiruv tizimlari bu muammoni so‘zlarni <b>o‘zakka keltirish</b> (stemming) bilan hal qiladi — buni 14- va 15-ma’ruzalarda o‘rganamiz.</p>
+
+  <h3>4. Qism satrni izlash: find, index, count</h3>
+  <div class="table-wrap"><div class="cap">13.3-jadval. Python’ning qidiruv metodlari</div>
+  <table><thead><tr><th>Metod</th><th>Nima qaytaradi</th><th>Topilmasa</th></tr></thead><tbody>
+    <tr><td><code>P in T</code></td><td><code>True</code> / <code>False</code></td><td><code>False</code></td></tr>
+    <tr><td><code>T.find(P)</code></td><td>birinchi uchrashuv indeksi</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.find(P, start)</code></td><td><code>start</code> dan keyingi birinchi indeks</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.rfind(P)</code></td><td>oxirgi uchrashuv indeksi</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.index(P)</code></td><td>birinchi indeks</td><td><b>ValueError</b> xatosi</td></tr>
+    <tr><td><code>T.count(P)</code></td><td><b>ustma-ust tushmaydigan</b> uchrashuvlar soni</td><td><code>0</code></td></tr>
+  </tbody></table></div>
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Ustma-ust uchrashuvlar","task":"<p>Pastdagi laboratoriyada yozing: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"Nima chiqadi?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"«ana» 0- va 2-pozitsiyalarda uchraydi, lekin ular ustma-ust tushadi. <code>count</code> topilgan bo‘lakdan keyin qidiruvni davom ettiradi, shuning uchun faqat 1 ta sanaydi.","more":"Barcha (ustma-ust) uchrashuvlarni topish uchun andoza qidirish algoritmi kerak — keyingi mavzu."},
+   {"t":"find va start","task":"<p>Yozing: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"Qidiruv 1-indeksdan boshlanadi, 0-pozitsiyadagi «kitob» o‘tkazib yuboriladi. Keyingisi 9-indeksda."},
+   {"t":"Katta-kichik harf","task":"<p>Yozing: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","Xato"],"a":1},"result":"<code>-1</code>","why":"Qidiruv harf registriga sezgir. Avval ikkalasini <code>lower()</code> qilish kerak."}]
+  </script></div>
+  <div class="w-py" data-title="Laboratoriya" data-rows="5" data-desc="Yuqoridagi sinovlarni shu yerda bajaring.">
+  <script type="text/plain" class="kod">
+print("ananas".count("ana"))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Andoza bo‘yicha qidirish" data-sub="13.3-mavzu">
+  <h2>Andoza bo‘yicha qidirish algoritmlari va ularning qo‘llanilishi</h2>
+  <p class="lead-p"><b>Masala:</b> uzunligi <i>n</i> bo‘lgan matn T va uzunligi <i>m</i> bo‘lgan andoza P berilgan (<i>m ≤ n</i>). P ning T dagi <b>barcha</b> uchrashuv pozitsiyalarini toping. Bu informatikaning eng mashhur masalalaridan biri: unga o‘nlab algoritm yaratilgan. Biz to‘rttasining g‘oyasini o‘rganamiz.</p>
+
+  <h3>1. Naiv algoritm (to‘liq tanlash)</h3>
+  <p>Eng tabiiy usul: andozani matnning 0-, 1-, 2-, … pozitsiyasiga qo‘yib, belgilarni chapdan o‘ngga solishtiramiz. Mos kelmagan birinchi belgida to‘xtab, andozani <b>bitta</b> pozitsiyaga suramiz.</p>
+  <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">ALGORITM</span> NaivQidiruv(T, P)
+  n ← |T|;  m ← |P|
+  <span class="tk">UCHUN</span> s ← 0 <span class="tk">DAN</span> n − m <span class="tk">GACHA</span>:
+      j ← 0
+      <span class="tk">TOKI</span> j &lt; m <span class="tk">VA</span> T[s + j] = P[j]:  j ← j + 1
+      <span class="tk">AGAR</span> j = m <span class="tk">BO‘LSA</span>: s ni natijaga qo‘sh</pre>
+  <p><b>Murakkabligi.</b> Tashqi sikl (n − m + 1) marta, ichki sikl ko‘pi bilan m marta aylanadi → eng yomon holatda <b>O((n − m + 1)·m) ≈ O(n·m)</b>. Yomon holat misoli: T = «aaaaaaaaab», P = «aaab» — har bir pozitsiyada deyarli butun andoza solishtiriladi. Odatiy matnlarda esa mos kelmaslik tez topiladi va algoritm deyarli chiziqli ishlaydi.</p>
+  <div class="w-py" data-title="Naiv qidiruv + taqqoslashlar hisoblagichi" data-trace data-desc="Matn va andozani o‘zgartiring. «aaaaaaaaab» va «aaab» bilan sinab, taqqoslashlar qanchalik ko‘payishini ko‘ring.">
+  <script type="text/plain" class="kod">
+def naiv(T, P):
+    n, m = len(T), len(P)
+    topildi, taqqos = [], 0
+    for s in range(n - m + 1):
+        j = 0
+        while j < m:
+            taqqos += 1
+            if T[s + j] != P[j]:
+                break
+            j += 1
+        if j == m:
+            topildi.append(s)
+    return topildi, taqqos
+
+print(naiv("banan, ananas", "ana"))
+  </script></div>
+
+  <h3>2. KMP algoritmi: orqaga qaytmaslik san’ati</h3>
+  <p>Naiv algoritm mos kelmaslikda andozani bir qadamga surib, <b>allaqachon solishtirilgan belgilarni qaytadan</b> solishtiradi. Knuth, Morris va Pratt (1977) shuni payqashdi: agar biz P ning birinchi <i>q</i> ta belgisi mos kelganini bilsak, demak matndagi o‘sha <i>q</i> ta belgini <b>bilamiz</b> — ular P[0..q−1] ga teng! Endi andozani qancha surish mumkinligini faqat <b>andozaning o‘zidan</b> oldindan hisoblab qo‘ysa bo‘ladi.</p>
+  <div class="callout def"><span class="ct">Prefiks-funksiya</span><p><b>π[i]</b> — P[0..i] satrining <b>ham prefiksi, ham suffiksi</b> bo‘lgan eng uzun xos (butun satrdan qisqa) qismining uzunligi. Mos kelmaslik yuz berganda andoza shunday suriladiki, mos kelgan qismning suffiksi endi prefiks o‘rnida turadi.</p></div>
+  <div class="table-wrap"><div class="cap">13.4-jadval. «ananas» andozasi uchun π-jadval</div>
+  <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+    <tr><td>P[i]</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
+    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>a</b>n<b>a</b></td><td><b>an</b><b>an</b></td><td><b>ana</b>n<b>a</b>…</td><td>ananas</td></tr>
+    <tr><td>π[i]</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
+  </tbody></table></div>
+  <p>Masalan, π[4] = 3: «anana» satrida «ana» ham boshida, ham oxirida turibdi. Agar matnda «anana» mos kelib, 6-belgi «s» o‘rniga boshqa harf chiqsa, andozani shunday suramizki, «ana» prefiksi matndagi oxirgi «ana» ustiga tushadi — va solishtirishni <b>matndagi o‘sha joydan</b> davom ettiramiz. Matn ko‘rsatkichi hech qachon orqaga qaytmaydi, shuning uchun murakkablik <b>O(n + m)</b>.</p>
+  <div class="w-py" data-title="Prefiks-funksiya va KMP" data-desc="Avval π-jadval hisoblanadi, keyin qidiruv. Andozani «dada», «lola» yoki «abab» ga almashtirib, π qanday o‘zgarishini ko‘ring.">
+  <script type="text/plain" class="kod">
+def prefiks_funksiya(P):
+    pi = [0] * len(P)
+    k = 0
+    for i in range(1, len(P)):
+        while k > 0 and P[i] != P[k]:
+            k = pi[k - 1]          # qisqaroq «chegara»ga o‘tamiz
+        if P[i] == P[k]:
+            k += 1
+        pi[i] = k
+    return pi
+
+def kmp(T, P):
+    pi, q, topildi = prefiks_funksiya(P), 0, []
+    for i, b in enumerate(T):
+        while q > 0 and b != P[q]:
+            q = pi[q - 1]
+        if b == P[q]:
+            q += 1
+        if q == len(P):
+            topildi.append(i - len(P) + 1)
+            q = pi[q - 1]
+    return topildi
+
+P = "ananas"
+print("π =", prefiks_funksiya(P))
+print("Topildi:", kmp("banan, ananas va anananas", P))
+  </script></div>
+
+  <h3>3. Boyer–Moore–Horspool: o‘ngdan qarab, uzoqqa sakrash</h3>
+  <p>Boyer va Mur (1977) teskari yo‘ldan borishdi: andozani matnga qo‘yib, belgilarni <b>o‘ngdan chapga</b> solishtiramiz. Horspool (1980) bu g‘oyani soddalashtirdi: mos kelmaslik bo‘lsa, matnda andozaning <b>oxirgi belgisi ostida turgan belgiga</b> qaraymiz va oldindan tuzilgan <b>siljish jadvali</b> bo‘yicha andozani suramiz.</p>
+  <ul>
+    <li>Agar o‘sha belgi andozada umuman yo‘q bo‘lsa — andozani <b>butun uzunligi m ga</b> surish mumkin (u bilan hech qanday moslik bo‘lmaydi).</li>
+    <li>Agar bor bo‘lsa — andozadagi (oxirgisidan tashqari) eng o‘ngdagi o‘sha belgi matndagi belgi ostiga tushadigan qilib suriladi.</li>
+  </ul>
+  <div class="table-wrap"><div class="cap">13.5-jadval. «ananas» uchun Horspool siljish jadvali (m = 6)</div>
+  <table><thead><tr><th>Belgi</th><th>a</th><th>n</th><th>boshqa har qanday (s, b, bo‘shliq…)</th></tr></thead><tbody>
+    <tr><td>Siljish</td><td>1</td><td>2</td><td>6</td></tr>
+  </tbody></table></div>
+  <p>Tabiiy tildagi matnda alifbo katta (o‘zbek tilida 30 ga yaqin harf + belgilar), shuning uchun ko‘pincha andozani to‘liq m ga sakratish mumkin bo‘ladi. Natijada algoritm matnning <b>har bir belgisiga qaramaydi ham</b> — o‘rtacha <i>n/m</i> ga yaqin taqqoslash! Uzun andozalarda u eng tez amaliy algoritmlardan biri; GNU grep kabi vositalar Boyer–Moore oilasidagi g‘oyalarga tayanadi.</p>
+
+  <h3>4. Rabin–Karp: andozaning «barmoq izi»</h3>
+  <p>Rabin–Karp (1987) belgilarni emas, <b>xeshlarni</b> solishtiradi. Andozaning xeshi bir marta hisoblanadi; matnda uzunligi m bo‘lgan «oyna» suriladi va uning xeshi <b>sirpanuvchi xesh</b> (rolling hash) usulida O(1) da yangilanadi: chapdan chiqqan belgining hissasi ayiriladi, o‘ngdan kirgani qo‘shiladi. Xeshlar teng bo‘lsagina belgilar tekshiriladi (chunki turli satrlarning xeshi tasodifan teng bo‘lishi — <b>kolliziya</b> — mumkin). O‘rtacha O(n + m). Eng katta afzalligi — <b>bir vaqtda minglab andozani</b> izlash: barcha andoza xeshlarini to‘plamga solib, har bir oyna xeshini to‘plamdan qidirish kifoya. Antiplagiat tizimlari aynan shu g‘oyadan foydalanadi.</p>
+
+  <h3>Arena: algoritmlar jangi</h3>
+  <p>Endi uchala algoritmni o‘z ko‘zingiz bilan ko‘ring. Matn va andozani kiriting, algoritmni tanlang va <b>▶ Qadam</b> yoki <b>⏩ Avto</b> tugmasini bosing. Yashil katak — mos kelgan taqqoslash, qizil — mos kelmagan, sariq — topilgan uchrashuv. <b>🏁 Poyga</b> tugmasi uchala algoritmning taqqoslashlar sonini solishtiradi.</p>
+  <div class="card" id="m13-arena">
+    <style>
+      #m13-arena .m13-in{display:grid;grid-template-columns:1fr 160px 150px;gap:8px;margin-bottom:10px}
+      @media (max-width:640px){#m13-arena .m13-in{grid-template-columns:1fr}}
+      #m13-arena input,#m13-arena select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .95rem var(--f-mono)}
+      #m13-arena .m13-board{overflow-x:auto;padding:10px 0 6px;background:#0B0B10;border:2px solid #29ADFF;border-radius:6px;box-shadow:0 0 0 4px #18181F,0 0 18px rgba(41,173,255,.25)}
+      #m13-arena .m13-row{display:flex;gap:2px;padding:0 10px;min-height:32px}
+      #m13-arena .m13-c{flex:0 0 26px;height:30px;display:flex;align-items:center;justify-content:center;font:700 15px var(--f-mono);color:#F2F2F7;background:#18181F;border:1px solid #2A2A36}
+      #m13-arena .m13-ix .m13-c{height:16px;font-size:9px;color:#80808F;background:none;border:none}
+      #m13-arena .m13-c.e{background:none;border-color:transparent}
+      #m13-arena .m13-c.p{background:#26263A;border-color:#FFEC27;color:#FFEC27}
+      #m13-arena .m13-c.ok{background:#0F5132;border-color:#34D399;color:#fff}
+      #m13-arena .m13-c.no{background:#5B1220;border-color:#FB7185;color:#fff}
+      #m13-arena .m13-c.f{box-shadow:inset 0 -5px 0 #FFEC27}
+      #m13-arena .m13-hud{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font:700 .8rem 'Press Start 2P',monospace}
+      #m13-arena .m13-hud span{padding:8px 10px;background:#0B0B10;border:2px solid #FFEC27;color:#FFEC27;border-radius:4px}
+      #m13-arena .m13-hud span.g{border-color:#34D399;color:#34D399}
+      #m13-arena .m13-hud span.b{border-color:#29ADFF;color:#29ADFF}
+      #m13-arena .m13-msg{font:600 .9rem var(--f-mono);min-height:1.6em;color:var(--text-2)}
+      #m13-arena .m13-race{margin-top:10px;display:none}
+      #m13-arena .m13-bar{display:flex;align-items:center;gap:8px;margin:6px 0;font:600 .85rem var(--f-mono)}
+      #m13-arena .m13-bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,#FFEC27 0 8px,#C9B800 8px 10px);transition:width .6s steps(12)}
+      #m13-arena .m13-bar b{width:96px;flex:none}
+    </style>
+    <h4 style="margin-top:0">👾 PATTERN ARENA — andoza qidirish o‘yini</h4>
+    <div class="m13-in">
+      <input class="m13-t" value="banan, ananas va anananas" aria-label="Matn">
+      <input class="m13-p" value="ananas" aria-label="Andoza">
+      <select class="m13-alg" aria-label="Algoritm"><option value="naiv">Naiv</option><option value="kmp">KMP</option><option value="bmh">Horspool</option></select>
+    </div>
+    <div class="m13-board"><div class="m13-row m13-ix"></div><div class="m13-row m13-tr"></div><div class="m13-row m13-pr"></div></div>
+    <div class="m13-hud"><span class="m13-cmp">CMP 000</span><span class="m13-sh b">SHIFT 00</span><span class="m13-fd g">FOUND -</span></div>
+    <div class="m13-msg">Tayyor. ▶ Qadam tugmasini bosing.</div>
+    <div class="row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+      <button class="btn sm primary m13-step" type="button">▶ Qadam</button>
+      <button class="btn sm m13-auto" type="button">⏩ Avto</button>
+      <button class="btn sm m13-end" type="button">⏭ Oxirigacha</button>
+      <button class="btn sm m13-reset" type="button">⟲ Qayta</button>
+      <button class="btn sm m13-racebtn" type="button">🏁 Poyga</button>
+    </div>
+    <div class="m13-race"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-arena'); if(!w) return;
+    var iT=w.querySelector('.m13-t'), iP=w.querySelector('.m13-p'), sel=w.querySelector('.m13-alg');
+    var rIx=w.querySelector('.m13-ix'), rT=w.querySelector('.m13-tr'), rP=w.querySelector('.m13-pr'), msg=w.querySelector('.m13-msg'), race=w.querySelector('.m13-race');
+    var steps=[], k=0, timer=null, T=[], P=[];
+    function pref(p){ var pi=[0],q=0; for(var i=1;i<p.length;i++){ while(q>0&&p[i]!==p[q]) q=pi[q-1]; if(p[i]===p[q]) q++; pi[i]=q; } return pi; }
+    function gen(t,p,a){
+      var st=[], n=t.length, m=p.length; if(!m||m>n) return st;
+      if(a==='naiv'){
+        for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; st.push({s:s,j:j,ok:ok}); if(!ok) break; j++; } if(j===m) st.push({s:s,f:true}); }
+      } else if(a==='kmp'){
+        var pi=pref(p), q=0;
+        for(var i=0;i<n;i++){
+          while(true){ var ok2=t[i]===p[q]; st.push({s:i-q,j:q,ok:ok2}); if(ok2){ q++; break; } if(q===0) break; var oq=q; q=pi[q-1]; st.push({s:i-q,info:'π['+(oq-1)+'] = '+q+' → andoza '+(oq-q)+' ga surildi, matnda orqaga qaytilmaydi'}); }
+          if(q===m){ st.push({s:i-m+1,f:true}); q=pi[m-1]; }
+        }
+      } else {
+        var sh={}; for(var x=0;x<m-1;x++) sh[p[x]]=m-1-x;
+        var s2=0;
+        while(s2<=n-m){ var j2=m-1; while(j2>=0){ var ok3=t[s2+j2]===p[j2]; st.push({s:s2,j:j2,ok:ok3}); if(!ok3) break; j2--; }
+          if(j2<0) st.push({s:s2,f:true});
+          var c=t[s2+m-1], d=(c in sh)?sh[c]:m; st.push({s:s2+d,info:'oxirgi katak ostidagi «'+c+'» → siljish '+d,jump:true}); s2+=d; }
+      }
+      return st;
+    }
+    function cell(ch,cls){ var d=document.createElement('div'); d.className='m13-c'+(cls?' '+cls:''); d.textContent=ch; return d; }
+    function pad(x,l){ x=String(x); while(x.length<l) x='0'+x; return x; }
+    function load(){ stop(); T=Array.from(iT.value); P=Array.from(iP.value); steps=gen(T,P,sel.value); k=0; race.style.display='none'; draw(); msg.textContent=P.length&&P.length<=T.length?'Tayyor: '+steps.filter(function(x){return 'ok' in x;}).length+' ta taqqoslash kutilmoqda. ▶ Qadam bosing.':'Andoza bo‘sh yoki matndan uzun.'; }
+    function draw(){
+      var cur=k>0?steps[k-1]:{s:0}, found=[], cmp=0, shifts=0, last=0;
+      for(var i=0;i<k;i++){ var x=steps[i]; if('ok' in x) cmp++; if(x.f) found.push(x.s); if(x.s!==last){ shifts++; last=x.s; } }
+      rIx.innerHTML=''; rT.innerHTML=''; rP.innerHTML='';
+      var fset={}; found.forEach(function(s){ for(var j=0;j<P.length;j++) fset[s+j]=1; });
+      for(var i2=0;i2<T.length;i2++){
+        rIx.appendChild(cell(i2));
+        var cls=fset[i2]?'f':''; if(cur&&'ok' in cur&&cur.s+cur.j===i2) cls+=(cur.ok?' ok':' no');
+        rT.appendChild(cell(T[i2]===' '?'·':T[i2],cls));
+      }
+      var s=Math.min(cur.s,T.length);
+      for(var i3=0;i3<s;i3++) rP.appendChild(cell('', 'e'));
+      for(var j3=0;j3<P.length&&s+j3<T.length+P.length;j3++){ var c2='p'; if(cur&&'ok' in cur&&cur.j===j3) c2=cur.ok?'ok':'no'; rP.appendChild(cell(P[j3],c2)); }
+      w.querySelector('.m13-cmp').textContent='CMP '+pad(cmp,3);
+      w.querySelector('.m13-sh').textContent='SHIFT '+pad(shifts,2);
+      w.querySelector('.m13-fd').textContent='FOUND '+(found.length?found.join(','):'-');
+      if(k>0){ if(cur.f) msg.textContent='🎯 Topildi! Pozitsiya '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'» va P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'mos emas ✕'); }
+      if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' ta taqqoslash, topilgan pozitsiyalar: '+(found.length?found.join(', '):'yo‘q')+'.';
+    }
+    function step(){ if(k<steps.length){ k++; draw(); } else stop(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Avto'; } }
+    w.querySelector('.m13-step').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.m13-auto').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pauza'; timer=setInterval(step,380); });
+    w.querySelector('.m13-end').addEventListener('click',function(){ stop(); k=steps.length; draw(); });
+    w.querySelector('.m13-reset').addEventListener('click',load);
+    [iT,iP,sel].forEach(function(e){ e.addEventListener('change',load); });
+    w.querySelector('.m13-racebtn').addEventListener('click',function(){
+      var t=Array.from(iT.value), p=Array.from(iP.value), names={naiv:'Naiv',kmp:'KMP',bmh:'Horspool'}, res={}, mx=1;
+      ['naiv','kmp','bmh'].forEach(function(a){ res[a]=gen(t,p,a).filter(function(x){return 'ok' in x;}).length; mx=Math.max(mx,res[a]); });
+      race.innerHTML=''; race.style.display='block';
+      ['naiv','kmp','bmh'].forEach(function(a){ var d=document.createElement('div'); d.className='m13-bar'; var b=document.createElement('b'); b.textContent=names[a]; var i=document.createElement('i'); i.style.width='0'; var sp=document.createElement('span'); sp.textContent=res[a]+' taqqoslash'; d.appendChild(b); d.appendChild(i); d.appendChild(sp); race.appendChild(d); setTimeout(function(){ i.style.width=Math.max(4,Math.round(res[a]/mx*60))+'%'; },30); });
+      var best=Object.keys(res).sort(function(x,y){return res[x]-res[y];})[0];
+      var p2=document.createElement('p'); p2.style.margin='6px 0 0'; p2.textContent='🥇 G‘olib: '+names[best]+'. Matn uzunligi n = '+t.length+'. Sinab ko‘ring: matn «aaaaaaaaaaaaaaab», andoza «aaab» — naiv va KMP farqi; matn uzun gap, andoza uzun so‘z — Horspool sakrashlari.';
+      race.appendChild(p2);
+    });
+    load();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">13.6-jadval. Andoza qidirish algoritmlarini taqqoslash</div>
+  <table><thead><tr><th>Algoritm</th><th>Oldindan ishlov</th><th>Qidiruv (eng yomon)</th><th>Qidiruv (odatda)</th><th>Qachon tanlanadi</th></tr></thead><tbody>
+    <tr><td>Naiv</td><td>yo‘q</td><td>O(n·m)</td><td>≈ O(n)</td><td>qisqa matn va andoza, tez yozish kerak</td></tr>
+    <tr><td>KMP</td><td>O(m) — π-jadval</td><td>O(n + m)</td><td>O(n + m)</td><td>kafolatlangan tezlik, oqim (stream) matni, takrorli andozalar</td></tr>
+    <tr><td>Boyer–Moore–Horspool</td><td>O(m + |Σ|) — siljish jadvali</td><td>O(n·m)</td><td>≈ O(n/m)</td><td>uzun andoza, katta alifbo (tabiiy til)</td></tr>
+    <tr><td>Rabin–Karp</td><td>O(m) — xesh</td><td>O(n·m)</td><td>O(n + m)</td><td>bir vaqtda ko‘p andoza, plagiat qidirish</td></tr>
+  </tbody></table></div>
+
+  <h3>Qo‘llanilishi</h3>
+  <div class="hayot">
+    <div><span class="e">🔎</span><b>Ctrl+F va qidiruv</b>Brauzer, Word, Telegram — sahifadagi so‘zni topish.</div>
+    <div><span class="e">📚</span><b>Antiplagiat</b>Matnlardan bir xil bo‘laklarni (n-gramlarni) Rabin–Karp g‘oyasi bilan izlash.</div>
+    <div><span class="e">🛡</span><b>Antivirus</b>Fayl ichidan virus «imzolari»ni (baytlar andozasi) izlash.</div>
+    <div><span class="e">🧬</span><b>Bioinformatika</b>DNK zanjiridan (A, C, G, T alifbosi) gen ketma-ketligini topish.</div>
+    <div><span class="e">🗂</span><b>Lug‘at va korpus</b>Korpusdan so‘z birikmasi qatnashgan barcha gaplarni (konkordans) chiqarish.</div>
+    <div><span class="e">🚫</span><b>Moderatsiya</b>Chat-botlar haqoratli so‘zlar ro‘yxatini xabarlardan izlaydi.</div>
+  </div>
+  <div class="w-match" data-title="Algoritm va uning g‘oyasi"><script type="application/json">
+  [["Naiv","har bir pozitsiyada andozani chapdan o‘ngga solishtirib, 1 ga surish"],["KMP","prefiks-funksiya yordamida matnda orqaga qaytmaslik"],["Horspool","o‘ngdan solishtirib, oxirgi belgi bo‘yicha sakrash"],["Rabin–Karp","sirpanuvchi xeshlarni solishtirish"],["Teskari indeks","har bir so‘z uchun hujjatlar ro‘yxatini oldindan tuzish"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>for s in range(n - m):</code></td><td>oxirgi pozitsiya tekshirilmaydi: «olma» matnida «ma» topilmaydi</td><td><code>range(n - m + 1)</code></td></tr>
+    <tr><td>normallashtirmasdan qidirish</td><td>«O‘zbek», «o'zbek», «oʻzbek» — uch xil so‘z bo‘lib qoladi</td><td>avval <code>lower()</code> + apostroflarni birlashtirish</td></tr>
+    <tr><td><code>matn.count("ot")</code> so‘z sanash uchun</td><td>«otam», «sotib» ham sanaladi</td><td>tokenlarga ajratib, butun so‘z bo‘yicha sanash</td></tr>
+    <tr><td><code>count</code> bilan ustma-ust uchrashuvlarni sanash</td><td>«ananas» da «ana» — 1 ta (aslida 2)</td><td>har bir pozitsiyani tekshiruvchi algoritm</td></tr>
+    <tr><td>KMP da topilgandan keyin <code>q = 0</code></td><td>ustma-ust uchrashuvlar yo‘qoladi</td><td><code>q = pi[q - 1]</code></td></tr>
+    <tr><td>Sikl ichida <code>s = s + belgi</code></td><td>katta matnda O(n²), sekin</td><td>ro‘yxatga yig‘ib, <code>"".join()</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: barcha uchrashuvlar" data-desc="Funksiya andozaning barcha (ustma-ust ham) uchrashuv pozitsiyalarini bo‘sh joy bilan chiqarishi kerak; topilmasa — «yo‘q». Ikki qatorda matn va andoza kiritiladi. Dasturda 3 ta xato bor." data-stdin="ananas\nana">
+  <script type="text/plain" class="kod">
+T = input()
+P = input()
+topildi = []
+for s in range(len(T) - len(P)):
+    if T[s:s + len(P)] = P:
+        topildi.append(s)
+print(*topildi if topildi else "yo‘q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"ustma-ust"},{"in":"olma\nma","out":"2","nom":"oxirgi pozitsiya"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
+  <script type="text/plain" class="yechim">
+T = input()
+P = input()
+topildi = []
+for s in range(len(T) - len(P) + 1):
+    if T[s:s + len(P)] == P:
+        topildi.append(s)
+print(*topildi) if topildi else print("yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating.</p>
+  <div class="w-py" data-title="1. «o‘zbek» qidiruvi" data-desc="Bir qatorli matn kiritiladi. Undagi apostroflarni (' ` ‘ ’ ʻ ʼ) normallashtirib, «o‘zbek» qism satri (katta-kichik harfga qaramasdan) necha marta uchrashini chiqaring." data-stdin="O'zbek tili — oʻzbek xalqining tili. O`ZBEK!">
+  <script type="text/plain" class="kod">
+matn = input()
+# apostroflarni ‘ ga almashtiring, lower() qiling va sanang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O'zbek tili — oʻzbek xalqining tili. O`ZBEK!","out":"3"},{"in":"o‘zbekona taomlar","out":"1"},{"in":"Uzbekistan","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input().lower()
+for a in "'`’ʻʼ":
+    matn = matn.replace(a, "‘")
+print(matn.count("o‘zbek"))
+  </script></div>
+  <div class="w-py" data-title="2. Naiv qidiruv: taqqoslashlar soni" data-desc="Matn va andoza kiritiladi. Naiv algoritm bilan barcha pozitsiyalarni toping va ikki qator chiqaring: «Pozitsiyalar: …» (bo‘sh joy bilan; topilmasa «-») va «Taqqoslashlar: K» (har bir belgi solishtiruvi sanaladi, mos kelmaslikda to‘xtaladi)." data-stdin="aaaab\naab">
+  <script type="text/plain" class="kod">
+T = input()
+P = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aaaab\naab","out":"Pozitsiyalar: 2\nTaqqoslashlar: 9"},{"in":"banan\nan","out":"Pozitsiyalar: 1 3\nTaqqoslashlar: 6"},{"in":"kitob\nx","out":"Pozitsiyalar: -\nTaqqoslashlar: 5"}]</script>
+  <script type="text/plain" class="yechim">
+T = input()
+P = input()
+poz, k = [], 0
+for s in range(len(T) - len(P) + 1):
+    j = 0
+    while j < len(P):
+        k += 1
+        if T[s + j] != P[j]:
+            break
+        j += 1
+    if j == len(P):
+        poz.append(str(s))
+print("Pozitsiyalar:", " ".join(poz) if poz else "-")
+print("Taqqoslashlar:", k)
+  </script></div>
+  <div class="w-py" data-title="3. Prefiks-funksiya" data-desc="Andoza kiritiladi. Uning π-jadvalini bo‘sh joy bilan ajratib chiqaring." data-stdin="ananas">
+  <script type="text/plain" class="kod">
+P = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ananas","out":"0 0 1 2 3 0"},{"in":"dada","out":"0 0 1 2"},{"in":"aabaaab","out":"0 1 0 1 2 2 3"},{"in":"kitob","out":"0 0 0 0 0"}]</script>
+  <script type="text/plain" class="yechim">
+P = input()
+pi = [0] * len(P)
+k = 0
+for i in range(1, len(P)):
+    while k > 0 and P[i] != P[k]:
+        k = pi[k - 1]
+    if P[i] == P[k]:
+        k += 1
+    pi[i] = k
+print(*pi)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Satr — indeksli belgilar ketma-ketligi; Python’da o‘zgarmas. Belgi — Unicode kod nuqtasi.</li>
+    <li>O‘zbek matni: apostrof kamida 5 xil → qidiruvdan oldin <b>normallashtirish</b> (lower + apostroflar + bo‘shliqlar).</li>
+    <li>Belgi/so‘z/qism satr izlash — chiziqli o‘tish O(n); so‘z — tokenlab, butun so‘z bo‘yicha.</li>
+    <li>Teskari indeks: so‘z → hujjatlar; qidiruv tizimlarining asosi.</li>
+    <li>Naiv O(n·m); KMP O(n + m) — π-jadval; Horspool — o‘ngdan, sakrab, odatda ≈ n/m; Rabin–Karp — xesh, ko‘p andoza.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">💬</span><b>Telegram qidiruvi</b>Xabarlar oldindan indekslanadi — shuning uchun qidiruv bir zumda ishlaydi.</div>
+    <div><span class="e">📝</span><b>Word: «Topish va almashtirish»</b>Andoza qidirish + yangi satr yasash.</div>
+    <div><span class="e">🎓</span><b>Diplom ishi</b>Antiplagiat tizimi ishingizni minglab matnlar bilan n-gramlar bo‘yicha solishtiradi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"KMP algoritmida matn ko‘rsatkichi hech qachon orqaga qaytmaydi.","a":true,"e":"Mos kelmaslikda faqat andoza π-jadval bo‘yicha suriladi."},
+   {"s":"Horspool algoritmi andozani chapdan o‘ngga solishtiradi.","a":false,"e":"O‘ngdan chapga solishtiradi va oxirgi belgi bo‘yicha sakraydi."},
+   {"s":"«dada» andozasi uchun π = [0, 0, 1, 2].","a":true,"e":"«d»→0, «da»→0, «dad»→1 («d»), «dada»→2 («da»)."},
+   {"s":"Rabin–Karp’da xeshlar teng bo‘lsa, andoza albatta topilgan.","a":false,"e":"Kolliziya bo‘lishi mumkin — shuning uchun belgilar qo‘shimcha tekshiriladi."},
+   {"s":"Naiv algoritmning eng yomon holatdagi murakkabligi O(n·m).","a":true,"e":"Masalan, T = «aaa…ab», P = «aa…ab»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="13-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>len(\"g‘isht\")</code> natijasi nechaga teng?","o":["6","5","4","7"],"a":0,"e":"g, ‘, i, s, h, t — 6 ta belgi (harflar esa 4 ta: g‘, i, sh, t)."},
+   {"q":"Matnni qayta ishlash konveyerida tokenizatsiyadan oldin odatda nima bajariladi?","o":["Tozalash va normallashtirish","Saralash","Tarjima","Xeshlash"],"a":0,"e":"Avval matn yagona ko‘rinishga keltiriladi, keyin tokenlarga bo‘linadi."},
+   {"q":"<code>\"kitobxon kitob\".count(\"kitob\")</code> natijasi?","o":["2","1","0","3"],"a":0,"e":"Qism satr sifatida 2 marta uchraydi (kitobxon ichida ham)."},
+   {"q":"Naiv andoza qidirish algoritmining eng yomon holatdagi murakkabligi:","o":["O(n·m)","O(n + m)","O(log n)","O(n/m)"],"a":0,"e":"Har bir n − m + 1 pozitsiyada m tagacha taqqoslash."},
+   {"q":"«abab» uchun prefiks-funksiya:","o":["0 0 1 2","0 1 2 3","0 0 0 1","0 1 0 1"],"a":0,"e":"«aba» → «a», «abab» → «ab»."},
+   {"q":"KMP algoritmining asosiy afzalligi nimada?","o":["Matnda orqaga qaytmaydi, O(n + m) kafolatlangan","Xotira umuman ishlatmaydi","Andozani o‘ngdan solishtiradi","Ko‘p andozani bir vaqtda izlaydi"],"a":0,"e":"π-jadval tufayli har bir matn belgisi amortizatsiya bo‘yicha O(1) marta ko‘riladi."},
+   {"q":"Horspool siljish jadvalida andozada uchramaydigan belgi uchun siljish qancha?","o":["m (andoza uzunligi)","1","0","m − 1"],"a":0,"e":"Bunday belgi bilan moslik bo‘lmaydi — andozani butunlay o‘tkazib yuborish mumkin."},
+   {"q":"Bir vaqtda 10 000 ta iborani matndan izlash uchun qaysi g‘oya eng qulay?","o":["Rabin–Karp (xeshlar to‘plami)","Naiv algoritmni 10 000 marta","Pufakchali saralash","Ikkilik qidiruv"],"a":0,"e":"Har bir oyna xeshi andoza xeshlari to‘plamidan O(1) da qidiriladi."},
+   {"q":"Teskari indeks nima?","o":["Har bir so‘z uchun u uchraydigan hujjatlar ro‘yxati","Matnni teskari o‘qish","Andozaning π-jadvali","Satrni teskari tartiblash"],"a":0,"e":"Qidiruv tizimlari so‘rovga javobni indeksdan bir zumda topadi."},
+   {"q":"Nima uchun sikl ichida <code>s = s + b</code> sekin?","o":["Satr o‘zgarmas — har safar yangi satr nusxalanadi","Python qo‘shishni bilmaydi","Satr uzunligi 255 bilan cheklangan","Unicode belgilari qo‘shilmaydi"],"a":0,"e":"Jami O(n²) nusxalash; <code>\"\".join()</code> — O(n)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Satr nima? Indeks va kesma tushunchalarini misol bilan tushuntiring.</summary><p>Satr — belgilarning tartiblangan ketma-ketligi. Indeks — belgining o‘rni (0 dan): <code>"kitob"[0]</code> = «k». Kesma — qism satr: <code>"kitoblar"[:5]</code> = «kitob».</p></details>
+    <details class="qa"><summary>Kod nuqtasi va UTF-8 qanday farqlanadi?</summary><p>Kod nuqtasi — Unicode jadvalidagi belgining raqami (masalan, U+2018). UTF-8 — shu raqamni 1–4 baytga kodlash usuli.</p></details>
+    <details class="qa"><summary>O‘zbek matnini qidiruvdan oldin nega normallashtirish kerak?</summary><p>Apostrof turli belgilar bilan yoziladi (' ‘ ʻ ` ’), harflar katta-kichik bo‘ladi. Normallashtirmasa, bir xil so‘z turli satr deb qaraladi va qidiruv/sanash xato bo‘ladi.</p></details>
+    <details class="qa"><summary>Qism satr qidiruvi va butun so‘z qidiruvi farqi nimada?</summary><p>Qism satr har qanday joyda topiladi («ot» → «otam», «sotib»). Butun so‘z qidiruvi matnni tokenlarga ajratib, har bir tokenni andoza bilan to‘liq solishtiradi.</p></details>
+    <details class="qa"><summary>Teskari indeks qanday quriladi va nima uchun tez?</summary><p>Har bir hujjatning har bir so‘zi uchun lug‘atga «so‘z → hujjat raqamlari» yoziladi. So‘rovda faqat lug‘atdan bitta murojaat qilinadi (o‘rtacha O(1)).</p></details>
+    <details class="qa"><summary>Naiv algoritm qanday ishlaydi va uning eng yomon holati qanday?</summary><p>Andoza har bir pozitsiyaga qo‘yilib, chapdan o‘ngga solishtiriladi; mos kelmaslikda 1 ga suriladi. Eng yomon holat — T = «aaa…ab», P = «a…ab»: O(n·m).</p></details>
+    <details class="qa"><summary>Prefiks-funksiya nima? «ananas» uchun hisoblang.</summary><p>π[i] — P[0..i] ning ham prefiksi, ham suffiksi bo‘lgan eng uzun xos qism uzunligi. «ananas»: 0 0 1 2 3 0.</p></details>
+    <details class="qa"><summary>Nima uchun KMP ning murakkabligi O(n + m)?</summary><p>π-jadval O(m) da tuziladi; qidiruvda matn ko‘rsatkichi faqat oldinga yuradi, q ning kamayishlari soni uning oshishlari sonidan oshmaydi — jami O(n).</p></details>
+    <details class="qa"><summary>Horspool algoritmi qanday qilib ba’zi belgilarni umuman ko‘rmaydi?</summary><p>Mos kelmaslikda oxirgi katak ostidagi belgi andozada bo‘lmasa, andoza m pozitsiyaga sakraydi — oradagi belgilar solishtirilmaydi.</p></details>
+    <details class="qa"><summary>Andoza qidirish algoritmlarining kompyuter lingvistikasidagi 3 ta qo‘llanilishini ayting.</summary><p>Korpusda konkordans (so‘z birikmasi qatnashgan gaplar), antiplagiat (n-gramlar mosligi), imlo tekshiruvchida lug‘atdan izlash, moderatsiyada taqiqlangan so‘zlarni topish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Plagiatni aniqlash va qidiruv tizimlarida matn izlash algoritmlari»</b> (6 soat). Variantingiz bo‘yicha Python dasturi yozing, kamida 3 ta o‘zbekcha matn bilan sinang va qisqa hisobot tayyorlang: algoritm g‘oyasi, psevdokod, murakkablik, sinov natijalari.</p>
+  <ol class="num-list">
+    <li>Ikki matnni normallashtirib, ulardagi umumiy so‘z 3-gramlar (ketma-ket 3 so‘z) ulushini hisoblovchi «mini antiplagiat» yozing.</li>
+    <li>O‘z variantingizdagi algoritmni naiv algoritm bilan taqqoslash ulushi bo‘yicha solishtiring (taqqoslashlar soni).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Naiv algoritm: kitob matnidan berilgan so‘zning barcha uchrashuvlarini topib, har birini atrofidagi 15 belgi bilan (konkordans) chiqaring.",
+   "KMP: matn va andoza kiritiladi; π-jadval, barcha pozitsiyalar va taqqoslashlar sonini chiqaring.",
+   "Horspool: siljish jadvalini chiqaring va qidiruv davomida qilingan barcha sakrashlar ro‘yxatini ko‘rsating.",
+   "Rabin–Karp: sirpanuvchi xesh bilan andoza qidiring; kolliziyalar sonini alohida sanang.",
+   "Mini antiplagiat: ikki matndagi umumiy so‘z 3-gramlar foizini (Jaccard koeffitsienti) hisoblang.",
+   "Teskari indeks: 5 ta matn (gazeta xabarlari) uchun indeks quring; ikki so‘zli so‘rovga (ikkala so‘z ham uchraydigan hujjatlar) javob bering.",
+   "Apostrof normallashtiruvchi: matndagi barcha apostrof turlarini topib, statistikasini chiqaring va yagona ko‘rinishga keltiring.",
+   "O‘zbek harflari chastotasi: sh, ch, o‘, g‘ ni bitta harf sifatida hisobga olib, matndagi eng ko‘p uchraydigan 10 ta harfni chiqaring.",
+   "Taqiqlangan so‘zlar filtri: ro‘yxatdagi so‘zlarni (butun so‘z bo‘yicha) matnda yulduzcha bilan yashiring.",
+   "Ko‘p andoza: 20 ta tayanch atamani Rabin–Karp g‘oyasi bilan matndan bir o‘tishda topib, har birining sonini chiqaring.",
+   "Naiv, KMP va Horspool’ni bir xil 10 000 belgilik matnda solishtirib, taqqoslashlar sonini jadval qilib chiqaring.",
+   "Qidiruv tizimi: so‘rov so‘zlari soni bo‘yicha hujjatlarni reytinglang (ko‘p mos kelgan hujjat birinchi)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur xatosiz ishlaydi va barcha sinovlarda to‘g‘ri natija beradi</td><td>2</td></tr>
+    <tr><td>Matn normallashtirilgan (apostrof, registr, bo‘shliq)</td><td>1</td></tr>
+    <tr><td>Psevdokod va murakkablik bahosi to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Hisobot: sinov jadvali, naiv algoritm bilan taqqoslash, xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Satr</b>Indeksli, o‘zgarmas belgilar ketma-ketligi; belgi — Unicode kod nuqtasi.</div>
+    <div><b>Normallashtirish</b>O‘zbek matnida majburiy: registr, apostroflar (' ‘ ʻ `), bo‘shliqlar.</div>
+    <div><b>Konveyer</b>Tozalash → normallashtirish → tokenlash → tahlil.</div>
+    <div><b>So‘z ≠ qism satr</b>So‘z qidiruvi tokenlar bo‘yicha; qidiruv tizimlari — teskari indeks.</div>
+    <div><b>Naiv</b>Oddiy, lekin eng yomon holatda O(n·m).</div>
+    <div><b>KMP</b>π-jadval, matnda orqaga qaytmaslik, O(n + m).</div>
+    <div><b>Horspool</b>O‘ngdan solishtirish va sakrash — tabiiy tilda juda tez.</div>
+    <div><b>Rabin–Karp</b>Sirpanuvchi xesh — ko‘p andoza va antiplagiat uchun.</div>
+  </div>
+</section>

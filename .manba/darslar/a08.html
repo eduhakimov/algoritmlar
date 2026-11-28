@@ -1,0 +1,622 @@
+<!--meta
+{
+  "lead": "Ikki do‘stingizning Instagram obunalarida qaysi akkauntlar umumiy? Insho ichida nechta <b>turli</b> so‘z ishlatilgan? Qaysi so‘zlar matnda faqat bir marta uchraydi? Bu savollarning barchasiga bitta ma’lumotlar tuzilmasi — <b>to‘plam (set)</b> — bir necha qator kod bilan javob beradi. Bu laboratoriya ishida to‘plam amallarini qo‘lda bajarib, ularni matnlarni qayta ishlashda — takrorlanmaydigan so‘zlarni aniqlash, takrorlarni olib tashlash va ikki matnni solishtirishda qo‘llaysiz.",
+  "goals": [
+    "Python’da to‘plam yaratish, unga element qo‘shish, o‘chirish va a’zolikni tekshirishni bajara olasiz",
+    "birlashma, kesishma, ayirma va simmetrik ayirma amallarini Venn diagrammasi va kod orqali tushuntira olasiz",
+    "matnni so‘zlarga ajratib, undagi turli (unikal) so‘zlar to‘plamini hosil qila olasiz",
+    "matnda faqat bir marta uchragan so‘zlarni va birinchi takrorlangan so‘zni aniqlay olasiz",
+    "so‘zlar tartibini saqlagan holda takrorlarni olib tashlay olasiz",
+    "ikki matn o‘xshashligini Jakkar koeffitsiyenti bilan baholay olasiz"
+  ],
+  "z": "Har bir so‘z — bir marta",
+  "pyto": "To‘plamning ikki «supertuyg‘usi»: 1) unda <b>takror bo‘lmaydi</b> — ikkinchi «olma» shunchaki e’tiborsiz qoladi; 2) <code>x in to‘plam</code> tekshiruvi ro‘yxatdagidan <b>ko‘p marta tez</b>. Ammo bitta zaif joyi bor — <b>tartib saqlanmaydi</b> 👾."
+}
+-->
+<div class="hook"><b class="q">Alisher Navoiy asarlarida necha ming turli so‘z ishlatilgan?</b><p>Tilshunoslar shoir yoki yozuvchining «lug‘at boyligi»ni aniqlash uchun uning asarlaridagi <b>turli</b> so‘zlarni sanaydi. Million so‘zli matnda bu ishni qo‘lda qilib bo‘lmaydi, oddiy ro‘yxat bilan esa juda sekin. To‘plam (set) bilan esa bitta qator yetadi: <code>len(set(sozlar))</code>. Bugun xuddi shu usul bilan o‘z matnlaringizni tahlil qilasiz — va ko‘rasizki, har qanday matnda so‘zlarning taxminan yarmi faqat <b>bir marta</b> uchraydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"To‘plam (set)","d":"Takrorlanmaydigan elementlarning tartibsiz jamlanmasi. Python’da: <code>{\"olma\", \"nok\"}</code> yoki <code>set(ro‘yxat)</code>."},
+   {"t":"Birlashma (union, A | B)","d":"A yoki B da (yoki ikkalasida) bor elementlar. Ruschada — объединение."},
+   {"t":"Kesishma (intersection, A &amp; B)","d":"Ham A da, ham B da bor elementlar — «umumiy» elementlar."},
+   {"t":"Ayirma (difference, A − B)","d":"A da bor, lekin B da yo‘q elementlar."},
+   {"t":"Simmetrik ayirma (A ^ B)","d":"Faqat bittasida bor elementlar: (A − B) ∪ (B − A)."},
+   {"t":"Token (so‘zshakl)","d":"Matndagi har bir so‘z uchrashi. «non va non» — 3 token, lekin 2 ta turli so‘z (type)."},
+   {"t":"Gapaks (hapax legomenon)","d":"Matnda (korpusda) faqat bir marta uchragan so‘z. Odatda matndagi turli so‘zlarning katta qismi gapakslardir."},
+   {"t":"Jakkar koeffitsiyenti","d":"Ikki to‘plam o‘xshashligi: |A ∩ B| / |A ∪ B|. 0 — umuman o‘xshamaydi, 1 — bir xil."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>5-ma’ruzada to‘plamni matematik obyekt va ma’lumotlar tuzilmasi sifatida ko‘rdingiz. Python’da u <code>set</code> turi bilan ifodalanadi va ichkarida <b>xesh-jadval</b> asosida ishlaydi (batafsil — 10-ma’ruzada). Shu sababli a’zolikni tekshirish, qo‘shish va o‘chirish o‘rtacha <b>O(1)</b> vaqtda bajariladi.</p>
+  <div class="table-wrap"><div class="cap">8.1-jadval. To‘plam bilan asosiy amallar</div>
+  <table><thead><tr><th>Amal</th><th>Kod</th><th>Natija / izoh</th></tr></thead><tbody>
+    <tr><td>Yaratish</td><td><code>A = {"non", "osh", "non"}</code></td><td><code>{"non", "osh"}</code> — takror tushib qoldi</td></tr>
+    <tr><td>Bo‘sh to‘plam</td><td><code>B = set()</code></td><td><code>set()</code> — diqqat: <code>{}</code> yozilsa, bo‘sh <b>lug‘at</b> (dict) hosil bo‘ladi, to‘plam emas!</td></tr>
+    <tr><td>Ro‘yxatdan / satrdan</td><td><code>set([1, 2, 2])</code>, <code>set("salom")</code></td><td><code>{1, 2}</code>, <code>{"s","a","l","o","m"}</code></td></tr>
+    <tr><td>Qo‘shish</td><td><code>A.add("choy")</code>, <code>A.update(["a", "b"])</code></td><td>bitta / bir nechta element</td></tr>
+    <tr><td>O‘chirish</td><td><code>A.remove(x)</code> / <code>A.discard(x)</code></td><td>x yo‘q bo‘lsa: KeyError / jim</td></tr>
+    <tr><td>A’zolik</td><td><code>"non" in A</code></td><td>True / False — o‘rtacha O(1)</td></tr>
+    <tr><td>Birlashma, kesishma</td><td><code>A | B</code>, <code>A &amp; B</code></td><td><code>A.union(B)</code>, <code>A.intersection(B)</code></td></tr>
+    <tr><td>Ayirma, simmetrik ayirma</td><td><code>A - B</code>, <code>A ^ B</code></td><td><code>A.difference(B)</code>, <code>A.symmetric_difference(B)</code></td></tr>
+    <tr><td>Qism to‘plam</td><td><code>A &lt;= B</code>, <code>A.isdisjoint(B)</code></td><td>A ⊆ B mi? umumiy elementi yo‘qmi?</td></tr>
+    <tr><td>Tartiblangan ko‘rinish</td><td><code>sorted(A)</code></td><td>ro‘yxat qaytaradi</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Faqat «o‘zgarmas» elementlar</span><p>To‘plam elementi xeshlanadigan (hashable) bo‘lishi kerak: son, satr, kortej (tuple) — mumkin; ro‘yxat, lug‘at, boshqa set — mumkin emas (<code>TypeError: unhashable type: 'list'</code>). To‘plamlar to‘plami kerak bo‘lsa — <code>frozenset</code>.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>len({\"a\", \"b\", \"a\"})</code> natijasi 3 ga teng.","a":false,"e":"Takror olib tashlanadi: {\"a\", \"b\"} → 2."},
+   {"s":"<code>x = {}</code> bo‘sh to‘plam yaratadi.","a":false,"e":"Bu bo‘sh lug‘at (dict). Bo‘sh to‘plam — <code>set()</code>."},
+   {"s":"To‘plam elementlariga indeks orqali murojaat qilib bo‘lmaydi: <code>A[0]</code> — xato.","a":true,"e":"To‘plam tartibsiz — «birinchi element» tushunchasi yo‘q."},
+   {"s":"<code>A ^ B</code> — A va B ning faqat bittasida bor elementlar.","a":true,"e":"Simmetrik ayirma: (A − B) ∪ (B − A)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya yo‘riqnomasi" data-sub="Yo‘riqnoma">
+  <h2>Laboratoriya ishi yo‘riqnomasi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Python to‘plamlari va ular ustidagi amallarni o‘zlashtirish; ularni matndagi takrorlanmaydigan so‘zlarni aniqlash, takrorlarni olib tashlash va matnlarni solishtirish masalalarida qo‘llash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter yoki smartfon, brauzer (ushbu sahifadagi Python muharriri yetarli). Ixtiyoriy: Python 3.10+, IDLE / VS Code / Thonny. Tahlil uchun o‘zingiz tanlagan o‘zbekcha matn (yangilik, hikoya, she’r — kamida 150 so‘z).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nazariyani takrorlang</div><p>«Nazariy eslatma» jadvali va Venn diagrammasi bilan to‘plam amallarini eslang.</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlarni bajaring</div><p>Har bir reja bandidagi namunani qadamma-qadam ishga tushiring, «👣 Qadamma-qadam» bilan kuzating.</p></li>
+    <li><div class="st-title">Sinov ishlari</div><p>Natijani oldindan bashorat qiling, keyin laboratoriya muharririda tekshiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar (8 ta) va Boss</div><p>Har birini yozib, 🧪 Tekshirish tugmasi bilan avtomatik tekshiring.</p></li>
+    <li><div class="st-title">O‘z matningizni tahlil qiling</div><p>«So‘z ovchisi» vidjetiga o‘z matningizni qo‘yib, statistikani hisobotga kiriting.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi ro‘yxat bo‘yicha hisobot tayyorlang va Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi raqami va mavzusi</li>
+    <li data-pts="1">Venn diagrammasi: ikki matndagi so‘zlar uchun 4 amal natijasi (rasm yoki skrinshot)</li>
+    <li data-pts="2">8 ta mustaqil topshiriq kodi va 🧪 Tekshirish natijasi skrinshoti</li>
+    <li data-pts="2">O‘z matningiz tahlili: tokenlar soni, turli so‘zlar soni, gapakslar soni, lug‘at boyligi (TTR)</li>
+    <li data-pts="2">Boss topshirig‘i: ikki matnning Jakkar o‘xshashligi va izoh</li>
+    <li data-pts="1">Xulosa: to‘plam qaysi masalalarda ro‘yxatdan afzal (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="To‘plamlar bilan ishlash" data-sub="8.1-mavzu">
+  <h2>To‘plamlar bilan ishlash</h2>
+  <p class="lead-p">Avval to‘plam amallarini ko‘z bilan ko‘ramiz, keyin namunaviy topshiriqni qadamma-qadam yechamiz.</p>
+
+  <h3>Laboratoriya: so‘zlar Venn diagrammasi</h3>
+  <p>Ikki maydonga ikki matn yozing (masalan, ikki do‘stingizning sevimli taomlari yoki ikki gap). Vidjet ularni so‘zlarga ajratib, Venn diagrammasini chizadi. Amal tugmasini bossangiz — mos qism yonadi va Python ifodasi bilan natija chiqadi.</p>
+  <div class="card" id="a08-venn">
+    <style>
+      #a08-venn .a08-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #a08-venn .a08-in{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){#a08-venn .a08-in{grid-template-columns:1fr}}
+      #a08-venn textarea{width:100%;min-height:64px;background:var(--code-bg);color:#E6EDF3;border:2px solid #29ADFF;padding:8px;font:.88rem var(--f-mono);resize:vertical;box-sizing:border-box}
+      #a08-venn textarea.b{border-color:#FF77A8}
+      #a08-venn svg{width:100%;height:auto;background:#0B1020;border:3px solid var(--accent);display:block;margin-top:10px}
+      #a08-venn .a08-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      #a08-venn .a08-ops button.on{outline:2px solid var(--accent)}
+      #a08-venn .a08-out{font:.9rem/1.5 var(--f-mono);background:var(--surface-2);padding:10px;border-radius:8px;margin-top:8px;white-space:pre-wrap}
+    </style>
+    <p class="a08-h">▶ VENN · TO‘PLAMLAR ARENASI</p>
+    <div class="a08-in">
+      <label>A matn<textarea class="a">Men osh, manti, somsa va lag‘mon yaxshi ko‘raman</textarea></label>
+      <label>B matn<textarea class="b">Men somsa, shashlik va lag‘mon yaxshi ko‘raman</textarea></label>
+    </div>
+    <svg viewBox="0 0 640 300" aria-label="Venn diagrammasi"></svg>
+    <div class="a08-ops">
+      <button class="btn sm" type="button" data-op="u">A | B</button>
+      <button class="btn sm" type="button" data-op="i">A &amp; B</button>
+      <button class="btn sm" type="button" data-op="d">A − B</button>
+      <button class="btn sm" type="button" data-op="e">B − A</button>
+      <button class="btn sm" type="button" data-op="s">A ^ B</button>
+    </div>
+    <div class="a08-out">Amal tugmasini bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-venn'); if(!w) return;
+    var op='i', ns='http://www.w3.org/2000/svg';
+    function tok(t){ return t.toLowerCase().replace(/[.,!?;:«»"()—]/g,' ').split(/\s+/).filter(Boolean); }
+    function S(a){ var o={}; a.forEach(function(x){o[x]=1;}); return Object.keys(o).sort(); }
+    function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
+    function txt(g,x,y,list,col){ var max=7; list.slice(0,max).forEach(function(s,i){ var t=mk('text',{x:x,y:y+i*19,'text-anchor':'middle',fill:col,'font-size':13,'font-family':'IBM Plex Mono, monospace'}); t.textContent=s; g.appendChild(t); }); if(list.length>max){ var t=mk('text',{x:x,y:y+max*19,'text-anchor':'middle',fill:'#80808F','font-size':12}); t.textContent='+'+(list.length-max)+' ta'; g.appendChild(t);} }
+    function draw(){
+      var A=S(tok(w.querySelector('textarea.a').value)), B=S(tok(w.querySelector('textarea.b').value));
+      var onlyA=A.filter(function(x){return B.indexOf(x)<0;}), both=A.filter(function(x){return B.indexOf(x)>=0;}), onlyB=B.filter(function(x){return A.indexOf(x)<0;});
+      var on={u:[1,1,1],i:[0,1,0],d:[1,0,0],e:[0,0,1],s:[1,0,1]}[op];
+      var svg=w.querySelector('svg'); svg.innerHTML='';
+      var defs=mk('defs',{}); var cp=mk('clipPath',{id:'a08-clipA'}); cp.appendChild(mk('circle',{cx:250,cy:150,r:130})); defs.appendChild(cp); svg.appendChild(defs);
+      svg.appendChild(mk('circle',{cx:250,cy:150,r:130,fill:on[0]?'rgba(41,173,255,.35)':'rgba(41,173,255,.06)',stroke:'#29ADFF','stroke-width':4}));
+      svg.appendChild(mk('circle',{cx:390,cy:150,r:130,fill:on[2]?'rgba(255,119,168,.35)':'rgba(255,119,168,.06)',stroke:'#FF77A8','stroke-width':4}));
+      var lens=mk('circle',{cx:390,cy:150,r:130,'clip-path':'url(#a08-clipA)',fill:on[1]?'rgba(255,236,39,.55)':'rgba(11,16,32,.85)'}); svg.appendChild(lens);
+      svg.appendChild(mk('circle',{cx:250,cy:150,r:130,fill:'none',stroke:'#29ADFF','stroke-width':4}));
+      svg.appendChild(mk('circle',{cx:390,cy:150,r:130,fill:'none',stroke:'#FF77A8','stroke-width':4}));
+      var g=mk('g',{}); svg.appendChild(g);
+      var la=mk('text',{x:120,y:30,fill:'#29ADFF','font-size':14,'font-family':'Press Start 2P, monospace'}); la.textContent='A'; g.appendChild(la);
+      var lb=mk('text',{x:505,y:30,fill:'#FF77A8','font-size':14,'font-family':'Press Start 2P, monospace'}); lb.textContent='B'; g.appendChild(lb);
+      txt(g,180,95,onlyA,'#FFF1E8'); txt(g,320,95,both,on[1]?'#000':'#FFEC27'); txt(g,460,95,onlyB,'#FFF1E8');
+      var res=[]; if(on[0]) res=res.concat(onlyA); if(on[1]) res=res.concat(both); if(on[2]) res=res.concat(onlyB); res.sort();
+      var nm={u:'A | B  (birlashma)',i:'A & B  (kesishma)',d:'A - B  (ayirma)',e:'B - A  (ayirma)',s:'A ^ B  (simmetrik ayirma)'}[op];
+      w.querySelector('.a08-out').textContent='>>> '+nm+'\n'+(res.length?'{'+res.map(function(x){return '"'+x+'"';}).join(', ')+'}':'set()')+'\nlen = '+res.length+'   |A| = '+A.length+', |B| = '+B.length+', Jakkar = |A∩B| / |A∪B| = '+(A.length+onlyB.length?(both.length/(A.length+onlyB.length)).toFixed(2):'0');
+      Array.prototype.forEach.call(w.querySelectorAll('.a08-ops button'),function(b){b.classList.toggle('on',b.dataset.op===op);});
+    }
+    Array.prototype.forEach.call(w.querySelectorAll('.a08-ops button'),function(b){b.addEventListener('click',function(){op=b.dataset.op;draw();});});
+    Array.prototype.forEach.call(w.querySelectorAll('textarea'),function(t){t.addEventListener('input',draw);});
+    draw();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Ikki guruhning umumiy fanlari</h3>
+  <p><b>Shart:</b> KL-25 va KL-26 guruhlari tanlagan fakultativ fanlar berilgan. Ikkala guruh tanlagan fanlarni, faqat bitta guruh tanlaganlarini va jami nechta turli fan tanlanganini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ma’lumotni to‘plamga aylantiring</div><p>Fanlar ro‘yxatida takrorlar bo‘lishi mumkin (bir nechta talaba bir fanni tanlagan) — <code>set()</code> ularni avtomatik olib tashlaydi.</p></li>
+    <li><div class="st-title">Mos amalni tanlang</div><p>«Ikkalasi ham» → kesishma <code>&amp;</code>; «faqat bittasi» → simmetrik ayirma <code>^</code>; «jami turli» → birlashma <code>|</code>.</p></li>
+    <li><div class="st-title">Tartiblab chiqaring</div><p>To‘plam tartibsiz — natija har safar bir xil ko‘rinishi uchun <code>sorted()</code>.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: umumiy fanlar" data-trace data-desc="Ro‘yxatlarni o‘zgartiring: B guruhga «Matematika» qo‘shing — natija qanday o‘zgaradi?">
+  <script type="text/plain" class="kod">
+kl25 = ["Python", "Ingliz tili", "Statistika", "Python", "Tilshunoslik"]
+kl26 = ["Tilshunoslik", "Dizayn", "Python", "Ingliz tili", "Dizayn"]
+A = set(kl25)
+B = set(kl26)
+print("A:", sorted(A))
+print("B:", sorted(B))
+print("Ikkalasi ham (A & B):", sorted(A & B))
+print("Faqat bittasi (A ^ B):", sorted(A ^ B))
+print("Faqat A (A - B):", sorted(A - B))
+print("Jami turli fanlar (A | B):", len(A | B))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Ro‘yxat va to‘plamda qidiruv tezligi</h3>
+  <p>To‘plamni tanlashning asosiy sababi — <b>tezlik</b>. Ro‘yxatda <code>in</code> chiziqli qidiruv qiladi (9-ma’ruza), to‘plamda esa xesh orqali deyarli bir zumda topadi. Tajribani ishga tushiring.</p>
+  <div class="w-py" data-title="Namuna 2: in — list va set" data-desc="n ni 10 baravar oshirib ko‘ring: ro‘yxat vaqti qanday o‘zgaradi, to‘plamniki-chi?">
+  <script type="text/plain" class="kod">
+import time
+n = 200_000
+royxat = [f"soz{i}" for i in range(n)]
+toplam = set(royxat)
+sorovlar = [f"soz{i}" for i in range(n - 200, n)] + ["yoq"] * 50
+
+t0 = time.perf_counter()
+a = sum(1 for s in sorovlar if s in royxat)
+t1 = time.perf_counter()
+b = sum(1 for s in sorovlar if s in toplam)
+t2 = time.perf_counter()
+print(f"list: {a} ta topildi, {(t1 - t0) * 1000:.1f} ms")
+print(f"set : {b} ta topildi, {(t2 - t1) * 1000:.3f} ms")
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="To‘plamlar sirlari"><script type="application/json">
+  [{"t":"Satrdan to‘plam","task":"<pre class=\"code\">print(len(set(\"kitobxon\")))</pre>","predict":{"q":"Nima chiqadi?","o":["8","7","6","1"],"a":1},"result":"<code>7</code>","why":"set(satr) — satr <b>harflari</b> to‘plami: k, i, t, o, b, x, n. «o» ikki marta, lekin bir marta sanaladi.","more":"So‘zlar to‘plami kerak bo‘lsa — avval <code>split()</code>: <code>set(matn.split())</code>."},
+   {"t":"add va update","task":"<pre class=\"code\">A = {\"a\"}\nA.add(\"non\")\nA.update(\"osh\")\nprint(len(A))</pre>","predict":{"q":"len(A) = ?","o":["3","5","4","Xato"],"a":1},"result":"<code>5</code> — {\"a\", \"non\", \"o\", \"s\", \"h\"}","why":"<code>update</code> takrorlanuvchi obyektning <b>har bir elementini</b> qo‘shadi; satr — harflar ketma-ketligi.","more":"So‘zni butunicha qo‘shish uchun: <code>A.add(\"osh\")</code> yoki <code>A.update([\"osh\"])</code>."},
+   {"t":"remove va discard","task":"<pre class=\"code\">A = {\"olma\", \"nok\"}\nA.discard(\"uzum\")\nA.remove(\"uzum\")\nprint(A)</pre>","predict":{"q":"Nima bo‘ladi?","o":["{'olma', 'nok'}","Birinchi qatorda xato","Ikkinchi qatorda KeyError","Hech narsa chiqmaydi"],"a":2},"result":"<b>KeyError</b>: 'uzum' — <code>remove</code> qatorida","why":"<code>discard</code> yo‘q elementda jim turadi, <code>remove</code> esa xato beradi.","more":"Element borligiga ishonchingiz komil bo‘lmasa — discard."},
+   {"t":"Ro‘yxat — to‘plam elementi?","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"Natija?","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","Bo‘sh to‘plam"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Ro‘yxat o‘zgaruvchan — uni xeshlab bo‘lmaydi.","more":"Kortej ishlating: <code>A.add((\"men\", \"sen\"))</code> — so‘z juftliklarini (bigrammalarni) saqlashda shunday qilinadi."}]
+  </script></div>
+  <div class="w-py" data-title="Laboratoriya muharriri" data-desc="Sinov ishlarini shu yerda tekshiring." data-rows="6">
+  <script type="text/plain" class="kod">
+print(len(set("kitobxon")))
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–4)</h3>
+  <p class="lead-p"><code>input()</code> ni taklifsiz yozing. Natijalarni namunadagidek aniq chiqaring.</p>
+
+  <div class="w-py" data-title="1. Turli qiymatlar soni" data-trace data-desc="Bir qatorda bo‘sh joy bilan ajratilgan sonlar (masalan, kunlik qadamlar) berilgan. Nechta turli qiymat borligini chiqaring." data-stdin="5 3 5 8 3 3 9">
+  <script type="text/plain" class="kod">
+sonlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"5 3 5 8 3 3 9","out":"4"},{"in":"1 1 1","out":"1"},{"in":"10 20 30","out":"3"},{"in":"7","out":"1"}]</script>
+  <script type="text/plain" class="yechim">
+sonlar = input().split()
+print(len(set(sonlar)))
+  </script></div>
+
+  <div class="w-py" data-title="2. Umumiy do‘stlar" data-trace data-desc="Ikki qatorda ikki foydalanuvchining do‘stlari ro‘yxati. Umumiy do‘stlarni alifbo tartibida bo‘sh joy bilan chiqaring; bo‘lmasa — «Umumiy do‘st yo‘q»." data-stdin="Aziz Malika Bobur Dilnoza\nDilnoza Sardor Aziz">
+  <script type="text/plain" class="kod">
+a = input().split()
+b = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Aziz Malika Bobur Dilnoza\nDilnoza Sardor Aziz","out":"Aziz Dilnoza"},{"in":"Ali Vali\nSoli Goli","out":"Umumiy do‘st yo‘q"},{"in":"Zuhra Anvar Kamol\nKamol Zuhra Anvar","out":"Anvar Kamol Zuhra"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+b = input().split()
+umumiy = set(a) & set(b)
+if umumiy:
+    print(" ".join(sorted(umumiy)))
+else:
+    print("Umumiy do‘st yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. To‘rt amal" data-trace data-desc="Ikki qatorda ikki so‘zlar to‘plami. To‘rt qatorda chiqaring: A|B, A&amp;B, A−B, A^B — har biri alifbo tartibida bo‘sh joy bilan; bo‘sh bo‘lsa «∅»." data-stdin="olma nok uzum\nuzum anor olma gilos">
+  <script type="text/plain" class="kod">
+A = set(input().split())
+B = set(input().split())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma nok uzum\nuzum anor olma gilos","out":"anor gilos nok olma uzum\nolma uzum\nnok\nanor gilos nok"},{"in":"a b\na b","out":"a b\na b\n∅\n∅"},{"in":"x\ny","out":"x y\n∅\nx\nx y"}]</script>
+  <script type="text/plain" class="yechim">
+A = set(input().split())
+B = set(input().split())
+for natija in (A | B, A & B, A - B, A ^ B):
+    print(" ".join(sorted(natija)) if natija else "∅")
+  </script></div>
+
+  <div class="w-py" data-title="4. Ikki so‘zning umumiy harflari" data-trace data-desc="Ikki so‘z kiritiladi (kichik harflarda). Ikkalasida ham bor harflarni alifbo tartibida qo‘shib chiqaring (masalan, «iko»); umumiy harf bo‘lmasa — «Yo‘q»." data-stdin="kitob\nkino">
+  <script type="text/plain" class="kod">
+a = input()
+b = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkino","out":"iko"},{"in":"maktab\ntalaba","out":"abt"},{"in":"uy\nnon","out":"Yo‘q"},{"in":"salom\nsalom","out":"almos"}]</script>
+  <script type="text/plain" class="yechim">
+a = input()
+b = input()
+umumiy = set(a) & set(b)
+print("".join(sorted(umumiy)) if umumiy else "Yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Takrorlanmaydigan so‘zlar" data-sub="8.2-mavzu">
+  <h2>Matndagi takrorlanmaydigan so‘zlarni aniqlash</h2>
+  <p class="lead-p">«Takrorlanmaydigan so‘zlar» ikki ma’noda ishlatiladi va ikkalasi ham lingvistikada muhim: <b>1) turli (unikal) so‘zlar</b> — matnning lug‘ati, har so‘z bir martadan; <b>2) faqat bir marta uchragan so‘zlar</b> — gapakslar (hapax legomena). Birinchisi to‘plam bilan, ikkinchisi to‘plam + sanoq bilan topiladi.</p>
+
+  <div class="table-wrap"><div class="cap">8.2-jadval. «Non va choy, choy va non, osh» matni misolida</div>
+  <table><thead><tr><th>Tushuncha</th><th>Natija</th><th>Soni</th><th>Python</th></tr></thead><tbody>
+    <tr><td>Tokenlar (barcha so‘zlar)</td><td>non, va, choy, choy, va, non, osh</td><td>7</td><td><code>len(sozlar)</code></td></tr>
+    <tr><td>Turli so‘zlar (lug‘at)</td><td>choy, non, osh, va</td><td>4</td><td><code>len(set(sozlar))</code></td></tr>
+    <tr><td>Gapakslar (1 marta)</td><td>osh</td><td>1</td><td><code>[s for s in turli if sozlar.count(s) == 1]</code></td></tr>
+    <tr><td>Lug‘at boyligi (TTR)</td><td>4 / 7</td><td>0,57</td><td><code>len(set(sozlar)) / len(sozlar)</code></td></tr>
+  </tbody></table></div>
+
+  <h3>1-qadam: matnni so‘zlarga to‘g‘ri ajratish</h3>
+  <p>To‘plamga solishdan oldin matnni <b>tozalash</b> kerak: aks holda «Non», «non» va «non,» uch xil so‘z bo‘lib qoladi. Oddiy va ishonchli usul — tinish belgilarini bo‘sh joyga almashtirish va hammasini kichik harfga o‘tkazish. O‘zbekcha <b>o‘, g‘</b> dagi belgi (‘) so‘zning qismi — uni olib tashlamang!</p>
+<pre class="code"><span class="code-cap">tokenizator — barcha topshiriqlarda ishlating</span><span class="tk">def</span> <span class="tb">sozlarga_ajrat</span>(matn):
+    <span class="tk">for</span> b <span class="tk">in</span> <span class="ts">".,!?;:«»\"()—"</span>:
+        matn = matn.replace(b, <span class="ts">" "</span>)
+    <span class="tk">return</span> matn.lower().split()</pre>
+
+  <h3>Laboratoriya: so‘z ovchisi</h3>
+  <p>Matnni yozing yoki o‘zgartiring. Har bir so‘z rangga bo‘yaladi: <b style="color:#00E436">yashil</b> — matnda faqat bir marta uchragan (gapaks), <b style="color:#FF77A8">pushti</b> — takrorlangan; takrorning birinchi uchrashi chegaralangan. Pastda — statistika paneli.</p>
+  <div class="card" id="a08-hunt">
+    <style>
+      #a08-hunt .a08-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
+      #a08-hunt textarea{width:100%;min-height:90px;background:var(--code-bg);color:#E6EDF3;border:2px solid var(--accent);padding:8px;font:.9rem var(--f-mono);box-sizing:border-box;resize:vertical}
+      #a08-hunt .a08-view{margin-top:10px;background:#0B1020;border:3px solid var(--accent);padding:12px;line-height:2.1;font:.92rem var(--f-mono)}
+      #a08-hunt .a08-view span{padding:2px 5px;margin:0 2px;border:2px solid transparent}
+      #a08-hunt .a08-view .u{color:#00E436;border-color:rgba(0,228,54,.35)}
+      #a08-hunt .a08-view .r{color:#FF77A8;border-color:rgba(255,119,168,.25)}
+      #a08-hunt .a08-view .r1{border-color:#FF77A8}
+      #a08-hunt .a08-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+      #a08-hunt .a08-stats div{background:var(--surface-2);padding:10px;text-align:center;border:2px solid var(--line-2)}
+      #a08-hunt .a08-stats b{display:block;font-family:'Press Start 2P',monospace;font-size:.95rem;color:var(--accent);margin-bottom:6px}
+      #a08-hunt .a08-stats small{font-size:.78rem;color:var(--text-2)}
+      #a08-hunt .a08-top{font:.85rem var(--f-mono);color:var(--text-2);margin-top:8px}
+    </style>
+    <p class="a08-h">▶ SO‘Z OVCHISI · TAKROR RADARI</p>
+    <textarea aria-label="Matn">Bahor keldi. Bog‘larda gullar ochildi, qushlar sayradi. Bolalar bog‘da o‘ynadi, bolalar kuldi. Bahor — yangilanish fasli, bahor — umid fasli.</textarea>
+    <div class="a08-view"></div>
+    <div class="a08-stats">
+      <div><b class="a08-t">0</b><small>tokenlar<br>len(sozlar)</small></div>
+      <div><b class="a08-d">0</b><small>turli so‘zlar<br>len(set(sozlar))</small></div>
+      <div><b class="a08-x">0</b><small>gapakslar<br>(1 marta)</small></div>
+      <div><b class="a08-r">0</b><small>lug‘at boyligi<br>TTR</small></div>
+    </div>
+    <div class="a08-top"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a08-hunt'); if(!w) return;
+    function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+    function upd(){
+      var t=w.querySelector('textarea').value, sozlar=t.toLowerCase().replace(/[.,!?;:«»"()—]/g,' ').split(/\s+/).filter(Boolean), cnt={};
+      sozlar.forEach(function(s){cnt[s]=(cnt[s]||0)+1;});
+      var seen={}, html=sozlar.map(function(s){ var c=cnt[s]>1?('r'+(seen[s]?'':' r1')):'u'; seen[s]=1; return '<span class="'+c+'" title="'+cnt[s]+' marta">'+esc(s)+'</span>'; }).join(' ');
+      w.querySelector('.a08-view').innerHTML=html||'<i>matn kiriting…</i>';
+      var d=Object.keys(cnt), hx=d.filter(function(s){return cnt[s]===1;});
+      w.querySelector('.a08-t').textContent=sozlar.length; w.querySelector('.a08-d').textContent=d.length; w.querySelector('.a08-x').textContent=hx.length;
+      w.querySelector('.a08-r').textContent=sozlar.length?(d.length/sozlar.length).toFixed(2):'0';
+      var top=d.filter(function(s){return cnt[s]>1;}).sort(function(a,b){return cnt[b]-cnt[a]||(a<b?-1:1);}).slice(0,6).map(function(s){return s+'×'+cnt[s];});
+      w.querySelector('.a08-top').textContent=top.length?'Eng ko‘p takrorlanganlar: '+top.join(', '):'Takrorlangan so‘z yo‘q — har so‘z noyob!';
+    }
+    w.querySelector('textarea').addEventListener('input',upd); upd();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Tilshunoslik kuzatuvi</span><p>Deyarli har qanday katta matnda turli so‘zlarning taxminan <b>yarmi</b> gapakslar bo‘ladi, eng ko‘p uchraydigan so‘zlar esa <i>va, bu, bilan, u, ham</i> kabi yordamchi so‘zlar. Bu qonuniyat Sipf qonuni bilan bog‘liq: so‘z chastotasi uning reytingiga teskari proporsional. Shuning uchun matndan <b>kalit so‘z</b> izlashda avval «stop-so‘zlar» (eng ko‘p uchraydigan yordamchi so‘zlar) to‘plami olib tashlanadi.</p></div>
+
+  <h3>Namunaviy topshiriq 3. Matn lug‘ati va gapakslar</h3>
+  <ol class="steps">
+    <li><div class="st-title">Tokenlarga ajrating</div><p><code>sozlarga_ajrat(matn)</code> → so‘zlar ro‘yxati (tartib saqlangan, takrorlar bor).</p></li>
+    <li><div class="st-title">Turli so‘zlar</div><p><code>turli = set(sozlar)</code> — lug‘at. Uning uzunligi — lug‘at hajmi.</p></li>
+    <li><div class="st-title">Gapakslarni toping</div><p>Ikki to‘plam usuli: <code>korilgan</code> va <code>takror</code>. So‘z birinchi uchrasa — korilgan ga; yana uchrasa — takror ga. Oxirida <code>korilgan − takror</code> — faqat bir marta uchraganlar. Bu usul O(n) — <code>count()</code> ni har so‘z uchun chaqirishdan (O(n²)) ancha tez.</p></li>
+    <li><div class="st-title">Tartibni tiklang</div><p>To‘plam tartibni yo‘qotadi. Matndagi tartibda chiqarish uchun asl ro‘yxat bo‘ylab yurib, to‘plamdagilarni olamiz.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: lug‘at va gapakslar" data-trace data-desc="Matnni o‘zingiznikiga almashtiring va TTR qanday o‘zgarishini kuzating.">
+  <script type="text/plain" class="kod">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+matn = "Non va choy, choy va non. Osh esa bayram taomi!"
+sozlar = sozlarga_ajrat(matn)
+turli = set(sozlar)
+
+korilgan, takror = set(), set()
+for s in sozlar:
+    if s in korilgan:
+        takror.add(s)
+    else:
+        korilgan.add(s)
+gapaks = korilgan - takror
+
+print("Tokenlar:", len(sozlar))
+print("Turli so‘zlar:", len(turli), sorted(turli))
+print("Takrorlanganlar:", sorted(takror))
+print("Gapakslar (matn tartibida):", [s for s in sozlar if s in gapaks])
+print("TTR =", round(len(turli) / len(sozlar), 2))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 4. Takrorlarni tartibni saqlab olib tashlash</h3>
+  <p><code>set(sozlar)</code> takrorlarni oladi, ammo tartibni buzadi. Gapdagi so‘zlar tartibi muhim bo‘lsa (masalan, kalit so‘zlar ro‘yxati), «ko‘rilganlar to‘plami» usuli ishlatiladi. Python 3.7+ da qisqa yo‘l ham bor: <code>list(dict.fromkeys(sozlar))</code> — lug‘at kalitlari kiritish tartibini saqlaydi.</p>
+  <div class="w-py" data-title="Namuna 4: tartibli unikallash" data-trace>
+  <script type="text/plain" class="kod">
+sozlar = "men sen men u sen biz men".split()
+korilgan = set()
+natija = []
+for s in sozlar:
+    if s not in korilgan:      # O(1) tekshiruv
+        korilgan.add(s)
+        natija.append(s)
+print(natija)
+print(list(dict.fromkeys(sozlar)))   # xuddi shu natija
+print(set(sozlar))                   # tartib kafolatlanmaydi!
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Matn va to‘plamlar"><script type="application/json">
+  [{"t":"Katta-kichik harf","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","3","2","Xato"],"a":1},"result":"<code>3</code>","why":"Satrlar harfga sezgir: «Bahor», «bahor», «BAHOR» — uch xil element.","more":"Yechim: <code>set(x.lower() for x in s)</code> → 1."},
+   {"t":"Tinish belgisi","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() faqat bo‘sh joy bo‘yicha bo‘ladi; vergul va nuqta so‘zga yopishib qoladi.","more":"Avval tinish belgilarini olib tashlang — tokenizator funksiyasi aynan shuning uchun kerak."},
+   {"t":"count bilan gapaks","task":"<pre class=\"code\">s = \"a b a c\".split()\nprint([x for x in set(s) if s.count(x) == 1])</pre>","predict":{"q":"Qaysi so‘zlar chiqadi (tartibidan qat’i nazar)?","o":["b va c","a","a, b, c","bo‘sh ro‘yxat"],"a":0},"result":"<code>['b', 'c']</code> (tartib boshqacha bo‘lishi mumkin)","why":"To‘g‘ri, lekin <code>count</code> har safar butun ro‘yxatni ko‘radi: turli so‘zlar × tokenlar ≈ O(n²).","more":"Katta matnda ikki to‘plam usuli yoki <code>collections.Counter</code> ancha tez."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (5–8)</h3>
+  <p class="lead-p">Barcha topshiriqlarda bitta qatorli matn kiritiladi. So‘zlarga ajratishda tinish belgilari <code>.,!?;:«»"()—</code> ni olib tashlang va kichik harfga o‘tkazing (yuqoridagi tokenizator).</p>
+
+  <div class="w-py" data-title="5. Lug‘at hajmi" data-trace data-desc="Matndagi turli so‘zlar sonini chiqaring." data-stdin="Bahor keldi. Bahor — go‘zal fasl, bahor!">
+  <script type="text/plain" class="kod">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Bahor — go‘zal fasl, bahor!","out":"4"},{"in":"Men, sen, u; biz, siz, ular.","out":"6"},{"in":"Ha ha HA","out":"1"},{"in":"O‘zbekiston — Vatanim manim. O‘zbekiston!","out":"3"}]</script>
+  <script type="text/plain" class="yechim">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+matn = input()
+print(len(set(sozlarga_ajrat(matn))))
+  </script></div>
+
+  <div class="w-py" data-title="6. Gapakslar" data-trace data-desc="Matnda faqat bir marta uchragan so‘zlarni matndagi tartibida bo‘sh joy bilan chiqaring. Bunday so‘z bo‘lmasa — «Yo‘q»." data-stdin="Non va choy, choy va non. Osh esa bayram taomi!">
+  <script type="text/plain" class="kod">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+sozlar = sozlarga_ajrat(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Non va choy, choy va non. Osh esa bayram taomi!","out":"osh esa bayram taomi"},{"in":"Ha ha ha","out":"Yo‘q"},{"in":"Kitob — bilim manbai, bilim — kuch.","out":"kitob manbai kuch"},{"in":"a b c","out":"a b c"}]</script>
+  <script type="text/plain" class="yechim">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+sozlar = sozlarga_ajrat(input())
+korilgan, takror = set(), set()
+for s in sozlar:
+    if s in korilgan:
+        takror.add(s)
+    else:
+        korilgan.add(s)
+gapaks = [s for s in sozlar if s not in takror]
+print(" ".join(gapaks) if gapaks else "Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="7. Birinchi takrorlangan so‘z" data-trace data-desc="Matnni chapdan o‘ngga o‘qiganda birinchi bo‘lib ikkinchi marta uchragan so‘zni chiqaring. Takror bo‘lmasa — «Takror yo‘q»." data-stdin="Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman">
+  <script type="text/plain" class="kod">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+sozlar = sozlarga_ajrat(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a ham takrorlanadi, lekin keyinroq"}]</script>
+  <script type="text/plain" class="yechim">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+sozlar = sozlarga_ajrat(input())
+korilgan = set()
+javob = "Takror yo‘q"
+for s in sozlar:
+    if s in korilgan:
+        javob = s
+        break
+    korilgan.add(s)
+print(javob)
+  </script></div>
+
+  <div class="w-py" data-title="8. Takrorsiz matn" data-trace data-desc="Matndagi so‘zlarni takrorlarsiz, birinchi uchragan tartibida bo‘sh joy bilan chiqaring (kichik harflarda)." data-stdin="Bahor keldi, bahor! Gullar ochildi, gullar va bahor.">
+  <script type="text/plain" class="kod">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+sozlar = sozlarga_ajrat(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Bahor keldi, bahor! Gullar ochildi, gullar va bahor.","out":"bahor keldi gullar ochildi va"},{"in":"a a a","out":"a"},{"in":"Men sen u","out":"men sen u"},{"in":"Biz — yoshlar, yoshlar — biz!","out":"biz yoshlar"}]</script>
+  <script type="text/plain" class="yechim">
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+sozlar = sozlarga_ajrat(input())
+korilgan = set()
+natija = []
+for s in sozlar:
+    if s not in korilgan:
+        korilgan.add(s)
+        natija.append(s)
+print(" ".join(natija))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>A = {}</code> deb bo‘sh to‘plam yaratish</td><td>lug‘at hosil bo‘ladi, <code>A.add</code> → AttributeError</td><td><code>A = set()</code></td></tr>
+    <tr><td><code>set(matn)</code> — so‘zlar o‘rniga</td><td>harflar to‘plami</td><td><code>set(matn.split())</code></td></tr>
+    <tr><td>Kichik harfga o‘tkazmaslik</td><td>«Bahor» va «bahor» — 2 so‘z</td><td><code>.lower()</code></td></tr>
+    <tr><td>Tinish belgilarini olib tashlamaslik</td><td>«non,» va «non» — 2 so‘z</td><td>tokenizator funksiyasi</td></tr>
+    <tr><td>‘ (o‘, g‘) ni ham tinish belgisi deb o‘chirish</td><td>«o‘qidi» → «o qidi» — buzilgan so‘zlar</td><td>‘ ni so‘zning qismi sifatida qoldiring</td></tr>
+    <tr><td>Natijani <code>print(A)</code> bilan chiqarish</td><td>tartib har xil — testdan o‘tmaydi</td><td><code>sorted(A)</code> yoki asl tartib</td></tr>
+    <tr><td><code>A.update("so‘z")</code></td><td>harflar qo‘shiladi</td><td><code>A.add("so‘z")</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: lug‘at hajmi hisoblagichi" data-desc="Dastur matndagi turli so‘zlar sonini chiqarishi kerak. «Kitob, kitob va Kitob!» → 2. Unda 3 ta xato bor." data-stdin="Kitob, kitob va Kitob!">
+  <script type="text/plain" class="kod">
+matn = input()
+for b in ".,!?":
+    matn.replace(b, " ")
+turli = {}
+for s in matn.split():
+    turli.add(s)
+print(len(turli))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob, kitob va Kitob!","out":"2"},{"in":"Men sen u","out":"3"},{"in":"Ha! Ha? HA.","out":"1"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+for b in ".,!?":
+    matn = matn.replace(b, " ")
+turli = set()
+for s in matn.lower().split():
+    turli.add(s)
+print(len(turli))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: ikki matn qanchalik o‘xshash? (Jakkar)</h3>
+    <p>Ikki qatorda ikki matn kiritiladi. Har birini so‘zlarga ajrating (tinish belgilarisiz, kichik harfda) va <b>stop-so‘zlarni</b> olib tashlang: <code>va, bilan, ham, bu, u, uchun, juda, esa, bir, edi</code>. So‘ng chiqaring:</p>
+    <ul>
+      <li>1-qator: <code>Umumiy: …</code> — umumiy so‘zlar alifbo tartibida bo‘sh joy bilan (bo‘lmasa <code>Umumiy: -</code>);</li>
+      <li>2-qator: <code>Jakkar: X</code> — |A ∩ B| / |A ∪ B|, 2 xonagacha yaxlitlangan (<code>f"{x:.2f}"</code>); ikkala to‘plam bo‘sh bo‘lsa — 0.00.</li>
+    </ul>
+    <p>Bu usul plagiatni aniqlash va o‘xshash hujjatlarni qidirishning eng oddiy varianti. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Jakkar o‘xshashligi" data-trace data-stdin="Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli." data-rows="16">
+    <script type="text/plain" class="kod">
+STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi"}
+
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+m1 = input()
+m2 = input()
+# A va B to‘plamlarini quring, stop-so‘zlarni olib tashlang
+    </script>
+    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"faqat stop-so‘zlar"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
+    <script type="text/plain" class="yechim">
+STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi"}
+
+def sozlarga_ajrat(matn):
+    for b in ".,!?;:«»\"()—":
+        matn = matn.replace(b, " ")
+    return matn.lower().split()
+
+m1 = input()
+m2 = input()
+A = set(sozlarga_ajrat(m1)) - STOP
+B = set(sozlarga_ajrat(m2)) - STOP
+umumiy = A & B
+birlashma = A | B
+print("Umumiy:", " ".join(sorted(umumiy)) if umumiy else "-")
+j = len(umumiy) / len(birlashma) if birlashma else 0
+print(f"Jakkar: {j:.2f}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"<code>A = {\"non\", \"osh\"}</code>, <code>B = {\"osh\", \"choy\"}</code>. <code>A - B</code> = ?","o":["{\"non\"}","{\"choy\"}","{\"osh\"}","{\"non\", \"choy\"}"],"a":0,"e":"A da bor, B da yo‘q element — faqat «non»."},
+   {"q":"Matndagi turli so‘zlar sonini topishning eng to‘g‘ri usuli?","o":["<code>len(set(matn.lower().split()))</code>","<code>len(matn.split())</code>","<code>len(set(matn))</code>","<code>matn.count(\" \") + 1</code>"],"a":0,"e":"Kichik harf + so‘zlarga ajratish + to‘plam. (Tinish belgilarini ham tozalash kerak.)"},
+   {"q":"Gapaks nima?","o":["Matnda faqat bir marta uchragan so‘z","Eng ko‘p uchraydigan so‘z","Stop-so‘z","Ikki marta uchragan so‘z"],"a":0,"e":"Hapax legomenon — «bir marta aytilgan»."},
+   {"q":"So‘zlar tartibini saqlab takrorlarni olib tashlaydigan ifoda qaysi?","o":["<code>list(dict.fromkeys(sozlar))</code>","<code>list(set(sozlar))</code>","<code>sorted(set(sozlar))</code>","<code>sozlar.sort()</code>"],"a":0,"e":"Lug‘at kalitlari kiritilish tartibini saqlaydi; set esa tartibni kafolatlamaydi, sorted — alifbo tartibiga o‘tkazadi."},
+   {"q":"A = {a, b, c}, B = {b, c, d, e}. Jakkar koeffitsiyenti?","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>To‘plam ro‘yxatdan qanday farq qiladi?</summary><p>To‘plamda takror bo‘lmaydi, tartib va indeks yo‘q, a’zolikni tekshirish o‘rtacha O(1). Ro‘yxat tartibli, takrorlarga ruxsat beradi, <code>in</code> — O(n).</p></details>
+    <details class="qa"><summary>Bo‘sh to‘plam qanday yaratiladi va nega <code>{}</code> to‘g‘ri emas?</summary><p><code>set()</code>. <code>{}</code> — bo‘sh lug‘at (dict), chunki figurali qavslar avval lug‘atlar uchun ajratilgan.</p></details>
+    <details class="qa"><summary>remove va discard farqi nimada?</summary><p>Element yo‘q bo‘lsa, <code>remove</code> KeyError beradi, <code>discard</code> hech narsa qilmaydi.</p></details>
+    <details class="qa"><summary>To‘rtta asosiy to‘plam amalini misol bilan tushuntiring.</summary><p>A = {a, b}, B = {b, c}: A | B = {a, b, c}; A &amp; B = {b}; A − B = {a}; A ^ B = {a, c}.</p></details>
+    <details class="qa"><summary>Matnni to‘plamga solishdan oldin nima uchun tozalash kerak?</summary><p>Aks holda «Non», «non» va «non,» turli elementlar bo‘lib, natija noto‘g‘ri chiqadi. Kichik harfga o‘tkazish va tinish belgilarini olib tashlash kerak (‘ belgisini qoldirib).</p></details>
+    <details class="qa"><summary>Token, turli so‘z (lug‘at) va gapaks tushunchalarini farqlang.</summary><p>Token — har bir so‘z uchrashi; turli so‘z — takrorsiz so‘z; gapaks — faqat bir marta uchragan so‘z.</p></details>
+    <details class="qa"><summary>Gapakslarni O(n) vaqtda qanday topish mumkin?</summary><p>Ikki to‘plam: ko‘rilganlar va takrorlanganlar. Har so‘z uchun: ko‘rilgan bo‘lsa — takrorga, aks holda — ko‘rilganga. Natija: ko‘rilganlar − takrorlanganlar.</p></details>
+    <details class="qa"><summary>Jakkar koeffitsiyenti nimani o‘lchaydi va qayerda ishlatiladi?</summary><p>Ikki to‘plamning o‘xshashligini: umumiy elementlar / barcha turli elementlar. Matnlar o‘xshashligi, plagiat aniqlash, tavsiya tizimlari, dublikat hujjatlarni topishda.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Matndagi takroriy so‘zlarni aniqlash, bartaraf etish va matnni qayta ishlash»</b> (6 soat). Variantingiz bo‘yicha matn tanlang (kamida 300 so‘z) va to‘plamlar yordamida tahlil dasturini yozing.</p>
+  <ol class="num-list">
+    <li>Matnni tokenlarga ajrating; tokenlar, turli so‘zlar, gapakslar sonini va TTR ni hisoblang.</li>
+    <li>Variant topshirig‘ini bajaring; natijani jadval ko‘rinishida chiqaring.</li>
+    <li>Natijalar bo‘yicha 4–5 gaplik lingvistik xulosa yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Ikki gazeta maqolasi: umumiy so‘zlar, har birida noyob so‘zlar va Jakkar o‘xshashligi.","She’r: har bir bandda yangi (oldingi bandlarda uchramagan) so‘zlar ro‘yxati.","Hikoya: takrorlangan so‘zlarni olib tashlab, «qisqartirilgan» matn hosil qilish va hajmlarni solishtirish.","Ikki muallif matni: qaysi birining lug‘at boyligi (TTR) yuqori? Bir xil uzunlikdagi bo‘laklarda solishtiring.","Talabalar insholari (3 ta): har bir juftlik uchun Jakkar o‘xshashligi jadvali — «plagiat» shubhasi bor juftlikni toping.","Matndagi stop-so‘zlarni aniqlang: eng ko‘p uchraydigan 10 so‘z, ularni olib tashlagandan keyingi lug‘at.","Ikki tildagi (o‘zbek/ingliz) parallel matn: har birida nechta turli so‘z va gapaks borligi.","Telegram kanalidagi 10 ta post: barcha postlarda uchraydigan umumiy so‘zlar (bir nechta to‘plam kesishmasi).","Ro‘yxat tuzish: matnda uchragan, lekin berilgan imlo lug‘atida yo‘q so‘zlar (ayirma) — imlo xatosi nomzodlari.","Matndagi takrorlangan qo‘shni so‘zlarni («men men», «va va») topish va tuzatish.","Qo‘shiq matni: naqarot (takrorlanuvchi qism) so‘zlarini olib tashlagandan keyingi noyob so‘zlar.","Ikki yangilik sayti sarlavhalari (har biridan 15 ta): umumiy mavzular (so‘zlar) va farqli mavzular."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Matn to‘g‘ri tokenlarga ajratilgan (tinish belgilari, harf registri, ‘ belgisi)</td><td>1</td></tr>
+    <tr><td>To‘plam amallari to‘g‘ri tanlangan va qo‘llanilgan</td><td>2</td></tr>
+    <tr><td>Statistika (tokenlar, lug‘at, gapakslar, TTR) to‘g‘ri hisoblangan</td><td>1</td></tr>
+    <tr><td>Lingvistik xulosa va toza, izohlangan kod</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>set</b>Takrorsiz, tartibsiz; bo‘sh — <code>set()</code>, <code>{}</code> emas.</div>
+    <div><b>Tezlik</b><code>x in set</code> — o‘rtacha O(1), ro‘yxatda O(n).</div>
+    <div><b>Amallar</b>| birlashma, &amp; kesishma, − ayirma, ^ simmetrik ayirma.</div>
+    <div><b>Tozalash</b>lower() + tinish belgilarini olib tashlash; ‘ belgisi so‘z qismi.</div>
+    <div><b>Lug‘at hajmi</b><code>len(set(sozlar))</code>; TTR = turli / tokenlar.</div>
+    <div><b>Gapakslar</b>Ko‘rilgan va takror to‘plamlari bilan O(n).</div>
+    <div><b>Tartibli unikallash</b>Ko‘rilganlar to‘plami yoki <code>dict.fromkeys</code>.</div>
+    <div><b>Jakkar</b>|A∩B| / |A∪B| — matnlar o‘xshashligi.</div>
+  </div>
+</section>

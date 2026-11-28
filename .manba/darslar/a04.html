@@ -1,0 +1,640 @@
+<!--meta
+{
+  "lead": "Kompyuter matnni biz kabi «bir qarashda» o‘qimaydi — u <b>belgima-belgi</b>, siklda yuradi. Bugungi laboratoriyada siz ham shunday «skaner» yasaysiz: unli va undoshlarni, bo‘g‘inlarni, so‘z va gaplarni sanaysiz, eng uzun so‘zni topasiz, gap boshlarini bosh harfga o‘tkazasiz va yakunda <b>lotin → kirill transliteratori</b>ni yozasiz.",
+  "goals": [
+    "for va while sikllarini masala shartiga qarab tanlay olasiz",
+    "hisoblagich, yig‘uvchi, «eng katta» va bayroq (flag) andozalarini matn masalalarida qo‘llay olasiz",
+    "qo‘riqchi qiymat (sentinel) bilan noma’lum sondagi kiritishni qayta ishlay olasiz",
+    "matnni belgima-belgi qayta ishlab, o‘zbek harflarining (o‘, g‘, sh, ch) xususiyatlarini hisobga ola olasiz",
+    "holatli algoritm (so‘z ichida / tashqarisida) yordamida split() siz so‘zlarni sanay olasiz",
+    "kamida 7 ta matn bilan ishlovchi siklik dasturni mustaqil yozib, testlardan o‘tkaza olasiz"
+  ],
+  "z": "Belgima-belgi, so‘zma-so‘z",
+  "pyto": "Har bir sikldan oldin uch savol: <b>1)</b> nima ustida yuraman (belgi, so‘z, qator)? <b>2)</b> qaysi o‘zgaruvchi har qadamda o‘zgaradi? <b>3)</b> sikl qachon to‘xtaydi? Uchalasiga javob bersangiz — sikl tayyor 👾"
+}
+-->
+<div class="hook"><b class="q">«O‘qituvchi» so‘zida nechta bo‘g‘in bor — va buni kompyuter qanday biladi?</b><p>O‘zbek tilida qoida oddiy: <b>bo‘g‘inlar soni unli tovushlar soniga teng</b> (o‘-qi-tuv-chi → 4 ta unli, 4 ta bo‘g‘in). Demak, kompyuter so‘zni harfma-harf ko‘rib chiqib, unlilarni sanasa — bo‘g‘inlar sonini ham biladi. Shu birgina g‘oya — <b>sikl + hisoblagich</b> — imlo tekshiruvchilar, she’r vaznini aniqlovchi dasturlar va matn o‘qish qulayligini baholovchi formulalarning asosida yotadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Takrorlanuvchi algoritm (sikl)","d":"Bir xil amallar ketma-ketligi shart bajarilguncha yoki berilgan marta takrorlanadigan algoritm."},
+   {"t":"Iteratsiya","d":"Sikl tanasining bir marta bajarilishi. «5 ta iteratsiya» — tana 5 marta bajarildi."},
+   {"t":"Hisoblagich (counter)","d":"Shart bajarilganda 1 ga oshadigan o‘zgaruvchi: <code>soni += 1</code>. Boshlang‘ich qiymati 0."},
+   {"t":"Yig‘uvchi (accumulator)","d":"Har qadamda natija «to‘planadigan» o‘zgaruvchi: yig‘indi, yangi satr, ro‘yxat."},
+   {"t":"Qo‘riqchi qiymat (sentinel)","d":"Kiritish tugaganini bildiruvchi maxsus qiymat: masalan, «tamom» so‘zi yoki bo‘sh qator."},
+   {"t":"Bayroq (flag)","d":"Holatni eslab turuvchi mantiqiy o‘zgaruvchi: <code>soz_ichida = True</code>."},
+   {"t":"Digraf","d":"Bitta tovushni ifodalovchi ikki belgi: o‘zbek lotin yozuvida <b>sh, ch, ng, o‘, g‘</b>."},
+   {"t":"Transliteratsiya","d":"Matnni bir yozuvdan boshqasiga harfma-harf o‘girish: lotin ↔ kirill."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">Takrorlanuvchi algoritmlarni (for, while) tuzish va ularni matndagi belgi va so‘zlarni ketma-ket qayta ishlash masalalariga qo‘llash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki smartfon, shu sahifadagi brauzer Python’i (Pyodide). Ixtiyoriy: Python 3.10+, IDLE yoki VS Code; matn uchun — istalgan o‘zbekcha maqola.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va «Harf skaneri» simulyatori bilan tanishing (10 daqiqa).</li>
+    <li>4.1 va 4.2 bo‘limlaridagi namunaviy topshiriqlarni qadamma-qadam bajaring, sinov ishlarida natijani oldindan ayting.</li>
+    <li>Mustaqil topshiriqlarni (jami 7 ta) yozing va har birini 🧪 Tekshirish orqali testdan o‘tkazing.</li>
+    <li>Boss level — transliterator topshirig‘ini bajaring.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlang va Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Har bir mustaqil topshiriq uchun: shart, kod, testlar natijasi (ekran rasmi)</li>
+    <li data-pts="1">Kamida bitta topshiriqning blok-sxemasi yoki psevdokodi</li>
+    <li data-pts="1">Boss level kodi va o‘zingiz tanlagan 3 ta so‘z bilan sinov natijasi</li>
+    <li data-pts="1">Xulosa: for va while ni qaysi holatlarda tanladingiz va nega (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Qaysi siklni qachon tanlash kerak?</div>
+  <table><thead><tr><th>Vaziyat</th><th>Sikl</th><th>Matn misoli</th></tr></thead><tbody>
+    <tr><td>Har bir element bir martadan ko‘riladi</td><td><code>for x in matn</code></td><td>har bir harfni tekshirish</td></tr>
+    <tr><td>Indeks ham kerak (qo‘shni belgi, oldingi belgi)</td><td><code>for i in range(len(matn))</code></td><td>«s» dan keyin «h» kelyaptimi?</td></tr>
+    <tr><td>Qadam o‘zgaruvchan (1 yoki 2 belgiga siljish)</td><td><code>while i &lt; len(matn)</code></td><td>digraflarni bitta harf deb o‘qish</td></tr>
+    <tr><td>Takrorlar soni oldindan noma’lum</td><td><code>while True</code> + <code>break</code></td><td>«tamom» kiritilguncha so‘z o‘qish</td></tr>
+  </tbody></table></div>
+  <p>Matn masalalarining 90 foizi to‘rtta andozadan yig‘iladi:</p>
+  <pre class="code"><span class="code-cap">4 ta andoza</span>soni = <span class="tn">0</span>                         <span class="tc"># 1) HISOBLAGICH</span>
+<span class="tk">for</span> h <span class="tk">in</span> soz:
+    <span class="tk">if</span> h <span class="tk">in</span> <span class="ts">"aeiou"</span>: soni += <span class="tn">1</span>
+
+natija = <span class="ts">""</span>                      <span class="tc"># 2) YIG‘UVCHI (yangi satr yasash)</span>
+<span class="tk">for</span> h <span class="tk">in</span> soz:
+    natija = h + natija             <span class="tc">#    teskari o‘girish</span>
+
+eng = <span class="ts">""</span>                         <span class="tc"># 3) ENG KATTA / ENG KICHIK</span>
+<span class="tk">for</span> s <span class="tk">in</span> sozlar:
+    <span class="tk">if</span> <span class="tb">len</span>(s) &gt; <span class="tb">len</span>(eng): eng = s
+
+ichida = <span class="tk">False</span>                    <span class="tc"># 4) BAYROQ (holat)</span>
+<span class="tk">for</span> h <span class="tk">in</span> matn:
+    <span class="tk">if</span> h != <span class="ts">" "</span> <span class="tk">and not</span> ichida: soni += <span class="tn">1</span>
+    ichida = h != <span class="ts">" "</span></pre>
+  <div class="callout warn"><span class="ct">O‘zbek matni tuzog‘i</span><p>Python’da <code>"o‘".isalpha()</code> → <b>False</b>, chunki <code>‘</code> (U+2018) — harf emas, tinish belgisi. «o‘qituvchi» so‘zini <code>isalpha()</code> bilan tekshirsangiz, u «so‘z emas» bo‘lib chiqadi! Shuning uchun o‘zbek matnida harfni <code>h.isalpha() or h in "‘’"</code> sharti bilan aniqlaymiz. Yana bir tuzoq: klaviaturadan ko‘pincha oddiy apostrof <code>'</code> yoziladi — haqiqiy dasturda uni ham hisobga oling.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>for h in \"kitob\":</code> sikli 5 marta bajariladi.","a":true,"e":"Satrda 5 ta belgi — har biri uchun bitta iteratsiya."},
+   {"s":"<code>len(\"o‘rik\")</code> 4 ga teng.","a":false,"e":"o + ‘ + r + i + k — 5 ta belgi (harflar 4 ta)."},
+   {"s":"Noma’lum sondagi so‘zlarni «tamom» kelguncha o‘qish uchun <code>while</code> qulay.","a":true,"e":"Takrorlar soni oldindan noma’lum — while True + break yoki while shart."},
+   {"s":"<code>while i &lt; len(s):</code> siklida <code>i</code> ni oshirishni unutish xavfsiz.","a":false,"e":"Shart doim True bo‘lib qoladi — cheksiz sikl."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Takrorlanuvchi algoritmlar" data-sub="4.1-mavzu">
+  <h2>Takrorlanuvchi algoritmlar</h2>
+  <p class="lead-p">Uchta namunaviy topshiriqni qadamma-qadam yechamiz: hisoblagichli <code>for</code>, qo‘riqchi qiymatli <code>while</code> va qadami o‘zgaruvchan <code>while</code>.</p>
+
+  <h3>Namunaviy topshiriq 1 (for + hisoblagich). Bo‘g‘inlar soni</h3>
+  <p><b>Shart:</b> o‘zbekcha so‘z (kichik harflarda) kiritiladi. Undagi bo‘g‘inlar sonini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Lingvistik qoida</div><p>O‘zbek tilida har bir bo‘g‘inda bitta unli bor. Unlilar: <b>a, e, i, o, u, o‘</b>. Demak, bo‘g‘inlar = unlilar soni.</p></li>
+    <li><div class="st-title">«o‘» qanday sanaladi?</div><p>«o‘» = <code>o</code> + <code>‘</code>. Biz faqat <code>o</code> ni sanaymiz, <code>‘</code> unli emas — demak «o‘» avtomatik bir marta sanaladi. Omadimiz keldi!</p></li>
+    <li><div class="st-title">Andoza: hisoblagich</div><p><code>soni = 0</code>; har bir belgi uchun: agar u <code>"aeiou"</code> ichida bo‘lsa — <code>soni += 1</code>.</p></li>
+    <li><div class="st-title">Sinov to‘plami</div><p>«kitob» → 2; «o‘qituvchi» → 4; «g‘isht» → 1; «a» → 1.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: bo‘g‘inlar" data-stdin="o‘qituvchi" data-trace data-desc="«👣 Qadamma-qadam» bilan soni qachon oshishini kuzating. Keyin «maktab», «g‘isht» bilan sinang.">
+  <script type="text/plain" class="kod">
+soz = input()
+soni = 0
+for h in soz:
+    if h in "aeiou":
+        soni += 1
+print(soz, "—", soni, "bo‘g‘in")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2 (while + qo‘riqchi). So‘zlarni «tamom» gacha o‘qish</h3>
+  <p><b>Shart:</b> foydalanuvchi har qatorga bittadan so‘z yozadi, «tamom» so‘zi kiritishni yakunlaydi. Nechta so‘z kiritilgani va ularning o‘rtacha uzunligini chiqaring.</p>
+  <ol class="steps">
+    <li><div class="st-title">Nega while?</div><p>Nechta so‘z kelishini oldindan bilmaymiz — <code>for</code> bilan «necha marta» deb yozib bo‘lmaydi.</p></li>
+    <li><div class="st-title">Qo‘riqchi qiymat</div><p>«tamom» — so‘z emas, signal. U hisobga <b>qo‘shilmasligi</b> kerak: avval tekshiring, keyin sanang.</p></li>
+    <li><div class="st-title">Nolga bo‘lishdan saqlaning</div><p>Birinchi kiritishning o‘zi «tamom» bo‘lsa, so‘zlar soni 0 — o‘rtachani hisoblab bo‘lmaydi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: qo‘riqchi qiymat" data-stdin="kitob\ndaftar\nqalam\ntamom" data-trace>
+  <script type="text/plain" class="kod">
+soni = 0
+jami_uzunlik = 0
+while True:
+    soz = input()
+    if soz == "tamom":
+        break
+    soni += 1
+    jami_uzunlik += len(soz)
+if soni == 0:
+    print("So‘z kiritilmadi")
+else:
+    print("So‘zlar:", soni)
+    print("O‘rtacha uzunlik:", round(jami_uzunlik / soni, 2))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3 (while, o‘zgaruvchan qadam). Harflarni to‘g‘ri sanash</h3>
+  <p><b>Shart:</b> so‘zdagi <b>harflar</b> sonini o‘zbek alifbosi bo‘yicha toping: o‘, g‘, sh, ch, ng — bittadan harf.</p>
+  <ol class="steps">
+    <li><div class="st-title">Muammo</div><p><code>for</code> siklida har qadam aynan 1 belgiga siljiydi. Bizga esa ba’zan 2 belgiga sakrash kerak.</p></li>
+    <li><div class="st-title">Yechim: indeksni o‘zimiz boshqaramiz</div><p><code>i = 0</code>; <code>while i &lt; len(soz)</code>: agar <code>soz[i:i+2]</code> digraf bo‘lsa — <code>i += 2</code>, aks holda <code>i += 1</code>. Har ikki holatda <code>harflar += 1</code>.</p></li>
+    <li><div class="st-title">Chegaraviy holat</div><p><code>soz[i:i+2]</code> oxirgi belgida ham xatosiz ishlaydi — kesim chegaradan chiqsa, qisqaroq satr qaytaradi (IndexError bermaydi).</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: digraflar bilan sanash" data-stdin="shaxmatchi" data-trace data-desc="«shaxmatchi»: 10 belgi, lekin 8 harf (sh-a-x-m-a-t-ch-i). «tong» da «ng» bitta harf — 3 ta harf.">
+  <script type="text/plain" class="kod">
+DIGRAF = ["o‘", "g‘", "sh", "ch", "ng"]
+soz = input()
+i = 0
+harflar = 0
+while i < len(soz):
+    if soz[i:i+2] in DIGRAF:
+        i += 2
+    else:
+        i += 1
+    harflar += 1
+print("Belgilar:", len(soz), "| Harflar:", harflar)
+  </script></div>
+  <div class="callout info"><span class="ct">Lingvistik nozik jihat</span><p>Digraf qoidasi ham 100% ishlamaydi! Masalan, «Is’hoq» ismida s va h — alohida tovushlar, shuning uchun yozuvda ular orasiga tutuq qo‘yiladi. «ng» birikmasi ham ba’zi so‘zlarda bitta tovush emas, n va g ning yonma-yon kelishi bo‘lishi mumkin. Oddiy belgi qoidalari 100% to‘g‘ri bo‘lmaydi; aniq natija uchun lug‘at yoki bo‘g‘in qoidalari kerak. Bu — kompyuter lingvistikasining tipik muammosi.</p></div>
+
+  <h3>Simulyator: harf skaneri 👾</h3>
+  <p>Matn yozing va <b>▶ Skanerlash</b>ni bosing. Kursor belgima-belgi yuradi, o‘ng tomondagi «kod» paneli hozir qaysi shart ishlayotganini yoritadi, hisoblagichlar esa jonli o‘zgaradi. «Digraflar — bitta harf» rejimini yoqib-o‘chirib, natijalarni solishtiring.</p>
+  <div class="card" id="a04-sk">
+    <style>
+      #a04-sk textarea{width:100%;box-sizing:border-box;min-height:58px;padding:8px;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #a04-sk .a04-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+      #a04-sk .a04-g{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+      @media (max-width:700px){#a04-sk .a04-g{grid-template-columns:1fr}}
+      #a04-sk .a04-tape{font:600 1.05rem var(--f-mono);line-height:2.2;padding:8px 10px;background:var(--code-bg);color:#B8B8C8;border:2px solid var(--accent);min-height:52px;word-break:break-all}
+      #a04-sk .a04-tape span{padding:3px 1px}
+      #a04-sk .a04-tape .v{color:#FF77A8}
+      #a04-sk .a04-tape .c{color:#29ADFF}
+      #a04-sk .a04-tape .p{color:#FFA300}
+      #a04-sk .a04-tape .cur{background:#FFEC27;color:#101014!important;outline:2px solid #FFEC27}
+      #a04-sk .a04-code{font:.8rem var(--f-mono);background:var(--code-bg);color:#B8B8C8;padding:8px;border:2px solid var(--line-2);margin:0;white-space:pre}
+      #a04-sk .a04-code span{display:block;padding:0 4px}
+      #a04-sk .a04-code span.on{background:rgba(255,236,39,.22);color:#FFEC27}
+      #a04-sk .a04-hud{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+      #a04-sk .a04-hud div{padding:7px 8px;border:2px solid var(--line-2);font:700 .52rem 'Press Start 2P',monospace;line-height:1.9;color:var(--text-2)}
+      #a04-sk .a04-hud b{display:block;font-size:.95rem;color:var(--accent)}
+      #a04-sk .a04-st{margin-top:8px;font:700 .6rem 'Press Start 2P',monospace;color:#00E436}
+    </style>
+    <h4 style="margin-top:0">🕹 Harf skaneri</h4>
+    <textarea class="a04-in" aria-label="matn">Bugun o‘qituvchi yangi mavzuni tushuntirdi. Shaxmatchi do‘stim g‘alaba qozondi!</textarea>
+    <div class="a04-row">
+      <button class="btn sm primary a04-run" type="button">▶ Skanerlash</button>
+      <button class="btn sm a04-step" type="button">⏭ Bir qadam</button>
+      <button class="btn sm a04-stop" type="button">⏹ Qayta</button>
+      <label><input type="checkbox" class="a04-dg" checked> digraflar — bitta harf</label>
+      <label>tezlik <input type="range" class="a04-sp" min="20" max="500" value="160" style="vertical-align:middle"></label>
+    </div>
+    <div class="a04-g">
+      <div><div class="a04-tape"></div><div class="a04-st">HOLAT: SO‘Z TASHQARISIDA · i = 0</div>
+        <div class="a04-hud">
+          <div>BELGILAR<b class="a04-h0">0</b></div><div>HARFLAR<b class="a04-h1">0</b></div><div>UNLILAR<b class="a04-h2">0</b></div>
+          <div>UNDOSHLAR<b class="a04-h3">0</b></div><div>SO‘ZLAR<b class="a04-h4">0</b></div><div>GAPLAR<b class="a04-h5">0</b></div>
+        </div></div>
+      <pre class="a04-code"><span data-l="0">while i &lt; len(matn):</span><span data-l="1">  if digraf(matn, i):  i += 2</span><span data-l="2">  elif unli(h):        unlilar += 1</span><span data-l="3">  elif undosh(h):      undoshlar += 1</span><span data-l="4">  if harf and not ichida: sozlar += 1</span><span data-l="5">  if h in ".!?":       gaplar += 1</span><span data-l="6">  ichida = harf  # bayroq</span><span data-l="7">print(natija)</span></pre>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-sk'); if(!w) return;
+    var tape=w.querySelector('.a04-tape'), inp=w.querySelector('.a04-in'), st=w.querySelector('.a04-st'), tm=null, S;
+    var UNLI='aeiouAEIOU', DG=['o‘','g‘','sh','ch','ng','O‘','G‘','Sh','Ch','SH','CH'];
+    function harfmi(c){ return /[A-Za-zЀ-ӿ]/.test(c)||c==='‘'||c==='’'; }
+    function reset(){ if(tm){clearTimeout(tm);tm=null;} S={i:0,bel:0,har:0,un:0,und:0,soz:0,gap:0,ich:false,cls:[]}; render(-1,0,[]); hud(); st.textContent='HOLAT: SO‘Z TASHQARISIDA · i = 0'; }
+    function render(cur,len,lines){ var s=inp.value, h=''; for(var k=0;k<s.length;k++){ var c=S.cls[k]||''; if(k>=cur&&k<cur+len) c+=' cur'; var ch=s[k]==='<'?'&lt;':s[k]==='&'?'&amp;':s[k]; h+='<span class="'+c+'">'+(ch===' '?'&nbsp;':ch==='\n'?'↵':ch)+'</span>'; } tape.innerHTML=h;
+      w.querySelectorAll('.a04-code span').forEach(function(sp){ sp.className=lines.indexOf(+sp.getAttribute('data-l'))>=0?'on':''; }); }
+    function hud(){ w.querySelector('.a04-h0').textContent=S.bel; w.querySelector('.a04-h1').textContent=S.har; w.querySelector('.a04-h2').textContent=S.un; w.querySelector('.a04-h3').textContent=S.und; w.querySelector('.a04-h4').textContent=S.soz; w.querySelector('.a04-h5').textContent=S.gap; }
+    function step(){
+      var s=inp.value; if(S.i>=s.length){ render(-1,0,[7]); st.textContent='TAYYOR ✔ · sikl '+S.bel+' belgini ko‘rib chiqdi'; return false; }
+      var i=S.i, dg=w.querySelector('.a04-dg').checked, two=s.substr(i,2), L=1, lines=[0], c=s[i];
+      if(dg&&DG.indexOf(two)>=0){ L=2; lines.push(1); }
+      var harf=harfmi(c);
+      if(harf&&!(c==='‘'||c==='’')){
+        S.har++;
+        if(UNLI.indexOf(c)>=0){ S.un++; lines.push(2); for(var k=0;k<L;k++) S.cls[i+k]='v'; }
+        else { S.und++; lines.push(3); for(var k2=0;k2<L;k2++) S.cls[i+k2]='c'; }
+      } else if(!harf && !/\s/.test(c)) { S.cls[i]='p'; }
+      if(harf&&!S.ich){ S.soz++; lines.push(4); }
+      if('.!?'.indexOf(c)>=0&&(!s[i+1]||'.!?'.indexOf(s[i+1])<0)){ S.gap++; lines.push(5); }
+      S.ich=harf||(S.ich&&c==='-'); lines.push(6);
+      S.bel+=L; S.i+=L; render(i,L,lines); hud();
+      st.textContent='HOLAT: '+(S.ich?'SO‘Z ICHIDA':'SO‘Z TASHQARISIDA')+' · i = '+S.i+(L===2?' · «'+two+'» — bitta harf, i += 2':'');
+      return true;
+    }
+    function run(){ if(tm) clearTimeout(tm); (function go(){ if(step()) tm=setTimeout(go,+w.querySelector('.a04-sp').value); })(); }
+    w.querySelector('.a04-run').addEventListener('click',function(){ reset(); run(); });
+    w.querySelector('.a04-step').addEventListener('click',function(){ if(tm){clearTimeout(tm);tm=null;} step(); });
+    w.querySelector('.a04-stop').addEventListener('click',reset);
+    inp.addEventListener('input',reset); w.querySelector('.a04-dg').addEventListener('change',reset);
+    reset();
+  })();
+  </script>
+  <p>E’tibor bering: «Belgilar» doim <code>len(matn)</code> ga teng, «Harflar» esa digraf rejimida ancha kam — ikki belgili harf bitta qadamda o‘tiladi va bitta harf sanaladi, tutuq belgisi (‘) esa alohida sanalmaydi. Rejimni o‘chirib, «Harflar» va «Undoshlar» qanday o‘zgarishini ko‘ring.</p>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"range va len","task":"<pre class=\"code\">s = \"olma\"\nfor i in range(len(s) - 1):\n    print(s[i] + s[i+1], end=\" \")</pre>","predict":{"q":"Nima chiqadi?","o":["ol lm ma ","o l m a ","ol lm ma a ","IndexError"],"a":0},"result":"<code>ol lm ma </code>","why":"range(3) → i = 0, 1, 2; har qadamda qo‘shni ikki harf — bu <b>harf bigramlari</b>.","more":"Agar range(len(s)) bo‘lsa, oxirgi qadamda s[4] → IndexError."},
+   {"t":"Yig‘uvchi satr","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Natija?","o":["True","False","Xato","non"],"a":0},"result":"<code>True</code>","why":"Har harf natijaning boshiga qo‘shiladi — so‘z teskari o‘giriladi. «non» — palindrom.","more":""},
+   {"t":"break va else","task":"<pre class=\"code\">for h in \"kitob\":\n    if h == \"x\":\n        print(\"bor\")\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"Nima chiqadi?","o":["yo‘q","bor","Hech narsa","Xato"],"a":0},"result":"<code>yo‘q</code>","why":"for…else: else bloki sikl <b>break siz</b> tugaganda bajariladi.","more":"Bu «izlash, topilmasa — xabar» andozasining qisqa yozuvi."},
+   {"t":"continue","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘qish\":\n    if h == \"‘\":\n        continue\n    soni += 1\nprint(soni)</pre>","predict":{"q":"Nima chiqadi?","o":["5","6","4","3"],"a":0},"result":"<code>5</code>","why":"6 ta belgidan tutuq belgisi o‘tkazib yuborildi (continue). Lekin harflar soni 4 (o‘-q-i-sh) — «sh» ni hisobga olmadik!","more":""}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="So‘z va belgilarni qayta ishlash" data-sub="4.2-mavzu">
+  <h2>Matndagi so‘z va belgilarni ketma-ket qayta ishlash</h2>
+  <p class="lead-p">Endi bitta so‘zdan butun matnga o‘tamiz. Ikkita namunaviy topshiriq: <code>split()</code> siz so‘zlarni sanash (holatli algoritm) va gap boshlarini bosh harfga o‘tkazish (bayroq).</p>
+
+  <h3>Namunaviy topshiriq 4 (bayroq). split() siz so‘zlarni sanash</h3>
+  <p><b>Shart:</b> qatorda so‘zlar bir yoki bir nechta bo‘sh joy bilan ajratilgan (boshida va oxirida ham bo‘sh joy bo‘lishi mumkin). So‘zlar sonini <code>split()</code> ishlatmasdan toping.</p>
+  <ol class="steps">
+    <li><div class="st-title">Bo‘sh joylarni sanash yetmaydi</div><p>«men&nbsp;&nbsp;&nbsp;kitob» da 3 ta bo‘sh joy, lekin 2 ta so‘z. Bo‘sh joylar soni + 1 formulasi faqat «toza» matnda ishlaydi.</p></li>
+    <li><div class="st-title">Holat g‘oyasi</div><p>Biz har doim ikki holatdan birida turamiz: <b>so‘z ichida</b> yoki <b>so‘z tashqarisida</b>. Tashqaridan ichkariga o‘tish lahzasi — yangi so‘z boshlanishi.</p></li>
+    <li><div class="st-title">Algoritm</div><p><code>ichida = False</code>; har bir belgi uchun: belgi bo‘sh joy emas va <code>not ichida</code> bo‘lsa — <code>soni += 1</code>; so‘ng <code>ichida = (belgi != " ")</code>.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 4: holatli algoritm" data-stdin="   men   kitob  o‘qiyman " data-trace>
+  <script type="text/plain" class="kod">
+matn = input()
+soni = 0
+ichida = False
+for h in matn:
+    if h != " " and not ichida:
+        soni += 1
+    ichida = h != " "
+print("So‘zlar:", soni)
+print("Tekshiruv (split):", len(matn.split()))
+  </script></div>
+  <div class="callout tip"><span class="ct">Nega split() bor ekan, buni bilish kerak?</span><p>Chunki haqiqiy tokenizatorlar aynan shunday — <b>holatlar mashinasi</b> (chekli avtomat) asosida ishlaydi: «son ichida», «so‘z ichida», «URL ichida», «qo‘shtirnoq ichida»… 14-ma’ruzada chekli avtomatlarni to‘liq o‘rganasiz — bugungi bayroq ularning eng kichik namunasi.</p></div>
+
+  <h3>Namunaviy topshiriq 5 (bayroq). Gap boshini bosh harfga o‘tkazish</h3>
+  <p><b>Shart:</b> barcha harflari kichik matn kiritiladi. Har bir gapning birinchi harfini katta harfga o‘tkazing. Gap «.», «!», «?» bilan tugaydi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Bayroq: «keyingi harf katta bo‘lsin»</div><p>Matn boshida <code>katta = True</code>. Gap oxiri belgisi kelsa — yana <code>True</code>.</p></li>
+    <li><div class="st-title">Bayroqni nima «sarflaydi»?</div><p>Bo‘sh joy emas, balki gapning <b>birinchi ko‘rinadigan belgisi</b>. U harf bo‘lsa — katta qilinadi; raqam bo‘lsa («2026-yil…») — o‘zgarmaydi, lekin bayroq baribir o‘chadi. Aks holda «2026-Yil» chiqib qoladi.</p></li>
+    <li><div class="st-title">«o‘» bilan boshlansa?</div><p><code>"o".upper()</code> → «O», keyingi «‘» o‘zgarmaydi — «O‘qituvchi». Hammasi to‘g‘ri.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 5: gap boshlari" data-stdin="bugun dars bor. o‘qituvchi keldimi? ha, keldi!" data-trace>
+  <script type="text/plain" class="kod">
+matn = input()
+natija = ""
+katta = True
+for h in matn:
+    if katta and h != " ":
+        h = h.upper()          # raqam va belgilar upper() dan o‘zgarmaydi
+        katta = False
+    if h in ".!?":
+        katta = True
+    natija += h
+print(natija)
+  </script></div>
+
+  <h3>Laboratoriya: matn «rentgeni»</h3>
+  <p>Quyidagi dastur bitta sikl bilan matnning bir nechta ko‘rsatkichini hisoblaydi va so‘zlar uzunligi bo‘yicha «gistogramma» chizadi. O‘z matningizni (masalan, sevimli she’ringizdan parcha) qo‘yib ko‘ring.</p>
+  <div class="w-py" data-title="Matn rentgeni" data-rows="18" data-desc="matn o‘zgaruvchisiga istalgan o‘zbekcha matnni yozing.">
+  <script type="text/plain" class="kod">
+matn = """Ona tilim — onam allasi, dilimning nuri.
+Uni asrash — har birimizning burchimiz!"""
+
+UNLI = "aeiouAEIOU"
+harflar = unlilar = gaplar = 0
+sozlar = []
+joriy = ""
+for h in matn + " ":
+    if h.isalpha() or h in "‘’":
+        joriy += h
+        if h.isalpha():
+            harflar += 1
+            if h in UNLI:
+                unlilar += 1
+    else:
+        if joriy:
+            sozlar.append(joriy)
+            joriy = ""
+        if h in ".!?":
+            gaplar += 1
+
+print("Belgilar :", len(matn))
+print("Harflar  :", harflar, "| unlilar:", unlilar, "| undoshlar:", harflar - unlilar)
+print("So‘zlar  :", len(sozlar), "| gaplar:", gaplar)
+eng = ""
+for s in sozlar:
+    if len(s) > len(eng):
+        eng = s
+print("Eng uzun :", eng)
+print("Uzunliklar gistogrammasi:")
+for n in range(1, len(eng) + 1):
+    k = 0
+    for s in sozlar:
+        if len(s) == n:
+            k += 1
+    if k:
+        print(f"{n:>2} belgi | " + "█" * k + f" {k}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. Har birida 🧪 Tekshirish chegaraviy holatlarni ham sinaydi.</p>
+
+  <div class="w-py" data-title="1. Unlilar va undoshlar" data-desc="Kichik harflardagi bitta so‘z kiritiladi (o‘, g‘ bo‘lishi mumkin). «Unlilar: U» va «Undoshlar: D» ni chiqaring. Digraflarni bitta harf deb sanash shart emas; tutuq belgisi (‘) hech qaysiga kirmaydi." data-stdin="kitob">
+  <script type="text/plain" class="kod">
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"Unlilar: 2\nUndoshlar: 3"},{"in":"o‘qituvchi","out":"Unlilar: 4\nUndoshlar: 5","nom":"o‘ va ch bilan"},{"in":"g‘isht","out":"Unlilar: 1\nUndoshlar: 4","nom":"g‘ va sh"},{"in":"a","out":"Unlilar: 1\nUndoshlar: 0"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+unli = undosh = 0
+for h in soz:
+    if h in "aeiou":
+        unli += 1
+    elif h.isalpha():
+        undosh += 1
+print("Unlilar:", unli)
+print("Undoshlar:", undosh)
+  </script></div>
+
+  <div class="w-py" data-title="2. Gapdagi bo‘g‘inlar" data-desc="Kichik harflardagi gap kiritiladi. Har bir so‘z uchun alohida qatorda «so‘z — K» (K — bo‘g‘inlar soni) chiqaring, oxirida «Jami: N»." data-stdin="men kitob o‘qiyman">
+  <script type="text/plain" class="kod">
+gap = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman","out":"men — 1\nkitob — 2\no‘qiyman — 3\nJami: 6"},{"in":"universitet","out":"universitet — 5\nJami: 5"},{"in":"ona tili","out":"ona — 2\ntili — 2\nJami: 4"}]</script>
+  <script type="text/plain" class="yechim">
+gap = input()
+jami = 0
+for soz in gap.split():
+    k = 0
+    for h in soz:
+        if h in "aeiou":
+            k += 1
+    print(soz, "—", k)
+    jami += k
+print("Jami:", jami)
+  </script></div>
+
+  <div class="w-py" data-title="3. «tamom» gacha" data-desc="Har qatorda bittadan so‘z kiritiladi, «tamom» — oxiri. «Soni: N» va «Eng uzun: …» (teng bo‘lsa — birinchisi) chiqaring. Birorta so‘z kiritilmasa — «So‘z kiritilmadi»." data-stdin="olma\nanor\nuzum\nshaftoli\ntamom">
+  <script type="text/plain" class="kod">
+# while True va break dan foydalaning
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma\nanor\nuzum\nshaftoli\ntamom","out":"Soni: 4\nEng uzun: shaftoli"},{"in":"tamom","out":"So‘z kiritilmadi","nom":"darhol tamom"},{"in":"non\nsuv\ntamom","out":"Soni: 2\nEng uzun: non","nom":"teng uzunlik — birinchisi"}]</script>
+  <script type="text/plain" class="yechim">
+soni = 0
+eng = ""
+while True:
+    s = input()
+    if s == "tamom":
+        break
+    soni += 1
+    if len(s) > len(eng):
+        eng = s
+if soni == 0:
+    print("So‘z kiritilmadi")
+else:
+    print("Soni:", soni)
+    print("Eng uzun:", eng)
+  </script></div>
+
+  <div class="w-py" data-title="4. Ortiqcha bo‘sh joylar" data-desc="Qator kiritiladi: so‘zlar orasida bir nechta bo‘sh joy, boshida va oxirida ham bo‘sh joy bo‘lishi mumkin. Har ikki so‘z orasida aynan bitta bo‘sh joy qoldirib chiqaring, keyingi qatorda «So‘zlar: N». split() va join() ishlatmang — belgima-belgi yuring." data-stdin="  men   kitob   o‘qiyman ">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"  men   kitob   o‘qiyman ","out":"men kitob o‘qiyman\nSo‘zlar: 3"},{"in":"salom","out":"salom\nSo‘zlar: 1"},{"in":"a  b","out":"a b\nSo‘zlar: 2"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+natija = ""
+soni = 0
+ichida = False
+for h in matn:
+    if h != " ":
+        if not ichida:
+            soni += 1
+            if natija:
+                natija += " "
+        natija += h
+        ichida = True
+    else:
+        ichida = False
+print(natija)
+print("So‘zlar:", soni)
+  </script></div>
+
+  <div class="w-py" data-title="5. Gap boshlari" data-desc="Kichik harflardagi matn kiritiladi. Har bir gapning (matn boshi va «.», «!», «?» dan keyingi) birinchi ko‘rinadigan belgisi harf bo‘lsa, uni katta qiling. Keyingi qatorda «Gaplar: N» — tugash belgilari soni (ketma-ket «...» bitta gap)." data-stdin="bugun dars bor. o‘qituvchi keldimi? ha, keldi!">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"bugun dars bor. o‘qituvchi keldimi? ha, keldi!","out":"Bugun dars bor. O‘qituvchi keldimi? Ha, keldi!\nGaplar: 3"},{"in":"kutdim... keldi.","out":"Kutdim... Keldi.\nGaplar: 2","nom":"ko‘p nuqta"},{"in":"2026-yil. yangi yil!","out":"2026-yil. Yangi yil!\nGaplar: 2","nom":"raqam bilan boshlanadi"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+natija = ""
+katta = True
+gaplar = 0
+for i in range(len(matn)):
+    h = matn[i]
+    if katta and h != " ":
+        h = h.upper()
+        katta = False
+    if h in ".!?":
+        katta = True
+        if i + 1 == len(matn) or matn[i + 1] not in ".!?":
+            gaplar += 1
+    natija += h
+print(natija)
+print("Gaplar:", gaplar)
+  </script></div>
+
+  <div class="w-py" data-title="6. Belgilar statistikasi" data-desc="Qator kiritiladi. To‘rt qatorda chiqaring: «Harflar: …» (isalpha() yoki ‘ ’ belgilari), «Raqamlar: …», «Bo‘sh joylar: …», «Boshqa: …»." data-stdin="2026-yil, o‘quv yili!">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2026-yil, o‘quv yili!","out":"Harflar: 12\nRaqamlar: 4\nBo‘sh joylar: 2\nBoshqa: 3"},{"in":"Salom","out":"Harflar: 5\nRaqamlar: 0\nBo‘sh joylar: 0\nBoshqa: 0"},{"in":"1 + 2 = 3","out":"Harflar: 0\nRaqamlar: 3\nBo‘sh joylar: 4\nBoshqa: 2"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+h = r = b = q = 0
+for c in matn:
+    if c.isalpha() or c in "‘’":
+        h += 1
+    elif c.isdigit():
+        r += 1
+    elif c == " ":
+        b += 1
+    else:
+        q += 1
+print("Harflar:", h)
+print("Raqamlar:", r)
+print("Bo‘sh joylar:", b)
+print("Boshqa:", q)
+  </script></div>
+
+  <div class="w-py" data-title="7. Eng ko‘p uchragan harf" data-desc="Kichik harflardagi matn kiritiladi. Faqat a–z lotin harflarini hisobga olib, eng ko‘p uchragan harfni «harf: soni» ko‘rinishida chiqaring. Bir nechta bo‘lsa — alifboda birinchisi. Lug‘at (dict) ishlatmasdan, ichma-ich sikl bilan yeching." data-stdin="kitob kitob daftar">
+  <script type="text/plain" class="kod">
+matn = input()
+for harf in "abcdefghijklmnopqrstuvwxyz":
+    pass  # shu harf matnda necha marta uchraydi?
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob kitob daftar","out":"t: 3"},{"in":"ona tili","out":"i: 2","nom":"tenglik — alifbo bo‘yicha"},{"in":"o‘zbekiston","out":"o: 2"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+eng_harf = ""
+eng_soni = 0
+for harf in "abcdefghijklmnopqrstuvwxyz":
+    k = 0
+    for c in matn:
+        if c == harf:
+            k += 1
+    if k > eng_soni:
+        eng_soni = k
+        eng_harf = harf
+print(f"{eng_harf}: {eng_soni}")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>while i &lt; len(s):</code> ichida <code>i</code> oshirilmaydi</td><td>cheksiz sikl, dastur «qotadi»</td><td>har tarmoqda <code>i += …</code> borligini tekshiring</td></tr>
+    <tr><td><code>for i in range(len(s)): s[i+1]</code></td><td>oxirgi qadamda IndexError</td><td><code>range(len(s) - 1)</code> yoki kesim <code>s[i:i+2]</code></td></tr>
+    <tr><td>Hisoblagich sikl <b>ichida</b> nolga tenglanadi</td><td>natija doim 0 yoki 1</td><td><code>soni = 0</code> — sikldan oldin</td></tr>
+    <tr><td>Qo‘riqchi qiymat hisobga qo‘shiladi</td><td>«tamom» ham so‘z sifatida sanaladi</td><td>avval <code>if s == "tamom": break</code>, keyin sanash</td></tr>
+    <tr><td><code>soz.isalpha()</code> bilan «o‘rik» ni tekshirish</td><td>False — ‘ harf emas</td><td><code>all(h.isalpha() or h in "‘’" for h in soz)</code></td></tr>
+    <tr><td>Bo‘sh joylar soni + 1 = so‘zlar soni</td><td>ortiqcha bo‘sh joyda xato</td><td>holatli algoritm yoki <code>split()</code></td></tr>
+    <tr><td>Satrni siklda «o‘zgartirish»: <code>s[i] = "A"</code></td><td>TypeError — satr o‘zgarmas</td><td>yangi satr yig‘ing: <code>natija += …</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: eng uzun so‘z" data-desc="Gap kiritiladi (tinish belgisiz). Dastur eng uzun so‘zni va uning uzunligini «so‘z (N)» ko‘rinishida chiqarishi kerak; teng bo‘lsa — birinchisi. Dasturda 3 ta xato bor." data-stdin="men kitob o‘qishni yaxshi ko‘raman">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+for s in sozlar:
+    eng = ""
+    if len(s) >= len(eng):
+        eng = s
+print(eng + " (" + len(eng) + ")")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qishni yaxshi ko‘raman","out":"o‘qishni (8)"},{"in":"non suv","out":"non (3)","nom":"teng — birinchisi"},{"in":"a","out":"a (1)"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+eng = ""
+for s in sozlar:
+    if len(s) > len(eng):
+        eng = s
+print(eng + " (" + str(len(eng)) + ")")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: lotin → kirill transliteratori</h3>
+    <p>O‘zbekistonda ikki yozuv yonma-yon yashaydi: ko‘plab kitoblar, gazetalar va eski hujjatlar kirill yozuvida. Transliterator — kompyuter lingvistining eng birinchi «qurollari»dan biri. Kichik harflardagi lotincha matn kiritiladi; uni kirill yozuviga o‘giring. <span class="xp">+60 XP</span></p>
+    <div class="table-wrap"><div class="cap">Qoidalar (soddalashtirilgan)</div>
+    <table><thead><tr><th>Lotin</th><th>Kirill</th><th>Izoh</th></tr></thead><tbody>
+      <tr><td>o‘, g‘, sh, ch</td><td>ў, ғ, ш, ч</td><td>ikki belgi → bitta harf</td></tr>
+      <tr><td>ya, yo, yu, ye</td><td>я, ё, ю, е</td><td>lekin <b>yo‘</b> → йў («yo‘l» → «йўл»)!</td></tr>
+      <tr><td>e (so‘z boshida)</td><td>э</td><td>«ertalab» → «эрталаб»; so‘z ichida e → е</td></tr>
+      <tr><td>’ (tutuq)</td><td>ъ</td><td>«ma’no» → «маъно»</td></tr>
+      <tr><td>a b d e f g h i j k l m n o p q r s t u v x y z</td><td>а б д е ф г ҳ и ж к л м н о п қ р с т у в х й з</td><td>qolgan harflar birma-bir; bo‘sh joy va tinish belgilari o‘zgarmaydi</td></tr>
+    </tbody></table></div>
+    <p><b>Maslahat:</b> <code>while</code> siklida indeksni o‘zingiz boshqaring. Avval 3 belgilik holatni (<code>y</code> + <code>o‘</code>), keyin 2 belgilik birikmalarni, so‘ng bitta belgini tekshiring. «So‘z boshi» — <code>i == 0</code> yoki oldingi belgi bo‘sh joy.</p>
+    <div class="w-py" data-title="Transliterator" data-stdin="yangi yo‘l" data-rows="18">
+    <script type="text/plain" class="kod">
+BIR = {"a":"а","b":"б","d":"д","e":"е","f":"ф","g":"г","h":"ҳ","i":"и","j":"ж","k":"к",
+       "l":"л","m":"м","n":"н","o":"о","p":"п","q":"қ","r":"р","s":"с","t":"т","u":"у",
+       "v":"в","x":"х","y":"й","z":"з","’":"ъ"}
+IKKI = {"o‘":"ў","g‘":"ғ","sh":"ш","ch":"ч","ya":"я","yo":"ё","yu":"ю","ye":"е"}
+matn = input()
+natija = ""
+i = 0
+# while siklini yozing
+print(natija)
+    </script>
+    <script type="application/json" class="testlar">[{"in":"yangi yo‘l","out":"янги йўл","nom":"ya va yo‘"},{"in":"shahar choyxonasi","out":"шаҳар чойхонаси"},{"in":"ertalab g‘isht","out":"эрталаб ғишт","nom":"so‘z boshidagi e"},{"in":"ma’no yer yulduz yozuv","out":"маъно ер юлдуз ёзув"},{"in":"tong, o‘rtoq!","out":"тонг, ўртоқ!","nom":"tinish belgilari"},{"in":"mehmon keldi","out":"меҳмон келди","nom":"so‘z ichidagi e"}]</script>
+    <script type="text/plain" class="yechim">
+BIR = {"a":"а","b":"б","d":"д","e":"е","f":"ф","g":"г","h":"ҳ","i":"и","j":"ж","k":"к",
+       "l":"л","m":"м","n":"н","o":"о","p":"п","q":"қ","r":"р","s":"с","t":"т","u":"у",
+       "v":"в","x":"х","y":"й","z":"з","’":"ъ"}
+IKKI = {"o‘":"ў","g‘":"ғ","sh":"ш","ch":"ч","ya":"я","yo":"ё","yu":"ю","ye":"е"}
+matn = input()
+natija = ""
+i = 0
+while i < len(matn):
+    if matn[i:i+3] == "yo‘":
+        natija += "йў"
+        i += 3
+    elif matn[i:i+2] in IKKI:
+        natija += IKKI[matn[i:i+2]]
+        i += 2
+    elif matn[i] == "e" and (i == 0 or matn[i-1] == " "):
+        natija += "э"
+        i += 1
+    else:
+        natija += BIR.get(matn[i], matn[i])
+        i += 1
+print(natija)
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Takrorlar soni oldindan noma’lum bo‘lsa (masalan, «tamom» kiritilguncha), qaysi sikl mos?","o":["while (yoki while True + break)","for i in range(10)","for h in matn","Sikl kerak emas"],"a":0,"e":"while shart bajarilguncha takrorlanadi; qo‘riqchi kelganda break."},
+   {"q":"<code>soni = 0</code> qatori qayerda turishi kerak?","o":["Sikldan oldin","Sikl ichida, boshida","Sikldan keyin","Farqi yo‘q"],"a":0,"e":"Sikl ichida bo‘lsa, har iteratsiyada nolga tushadi."},
+   {"q":"O‘zbek so‘zidagi bo‘g‘inlar sonini qanday topish mumkin?","o":["Unlilar (a, e, i, o, u, o‘) sonini sanab","Undoshlarni sanab","len(soz) // 2","Bo‘sh joylarni sanab"],"a":0,"e":"O‘zbek tilida har bo‘g‘inda bitta unli bor."},
+   {"q":"«shaxmat» so‘zida nechta belgi va nechta harf bor?","o":["7 belgi, 6 harf","7 belgi, 7 harf","6 belgi, 6 harf","6 belgi, 5 harf"],"a":0,"e":"s-h-a-x-m-a-t — 7 belgi; sh-a-x-m-a-t — 6 harf."},
+   {"q":"Holatli algoritmda yangi so‘z qachon sanaladi?","o":["So‘z tashqarisidan so‘z ichiga o‘tilganda","Har bir bo‘sh joyda","Har bir harfda","Matn oxirida"],"a":0,"e":"Bayroq False → True ga o‘tgan lahza — yangi so‘z boshi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Takrorlanuvchi algoritm nima? Uning qanday turlari bor?</summary><p>Amallar ketma-ketligi bir necha marta bajariladigan algoritm. Parametrli (takrorlar soni ma’lum — for) va shartli (shart bajarilguncha — while; old shartli va keyin shartli) turlari bor.</p></details>
+    <details class="qa"><summary>for va while ni qaysi holatlarda tanlaysiz?</summary><p>Har bir element bir martadan ko‘rilsa yoki takrorlar soni ma’lum bo‘lsa — for; soni noma’lum yoki qadam o‘zgaruvchan bo‘lsa — while.</p></details>
+    <details class="qa"><summary>Hisoblagich va yig‘uvchi o‘zgaruvchilarning farqi nimada?</summary><p>Hisoblagich shart bajarilganda 1 ga oshadi (necha marta?); yig‘uvchi har qadamda qiymatni to‘playdi (yig‘indi, yangi satr, ro‘yxat).</p></details>
+    <details class="qa"><summary>Qo‘riqchi qiymat nima va u bilan ishlashda qanday xato uchraydi?</summary><p>Kiritish tugaganini bildiruvchi maxsus qiymat. Tipik xato — uni ham oddiy ma’lumot sifatida hisobga qo‘shib yuborish.</p></details>
+    <details class="qa"><summary>Nega o‘zbek matnida <code>len(soz)</code> harflar sonini bermaydi?</summary><p>o‘, g‘ — ikki belgidan (harf + ‘), sh, ch, ng — ikki harfli digraflar. len() belgilarni sanaydi, harflarni emas.</p></details>
+    <details class="qa"><summary>Digraflarni bitta harf sifatida o‘qish uchun nega while kerak?</summary><p>Qadam o‘zgaruvchan: digrafda indeks 2 ga, oddiy harfda 1 ga siljiydi. for siklida qadam doim 1.</p></details>
+    <details class="qa"><summary>split() siz so‘zlarni sanash algoritmini tushuntiring.</summary><p>«so‘z ichida» bayrog‘i bilan: bo‘sh joy bo‘lmagan belgi kelib, bayroq False bo‘lsa — yangi so‘z; har qadamda bayroq = belgi bo‘sh joy emasmi.</p></details>
+    <details class="qa"><summary>Transliteratsiyada qanday chegaraviy holatlar bor?</summary><p>Digraflar (sh, ch, o‘, g‘), «yo‘» birikmasi (yo + ‘ emas, y + o‘), so‘z boshidagi e (э), tutuq belgisi (ъ), «s+h» alohida o‘qiladigan so‘zlar.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Matndan gaplar va so‘zlarni avtomatik ajratish algoritmlari»</b> (6 soat). Variantingiz bo‘yicha siklik dastur yozing (<code>split()</code> va tayyor kutubxonalarsiz — belgima-belgi), blok-sxemasini chizing va kamida 5 ta test bilan sinang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Matndagi gaplarni ajratib, har birini alohida qatorda raqamlab chiqaring («1) …», «2) …»).",
+   "Matndagi har bir so‘zning bo‘g‘inlar sonini topib, eng ko‘p bo‘g‘inli so‘zni chiqaring.",
+   "Matndagi so‘zlarni ajratib, ulardan faqat bosh harf bilan boshlanadiganlarini (atoqli otlar nomzodlari) chiqaring.",
+   "Gapdagi har bir so‘zni teskari o‘giring, so‘zlar tartibi va bo‘sh joylar saqlansin.",
+   "Matnda ketma-ket kelgan bir xil so‘zlarni («kitob kitob») toping va bittasini olib tashlang.",
+   "Matndagi raqamlar ketma-ketligini (sonlarni) ajratib, ularning yig‘indisini chiqaring.",
+   "Kirill → lotin transliteratori (ў → o‘, ғ → g‘, ш → sh, ч → ch, я → ya, ё → yo, ю → yu, ъ → ’, э → e).",
+   "Matndagi har bir gapdagi so‘zlar sonini va o‘rtacha gap uzunligini (so‘zlarda) toping.",
+   "So‘zni bo‘g‘inlarga ajrating (soddalashtirilgan qoida: unlidan keyin bitta undosh bo‘lsa — undosh keyingi bo‘g‘inga o‘tadi).",
+   "Matndagi qo‘shtirnoq («…») ichidagi barcha iqtiboslarni ajratib chiqaring.",
+   "Matndagi so‘zlarni ajratib, har bir so‘zning birinchi va oxirgi harfini almashtiring.",
+   "Matndagi barcha so‘zlardan faqat unlilar bilan tugaydiganlarini sanang va ro‘yxatini chiqaring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur to‘g‘ri ishlaydi, kamida 5 ta test bilan sinalgan</td><td>2</td></tr>
+    <tr><td>Belgima-belgi qayta ishlash (split/kutubxonasiz), o‘zbek harflari hisobga olingan</td><td>1</td></tr>
+    <tr><td>Blok-sxema kod bilan mos</td><td>1</td></tr>
+    <tr><td>Chegaraviy holatlar (bo‘sh matn, ortiqcha bo‘sh joylar, tinish belgilari) va izohlar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Sikl tanlash</b>Har element bir marta — for; soni noma’lum yoki qadam o‘zgaruvchan — while.</div>
+    <div><b>4 andoza</b>Hisoblagich, yig‘uvchi, eng katta/kichik, bayroq — matn masalalarining asosi.</div>
+    <div><b>Qo‘riqchi</b>Avval tekshir, keyin hisobla; bo‘sh kiritishda nolga bo‘lmang.</div>
+    <div><b>Belgi ≠ harf</b>o‘, g‘, sh, ch, ng — ikki belgi, bitta harf; ‘ — isalpha() emas.</div>
+    <div><b>Bo‘g‘in</b>O‘zbek tilida bo‘g‘inlar soni = unlilar soni.</div>
+    <div><b>Holat</b>«So‘z ichida / tashqarisida» bayrog‘i — split() siz tokenizatsiya.</div>
+    <div><b>Transliteratsiya</b>Uzunroq birikmani birinchi tekshiring: yo‘ → ye/ya/sh… → bitta harf.</div>
+  </div>
+</section>

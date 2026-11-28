@@ -1,0 +1,691 @@
+<!--meta
+{
+  "lead": "Telefoningizda «kitbo» deb yozdingiz — klaviatura bir zumda «kitob» deb tuzatdi. Google «Ehtimol, siz … demoqchimisiz?» deydi. Bu «sehr»ning nomi — <b>dinamik dasturlash</b> va uning eng mashhur lingvistik ilovasi — <b>Levenshtein masofasi</b>. Bugun DP ning to‘rt qadamli retseptini o‘rganasiz, «#andijonbahori» heshtegini so‘zlarga ajratasiz, ikki so‘z o‘xshashligi jadvalini arkada-ekranda katakma-katak to‘ldirasiz va o‘zbek tili uchun kichik imlo tuzatuvchi yozasiz.",
+  "goals": [
+    "dinamik dasturlashning ikki shartini (optimal quyi tuzilma, ustma-ust tushuvchi quyi masalalar) misollar bilan tushuntira olasiz",
+    "memoizatsiya (yuqoridan pastga) va tabulyatsiya (pastdan yuqoriga) usullarida DP yechim yoza olasiz",
+    "lug‘at asosida bo‘shliqsiz matnni so‘zlarga ajratish (word break) masalasini DP bilan yecha olasiz",
+    "eng uzun umumiy qism ketma-ketlik (LCS) va Levenshtein masofasi jadvalini qo‘lda va Python’da to‘ldira olasiz",
+    "jadvaldan orqaga yurib, tahrirlash amallari ketma-ketligini (almashtirish, o‘chirish, qo‘shish) tiklay olasiz",
+    "o‘zbek harflarini (o‘, g‘, sh, ch) hisobga olib so‘zlar o‘xshashlik foizini hisoblab, fuzzy qidiruv va imlo tuzatuvchi yarata olasiz"
+  ],
+  "z": "Bir marta hisobla — jadvalda sakla",
+  "pyto": "DP ning oltin qoidasi: <b>bir xil savolni ikki marta yechma</b>. Javobni jadvalga yoz va keyingi safar jadvaldan ol. Bugungi barcha topshiriqlarda avval «jadvalning har bir katagi nimani bildiradi?» degan savolga javob bering — qolgani o‘zi kelib chiqadi."
+}
+-->
+<div class="hook"><b class="q">«kitbo», «kitop», «ketob» — qaysi biri «kitob»ga eng yaqin?</b><p>Ko‘z bilan qarasangiz, uchalasi ham yaqin. Kompyuterga esa aniq <b>son</b> kerak: «kitop» → «kitob» uchun 1 ta harfni almashtirish yetarli, «kitbo» uchun esa 2 ta (yoki bitta o‘rin almashtirish). Bu sonni topish uchun ikki so‘zning barcha mumkin bo‘lgan tahrirlash yo‘llarini ko‘rib chiqish kerakdek tuyuladi — ular soni astronomik. Dinamik dasturlash esa javobni kichik jadvalni to‘ldirish orqali <b>n·m qadamda</b> topadi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Dinamik dasturlash (DP)","d":"Masalani kichik quyi masalalarga bo‘lib, har birini <b>bir marta</b> yechib, natijasini jadvalda saqlash orqali yechish usuli (R. Bellman, 1950-yillar)."},
+   {"t":"Optimal quyi tuzilma","d":"Masalaning optimal yechimi quyi masalalarning optimal yechimlaridan tuziladi. Masalan, eng qisqa tahrir yo‘li qisqaroq prefikslar uchun eng qisqa yo‘llardan quriladi."},
+   {"t":"Ustma-ust tushuvchi quyi masalalar","d":"Bir xil quyi masala ko‘p marta uchraydi. Oddiy rekursiya ularni qayta-qayta yechadi; DP esa bir marta."},
+   {"t":"Memoizatsiya (yuqoridan pastga)","d":"Rekursiv funksiya + natijalar lug‘ati (kesh). Javob avval keshdan qidiriladi. Python’da: <code>@lru_cache</code>."},
+   {"t":"Tabulyatsiya (pastdan yuqoriga)","d":"Jadval eng kichik quyi masalalardan boshlab tartib bilan to‘ldiriladi. Rekursiya va stek kerak emas."},
+   {"t":"Levenshtein masofasi","d":"Bir satrni ikkinchisiga aylantiruvchi qo‘shish, o‘chirish va almashtirish amallarining minimal soni (V. Levenshtein, 1965)."},
+   {"t":"LCS","d":"Longest Common Subsequence — ikki satrdagi eng uzun umumiy qism ketma-ketlik (belgilar tartibi saqlanadi, lekin ketma-ket bo‘lishi shart emas)."},
+   {"t":"Fuzzy qidiruv","d":"«Taxminiy» qidiruv: lug‘atdan so‘rovga aynan teng emas, balki masofasi kichik (masalan, ≤ 2) bo‘lgan so‘zlarni topish."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Tartib">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">Dinamik dasturlash usullarini (memoizatsiya, tabulyatsiya) o‘zlashtirish va ular yordamida ikki so‘z o‘rtasidagi o‘xshashlikni (LCS, Levenshtein, Damerau masofalari) aniqlovchi, elektron lug‘atda fuzzy qidiruv bajaruvchi dasturlar yaratish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter (yoki smartfon), zamonaviy brauzer; ushbu sahifadagi Python muhiti. Ixtiyoriy: Python 3.10+, <code>functools.lru_cache</code>, qog‘oz va qalam (jadvalni qo‘lda to‘ldirish uchun).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">DP retseptini takrorlang</div><p>Nazariy eslatmadagi 4 qadam va Fibonachchi misoli.</p></li>
+    <li><div class="st-title">Namunaviy topshiriqlar</div><p>Memoizatsiya, so‘zlarga ajratish, LCS — har birini 👣 bilan kuzating.</p></li>
+    <li><div class="st-title">Levenshtein jadvalini qo‘lda to‘ldiring</div><p>«kitob» → «ketop» jadvalini daftarda to‘ldirib, keyin DP-arkadada tekshiring.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar va Boss level</div><p>🧪 Tekshirish orqali topshiring.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi shakl bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: ish nomi, talaba F.I.Sh., guruh, sana.</li>
+    <li data-pts="1">DP ning 4 qadami: holat, o‘tish formulasi, boshlang‘ich qiymatlar, hisoblash tartibi — Levenshtein misolida.</li>
+    <li data-pts="2">Qo‘lda to‘ldirilgan Levenshtein jadvali (kamida bitta juftlik) va orqaga yurish yo‘li.</li>
+    <li data-pts="2">Oddiy rekursiya va memoizatsiyali Fibonachchi chaqiruvlar soni taqqoslanishi (n = 10, 20, 25).</li>
+    <li data-pts="2">Mustaqil topshiriqlar kodlari va 🧪 natijalari (ekran rasmi).</li>
+    <li data-pts="2">Boss level: imlo tuzatuvchi kodi va 5 ta o‘z misolingizdagi natijalar.</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>8-ma’ruzada rekursiyani o‘rgandik: masala o‘zining kichikroq nusxasi orqali yechiladi. Lekin ba’zi rekursiyalar <b>bir xil ishni qayta-qayta</b> bajaradi. Fibonachchi sonlari klassik misol: F(5) ni hisoblash uchun F(3) ikki marta, F(2) uch marta hisoblanadi; F(40) uchun esa chaqiruvlar soni yuz milliondan oshadi!</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 200" role="img" aria-label="F(5) rekursiya daraxti va takroriy chaqiruvlar">
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <g stroke="#80808F" stroke-width="1.5"><path d="M340 30L190 75M340 30L490 75M190 75L110 120M190 75L270 120M490 75L450 120M490 75L560 120M110 120L70 165M110 120L150 165M270 120L240 165M270 120L300 165M450 120L420 165M450 120L480 165"/></g>
+        <g fill="#18181F" stroke-width="2">
+          <rect x="310" y="16" width="60" height="26" stroke="#FFEC27"/><rect x="160" y="62" width="60" height="26" stroke="#29ADFF"/><rect x="460" y="62" width="60" height="26" stroke="#FB7185"/>
+          <rect x="80" y="107" width="60" height="26" stroke="#FB7185"/><rect x="240" y="107" width="60" height="26" stroke="#34D399"/><rect x="420" y="107" width="60" height="26" stroke="#34D399"/><rect x="530" y="107" width="60" height="26" stroke="#80808F"/>
+          <rect x="45" y="152" width="50" height="24" stroke="#34D399"/><rect x="125" y="152" width="50" height="24" stroke="#80808F"/><rect x="215" y="152" width="50" height="24" stroke="#80808F"/><rect x="275" y="152" width="50" height="24" stroke="#80808F"/><rect x="395" y="152" width="50" height="24" stroke="#80808F"/><rect x="455" y="152" width="50" height="24" stroke="#80808F"/>
+        </g>
+        <text x="340" y="34" fill="#FFEC27">F(5)</text><text x="190" y="80" fill="#29ADFF">F(4)</text><text x="490" y="80" fill="#FB7185">F(3)</text>
+        <text x="110" y="125" fill="#FB7185">F(3)</text><text x="270" y="125" fill="#34D399">F(2)</text><text x="450" y="125" fill="#34D399">F(2)</text><text x="560" y="125" fill="#B8B8C8">F(1)</text>
+        <text x="70" y="169" fill="#34D399">F(2)</text><text x="150" y="169" fill="#B8B8C8">F(1)</text><text x="240" y="169" fill="#B8B8C8">F(1)</text><text x="300" y="169" fill="#B8B8C8">F(0)</text><text x="420" y="169" fill="#B8B8C8">F(1)</text><text x="480" y="169" fill="#B8B8C8">F(0)</text>
+        <text x="340" y="196" fill="#FB7185" font-size="11">F(3) — 2 marta, F(2) — 3 marta: bir xil quyi masalalar ustma-ust tushadi</text>
+      </g>
+    </svg>
+    <figcaption><b>17.1-rasm.</b> F(5) ning rekursiya daraxti. Bir xil rangdagi tugunlar — bir xil quyi masala</figcaption>
+  </figure>
+  <h3>DP retsepti: 4 qadam</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Holat</h4><p>Jadvalning bitta katagi nimani bildiradi? <i>D[i][j] — A ning i ta va B ning j ta birinchi harfi orasidagi masofa.</i></p></div>
+    <div class="feature"><div class="ic">2</div><h4>O‘tish formulasi</h4><p>Katak qiymati qo‘shni (kichikroq) kataklardan qanday hisoblanadi?</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Boshlang‘ich qiymatlar</h4><p>Eng kichik quyi masalalar javobi: D[0][j] = j, D[i][0] = i.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Tartib va javob</h4><p>Kataklar qaysi tartibda to‘ldiriladi va javob qaysi katakda? <i>Qatorma-qator; javob — D[n][m].</i></p></div>
+  </div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"DP faqat quyi masalalar ustma-ust tushganda foyda beradi.","a":true,"e":"Aks holda (masalan, merge sort’da) har bir quyi masala bir marta uchraydi — keshlashdan foyda yo‘q; bu oddiy «bo‘l va hukmronlik qil»."},
+   {"s":"Memoizatsiya — pastdan yuqoriga, tabulyatsiya — yuqoridan pastga usuli.","a":false,"e":"Aksincha: memoizatsiya — rekursiv, yuqoridan pastga; tabulyatsiya — jadval, pastdan yuqoriga."},
+   {"s":"Levenshtein jadvali (n+1)×(m+1) o‘lchamli.","a":true,"e":"Bo‘sh prefikslar uchun 0-qator va 0-ustun ham bor."},
+   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Har bir F(k) bir marta hisoblanadi, qolgan murojaatlar — keshdan."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Dinamik dasturlash" data-sub="17.1-band">
+  <h2>Dinamik dasturlash</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq: (1) memoizatsiya kuchini o‘lchash; (2) heshtegni so‘zlarga ajratish; (3) ikki so‘zning eng uzun umumiy qism ketma-ketligi.</p>
+
+  <h3>Namunaviy topshiriq 1. Oddiy rekursiya vs memoizatsiya</h3>
+  <ol class="steps">
+    <li><div class="st-title">Oddiy rekursiya</div><p><code>F(n) = F(n−1) + F(n−2)</code> — chaqiruvlar soni taxminan 1.6ⁿ marta o‘sadi (eksponensial).</p></li>
+    <li><div class="st-title">Kesh qo‘shamiz</div><p>Hisoblangan qiymatni lug‘atga yozamiz; keyingi so‘rovda — lug‘atdan qaytaramiz.</p></li>
+    <li><div class="st-title">Tabulyatsiya</div><p>Ro‘yxat F[0..n] ni chapdan o‘ngga to‘ldiramiz — rekursiya umuman yo‘q.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: chaqiruvlar hisoblagichi" data-desc="n ni 20, 25, 28 ga o‘zgartiring va oddiy rekursiya chaqiruvlari qanday «portlashini» ko‘ring. Natijalarni hisobot jadvaliga yozing.">
+  <script type="text/plain" class="kod">
+chaqiruv = {"oddiy": 0, "memo": 0}
+
+def fib_oddiy(n):
+    chaqiruv["oddiy"] += 1
+    return n if n < 2 else fib_oddiy(n - 1) + fib_oddiy(n - 2)
+
+kesh = {}
+def fib_memo(n):
+    chaqiruv["memo"] += 1
+    if n not in kesh:
+        kesh[n] = n if n < 2 else fib_memo(n - 1) + fib_memo(n - 2)
+    return kesh[n]
+
+def fib_jadval(n):
+    F = [0, 1] + [0] * (n - 1)
+    for i in range(2, n + 1):
+        F[i] = F[i - 1] + F[i - 2]
+    return F[n]
+
+n = 20
+print("F =", fib_oddiy(n), fib_memo(n), fib_jadval(n))
+print("chaqiruvlar:", chaqiruv)
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Heshtegni so‘zlarga ajratish</h3>
+  <p><b>Shart:</b> Instagram’da <code>#andijonbahori</code>, <code>#kitobo‘qishmaroqli</code> kabi heshteglar bo‘shliqsiz yoziladi. Qidiruv tizimi ularni so‘zlarga ajratishi kerak. Lug‘at berilgan; satrni lug‘atdagi so‘zlarga necha xil usulda ajratish mumkin va bitta ajratish qanday?</p>
+  <ol class="steps">
+    <li><div class="st-title">Holat</div><p><code>dp[i]</code> — satrning birinchi i ta belgisini so‘zlarga ajratish usullari soni.</p></li>
+    <li><div class="st-title">O‘tish</div><p><code>dp[i] = Σ dp[j]</code>, bunda <code>s[j:i]</code> lug‘atda bor (oxirgi so‘z j dan i gacha).</p></li>
+    <li><div class="st-title">Boshlang‘ich</div><p><code>dp[0] = 1</code> — bo‘sh satrni ajratishning bitta usuli bor (hech narsa qilmaslik).</p></li>
+    <li><div class="st-title">Javob</div><p><code>dp[n]</code>; ajratishni tiklash uchun har bir i da «qaysi j dan keldik»ni eslab qolamiz.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 2: word break" data-trace data-desc="Lug‘at kichik bo‘lgani uchun 👣 bilan dp jadvali qanday to‘lishini kuzatish mumkin. «andijonbahori» ni «kitobo‘qishmaroqli» ga almashtiring.">
+  <script type="text/plain" class="kod">
+LUGAT = {"andijon", "bahor", "bahori", "i", "kitob", "o‘qish", "maroqli", "ona", "ndi"}
+
+def ajrat(s):
+    n = len(s)
+    dp = [1] + [0] * n
+    oldingi = [None] * (n + 1)
+    for i in range(1, n + 1):
+        for j in range(max(0, i - 12), i):      # so‘z uzunligi ≤ 12
+            if dp[j] and s[j:i] in LUGAT:
+                dp[i] += dp[j]
+                oldingi[i] = j
+    sozlar, i = [], n
+    while i and oldingi[i] is not None:
+        sozlar.append(s[oldingi[i]:i]); i = oldingi[i]
+    return dp[n], sozlar[::-1]
+
+print(ajrat("andijonbahori"))
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Eng uzun umumiy qism ketma-ketlik (LCS)</h3>
+  <p><b>Shart:</b> «maktab» va «maktub» so‘zlarining LCS uzunligini toping. LCS «diff» dasturlari (ikki matn versiyasini taqqoslash), antiplagiat va bioinformatikada ishlatiladi.</p>
+  <div class="callout def"><span class="ct">O‘tish formulasi</span><p><code>L[i][j]</code> — A[0..i) va B[0..j) ning LCS uzunligi.<br>Agar <code>A[i−1] = B[j−1]</code> bo‘lsa: <code>L[i][j] = L[i−1][j−1] + 1</code> (umumiy harfni qo‘shamiz);<br>aks holda: <code>L[i][j] = max(L[i−1][j], L[i][j−1])</code> (birini tashlab ko‘ramiz).</p></div>
+  <div class="w-py" data-title="Namuna 3: LCS jadvali" data-desc="Jadval chiqariladi. «talaba» va «talabalar», «kitob» va «kitobxon» juftlarini sinang.">
+  <script type="text/plain" class="kod">
+def lcs(A, B):
+    L = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+    for i in range(1, len(A) + 1):
+        for j in range(1, len(B) + 1):
+            if A[i - 1] == B[j - 1]:
+                L[i][j] = L[i - 1][j - 1] + 1
+            else:
+                L[i][j] = max(L[i - 1][j], L[i][j - 1])
+    return L
+
+A, B = "maktab", "maktub"
+L = lcs(A, B)
+print("    " + "  ".join(B))
+for i, qator in enumerate(L[1:], 1):
+    print(A[i - 1], " ", "  ".join(map(str, qator[1:])))
+print("LCS uzunligi:", L[-1][-1])
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Chaqiruvlar soni","task":"<p>Oddiy rekursiv <code>fib(5)</code> funksiya o‘zini (birinchi chaqiruv bilan birga) necha marta chaqiradi?</p>","predict":{"q":"Javob:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"17.1-rasmdagi tugunlarni sanang: 1 + 2 + 4 + 6 + 2 = 15. Memoizatsiya bilan — 9 ta chaqiruv (har bir F(k) bir marta hisoblanadi, qolgani keshdan)."},
+   {"t":"LCS","task":"<p>«kitob» va «kitobxon» uchun LCS uzunligi?</p>","predict":{"q":"Javob:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"«kitob» to‘liq ikkinchi so‘z ichida tartib bilan uchraydi."},
+   {"t":"Word break","task":"<p>Lug‘at: {«a», «aa»}. Satr «aaa» ni necha xil usulda ajratish mumkin?</p>","predict":{"q":"Javob:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ikki so‘z o‘xshashligi" data-sub="17.2-band">
+  <h2>Ikki so‘z o‘rtasidagi o‘xshashlikni aniqlash</h2>
+  <p class="lead-p">Ikki so‘z qanchalik o‘xshash ekanini o‘lchashning eng mashhur usuli — <b>Levenshtein masofasi</b>: A so‘zni B so‘zga aylantirish uchun kerak bo‘lgan <b>minimal</b> amallar soni. Ruxsat etilgan amallar: harf <b>qo‘shish</b>, harf <b>o‘chirish</b> va harfni <b>almashtirish</b> (har biri 1 ball).</p>
+
+  <h3>Levenshtein jadvali</h3>
+  <div class="callout def"><span class="ct">DP formulasi</span><p><code>D[i][j]</code> — A ning birinchi i ta harfini B ning birinchi j ta harfiga aylantirish narxi.<br>
+  <code>D[0][j] = j</code> (j ta qo‘shish), <code>D[i][0] = i</code> (i ta o‘chirish),<br>
+  <code>D[i][j] = min( D[i−1][j] + 1 </code>(o‘chirish)<code>, D[i][j−1] + 1 </code>(qo‘shish)<code>, D[i−1][j−1] + (A[i−1] ≠ B[j−1]) </code>(almashtirish yoki mos)<code>)</code>.<br>Javob — <code>D[n][m]</code>. Vaqt va xotira: O(n·m).</p></div>
+  <p>Quyidagi arkada-jadvalda formulani jonli ko‘ring. Har bir qadamda bitta katak to‘ldiriladi: uchta qo‘shni (yuqori, chap, diagonal) yonadi, tanlangan eng kichigi — yashil. Jadval to‘lgach, <b>🔙 Yo‘l</b> tugmasi D[n][m] dan orqaga yurib, aynan qaysi amallar bajarilganini ko‘rsatadi.</p>
+  <div class="card" id="a17-dp">
+    <style>
+      #a17-dp .a17-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a17-dp input[type=text]{width:140px;padding:8px 10px;border-radius:8px;border:2px solid #FFEC27;background:#0B0B10;color:#FFEC27;font:700 1rem var(--f-mono)}
+      #a17-dp .a17-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a17-dp .a17-wrap{overflow-x:auto;margin-top:12px;padding:8px;background:#0B0B10;border:2px solid #29ADFF;border-radius:6px}
+      #a17-dp table.a17-t{border-collapse:separate;border-spacing:3px;margin:0 auto}
+      #a17-dp .a17-t td{width:34px;height:34px;min-width:34px;text-align:center;font:700 15px var(--f-mono);background:#18181F;color:#F2F2F7;border:1px solid #2A2A36;padding:0}
+      #a17-dp .a17-t td.h{background:none;border:none;color:#29ADFF}
+      #a17-dp .a17-t td.e{color:#3A3A48}
+      #a17-dp .a17-t td.cur{background:#FFEC27;color:#101014}
+      #a17-dp .a17-t td.nb{outline:2px dashed #29ADFF}
+      #a17-dp .a17-t td.win{outline:3px solid #34D399}
+      #a17-dp .a17-t td.path{background:#0F5132;border-color:#34D399}
+      #a17-dp .a17-msg{margin-top:10px;font:600 .92rem var(--f-mono);min-height:2.6em;color:var(--text-2)}
+      #a17-dp .a17-hud{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font:700 .7rem 'Press Start 2P',monospace}
+      #a17-dp .a17-hud span{padding:8px 10px;border:2px solid #FFEC27;color:#FFEC27;background:#0B0B10;border-radius:4px}
+      #a17-dp .a17-ops{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+      #a17-dp .a17-ops span{padding:6px 8px;border-radius:4px;font:600 .85rem var(--f-mono);border:2px solid}
+    </style>
+    <h4 style="margin-top:0">👾 EDIT DISTANCE ARCADE</h4>
+    <div class="a17-ctl">
+      <label>A: <input type="text" class="a17-a" value="kitob" aria-label="Birinchi so‘z"></label>
+      <label>B: <input type="text" class="a17-b" value="ketop" aria-label="Ikkinchi so‘z"></label>
+      <label><input type="checkbox" class="a17-uz" checked> o‘, g‘, sh, ch — bitta harf</label>
+    </div>
+    <div class="a17-q"></div>
+    <div class="a17-ctl" style="margin-top:8px">
+      <button class="btn sm primary a17-st" type="button">▶ Qadam</button>
+      <button class="btn sm a17-au" type="button">⏩ Avto</button>
+      <button class="btn sm a17-fill" type="button">⏭ To‘ldirish</button>
+      <button class="btn sm a17-bt" type="button">🔙 Yo‘l</button>
+      <button class="btn sm a17-rs" type="button">⟲ Qayta</button>
+    </div>
+    <div class="a17-wrap"><table class="a17-t"></table></div>
+    <div class="a17-msg"></div>
+    <div class="a17-hud"><span class="a17-d">DIST ?</span><span class="a17-s">SIM ?</span></div>
+    <div class="a17-ops"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-dp'); if(!w) return;
+    var ia=w.querySelector('.a17-a'), ib=w.querySelector('.a17-b'), uz=w.querySelector('.a17-uz'), tab=w.querySelector('.a17-t'), msg=w.querySelector('.a17-msg'), ops=w.querySelector('.a17-ops');
+    var A,B,D,cells,k,order,timer=null,PAIRS=[['kitob','ketop'],['kitob','kitbo'],['o‘g‘il','og‘il'],['talaba','talabalar'],['maktab','maktub'],['shahar','sahar'],['choy','chay']];
+    function split(s){ s=s.toLowerCase().replace(/['`ʻ’]/g,'‘'); if(!uz.checked) return Array.from(s); var r=[],i=0; while(i<s.length){ var t=s.substr(i,2); if(t==='o‘'||t==='g‘'||t==='sh'||t==='ch'){ r.push(t); i+=2; } else { r.push(s[i]); i++; } } return r; }
+    function cellAt(i,j){ return cells[i+1][j+1]; }
+    function reset(){
+      stop(); A=split(ia.value.trim()); B=split(ib.value.trim()); var n=A.length,m=B.length;
+      D=[]; for(var i=0;i<=n;i++){ D.push([]); for(var j=0;j<=m;j++) D[i].push(i===0?j:(j===0?i:null)); }
+      tab.innerHTML=''; cells=[];
+      for(var r=0;r<=n+1;r++){ var tr=document.createElement('tr'), row=[];
+        for(var c=0;c<=m+1;c++){ var td=document.createElement('td');
+          if(r===0&&c===0){ td.className='h'; }
+          else if(r===0){ td.className='h'; td.textContent=c===1?'ε':B[c-2]; }
+          else if(c===0){ td.className='h'; td.textContent=r===1?'ε':A[r-2]; }
+          else { var v=D[r-1][c-1]; td.textContent=v===null?'·':v; if(v===null) td.className='e'; }
+          tr.appendChild(td); row.push(td); }
+        tab.appendChild(tr); cells.push(row); }
+      order=[]; for(var i2=1;i2<=n;i2++) for(var j2=1;j2<=m;j2++) order.push([i2,j2]); k=0;
+      ops.innerHTML=''; w.querySelector('.a17-d').textContent='DIST ?'; w.querySelector('.a17-s').textContent='SIM ?';
+      msg.textContent='0-qator va 0-ustun tayyor: bo‘sh satrdan j ta harf yasash — j ta qo‘shish, i ta harfni bo‘sh satrga aylantirish — i ta o‘chirish. ▶ Qadam bosing.';
+      if(!n||!m) finish();
+    }
+    function clearHl(){ tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('cur','nb','win'); }); }
+    function step(){
+      if(k>=order.length){ stop(); return; }
+      var i=order[k][0], j=order[k][1]; k++;
+      var up=D[i-1][j]+1, left=D[i][j-1]+1, cost=A[i-1]===B[j-1]?0:1, dg=D[i-1][j-1]+cost, v=Math.min(up,left,dg); D[i][j]=v;
+      clearHl(); var c=cellAt(i,j); c.textContent=v; c.className='cur';
+      cellAt(i-1,j).classList.add('nb'); cellAt(i,j-1).classList.add('nb'); cellAt(i-1,j-1).classList.add('nb');
+      (v===dg?cellAt(i-1,j-1):(v===up?cellAt(i-1,j):cellAt(i,j-1))).classList.add('win');
+      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  (almashtirish)':'  (harflar mos — bepul)'):(v===up?'  (o‘chirish)':'  (qo‘shish)'));
+      if(k>=order.length) finish();
+    }
+    function finish(){ stop(); var n=A.length,m=B.length,d=D[n][m], mx=Math.max(n,m)||1;
+      w.querySelector('.a17-d').textContent='DIST '+d; w.querySelector('.a17-s').textContent='SIM '+Math.round((1-d/mx)*100)+'%';
+      if(order.length) msg.textContent='🏁 Jadval to‘ldi! Masofa D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'. Endi 🔙 Yo‘l tugmasini bosing.'; }
+    function back(){
+      if(k<order.length){ while(k<order.length) step(); }
+      clearHl(); var i=A.length,j=B.length, list=[];
+      cellAt(i,j).classList.add('path');
+      while(i>0||j>0){
+        if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(A[i-1]===B[j-1]?0:1)){ list.push(A[i-1]===B[j-1]?['=',A[i-1]+' = '+B[j-1],'#80808F']:['~',A[i-1]+' → '+B[j-1]+' almashtirish','#FFEC27']); i--; j--; }
+        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' o‘chirish','#FB7185']); i--; }
+        else { list.push(['+','+ '+B[j-1]+' qo‘shish','#34D399']); j--; }
+        cellAt(i,j).classList.add('path');
+      }
+      ops.innerHTML=''; list.reverse().forEach(function(o){ var s=document.createElement('span'); s.textContent=o[1]; s.style.borderColor=o[2]; s.style.color=o[2]; ops.appendChild(s); });
+      var cnt=list.filter(function(o){return o[0]!=='=';}).length;
+      msg.textContent='Yashil yo‘l — D[n][m] dan D[0][0] gacha orqaga yurish. Diagonal: moslik yoki almashtirish, yuqoriga: o‘chirish, chapga: qo‘shish. Jami '+cnt+' ta amal.';
+    }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Avto'; } }
+    PAIRS.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]+' ↔ '+p[1]; b.onclick=function(){ ia.value=p[0]; ib.value=p[1]; reset(); }; w.querySelector('.a17-q').appendChild(b); });
+    w.querySelector('.a17-st').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pauza'; timer=setInterval(step,420); });
+    w.querySelector('.a17-fill').addEventListener('click',function(){ stop(); while(k<order.length) step(); clearHl(); });
+    w.querySelector('.a17-bt').addEventListener('click',function(){ stop(); back(); });
+    w.querySelector('.a17-rs').addEventListener('click',reset);
+    [ia,ib].forEach(function(e){ e.addEventListener('change',reset); }); uz.addEventListener('change',reset);
+    reset();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">O‘zbek harflari muhim!</span><p>«o‘g‘il ↔ og‘il» tugmasini bosib, belgi rejimini o‘chirib-yoqib ko‘ring. Belgilar bo‘yicha «o‘» → «o» — bu bitta <code>‘</code> ni o‘chirish (masofa 1, uzunlik 6). Harflar bo‘yicha esa «o‘» va «o» — ikki xil harf, masofa yana 1, lekin uzunliklar 4 va 4 — o‘xshashlik foizi boshqacha chiqadi. «shahar ↔ sahar» juftida esa farq yanada yaqqol: harflar bo‘yicha bu bitta almashtirish (sh → s).</p></div>
+
+  <h3>Python’da: masofa + amallar ketma-ketligi</h3>
+  <div class="w-py" data-title="Levenshtein + orqaga yurish" data-trace data-desc="Arkadadagi algoritmning o‘zi. «kitob» va «ketop» uchun 👣 bilan jadval qanday to‘lishini kuzating, keyin o‘z juftingizni yozing.">
+  <script type="text/plain" class="kod">
+def levenshtein(A, B):
+    n, m = len(A), len(B)
+    D = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1): D[i][0] = i
+    for j in range(m + 1): D[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            D[i][j] = min(D[i - 1][j] + 1, D[i][j - 1] + 1,
+                          D[i - 1][j - 1] + (A[i - 1] != B[j - 1]))
+    # orqaga yurish
+    amallar, i, j = [], n, m
+    while i > 0 or j > 0:
+        if i and j and D[i][j] == D[i - 1][j - 1] + (A[i - 1] != B[j - 1]):
+            if A[i - 1] != B[j - 1]:
+                amallar.append(f"{A[i - 1]}→{B[j - 1]}")
+            i, j = i - 1, j - 1
+        elif i and D[i][j] == D[i - 1][j] + 1:
+            amallar.append(f"-{A[i - 1]}"); i -= 1
+        else:
+            amallar.append(f"+{B[j - 1]}"); j -= 1
+    return D[n][m], amallar[::-1]
+
+for a, b in [("kitob", "ketop"), ("talaba", "talabalar"), ("kitob", "kitbo")]:
+    d, amal = levenshtein(a, b)
+    print(f"{a} → {b}: masofa {d}, amallar {amal}, o‘xshashlik {1 - d / max(len(a), len(b)):.0%}")
+  </script></div>
+
+  <h3>Damerau–Levenshtein: «kitbo» muammosi</h3>
+  <p>Klaviaturada eng ko‘p uchraydigan xatolardan biri — ikki qo‘shni harfning <b>o‘rin almashishi</b>: «kitbo», «mkatab». Levenshtein uchun bu 2 ta amal, lekin inson uchun bitta xato. <b>Damerau</b> (1964) to‘rtinchi amalni qo‘shdi — qo‘shni harflarni almashtirish. Uning soddalashtirilgan varianti (OSA — optimal string alignment) uchun formulaga bitta shart qo‘shiladi:</p>
+  <pre class="code"><span class="code-cap">OSA qo‘shimchasi</span><span class="tk">if</span> i &gt; <span class="tn">1</span> <span class="tk">and</span> j &gt; <span class="tn">1</span> <span class="tk">and</span> A[i-<span class="tn">1</span>] == B[j-<span class="tn">2</span>] <span class="tk">and</span> A[i-<span class="tn">2</span>] == B[j-<span class="tn">1</span>]:
+    D[i][j] = <span class="tb">min</span>(D[i][j], D[i-<span class="tn">2</span>][j-<span class="tn">2</span>] + <span class="tn">1</span>)   <span class="tc"># transpozitsiya</span></pre>
+
+  <h3>Fuzzy qidiruv elektron lug‘atda</h3>
+  <p>Endi asosiy ilova: foydalanuvchi so‘zni xato yozdi — lug‘atdan masofasi ≤ k bo‘lgan so‘zlarni topamiz. To‘g‘ridan-to‘g‘ri usul — lug‘atning har bir so‘zi bilan masofani hisoblash: O(N·n·m). 100 000 so‘zli lug‘atda bu sezilarli, shuning uchun amalda tezlashtirishlar qo‘llanadi:</p>
+  <ul>
+    <li><b>Uzunlik filtri:</b> |len(a) − len(b)| &gt; k bo‘lsa, masofa albatta &gt; k — hisoblamasa ham bo‘ladi.</li>
+    <li><b>Erta to‘xtash:</b> jadvalning biror qatoridagi eng kichik qiymat k dan oshsa, davom ettirish shart emas.</li>
+    <li><b>BK-daraxt</b> va <b>trie</b> (6-ma’ruzadagi daraxtlar!) — lug‘atni masofa bo‘yicha tashkil etib, ko‘p so‘zlarni umuman ko‘rmaslik.</li>
+  </ul>
+  <div class="w-py" data-title="Fuzzy qidiruv: uzunlik filtri bilan" data-desc="So‘rovlarni o‘zgartiring. «hisoblandi» qatori nechta so‘z uchun masofa haqiqatan hisoblanganini ko‘rsatadi.">
+  <script type="text/plain" class="kod">
+LUGAT = ["kitob", "kitobxon", "kitobat", "maktab", "maktub", "daftar", "talaba",
+         "talabalik", "qalam", "kalom", "kalit", "imtihon", "stipendiya", "universitet"]
+
+def lev(a, b):
+    d = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, y in enumerate(b, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
+    return d[-1]
+
+def fuzzy(sorov, k=2):
+    topildi, hisob = [], 0
+    for s in LUGAT:
+        if abs(len(s) - len(sorov)) > k:
+            continue                     # uzunlik filtri
+        hisob += 1
+        d = lev(sorov, s)
+        if d <= k:
+            topildi.append((d, s))
+    return sorted(topildi), hisob
+
+for q in ["kitop", "kalam", "talba", "imtixon"]:
+    natija, hisob = fuzzy(q)
+    print(f"{q:8} → {natija}   (hisoblandi: {hisob}/{len(LUGAT)})")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. <code>input()</code> ni taklif matnisiz yozing. Barcha masalalarni dinamik dasturlash bilan yeching.</p>
+
+  <div class="w-py" data-title="1. Katta Fibonachchi" data-desc="n (0 ≤ n ≤ 90) kiritiladi. F(n) ni chiqaring (F(0) = 0, F(1) = 1). Oddiy rekursiya n = 90 da tugamaydi — memoizatsiya yoki jadval ishlating." data-stdin="90">
+  <script type="text/plain" class="kod">
+n = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"10","out":"55"},{"in":"0","out":"0"},{"in":"1","out":"1"},{"in":"90","out":"2880067194370816120","nom":"n = 90 (tezlik)"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+a, b = 0, 1
+for _ in range(n):
+    a, b = b, a + b
+print(a)
+  </script></div>
+
+  <div class="w-py" data-title="2. Heshtegni ajratish usullari" data-desc="Birinchi qatorda lug‘at so‘zlari (bo‘shliq bilan), ikkinchisida bo‘shliqsiz satr. Satrni lug‘at so‘zlariga ajratish usullari sonini chiqaring." data-stdin="andijon bahor bahori i ona\nandijonbahori">
+  <script type="text/plain" class="kod">
+lugat = set(input().split())
+s = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"andijon bahor bahori i ona\nandijonbahori","out":"2"},{"in":"a aa\naaa","out":"3"},{"in":"kitob\nkitobxon","out":"0"},{"in":"a aa aaa\naaaa","out":"7"}]</script>
+  <script type="text/plain" class="yechim">
+lugat = set(input().split())
+s = input()
+dp = [1] + [0] * len(s)
+for i in range(1, len(s) + 1):
+    for j in range(i):
+        if dp[j] and s[j:i] in lugat:
+            dp[i] += dp[j]
+print(dp[len(s)])
+  </script></div>
+
+  <div class="w-py" data-title="3. LCS uzunligi" data-desc="Ikki so‘z kiritiladi. Eng uzun umumiy qism ketma-ketlik uzunligini chiqaring." data-stdin="maktab\nmaktub">
+  <script type="text/plain" class="kod">
+A = input()
+B = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"maktab\nmaktub","out":"5"},{"in":"kitob\nkitobxon","out":"5"},{"in":"abc\nxyz","out":"0"},{"in":"talaba\nlabarator","out":"4"}]</script>
+  <script type="text/plain" class="yechim">
+A = input()
+B = input()
+L = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+for i in range(1, len(A) + 1):
+    for j in range(1, len(B) + 1):
+        L[i][j] = L[i-1][j-1] + 1 if A[i-1] == B[j-1] else max(L[i-1][j], L[i][j-1])
+print(L[-1][-1])
+  </script></div>
+
+  <div class="w-py" data-title="4. Levenshtein masofasi" data-desc="Ikki so‘z kiritiladi. Levenshtein masofasini chiqaring (belgilar bo‘yicha)." data-stdin="kitob\nketop">
+  <script type="text/plain" class="kod">
+A = input()
+B = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"maktab\nmaktab","out":"0"},{"in":"\nsalom","out":"5","nom":"bo‘sh satr"},{"in":"sabzi\nsabzavot","out":"4"}]</script>
+  <script type="text/plain" class="yechim">
+A = input()
+B = input()
+D = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+for i in range(len(A) + 1): D[i][0] = i
+for j in range(len(B) + 1): D[0][j] = j
+for i in range(1, len(A) + 1):
+    for j in range(1, len(B) + 1):
+        D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i-1] != B[j-1]))
+print(D[-1][-1])
+  </script></div>
+
+  <div class="w-py" data-title="5. O‘xshashlik foizi (o‘zbek harflari)" data-desc="Ikki so‘z kiritiladi (kichik harflar, apostrof — ‘). Ularni harflarga ajrating (o‘, g‘, sh, ch — bitta harf), harflar bo‘yicha Levenshtein masofasi d ni toping va o‘xshashlikni round(100 · (1 − d / max(n, m))) ko‘rinishida «NN%» deb chiqaring (n, m — harflar soni)." data-stdin="shahar\nsahar">
+  <script type="text/plain" class="kod">
+def harflar(s):
+    pass
+
+A = harflar(input())
+B = harflar(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"shahar\nsahar","out":"80%"},{"in":"o‘g‘il\nog‘il","out":"75%"},{"in":"choy\nchoy","out":"100%"},{"in":"kitob\nqalam","out":"0%"}]</script>
+  <script type="text/plain" class="yechim">
+def harflar(s):
+    r, i = [], 0
+    while i < len(s):
+        if s[i:i + 2] in ("o‘", "g‘", "sh", "ch"):
+            r.append(s[i:i + 2]); i += 2
+        else:
+            r.append(s[i]); i += 1
+    return r
+
+A = harflar(input())
+B = harflar(input())
+D = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+for i in range(len(A) + 1): D[i][0] = i
+for j in range(len(B) + 1): D[0][j] = j
+for i in range(1, len(A) + 1):
+    for j in range(1, len(B) + 1):
+        D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i-1] != B[j-1]))
+d = D[-1][-1]
+print(f"{round(100 * (1 - d / max(len(A), len(B))))}%")
+  </script></div>
+
+  <div class="w-py" data-title="6. Fuzzy qidiruv" data-desc="Birinchi qatorda lug‘at so‘zlari, ikkinchisida so‘rov. Masofasi ≤ 2 bo‘lgan so‘zlarni «so‘z (d)» ko‘rinishida, avval masofa, teng bo‘lsa alifbo bo‘yicha bo‘shliq bilan chiqaring. Hech biri bo‘lmasa — «Topilmadi»." data-stdin="kitob kitobxon kalit qalam kalom maktab\nkalam">
+  <script type="text/plain" class="kod">
+lugat = input().split()
+q = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob kitobxon kalit qalam kalom maktab\nkalam","out":"kalom (1) qalam (1) kalit (2)"},{"in":"kitob kitobxon kalit\nkitop","out":"kitob (1)"},{"in":"daftar qalam\nuniversitet","out":"Topilmadi"}]</script>
+  <script type="text/plain" class="yechim">
+def lev(a, b):
+    d = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, y in enumerate(b, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (x != y))
+    return d[-1]
+
+lugat = input().split()
+q = input()
+r = sorted((lev(q, s), s) for s in set(lugat) if lev(q, s) <= 2)
+print(" ".join(f"{s} ({d})" for d, s in r) if r else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="7. Tahrirlash amallari" data-desc="Ikki so‘z kiritiladi. Levenshtein jadvalini tuzib, D[n][m] dan orqaga yuring. Ustuvorlik: avval diagonal (mos yoki almashtirish), keyin yuqoriga (o‘chirish), keyin chapga (qo‘shish). Uch qatorda chiqaring: «Almashtirish: x», «O‘chirish: y», «Qo‘shish: z»." data-stdin="kitob\nkitoblar">
+  <script type="text/plain" class="kod">
+A = input()
+B = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitoblar","out":"Almashtirish: 0\nO‘chirish: 0\nQo‘shish: 3"},{"in":"kitob\nketop","out":"Almashtirish: 2\nO‘chirish: 0\nQo‘shish: 0"},{"in":"talabalar\ntalaba","out":"Almashtirish: 0\nO‘chirish: 3\nQo‘shish: 0"},{"in":"maktab\nmakteb","out":"Almashtirish: 1\nO‘chirish: 0\nQo‘shish: 0"}]</script>
+  <script type="text/plain" class="yechim">
+A = input()
+B = input()
+n, m = len(A), len(B)
+D = [[0] * (m + 1) for _ in range(n + 1)]
+for i in range(n + 1): D[i][0] = i
+for j in range(m + 1): D[0][j] = j
+for i in range(1, n + 1):
+    for j in range(1, m + 1):
+        D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i-1] != B[j-1]))
+alm = och = qosh = 0
+i, j = n, m
+while i > 0 or j > 0:
+    if i and j and D[i][j] == D[i-1][j-1] + (A[i-1] != B[j-1]):
+        alm += A[i-1] != B[j-1]; i -= 1; j -= 1
+    elif i and D[i][j] == D[i-1][j] + 1:
+        och += 1; i -= 1
+    else:
+        qosh += 1; j -= 1
+print("Almashtirish:", alm)
+print("O‘chirish:", och)
+print("Qo‘shish:", qosh)
+  </script></div>
+
+  <div class="w-py" data-title="8. Damerau (OSA) masofasi" data-desc="Ikki so‘z kiritiladi. Qo‘shni harflar o‘rin almashishini ham 1 ta amal deb hisoblaydigan OSA masofasini chiqaring." data-stdin="kitob\nkitbo">
+  <script type="text/plain" class="kod">
+A = input()
+B = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitbo","out":"1"},{"in":"maktab\nmkatab","out":"1"},{"in":"kitob\nketop","out":"2"},{"in":"ca\nabc","out":"3","nom":"OSA cheklovi"}]</script>
+  <script type="text/plain" class="yechim">
+A = input()
+B = input()
+n, m = len(A), len(B)
+D = [[0] * (m + 1) for _ in range(n + 1)]
+for i in range(n + 1): D[i][0] = i
+for j in range(m + 1): D[0][j] = j
+for i in range(1, n + 1):
+    for j in range(1, m + 1):
+        D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i-1] != B[j-1]))
+        if i > 1 and j > 1 and A[i-1] == B[j-2] and A[i-2] == B[j-1]:
+            D[i][j] = min(D[i][j], D[i-2][j-2] + 1)
+print(D[n][m])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Jadval n×m (0-qator/ustunsiz)</td><td>bo‘sh prefikslar yo‘q — IndexError yoki xato javob</td><td>(n+1)×(m+1)</td></tr>
+    <tr><td>0-qator va 0-ustunni to‘ldirmaslik</td><td>javob kichik chiqadi (masalan, «» va «salom» → 0)</td><td><code>D[i][0] = i</code>, <code>D[0][j] = j</code></td></tr>
+    <tr><td><code>A[i]</code> va <code>B[j]</code> ni solishtirish</td><td>bitta siljish — IndexError yoki noto‘g‘ri natija</td><td><code>A[i-1]</code>, <code>B[j-1]</code></td></tr>
+    <tr><td><code>[[0]*(m+1)]*(n+1)</code></td><td>barcha qatorlar bitta ro‘yxat — jadval «buziladi»</td><td><code>[[0]*(m+1) for _ in range(n+1)]</code></td></tr>
+    <tr><td>Keshsiz rekursiya</td><td>eksponensial vaqt, n = 40 da daqiqalab kutish</td><td><code>@lru_cache</code> yoki jadval</td></tr>
+    <tr><td>O‘zbek harflarini belgilar bo‘yicha solishtirish</td><td>«sh → s» 1 o‘rniga boshqa natija, foiz noto‘g‘ri</td><td>avval harflarga ajratish</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: buzilgan Levenshtein" data-desc="Ikki so‘z kiritiladi, dastur Levenshtein masofasini chiqarishi kerak. Dasturda 3 ta xato bor." data-stdin="kitob\nketop">
+  <script type="text/plain" class="kod">
+A = input()
+B = input()
+D = [[0] * (len(B) + 1)] * (len(A) + 1)
+for j in range(len(B) + 1): D[0][j] = j
+for i in range(1, len(A) + 1):
+    for j in range(1, len(B) + 1):
+        D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i] != B[j]))
+print(D[-1][-1])
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"salom\n","out":"5","nom":"bo‘sh ikkinchi so‘z"},{"in":"uy\nuy","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+A = input()
+B = input()
+D = [[0] * (len(B) + 1) for _ in range(len(A) + 1)]
+for i in range(len(A) + 1): D[i][0] = i
+for j in range(len(B) + 1): D[0][j] = j
+for i in range(1, len(A) + 1):
+    for j in range(1, len(B) + 1):
+        D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i-1] != B[j-1]))
+print(D[-1][-1])
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: o‘zbekcha imlo tuzatuvchi</h3>
+    <p>Birinchi qatorda lug‘at: <code>so‘z:chastota</code> juftlari bo‘shliq bilan. Ikkinchi qatorda gap (kichik harflar, so‘zlar bo‘shliq bilan, tinish belgilarisiz). Har bir so‘z uchun: <span class="xp">+70 XP</span></p>
+    <ul class="checklist">
+      <li data-pts="1">lug‘atda bo‘lsa — o‘zgarishsiz qoldiring;</li>
+      <li data-pts="1">aks holda lug‘atdan OSA (Damerau) masofasi eng kichik va <b>≤ 2</b> bo‘lgan so‘zni tanlang;</li>
+      <li data-pts="1">tenglikda — chastotasi kattasi, yana teng bo‘lsa — alifbo bo‘yicha birinchisi;</li>
+      <li data-pts="1">nomzod bo‘lmasa — so‘z oxiriga <code>?</code> qo‘yib qoldiring. Tuzatilgan gapni chiqaring.</li>
+    </ul>
+    <div class="w-py" data-title="Imlo tuzatuvchi" data-stdin="kitob:50 kitobxon:5 talaba:40 talabalar:30 kutubxona:20 bordi:25 bordim:10 men:60 bilan:45 do‘stim:15\nmen talbalar bilna kutubxnoa bordi xyz" data-rows="18">
+    <script type="text/plain" class="kod">
+lugat = dict((s, int(c)) for s, c in (j.split(":") for j in input().split()))
+gap = input().split()
+# OSA masofasi funksiyasini yozing va har bir so‘zni tuzating
+    </script>
+    <script type="application/json" class="testlar">[{"in":"kitob:50 kitobxon:5 talaba:40 talabalar:30 kutubxona:20 bordi:25 bordim:10 men:60 bilan:45 do‘stim:15\nmen talbalar bilna kutubxnoa bordi xyz","out":"men talabalar bilan kutubxona bordi xyz?"},{"in":"talaba:40 talabalar:30\ntalabal","out":"talaba","nom":"eng kichik masofa"},{"in":"bor:5 bir:5\nbur","out":"bir","nom":"tenglikda alifbo"},{"in":"kitob:1\nkitob ktiob kitobchalar","out":"kitob kitob kitobchalar?"}]</script>
+    <script type="text/plain" class="yechim">
+lugat = dict((s, int(c)) for s, c in (j.split(":") for j in input().split()))
+gap = input().split()
+
+def osa(A, B):
+    n, m = len(A), len(B)
+    D = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1): D[i][0] = i
+    for j in range(m + 1): D[0][j] = j
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i-1] != B[j-1]))
+            if i > 1 and j > 1 and A[i-1] == B[j-2] and A[i-2] == B[j-1]:
+                D[i][j] = min(D[i][j], D[i-2][j-2] + 1)
+    return D[n][m]
+
+natija = []
+for s in gap:
+    if s in lugat:
+        natija.append(s); continue
+    nomzodlar = [(osa(s, l), -c, l) for l, c in lugat.items()]
+    d, _, eng = min(nomzodlar)
+    natija.append(eng if d <= 2 else s + "?")
+print(" ".join(natija))
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Dinamik dasturlash qo‘llanishi uchun masala qaysi ikki xususiyatga ega bo‘lishi kerak?","o":["Optimal quyi tuzilma va ustma-ust tushuvchi quyi masalalar","Tartiblangan ma’lumot va rekursiya","Graf va daraxt","Chiziqli vaqt va O(1) xotira"],"a":0,"e":"Bellman tamoyili."},
+   {"q":"«kitob» → «ketop» Levenshtein masofasi:","o":["2","1","3","5"],"a":0,"e":"i → e va b → p: ikki almashtirish."},
+   {"q":"Levenshtein jadvalida D[i][j] uchun «yuqoridagi» katakdan (D[i−1][j] + 1) kelish qaysi amalni bildiradi?","o":["A dagi harfni o‘chirish","B dagi harfni qo‘shish","Almashtirish","Moslik"],"a":0,"e":"A ning bitta harfi «tashlab yuboriladi»."},
+   {"q":"«kitob» va «kitbo» uchun Levenshtein va OSA masofalari:","o":["2 va 1","1 va 1","2 va 2","1 va 2"],"a":0,"e":"Qo‘shni harflar o‘rin almashishi OSA da bitta amal."},
+   {"q":"Fuzzy qidiruvda «uzunlik filtri» nimaga asoslangan?","o":["|len(a) − len(b)| — masofaning quyi chegarasi","Uzun so‘zlar kam uchraydi","Lug‘at alifbo tartibida","Masofa uzunlikka teng"],"a":0,"e":"Uzunlik farqini qoplash uchun kamida shuncha qo‘shish/o‘chirish kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Dinamik dasturlash nima? Uni oddiy rekursiyadan nima ajratib turadi?</summary><p>Quyi masalalar natijalarini jadvalda saqlab, har birini bir marta yechish usuli. Oddiy rekursiya bir xil quyi masalalarni qayta-qayta yechadi.</p></details>
+    <details class="qa"><summary>Memoizatsiya va tabulyatsiyaning farqi va afzalliklari.</summary><p>Memoizatsiya — rekursiya + kesh, faqat kerakli holatlarni hisoblaydi, yozish oson. Tabulyatsiya — jadvalni tartib bilan to‘ldirish, rekursiya chuqurligi muammosi yo‘q, ko‘pincha tezroq.</p></details>
+    <details class="qa"><summary>DP ning 4 qadamini Levenshtein misolida tushuntiring.</summary><p>Holat — D[i][j]; o‘tish — min(o‘chirish, qo‘shish, almashtirish); boshlang‘ich — D[i][0] = i, D[0][j] = j; tartib — qatorma-qator, javob D[n][m].</p></details>
+    <details class="qa"><summary>Word break masalasida dp[i] nimani bildiradi va dp[0] nega 1 ga teng?</summary><p>Birinchi i ta belgini ajratish usullari soni; bo‘sh satrni «ajratish»ning bitta usuli bor — hech narsa qilmaslik.</p></details>
+    <details class="qa"><summary>LCS va Levenshtein masofasi qanday bog‘langan?</summary><p>Faqat qo‘shish va o‘chirishga ruxsat berilsa, masofa = n + m − 2·LCS. Ikkalasi ham (n+1)×(m+1) jadval bilan hisoblanadi.</p></details>
+    <details class="qa"><summary>Jadvaldan amallar ketma-ketligi qanday tiklanadi?</summary><p>D[n][m] dan boshlab, qiymat qaysi qo‘shnidan kelganini tekshirib orqaga yuriladi: diagonal — moslik/almashtirish, yuqori — o‘chirish, chap — qo‘shish.</p></details>
+    <details class="qa"><summary>Damerau–Levenshtein (OSA) qanday xatolarni yaxshiroq hisobga oladi?</summary><p>Qo‘shni harflarning o‘rin almashishini (kitbo, mkatab) — eng ko‘p uchraydigan klaviatura xatolaridan birini — bitta amal deb hisoblaydi.</p></details>
+    <details class="qa"><summary>Elektron lug‘atda fuzzy qidiruvni qanday tezlashtirish mumkin?</summary><p>Uzunlik filtri, erta to‘xtash, BK-daraxt yoki trie bo‘yicha qidirish, bigram indeksi bilan nomzodlarni oldindan tanlash.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Fuzzy qidiruv algoritmlari va ularning elektron lug‘atlarda qo‘llanilishi»</b> (6 soat). Variantingiz bo‘yicha kamida 200 so‘zli o‘zbekcha lug‘at ustida ishlaydigan dastur yozing, sinov natijalarini (to‘g‘ri tuzatilgan / noto‘g‘ri / topilmagan) jadvalda keltiring va tezlikni o‘lchang.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Levenshtein asosidagi fuzzy qidiruv: k = 1 va k = 2 uchun natijalar sonini va vaqtini taqqoslang.",
+   "Damerau (OSA) va Levenshtein: 30 ta haqiqiy imlo xatosida qaysi biri to‘g‘ri so‘zni ko‘proq topishini aniqlang.",
+   "O‘zbek harflari (o‘, g‘, sh, ch) bo‘yicha masofa va belgilar bo‘yicha masofani taqqoslang.",
+   "Uzunlik filtri va erta to‘xtash bilan fuzzy qidiruvni tezlashtiring; tezlanish koeffitsientini o‘lchang.",
+   "BK-daraxt qurib, fuzzy qidiruvni amalga oshiring va oddiy usul bilan solishtiring.",
+   "Trie (prefiks daraxti) asosida avtoto‘ldirish (autocomplete) va 1 ta xatoga chidamli qidiruv yozing.",
+   "Bigram indeksi: nomzodlarni umumiy bigramlar soni bo‘yicha tanlab, keyin Levenshtein bilan tekshiring.",
+   "Imlo tuzatuvchi: chastota lug‘ati + OSA; 5 ta matnda tuzatish aniqligini hisoblang.",
+   "Familiyalar bazasi: «Abdullayev / Abdulaev / Abdullaev» kabi yozuvlarni bitta shaxsga birlashtiruvchi dastur.",
+   "Kirill va lotin yozuvidagi so‘zlarni transliteratsiya + fuzzy qidiruv bilan moslashtiring.",
+   "LCS asosida ikki matnning «diff»ini (o‘chirilgan / qo‘shilgan so‘zlar) chiqaruvchi dastur yozing.",
+   "Heshteglarni so‘zlarga ajratuvchi (word break) dastur: bir nechta ajratish bo‘lsa, so‘zlar chastotasi bo‘yicha eng ehtimollisini tanlang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>DP to‘g‘ri yozilgan, dastur xatosiz ishlaydi</td><td>2</td></tr>
+    <tr><td>Kamida 200 so‘zli o‘zbekcha lug‘at, o‘zbek harflari va apostroflar hisobga olingan</td><td>1</td></tr>
+    <tr><td>Sinov natijalari jadvali (aniqlik, vaqt)</td><td>1</td></tr>
+    <tr><td>Xulosa: usulning afzallik va kamchiliklari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>DP</b>Quyi masalalarni bir marta yechib, jadvalda saqlash.</div>
+    <div><b>Ikki shart</b>Optimal quyi tuzilma + ustma-ust tushuvchi quyi masalalar.</div>
+    <div><b>Ikki usul</b>Memoizatsiya (rekursiya + kesh) va tabulyatsiya (jadval).</div>
+    <div><b>Retsept</b>Holat → o‘tish → boshlang‘ich → tartib va javob.</div>
+    <div><b>Word break, LCS</b>Matn va so‘zlarga oid klassik DP masalalari.</div>
+    <div><b>Levenshtein</b>O(n·m) jadval; orqaga yurish amallarni beradi; o‘xshashlik = 1 − d/max.</div>
+    <div><b>OSA</b>Qo‘shni harflar o‘rin almashishi — bitta amal.</div>
+    <div><b>Fuzzy qidiruv</b>Lug‘at + masofa ≤ k + filtrlar = imlo tuzatuvchi.</div>
+  </div>
+</section>

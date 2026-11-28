@@ -1,0 +1,648 @@
+<!--meta
+{
+  "lead": "Telegram’dagi kontaktlar, Spotify pleylisti, telefoningizdagi lug‘at va kompyuter lingvist yig‘adigan <b>matnlar korpusi</b> — bularning barchasi ma’lumotlarni ma’lum tartibda saqlaydi. Bu tartib <b>ma’lumotlar tuzilmasi</b> deyiladi. Bugun eng ko‘p ishlatiladigan tuzilma — <b>ro‘yxat</b> bilan tanishasiz: u xotirada qanday joylashadi, unga so‘z qo‘shish, o‘chirish, izlash va saralash qancha «turadi».",
+  "goals": [
+    "ma’lumotlar tuzilmasi tushunchasini ta’riflab, chiziqli va nochiziqli, statik va dinamik tuzilmalarni farqlay olasiz",
+    "matn bilan bog‘liq masala uchun mos tuzilmani (list, tuple, dict, set, daraxt, graf) tanlay olasiz",
+    "massiv (dinamik massiv) va bog‘langan ro‘yxatning xotiradagi tuzilishini tushuntira olasiz",
+    "gapni so‘zlar ro‘yxatiga ajratib, indeks, kesim (slice) va sikl yordamida ishlay olasiz",
+    "ro‘yxatga qo‘shish, o‘chirish, izlash va saralash amallarini bajarib, ularning murakkabligini baholay olasiz",
+    "o‘zbek so‘zlarini saralashdagi (o‘, g‘, sh, ch) muammoni tushunib, kalit funksiya bilan hal qila olasiz"
+  ],
+  "z": "Har so‘zga o‘z katagi",
+  "pyto": "Bugungi o‘yin qoidasi: har bir amaldan keyin o‘zingizdan so‘rang — <b>«Kompyuter buning uchun nechta qadam qildi?»</b> Shu savol sizni oddiy dasturchidan algoritmchiga aylantiradi 👾"
+}
+-->
+<div class="hook"><b class="q">Nega «oxiriga qo‘shish» tez, «boshiga qo‘shish» esa sekin?</b><p>Kinoteatrda bir qatorda 300 kishi o‘tiribdi. Kechikkan tomoshabin qator <b>oxiridagi</b> bo‘sh joyga o‘tirsa — hech kim qimirlamaydi. Agar u aynan <b>birinchi</b> o‘rindiqqa o‘tirmoqchi bo‘lsa — 300 kishining hammasi bittadan surilishi kerak! Python’dagi ro‘yxat (list) ham xuddi shunday ishlaydi. Bugun buni o‘z ko‘zingiz bilan, qadamlar sonini sanab ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Ma’lumotlar tuzilmasi (data structure)","d":"Ma’lumotlarni xotirada joylashtirish va ular ustida amallar bajarish usuli. Masalan: ro‘yxat, stek, navbat, daraxt, graf."},
+   {"t":"Chiziqli tuzilma","d":"Elementlar bir qator bo‘lib, ketma-ket joylashadi: har birining bitta oldingi va bitta keyingisi bor (massiv, ro‘yxat, stek, navbat)."},
+   {"t":"Nochiziqli tuzilma","d":"Element bir nechta element bilan bog‘lanishi mumkin: daraxt (ota → bolalar), graf (istalgan bog‘lanish)."},
+   {"t":"Massiv (array)","d":"Bir xil o‘lchamdagi kataklar xotirada <b>yonma-yon</b> joylashgan tuzilma. Istalgan elementga indeks orqali bir qadamda murojaat qilinadi."},
+   {"t":"Dinamik massiv","d":"Joyi tugasa, o‘zi kattaroq xotira olib, elementlarni ko‘chiradigan massiv. Python’dagi <code>list</code> — aynan shunday."},
+   {"t":"Bog‘langan ro‘yxat (linked list)","d":"Har bir tugun (node) qiymatni va <b>keyingi tugunga havola</b>ni saqlaydi. Elementlar xotirada tarqoq yotadi."},
+   {"t":"Indeks","d":"Elementning ro‘yxatdagi tartib raqami. Python’da 0 dan boshlanadi; <code>-1</code> — oxirgi element."},
+   {"t":"Token","d":"Matnning eng kichik ma’noli bo‘lagi — odatda so‘z yoki tinish belgisi. Gapni tokenlarga ajratish — tokenizatsiya."},
+   {"t":"Korpus (corpus)","d":"Tilni o‘rganish uchun yig‘ilgan katta hajmdagi matnlar to‘plami. Kompyuter lingvistikasining asosiy «xom ashyosi»."},
+   {"t":"Abstrakt ma’lumot turi (ADT)","d":"Tuzilmaning <b>nima qila olishi</b> (amallari) ta’rifi, uning ichki qurilishidan qat’i nazar. Masalan, «ro‘yxat»: qo‘sh, o‘chir, izla, o‘qi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tuzilma tushunchasi" data-sub="4.1-mavzu">
+  <h2>Ma’lumotlar tuzilmasi tushunchasi va asosiy turlari</h2>
+  <p class="lead-p">Kutubxonani tasavvur qiling: 50 000 kitob tartibsiz uyib qo‘yilgan bo‘lsa, bitta kitobni topish uchun kun bo‘yi qidirasiz. Kitoblar javonlarga muallif bo‘yicha alifbo tartibida terilsa — bir daqiqada topasiz. Kitoblar o‘sha-o‘sha, faqat <b>tartib</b> boshqa. Dasturlashda ham shunday: ma’lumotni qanday tartibda saqlash algoritm tezligini hal qiladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ma’lumotlar tuzilmasi</strong> (data structure) — ma’lumotlarni kompyuter xotirasida tashkil etish, saqlash usuli hamda ular ustida bajariladigan amallar (qo‘shish, o‘chirish, izlash, o‘qish) majmuasi. Algoritm — bu «retsept», tuzilma esa — «oshxona jihozlari»: yaxshi retsept ham noqulay qozonda yaxshi chiqmaydi.</p></div>
+
+  <p>Mashhur dasturchi Niklaus Virt o‘z kitobini shunday nomlagan: <b>«Algoritmlar + Ma’lumotlar tuzilmalari = Dasturlar»</b>. Bu formula butun fanimizning mohiyati: to‘g‘ri algoritm to‘g‘ri tuzilma bilan birga ishlaydi.</p>
+
+  <h3>Tuzilmalar tasnifi</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 700 290" role="img" aria-label="Ma’lumotlar tuzilmalari tasnifi">
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <rect x="255" y="12" width="190" height="38" fill="#18181F" stroke="#FFEC27" stroke-width="3"/>
+        <text x="350" y="36" fill="#FFEC27">Ma’lumotlar tuzilmalari</text>
+        <path d="M350 50 V70 H150 V90 M350 70 H550 V90" stroke="#B8B8C8" stroke-width="2" fill="none"/>
+        <rect x="55" y="90" width="190" height="36" fill="#18181F" stroke="#29ADFF" stroke-width="3"/>
+        <text x="150" y="113" fill="#29ADFF">Sodda (primitiv)</text>
+        <rect x="455" y="90" width="190" height="36" fill="#18181F" stroke="#FF77A8" stroke-width="3"/>
+        <text x="550" y="113" fill="#FF77A8">Murakkab (tarkibli)</text>
+        <text x="150" y="152" fill="#B8B8C8">int · float · str · bool</text>
+        <path d="M550 126 V145 H440 V165 M550 145 H640 V165" stroke="#B8B8C8" stroke-width="2" fill="none"/>
+        <rect x="350" y="165" width="180" height="36" fill="#18181F" stroke="#00E436" stroke-width="3"/>
+        <text x="440" y="188" fill="#00E436">Chiziqli</text>
+        <rect x="560" y="165" width="130" height="36" fill="#18181F" stroke="#FFA300" stroke-width="3"/>
+        <text x="625" y="188" fill="#FFA300">Nochiziqli</text>
+        <text x="440" y="222" fill="#F2F2F7">massiv · ro‘yxat</text>
+        <text x="440" y="242" fill="#F2F2F7">stek · navbat</text>
+        <text x="625" y="222" fill="#F2F2F7">daraxt</text>
+        <text x="625" y="242" fill="#F2F2F7">graf</text>
+        <text x="200" y="215" fill="#80808F" font-size="12">Qo‘shimcha mezonlar:</text>
+        <text x="200" y="237" fill="#80808F" font-size="12">statik ↔ dinamik (o‘lcham o‘zgaradimi?)</text>
+        <text x="200" y="257" fill="#80808F" font-size="12">tartiblangan ↔ tartiblanmagan</text>
+        <text x="200" y="277" fill="#80808F" font-size="12">bir jinsli ↔ turli jinsli</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Ma’lumotlar tuzilmalarining asosiy tasnifi</figcaption>
+  </figure>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Chiziqli tuzilmalar</h4><p style="margin:0">Elementlar «bir qatorda turadi»: har birining bitta oldingisi va bitta keyingisi bor. Gapdagi so‘zlar, so‘zdagi harflar, navbatdagi xabarlar — chiziqli.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">Nochiziqli tuzilmalar</h4><p style="margin:0">Element bir nechta element bilan bog‘lanadi. Gapning sintaktik tuzilishi — daraxt; so‘zlarning ma’nodoshlik aloqalari — graf.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--info)">Statik tuzilmalar</h4><p style="margin:0">O‘lchami oldindan belgilanadi va o‘zgarmaydi (C tilidagi <code>int a[100]</code>, Python’dagi <code>tuple</code>).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">Dinamik tuzilmalar</h4><p style="margin:0">Ish davomida kattalashadi va kichrayadi (Python <code>list</code>, <code>dict</code>, <code>set</code>, bog‘langan ro‘yxat).</p></div>
+  </div>
+
+  <h3>Kompyuter lingvistikasida qaysi tuzilma qayerda?</h3>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Matn bilan ishlashda asosiy tuzilmalar</div>
+  <table><thead><tr><th>Tuzilma</th><th>Python’da</th><th>Lingvistik misol</th><th>Kursda</th></tr></thead><tbody>
+    <tr><td>Satr</td><td><code>str</code></td><td>so‘z, gap, butun matn — belgilar ketma-ketligi</td><td>13-ma’ruza</td></tr>
+    <tr><td>Ro‘yxat (dinamik massiv)</td><td><code>list</code></td><td>gapning tokenlari: <code>["Men", "kitob", "o‘qiyman"]</code></td><td>shu dars</td></tr>
+    <tr><td>Kortej</td><td><code>tuple</code></td><td>o‘zgarmas juftlik: <code>("kitob", "ot")</code> — so‘z va so‘z turkumi</td><td>shu dars</td></tr>
+    <tr><td>Stek / navbat</td><td><code>list</code>, <code>deque</code></td><td>qavslar mosligini tekshirish, xabarlarni navbat bilan qayta ishlash</td><td>5-ma’ruza</td></tr>
+    <tr><td>To‘plam</td><td><code>set</code></td><td>matndagi takrorlanmas so‘zlar (lug‘at boyligi)</td><td>5-ma’ruza</td></tr>
+    <tr><td>Lug‘at (xesh-jadval)</td><td><code>dict</code></td><td>so‘z → tarjimasi, so‘z → uchrash soni</td><td>10-ma’ruza</td></tr>
+    <tr><td>Daraxt</td><td>sinflar orqali</td><td>gapning sintaktik daraxti, prefiks daraxti (avto-to‘ldirish)</td><td>6-ma’ruza</td></tr>
+    <tr><td>Graf</td><td><code>dict</code> + <code>list</code></td><td>sinonimlar tarmog‘i, so‘zlarning birga kelish grafi</td><td>7-ma’ruza</td></tr>
+  </tbody></table></div>
+
+  <p>Python’ning tayyor tuzilmalarini bir dasturda ko‘raylik. Har bir qator qaysi tuzilmani yaratayotganini <code>type()</code> ko‘rsatadi:</p>
+  <div class="w-py" data-title="Bitta gap — beshta tuzilma" data-desc="Ishga tushiring va har bir tuzilma bir xil gapni qanday «ko‘rishini» solishtiring.">
+  <script type="text/plain" class="kod">
+gap = "kitob o‘qish kitob yozishdan oson"
+tokenlar = gap.split()                 # list  — tartib bor, takror bor
+juft = ("kitob", "ot")                 # tuple — o‘zgarmas
+noyob = set(tokenlar)                  # set   — takror yo‘q, tartib kafolatlanmagan
+sanoq = {}                             # dict  — so‘z → necha marta
+for t in tokenlar:
+    sanoq[t] = sanoq.get(t, 0) + 1
+
+print(type(gap).__name__, gap)
+print(type(tokenlar).__name__, tokenlar)
+print(type(juft).__name__, juft)
+print(type(noyob).__name__, len(noyob), "ta noyob so‘z")
+print(type(sanoq).__name__, sanoq)
+  </script></div>
+
+  <div class="callout info"><span class="ct">ADT va uning amalga oshirilishi</span><p>«Ro‘yxat», «stek», «navbat» — bu <b>abstrakt ma’lumot turlari</b> (ADT): ular faqat amallar bilan ta’riflanadi. Bitta ADT ni turlicha qurish mumkin: masalan, ro‘yxatni massiv asosida ham, bog‘langan tugunlar asosida ham. Avtomobil «rul, gaz, tormoz» bilan ta’riflanadi (ADT), dvigateli esa benzinli ham, elektr ham bo‘lishi mumkin (amalga oshirish).</p></div>
+
+  <div class="w-match" data-title="Masala va unga mos tuzilma"><script type="application/json">
+  [["Gapdagi so‘zlarni tartibi bilan saqlash","list (ro‘yxat)"],["Matndagi takrorlanmas so‘zlar soni","set (to‘plam)"],["So‘z → uning tarjimasi","dict (lug‘at)"],["Gapning ega–kesim–to‘ldiruvchi tuzilishi","daraxt"],["Qaysi so‘zlar bir gapda birga keladi","graf"],["O‘zgarmas «so‘z – turkum» juftligi","tuple (kortej)"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.1-mavzu"><script type="application/json">
+  [{"s":"Daraxt — chiziqli ma’lumotlar tuzilmasi.","a":false,"e":"Daraxtda bir tugunning bir nechta bolasi bo‘lishi mumkin — bu nochiziqli tuzilma."},
+   {"s":"Python’dagi <code>list</code> — dinamik tuzilma: uning o‘lchami ish davomida o‘zgaradi.","a":true,"e":"<code>append</code>, <code>pop</code> kabi amallar ro‘yxat uzunligini o‘zgartiradi."},
+   {"s":"Bir xil ADT faqat bitta usulda amalga oshirilishi mumkin.","a":false,"e":"Ro‘yxat ADT si massiv asosida ham, bog‘langan tugunlar asosida ham qurilishi mumkin."},
+   {"s":"Matndagi takrorlanmas so‘zlarni sanash uchun <code>set</code> qulay.","a":true,"e":"To‘plam takrorlarni avtomatik olib tashlaydi: <code>len(set(tokenlar))</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ro‘yxat tuzilishi" data-sub="4.2-mavzu">
+  <h2>Ro‘yxatlar tuzilishi va ular bilan ishlash</h2>
+  <p class="lead-p">«Ro‘yxat» so‘zi ikki xil tuzilmani anglatishi mumkin: <b>massiv asosidagi ro‘yxat</b> (Python’dagi <code>list</code>) va <b>bog‘langan ro‘yxat</b>. Ikkalasi ham elementlarni tartib bilan saqlaydi, lekin xotirada butunlay boshqacha joylashadi — va shuning uchun turli amallarda turlicha tez ishlaydi.</p>
+
+  <h3>1. Massiv: kataklar yonma-yon</h3>
+  <p>Massivda elementlar xotirada <b>uzluksiz</b>, xuddi yotoqxona yo‘lagidagi xonalar kabi ketma-ket joylashadi. Birinchi xonaning manzili va xona o‘lchami ma’lum bo‘lsa, 7-xonaning manzilini darhol hisoblash mumkin:</p>
+  <pre class="code"><span class="code-cap">manzil formulasi</span>manzil(A[i]) = boshlang‘ich_manzil + i × katak_o‘lchami
+<span class="tc"># masalan: 1000 + 7 × 8 = 1056 — bitta ko‘paytirish va bitta qo‘shish, ro‘yxat uzunligidan qat’i nazar</span></pre>
+  <p>Shuning uchun indeks bo‘yicha o‘qish <b>O(1)</b> — o‘zgarmas vaqt (3-ma’ruzadagi belgilashni eslang). Indeks 0 dan boshlanishining sababi ham shu formulada: birinchi element boshlang‘ich manzildan 0 katak narida.</p>
+
+  <h3>2. Python list: «aqlli» dinamik massiv</h3>
+  <p>Python’dagi <code>list</code> — dinamik massiv. U oldindan biroz <b>ortiqcha joy</b> band qilib qo‘yadi. Joy tugaganda kattaroq xotira bo‘lagini oladi va hamma elementni o‘sha yerga ko‘chiradi. Ko‘chirish kamdan-kam bo‘lgani uchun <code>append()</code> o‘rtacha hisobda O(1) ishlaydi. Buni o‘z ko‘zingiz bilan ko‘ring: <code>sys.getsizeof()</code> ro‘yxat egallagan baytlarni ko‘rsatadi — u har qo‘shishda emas, «sakrab» o‘sadi.</p>
+  <div class="w-py" data-title="Ro‘yxat qanday o‘sadi?" data-desc="Bayt hajmi qaysi qadamlarda o‘zgarayotganiga e’tibor bering: bu — yangi, kattaroq joyga ko‘chish lahzalari.">
+  <script type="text/plain" class="kod">
+import sys
+sozlar = []
+oldingi = sys.getsizeof(sozlar)
+print("bo‘sh ro‘yxat:", oldingi, "bayt")
+for i in range(20):
+    sozlar.append("so‘z" + str(i))
+    hajm = sys.getsizeof(sozlar)
+    if hajm != oldingi:
+        print(f"{len(sozlar):>2} ta element → {hajm} bayt  (yangi joy ajratildi)")
+        oldingi = hajm
+  </script></div>
+  <div class="callout note"><span class="ct">Muhim nozik jihat</span><p>Python ro‘yxati so‘zlarning <b>o‘zini</b> emas, ularga <b>havolalarni</b> (manzillarni) saqlaydi. Shuning uchun bitta ro‘yxatda turli uzunlikdagi so‘zlar va hatto turli turdagi qiymatlar bo‘la oladi: <code>["kitob", 3, True]</code>. Har bir katak bir xil o‘lchamda — unda faqat manzil turadi.</p></div>
+
+  <h3>3. Bog‘langan ro‘yxat: tugunlar zanjiri</h3>
+  <p>Bog‘langan ro‘yxatda har bir element — <b>tugun</b> (node). Tugun ikki narsani saqlaydi: <b>qiymat</b> va <b>keyingi tugunning manzili</b>. Tugunlar xotiraning istalgan joyida bo‘lishi mumkin — ularni faqat «strelkalar» bog‘laydi. Bu xuddi «xazina qidirish» o‘yiniga o‘xshaydi: har bir xatda keyingi xat qayerda yotgani yozilgan.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 150" role="img" aria-label="Massiv va bog‘langan ro‘yxat">
+      <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+        <text x="10" y="20" fill="#FFEC27" text-anchor="start">Massiv (list): kataklar yonma-yon</text>
+        <g fill="#18181F" stroke="#FFEC27" stroke-width="2">
+          <rect x="10" y="30" width="90" height="34"/><rect x="100" y="30" width="90" height="34"/><rect x="190" y="30" width="90" height="34"/><rect x="280" y="30" width="90" height="34"/>
+        </g>
+        <text x="55" y="52" fill="#F2F2F7">Men</text><text x="145" y="52" fill="#F2F2F7">kitob</text><text x="235" y="52" fill="#F2F2F7">o‘qiyman</text><text x="325" y="52" fill="#80808F">…</text>
+        <text x="55" y="80" fill="#80808F" font-size="11">[0]</text><text x="145" y="80" fill="#80808F" font-size="11">[1]</text><text x="235" y="80" fill="#80808F" font-size="11">[2]</text>
+        <text x="10" y="108" fill="#29ADFF" text-anchor="start">Bog‘langan ro‘yxat: tugun = qiymat + keyingi</text>
+        <g fill="#18181F" stroke="#29ADFF" stroke-width="2">
+          <rect x="30" y="116" width="80" height="30"/><rect x="110" y="116" width="26" height="30"/>
+          <rect x="250" y="116" width="80" height="30"/><rect x="330" y="116" width="26" height="30"/>
+          <rect x="470" y="116" width="90" height="30"/><rect x="560" y="116" width="26" height="30"/>
+        </g>
+        <text x="70" y="136" fill="#F2F2F7">Men</text><text x="290" y="136" fill="#F2F2F7">kitob</text><text x="515" y="136" fill="#F2F2F7">o‘qiyman</text>
+        <circle cx="123" cy="131" r="4" fill="#FFEC27"/><circle cx="343" cy="131" r="4" fill="#FFEC27"/>
+        <path d="M127 131 H245 M240 126 L248 131 L240 136" stroke="#FFEC27" stroke-width="2" fill="none"/>
+        <path d="M347 131 H465 M460 126 L468 131 L460 136" stroke="#FFEC27" stroke-width="2" fill="none"/>
+        <text x="620" y="136" fill="#FF77A8">None</text>
+      </g>
+    </svg>
+    <figcaption><b>4.2-rasm.</b> «Men kitob o‘qiyman» gapi ikki xil ro‘yxatda</figcaption>
+  </figure>
+  <p>Python’da tayyor bog‘langan ro‘yxat yo‘q, lekin uni bir necha qatorda o‘zimiz yasaymiz. Vizualizatorda <code>joriy</code> o‘zgaruvchisi tugundan tugunga qanday «sakrashini» kuzating:</p>
+  <div class="w-trace" data-title="Bog‘langan ro‘yxat bo‘ylab yurish">
+  <script type="text/plain" class="kod">
+class Tugun:
+    def __init__(self, qiymat, keyingi=None):
+        self.qiymat = qiymat
+        self.keyingi = keyingi
+
+bosh = Tugun("Men", Tugun("kitob", Tugun("o‘qiyman")))
+joriy = bosh
+qadam = 0
+while joriy is not None:
+    print(qadam, joriy.qiymat)
+    joriy = joriy.keyingi
+    qadam += 1
+  </script></div>
+
+  <h3>Simulyator: xotira xaritasi 👾</h3>
+  <p>Endi ikki tuzilmani bir-biriga qarshi «o‘ynatamiz». So‘z va indeks kiriting, amalni tanlang. Simulyator massivda nechta element <b>surilganini</b>, bog‘langan ro‘yxatda esa nechta tugundan <b>o‘tilganini</b> sanaydi. Ikkalasining kuchli va zaif tomonini o‘zingiz topasiz.</p>
+  <div class="card" id="m04-mem">
+    <style>
+      #m04-mem .m04-row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;min-height:64px;margin:8px 0}
+      #m04-mem .m04-c{position:relative;min-width:70px;padding:10px 8px 8px;text-align:center;font:600 .85rem var(--f-mono);background:var(--code-bg);color:#F2F2F7;border:2px solid var(--accent);box-shadow:3px 3px 0 rgba(0,0,0,.45);transition:transform .2s,background .2s}
+      #m04-mem .m04-c small{position:absolute;top:-17px;left:0;right:0;font-size:.68rem;color:var(--muted)}
+      #m04-mem .m04-n{border-color:var(--accent-2)}
+      #m04-mem .m04-c.hl{background:#FFA300;color:#101014;transform:translateY(-6px)}
+      #m04-mem .m04-c.ok{background:#00E436;color:#101014}
+      #m04-mem .m04-c.new{background:#FF77A8;color:#101014}
+      #m04-mem .m04-ar{font:700 1rem var(--f-mono);color:var(--accent);align-self:center}
+      #m04-mem .m04-lbl{font:700 .62rem 'Press Start 2P',monospace;color:var(--accent);margin-top:14px}
+      #m04-mem .m04-lbl.b{color:var(--accent-2)}
+      #m04-mem .m04-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+      #m04-mem .m04-ctl input{width:120px;padding:7px 9px;border-radius:0;border:2px solid var(--line-2);background:var(--surface);color:var(--text);font-family:var(--f-mono)}
+      #m04-mem .m04-ctl input.m04-i{width:64px}
+      #m04-mem .m04-score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      #m04-mem .m04-score div{padding:10px;border:2px dashed var(--line-2);font:700 .7rem 'Press Start 2P',monospace;line-height:1.8}
+      #m04-mem .m04-score b{font-size:1rem;color:var(--accent)}
+      #m04-mem .m04-log{margin-top:10px;padding:10px 12px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:44px}
+    </style>
+    <h4 style="margin-top:0">🕹 Xotira xaritasi: massiv vs bog‘langan ro‘yxat</h4>
+    <div class="m04-ctl">
+      <label>so‘z <input class="m04-w" value="lug‘at" maxlength="10"></label>
+      <label>indeks <input class="m04-i" type="number" value="1" min="0"></label>
+    </div>
+    <div class="m04-ctl">
+      <button class="btn sm primary" type="button" data-op="ins">➕ indeksga qo‘shish</button>
+      <button class="btn sm" type="button" data-op="app">⏩ oxiriga qo‘shish</button>
+      <button class="btn sm" type="button" data-op="del">✖ indeksdan o‘chirish</button>
+      <button class="btn sm" type="button" data-op="get">🎯 indeks bo‘yicha o‘qish</button>
+      <button class="btn sm" type="button" data-op="find">🔍 so‘zni izlash</button>
+      <button class="btn sm" type="button" data-op="reset">↺ qayta</button>
+    </div>
+    <div class="m04-lbl">MASSIV (PYTHON LIST)</div>
+    <div class="m04-row m04-arr"></div>
+    <div class="m04-lbl b">BOG‘LANGAN RO‘YXAT</div>
+    <div class="m04-row m04-ll"></div>
+    <div class="m04-score"><div>MASSIV QADAMLARI<br><b class="m04-sa">0</b></div><div>RO‘YXAT QADAMLARI<br><b class="m04-sl">0</b></div></div>
+    <div class="m04-log">Amalni tanlang…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-mem'); if(!w) return;
+    var BOSH=['Men','har','kuni','kitob','o‘qiyman'], A=BOSH.slice(), busy=false, totA=0, totL=0;
+    var arrEl=w.querySelector('.m04-arr'), llEl=w.querySelector('.m04-ll'), log=w.querySelector('.m04-log');
+    function draw(ha,hl,cls,newA){
+      var s='';
+      for(var i=0;i<A.length;i++){ var c='m04-c'; if(ha&&ha.indexOf(i)>=0) c+=' '+(cls||'hl'); if(newA===i) c+=' new'; s+='<div class="'+c+'"><small>['+i+']</small>'+esc(A[i])+'</div>'; }
+      arrEl.innerHTML=s||'<i>bo‘sh</i>';
+      s='<span class="m04-ar">bosh→</span>';
+      for(var j=0;j<A.length;j++){ var d='m04-c m04-n'; if(hl&&hl.indexOf(j)>=0) d+=' '+(cls||'hl'); if(newA===j) d+=' new'; s+='<div class="'+d+'">'+esc(A[j])+'</div><span class="m04-ar">→</span>'; }
+      llEl.innerHTML=s+'<span class="m04-ar" style="color:#FF77A8">None</span>';
+    }
+    function esc(t){ return String(t).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function score(a,l){ totA+=a; totL+=l; w.querySelector('.m04-sa').textContent=a+'  (jami '+totA+')'; w.querySelector('.m04-sl').textContent=l+'  (jami '+totL+')'; }
+    function play(frames,fin){
+      busy=true; var k=0;
+      (function next(){
+        if(k>=frames.length){ busy=false; fin(); return; }
+        var f=frames[k++]; draw(f.a,f.l,f.c); log.textContent=f.m; setTimeout(next,420);
+      })();
+    }
+    w.addEventListener('click',function(e){
+      var b=e.target.closest('button[data-op]'); if(!b||busy) return;
+      var op=b.getAttribute('data-op'), soz=(w.querySelector('.m04-w').value||'so‘z').trim().slice(0,10), i=parseInt(w.querySelector('.m04-i').value,10);
+      if(isNaN(i)) i=0;
+      var n=A.length, fr=[], j;
+      if(op==='reset'){ A=BOSH.slice(); totA=0; totL=0; score(0,0); totA=0; totL=0; w.querySelector('.m04-sa').textContent='0'; w.querySelector('.m04-sl').textContent='0'; draw(); log.textContent='Boshlang‘ich holat.'; return; }
+      if(op==='app'){ op='ins'; i=n; }
+      if(op==='ins'){
+        if(n>=9){ log.textContent='⚠ Ekran kichik: 9 tadan ortiq element qo‘shmaymiz. ✖ bilan o‘chiring yoki ↺ bosing.'; return; }
+        if(i<0||i>n){ log.textContent='IndexError: indeks 0 … '+n+' oralig‘ida bo‘lsin.'; return; }
+        for(j=n-1;j>=i;j--) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'» bir katak o‘ngga suriladi → A['+(j+1)+']'});
+        for(j=0;j<i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugundan o‘tamiz (keyingi havolasi bo‘yicha)'});
+        var sa=n-i, sl=i;
+        play(fr,function(){ A.splice(i,0,soz); draw(null,null,null,i); score(sa,sl);
+          log.textContent='✅ «'+soz+'» '+i+'-o‘ringa qo‘shildi.\nMassiv: '+sa+' ta element surildi. Ro‘yxat: '+sl+' ta tugundan o‘tildi + 2 ta havola o‘zgardi.'+(i===n?'\nOxiriga qo‘shish massiv uchun arzon: hech kim surilmadi!':'')+(i===0?'\nBoshiga qo‘shish ro‘yxat uchun eng arzon: faqat «bosh» o‘zgaradi.':''); });
+      } else if(op==='del'){
+        if(i<0||i>=n){ log.textContent='IndexError: indeks 0 … '+(n-1)+' oralig‘ida bo‘lsin.'; return; }
+        fr.push({a:[i],l:[],c:'new',m:'Massiv: A['+i+'] = «'+A[i]+'» o‘chiriladi'});
+        for(j=i+1;j<n;j++) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'» bir katak chapga suriladi'});
+        for(j=0;j<i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugundan o‘tamiz'});
+        var da=n-1-i, dl=i, x=A[i];
+        play(fr,function(){ A.splice(i,1); draw(); score(da,dl); log.textContent='✅ «'+x+'» o‘chirildi.\nMassiv: '+da+' ta element surildi. Ro‘yxat: '+dl+' ta tugundan o‘tildi, so‘ng bitta havola «aylanib o‘tdi».'; });
+      } else if(op==='get'){
+        if(i<0||i>=n){ log.textContent='IndexError: indeks 0 … '+(n-1)+' oralig‘ida bo‘lsin.'; return; }
+        fr.push({a:[i],c:'ok',m:'Massiv: manzil = bosh + '+i+' × katak → darhol topildi!'});
+        for(j=0;j<=i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugun'+(j===i?' — topildi':', keyingisiga o‘tamiz')});
+        play(fr,function(){ draw([i],[i],'ok'); score(1,i+1); log.textContent='A['+i+'] = «'+A[i]+'»\nMassiv: 1 qadam (O(1)). Ro‘yxat: '+(i+1)+' qadam (O(n)) — chunki manzilni hisoblab bo‘lmaydi, faqat zanjir bo‘ylab yuriladi.'; });
+      } else if(op==='find'){
+        var t=-1;
+        for(j=0;j<n;j++){ fr.push({a:[j],l:[j],m:'Ikkalasida ham: «'+A[j]+'» == «'+soz+'» ? '+(A[j]===soz?'HA':'yo‘q')}); if(A[j]===soz){t=j;break;} }
+        var q=fr.length;
+        play(fr,function(){ if(t>=0){ draw([t],[t],'ok'); log.textContent='🔍 «'+soz+'» '+t+'-o‘rinda topildi. Ikkala tuzilmada ham '+q+' ta taqqoslash — izlash ikkalasida ham O(n).'; } else { draw(); log.textContent='🔍 «'+soz+'» topilmadi: '+q+' ta taqqoslash (hammasi tekshirildi). Python’da: soz in A → False'; } score(q,q); });
+      }
+    });
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Simulyatordan xulosa</span><p><b>Massiv</b> — indeks bo‘yicha o‘qishda chempion (O(1)), lekin o‘rtaga yoki boshiga qo‘shish/o‘chirishda sekin (O(n) surish). <b>Bog‘langan ro‘yxat</b> — o‘rnini bilsangiz, qo‘shish/o‘chirish faqat 2 ta havolani o‘zgartiradi (O(1)), lekin o‘sha o‘ringa yetib borish uchun zanjir bo‘ylab yurish kerak (O(n)). Izlash esa ikkalasida ham O(n).</p></div>
+
+  <h3>4. Python list bilan ishlash: matn misolida</h3>
+  <p>Kompyuter lingvistida eng ko‘p uchraydigan holat: gap keladi → uni so‘zlar ro‘yxatiga ajratamiz → ro‘yxat bilan ishlaymiz. <code>split()</code> bo‘sh joylar bo‘yicha ajratadi, <code>" ".join()</code> esa teskarisini qiladi.</p>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Ro‘yxat bilan asosiy ishlar (<code>s = ["Men", "har", "kuni", "kitob", "o‘qiyman"]</code>)</div>
+  <table><thead><tr><th>Yozuv</th><th>Natija</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>len(s)</code></td><td><code>5</code></td><td>so‘zlar soni</td></tr>
+    <tr><td><code>s[0]</code>, <code>s[-1]</code></td><td><code>"Men"</code>, <code>"o‘qiyman"</code></td><td>birinchi va oxirgi so‘z</td></tr>
+    <tr><td><code>s[1:3]</code></td><td><code>["har", "kuni"]</code></td><td>kesim: 1-dan 3-gacha (3 kirmaydi)</td></tr>
+    <tr><td><code>s[::-1]</code></td><td><code>["o‘qiyman", …, "Men"]</code></td><td>teskari tartib</td></tr>
+    <tr><td><code>s[3] = "gazeta"</code></td><td><code>[…, "gazeta", …]</code></td><td>elementni almashtirish (list o‘zgaruvchan)</td></tr>
+    <tr><td><code>" ".join(s)</code></td><td><code>"Men har kuni …"</code></td><td>ro‘yxatdan qayta gap yasash</td></tr>
+    <tr><td><code>[len(x) for x in s]</code></td><td><code>[3, 3, 4, 5, 8]</code></td><td>ro‘yxat ifodasi: har so‘z uzunligi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Gap → ro‘yxat → gap" data-trace data-desc="Kodni o‘zgartiring: boshqa gap yozing, kesim chegaralarini almashtiring. «👣 Qadamma-qadam» tugmasi har bir qatorni ko‘rsatadi.">
+  <script type="text/plain" class="kod">
+gap = "Men har kuni kitob o‘qiyman"
+s = gap.split()
+print("Tokenlar:", s)
+print("Soni:", len(s))
+print("Birinchi:", s[0], "| Oxirgi:", s[-1])
+print("O‘rtadagilar:", s[1:-1])
+s[3] = "gazeta"
+print("Yangi gap:", " ".join(s))
+print("Teskari:", " ".join(s[::-1]))
+uzunliklar = [len(soz) for soz in s]
+print("Uzunliklar:", uzunliklar)
+  </script></div>
+  <div class="callout warn"><span class="ct">Diqqat: o‘zbek harflari va len()</span><p><code>len("o‘qiyman")</code> 8 ga teng, garchi o‘zbek tilida bu so‘zda 7 ta harf (o‘-q-i-y-m-a-n) bo‘lsa ham: <b>o‘</b> harfi ikki belgidan (<code>o</code> + <code>‘</code>) tuzilgan. Xuddi shunday <b>sh</b>, <b>ch</b>, <b>ng</b> ham ikki belgi. Kompyuter lingvistikasida «belgi» va «harf» — boshqa-boshqa tushunchalar. Bu masalaga laboratoriya ishlarida qaytamiz.</p></div>
+
+  <div class="w-quiz" data-title="Indeks va kesimlar"><script type="application/json">
+  [{"q":"<code>s = \"Bugun havo juda issiq\".split()</code>. <code>s[-2]</code> nimaga teng?","o":["\"juda\"","\"issiq\"","\"havo\"","IndexError"],"a":0,"e":"-1 — oxirgi (issiq), -2 — oxiridan ikkinchi (juda)."},
+   {"q":"<code>s = [\"a\", \"b\", \"c\", \"d\"]</code>. <code>s[1:3]</code> = ?","o":["[\"b\", \"c\"]","[\"b\", \"c\", \"d\"]","[\"a\", \"b\", \"c\"]","[\"c\", \"d\"]"],"a":0,"e":"Kesimda boshlang‘ich indeks kiradi, oxirgisi kirmaydi."},
+   {"q":"Indeks bo‘yicha o‘qish massivda nega O(1)?","o":["Manzil formula bilan bir qadamda hisoblanadi","Python elementlarni tartiblab qo‘ygan","Ro‘yxat har doim qisqa","Kesh xotira tufayli"],"a":0,"e":"manzil = bosh + i × o‘lcham — ro‘yxat uzunligiga bog‘liq emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qo‘shish, o‘chirish, izlash" data-sub="4.3-mavzu">
+  <h2>Ro‘yxatlarda qo‘shish, o‘chirish, izlash va saralash amallari</h2>
+  <p class="lead-p">Instagram’da yangi post — lenta boshiga qo‘shiladi; xabarni o‘chirish — chatdan olib tashlash; «qidiruv» — kerakli kontaktni topish; «saralash» — kontaktlarni alifbo bo‘yicha terish. Bu to‘rt amal har qanday ro‘yxat bilan ishlashning asosi.</p>
+
+  <div class="table-wrap"><div class="cap">4.3-jadval. Python list amallari va ularning murakkabligi (n — ro‘yxat uzunligi)</div>
+  <table><thead><tr><th>Amal</th><th>Python</th><th>Murakkablik</th><th>Nega?</th></tr></thead><tbody>
+    <tr><td>Oxiriga qo‘shish</td><td><code>s.append(x)</code></td><td>O(1)*</td><td>hech kim surilmaydi (* o‘rtacha)</td></tr>
+    <tr><td>Indeksga qo‘shish</td><td><code>s.insert(i, x)</code></td><td>O(n)</td><td>i dan keyingilar o‘ngga suriladi</td></tr>
+    <tr><td>Bir nechtasini qo‘shish</td><td><code>s.extend(t)</code> / <code>s + t</code></td><td>O(k)</td><td>k — qo‘shilayotganlar soni</td></tr>
+    <tr><td>Oxiridan olish</td><td><code>s.pop()</code></td><td>O(1)</td><td>surish yo‘q</td></tr>
+    <tr><td>Indeksdan olish</td><td><code>s.pop(i)</code>, <code>del s[i]</code></td><td>O(n)</td><td>keyingilar chapga suriladi</td></tr>
+    <tr><td>Qiymat bo‘yicha o‘chirish</td><td><code>s.remove(x)</code></td><td>O(n)</td><td>avval izlaydi, keyin suradi; <b>faqat birinchisini</b> o‘chiradi</td></tr>
+    <tr><td>Bormi?</td><td><code>x in s</code></td><td>O(n)</td><td>chiziqli izlash</td></tr>
+    <tr><td>Qayerda?</td><td><code>s.index(x)</code></td><td>O(n)</td><td>birinchi uchragan indeks; yo‘q bo‘lsa ValueError</td></tr>
+    <tr><td>Necha marta?</td><td><code>s.count(x)</code></td><td>O(n)</td><td>hammasi ko‘rib chiqiladi</td></tr>
+    <tr><td>Saralash</td><td><code>s.sort()</code>, <code>sorted(s)</code></td><td>O(n log n)</td><td>Timsort algoritmi</td></tr>
+  </tbody></table></div>
+
+  <h3>Qo‘shish va o‘chirish</h3>
+  <p>Avval <code>insert</code> «ichkarida» nima qilishini qo‘lda yozib ko‘ramiz — xuddi simulyatordagi kabi elementlarni bittadan suramiz. Vizualizatorda <code>r</code> ro‘yxati qanday o‘zgarishini kuzating:</p>
+  <div class="w-trace" data-title="insert() ichida nima bo‘ladi?">
+  <script type="text/plain" class="kod">
+r = ["kitob", "daftar", "qalam", "ruchka"]
+i = 1
+yangi = "lug‘at"
+r.append(None)          # oxirida bo‘sh katak
+j = len(r) - 1
+while j > i:            # o‘ngdan chapga surish
+    r[j] = r[j - 1]
+    j -= 1
+r[i] = yangi
+print(r)
+  </script></div>
+  <div class="w-py" data-title="Qo‘shish va o‘chirish amallari" data-trace data-desc="Har bir qatordan keyin ro‘yxat qanday o‘zgarishini oldindan ayting, so‘ng ishga tushiring.">
+  <script type="text/plain" class="kod">
+gap = ["Men", "kitob", "o‘qiyman"]
+gap.append("kechqurun")          # oxiriga
+gap.insert(1, "har")             # 1-o‘ringa
+gap.insert(2, "kuni")
+print(gap)
+gap.extend(["va", "yozaman"])     # bir nechtasini
+print(gap)
+oxirgi = gap.pop()               # oxiridan olish
+print("olindi:", oxirgi, "→", gap)
+gap.remove("kechqurun")          # qiymat bo‘yicha
+del gap[0]                       # indeks bo‘yicha
+print(gap)
+  </script></div>
+
+  <h3>Izlash</h3>
+  <p><code>x in s</code> qulay, lekin uning ichida oddiy <b>chiziqli izlash</b> yotadi: birinchi elementdan boshlab bittadan solishtirish. Uni o‘zimiz yozsak, nechta taqqoslash bo‘lganini ham sanay olamiz. (Ikkilik izlashni 9-ma’ruzada o‘rganasiz — u faqat <b>saralangan</b> ro‘yxatda ishlaydi.)</p>
+  <div class="w-py" data-title="Chiziqli izlash: qo‘lda va tayyor" data-trace>
+  <script type="text/plain" class="kod">
+lugat = ["olma", "anor", "behi", "uzum", "nok", "o‘rik", "gilos"]
+izlanayotgan = "nok"
+
+taqqoslash = 0
+topildi = -1
+for i in range(len(lugat)):
+    taqqoslash += 1
+    if lugat[i] == izlanayotgan:
+        topildi = i
+        break
+print("Qo‘lda:", topildi, "| taqqoslashlar:", taqqoslash)
+
+print("Tayyor:", izlanayotgan in lugat, lugat.index(izlanayotgan))
+print("«olma» necha marta:", lugat.count("olma"))
+  </script></div>
+
+  <h3>Saralash</h3>
+  <p>Python’da ikki yo‘l bor: <code>s.sort()</code> ro‘yxatning <b>o‘zini</b> o‘zgartiradi va <code>None</code> qaytaradi; <code>sorted(s)</code> esa <b>yangi</b> saralangan ro‘yxat qaytaradi, asl ro‘yxat o‘zgarmaydi. <code>key</code> parametri «nimaga qarab» saralashni, <code>reverse=True</code> esa kamayish tartibini beradi.</p>
+  <div class="w-py" data-title="Saralashning to‘rt usuli">
+  <script type="text/plain" class="kod">
+sozlar = ["kitob", "ona", "maktab", "til", "Andijon", "daraxt"]
+print(sorted(sozlar))                      # alifbo (katta harflar oldin!)
+print(sorted(sozlar, key=str.lower))       # katta-kichik harfni hisobga olmay
+print(sorted(sozlar, key=len))             # uzunlik bo‘yicha
+print(sorted(sozlar, key=len, reverse=True))
+sozlar.sort(key=lambda s: (len(s), s.lower()))   # avval uzunlik, teng bo‘lsa — alifbo
+print(sozlar)
+  </script></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi? O‘zbek alifbosi va sorted()</span><p>Python so‘zlarni belgilarning Unicode kodlari bo‘yicha taqqoslaydi. Shuning uchun <code>sorted()</code> «o‘rik»ni «olma»dan keyin, «shahar»ni «sabzi»dan keyin qo‘yadi. Lekin o‘zbek alifbosida <b>o‘, g‘, sh, ch</b> — alohida harflar va ular <b>z</b> dan keyin keladi! To‘g‘ri tartib uchun har bir so‘zni harflarga ajratib, alifbodagi o‘rni bo‘yicha saralaydigan <b>kalit funksiya</b> kerak:</p></div>
+  <div class="w-py" data-title="O‘zbek alifbosi bo‘yicha saralash" data-desc="Ikki natijani solishtiring. ALIFBO ro‘yxatiga «ng» ni ham qo‘shib ko‘ring — qaysi so‘zlarda muammo chiqishi mumkin?">
+  <script type="text/plain" class="kod">
+sozlar = ["shahar", "olma", "o‘rik", "sabzi", "zamin", "choy", "go‘sht", "gul"]
+print("Python :", sorted(sozlar))
+
+ALIFBO = ["a","b","d","e","f","g","h","i","j","k","l","m","n","o","p","q",
+          "r","s","t","u","v","x","y","z","o‘","g‘","sh","ch"]
+
+def harflar(soz):
+    natija, i = [], 0
+    while i < len(soz):
+        if soz[i:i+2] in ALIFBO:      # ikki belgili harf: o‘, g‘, sh, ch
+            natija.append(soz[i:i+2]); i += 2
+        else:
+            natija.append(soz[i]); i += 1
+    return natija
+
+def kalit(soz):
+    return [ALIFBO.index(h) for h in harflar(soz)]
+
+print("O‘zbek :", sorted(sozlar, key=kalit))
+print(harflar("go‘sht"), "→", len(harflar("go‘sht")), "harf,", len("go‘sht"), "belgi")
+  </script></div>
+  <p>Natija: <code>['gul', 'go‘sht', 'olma', 'sabzi', 'zamin', 'o‘rik', 'shahar', 'choy']</code>. Bu — o‘zbek tiliga xos saralash (kollatsiya) muammosining kichik namunasi. To‘liq yechim (jumladan «ng» va «s+h» kabi chegaraviy holatlar) 15-laboratoriya ishida.</p>
+
+  <div class="w-order" data-title="insert(i, x) algoritmi qadamlari" data-desc="Massivga i-o‘ringa yangi element qo‘shish qadamlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Joy yetarlimi tekshiriladi, yetmasa kattaroq xotira olinib, elementlar ko‘chiriladi","Oxirgi elementdan boshlab i-o‘ringacha har bir element bir katak o‘ngga suriladi","i-katakka yangi element yoziladi","Ro‘yxat uzunligi 1 ga oshiriladi"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato kod</th><th>Nima bo‘ladi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>s = s.sort()</code></td><td><code>s</code> ga <code>None</code> yoziladi — ro‘yxat yo‘qoladi</td><td><code>s.sort()</code> yoki <code>s = sorted(s)</code></td></tr>
+    <tr><td><code>s[len(s)]</code></td><td>IndexError — oxirgi indeks <code>len(s) - 1</code></td><td><code>s[-1]</code></td></tr>
+    <tr><td><code>s.remove("va")</code> — barcha «va»ni o‘chiradi deb o‘ylash</td><td>faqat <b>birinchisi</b> o‘chadi</td><td><code>s = [x for x in s if x != "va"]</code></td></tr>
+    <tr><td><code>for x in s: if …: s.remove(x)</code></td><td>sikl paytida ro‘yxat qisqarib, ba’zi elementlar «sakrab» o‘tiladi</td><td>yangi ro‘yxat yasang (filtrlash)</td></tr>
+    <tr><td><code>b = a</code>, keyin <code>b.append(…)</code></td><td><code>a</code> ham o‘zgaradi — bu bitta ro‘yxatning ikki nomi</td><td><code>b = a.copy()</code> yoki <code>a[:]</code></td></tr>
+    <tr><td><code>s.append(["va", "yoki"])</code></td><td>ichma-ich ro‘yxat qo‘shiladi (1 ta element)</td><td><code>s.extend(["va", "yoki"])</code></td></tr>
+    <tr><td><code>s.index("x")</code> — «x» yo‘q</td><td>ValueError</td><td>avval <code>if "x" in s:</code></td></tr>
+  </tbody></table></div>
+  <p>Sikl ichida o‘chirish xatosini vizualizatorda ko‘ring: «va» ikkita ketma-ket kelganda ikkinchisi o‘chmay qoladi!</p>
+  <div class="w-trace" data-title="Sikl ichida remove() — tuzoq">
+  <script type="text/plain" class="kod">
+s = ["non", "va", "va", "choy"]
+for x in s:
+    if x == "va":
+        s.remove(x)
+print(s)
+  </script></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: stop-so‘zlarni tozalash" data-desc="Dastur gapdan «va», «bilan», «uchun» kabi yordamchi so‘zlarni (stop-so‘zlar) olib tashlab, qolganlarini alifbo tartibida chiqarishi kerak. Dasturda 3 ta xato bor." data-stdin="men va sen bilan kitob va daftar uchun keldik">
+  <script type="text/plain" class="kod">
+STOP = ["va", "bilan", "uchun"]
+s = input().split()
+for soz in s:
+    if soz in STOP:
+        s.remove(soz)
+s = s.sort()
+print(" ".join(s[1:]))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men va sen bilan kitob va daftar uchun keldik","out":"daftar keldik kitob men sen"},{"in":"va va va","out":"","nom":"faqat stop-so‘zlar"},{"in":"ona va bola","out":"bola ona"}]</script>
+  <script type="text/plain" class="yechim">
+STOP = ["va", "bilan", "uchun"]
+s = input().split()
+s = [soz for soz in s if soz not in STOP]
+s.sort()
+print(" ".join(s))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Ma’lumotlar tuzilmasi = saqlash usuli + amallar. Chiziqli (massiv, ro‘yxat, stek, navbat) va nochiziqli (daraxt, graf).</li>
+    <li>Massiv: kataklar yonma-yon → indeks bo‘yicha O(1); o‘rtaga qo‘shish/o‘chirish O(n).</li>
+    <li>Bog‘langan ro‘yxat: tugun = qiymat + keyingi; joyida qo‘shish O(1), lekin u yerga yetish O(n).</li>
+    <li>Python list — dinamik massiv: <code>append</code>/<code>pop()</code> tez, <code>insert(0, …)</code>/<code>pop(0)</code> sekin.</li>
+    <li><code>sort()</code> — joyida, None qaytaradi; <code>sorted()</code> — yangi ro‘yxat. <code>key=</code> — nimaga qarab.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📱</span><b>Telegram chatlar ro‘yxati</b>Yangi xabar kelgan chat ro‘yxat <b>boshiga</b> chiqadi — ilovalar bunday holatlar uchun maxsus tuzilmalardan foydalanadi.</div>
+    <div><span class="e">🎵</span><b>Pleylist</b>«Keyingi qo‘shiq» — bog‘langan ro‘yxat g‘oyasi: har qo‘shiq keyingisini «biladi».</div>
+    <div><span class="e">📚</span><b>Korpus</b>Millionlab so‘zli matn — avval tokenlar ro‘yxatiga ajratiladi, keyin sanaladi, saralanadi, izlanadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>s.insert(0, x)</code> va <code>s.append(x)</code> bir xil tezlikda ishlaydi.","a":false,"e":"insert(0, …) barcha elementlarni suradi — O(n); append — o‘rtacha O(1)."},
+   {"s":"Bog‘langan ro‘yxatda k-elementni o‘qish uchun k ta tugundan o‘tish kerak.","a":true,"e":"Manzilni formula bilan hisoblab bo‘lmaydi, faqat «keyingi» havolalar bo‘yicha yuriladi."},
+   {"s":"<code>sorted(s)</code> asl <code>s</code> ro‘yxatini o‘zgartiradi.","a":false,"e":"sorted() yangi ro‘yxat qaytaradi; joyida saralash — s.sort()."},
+   {"s":"<code>s.remove(\"va\")</code> ro‘yxatdagi birinchi «va» ni o‘chiradi.","a":true,"e":"Faqat birinchi uchraganini. Hammasini o‘chirish uchun filtrlash kerak."},
+   {"s":"<code>len(\"g‘isht\")</code> 5 ga teng.","a":false,"e":"«g‘» ikki belgidan iborat: g + ‘. Belgilar soni 6, o‘zbekcha harflar soni esa 4 (g‘-i-sh-t)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p">Har bir topshiriqni yozing va <b>🧪 Tekshirish</b> tugmasini bosing. <code>input()</code> ni taklif matnisiz ishlating. Kiritiladigan gaplarda tinish belgisi yo‘q.</p>
+  <div class="w-py" data-title="1. Gap pasporti" data-desc="Gap kiritiladi. Uch qator chiqaring: «So‘zlar: N», «Birinchi: …», «Oxirgi: …»." data-stdin="Andijon qadimiy va go‘zal shahar">
+  <script type="text/plain" class="kod">
+s = input().split()
+# davom ettiring
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Andijon qadimiy va go‘zal shahar","out":"So‘zlar: 5\nBirinchi: Andijon\nOxirgi: shahar"},{"in":"Salom","out":"So‘zlar: 1\nBirinchi: Salom\nOxirgi: Salom","nom":"bitta so‘z"},{"in":"Men o‘zbek tilini sevaman","out":"So‘zlar: 4\nBirinchi: Men\nOxirgi: sevaman"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+print("So‘zlar:", len(s))
+print("Birinchi:", s[0])
+print("Oxirgi:", s[-1])
+  </script></div>
+
+  <div class="w-py" data-title="2. Uzun so‘zlar" data-desc="Gap kiritiladi. Uzunligi 5 belgidan kam bo‘lmagan so‘zlarni asl tartibda, «, » bilan ajratib chiqaring. Bunday so‘z bo‘lmasa — «Yo‘q»." data-stdin="bugun biz yangi mavzuni boshladik">
+  <script type="text/plain" class="kod">
+s = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"bugun biz yangi mavzuni boshladik","out":"bugun, yangi, mavzuni, boshladik"},{"in":"men u sen","out":"Yo‘q"},{"in":"kitob ol","out":"kitob","nom":"aynan 5 belgi"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+uzun = [x for x in s if len(x) >= 5]
+if uzun:
+    print(", ".join(uzun))
+else:
+    print("Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="3. So‘zni almashtirish" data-desc="Uch qator kiritiladi: gap, eski so‘z, yangi so‘z. Gapdagi eski so‘zning BARCHA uchrashlarini yangi so‘z bilan almashtirib, gapni chiqaring. Keyingi qatorda «Almashtirildi: K» deb nechta almashtirish bo‘lganini yozing." data-stdin="kitob o‘qi kitob yoz\nkitob\ndaftar">
+  <script type="text/plain" class="kod">
+s = input().split()
+eski = input()
+yangi = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob o‘qi kitob yoz\nkitob\ndaftar","out":"daftar o‘qi daftar yoz\nAlmashtirildi: 2"},{"in":"salom dunyo\nxayr\nsalom","out":"salom dunyo\nAlmashtirildi: 0","nom":"so‘z yo‘q"},{"in":"a a a\na\nb","out":"b b b\nAlmashtirildi: 3"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+eski = input()
+yangi = input()
+k = 0
+for i in range(len(s)):
+    if s[i] == eski:
+        s[i] = yangi
+        k += 1
+print(" ".join(s))
+print("Almashtirildi:", k)
+  </script></div>
+
+  <div class="w-py" data-title="4. Lug‘at tartibi" data-desc="Gap kiritiladi. So‘zlarni avval uzunligi bo‘yicha (qisqadan uzunga), uzunligi tengini alifbo bo‘yicha saralab, bo‘sh joy bilan chiqaring. Barcha so‘zlar kichik lotin harflarida, maxsus harflarsiz." data-stdin="olma nok anor uzum gilos behi">
+  <script type="text/plain" class="kod">
+s = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"olma nok anor uzum gilos behi","out":"nok anor behi olma uzum gilos"},{"in":"bir ikki uch","out":"bir uch ikki"},{"in":"daraxt","out":"daraxt"}]</script>
+  <script type="text/plain" class="yechim">
+s = input().split()
+s.sort(key=lambda x: (len(x), x))
+print(" ".join(s))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Ma’lumotlar tuzilmasi nima?","o":["Ma’lumotlarni xotirada tashkil etish usuli va ular ustidagi amallar majmuasi","Faqat sonlarni saqlovchi o‘zgaruvchi","Dasturlash tilining sintaksisi","Algoritmning blok-sxemasi"],"a":0,"e":"Tuzilma = saqlash usuli + amallar."},
+   {"q":"Qaysi tuzilma nochiziqli?","o":["Daraxt","Massiv","Stek","Navbat"],"a":0,"e":"Daraxt va graf — nochiziqli; qolganlari chiziqli."},
+   {"q":"Massivda <code>A[i]</code> ga murojaat murakkabligi qanday?","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"Manzil formula bilan bir qadamda hisoblanadi."},
+   {"q":"Bog‘langan ro‘yxat tuguni nimalarni saqlaydi?","o":["Qiymat va keyingi tugunga havola","Faqat qiymat","Qiymat va indeks","Barcha tugunlar ro‘yxati"],"a":0,"e":"Tugun: qiymat + keyingi (next)."},
+   {"q":"1 000 000 elementli Python ro‘yxatida qaysi amal eng sekin?","o":["<code>s.insert(0, x)</code>","<code>s.append(x)</code>","<code>s[500000]</code>","<code>s.pop()</code>"],"a":0,"e":"Boshiga qo‘shish barcha elementni suradi — O(n)."},
+   {"q":"<code>s = [\"a\",\"b\",\"a\"]</code>; <code>s.remove(\"a\")</code> dan keyin <code>s</code> = ?","o":["[\"b\", \"a\"]","[\"b\"]","[\"a\", \"b\"]","Xato"],"a":0,"e":"remove faqat birinchi uchraganini o‘chiradi."},
+   {"q":"<code>x = [3, 1, 2].sort()</code> dan keyin <code>x</code> = ?","o":["None","[1, 2, 3]","[3, 1, 2]","Xato"],"a":0,"e":"sort() joyida saralaydi va None qaytaradi."},
+   {"q":"Gapni so‘zlar ro‘yxatiga ajratuvchi metod qaysi?","o":["<code>split()</code>","<code>join()</code>","<code>append()</code>","<code>sort()</code>"],"a":0,"e":"split() — ajratadi, join() — birlashtiradi."},
+   {"q":"Matndagi takrorlanmas so‘zlar sonini topish uchun eng qulay tuzilma?","o":["set","tuple","list","str"],"a":0,"e":"To‘plam takrorlarni avtomatik olib tashlaydi."},
+   {"q":"Nega <code>sorted([\"sabzi\", \"shahar\", \"zamin\"])</code> o‘zbek alifbosiga to‘liq mos kelmaydi?","o":["«sh» alohida harf va z dan keyin keladi, Python esa belgilar bo‘yicha taqqoslaydi","Python o‘zbek harflarini o‘qiy olmaydi","sorted() faqat sonlarni saralaydi","Katta-kichik harf tufayli"],"a":0,"e":"Python s+h ni ikki belgi deb taqqoslaydi, o‘zbek alifbosida esa sh — z dan keyingi alohida harf."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Ma’lumotlar tuzilmasi deganda nima tushuniladi? Misollar keltiring.</summary><p>Ma’lumotlarni xotirada tashkil etish usuli va ular ustida bajariladigan amallar majmuasi: massiv, ro‘yxat, stek, navbat, to‘plam, lug‘at, daraxt, graf.</p></details>
+    <details class="qa"><summary>Chiziqli va nochiziqli tuzilmalarning farqi nimada?</summary><p>Chiziqlida har element bitta oldingi va bitta keyingi elementga ega (ketma-ketlik). Nochiziqlida element bir nechta element bilan bog‘lanadi (daraxt, graf).</p></details>
+    <details class="qa"><summary>Statik va dinamik tuzilmalarni misol bilan tushuntiring.</summary><p>Statikning o‘lchami o‘zgarmaydi (C dagi <code>int a[100]</code>, Python <code>tuple</code>), dinamik esa ish davomida o‘sadi va kichrayadi (Python <code>list</code>, bog‘langan ro‘yxat).</p></details>
+    <details class="qa"><summary>Abstrakt ma’lumot turi (ADT) nima?</summary><p>Tuzilmaning amallari orqali ta’rifi (nima qiladi), ichki qurilishidan (qanday qiladi) qat’i nazar. Bitta ADT turli usullarda amalga oshirilishi mumkin.</p></details>
+    <details class="qa"><summary>Nega massivda indeks bo‘yicha murojaat O(1)?</summary><p>Kataklar yonma-yon bo‘lgani uchun manzil <code>bosh + i × o‘lcham</code> formulasi bilan bir qadamda hisoblanadi.</p></details>
+    <details class="qa"><summary>Bog‘langan ro‘yxatning massivdan afzalligi va kamchiligi nimada?</summary><p>Afzalligi: ma’lum joyga qo‘shish/o‘chirish faqat havolalarni o‘zgartiradi (O(1)), surish yo‘q. Kamchiligi: k-elementga borish uchun k qadam (O(n)), havolalar qo‘shimcha xotira egallaydi.</p></details>
+    <details class="qa"><summary>Python’dagi list qanday tuzilma va append() nega tez?</summary><p>Dinamik massiv: oldindan zaxira joy ajratadi, joy tugasa kattaroq xotiraga ko‘chadi. Ko‘chish kam bo‘lgani uchun append o‘rtacha O(1).</p></details>
+    <details class="qa"><summary><code>sort()</code> va <code>sorted()</code> farqi nimada?</summary><p><code>sort()</code> ro‘yxatning o‘zini o‘zgartiradi va None qaytaradi; <code>sorted()</code> yangi ro‘yxat qaytaradi, asli o‘zgarmaydi. Ikkalasida <code>key</code> va <code>reverse</code> bor.</p></details>
+    <details class="qa"><summary>Sikl ichida ro‘yxatdan element o‘chirish nega xavfli?</summary><p>O‘chirilganda elementlar chapga suriladi, sikl esa keyingi indeksga o‘tadi — natijada ba’zi elementlar tekshirilmay qoladi. Filtrlash orqali yangi ro‘yxat yasash to‘g‘ri.</p></details>
+    <details class="qa"><summary>Kompyuter lingvistikasida ro‘yxat qayerlarda ishlatiladi?</summary><p>Gapni tokenlarga ajratish, so‘zlar ketma-ketligini saqlash, korpusdagi so‘zlarni sanash, saralash va izlash, n-gramlarni tuzish uchun.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ro‘yxat, stek, navbat va daraxt ma’lumotlar tuzilmalarining algoritmlardagi o‘rni»</b> (6 soat). Ushbu darsga oid qismi — ro‘yxatlar.</p>
+  <ol class="num-list">
+    <li>Bog‘langan ro‘yxat sinfini (<code>Tugun</code> va <code>Royxat</code>) yozing: boshiga qo‘shish, oxiriga qo‘shish, izlash, o‘chirish va barcha elementlarni chiqarish metodlari bilan.</li>
+    <li>Bitta o‘zbekcha matn (kamida 100 so‘z) uchun Python <code>list</code> va o‘zingizning bog‘langan ro‘yxatingizda bir xil amallarni bajarib, qadamlar sonini jadvalda solishtiring.</li>
+    <li>Variantingiz bo‘yicha masalani yeching va qaysi tuzilmani nega tanlaganingizni 3–5 gapda asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Gapdagi so‘zlarni teskari tartibda chiqaring (reverse() va [::-1] ishlatmasdan, sikl bilan).",
+   "Matndagi eng uzun va eng qisqa so‘zni hamda ularning indekslarini toping.",
+   "Ikki gapdagi umumiy so‘zlar ro‘yxatini ular birinchi gapda uchragan tartibda chiqaring.",
+   "Gapdagi har bir so‘zning birinchi harfini katta qilib (bosh harf), qayta gap yasang.",
+   "Matndagi so‘zlarni oxirgi harfi bo‘yicha saralang (key funksiya bilan).",
+   "Ro‘yxatdagi takrorlangan so‘zlarni birinchi uchrash tartibini saqlagan holda olib tashlang.",
+   "Bog‘langan ro‘yxatda k-o‘ringa yangi so‘z qo‘shish metodini yozing va 3 ta holatda sinang (boshi, o‘rtasi, oxiri).",
+   "Gapdagi unli harf bilan boshlanadigan so‘zlarni alohida ro‘yxatga ajratib, alifbo tartibida chiqaring.",
+   "Ikki saralangan so‘zlar ro‘yxatini bitta saralangan ro‘yxatga birlashtiring (sorted() ishlatmasdan).",
+   "Matndan berilgan so‘zning barcha uchrash indekslarini ro‘yxat ko‘rinishida chiqaring.",
+   "Bog‘langan ro‘yxatni teskari aylantirish (reverse) algoritmini yozing va tugunlar holatini qadamma-qadam chizing.",
+   "O‘zbek alifbosi bo‘yicha saralovchi kalit funksiyaga «ng» harfini qo‘shing va 10 ta so‘zda sinang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur xatosiz ishlaydi va kamida 3 ta test misolda to‘g‘ri natija beradi</td><td>2</td></tr>
+    <tr><td>Tuzilma tanlovi asoslangan, amallar murakkabligi (O(…)) ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Chegaraviy holatlar (bo‘sh gap, bitta so‘z, takror so‘zlar) hisobga olingan</td><td>1</td></tr>
+    <tr><td>Kod ma’noli nomlar va izohlar bilan yozilgan, hisobot tartibli</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Tuzilma</b>Ma’lumotni saqlash usuli + amallar. Algoritm tezligi ko‘pincha tuzilma tanloviga bog‘liq.</div>
+    <div><b>Tasnif</b>Chiziqli (massiv, ro‘yxat, stek, navbat) va nochiziqli (daraxt, graf); statik va dinamik.</div>
+    <div><b>Massiv</b>Yonma-yon kataklar: o‘qish O(1), o‘rtaga qo‘shish/o‘chirish O(n).</div>
+    <div><b>Bog‘langan ro‘yxat</b>Tugun = qiymat + keyingi. Joyida o‘zgartirish arzon, borish qimmat.</div>
+    <div><b>Python list</b>Dinamik massiv: append/pop() tez, insert(0)/pop(0) sekin.</div>
+    <div><b>Izlash</b><code>in</code>, <code>index</code>, <code>count</code> — chiziqli izlash, O(n).</div>
+    <div><b>Saralash</b><code>sort()</code> joyida, <code>sorted()</code> yangi; <code>key</code> bilan istalgan mezon.</div>
+    <div><b>O‘zbek matni</b>Belgi ≠ harf: o‘, g‘, sh, ch — saralash va sanashda alohida e’tibor.</div>
+  </div>
+</section>

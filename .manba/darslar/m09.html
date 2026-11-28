@@ -1,0 +1,640 @@
+<!--meta
+{
+  "lead": "Telegram’da kontakt qidirasiz, Uzum’da mahsulot, elektron lug‘atda so‘z — kompyuter vaqtining katta qismi aynan <b>qidirishga</b> ketadi. Bu ma’ruzada ikki asosiy qidiruv algoritmini o‘rganasiz: hammasini birma-bir ko‘ruvchi <b>chiziqli qidiruv</b> va har qadamda qidiruv sohasini ikkiga bo‘luvchi <b>ikkilik qidiruv</b>. Million so‘zli lug‘atda biri million marta, ikkinchisi atigi 20 marta solishtiradi — farqni o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "qidiruv masalasini (kalit, qidiruv sohasi, natija) aniq ifodalay olasiz",
+    "qidirish algoritmlarini xususiyatlari (dastlabki shart, taqqoslashlar soni, eng yaxshi/eng yomon/o‘rtacha holat) bo‘yicha tavsiflay olasiz",
+    "chiziqli qidiruvni Python’da yozib, uning O(n) murakkabligini asoslay olasiz",
+    "ikkilik qidiruvni iterativ va rekursiv yozib, chegaralar (low, high, mid) qanday o‘zgarishini qadamma-qadam kuzata olasiz",
+    "ikkilik qidiruvning O(log n) samaradorligini hisoblab, berilgan masala uchun mos qidiruv usulini tanlay olasiz",
+    "bisect modulidan foydalanib, tartiblangan lug‘atda so‘z va prefiks qidira olasiz"
+  ],
+  "z": "Ikkiga bo‘l va top",
+  "pyto": "Ikkilik qidiruvning yagona, lekin <b>qat’iy</b> sharti: ma’lumotlar <b>tartiblangan</b> bo‘lishi kerak. Tartiblanmagan ro‘yxatda u jimgina noto‘g‘ri javob beradi — xato xabarisiz! 👾"
+}
+-->
+<div class="hook"><b class="q">1 dan 100 gacha o‘ylangan sonni 7 ta savolda topish mumkinmi?</b><p>Do‘stingiz son o‘yladi. Siz «50 mi?» deysiz — «kattaroq». «75 mi?» — «kichikroq». «62 mi?»… Har javob qolgan variantlarning <b>yarmini</b> yo‘q qiladi: 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1. Yetti savol hamisha yetadi! Agar 1, 2, 3, … deb so‘rasangiz, omadsiz holatda 100 ta savol kerak bo‘lardi. Bu ikki strategiya — ikkilik va chiziqli qidiruv — bugungi darsimizning qahramonlari. Pastdagi o‘yinda o‘zingizni sinab ko‘ring.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atama ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Qidiruv (search)","d":"Ma’lumotlar to‘plamidan berilgan shartga mos elementni (yoki uning o‘rnini) topish. Ruschada — поиск."},
+   {"t":"Kalit (key)","d":"Qidirilayotgan qiymat: so‘z, ID raqami, telefon raqami. Element shu kalit bo‘yicha taqqoslanadi."},
+   {"t":"Qidiruv sohasi","d":"Element izlanayotgan ma’lumotlar: ro‘yxat, lug‘at, matn, daraxt, graf."},
+   {"t":"Chiziqli qidiruv (linear search)","d":"Elementlarni boshidan oxirigacha birma-bir tekshirish. Har qanday ro‘yxatda ishlaydi, O(n)."},
+   {"t":"Ikkilik qidiruv (binary search)","d":"Tartiblangan ro‘yxatning o‘rtasini tekshirib, har qadamda qidiruv sohasini ikki barobar qisqartirish. O(log n)."},
+   {"t":"Taqqoslashlar soni","d":"Qidiruv samaradorligining asosiy o‘lchovi: kalit necha marta element bilan solishtirildi."},
+   {"t":"Eng yomon holat (worst case)","d":"Algoritm eng ko‘p ish bajaradigan kirish. Chiziqli qidiruvda — element oxirida yoki umuman yo‘q."},
+   {"t":"Barer (sentinel)","d":"Ro‘yxat oxiriga qo‘yiladigan qidirilayotgan qiymat nusxasi: sikldagi «chegaradan chiqmadimi?» tekshiruvini olib tashlaydi."},
+   {"t":"mid, low, high","d":"Ikkilik qidiruvda: qidiruv sohasining o‘rtasi, quyi va yuqori chegarasi indekslari."},
+   {"t":"bisect","d":"Python moduli: tartiblangan ro‘yxatda elementni qo‘yish o‘rnini ikkilik qidiruv bilan topadi (<code>bisect_left</code>, <code>bisect_right</code>)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Chiziqli va ikkilik" data-sub="9.1-mavzu">
+  <h2>Chiziqli va ikkilik qidiruv,</h2>
+  <p class="lead-p">Qidiruv masalasining umumiy qo‘yilishi oddiy: <b>n ta elementdan iborat A ro‘yxat va x kalit berilgan. x ro‘yxatda bormi, bo‘lsa — qaysi o‘rinda?</b> Bu savolga javob berishning ikki asosiy yo‘lini avval o‘yin orqali his qilamiz.</p>
+
+  <div class="card" id="m09-g">
+    <style>
+      #m09-g .m09-h{font-family:'Press Start 2P',monospace;font-size:.62rem;color:var(--accent);margin:0 0 10px}
+      #m09-g .m09-scr{background:#0B1020;border:3px solid var(--accent);padding:14px;text-align:center}
+      #m09-g .m09-big{font-family:'Press Start 2P',monospace;font-size:1rem;color:#FFF1E8;margin:8px 0;min-height:1.4em;line-height:1.6}
+      #m09-g .m09-strip{display:grid;grid-template-columns:repeat(50,1fr);gap:1px;margin:10px 0}
+      #m09-g .m09-strip i{display:block;height:10px;background:#29ADFF}
+      #m09-g .m09-strip i.x{background:#1D2B53}
+      #m09-g .m09-strip i.hit{background:#00E436}
+      #m09-g .m09-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+      #m09-g input{width:90px;background:var(--surface-2);color:var(--text);border:2px solid var(--accent);padding:6px;font:700 1rem var(--f-mono);text-align:center}
+      #m09-g .m09-hist{font:.85rem/1.6 var(--f-mono);color:var(--text-2);margin-top:8px;min-height:1.6em}
+      #m09-g .m09-lives{font-size:1.1rem;letter-spacing:3px}
+    </style>
+    <p class="m09-h">▶ SONNI TOP · 1–100 · 7 TA URINISH</p>
+    <div class="m09-scr">
+      <div class="m09-lives">❤❤❤❤❤❤❤</div>
+      <div class="m09-big">Men son o‘yladim!</div>
+      <div class="m09-strip"></div>
+      <div class="m09-row"><input type="number" min="1" max="100" class="m09-in" aria-label="taxmin"><button class="btn sm primary m09-try" type="button">🎯 Taxmin</button><button class="btn sm m09-bot" type="button">🤖 Bot o‘ynasin</button><button class="btn sm m09-new" type="button">↺ Yangi o‘yin</button></div>
+      <div class="m09-hist"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-g'); if(!w) return;
+    var sir,lo,hi,tries,over,timer=null,hist=[];
+    var strip=w.querySelector('.m09-strip'); for(var i=0;i<100;i++) strip.appendChild(document.createElement('i'));
+    strip.style.gridTemplateColumns='repeat(50,1fr)';
+    function draw(msg){ var cells=strip.children; for(var i=0;i<100;i++){ cells[i].className=(i+1===sir&&over)?'hit':((i+1<lo||i+1>hi)?'x':''); }
+      w.querySelector('.m09-lives').textContent='❤'.repeat(Math.max(0,7-tries))+'♡'.repeat(Math.min(7,tries));
+      if(msg) w.querySelector('.m09-big').textContent=msg; w.querySelector('.m09-hist').textContent=hist.join('  ·  '); }
+    function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('Men 1 dan 100 gacha son o‘yladim!'); }
+    function guess(g){ if(over||isNaN(g)||g<1||g>100) return; tries++;
+      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'Topildi, lekin '+tries+' urinishda'); return; }
+      if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' — kichik. Kattaroq son!'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' — katta. Kichikroq son!'); }
+      if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' (7 urinish tugadi — davom etavering)'; } }
+    w.querySelector('.m09-try').addEventListener('click',function(){ var inp=w.querySelector('.m09-in'); guess(parseInt(inp.value,10)); inp.value=''; inp.focus(); });
+    w.querySelector('.m09-in').addEventListener('keydown',function(e){ if(e.key==='Enter'){ guess(parseInt(this.value,10)); this.value=''; } });
+    w.querySelector('.m09-bot').addEventListener('click',function(){ neu(); w.querySelector('.m09-big').textContent='🤖 Bot ikkilik qidiruv bilan o‘ynaydi…';
+      timer=setInterval(function(){ if(over){clearInterval(timer);timer=null; w.querySelector('.m09-big').textContent='🤖 Bot '+tries+' ta savolda topdi: '+sir+'. log₂100 ≈ 6,6 → har doim ≤ 7'; return;} guess(Math.floor((lo+hi)/2)); },900); });
+    w.querySelector('.m09-new').addEventListener('click',neu);
+    neu();
+  })();
+  </script>
+  <p>Ko‘k chiziq — hali «tirik» variantlar. Har bir to‘g‘ri tanlangan taxmin uni deyarli yarmiga qisqartiradi. Bot doim qolgan oraliqning <b>o‘rtasini</b> aytadi — bu ikkilik qidiruv. Agar 1, 2, 3, … deb ketma-ket so‘rasangiz — bu chiziqli qidiruv.</p>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:#29ADFF">🔦 Chiziqli qidiruv</h4><p>Fonar bilan qorong‘i javonni chapdan o‘ngga yoritib chiqasiz. <b>Har qanday</b> tartibdagi ro‘yxatda ishlaydi. Omad kelmasa — barcha n ta element ko‘riladi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:#FFEC27">✂ Ikkilik qidiruv</h4><p>Qog‘oz lug‘atni o‘rtasidan ochasiz: kerakli so‘z oldinda yoki keyinda — yarmini tashlaysiz. Faqat <b>tartiblangan</b> ro‘yxatda ishlaydi, lekin juda tez: log₂ n qadam.</p></div>
+  </div>
+  <div class="w-tf" data-title="Tez tekshiruv: 9.1-mavzu"><script type="application/json">
+  [{"s":"Ikkilik qidiruv tartiblanmagan ro‘yxatda ham to‘g‘ri ishlaydi.","a":false,"e":"«O‘rtadagidan kichik bo‘lsa — chapda» degan xulosa faqat tartiblangan ro‘yxatda to‘g‘ri."},
+   {"s":"Chiziqli qidiruv hech qanday dastlabki shart talab qilmaydi.","a":true,"e":"U elementlarni birma-bir ko‘radi — tartib muhim emas."},
+   {"s":"1 dan 1000 gacha o‘ylangan sonni ikkilik qidiruv bilan 10 ta savolda topish mumkin.","a":true,"e":"2¹⁰ = 1024 ≥ 1000."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Qidiruv xususiyatlari" data-sub="9.2-mavzu">
+  <h2>Qidirish algoritmlari va ularning asosiy xususiyatlari</h2>
+  <p class="lead-p">Qidiruv algoritmlari ko‘p: ro‘yxatda, daraxtda, xesh-jadvalda, grafda, matnda qidiruv. Ularni taqqoslash uchun bir xil «o‘lchov tasmasi» kerak. Quyidagi xususiyatlar har qanday qidiruv algoritmini tavsiflaydi.</p>
+
+  <div class="table-wrap"><div class="cap">9.1-jadval. Qidiruv algoritmining asosiy xususiyatlari</div>
+  <table><thead><tr><th>Xususiyat</th><th>Savol</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><b>Dastlabki shart</b></td><td>Ma’lumotlar qanday bo‘lishi kerak?</td><td>ikkilik qidiruv — tartiblangan; xesh — xesh-jadval qurilgan</td></tr>
+    <tr><td><b>Natija</b></td><td>Nima qaytaradi?</td><td>indeks, element, True/False, barcha o‘rinlar, «topilmadi» (−1, None)</td></tr>
+    <tr><td><b>Vaqt murakkabligi</b></td><td>Nechta taqqoslash?</td><td>O(n), O(log n), O(1) o‘rtacha</td></tr>
+    <tr><td><b>Eng yaxshi / yomon / o‘rtacha holat</b></td><td>Omad va omadsizlikda qancha ish?</td><td>chiziqli: 1 / n / ≈ n/2</td></tr>
+    <tr><td><b>Qo‘shimcha xotira</b></td><td>Algoritm o‘zi qancha joy oladi?</td><td>iterativ ikkilik — O(1), rekursiv — O(log n)</td></tr>
+    <tr><td><b>Ma’lumot o‘zgarsa</b></td><td>Yangi element qo‘shish qanchaga tushadi?</td><td>tartiblangan ro‘yxatga qo‘shish — O(n) (surish kerak)</td></tr>
+  </tbody></table></div>
+
+  <h3>Qidiruv usullari tasnifi</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>Ketma-ket (sequential)</h4><p>Chiziqli qidiruv, barerli qidiruv. Ro‘yxat, bog‘langan ro‘yxat, fayl, matn oqimi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Oraliqni qisqartirish (interval)</h4><p>Ikkilik, interpolyatsion, eksponensial qidiruv. Tartiblangan massivlar.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Daraxt bo‘yicha</h4><p>Ikkilik qidiruv daraxti, trie (prefiks daraxti) — 6-ma’ruza va 9-laboratoriya.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Xeshlash</h4><p>Kalitdan bevosita manzil hisoblanadi: Python <code>dict</code>, <code>set</code> — 10-ma’ruza.</p></div>
+  </div>
+  <p>Bundan tashqari, <b>grafda</b> qidiruv (BFS, DFS — 7-ma’ruza) va <b>matnda andoza bo‘yicha</b> qidiruv (13-ma’ruza) ham mavjud. Bugun ularning poydevori — ro‘yxatdagi ikki asosiy usulga e’tibor qaratamiz.</p>
+
+  <div class="callout tip"><span class="ct">Algoritm tanlash qoidasi</span><p>Bir martalik qidiruv va tartiblanmagan ma’lumot — <b>chiziqli</b>. Ko‘p marta qidiriladigan, kam o‘zgaradigan ma’lumot — avval bir marta <b>tartiblab</b> (O(n log n)), keyin har safar <b>ikkilik</b> qidiruv (O(log n)). Faqat «bormi?» degan savol va tartib kerak emas — <b>xesh</b> (set/dict).</p></div>
+
+  <div class="w-match" data-title="Vaziyat va eng mos qidiruv usuli"><script type="application/json">
+  [["Bitta tartiblanmagan SMS ichida so‘zni bir marta izlash","Chiziqli qidiruv"],["Alifbo tartibidagi 200 ming so‘zli lug‘atda tarjima izlash","Ikkilik qidiruv"],["Imlo tekshirgich: so‘z lug‘atda bormi? (tartib muhim emas)","Xesh-to‘plam (set)"],["«kito» bilan boshlanuvchi barcha so‘zlar (tartiblangan ro‘yxat)","bisect bilan prefiks oralig‘i"],["Metroda ikki bekat orasidagi eng kam bekatli yo‘l","BFS (grafda qidiruv)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Chiziqli qidiruv" data-sub="9.3-mavzu">
+  <h2>Chiziqli qidiruv algoritmi va uning ishlash prinsipi</h2>
+  <p class="lead-p">Eng sodda va eng universal usul: birinchi elementdan boshlab har birini kalit bilan solishtiramiz. Mos kelsa — to‘xtaymiz va o‘rnini qaytaramiz; oxirigacha topilmasa — «yo‘q» (−1).</p>
+<pre class="code"><span class="code-cap">psevdokod</span><span class="tk">funksiya</span> CHIZIQLI(A, x):
+    <span class="tk">i = 0 dan n − 1 gacha</span>:
+        <span class="tk">agar</span> A[i] = x: <span class="tk">qaytar</span> i      <span class="tc"># topildi</span>
+    <span class="tk">qaytar</span> −1                     <span class="tc"># topilmadi</span></pre>
+  <div class="w-py" data-title="Chiziqli qidiruv: taqqoslashlarni sanaymiz" data-trace data-desc="Kalitni «olma», «zamin» va lug‘atda yo‘q «kompot» ga almashtirib, taqqoslashlar soni qanday o‘zgarishini ko‘ring.">
+  <script type="text/plain" class="kod">
+def chiziqli(royxat, x):
+    taqq = 0
+    for i in range(len(royxat)):
+        taqq += 1
+        if royxat[i] == x:
+            return i, taqq
+    return -1, taqq
+
+sozlar = ["non", "olma", "kitob", "maktab", "uzum", "daryo", "zamin"]
+for kalit in ["non", "maktab", "zamin", "kompot"]:
+    idx, t = chiziqli(sozlar, kalit)
+    print(f"{kalit:7} → indeks {idx:2}, taqqoslashlar: {t}")
+  </script></div>
+
+  <h3>Samaradorlik tahlili</h3>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Chiziqli qidiruvda taqqoslashlar soni (n elementli ro‘yxat)</div>
+  <table><thead><tr><th>Holat</th><th>Qachon</th><th>Taqqoslashlar</th></tr></thead><tbody>
+    <tr><td>Eng yaxshi</td><td>element birinchi o‘rinda</td><td>1 → O(1)</td></tr>
+    <tr><td>O‘rtacha (element bor, har o‘rin teng ehtimolli)</td><td>—</td><td>(n + 1) / 2 → O(n)</td></tr>
+    <tr><td>Eng yomon</td><td>element oxirida yoki umuman yo‘q</td><td>n → O(n)</td></tr>
+  </tbody></table></div>
+  <p>Ya’ni ro‘yxat 10 baravar kattalashsa, qidiruv ham taxminan 10 baravar sekinlashadi. 1 000 ta kontakt uchun bu sezilmaydi, lekin 100 million yozuvli bazada — juda sezilarli.</p>
+
+  <h3>Barer (sentinel) bilan qidiruv</h3>
+  <p>Oddiy siklda har qadamda <b>ikki</b> tekshiruv bor: «ro‘yxat tugamadimi?» va «topildimi?». Agar x ni ro‘yxat oxiriga vaqtincha qo‘shib qo‘ysak, element albatta topiladi — birinchi tekshiruv keraksiz bo‘ladi. Past darajali tillarda (C, assembler) bu sezilarli tezlashtirish beradi; Python’da esa g‘oya sifatida muhim.</p>
+<pre class="code"><span class="code-cap">barerli qidiruv</span><span class="tk">def</span> <span class="tb">barerli</span>(a, x):
+    a.append(x)            <span class="tc"># barer</span>
+    i = <span class="tn">0</span>
+    <span class="tk">while</span> a[i] != x:       <span class="tc"># faqat bitta shart!</span>
+        i += <span class="tn">1</span>
+    a.pop()                <span class="tc"># barerni olib tashlaymiz</span>
+    <span class="tk">return</span> i <span class="tk">if</span> i &lt; <span class="tb">len</span>(a) <span class="tk">else</span> -<span class="tn">1</span></pre>
+
+  <h3>Matnda chiziqli qidiruv</h3>
+  <p>Kompyuter lingvistikasida chiziqli qidiruv har qadamda uchraydi: matndagi so‘zning barcha o‘rinlarini topish, konkordans (so‘z va uning atrofidagi kontekst) tuzish. Python’ning <code>in</code>, <code>list.index()</code>, <code>str.find()</code>, <code>list.count()</code> amallari ichkarida aynan chiziqli qidiruvni bajaradi.</p>
+  <div class="w-py" data-title="Konkordans: so‘z va uning konteksti" data-trace data-stdin="kitob" data-desc="Boshqa so‘zlarni qidiring: «men», «do‘stim». Kontekst kengligini (k) 2 ga o‘zgartiring.">
+  <script type="text/plain" class="kod">
+matn = ("Men kitob o‘qishni yaxshi ko‘raman. Do‘stim menga yangi kitob sovg‘a qildi. "
+        "Bu kitob O‘zbekiston tarixi haqida. Kitob juda qiziqarli ekan.")
+sozlar = matn.replace(".", "").split()
+kalit = input("Qidiriladigan so‘z: ").lower()
+k = 1   # chapda va o‘ngda nechta so‘z ko‘rsatiladi
+topildi = 0
+for i in range(len(sozlar)):          # chiziqli qidiruv — barcha o‘rinlar
+    if sozlar[i].lower() == kalit:
+        topildi += 1
+        chap = " ".join(sozlar[max(0, i - k):i])
+        ong = " ".join(sozlar[i + 1:i + 1 + k])
+        print(f"{i + 1:3}-so‘z: …{chap} [{sozlar[i]}] {ong}…")
+print("Jami:", topildi)
+  </script></div>
+
+  <div class="w-quiz" data-title="Chiziqli qidiruv bo‘yicha savollar"><script type="application/json">
+  [{"q":"10 000 ta elementli ro‘yxatda yo‘q elementni chiziqli qidirish uchun nechta taqqoslash kerak?","o":["10 000","5 000","14","1"],"a":0,"e":"Yo‘q elementni tasdiqlash uchun barcha elementlar ko‘riladi."},
+   {"q":"Python’dagi <code>x in royxat</code> amali qaysi qidiruvni bajaradi?","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"list uchun <code>in</code> boshidan birma-bir tekshiradi. set/dict uchun esa xesh ishlatiladi."},
+   {"q":"Barer (sentinel) nima uchun qo‘yiladi?","o":["Har qadamdagi «ro‘yxat tugadimi?» tekshiruvini olib tashlash uchun","Ro‘yxatni tartiblash uchun","Xotirani tejash uchun","Ikkilik qidiruvga o‘tish uchun"],"a":0,"e":"x oxirda albatta borligi sababli sikl faqat «topildimi?» shartini tekshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ikkilik qidiruv" data-sub="9.4-mavzu">
+  <h2>Ikkilik qidiruv algoritmi va uning samaradorligi</h2>
+  <p class="lead-p">Tartiblangan ro‘yxatning <b>o‘rtadagi</b> elementini x bilan solishtiramiz. Teng bo‘lsa — topildi. x kichik bo‘lsa — o‘ng yarmi kerak emas, faqat chap yarmida qidiramiz; katta bo‘lsa — aksincha. Har qadamda qidiruv sohasi ikki baravar qisqaradi.</p>
+<pre class="code"><span class="code-cap">psevdokod</span><span class="tk">funksiya</span> IKKILIK(A, x):            <span class="tc"># A — o‘sish tartibida</span>
+    low ← 0;  high ← n − 1
+    <span class="tk">toki</span> low ≤ high:
+        mid ← (low + high) div 2
+        <span class="tk">agar</span> A[mid] = x: <span class="tk">qaytar</span> mid
+        <span class="tk">aks holda agar</span> A[mid] &lt; x: low ← mid + 1      <span class="tc"># o‘ng yarmi</span>
+        <span class="tk">aks holda</span>:              high ← mid − 1     <span class="tc"># chap yarmi</span>
+    <span class="tk">qaytar</span> −1</pre>
+
+  <h3>Laboratoriya: qidiruv poygasi</h3>
+  <p>Alifbo tartibidagi 31 so‘zli «mini-lug‘at». So‘zni tanlang va <b>⚔ Poyga</b> ni bosing: yuqorida chiziqli qidiruv ko‘rsatkichi chapdan o‘ngga yuradi, pastda ikkilik qidiruv <code>low…high</code> oralig‘ini qisqartiradi (to‘q kataklar — tashlab yuborilgan yarmlar). Har birining taqqoslashlar soni hisoblanadi. Lug‘atda yo‘q so‘zni ham sinang!</p>
+  <div class="card" id="m09-r">
+    <style>
+      #m09-r .m09-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:10px 0 6px}
+      #m09-r .m09-lane{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));gap:2px;background:#0B1020;border:3px solid var(--accent);padding:6px}
+      #m09-r .m09-c{height:74px;writing-mode:vertical-rl;transform:rotate(180deg);font:600 .68rem var(--f-mono);color:#C2C3C7;background:#1D2B53;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid transparent}
+      #m09-r .m09-c.seen{background:#3A2142;color:#FF77A8}
+      #m09-r .m09-c.cur{background:#FF004D;color:#fff}
+      #m09-r .m09-c.out{background:#111;color:#444}
+      #m09-r .m09-c.mid{background:#FFEC27;color:#000}
+      #m09-r .m09-c.ok{background:#00E436;color:#000}
+      #m09-r .m09-c.lh{border-color:#29ADFF}
+      #m09-r .m09-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+      #m09-r select,#m09-r input{background:var(--surface-2);color:var(--text);border:1px solid var(--line-2);border-radius:6px;padding:4px 6px;font-family:var(--f-mono)}
+      #m09-r .m09-sc{font-family:'Press Start 2P',monospace;font-size:.6rem;line-height:1.9;margin-top:8px}
+      #m09-r .m09-log{font:.82rem/1.5 var(--f-mono);color:var(--text-2);margin-top:4px;min-height:1.5em}
+    </style>
+    <p class="m09-h" style="margin-top:0">🔦 CHIZIQLI · TAQQOSLASH: <span class="m09-nl" style="color:#FF77A8">0</span></p>
+    <div class="m09-lane m09-L"></div>
+    <p class="m09-h">✂ IKKILIK · TAQQOSLASH: <span class="m09-nb" style="color:#FFEC27">0</span> <span class="m09-lhm" style="color:#29ADFF"></span></p>
+    <div class="m09-lane m09-B"></div>
+    <div class="m09-bar">
+      <label>So‘z: <input class="m09-x" list="m09-dl" value="salom" size="12"></label><datalist id="m09-dl"></datalist>
+      <button class="btn sm primary m09-go" type="button">⚔ Poyga</button>
+      <button class="btn sm m09-step" type="button">⏭ Qadam</button>
+      <button class="btn sm m09-rnd" type="button">🎲 Tasodifiy</button>
+    </div>
+    <div class="m09-log"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-r'); if(!w) return;
+    var A=['anor','archa','bahor','bola','daftar','daryo','eshik','fasl','gul','havo','ilm','javob','kitob','kompyuter','lola','maktab','non','olma','ona','paxta','qalam','quyosh','ruchka','salom','shahar','tog‘','uzum','vatan','xat','yulduz','zamin'];
+    var L=w.querySelector('.m09-L'), B=w.querySelector('.m09-B'), dl=w.querySelector('#m09-dl'), timer=null, ls=[], bs=[], k=0;
+    A.forEach(function(s){ var a=document.createElement('div'); a.className='m09-c'; a.textContent=s; L.appendChild(a); var b=a.cloneNode(true); B.appendChild(b); var o=document.createElement('option'); o.value=s; dl.appendChild(o); });
+    function cmp(a,b){return a<b?-1:(a>b?1:0);}
+    function plan(x){ ls=[]; for(var i=0;i<A.length;i++){ ls.push({i:i,eq:A[i]===x}); if(A[i]===x) break; }
+      bs=[]; var lo=0,hi=A.length-1; while(lo<=hi){ var m=(lo+hi)>>1, c=cmp(A[m],x); bs.push({lo:lo,hi:hi,m:m,c:c}); if(c===0) break; if(c<0) lo=m+1; else hi=m-1; } bs.push({lo:lo,hi:hi,m:-1,c:9}); k=0; }
+    function draw(){ var lc=L.children, bc=B.children, x=w.querySelector('.m09-x').value.trim().toLowerCase();
+      var nl=Math.min(k,ls.length); for(var i=0;i<A.length;i++) lc[i].className='m09-c';
+      for(var j=0;j<nl;j++){ var s=ls[j]; lc[s.i].className='m09-c '+(s.eq?'ok':(j===nl-1?'cur':'seen')); }
+      var nb=Math.min(k,bs.length-1), st=bs[Math.min(k,bs.length-1)];
+      for(var i2=0;i2<A.length;i2++){ var cl='m09-c'; if(i2<st.lo||i2>st.hi) cl+=' out'; else cl+=' lh'; bc[i2].className=cl; }
+      for(var q=0;q<nb;q++){ var b=bs[q]; if(b.c===0) bc[b.m].className='m09-c ok'; }
+      if(k<bs.length-1&&k>0){ var p=bs[k-1]; if(p.c!==0) bc[p.m].className='m09-c mid'; }
+      if(k===0) { }
+      w.querySelector('.m09-nl').textContent=nl; w.querySelector('.m09-nb').textContent=Math.min(k,bs.length-1);
+      w.querySelector('.m09-lhm').textContent=(st.lo<=st.hi)?'low='+st.lo+' high='+st.hi:'';
+      var lDone=k>=ls.length, bDone=k>=bs.length-1, lf=ls.length&&ls[ls.length-1].eq, bf=bs.length>1&&bs[bs.length-2].c===0;
+      var msg=''; if(lDone&&bDone) msg='🏁 Chiziqli: '+ls.length+' taqqoslash ('+(lf?'topildi':'yo‘q')+') · Ikkilik: '+(bs.length-1)+' taqqoslash ('+(bf?'topildi':'yo‘q')+'). log₂31 ≈ 5 → ikkilik hech qachon 5 dan oshmaydi.';
+      else if(k>0&&k<=bs.length-1){ var b2=bs[k-1]; msg='Ikkilik: mid='+b2.m+' «'+A[b2.m]+'» '+(b2.c===0?'= «'+x+'» ✔':(b2.c<0?'< «'+x+'» → o‘ng yarmi':'> «'+x+'» → chap yarmi')); }
+      w.querySelector('.m09-log').textContent=msg; }
+    function start(){ if(timer){clearInterval(timer);timer=null;} plan(w.querySelector('.m09-x').value.trim().toLowerCase()); draw(); }
+    function step(){ if(k<Math.max(ls.length,bs.length-1)){k++;draw();return true;} return false; }
+    w.querySelector('.m09-go').addEventListener('click',function(){ start(); timer=setInterval(function(){ if(!step()){clearInterval(timer);timer=null;} },420); });
+    w.querySelector('.m09-step').addEventListener('click',function(){ if(!ls.length) start(); step(); });
+    w.querySelector('.m09-rnd').addEventListener('click',function(){ w.querySelector('.m09-x').value=A[Math.floor(Math.random()*A.length)]; start(); });
+    w.querySelector('.m09-x').addEventListener('change',start);
+    start();
+  })();
+  </script>
+
+  <h3>Python’da iterativ ikkilik qidiruv</h3>
+  <p>«👣 Qadamma-qadam» tugmasi bilan <code>low</code>, <code>high</code>, <code>mid</code> qanday o‘zgarishini kuzating. Har iteratsiyada <code>high − low</code> taxminan ikki baravar kichrayadi.</p>
+  <div class="w-py" data-title="Ikkilik qidiruv (iterativ)" data-trace data-stdin="maktab" data-desc="Lug‘atda yo‘q so‘zni (masalan, «limon») qidiring: sikl qachon to‘xtaydi?">
+  <script type="text/plain" class="kod">
+lugat = ["anor", "bahor", "daftar", "gul", "ilm", "kitob", "lola",
+         "maktab", "non", "olma", "qalam", "salom", "uzum", "vatan", "zamin"]
+
+def ikkilik(a, x):
+    low, high = 0, len(a) - 1
+    qadam = 0
+    while low <= high:
+        mid = (low + high) // 2
+        qadam += 1
+        print(f"  {qadam}-qadam: low={low:2} high={high:2} mid={mid:2} → {a[mid]}")
+        if a[mid] == x:
+            return mid
+        elif a[mid] < x:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1
+
+x = input("So‘z: ")
+print("Natija (indeks):", ikkilik(lugat, x))
+  </script></div>
+
+  <h3>Rekursiv variant</h3>
+  <p>Ikkilik qidiruv tabiatan rekursiv: «oraliqning o‘rtasini tekshir; kerakli yarmida <b>xuddi shunday</b> qidir». Asosiy holatlar — topildi yoki oraliq bo‘sh (<code>low &gt; high</code>).</p>
+<pre class="code"><span class="code-cap">8-ma’ruzadagi rekursiya + bugungi qidiruv</span><span class="tk">def</span> <span class="tb">ikkilik_r</span>(a, x, low, high):
+    <span class="tk">if</span> low &gt; high:                       <span class="tc"># asosiy holat 1: topilmadi</span>
+        <span class="tk">return</span> -<span class="tn">1</span>
+    mid = (low + high) // <span class="tn">2</span>
+    <span class="tk">if</span> a[mid] == x:                      <span class="tc"># asosiy holat 2: topildi</span>
+        <span class="tk">return</span> mid
+    <span class="tk">if</span> a[mid] &lt; x:
+        <span class="tk">return</span> ikkilik_r(a, x, mid + <span class="tn">1</span>, high)
+    <span class="tk">return</span> ikkilik_r(a, x, low, mid - <span class="tn">1</span>)</pre>
+
+  <h3>Nega O(log n)?</h3>
+  <p>Har bir taqqoslashdan keyin qidiruv sohasi yarmiga tushadi: n → n/2 → n/4 → … → 1. Necha marta ikkiga bo‘lsak 1 qoladi? <b>k</b> marta, bunda 2ᵏ ≈ n, ya’ni <b>k ≈ log₂ n</b>. Aniqrog‘i, eng yomon holatda ⌊log₂ n⌋ + 1 taqqoslash.</p>
+  <div class="table-wrap"><div class="cap">9.3-jadval. Eng yomon holatda taqqoslashlar soni</div>
+  <table><thead><tr><th>n (elementlar)</th><th>Chiziqli: n</th><th>Ikkilik: ⌊log₂ n⌋ + 1</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>100</td><td>100</td><td>7</td><td>guruh jurnali</td></tr>
+    <tr><td>1 000</td><td>1 000</td><td>10</td><td>fakultet talabalari</td></tr>
+    <tr><td>100 000</td><td>100 000</td><td>17</td><td>katta izohli lug‘at</td></tr>
+    <tr><td>1 000 000</td><td>1 000 000</td><td>20</td><td>matnlar korpusidagi so‘zshakllar</td></tr>
+    <tr><td>1 000 000 000</td><td>1 000 000 000</td><td>30</td><td>yirik qidiruv indeksi</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Tajriba: million elementda poyga" data-desc="Python’da vaqtni o‘lchaymiz. Birinchi ishga tushirish biroz sekin bo‘lishi mumkin.">
+  <script type="text/plain" class="kod">
+import time, bisect
+n = 1_000_000
+a = list(range(0, 2 * n, 2))           # 0, 2, 4, ... — tartiblangan
+sorovlar = [1_999_998, 777_776, 3, 1_000_000]
+
+t0 = time.perf_counter()
+for x in sorovlar:
+    _ = x in a                          # chiziqli
+t1 = time.perf_counter()
+for x in sorovlar:
+    i = bisect.bisect_left(a, x)        # ikkilik
+    _ = i < len(a) and a[i] == x
+t2 = time.perf_counter()
+print(f"Chiziqli: {(t1 - t0) * 1000:8.2f} ms")
+print(f"Ikkilik : {(t2 - t1) * 1000:8.4f} ms")
+print(f"Ikkilik taxminan {(t1 - t0) / max(t2 - t1, 1e-9):,.0f} baravar tez")
+  </script></div>
+
+  <h3>bisect moduli va prefiks qidiruv</h3>
+  <p><code>bisect.bisect_left(a, x)</code> — tartiblangan <code>a</code> da x ni tartibni buzmay qo‘yish mumkin bo‘lgan <b>eng chap</b> o‘rinni ikkilik qidiruv bilan qaytaradi. Agar o‘sha o‘rinda x turgan bo‘lsa — topildi. Bundan foydalanib, avtomatik to‘ldirish (autocomplete) uchun berilgan <b>prefiks bilan boshlanuvchi</b> barcha so‘zlar oralig‘ini topish mumkin: ular tartiblangan lug‘atda yonma-yon turadi!</p>
+  <div class="w-py" data-title="Autocomplete: prefiks bo‘yicha qidiruv" data-trace data-stdin="ki" data-desc="«ma», «s», «qa» prefikslarini sinang. \uffff — eng katta belgilardan biri: prefiks+\uffff barcha shu prefiksli so‘zlardan katta.">
+  <script type="text/plain" class="kod">
+import bisect
+lugat = sorted(["kitob", "kitobxon", "kino", "kim", "maktab", "maqola", "qalam",
+                "qand", "salom", "sabr", "kiyim", "kitobat", "mehr", "qanot"])
+p = input("Prefiks: ")
+chap = bisect.bisect_left(lugat, p)
+ong = bisect.bisect_left(lugat, p + "\uffff")
+print("Tartiblangan lug‘at:", lugat)
+print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
+  </script></div>
+
+  <div class="callout warn"><span class="ct">O‘zbek alifbosi va kompyuter tartibi</span><p>Python satrlarni belgilar <b>Unicode kodlari</b> bo‘yicha taqqoslaydi. O‘zbek lotin alifbosida esa <b>o‘, g‘, sh, ch, ng</b> alohida harflar va ularning o‘z o‘rni bor (masalan, «o‘» va «g‘» alifbo oxirida, x, y, z dan keyin keladi). Shu sabab <code>sorted()</code> natijasi rasmiy lug‘at tartibidan farq qilishi mumkin. Muhimi: ikkilik qidiruv to‘g‘ri ishlashi uchun ro‘yxat <b>qidiruvda ishlatiladigan taqqoslash qoidasi bo‘yicha</b> tartiblangan bo‘lishi yetarli. Haqiqiy o‘zbekcha alifbo tartibi 15-laboratoriyada tuziladi.</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"Tartiblanmagan ro‘yxat","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# ikkilik qidiruv bilan 1 ni qidiramiz</pre>","predict":{"q":"Ikkilik qidiruv 1 ni topadimi?","o":["Ha, indeks 1","Yo‘q, −1 qaytaradi","Xato chiqaradi","Cheksiz sikl"],"a":1},"result":"<code>-1</code> — element ro‘yxatda bor, lekin «topilmadi»!","why":"mid = 2: 9 &gt; 1 → high = 1; mid = 0: 5 &gt; 1 → high = −1; sikl tugadi. Tartiblanmagan ro‘yxatda «kichik bo‘lsa — chapda» degan xulosa noto‘g‘ri.","more":"Ikkilik qidiruvdan oldin <code>sorted()</code> qiling yoki ro‘yxat tartiblanganiga ishonch hosil qiling. Xato xabari chiqmasligi — eng xavfli tomoni."},
+   {"t":"Necha qadam?","task":"<p>2048 ta elementli tartiblangan ro‘yxatda yo‘q elementni ikkilik qidiruv bilan izlaymiz.</p>","predict":{"q":"Eng ko‘pi bilan nechta taqqoslash?","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → … → 1 — 11 marta bo‘linadi, oxirgi 1 elementli oraliq ham tekshiriladi."},
+   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"Qanday xavf bor?","o":["Hech qanday","Cheksiz sikl bo‘lishi mumkin","Faqat sekinlashadi","IndexError"],"a":1},"result":"<b>Cheksiz sikl</b> (masalan, low=3, high=4, x katta: mid=3 → low=3 …)","why":"Oraliq qisqarmay qoladi. Har qadamda low yoki high mid dan <b>o‘tishi</b> kerak.","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Tartiblanmagan ro‘yxatda ikkilik qidiruv</td><td>mavjud element «topilmaydi»</td><td>avval <code>sorted()</code></td></tr>
+    <tr><td><code>while low &lt; high</code> (= unutildi)</td><td>bitta elementli oraliq tekshirilmaydi</td><td><code>while low &lt;= high</code></td></tr>
+    <tr><td><code>low = mid</code> yoki <code>high = mid</code></td><td>cheksiz sikl</td><td><code>mid + 1</code> / <code>mid − 1</code></td></tr>
+    <tr><td><code>mid = (low + high) / 2</code></td><td>float indeks → TypeError</td><td><code>//</code> — butun bo‘lish</td></tr>
+    <tr><td>Topilmaganda hech narsa qaytarilmaydi</td><td>None, keyin chalkash xatolar</td><td>oxirida <code>return -1</code></td></tr>
+    <tr><td>Har so‘rovdan oldin qayta tartiblash</td><td>O(n log n) — chiziqlidan ham sekin</td><td>bir marta tartiblang, ko‘p marta qidiring</td></tr>
+    <tr><td>Katta-kichik harf farqi («Kitob» va «kitob»)</td><td>so‘z topilmaydi</td><td>lug‘at va kalitni bir xil ko‘rinishga keltiring: <code>.lower()</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: ikkilik qidiruvdagi 3 xato" data-desc="1-qator — tartiblangan sonlar, 2-qator — x. Indeksni yoki −1 ni chiqarishi kerak. Ishga tushiring: dastur xato beradi yoki «qotib» qoladi. 3 ta xatoni toping." data-stdin="2 5 8 12 16 23 38 56 72 91\n23">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+x = int(input())
+low, high = 0, len(a) - 1
+natija = -1
+while low < high:
+    mid = (low + high) / 2
+    if a[mid] == x:
+        natija = mid
+        break
+    elif a[mid] < x:
+        low = mid
+    else:
+        high = mid - 1
+print(natija)
+  </script>
+  <script type="application/json" class="testlar">[{"in":"2 5 8 12 16 23 38 56 72 91\n23","out":"5"},{"in":"2 5 8 12 16 23 38 56 72 91\n91","out":"9","nom":"oxirgi element"},{"in":"2 5 8 12 16 23 38 56 72 91\n2","out":"0","nom":"birinchi element"},{"in":"2 5 8 12 16 23 38 56 72 91\n50","out":"-1","nom":"yo‘q element"},{"in":"7\n7","out":"0","nom":"bitta element"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+x = int(input())
+low, high = 0, len(a) - 1
+natija = -1
+while low <= high:
+    mid = (low + high) // 2
+    if a[mid] == x:
+        natija = mid
+        break
+    elif a[mid] < x:
+        low = mid + 1
+    else:
+        high = mid - 1
+print(natija)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Qidiruv: A ro‘yxat va x kalit → indeks yoki −1.</li>
+    <li>Chiziqli: har qanday ro‘yxat, eng yomon n taqqoslash, O(n).</li>
+    <li>Ikkilik: faqat tartiblangan, har qadamda yarmi tashlanadi, O(log n); 1 million → 20 qadam.</li>
+    <li>Chegaralar: <code>while low &lt;= high</code>, <code>mid = (low + high) // 2</code>, <code>low = mid + 1</code>, <code>high = mid − 1</code>.</li>
+    <li><code>bisect_left</code> — tayyor ikkilik qidiruv; prefiks oralig‘ini topishda qulay.</li>
+    <li>Ko‘p so‘rov → bir marta tartiblab, ikkilik; «bormi?» → set.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📒</span><b>Qog‘oz lug‘at</b>Kerakli sahifani o‘rtadan ochib topishimiz — ikkilik qidiruvning «qo‘lda» bajarilishi.</div>
+    <div><span class="e">🧑‍💻</span><b>git bisect</b>Dasturchilar yuzlab versiyalar orasidan xato paydo bo‘lgan versiyani ikkilik qidiruv bilan topadi.</div>
+    <div><span class="e">📱</span><b>Kontaktlar</b>Telefon kontaktlari tartiblangan: harf bo‘yicha sakrash va qidiruv tez ishlaydi.</div>
+    <div><span class="e">⌨</span><b>Avtomatik to‘ldirish</b>Klaviatura so‘z boshini terishingiz bilan tartiblangan lug‘atdan mos so‘zlar oralig‘ini topadi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Ikkilik qidiruvda eng yaxshi holat — 1 ta taqqoslash.","a":true,"e":"Qidirilgan element aynan o‘rtada bo‘lsa."},
+   {"s":"Ro‘yxat 2 baravar kattalashsa, ikkilik qidiruvning eng yomon holati ham 2 baravar oshadi.","a":false,"e":"Faqat 1 ta taqqoslashga oshadi: log₂(2n) = log₂ n + 1."},
+   {"s":"Bitta qidiruv uchun tartiblanmagan ro‘yxatni avval tartiblash foydali.","a":false,"e":"Tartiblash O(n log n) — bitta chiziqli qidiruvdan (O(n)) qimmat. Faqat ko‘p so‘rovlarda o‘zini oqlaydi."},
+   {"s":"<code>bisect_left(a, x)</code> x ro‘yxatda bo‘lmasa ham son qaytaradi.","a":true,"e":"U x qo‘yilishi kerak bo‘lgan o‘rinni qaytaradi; topilganini <code>a[i] == x</code> bilan tekshirasiz."},
+   {"s":"Chiziqli qidiruvning o‘rtacha holati taxminan n/2 taqqoslash.","a":true,"e":"Element bor va har o‘rinda teng ehtimol bilan bo‘lsa: (n + 1)/2."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kod topshiriqlari" data-sub="Amaliyot">
+  <h2>Kod topshiriqlari</h2>
+  <p class="lead-p"><code>input()</code> ni taklifsiz yozing. Topshiriqlarda <code>index()</code>, <code>in</code>, <code>bisect</code> kabi tayyor qidiruvlarni ishlatmay, algoritmni o‘zingiz yozing (5-topshiriqdan tashqari).</p>
+
+  <div class="w-py" data-title="1. Chiziqli qidiruv" data-trace data-desc="1-qator — so‘zlar, 2-qator — kalit. Kalitning birinchi uchragan indeksini (0 dan) yoki −1 ni chiqaring." data-stdin="non olma kitob olma uzum\nolma">
+  <script type="text/plain" class="kod">
+sozlar = input().split()
+x = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non olma kitob olma uzum\nolma","out":"1"},{"in":"non olma kitob olma uzum\nnon","out":"0"},{"in":"non olma kitob olma uzum\nanor","out":"-1"},{"in":"a\na","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+sozlar = input().split()
+x = input()
+natija = -1
+for i in range(len(sozlar)):
+    if sozlar[i] == x:
+        natija = i
+        break
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-title="2. Barcha o‘rinlar" data-trace data-desc="1-qator — gap, 2-qator — so‘z. So‘z gapda nechanchi o‘rinlarda (1 dan sanaladi) turganini bo‘sh joy bilan chiqaring, katta-kichik harf farqsiz. Topilmasa — «Topilmadi»." data-stdin="Kitob do‘st kitob ustoz Kitob\nkitob">
+  <script type="text/plain" class="kod">
+gap = input().split()
+x = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kitob do‘st kitob ustoz Kitob\nkitob","out":"1 3 5"},{"in":"Men ham sen ham\nham","out":"2 4"},{"in":"Salom dunyo\nkitob","out":"Topilmadi"},{"in":"Bir ikki uch\nUCH","out":"3"}]</script>
+  <script type="text/plain" class="yechim">
+gap = input().split()
+x = input().lower()
+orinlar = []
+for i in range(len(gap)):
+    if gap[i].lower() == x:
+        orinlar.append(str(i + 1))
+print(" ".join(orinlar) if orinlar else "Topilmadi")
+  </script></div>
+
+  <div class="w-py" data-title="3. Ikkilik qidiruv" data-trace data-desc="1-qator — o‘sish tartibidagi sonlar, 2-qator — x. Ikkilik qidiruv bilan x ning indeksini yoki −1 ni chiqaring." data-stdin="3 8 15 21 34 47 52 68 70 99\n52">
+  <script type="text/plain" class="kod">
+a = list(map(int, input().split()))
+x = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"3 8 15 21 34 47 52 68 70 99\n52","out":"6"},{"in":"3 8 15 21 34 47 52 68 70 99\n3","out":"0"},{"in":"3 8 15 21 34 47 52 68 70 99\n99","out":"9"},{"in":"3 8 15 21 34 47 52 68 70 99\n4","out":"-1"},{"in":"10\n5","out":"-1"}]</script>
+  <script type="text/plain" class="yechim">
+a = list(map(int, input().split()))
+x = int(input())
+low, high = 0, len(a) - 1
+natija = -1
+while low <= high:
+    mid = (low + high) // 2
+    if a[mid] == x:
+        natija = mid
+        break
+    if a[mid] < x:
+        low = mid + 1
+    else:
+        high = mid - 1
+print(natija)
+  </script></div>
+
+  <div class="w-py" data-title="4. Ikkilik qidiruv necha qadamda?" data-trace data-desc="n va x kiritiladi. Ro‘yxat [1, 2, …, n]. Yuqoridagi algoritm (mid = (low + high) // 2) x ni topguncha (yoki topilmaguncha) nechta taqqoslash (iteratsiya) bajarishini chiqaring." data-stdin="100\n1">
+  <script type="text/plain" class="kod">
+n = int(input())
+x = int(input())
+  </script>
+  <script type="application/json" class="testlar">[{"in":"100\n50","out":"1"},{"in":"100\n1","out":"6"},{"in":"100\n100","out":"7"},{"in":"1000\n777","out":"8"},{"in":"100\n0","out":"6","nom":"yo‘q element"},{"in":"1000000\n1","out":"19"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+x = int(input())
+low, high = 1, n
+qadam = 0
+while low <= high:
+    mid = (low + high) // 2
+    qadam += 1
+    if mid == x:
+        break
+    if mid < x:
+        low = mid + 1
+    else:
+        high = mid - 1
+print(qadam)
+  </script></div>
+
+  <div class="w-py" data-title="5. Prefiksli so‘zlar soni (bisect)" data-trace data-desc="1-qator — so‘zlar (tartiblanmagan), 2-qator — prefiks. So‘zlarni tartiblab, bisect bilan shu prefiks bilan boshlanuvchi so‘zlar sonini chiqaring." data-stdin="kitob kino maktab kim kitobxon salom kiyim\nkit">
+  <script type="text/plain" class="kod">
+import bisect
+sozlar = sorted(input().split())
+p = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob kino maktab kim kitobxon salom kiyim\nkit","out":"2"},{"in":"kitob kino maktab kim kitobxon salom kiyim\nki","out":"5"},{"in":"kitob kino maktab kim kitobxon salom kiyim\nz","out":"0"},{"in":"a ab abc b\na","out":"3"}]</script>
+  <script type="text/plain" class="yechim">
+import bisect
+sozlar = sorted(input().split())
+p = input()
+chap = bisect.bisect_left(sozlar, p)
+ong = bisect.bisect_left(sozlar, p + "\uffff")
+print(ong - chap)
+  </script></div>
+
+  <div class="boss">
+    <h3>Boss level: elektron lug‘at «Topilmadi, ehtimol…»</h3>
+    <p>1-qator — n. Keyingi n qatorda <code>so‘z tarjima</code> juftliklari (tartibsiz). Oxirgi qatorda qidiriladigan so‘z. Juftliklarni so‘z bo‘yicha tartiblang va <b>ikkilik qidiruv</b> bilan toping. Topilsa: <code>kitob → book</code>. Topilmasa: <code>Topilmadi. Ehtimol: X</code>, bu yerda X — tartibda qidirilgan so‘zdan keyin turadigan birinchi so‘z (agar bunday so‘z bo‘lmasa — oxirgi so‘z). <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Ikkilik qidiruvli lug‘at" data-trace data-stdin="5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob" data-rows="14">
+    <script type="text/plain" class="kod">
+n = int(input())
+juftlar = []
+for _ in range(n):
+    soz, tarjima = input().split()
+    juftlar.append((soz, tarjima))
+x = input()
+# tartiblang va ikkilik qidiruvni yozing
+    </script>
+    <script type="application/json" class="testlar">[{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob","out":"kitob → book"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nsalom","out":"salom → hello"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nmaqola","out":"Topilmadi. Ehtimol: non"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nzamin","out":"Topilmadi. Ehtimol: salom","nom":"hammasidan katta"},{"in":"3\nuy house\nanor pomegranate\ngul flower\nanor","out":"anor → pomegranate"},{"in":"3\nuy house\nanor pomegranate\ngul flower\naka","out":"Topilmadi. Ehtimol: anor","nom":"hammasidan kichik"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+juftlar = []
+for _ in range(n):
+    soz, tarjima = input().split()
+    juftlar.append((soz, tarjima))
+x = input()
+juftlar.sort()
+low, high = 0, n - 1
+topildi = -1
+while low <= high:
+    mid = (low + high) // 2
+    if juftlar[mid][0] == x:
+        topildi = mid
+        break
+    if juftlar[mid][0] < x:
+        low = mid + 1
+    else:
+        high = mid - 1
+if topildi >= 0:
+    print(f"{x} → {juftlar[topildi][1]}")
+else:
+    i = low if low < n else n - 1
+    print(f"Topilmadi. Ehtimol: {juftlar[i][0]}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Chiziqli qidiruvning eng yomon holatdagi vaqt murakkabligi?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"Barcha n element ko‘riladi."},
+   {"q":"Ikkilik qidiruvning asosiy dastlabki sharti?","o":["Ro‘yxat tartiblangan bo‘lishi","Ro‘yxat uzunligi juft bo‘lishi","Elementlar takrorlanmasligi","Elementlar faqat son bo‘lishi"],"a":0,"e":"Aks holda «yarmini tashlash» noto‘g‘ri bo‘ladi."},
+   {"q":"1 000 000 elementli tartiblangan ro‘yxatda ikkilik qidiruv eng ko‘pi bilan nechta taqqoslash qiladi?","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
+   {"q":"a = [2, 4, 6, 8, 10, 12, 14], x = 12. Birinchi mid qiymati (indeks) qancha?","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
+   {"q":"Xuddi shu misolda ikkinchi qadamdagi mid?","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
+   {"q":"Chiziqli qidiruvning ikkilikdan afzalligi nimada?","o":["Tartiblanmagan ma’lumotda ham ishlaydi","Har doim tezroq","Kamroq kod yoziladi va O(log n)","Faqat sonlar bilan ishlaydi"],"a":0,"e":"Dastlabki shart talab qilmaydi."},
+   {"q":"Ikkilik qidiruvda <code>while low &lt; high</code> yozilsa nima bo‘ladi?","o":["Oxirgi bitta elementli oraliq tekshirilmay qolishi mumkin","Cheksiz sikl albatta yuz beradi","Hech narsa o‘zgarmaydi","IndexError chiqadi"],"a":0,"e":"low = high bo‘lgan holat o‘tkazib yuboriladi."},
+   {"q":"Python’da tartiblangan ro‘yxatda ikkilik qidiruvni bajaruvchi standart modul?","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left, bisect_right, insort."},
+   {"q":"Barer (sentinel) usuli qaysi qidiruvga tegishli?","o":["Chiziqli qidiruv","Ikkilik qidiruv","BFS","Xeshlash"],"a":0,"e":"Ro‘yxat oxiriga kalitni qo‘yib, sikldagi chegarani tekshirishdan qutuladi."},
+   {"q":"100 000 so‘zli lug‘atda kuniga million marta so‘z izlanadi. Eng to‘g‘ri yondashuv?","o":["Bir marta tartiblab, har safar ikkilik qidiruv (yoki xesh)","Har safar chiziqli qidiruv","Har so‘rovdan oldin tartiblash","Lug‘atni teskari aylantirish"],"a":0,"e":"Tartiblash bir marta to‘lanadi, har so‘rov ~17 taqqoslash."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Qidiruv masalasi qanday qo‘yiladi? Kalit nima?</summary><p>Ma’lumotlar to‘plami va kalit berilgan; kalitga mos element bormi va qayerda — aniqlanadi. Kalit — elementlar taqqoslanadigan qiymat (so‘z, raqam, ID).</p></details>
+    <details class="qa"><summary>Qidiruv algoritmlari qanday xususiyatlar bo‘yicha taqqoslanadi?</summary><p>Dastlabki shart, natija turi, vaqt murakkabligi (eng yaxshi/yomon/o‘rtacha), qo‘shimcha xotira, ma’lumot o‘zgarganda xarajat.</p></details>
+    <details class="qa"><summary>Qidiruv usullarining qanday turlari bor?</summary><p>Ketma-ket (chiziqli, barerli), oraliqni qisqartiruvchi (ikkilik, interpolyatsion), daraxt bo‘yicha, xeshlash, grafda qidiruv, matnda andoza bo‘yicha qidiruv.</p></details>
+    <details class="qa"><summary>Chiziqli qidiruv qanday ishlaydi va uning murakkabligi qancha?</summary><p>Elementlar boshidan birma-bir kalit bilan solishtiriladi. Eng yaxshi — 1, o‘rtacha — (n+1)/2, eng yomon — n taqqoslash: O(n).</p></details>
+    <details class="qa"><summary>Barer (sentinel) usulining g‘oyasi nima?</summary><p>Kalit ro‘yxat oxiriga qo‘yiladi — u albatta topiladi, shuning uchun sikl ichida «ro‘yxat tugadimi?» tekshiruvi kerak bo‘lmaydi; topilgan indeks n ga teng bo‘lsa, element yo‘q.</p></details>
+    <details class="qa"><summary>Ikkilik qidiruv algoritmini qadamlab tushuntiring.</summary><p>low = 0, high = n − 1. low ≤ high ekan: mid = (low + high) // 2; A[mid] = x bo‘lsa — topildi; A[mid] &lt; x bo‘lsa low = mid + 1; aks holda high = mid − 1. Sikl tugasa — topilmadi.</p></details>
+    <details class="qa"><summary>Nega ikkilik qidiruv O(log n)?</summary><p>Har taqqoslashdan keyin qidiruv sohasi ikki baravar kichrayadi; n ni 1 gacha kamaytirish uchun log₂ n marta bo‘lish kerak.</p></details>
+    <details class="qa"><summary>Ikkilik qidiruvda qanday tipik xatolar bo‘ladi?</summary><p>Tartiblanmagan ro‘yxat; <code>low &lt; high</code> sharti; <code>low = mid</code> (cheksiz sikl); <code>/</code> o‘rniga <code>//</code> ishlatilmasligi; topilmaganda qiymat qaytarmaslik.</p></details>
+    <details class="qa"><summary>bisect moduli qanday yordam beradi? Prefiks qidiruvni tushuntiring.</summary><p><code>bisect_left(a, x)</code> — x ni qo‘yish mumkin bo‘lgan eng chap o‘rin (ikkilik qidiruv bilan). Prefiksli so‘zlar tartiblangan lug‘atda ketma-ket turadi: oraliq <code>[bisect_left(a, p), bisect_left(a, p + "\uffff"))</code>.</p></details>
+    <details class="qa"><summary>Qachon chiziqli, qachon ikkilik qidiruv tanlanadi?</summary><p>Kichik yoki tartiblanmagan, bir martalik qidiruv — chiziqli. Katta, kam o‘zgaradigan va ko‘p so‘raladigan ma’lumot — bir marta tartiblab ikkilik. Tartib kerak bo‘lmasa — xesh (set/dict).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Chiziqli va ikkilik qidiruv algoritmlarining ishlash prinsipi va samaradorligi»</b> (6 soat). Variantingiz bo‘yicha:</p>
+  <ol class="num-list">
+    <li>Masala uchun chiziqli va ikkilik qidiruvni Python’da yozing; har biri taqqoslashlar sonini ham qaytarsin.</li>
+    <li>n = 100, 1 000, 10 000, 100 000 uchun o‘rtacha taqqoslashlar sonini (100 ta tasodifiy so‘rov) hisoblab, jadval tuzing va nazariy n/2 hamda log₂ n bilan solishtiring.</li>
+    <li>2–3 xatboshida xulosa yozing: qaysi holatda qaysi usul afzal.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Guruh jurnali: talabalar familiyalari ro‘yxatida familiya izlash (tartiblash + ikkilik qidiruv).","O‘zbekcha–inglizcha mini-lug‘at (kamida 50 so‘z): tarjima izlash va «Ehtimol: …» taklifi.","Telefon kontaktlari: ism bo‘yicha qidiruv va ism boshlanishi (prefiks) bo‘yicha barcha kontaktlar.","Matndagi so‘zning barcha o‘rinlarini chiziqli qidiruv bilan topish va konkordans (±2 so‘z) chiqarish.","Talabalar ID raqamlari (tartiblangan) ichida ID izlash; topilmasa qo‘yilish o‘rnini chiqarish (bisect).","Tartiblangan sonlar ro‘yxatida x dan kichik elementlar sonini ikkilik qidiruv bilan topish.","Do‘kon mahsulotlari narxlari (tartiblangan): berilgan byudjetga sig‘adigan eng qimmat mahsulotni topish.","Kitoblar katalogi: ISBN bo‘yicha chiziqli va ikkilik qidiruvni vaqt bo‘yicha (time.perf_counter) solishtirish.","Tartiblangan ro‘yxatda x ning birinchi va oxirgi uchrash o‘rinlarini (takrorlar bor) ikkilik qidiruv bilan topish.","«Sonni top» o‘yini: kompyuter sizning soningizni ikkilik qidiruv bilan topadi va savollar sonini chiqaradi.","Imlo lug‘ati: so‘z lug‘atda yo‘q bo‘lsa, tartibda undan oldingi va keyingi so‘zlarni taklif qilish.","Sonning butun kvadrat ildizini ikkilik qidiruv bilan topish (sqrt ishlatmasdan)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ikkala algoritm to‘g‘ri yozilgan, chegaraviy holatlar (birinchi, oxirgi, yo‘q element) tekshirilgan</td><td>2</td></tr>
+    <tr><td>Taqqoslashlar soni bo‘yicha tajriba jadvali</td><td>1</td></tr>
+    <tr><td>Nazariy baholar (n/2, log₂ n) bilan solishtirish</td><td>1</td></tr>
+    <tr><td>Asoslangan xulosa va toza, izohlangan kod</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Qidiruv masalasi</b>Ro‘yxat + kalit → indeks yoki −1.</div>
+    <div><b>Xususiyatlar</b>Dastlabki shart, taqqoslashlar soni, eng yaxshi/yomon/o‘rtacha holat, xotira.</div>
+    <div><b>Chiziqli</b>Universal, O(n); o‘rtacha (n+1)/2 taqqoslash; barer bilan bitta shart.</div>
+    <div><b>Ikkilik</b>Faqat tartiblangan; har qadamda yarmi tashlanadi; O(log n).</div>
+    <div><b>Raqamlar</b>1 000 → 10, 1 000 000 → 20, 1 000 000 000 → 30 qadam.</div>
+    <div><b>Chegaralar</b>low ≤ high, mid = (low+high)//2, mid ± 1.</div>
+    <div><b>bisect</b>Tayyor ikkilik qidiruv; prefiks oralig‘i — autocomplete.</div>
+    <div><b>Tanlov</b>Bir marta — chiziqli; ko‘p marta — tartiblab ikkilik; «bormi?» — set.</div>
+  </div>
+</section>

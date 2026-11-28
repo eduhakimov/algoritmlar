@@ -1,0 +1,621 @@
+<!--meta
+{
+  "lead": "Python’ga «choy, daftar, o‘rik, shaftoli, zebra» so‘zlarini tartiblashni buyursangiz, u «choy»ni birinchi qo‘yadi. O‘zbek lug‘atida esa «choy» eng oxirida turishi kerak: alifbomiz <b>… X, Y, Z, O‘, G‘, Sh, Ch</b> bilan tugaydi. Bu laboratoriyada tartiblash algoritmlarini so‘zlar ustida yozasiz, so‘ng <b>o‘zbek alifbosiga mos tartiblash kaliti</b>ni yaratasiz: harf birikmalari (sh, ch), o‘ va g‘ harflari, turli apostroflar va tutuq belgisi bilan.",
+  "goals": [
+    "pufakchali, tanlash va o‘rniga qo‘yish algoritmlarini so‘zlar ro‘yxati uchun yoza olasiz",
+    "tartiblash kalitini (uzunlik, teskari yozuv, kortej) algoritmga qo‘llay olasiz",
+    "Python’ning standart satr tartibi o‘zbek alifbosiga nega mos kelmasligini tushuntira olasiz",
+    "so‘zni o‘zbek alifbosi harflariga (sh, ch, o‘, g‘ bilan) ajratuvchi funksiya yoza olasiz",
+    "apostrof variantlarini normallashtirib, o‘zbek alifbosi bo‘yicha tartiblovchi kalit yarata olasiz",
+    "lug‘at so‘zlarini harf sarlavhalari bilan alifbo tartibida chiqara olasiz"
+  ],
+  "z": "Sh — Z dan keyin!",
+  "pyto": "Bugungi asosiy g‘oya: algoritm (pufakcha, o‘rniga qo‘yish…) <b>qanday</b> tartiblashni biladi, kalit esa <b>nima</b> oldin turishini aytadi. Algoritmni o‘zgartirmasdan, faqat kalitni almashtirib, Python’ni o‘zbekcha «o‘ylashga» o‘rgatamiz 👾"
+}
+-->
+<div class="hook"><b class="q">Telefoningizda «Shahzod» nega «Sardor» bilan «Tohir» orasida turibdi?</b><p>Kontaktlar ilovasi ismlarni kompyuterdagi <b>harf kodlari</b> bo‘yicha tartiblaydi: S + h = «Sh…» — S harfi guruhida. O‘zbek lotin alifbosida esa <b>Sh</b> — alohida harf va u alifboning oxirida, Z, O‘ va G‘ dan keyin turadi. Bosma «O‘zbek tilining izohli lug‘ati»ni oching: «shahar» so‘zi «zarur»dan keyin keladi. Kompyuter lingvistikasi mutaxassisi sifatida sizning vazifangiz — kompyuterni tilimiz qoidalariga bo‘ysundirish. Bugun aynan shu ishni qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Leksikografik tartib","d":"So‘zlarni birinchi farq qiluvchi harf bo‘yicha taqqoslash; biri ikkinchisining boshi bo‘lsa, qisqasi oldin («kit» &lt; «kitob»)."},
+   {"t":"Kod tartibi (Unicode)","d":"Python satrlarni harflarning Unicode kodlari bo‘yicha taqqoslaydi: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
+   {"t":"Tartiblash kaliti (key)","d":"Har bir elementdan taqqoslanadigan qiymat yasovchi funksiya: <code>sorted(sozlar, key=kalit)</code>."},
+   {"t":"Harf birikmasi (digraf)","d":"Ikki belgi bilan yoziladigan bitta harf: <b>sh</b>, <b>ch</b>, <b>ng</b>. Lug‘at tartibida sh va ch alohida harf sifatida qaraladi."},
+   {"t":"O‘ va G‘","d":"O‘zbek alifbosining 25- va 26-harflari. Yozuvda harf + belgi (o‘, g‘). Alifboda Z dan keyin."},
+   {"t":"Tutuq belgisi (’)","d":"Harf emas, ajratuvchi belgi: <i>ma’no</i>, <i>she’r</i>, <i>is’hoq</i>. Undan keyingi s va h birikmasi «sh» emas!"},
+   {"t":"Normallashtirish","d":"Turli yozilishlarni (o', oʻ, o`, o’) bitta ko‘rinishga (o‘) keltirish — taqqoslashdan oldingi majburiy qadam."},
+   {"t":"Barqaror tartiblash","d":"Kaliti teng elementlarning asl tartibi saqlanadi. Ko‘p bosqichli tartiblash uchun zarur."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Oddiy tartiblash algoritmlarini so‘zlar ro‘yxatiga qo‘llash, tartiblash kaliti tushunchasini o‘zlashtirish va o‘zbek lotin alifbosi qoidalariga (harf birikmalari, o‘/g‘ harflari, apostrof variantlari, tutuq belgisi) mos tartiblash algoritmini ishlab chiqish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><ul><li>Kompyuter, Python 3.10+ yoki shu sahifadagi brauzer muhiti</li><li>O‘zbek tilining imlo yoki izohli lug‘ati (bosma yoki elektron) — tartibni solishtirish uchun</li><li>Kamida 50 ta o‘zbekcha so‘z ro‘yxati (mustaqil ish uchun)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Algoritmlarni takrorlash</div><p>11-ma’ruzadagi uchta algoritmni eslang; namunaviy topshiriq 1 ni kuzating.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 1–3</div><p>Algoritmlarni so‘zlar va turli kalitlar bilan qo‘llang.</p></li>
+    <li><div class="st-title">ALIFBO-ARKADA</div><p>Python tartibi va o‘zbek alifbosi tartibini solishtiring, farqlarni yozib oling.</p></li>
+    <li><div class="st-title">Mustaqil topshiriqlar 4–7 va boss</div><p>O‘zbekcha tartiblash kalitini yarating va lug‘at sarlavhalarini chiqaring.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi shakl bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul va ish maqsadi</li>
+    <li data-pts="1">Uchta tartiblash algoritmi kodi (so‘zlar uchun) va bitta misolning qadamma-qadam bajarilishi</li>
+    <li data-pts="1">Python <code>sorted()</code> va o‘zbek alifbosi natijalarini solishtirish jadvali (kamida 15 so‘z)</li>
+    <li data-pts="1">Harflarga ajratish va kalit funksiyasi kodi, tutuq belgisi va apostroflar bilan sinovlar</li>
+    <li data-pts="1">Boss topshiriq natijasi (harf sarlavhali lug‘at) va xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">15.1-jadval. Oddiy tartiblash algoritmlari (takrorlash)</div>
+  <table><thead><tr><th>Algoritm</th><th>G‘oya</th><th>Murakkablik</th><th>Barqaror</th></tr></thead><tbody>
+    <tr><td>Pufakchali</td><td>qo‘shnilarni almashtirish; katta element oxiriga «suzadi»</td><td>O(n²), tartibli massivda O(n)</td><td>ha</td></tr>
+    <tr><td>Tanlash</td><td>minimumni topib boshiga qo‘yish</td><td>doim O(n²)</td><td>yo‘q</td></tr>
+    <tr><td>O‘rniga qo‘yish</td><td>navbatdagini saralangan qismga suqib qo‘yish</td><td>O(n²), deyarli tartiblida ≈ O(n)</td><td>ha</td></tr>
+  </tbody></table></div>
+  <p>Algoritm ichidagi yagona «tilga bog‘liq» joy — <b>taqqoslash</b>: <code>a[j] &gt; a[j+1]</code>. Agar uni <code>kalit(a[j]) &gt; kalit(a[j+1])</code> ga almashtirsak, algoritm o‘zgarmagan holda istalgan tartibda ishlay boshlaydi. Python’da kalit-funksiya natijasi ro‘yxat yoki kortej bo‘lishi mumkin — ular ham leksikografik taqqoslanadi: <code>[26, 0] &gt; [18, 5]</code>.</p>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> Python’da True.","a":true,"e":"«c» (99) &lt; «d» (100). O‘zbek alifbosida esa Ch — oxirgi harflardan biri."},
+   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> Python’da True.","a":true,"e":"Katta harflar kodi (65–90) kichik harflardan (97–122) kichik. Shuning uchun avval <code>lower()</code>."},
+   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> Python’da True.","a":true,"e":"Ro‘yxatlar ham leksikografik taqqoslanadi: biri ikkinchisining boshi bo‘lsa, qisqasi kichik."},
+   {"s":"«is’hoq» so‘zidagi s va h — bitta Sh harfi.","a":false,"e":"Tutuq belgisi ularni ajratib turibdi: bu ikki alohida harf (s, h)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tartiblash algoritmlari" data-sub="15.1-ish">
+  <h2>Tartiblash algoritmlari</h2>
+  <p class="lead-p">Avval algoritmlarni so‘zlar ro‘yxati uchun «universal» ko‘rinishda yozamiz: ularga <b>kalit-funksiya</b> parametri qo‘shamiz. Keyin o‘sha funksiyalar o‘zbek alifbosi bilan ham ishlaydi.</p>
+
+  <h3>Namunaviy topshiriq 1. Kalitli o‘rniga qo‘yish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Parametr</div><p><code>def orniga_qoy(a, key=lambda s: s)</code> — sukut bo‘yicha kalit so‘zning o‘zi.</p></li>
+    <li><div class="st-title">Kalitni bir marta hisoblash</div><p><code>k = key(joriy)</code> — har bir taqqoslashda qayta hisoblamaslik uchun saqlab qo‘yamiz.</p></li>
+    <li><div class="st-title">Taqqoslash</div><p><code>while j &gt;= 0 and key(a[j]) &gt; k</code> — qat’iy <code>&gt;</code> barqarorlikni saqlaydi.</p></li>
+    <li><div class="st-title">Sinov</div><p>Bitta funksiyani uch xil kalit bilan chaqiramiz: alifbo, uzunlik, teskari yozuv (qofiya lug‘ati).</p></li>
+  </ol>
+  <div class="w-py" data-trace data-title="Bitta algoritm — uch xil tartib" data-rows="16">
+  <script type="text/plain" class="kod">
+def orniga_qoy(a, key=lambda s: s):
+    a = a[:]                          # asl ro‘yxat buzilmasin
+    for i in range(1, len(a)):
+        joriy = a[i]
+        k = key(joriy)
+        j = i - 1
+        while j >= 0 and key(a[j]) > k:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = joriy
+    return a
+
+sozlar = ["bahor", "gul", "yoz", "lola", "qor", "kuz"]
+print(orniga_qoy(sozlar))
+print(orniga_qoy(sozlar, key=len))
+print(orniga_qoy(sozlar, key=lambda s: s[::-1]))   # qofiya lug‘ati
+  </script></div>
+  <div class="callout info"><span class="ct">Qofiya (teskari) lug‘ati</span><p>So‘zlarni <b>oxiridan</b> tartiblasak, bir xil tugaydigan so‘zlar yonma-yon keladi: <i>qor, bahor, …</i>; <i>gul, …</i>. Shoirlar uchun qofiya lug‘ati, tilshunoslar uchun esa <b>qo‘shimchalarni o‘rganish</b> vositasi — <i>-lik</i>, <i>-chi</i> bilan tugaydigan barcha so‘zlar bir joyda to‘planadi.</p></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Katta harfli so‘z","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Xato"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"Bu safar to‘g‘ri chiqdi, lekin tasodifan: «A» (65) hamma kichik harflardan kichik. «Zafar» bo‘lganda ham u birinchi chiqardi.","more":"Ishonchli usul: <code>key=str.lower</code>."},
+   {"t":"Uzunlik bo‘yicha barqarorlik","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"Uzunligi 3 bo‘lgan so‘zlar qaysi tartibda chiqadi?","o":["til, ona, gap (asl tartib)","gap, ona, til (alifbo)","tasodifiy","ona, gap, til"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() barqaror: kaliti teng (3) so‘zlar asl tartibida qoladi. «so‘z» — 4 belgi (‘ ham belgi!).","more":"Uzunlik, so‘ng alifbo kerak bo‘lsa: <code>key=lambda s: (len(s), s)</code>."},
+   {"t":"Belgilar soni va harflar soni","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"Nima chiqadi?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python belgilarni sanaydi: o, ‘, q, i, t, u, v, c, h, i. O‘zbek alifbosi bo‘yicha esa harflar 8 ta: o‘-q-i-t-u-v-ch-i.","more":"Shuning uchun so‘zni avval alifbo harflariga ajratish funksiyasi kerak — 15.2 da yozamiz."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–3)</h3>
+  <p class="lead-p">Bu bo‘limda <code>sort()</code> va <code>sorted()</code> ishlatmang. <code>input()</code> taklif matnisiz.</p>
+  <div class="w-py" data-title="1. Pufakcha va o‘tishlar" data-desc="Bir qatorda so‘zlar (kichik harflarda). Optimallashtirilgan pufakchali tartiblash (almashtirishsiz o‘tishdan keyin to‘xtaydi) bilan tartiblang. Birinchi qatorda natija, ikkinchisida «O‘tishlar: k» (bajarilgan o‘tishlar soni, oxirgi «bo‘sh» o‘tish ham)." data-stdin="uzum anor olma behi">
+  <script type="text/plain" class="kod">
+a = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"uzum anor olma behi","out":"anor behi olma uzum\nO‘tishlar: 3"},{"in":"anor behi olma","out":"anor behi olma\nO‘tishlar: 1","nom":"tartibli — 1 o‘tish"},{"in":"til gap","out":"gap til\nO‘tishlar: 1"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+n = len(a)
+otish = 0
+for i in range(n - 1):
+    otish += 1
+    almashdi = False
+    for j in range(n - 1 - i):
+        if a[j] > a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+            almashdi = True
+    if not almashdi:
+        break
+print(*a)
+print("O‘tishlar:", otish)
+  </script></div>
+
+  <div class="w-py" data-title="2. Tanlash: uzunlik, so‘ng alifbo" data-desc="Bir qatorda so‘zlar. Tanlash algoritmi bilan tartiblang: avval uzunligi (belgilar soni) bo‘yicha, uzunligi teng bo‘lsa alifbo (kod) tartibida. Kalit sifatida (len(s), s) kortejidan foydalaning." data-stdin="kitob til ona daftar gul qalam">
+  <script type="text/plain" class="kod">
+a = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"kitob til ona daftar gul qalam","out":"gul ona til kitob qalam daftar"},{"in":"bb a ab b","out":"a b ab bb"},{"in":"maktab","out":"maktab"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+key = lambda s: (len(s), s)
+for i in range(len(a) - 1):
+    m = i
+    for j in range(i + 1, len(a)):
+        if key(a[j]) < key(a[m]):
+            m = j
+    a[i], a[m] = a[m], a[i]
+print(*a)
+  </script></div>
+
+  <div class="w-py" data-title="3. Qofiya lug‘ati" data-desc="Bir qatorda so‘zlar. O‘rniga qo‘yish algoritmi bilan so‘zlarni TESKARI yozilishi bo‘yicha (oxiridan) tartiblang va o‘zlarini (teskari emas) chiqaring." data-stdin="bahor qor gul bulbul kuz yoz">
+  <script type="text/plain" class="kod">
+a = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"bahor qor gul bulbul kuz yoz","out":"bulbul gul bahor qor yoz kuz"},{"in":"ishchi talaba haydovchi bola","out":"talaba bola ishchi haydovchi"},{"in":"tong","out":"tong"}]</script>
+  <script type="text/plain" class="yechim">
+a = input().split()
+for i in range(1, len(a)):
+    joriy = a[i]
+    j = i - 1
+    while j >= 0 and a[j][::-1] > joriy[::-1]:
+        a[j + 1] = a[j]
+        j -= 1
+    a[j + 1] = joriy
+print(*a)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="O‘zbek alifbosi tartibi" data-sub="15.2-ish">
+  <h2>So‘zlarni alifbo tartibida joylashtirish</h2>
+  <p class="lead-p">O‘zbek lotin alifbosi 29 ta harf (shu jumladan <b>ng</b> harf birikmasi) va tutuq belgisidan iborat. Tartibi:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 150" role="img" aria-label="O‘zbek lotin alifbosi tartibi">
+      <g font-family="IBM Plex Mono, monospace" font-size="15" text-anchor="middle">
+        <g fill="#1D2B53" stroke="#29ADFF" stroke-width="2">
+          <rect x="6" y="10" width="44" height="34"/><rect x="54" y="10" width="44" height="34"/><rect x="102" y="10" width="44" height="34"/><rect x="150" y="10" width="44" height="34"/><rect x="198" y="10" width="44" height="34"/><rect x="246" y="10" width="44" height="34"/><rect x="294" y="10" width="44" height="34"/><rect x="342" y="10" width="44" height="34"/><rect x="390" y="10" width="44" height="34"/><rect x="438" y="10" width="44" height="34"/><rect x="486" y="10" width="44" height="34"/><rect x="534" y="10" width="44" height="34"/><rect x="582" y="10" width="44" height="34"/><rect x="630" y="10" width="44" height="34"/>
+          <rect x="6" y="58" width="44" height="34"/><rect x="54" y="58" width="44" height="34"/><rect x="102" y="58" width="44" height="34"/><rect x="150" y="58" width="44" height="34"/><rect x="198" y="58" width="44" height="34"/><rect x="246" y="58" width="44" height="34"/><rect x="294" y="58" width="44" height="34"/><rect x="342" y="58" width="44" height="34"/><rect x="390" y="58" width="44" height="34"/><rect x="438" y="58" width="44" height="34"/>
+        </g>
+        <g fill="#3a1030" stroke="#FF77A8" stroke-width="3">
+          <rect x="486" y="58" width="44" height="34"/><rect x="534" y="58" width="44" height="34"/><rect x="582" y="58" width="44" height="34"/><rect x="630" y="58" width="44" height="34"/>
+          <rect x="6" y="106" width="44" height="34"/>
+        </g>
+        <rect x="54" y="106" width="44" height="34" fill="#0B1020" stroke="#5F574F" stroke-width="2"/>
+        <g fill="#FFF1E8">
+          <text x="28" y="32">A</text><text x="76" y="32">B</text><text x="124" y="32">D</text><text x="172" y="32">E</text><text x="220" y="32">F</text><text x="268" y="32">G</text><text x="316" y="32">H</text><text x="364" y="32">I</text><text x="412" y="32">J</text><text x="460" y="32">K</text><text x="508" y="32">L</text><text x="556" y="32">M</text><text x="604" y="32">N</text><text x="652" y="32">O</text>
+          <text x="28" y="80">P</text><text x="76" y="80">Q</text><text x="124" y="80">R</text><text x="172" y="80">S</text><text x="220" y="80">T</text><text x="268" y="80">U</text><text x="316" y="80">V</text><text x="364" y="80">X</text><text x="412" y="80">Y</text><text x="460" y="80">Z</text>
+        </g>
+        <g fill="#FFEC27"><text x="508" y="80">O‘</text><text x="556" y="80">G‘</text><text x="604" y="80">Sh</text><text x="652" y="80">Ch</text><text x="28" y="128">Ng</text></g>
+        <text x="76" y="128" fill="#C2C3C7">’</text>
+        <text x="390" y="128" fill="#C2C3C7" font-size="13">pushti — lotin yozuvidagi «maxsus» harflar: alifbo oxirida</text>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> O‘zbek lotin alifbosi: 29 harf va tutuq belgisi (’). C, W harflari yo‘q; c faqat ch tarkibida uchraydi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">15.2-jadval. Python tartibi va o‘zbek alifbosi tartibi qayerda farq qiladi?</div>
+  <table><thead><tr><th>Holat</th><th>Python (kod) tartibi</th><th>O‘zbek alifbosi</th><th>Sabab</th></tr></thead><tbody>
+    <tr><td>ch</td><td>choy &lt; daftar</td><td>daftar &lt; choy</td><td>Python «c» deb ko‘radi; alifboda Ch — oxirida</td></tr>
+    <tr><td>sh</td><td>shaftoli &lt; tarvuz</td><td>tarvuz &lt; shaftoli</td><td>Python «s» deb ko‘radi; Sh — Z dan keyin</td></tr>
+    <tr><td>o‘</td><td>o‘rik &lt; qovun</td><td>qovun &lt; o‘rik</td><td>Python avval «o» ga qaraydi; O‘ — alohida harf</td></tr>
+    <tr><td>g‘</td><td>g‘isht &lt; olma</td><td>olma &lt; g‘isht</td><td>xuddi shunday — G‘ alohida harf</td></tr>
+    <tr><td>apostroflar</td><td>o'rik ≠ o‘rik ≠ oʻrik</td><td>bitta so‘z</td><td>turli belgi kodlari: 39, 8216, 699</td></tr>
+    <tr><td>katta harf</td><td>Zafar &lt; anor</td><td>anor &lt; Zafar</td><td>katta harflar kodi kichik</td></tr>
+  </tbody></table></div>
+
+  <h3>ALIFBO-ARKADA</h3>
+  <p>Chap ustun — Python’ning <code>sorted()</code> natijasi, o‘ng ustun — o‘zbek alifbosi kaliti bilan. Qizil — joyi farq qiladigan so‘zlar. So‘zni bosing — uning harflarga ajratilishi va kalit raqamlari chiqadi. «▶ Animatsiya» o‘zbekcha kalit bilan o‘rniga qo‘yish algoritmini qadamma-qadam ko‘rsatadi. Ro‘yxatga o‘z so‘zlaringizni yozing (turli apostroflar bilan ham sinang: <code>o'rik</code>, <code>oʻrik</code>).</p>
+  <div class="card" id="a15-ab">
+    <style>
+      #a15-ab{border:3px solid #00E436;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
+      #a15-ab .a15-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:#00E436;margin:0 0 12px;line-height:1.7}
+      #a15-ab textarea{width:100%;min-height:58px;padding:8px 10px;border-radius:3px;border:2px solid var(--line-2);background:#0B1020;color:#F2F2F7;font:600 .92rem var(--f-mono);resize:vertical;box-sizing:border-box}
+      #a15-ab .a15-g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+      #a15-ab .a15-col{padding:8px;background:#0B1020;border:2px solid #5F574F}
+      #a15-ab .a15-lab{font:700 .55rem 'Press Start 2P',monospace;line-height:1.7;margin:0 0 6px}
+      #a15-ab .a15-w{display:flex;gap:8px;align-items:center;font:600 .88rem var(--f-mono);padding:4px 8px;margin:2px 0;background:#1D2B53;color:#FFF1E8;border:2px solid #29ADFF55;cursor:pointer}
+      #a15-ab .a15-w i{font-style:normal;color:#5F574F;min-width:20px;font-size:.75rem}
+      #a15-ab .a15-w.diff{border-color:#FF004D;background:#3a0f17}
+      #a15-ab .a15-w.cur{border-color:#FFEC27;background:#3a3410}
+      #a15-ab .a15-w.cmp{border-color:#FF77A8}
+      #a15-ab .a15-w.ok{border-color:#00E436}
+      #a15-ab .a15-info{font:.86rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #00E436;min-height:44px;white-space:pre-wrap;margin-top:10px}
+      #a15-ab .a15-tok{display:inline-block;padding:1px 6px;margin:1px;border:2px solid #FFEC27;color:#FFEC27}
+    </style>
+    <p class="a15-h">▶ ALIFBO-ARKADA · PYTHON vs O‘ZBEK ALIFBOSI</p>
+    <textarea class="a15-in" aria-label="so‘zlar">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
+    <div class="row" style="margin-top:8px"><button class="btn sm primary a15-go" type="button">⇅ Taqqoslash</button><button class="btn sm a15-anim" type="button">▶ Animatsiya (o‘rniga qo‘yish)</button></div>
+    <div class="a15-g">
+      <div class="a15-col"><p class="a15-lab" style="color:#FF77A8">PYTHON sorted()</p><div class="a15-L"></div></div>
+      <div class="a15-col"><p class="a15-lab" style="color:#00E436">O‘ZBEK ALIFBOSI</p><div class="a15-R"></div></div>
+    </div>
+    <div class="a15-info">So‘zni bosing — uning harflari va kaliti shu yerda chiqadi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a15-ab'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var ALF=["a","b","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","x","y","z","o‘","g‘","sh","ch"];
+    var APOS="'`ʻ’‘ʼ", timer=null;
+    function normal(s){ s=s.toLowerCase(); var r=''; for(var i=0;i<s.length;i++){ var c=s.charAt(i); if(APOS.indexOf(c)>=0){ r+=(r&&'og'.indexOf(r.charAt(r.length-1))>=0)?'‘':'’'; } else r+=c; } return r; }
+    function harflar(s){ s=normal(s); var res=[],i=0; while(i<s.length){ var d=s.substr(i,2); if(d==='sh'||d==='ch'||d==='o‘'||d==='g‘'){res.push(d);i+=2;} else {res.push(s.charAt(i));i++;} } return res; }
+    function kalit(s){ return harflar(s).filter(function(h){return h!=='’';}).map(function(h){var k=ALF.indexOf(h);return k>=0?k:100+h.charCodeAt(0);}); }
+    function cmp(a,b){ var x=kalit(a),y=kalit(b); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return x[i]-y[i]; } return x.length-y.length; }
+    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') va «'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'biri ikkinchisining boshi — qisqasi oldin'; }
+    function words(){ return q('.a15-in').value.split(/[\s,;]+/).filter(Boolean).map(function(s){return normal(s);}); }
+    function row(s,i,cls){ return '<div class="a15-w'+(cls?' '+cls:'')+'" data-s="'+s+'"><i>'+(i+1)+'</i>'+s+'</div>'; }
+    function bind(){ w.querySelectorAll('.a15-w').forEach(function(d){d.addEventListener('click',function(){var s=d.getAttribute('data-s');
+      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  (tutuq belgisi kalitda hisobga olinmaydi)':'');});}); }
+    function compare(){
+      if(timer){clearTimeout(timer);timer=null;}
+      var a=words(), py=a.slice().sort(), uz=a.slice().sort(cmp), d=0;
+      q('.a15-L').innerHTML=py.map(function(s,i){var f=uz[i]!==s;if(f)d++;return row(s,i,f?'diff':'');}).join('');
+      q('.a15-R').innerHTML=uz.map(function(s,i){return row(s,i,py[i]!==s?'diff':'');}).join('');
+      q('.a15-info').textContent=d?('⚠ '+d+' ta o‘rinda tartib farq qiladi. Qizil so‘zlarni bosib, sababini toping.'):'✅ Bu ro‘yxatda ikki tartib bir xil chiqdi — sh, ch, o‘, g‘ li so‘z qo‘shib ko‘ring.';
+      bind();
+    }
+    function anim(){
+      if(timer){clearTimeout(timer);timer=null;}
+      var a=words(), i=1, j, cur, phase='pick', R=q('.a15-R'), n=0;
+      q('.a15-L').innerHTML=a.slice().sort().map(function(s,k){return row(s,k,'');}).join('');
+      function draw(hl){ R.innerHTML=a.map(function(s,k){var c='';if(k<i)c='ok';if(hl&&hl[k])c=hl[k];return row(s,k,c);}).join(''); }
+      (function step(){
+        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 Tayyor: '+n+' ta taqqoslash. Har bir taqqoslash faqat kalit orqali — algoritm o‘zi o‘zgarmadi!'; bind(); timer=null; return; }
+        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'» ni saralangan qismga qo‘yamiz.'; timer=setTimeout(step,700); return; }
+        if(j>=0){ n++; var c=cmp(a[j],cur), h2={}; h2[j]='cmp'; h2[j+1]='cur';
+          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → chapga suramiz.'; j--; draw(h2); timer=setTimeout(step,700); return; }
+          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → joyi topildi.'; draw(h2); }
+        i++; phase='pick'; timer=setTimeout(step,700);
+      })();
+    }
+    q('.a15-go').addEventListener('click',compare);
+    q('.a15-anim').addEventListener('click',anim);
+    compare();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. O‘zbekcha tartiblash kaliti</h3>
+  <ol class="steps">
+    <li><div class="st-title">Normallashtirish</div><p>Kichik harf; <b>o</b> va <b>g</b> dan keyingi har qanday apostrof (<code>' ` ʻ ’ ‘ ʼ</code>) → <code>‘</code> (o‘, g‘ harfi); boshqa joydagi apostrof → <code>’</code> (tutuq belgisi).</p></li>
+    <li><div class="st-title">Harflarga ajratish</div><p>Chapdan o‘ngga yuramiz: keyingi ikki belgi <code>sh</code>, <code>ch</code>, <code>o‘</code> yoki <code>g‘</code> bo‘lsa — bitta harf, aks holda bitta belgi — bitta harf.</p></li>
+    <li><div class="st-title">Raqamlash</div><p>Har bir harf o‘rniga alifbodagi tartib raqami: a → 0, b → 1, … z → 23, o‘ → 24, g‘ → 25, sh → 26, ch → 27. Tutuq belgisini kalitga qo‘shmaymiz; alifboda yo‘q belgilarni (raqam, chiziqcha) eng oxiriga — <code>100 + ord(belgi)</code>.</p></li>
+    <li><div class="st-title">Qo‘llash</div><p><code>sorted(sozlar, key=kalit)</code> — Python ro‘yxatlarni leksikografik taqqoslaydi, qolganini o‘zi qiladi.</p></li>
+  </ol>
+  <div class="w-py" data-trace data-title="kalit(): o‘zbek alifbosi bo‘yicha tartiblash" data-rows="20">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+TARTIB = {h: i for i, h in enumerate(ALIFBO)}
+APOS = "'`ʻ’‘ʼ"
+
+def normal(s):
+    s = s.lower()
+    r = ""
+    for c in s:
+        if c in APOS:
+            r += "‘" if r and r[-1] in "og" else "’"
+        else:
+            r += c
+    return r
+
+def harflar(s):
+    s = normal(s)
+    i, natija = 0, []
+    while i < len(s):
+        if s[i:i + 2] in ("sh", "ch", "o‘", "g‘"):
+            natija.append(s[i:i + 2]); i += 2
+        else:
+            natija.append(s[i]); i += 1
+    return natija
+
+def kalit(s):
+    return [TARTIB.get(h, 100 + ord(h[0])) for h in harflar(s) if h != "’"]
+
+sozlar = ["choy", "shaftoli", "o'rik", "zebra", "daftar", "g‘isht", "olma", "ma’no"]
+print(harflar("o‘qituvchi"), kalit("shahar"))
+print("Python:", sorted(sozlar))
+print("O‘zbek:", sorted(sozlar, key=kalit))
+  </script></div>
+  <div class="callout warn"><span class="ct">Ng haqida eslatma</span><p>Alifboda <b>ng</b> ham alohida o‘rin egallaydi, lekin yozuvda <i>n</i> va <i>g</i> ning yonma-yon kelishi har doim ham ng tovushini bildirmaydi (masalan, qo‘shimcha chegarasida). Bu laboratoriyada soddalik uchun <b>ng</b> ni ikki harf (n, g) sifatida olamiz; mustaqil ishda bu qarorni lug‘at misollari bilan tahlil qilishingiz mumkin.</p></div>
+
+  <h3>Mustaqil topshiriqlar (4–7)</h3>
+  <div class="w-py" data-title="4. Harflarga ajratish" data-desc="So‘z kiritiladi. Normallashtiring va o‘zbek alifbosi harflariga ajrating (sh, ch, o‘, g‘ — bitta harf; tutuq belgisi ’ — alohida belgi sifatida qoladi). Birinchi qatorda harflarni «-» bilan, ikkinchisida «Harflar soni: k» (tutuq belgisi hisoblanmaydi)." data-stdin="o'qituvchi">
+  <script type="text/plain" class="kod">
+APOS = "'`ʻ’‘ʼ"
+soz = input().strip()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"o'qituvchi","out":"o‘-q-i-t-u-v-ch-i\nHarflar soni: 8"},{"in":"Shahar","out":"sh-a-h-a-r\nHarflar soni: 5"},{"in":"she’r","out":"sh-e-’-r\nHarflar soni: 3"},{"in":"gʻisht","out":"g‘-i-sh-t\nHarflar soni: 4"},{"in":"is'hoq","out":"i-s-’-h-o-q\nHarflar soni: 5","nom":"tutuq: s va h ajralgan"}]</script>
+  <script type="text/plain" class="yechim">
+APOS = "'`ʻ’‘ʼ"
+soz = input().strip()
+
+def normal(s):
+    s = s.lower()
+    r = ""
+    for c in s:
+        if c in APOS:
+            r += "‘" if r and r[-1] in "og" else "’"
+        else:
+            r += c
+    return r
+
+def harflar(s):
+    s = normal(s)
+    i, natija = 0, []
+    while i < len(s):
+        if s[i:i + 2] in ("sh", "ch", "o‘", "g‘"):
+            natija.append(s[i:i + 2]); i += 2
+        else:
+            natija.append(s[i]); i += 1
+    return natija
+
+h = harflar(soz)
+print("-".join(h))
+print("Harflar soni:", len([x for x in h if x != "’"]))
+  </script></div>
+
+  <div class="w-py" data-title="5. O‘zbek alifbosi bo‘yicha sorted()" data-desc="Bir qatorda so‘zlar (kichik harflarda, apostroflar to‘g‘ri). Kalit-funksiya yozing va sorted(..., key=kalit) bilan o‘zbek alifbosi tartibida chiqaring." data-stdin="choy daftar o‘rik shaftoli zebra olma">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"choy daftar o‘rik shaftoli zebra olma","out":"daftar olma zebra o‘rik shaftoli choy"},{"in":"sabzi shamol sut","out":"sabzi sut shamol"},{"in":"g‘oz gul go‘sht","out":"gul go‘sht g‘oz"},{"in":"kitob kit kitobxon","out":"kit kitob kitobxon"}]</script>
+  <script type="text/plain" class="yechim">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+TARTIB = {h: i for i, h in enumerate(ALIFBO)}
+sozlar = input().split()
+
+def kalit(s):
+    i, k = 0, []
+    while i < len(s):
+        if s[i:i + 2] in TARTIB:
+            k.append(TARTIB[s[i:i + 2]]); i += 2
+        else:
+            k.append(TARTIB.get(s[i], 100 + ord(s[i]))); i += 1
+    return k
+
+print(*sorted(sozlar, key=kalit))
+  </script></div>
+
+  <div class="w-py" data-title="6. O‘rniga qo‘yish + o‘zbek alifbosi" data-desc="5-topshiriqdagidek, lekin sorted() ishlatmasdan: o‘rniga qo‘yish algoritmi bilan, taqqoslashni kalit orqali bajaring. Birinchi qatorda natija, ikkinchisida «Taqqoslashlar: k» (while shartidagi kalit taqqoslashlari soni)." data-stdin="choy anor shaftoli bodring">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+a = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"choy anor shaftoli bodring","out":"anor bodring shaftoli choy\nTaqqoslashlar: 6"},{"in":"anor bodring","out":"anor bodring\nTaqqoslashlar: 1"},{"in":"ch sh g‘ o‘ z","out":"z o‘ g‘ sh ch\nTaqqoslashlar: 10"}]</script>
+  <script type="text/plain" class="yechim">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+TARTIB = {h: i for i, h in enumerate(ALIFBO)}
+a = input().split()
+
+def kalit(s):
+    i, k = 0, []
+    while i < len(s):
+        if s[i:i + 2] in TARTIB:
+            k.append(TARTIB[s[i:i + 2]]); i += 2
+        else:
+            k.append(TARTIB.get(s[i], 100 + ord(s[i]))); i += 1
+    return k
+
+t = 0
+for i in range(1, len(a)):
+    joriy = a[i]
+    k = kalit(joriy)
+    j = i - 1
+    while j >= 0:
+        t += 1
+        if kalit(a[j]) > k:
+            a[j + 1] = a[j]
+            j -= 1
+        else:
+            break
+    a[j + 1] = joriy
+print(*a)
+print("Taqqoslashlar:", t)
+  </script></div>
+
+  <div class="w-py" data-title="7. Apostroflar va takrorlar" data-desc="Bir qatorda so‘zlar — har xil apostroflar (' ` ʻ ’) va katta-kichik harflar bilan. Ularni normallashtiring (o/g dan keyin → ‘, boshqa joyda → ’), takrorlarni olib tashlang va o‘zbek alifbosi tartibida chiqaring." data-stdin="O'rik oʻrik olma O`rik G'isht she'r Olma">
+  <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+APOS = "'`ʻ’‘ʼ"
+sozlar = input().split()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O'rik oʻrik olma O`rik G'isht she'r Olma","out":"olma o‘rik g‘isht she’r"},{"in":"ma'no ma’no mano","out":"mano ma’no","nom":"tutuq kalitda hisobga olinmaydi, lekin so‘z boshqa"},{"in":"Choy choy CHOY","out":"choy"}]</script>
+  <script type="text/plain" class="yechim">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+APOS = "'`ʻ’‘ʼ"
+TARTIB = {h: i for i, h in enumerate(ALIFBO)}
+sozlar = input().split()
+
+def normal(s):
+    s = s.lower()
+    r = ""
+    for c in s:
+        if c in APOS:
+            r += "‘" if r and r[-1] in "og" else "’"
+        else:
+            r += c
+    return r
+
+def kalit(s):
+    i, k = 0, []
+    while i < len(s):
+        if s[i:i + 2] in TARTIB:
+            k.append(TARTIB[s[i:i + 2]]); i += 2
+        elif s[i] == "’":
+            i += 1
+        else:
+            k.append(TARTIB.get(s[i], 100 + ord(s[i]))); i += 1
+    return k
+
+noyob = set(normal(s) for s in sozlar)
+print(*sorted(noyob, key=lambda s: (kalit(s), s)))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Harflarga ajratishda avval bitta belgini tekshirish</td><td>«sh» → s + h, «o‘» → o + ‘</td><td>avval ikki belgili harflarni (<code>s[i:i+2]</code>) tekshiring</td></tr>
+    <tr><td>Normallashtirmaslik</td><td>«O'rik» va «o‘rik» ikki xil so‘z, noto‘g‘ri joyda</td><td>lower() + apostroflarni birxillashtirish</td></tr>
+    <tr><td>Har qanday apostrofni ‘ ga almashtirish</td><td>«she’r» → «she‘r»: tutuq belgisi yo‘qoladi</td><td>faqat o va g dan keyin ‘; boshqa joyda ’</td></tr>
+    <tr><td>Tutuqdan keyingi «s» + «h» ni sh deb olish</td><td>«is’hoq» noto‘g‘ri harflarga ajraladi</td><td>tutuq belgisini alohida belgi sifatida saqlab, keyin kalitdan chiqarish</td></tr>
+    <tr><td>Kalitni har taqqoslashda qayta hisoblash</td><td>katta ro‘yxatda sekinlik</td><td><code>sorted(key=...)</code> kalitni har element uchun bir marta hisoblaydi; o‘z algoritmingizda ham saqlab qo‘ying</td></tr>
+    <tr><td>Alifboda yo‘q belgilar uchun <code>ALIFBO.index(h)</code></td><td>ValueError (raqam, chiziqcha, c, w)</td><td><code>TARTIB.get(h, 100 + ord(h))</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: harflarga ajratgich" data-desc="Funksiya so‘zni o‘zbek alifbosi harflariga ajratib, «-» bilan chiqarishi kerak (sh, ch, o‘, g‘ — bitta harf; kirish allaqachon normallashgan). 3 ta xato bor." data-stdin="choyshab">
+  <script type="text/plain" class="kod">
+def harflar(s):
+    i, natija = 0, []
+    while i < len(s):
+        natija.append(s[i])
+        if s[i:i + 2] in ("sh", "ch", "o‘", "g‘"):
+            natija.append(s[i:i + 2])
+        i += 1
+    return natija
+
+print("-".join(harflar(input()))
+  </script>
+  <script type="application/json" class="testlar">[{"in":"choyshab","out":"ch-o-y-sh-a-b"},{"in":"o‘g‘il","out":"o‘-g‘-i-l"},{"in":"olma","out":"o-l-m-a"}]</script>
+  <script type="text/plain" class="yechim">
+def harflar(s):
+    i, natija = 0, []
+    while i < len(s):
+        if s[i:i + 2] in ("sh", "ch", "o‘", "g‘"):
+            natija.append(s[i:i + 2])
+            i += 2
+        else:
+            natija.append(s[i])
+            i += 1
+    return natija
+
+print("-".join(harflar(input())))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: lug‘at sarlavhalari</h3>
+    <p>Bir qatorda so‘zlar (har xil apostrof va harf registrida bo‘lishi mumkin). Normallashtiring, takrorlarni olib tashlang, o‘zbek alifbosi tartibida saralang va bosma lug‘atdagidek <b>harf sarlavhalari</b> bilan chiqaring: har bir boshlang‘ich harf uchun bitta qator — <code>Sarlavha: so‘z1, so‘z2</code>. Sarlavha — harfning bosh shakli: <code>A</code>, <code>O‘</code>, <code>Sh</code>, <code>Ch</code>. Sarlavhalar ham alifbo tartibida. <span class="xp">+50 XP</span></p>
+    <div class="w-py" data-title="Lug‘at sarlavhalari" data-stdin="choy shahar anor O'rik shamol olma chiroq g'isht zebra Anor ma'no" data-rows="20">
+    <script type="text/plain" class="kod">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+APOS = "'`ʻ’‘ʼ"
+sozlar = input().split()
+    </script>
+    <script type="application/json" class="testlar">[{"in":"choy shahar anor O'rik shamol olma chiroq g'isht zebra Anor ma'no","out":"A: anor\nM: ma’no\nO: olma\nZ: zebra\nO‘: o‘rik\nG‘: g‘isht\nSh: shahar, shamol\nCh: chiroq, choy"},{"in":"suv sut shox","out":"S: sut, suv\nSh: shox"},{"in":"g‘oz","out":"G‘: g‘oz"}]</script>
+    <script type="text/plain" class="yechim">
+ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
+          "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
+APOS = "'`ʻ’‘ʼ"
+TARTIB = {h: i for i, h in enumerate(ALIFBO)}
+sozlar = input().split()
+
+def normal(s):
+    s = s.lower()
+    r = ""
+    for c in s:
+        if c in APOS:
+            r += "‘" if r and r[-1] in "og" else "’"
+        else:
+            r += c
+    return r
+
+def harflar(s):
+    i, natija = 0, []
+    while i < len(s):
+        if s[i:i + 2] in ("sh", "ch", "o‘", "g‘"):
+            natija.append(s[i:i + 2]); i += 2
+        else:
+            natija.append(s[i]); i += 1
+    return natija
+
+def kalit(s):
+    return [TARTIB.get(h, 100 + ord(h[0])) for h in harflar(s) if h != "’"]
+
+noyob = sorted(set(normal(s) for s in sozlar), key=lambda s: (kalit(s), s))
+guruh = {}
+for s in noyob:
+    bosh = harflar(s)[0]
+    guruh.setdefault(bosh, []).append(s)
+for bosh, ro in guruh.items():
+    print(f"{bosh[0].upper() + bosh[1:]}: {', '.join(ro)}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"O‘zbek alifbosi bo‘yicha to‘g‘ri tartib qaysi?","o":["tarvuz, zebra, o‘rik, shaftoli, choy","choy, o‘rik, shaftoli, tarvuz, zebra","o‘rik, choy, shaftoli, tarvuz, zebra","shaftoli, choy, tarvuz, o‘rik, zebra"],"a":0,"e":"… T, … Z, O‘, G‘, Sh, Ch."},
+   {"q":"«o‘qituvchi» so‘zida o‘zbek alifbosi bo‘yicha nechta harf bor?","o":["8","10","9","7"],"a":0,"e":"o‘-q-i-t-u-v-ch-i: o‘ va ch — bittadan harf."},
+   {"q":"Tartiblash algoritmini o‘zbek alifbosiga moslash uchun nimani o‘zgartirish kifoya?","o":["Taqqoslashni kalit orqali bajarish","Algoritmni butunlay qayta yozish","Faqat reverse=True qo‘shish","So‘zlarni katta harfga o‘tkazish"],"a":0,"e":"Algoritm o‘zgarmaydi — faqat nima oldin turishini aytuvchi kalit."},
+   {"q":"«she'r» so‘zidagi apostrof qanday normallashtiriladi?","o":["’ (tutuq belgisi)","‘ (o‘/g‘ belgisi)","olib tashlanadi","o‘zgarmaydi"],"a":0,"e":"Apostrofdan oldin o yoki g emas, e turibdi — demak bu tutuq belgisi."},
+   {"q":"Harflarga ajratishda nima uchun avval ikki belgili harflar tekshiriladi?","o":["Aks holda sh, ch, o‘, g‘ ikki alohida harfga bo‘linib ketadi","Python shuni talab qiladi","Tezlik uchun","Bunga ehtiyoj yo‘q"],"a":0,"e":"Bitta belgini birinchi olsak, «sh» → s + h bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tartiblash kaliti nima va u algoritmda qayerda ishlatiladi?</summary><p>Elementdan taqqoslanadigan qiymat yasovchi funksiya. Algoritmdagi har bir taqqoslash <code>a &gt; b</code> o‘rniga <code>kalit(a) &gt; kalit(b)</code> ko‘rinishida bajariladi.</p></details>
+    <details class="qa"><summary>Nega Python’ning sorted() o‘zbekcha so‘zlarni har doim to‘g‘ri tartiblamaydi?</summary><p>U Unicode kodlari bo‘yicha taqqoslaydi: sh, ch ni s, c harflari deb, o‘, g‘ ni o, g harflari deb qaraydi; katta harflarni kichiklardan oldin qo‘yadi; turli apostroflar turli kodga ega.</p></details>
+    <details class="qa"><summary>O‘zbek lotin alifbosining oxirgi harflarini tartibi bilan ayting.</summary><p>… X, Y, Z, O‘, G‘, Sh, Ch, Ng va tutuq belgisi (’).</p></details>
+    <details class="qa"><summary>So‘zni o‘zbek alifbosi harflariga ajratish algoritmini tushuntiring.</summary><p>Chapdan o‘ngga: keyingi ikki belgi sh, ch, o‘ yoki g‘ bo‘lsa — bitta harf sifatida olinib, 2 qadam suriladi; aks holda bitta belgi — bitta harf, 1 qadam.</p></details>
+    <details class="qa"><summary>Apostroflarni normallashtirish qoidasi qanday?</summary><p>Barcha apostrof variantlari (' ` ʻ ’ ‘ ʼ) o yoki g dan keyin kelsa ‘ ga (o‘, g‘ harfi), boshqa holatda ’ ga (tutuq belgisi) almashtiriladi.</p></details>
+    <details class="qa"><summary>Tutuq belgisi tartiblash kalitida qanday hisobga olinadi va nega?</summary><p>Bu ishda kalitdan chiqarib tashlanadi (harf emas, ajratuvchi belgi), lekin harflarga ajratishda saqlanadi — u «s’h» kabi birikmalarni sh harfidan ajratib turadi.</p></details>
+    <details class="qa"><summary>Qofiya (teskari) lug‘ati nima va u qanday tuziladi?</summary><p>So‘zlar oxiridan boshlab taqqoslanib tartiblangan lug‘at; kalit — so‘zning teskari yozilishi. Bir xil qo‘shimcha yoki qofiya bilan tugaydigan so‘zlar yonma-yon keladi.</p></details>
+    <details class="qa"><summary>Bosma lug‘atdagi harf sarlavhalarini dastur bilan qanday hosil qilasiz?</summary><p>So‘zlar o‘zbek alifbosi kaliti bilan tartiblanadi, har birining birinchi harfi (harflarga ajratish orqali) aniqlanib, shu harf bo‘yicha guruhlanadi; guruhlar alifbo tartibida chiqariladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Ma’lumotlarni tartiblash algoritmlarini taqqoslash: pufakchali, tanlash, o‘rniga qo‘yish va tezkor tartiblash»</b> (6 soat). Variantingiz bo‘yicha so‘zlar ro‘yxatini (kamida 50 ta) <b>o‘zbek alifbosi kaliti</b> bilan to‘rtta algoritmda tartiblang, taqqoslashlar sonini va vaqtni o‘lchang, natijalarni jadvalda taqqoslang va bosma lug‘at tartibi bilan solishtiring.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Mevalar va sabzavotlar nomlari (50+): to‘rt algoritm, o‘zbek alifbosi kaliti.",
+   "Guruhingiz talabalarining ism-familiyalari: familiya, so‘ng ism bo‘yicha (kortej kalit).",
+   "O‘zbekiston shahar va tumanlari nomlari: alifbo tartibi va harf sarlavhalari.",
+   "Kasb-hunar nomlari (-chi, -kor, -dor qo‘shimchali): qofiya lug‘ati (teskari tartib).",
+   "Informatika atamalari (o‘zbekcha): uzunlik, so‘ng alifbo bo‘yicha.",
+   "Sh va Ch bilan boshlanuvchi 30 ta so‘z + boshqa 20 ta so‘z: Python va o‘zbek tartibini solishtiring.",
+   "Apostroflari aralash yozilgan 50 so‘zli ro‘yxat (internetdan): normallashtirish va tartiblash.",
+   "Maqollar ro‘yxati: birinchi so‘zi bo‘yicha o‘zbek alifbosi tartibida.",
+   "Kirill yozuvidagi 30 ta so‘zni lotinga o‘girib (oddiy jadval bilan), o‘zbek alifbosi bo‘yicha tartiblang.",
+   "Ng masalasi: ng li 20 ta so‘zni ikki usulda (ng — bitta harf / n+g) tartiblab, farqni tahlil qiling.",
+   "Matndagi so‘zlar chastotasi: chastota kamayishi, tenglarida o‘zbek alifbosi bo‘yicha.",
+   "Katta ro‘yxat (1000+ so‘z): o‘rniga qo‘yish va tezkor tartiblashni o‘zbek kaliti bilan vaqt bo‘yicha taqqoslang."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Kalit funksiyasi to‘g‘ri (sh, ch, o‘, g‘, apostroflar, tutuq)</td><td>2</td></tr>
+    <tr><td>To‘rt algoritm yozilgan, taqqoslashlar va vaqt jadvali</td><td>1</td></tr>
+    <tr><td>Bosma/elektron lug‘at tartibi bilan solishtirish</td><td>1</td></tr>
+    <tr><td>Kod toza va izohli, xulosa asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Algoritm va kalit</b>Algoritm — qanday tartiblash; kalit — nima oldin turishi. Ularni ajrating.</div>
+    <div><b>Kod tartibi ≠ alifbo</b>Python sh, ch, o‘, g‘ ni tanimaydi; katta harflar oldinga chiqadi.</div>
+    <div><b>Alifbo oxiri</b>… X, Y, Z, O‘, G‘, Sh, Ch, Ng va tutuq belgisi.</div>
+    <div><b>Harflarga ajratish</b>Avval ikki belgili harflar (sh, ch, o‘, g‘), so‘ng bitta belgi.</div>
+    <div><b>Normallashtirish</b>o/g + apostrof → ‘; boshqa joyda → ’ (tutuq). Takrorlarni yo‘qotishdan oldin bajaring.</div>
+    <div><b>Kortej kalitlar</b>(len, so‘z), (kalit, so‘z) — ko‘p bosqichli tartib bitta chaqiruvda.</div>
+    <div><b>Lingvistik vositalar</b>Qofiya lug‘ati, harf sarlavhali lug‘at — tartiblash + to‘g‘ri kalit.</div>
+  </div>
+</section>

@@ -1,0 +1,511 @@
+<!--meta
+{
+  "lead": "Telegram kanaliga bir kunda minglab izoh keladi. Admin ularni bittalab o‘qimaydi — bot shartlar asosida qaror qiladi: «havola va “bepul” so‘zi bor — spam», «savol belgisi bilan tugaydi — javob kerak». Bugun aynan shunday <b>tarmoqlanuvchi algoritmlar</b> bilan ishlaysiz: belgilarni, so‘zlarni va gaplarni shart bo‘yicha toifalarga ajratasiz, 8-bit <b>so‘z saralash konveyeri</b>ni boshqarasiz va oxirida mini <b>spam-filtr</b> yasaysiz.",
+  "goals": [
+    "masala shartidan tarmoqlar sonini aniqlab, if, if…else, if…elif…else dan mosini tanlay olasiz",
+    "shartlarni to‘g‘ri tartibda yozib, chegaraviy qiymatlarda to‘g‘ri ishlaydigan dastur tuza olasiz",
+    "satr predikatlari (startswith, endswith, isupper, isdigit, isalpha, in) yordamida so‘zlarni tekshira olasiz",
+    "murakkab shartlarni and, or, not bilan ifodalay olasiz",
+    "gap va so‘zlarni berilgan shart bo‘yicha guruhlarga (filtrlarga) ajrata olasiz",
+    "gaplarni maqsadiga ko‘ra (darak, so‘roq, undov) avtomatik aniqlay olasiz"
+  ],
+  "z": "Ha yoki yo‘q?",
+  "pyto": "Tarmoqlanuvchi dastur yozishdan oldin <b>nechta natija bo‘lishi mumkinligini</b> sanang va har biri uchun bittadan test o‘ylang. Chegaraviy qiymatlar (3 va 4 harfli so‘z, 7 va 8 harfli so‘z) — xatolar yashaydigan joy 👾"
+}
+-->
+<div class="hook"><b class="q">Bot izohni qanday «o‘qiydi»?</b><p>U hech narsani tushunmaydi — faqat savollar beradi: «Izohda havola bormi?», «“yutuq”, “bepul” so‘zlari bormi?», «Undov belgilari uchtadan ko‘pmi?». Har bir savolga «ha» yoki «yo‘q» javobi algoritmni boshqa yo‘lga buradi. Natijada izoh «spam», «shubhali» yoki «oddiy» qutisiga tushadi. Bu — tarmoqlanuvchi algoritm. Bugun siz shunday «savol beruvchi» dasturlarni o‘zbek so‘zlari va gaplari ustida yozasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Shart (condition)","d":"Rost (True) yoki yolg‘on (False) qiymat beruvchi ifoda: <code>len(soz) &gt; 5</code>."},
+   {"t":"Tarmoq (branch)","d":"Shart natijasiga qarab bajariladigan yo‘llardan biri."},
+   {"t":"if…elif…else","d":"Uch va undan ortiq tarmoq: shartlar yuqoridan pastga tekshiriladi, birinchi rost shartning bloki bajariladi."},
+   {"t":"Predikat","d":"Rost/yolg‘on qaytaruvchi funksiya yoki metod: <code>s.isdigit()</code>, <code>s.endswith(\"lar\")</code>."},
+   {"t":"Mantiqiy amallar","d":"<code>and</code> (va), <code>or</code> (yoki), <code>not</code> (emas). Ustuvorlik: not → and → or."},
+   {"t":"Filtrlash","d":"To‘plamdan faqat shartni qanoatlantiruvchi elementlarni ajratib olish."},
+   {"t":"Chegaraviy qiymat","d":"Shart natijasi o‘zgaradigan nuqta. <code>len &lt;= 3</code> uchun: 3 va 4."},
+   {"t":"Gapning maqsadga ko‘ra turi","d":"Darak (nuqta), so‘roq (?), buyruq va his-hayajon gaplari (ko‘pincha ! bilan tugaydi)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Tarmoqlanuvchi algoritmlarni tuzish va testlash ko‘nikmasini shakllantirish; belgi, so‘z va gaplarni berilgan shartlar asosida tasniflovchi va ajratuvchi dasturlarni ishlab chiqish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Brauzer (Python shu sahifada ishlaydi), ixtiyoriy — Python 3.10+ va VS Code. Blok-sxema uchun: draw.io yoki qog‘oz.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmadagi satr predikatlarini sinab ko‘ring.</li>
+    <li>Namunaviy topshiriqlarni qadamma-qadam bajaring; har bir tarmoq uchun test o‘ylang.</li>
+    <li>Saralash konveyerida kamida 4 xil qoidani sinang.</li>
+    <li>Mustaqil topshiriqlarni bajaring (🧪 barcha testlar yashil bo‘lsin).</li>
+    <li>Boss level — mini spam-filtr; hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul va ishning maqsadi</li>
+    <li data-pts="2">Har bir topshiriq uchun tarmoqlar ro‘yxati va sinov jadvali (har tarmoqqa kamida bitta test + chegaraviy qiymatlar)</li>
+    <li data-pts="3">Python kodlari va 🧪 Tekshirish natijalari</li>
+    <li data-pts="2">Kamida bitta topshiriqning blok-sxemasi (romb va ikki chiqish bilan)</li>
+    <li data-pts="2">Boss level: qoidalar jadvali, kod va 3 ta o‘z testingiz</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Qaysi operatorni qachon tanlash kerak?</div>
+  <table><thead><tr><th>Vaziyat</th><th>Operator</th><th>Lingvistik misol</th></tr></thead><tbody>
+    <tr><td>Faqat bir holatda qo‘shimcha ish</td><td><code>if</code></td><td>So‘z «lar» bilan tugasa — «ko‘plik» belgisini qo‘yish</td></tr>
+    <tr><td>Ikki holatdan biri</td><td><code>if…else</code></td><td>Birinchi harf unli yoki undosh</td></tr>
+    <tr><td>Uch va undan ko‘p holat</td><td><code>if…elif…else</code></td><td>Gap: darak / so‘roq / undov / noma’lum</td></tr>
+    <tr><td>Bir shart ichida yana tanlov</td><td>ichma-ich <code>if</code></td><td>Harf bo‘lsa → unlimi yoki undoshmi?</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">3.2-jadval. So‘zni tekshiruvchi predikatlar (s = "Kitoblar")</div>
+  <table><thead><tr><th>Ifoda</th><th>Natija</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>s.startswith("Ki")</code></td><td><code>True</code></td><td>shu bilan boshlanadimi</td></tr>
+    <tr><td><code>s.endswith("lar")</code></td><td><code>True</code></td><td>shu bilan tugaydimi (qo‘shimcha tekshiruvi)</td></tr>
+    <tr><td><code>s[0].isupper()</code></td><td><code>True</code></td><td>bosh harf bilanmi</td></tr>
+    <tr><td><code>s.isalpha()</code></td><td><code>True</code></td><td>faqat harflardanmi (‘ bo‘lsa — False!)</td></tr>
+    <tr><td><code>"2026".isdigit()</code></td><td><code>True</code></td><td>faqat raqamlardanmi</td></tr>
+    <tr><td><code>"tob" in s</code></td><td><code>True</code></td><td>qism-satr bormi</td></tr>
+    <tr><td><code>len(s) &gt; 5 and s.endswith("lar")</code></td><td><code>True</code></td><td>murakkab shart</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-title="Predikatlar laboratoriyasi" data-desc="So‘zni o‘zgartirib ko‘ring: «o‘quvchilar», «2026», «Andijon», «kitob».">
+  <script type="text/plain" class="kod">
+s = "Kitoblar"
+print("startswith('Ki'):", s.startswith("Ki"))
+print("endswith('lar'): ", s.endswith("lar"))
+print("bosh harf katta: ", s[0].isupper())
+print("isalpha():       ", s.isalpha())
+print("isdigit():       ", s.isdigit())
+print("murakkab shart:  ", len(s) > 5 and s.lower().endswith("lar"))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Tarmoqlanuvchi algoritmlar" data-sub="3-lab">
+  <h2>Tarmoqlanuvchi algoritmlar</h2>
+  <p class="lead-p">Tarmoqlanuvchi algoritm tuzishning ish tartibi: 1) mumkin bo‘lgan natijalarni sanang; 2) ularni ajratuvchi shartlarni yozing; 3) shartlar tartibini tanlang (avval maxsus holatlar, keyin umumiylari); 4) har bir tarmoq va chegara uchun test tuzing.</p>
+
+  <h3>Namunaviy topshiriq 1. Belgi turi</h3>
+  <p><b>Shart:</b> bitta belgi kiritiladi. Uning turini aniqlang: «Unli», «Undosh», «Raqam», «Bo‘sh joy» yoki «Belgi» (qolgan hamma narsa: tinish belgilari, tutuq).</p>
+  <ol class="steps">
+    <li><div class="st-title">Natijalar soni</div><p>5 ta natija → <code>if</code> + 3 ta <code>elif</code> + <code>else</code>.</p></li>
+    <li><div class="st-title">Ichma-ich tanlov</div><p>«Unli» va «Undosh» — ikkalasi ham harf. Shuning uchun avval <code>isalpha()</code>, uning ichida — unlimi? Bu ichma-ich <code>if</code>.</p></li>
+    <li><div class="st-title">Kichik harfga keltirish</div><p>«A» ham unli: <code>h.lower() in "aeiou"</code>.</p></li>
+    <li><div class="st-title">Testlar</div><p>a → Unli, K → Undosh, 7 → Raqam, « » → Bo‘sh joy, ‘ → Belgi, ? → Belgi.</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 1: belgi turi" data-stdin="K" data-trace data-desc="Turli belgilar bilan sinang: a, K, 7, ?, ‘ (tutuq). Bo‘sh joyni sinash uchun «Kiritiladigan qiymatlar»ga bitta probel yozing.">
+  <script type="text/plain" class="kod">
+h = input()
+if h.isalpha():
+    if h.lower() in "aeiou":
+        print("Unli")
+    else:
+        print("Undosh")
+elif h.isdigit():
+    print("Raqam")
+elif h == " ":
+    print("Bo‘sh joy")
+else:
+    print("Belgi")
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Gapning maqsadga ko‘ra turi</h3>
+  <p><b>Shart:</b> gap kiritiladi (oxirida bo‘sh joylar bo‘lishi mumkin). Oxirgi belgi «?» bo‘lsa — «So‘roq gap», «!» — «Undov gap», «.» — «Darak gap», boshqa — «Noma’lum».</p>
+  <div class="callout note"><span class="ct">Lingvistik izoh</span><p>O‘zbek tili grammatikasida gaplar maqsadiga ko‘ra <b>darak</b>, <b>so‘roq</b> va <b>buyruq</b> gaplarga, his-hayajon ifodalashiga ko‘ra esa his-hayajon (undov) gaplarga bo‘linadi. «!» belgisi ham buyruq, ham his-hayajon gapida kelishi mumkin — faqat tinish belgisiga qarab ishlovchi algoritm ularni farqlay olmaydi. Bu — <b>formal</b> (belgiga asoslangan) algoritmning tabiiy chegarasi.</p></div>
+  <div class="w-py" data-title="Namuna 2: gap turi" data-stdin="Bugun laboratoriya bormi?" data-trace>
+  <script type="text/plain" class="kod">
+gap = input().strip()
+oxirgi = gap[-1]
+if oxirgi == "?":
+    print("So‘roq gap")
+elif oxirgi == "!":
+    print("Undov gap")
+elif oxirgi == ".":
+    print("Darak gap")
+else:
+    print("Noma’lum")
+  </script></div>
+
+  <h3>Sinov ishlari</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"elif tartibi","task":"<pre class=\"code\">n = 9\nif n &gt; 3:\n    print(\"O‘rta\")\nelif n &gt; 7:\n    print(\"Uzun\")</pre>","predict":{"q":"Nima chiqadi?","o":["O‘rta","Uzun","Ikkalasi","Hech narsa"],"a":0},"result":"<code>O‘rta</code>","why":"Birinchi rost shart (9 &gt; 3) ishladi, qolgan elif’lar tekshirilmaydi.","more":"Shartlarni kattadan kichikka (yoki kichikdan kattaga, lekin chegaralari bilan) yozing: avval <code>n &gt; 7</code>."},
+   {"t":"isalpha va tutuq","task":"<pre class=\"code\">print(\"o‘qituvchi\".isalpha())</pre>","predict":{"q":"Natija?","o":["True","False","Xato","None"],"a":1},"result":"<code>False</code>","why":"«‘» harf emas, shuning uchun so‘z «faqat harflardan» iborat emas.","more":"O‘zbekcha so‘zni tekshirishda tutuqni olib tashlab tekshiring: <code>s.replace(\"‘\", \"\").isalpha()</code>."},
+   {"t":"or ning tuzog‘i","task":"<pre class=\"code\">h = \"b\"\nif h == \"a\" or \"e\":\n    print(\"unli\")\nelse:\n    print(\"undosh\")</pre>","predict":{"q":"Nima chiqadi?","o":["unli","undosh","Xato","Hech narsa"],"a":0},"result":"<code>unli</code>","why":"<code>h == \"a\" or \"e\"</code> — bu <code>(h == \"a\") or \"e\"</code>. Bo‘sh bo‘lmagan satr «e» doim rost!","more":"To‘g‘risi: <code>h == \"a\" or h == \"e\"</code> yoki <code>h in \"ae\"</code>."},
+   {"t":"endswith va katta harf","task":"<pre class=\"code\">print(\"BOLALAR\".endswith(\"lar\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code>","why":"Taqqoslash harfga sezgir: «LAR» ≠ «lar».","more":"<code>s.lower().endswith(\"lar\")</code>."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1–3)</h3>
+  <div class="w-py" data-title="1. Belgi turi" data-desc="Namuna 1 ni o‘zingiz yozing (ko‘chirmasdan!): bitta belgi → «Unli», «Undosh», «Raqam», «Bo‘sh joy» yoki «Belgi»." data-stdin="7">
+  <script type="text/plain" class="kod">
+h = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"a","out":"Unli"},{"in":"E","out":"Unli","nom":"katta unli"},{"in":"q","out":"Undosh"},{"in":"7","out":"Raqam"},{"in":"?","out":"Belgi"},{"in":"‘","out":"Belgi","nom":"tutuq"}]</script>
+  <script type="text/plain" class="yechim">
+h = input()
+if h.isalpha():
+    if h.lower() in "aeiou":
+        print("Unli")
+    else:
+        print("Undosh")
+elif h.isdigit():
+    print("Raqam")
+elif h == " ":
+    print("Bo‘sh joy")
+else:
+    print("Belgi")
+  </script></div>
+
+  <div class="w-py" data-title="2. So‘z uzunligi toifasi" data-desc="So‘z kiritiladi. Uzunligi (belgilar) 1–3 bo‘lsa «Qisqa», 4–7 — «O‘rta», 8 va undan ko‘p — «Uzun». Chegaralarni diqqat bilan tekshiring." data-stdin="algoritm">
+  <script type="text/plain" class="kod">
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"men","out":"Qisqa","nom":"3 — chegara"},{"in":"kitob","out":"O‘rta"},{"in":"ona","out":"Qisqa"},{"in":"daftar","out":"O‘rta"},{"in":"maktabim","out":"Uzun","nom":"8 — chegara"},{"in":"talabam","out":"O‘rta","nom":"7 — chegara"},{"in":"lingvistika","out":"Uzun"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+n = len(soz)
+if n <= 3:
+    print("Qisqa")
+elif n <= 7:
+    print("O‘rta")
+else:
+    print("Uzun")
+  </script></div>
+
+  <div class="w-py" data-title="3. Bo‘g‘inlar soni bo‘yicha" data-desc="O‘zbek tilida har bir bo‘g‘inda bitta unli bo‘ladi. So‘zdagi unlilar sonini (a, e, i, o, u, katta-kichik farqsiz) sanab, chiqaring: 0 — «Unli yo‘q», 1 — «Bir bo‘g‘inli», 2 — «Ikki bo‘g‘inli», 3 va ko‘p — «Ko‘p bo‘g‘inli»." data-stdin="kitob">
+  <script type="text/plain" class="kod">
+soz = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"non","out":"Bir bo‘g‘inli"},{"in":"kitob","out":"Ikki bo‘g‘inli"},{"in":"Andijon","out":"Ko‘p bo‘g‘inli","nom":"katta A"},{"in":"sht","out":"Unli yo‘q"},{"in":"o‘rik","out":"Ikki bo‘g‘inli","nom":"o‘ unli"}]</script>
+  <script type="text/plain" class="yechim">
+soz = input()
+k = 0
+for h in soz.lower():
+    if h in "aeiou":
+        k += 1
+if k == 0:
+    print("Unli yo‘q")
+elif k == 1:
+    print("Bir bo‘g‘inli")
+elif k == 2:
+    print("Ikki bo‘g‘inli")
+else:
+    print("Ko‘p bo‘g‘inli")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Shart bo‘yicha ajratish" data-sub="3-lab">
+  <h2>So‘z va gaplarni berilgan shart asosida ajratish</h2>
+  <p class="lead-p">Endi shartni bitta so‘zga emas, gapdagi <b>har bir</b> so‘zga qo‘llaymiz: sikl + shart = <b>filtr</b>. Natijada so‘zlar ikki (yoki undan ko‘p) guruhga ajraladi. Avval jarayonni ko‘z bilan ko‘ring.</p>
+
+  <h3>So‘z saralash konveyeri</h3>
+  <p>Gapni kiriting, qoidani tanlang va <b>▶ ISHGA TUSHIR</b>ni bosing. So‘zlar konveyer bo‘ylab sensorga keladi, sensor shartni tekshiradi va so‘zni <b>HA</b> yoki <b>YO‘Q</b> qutisiga tashlaydi. Pastda — shu qoidaning Python’dagi sharti.</p>
+  <div class="card" id="a03-kv">
+    <style>
+      #a03-kv{background:#000;border:4px solid #000;box-shadow:0 0 0 4px #FFEC27,8px 8px 0 4px rgba(0,0,0,.45);color:#FFF1E8}
+      #a03-kv .px{font-family:'Press Start 2P',monospace;font-size:.56rem;line-height:1.8}
+      #a03-kv input[type=text]{width:100%;padding:8px;background:#1D2B53;border:3px solid #29ADFF;color:#FFEC27;font:600 .95rem var(--f-mono)}
+      #a03-kv .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+      #a03-kv select,#a03-kv input[type=number]{background:#1D2B53;color:#FFF1E8;border:3px solid #29ADFF;padding:6px;font:600 .85rem var(--f-mono)}
+      #a03-kv input[type=number]{width:64px}
+      #a03-kv button{font-family:'Press Start 2P',monospace;font-size:.55rem;padding:9px 12px;border:3px solid #000;background:#00E436;color:#000;cursor:pointer;box-shadow:3px 3px 0 #5F574F}
+      #a03-kv .track{position:relative;height:64px;margin:8px 0;background:repeating-linear-gradient(90deg,#1D2B53 0 18px,#162142 18px 36px);border-top:4px solid #5F574F;border-bottom:4px solid #5F574F;overflow:hidden}
+      #a03-kv .sensor{position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#FF004D;box-shadow:0 0 12px #FF004D}
+      #a03-kv .sensor.ha{background:#00E436;box-shadow:0 0 14px #00E436}
+      #a03-kv .chip{position:absolute;top:14px;left:-30%;padding:6px 10px;background:#FFEC27;color:#000;border:3px solid #000;font:700 .9rem var(--f-mono);white-space:nowrap;transition:left .7s linear,transform .3s}
+      #a03-kv .bins{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      #a03-kv .bin{min-height:70px;padding:8px;border:3px solid #5F574F;background:#0B0E1A}
+      #a03-kv .bin.y{border-color:#00E436}#a03-kv .bin.n{border-color:#FF004D}
+      #a03-kv .bin span{display:inline-block;margin:3px;padding:3px 7px;font:600 .85rem var(--f-mono);background:#1D2B53;border:2px solid #000}
+      #a03-kv .cond{margin-top:10px;padding:8px 10px;background:#0B1020;border-left:4px solid #FFEC27;font:600 .9rem var(--f-mono);color:#FFEC27}
+    </style>
+    <div class="px" style="margin-bottom:6px">🏭 KONVEYER · GAP:</div>
+    <input type="text" value="Talabalar Andijon shahrida 2026-yilda kitoblar va daftarlar olishdi" aria-label="gap">
+    <div class="ctl">
+      <span class="px">QOIDA:</span>
+      <select aria-label="qoida">
+        <option value="len">uzunligi N dan katta</option>
+        <option value="lar">«lar» bilan tugaydi (ko‘plik?)</option>
+        <option value="cap">bosh harf bilan boshlanadi</option>
+        <option value="vow">unli bilan boshlanadi</option>
+        <option value="dig">tarkibida raqam bor</option>
+        <option value="and">uzunligi N dan katta VA «lar» bilan tugaydi</option>
+      </select>
+      <span class="px">N =</span><input type="number" min="1" max="15" value="6" aria-label="N">
+      <button type="button" class="a03-go">▶ ISHGA TUSHIR</button>
+    </div>
+    <div class="track"><div class="sensor"></div></div>
+    <div class="bins"><div class="bin y"><div class="px" style="color:#00E436">✓ HA</div><div class="by"></div></div><div class="bin n"><div class="px" style="color:#FF004D">✗ YO‘Q</div><div class="bn"></div></div></div>
+    <div class="cond"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-kv'); if(!w) return;
+    var inp=w.querySelector('input[type=text]'), sel=w.querySelector('select'), nn=w.querySelector('input[type=number]'), tr=w.querySelector('.track'), sen=w.querySelector('.sensor'), by=w.querySelector('.by'), bn=w.querySelector('.bn'), cond=w.querySelector('.cond'), busy=false, tok=0;
+    var R={
+      len:{c:function(N){return 'len(s) > '+N;},f:function(s,N){return s.length>N;}},
+      lar:{c:function(){return 's.lower().endswith("lar")';},f:function(s){return /lar$/i.test(s);}},
+      cap:{c:function(){return 's[0].isupper()';},f:function(s){return s[0]!==s[0].toLowerCase();}},
+      vow:{c:function(){return 's[0].lower() in "aeiou"';},f:function(s){return 'aeiou'.indexOf(s[0].toLowerCase())>=0;}},
+      dig:{c:function(){return 'any(h.isdigit() for h in s)';},f:function(s){return /\d/.test(s);}},
+      and:{c:function(N){return 'len(s) > '+N+' and s.lower().endswith("lar")';},f:function(s,N){return s.length>N&&/lar$/i.test(s);}}
+    };
+    function showCond(){ cond.textContent='if '+R[sel.value].c(+nn.value||0)+':   # HA qutisiga'; }
+    function run(){
+      var my=++tok; by.innerHTML=''; bn.innerHTML=''; tr.querySelectorAll('.chip').forEach(function(c){c.remove();});
+      var W=inp.value.split(/\s+/).filter(Boolean).map(function(s){return s.replace(/[.,!?;:]+$/,'');}).filter(Boolean), r=R[sel.value], N=+nn.value||0, i=0;
+      showCond();
+      function next(){
+        if(my!==tok) return; if(i>=W.length){ sen.className='sensor'; return; }
+        var s=W[i++], c=document.createElement('div'); c.className='chip'; c.textContent=s; tr.appendChild(c);
+        setTimeout(function(){ if(my!==tok) return; c.style.left='calc(50% - '+(c.offsetWidth/2)+'px)'; },30);
+        setTimeout(function(){ if(my!==tok) return; var ok=r.f(s,N); sen.className='sensor'+(ok?' ha':''); c.style.transform='translateY('+(ok?'-':'')+'60px)';
+          setTimeout(function(){ if(my!==tok) return; c.remove(); var t=document.createElement('span'); t.textContent=s; (ok?by:bn).appendChild(t); next(); },320); },780);
+      }
+      next();
+    }
+    w.querySelector('.a03-go').addEventListener('click',run);
+    sel.addEventListener('change',showCond); nn.addEventListener('input',showCond);
+    showCond();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Lingvistik tuzoq</span><p>«lar» bilan tugash — har doim ham ko‘plik emas! «olishdilar» — fe’l (3-shaxs ko‘plik yoki hurmat), «Anvar<b>lar</b>» — atoqli otga qo‘shilgan va «Anvar va uning hamrohlari» ma’nosini bildiradi. Faqat oxirgi harflarga qarab ishlovchi algoritm <b>morfologik tahlil</b> qila olmaydi — buning uchun so‘z turkumlari lug‘ati va qoidalar kerak (15-ma’ruzada).</p></div>
+
+  <h3>Namunaviy topshiriq 3. Ko‘plik va birlik shakllarini ajratish</h3>
+  <ol class="steps">
+    <li><div class="st-title">Ikki bo‘sh ro‘yxat</div><p><code>kop = []</code>, <code>bir = []</code> — har bir guruh uchun «quti».</p></li>
+    <li><div class="st-title">Tozalash</div><p>Har bir so‘z oxiridagi tinish belgilari olib tashlanadi: <code>s.strip(".,!?")</code>. Aks holda «kitoblar,» «lar» bilan tugamaydi.</p></li>
+    <li><div class="st-title">Shart va qutiga tashlash</div><p><code>if s.lower().endswith("lar"): kop.append(s) else: bir.append(s)</code>.</p></li>
+    <li><div class="st-title">Bo‘sh guruhni ko‘rsatish</div><p>Guruh bo‘sh bo‘lsa, «-» chiqariladi — bu ham alohida tarmoq!</p></li>
+  </ol>
+  <div class="w-py" data-title="Namuna 3: ko‘plik va birlik" data-stdin="Bolalar bog‘da olma va gilos terishdi, kitoblar stolda." data-trace>
+  <script type="text/plain" class="kod">
+gap = input()
+kop = []
+bir = []
+for s in gap.split():
+    s = s.strip(".,!?")
+    if s.lower().endswith("lar"):
+        kop.append(s)
+    else:
+        bir.append(s)
+print("Ko‘plik:", " ".join(kop) if kop else "-")
+print("Birlik:", " ".join(bir) if bir else "-")
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (4–7)</h3>
+  <div class="w-py" data-title="4. Uzun so‘zlar filtri" data-desc="1-qatorda N (butun son), 2-qatorda gap kiritiladi. Uzunligi N dan katta so‘zlarni uchrash tartibida bo‘sh joy bilan chiqaring; bunday so‘z bo‘lmasa — «Yo‘q». (Tinish belgilari yo‘q deb hisoblang.)" data-stdin="6\nTalabalar kutubxonada kitob o‘qishdi">
+  <script type="text/plain" class="kod">
+n = int(input())
+gap = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"6\nTalabalar kutubxonada kitob o‘qishdi","out":"Talabalar kutubxonada o‘qishdi"},{"in":"5\nmen sen u","out":"Yo‘q"},{"in":"5\nkitob daftar","out":"daftar","nom":"5 — chegara"},{"in":"0\na b","out":"a b"}]</script>
+  <script type="text/plain" class="yechim">
+n = int(input())
+gap = input()
+natija = []
+for s in gap.split():
+    if len(s) > n:
+        natija.append(s)
+if natija:
+    print(" ".join(natija))
+else:
+    print("Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="5. Atoqli ot nomzodlari" data-desc="Gap kiritiladi. Gapning birinchi so‘zidan tashqari, bosh harf bilan boshlangan so‘zlar — atoqli ot nomzodlari (Andijon, Aziz). Ularni (tinish belgilarisiz) bo‘sh joy bilan chiqaring; bo‘lmasa — «Yo‘q»." data-stdin="Kecha Aziz va Malika Andijon teatriga borishdi.">
+  <script type="text/plain" class="kod">
+gap = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Kecha Aziz va Malika Andijon teatriga borishdi.","out":"Aziz Malika Andijon"},{"in":"Bugun havo issiq.","out":"Yo‘q","nom":"faqat birinchi so‘z katta"},{"in":"Men Toshkent, Samarqand va Buxoroni ko‘rdim.","out":"Toshkent Samarqand Buxoroni"},{"in":"O‘zbekiston","out":"Yo‘q","nom":"bitta so‘z"}]</script>
+  <script type="text/plain" class="yechim">
+gap = input()
+sozlar = gap.split()
+topildi = []
+for s in sozlar[1:]:
+    s = s.strip(".,!?;:")
+    if s and s[0].isupper():
+        topildi.append(s)
+if topildi:
+    print(" ".join(topildi))
+else:
+    print("Yo‘q")
+  </script></div>
+
+  <div class="w-py" data-title="6. Matnni gaplarga ajratish va turini aniqlash" data-desc="Matn kiritiladi: gaplar . ? ! belgilaridan biri bilan tugaydi (ko‘p nuqta yo‘q). Har bir gap uchun «1-gap: Darak», «2-gap: So‘roq», «3-gap: Undov» ko‘rinishida chiqaring. Maslahat: belgilarni birma-bir ko‘rib, tugash belgisiga yetganda gap sonini oshiring." data-stdin="Bugun dars bor. Siz keldingizmi? Qanday yaxshi!">
+  <script type="text/plain" class="kod">
+matn = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Bugun dars bor. Siz keldingizmi? Qanday yaxshi!","out":"1-gap: Darak\n2-gap: So‘roq\n3-gap: Undov"},{"in":"Salom!","out":"1-gap: Undov"},{"in":"Kim? Qachon? Qayerda?","out":"1-gap: So‘roq\n2-gap: So‘roq\n3-gap: So‘roq"},{"in":"Men keldim. Sen-chi?","out":"1-gap: Darak\n2-gap: So‘roq"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input()
+n = 0
+for h in matn:
+    if h in ".?!":
+        n += 1
+        if h == ".":
+            tur = "Darak"
+        elif h == "?":
+            tur = "So‘roq"
+        else:
+            tur = "Undov"
+        print(f"{n}-gap: {tur}")
+  </script></div>
+
+  <div class="w-py" data-title="7. Token turi" data-desc="Gap kiritiladi. Har bir token (split() natijasi) uchun «token — tur» chiqaring: faqat raqamlar — «son»; tutuq (‘ ’) va chiziqcha (-) olib tashlangandan keyin faqat harflar — «so‘z»; qolgan holatlar — «aralash»." data-stdin="Men 2026-yilda 18 yoshda o‘qishga kirdim">
+  <script type="text/plain" class="kod">
+gap = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Men 2026-yilda 18 yoshda o‘qishga kirdim","out":"Men — so‘z\n2026-yilda — aralash\n18 — son\nyoshda — so‘z\no‘qishga — so‘z\nkirdim — so‘z"},{"in":"ma’no 7 a1","out":"ma’no — so‘z\n7 — son\na1 — aralash","nom":"tutuq ’"},{"in":"qora-qura","out":"qora-qura — so‘z","nom":"chiziqcha"}]</script>
+  <script type="text/plain" class="yechim">
+gap = input()
+for t in gap.split():
+    toza = t.replace("‘", "").replace("’", "").replace("-", "")
+    if t.isdigit():
+        tur = "son"
+    elif toza.isalpha():
+        tur = "so‘z"
+    else:
+        tur = "aralash"
+    print(t, "—", tur)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>if h == "a" or "e":</code></td><td>har doim rost</td><td><code>if h in "ae":</code></td></tr>
+    <tr><td>Umumiy shart maxsus shartdan oldin (<code>n &gt; 3</code> keyin <code>n &gt; 7</code>)</td><td>«Uzun» tarmog‘i hech qachon ishlamaydi</td><td>Avval tor (maxsus) shart</td></tr>
+    <tr><td><code>elif</code> o‘rniga ketma-ket <code>if</code> + <code>else</code></td><td>bir kirishga ikki natija chiqadi</td><td>bitta zanjir: if / elif / else</td></tr>
+    <tr><td><code>gap[-1]</code> — oxirida bo‘sh joy bor</td><td>oxirgi belgi « » bo‘lib, tur noto‘g‘ri</td><td><code>gap.strip()[-1]</code></td></tr>
+    <tr><td><code>endswith("lar")</code> — tinish belgisi bilan</td><td>«kitoblar,» ko‘plik deb topilmaydi</td><td>avval <code>strip(".,!?")</code></td></tr>
+    <tr><td><code>isalpha()</code> o‘zbekcha so‘zda</td><td>«o‘qish» harf emas deb topiladi</td><td>tutuqni olib tashlab tekshirish</td></tr>
+  </tbody></table></div>
+  <div class="w-py" data-bug data-title="Bug hunt 🐞: gap turi" data-desc="Oxirgi belgi «?» bo‘lsa — «So‘roq gap», «!» — «Undov gap», aks holda — «Darak gap». Gap oxirida bo‘sh joylar bo‘lishi mumkin. Dasturda 3 ta xato bor; ulardan biri «?» bilan tugagan gapda ikkita javob chiqishiga sabab bo‘ladi." data-stdin="Qayerdasiz?">
+  <script type="text/plain" class="kod">
+gap = input()
+oxirgi = gap[0]
+if oxirgi == "?":
+    print("So‘roq gap")
+if oxirgi == "!":
+    print("Undov gap")
+else:
+    print("Darak gap")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"Qayerdasiz?","out":"So‘roq gap"},{"in":"Ajoyib!   ","out":"Undov gap","nom":"oxirida bo‘sh joy"},{"in":"Men keldim.","out":"Darak gap"},{"in":"Nima? ","out":"So‘roq gap","nom":"? va bo‘sh joy"}]</script>
+  <script type="text/plain" class="yechim">
+gap = input().strip()
+oxirgi = gap[-1]
+if oxirgi == "?":
+    print("So‘roq gap")
+elif oxirgi == "!":
+    print("Undov gap")
+else:
+    print("Darak gap")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: Telegram izohlari uchun mini spam-filtr</h3>
+    <p>1-qatorda izohlar soni n, keyingi n qatorda — izohlar. Har bir izoh uchun (katta-kichik harf farqsiz) uchta belgini aniqlang: <span class="xp">+60 XP</span></p>
+    <ul>
+      <li><b>kalit</b> — izohda «yutuq», «bepul», «aksiya» yoki «sovg‘a» so‘zlaridan (qism-satr sifatida) kamida bittasi bor;</li>
+      <li><b>havola</b> — izohda «http» yoki «t.me/» bor;</li>
+      <li><b>undov</b> — izohda «!» belgisi 3 tadan kam emas.</li>
+    </ul>
+    <p>Qaror: (<b>kalit va havola</b>) yoki <b>undov</b> — <code>SPAM</code>; aks holda kalit yoki havoladan biri bo‘lsa — <code>Shubhali</code>; hech biri bo‘lmasa — <code>Oddiy</code>. Har bir izoh uchun «1: SPAM» ko‘rinishida chiqaring.</p>
+    <div class="table-wrap"><div class="cap">Qaror jadvali (to‘ldirib, hisobotga kiriting)</div>
+    <table><thead><tr><th>kalit</th><th>havola</th><th>undov</th><th>Natija</th></tr></thead><tbody>
+      <tr><td>ha</td><td>ha</td><td>—</td><td>SPAM</td></tr>
+      <tr><td>—</td><td>—</td><td>ha</td><td>SPAM</td></tr>
+      <tr><td>ha</td><td>yo‘q</td><td>yo‘q</td><td>?</td></tr>
+      <tr><td>yo‘q</td><td>ha</td><td>yo‘q</td><td>?</td></tr>
+      <tr><td>yo‘q</td><td>yo‘q</td><td>yo‘q</td><td>?</td></tr>
+    </tbody></table></div>
+    <div class="w-py" data-title="Spam-filtr" data-stdin="4\nAssalomu alaykum, dars soat nechada?\nBEPUL kurs! Ro‘yxatdan o‘ting: t.me/kurs_bot\nYutuqli o‘yin, tezroq qo‘shiling\nVoy!!! Ajoyib!!!" data-rows="16">
+    <script type="text/plain" class="kod">
+n = int(input())
+for i in range(1, n + 1):
+    izoh = input().lower()
+    # kalit, havola, undov ni aniqlang va qaror qiling
+    </script>
+    <script type="application/json" class="testlar">[{"in":"4\nAssalomu alaykum, dars soat nechada?\nBEPUL kurs! Ro‘yxatdan o‘ting: t.me/kurs_bot\nYutuqli o‘yin, tezroq qo‘shiling\nVoy!!! Ajoyib!!!","out":"1: Oddiy\n2: SPAM\n3: Shubhali\n4: SPAM"},{"in":"3\nMaqola havolasi: https://kun.uz\nAKSIYA! Sovg‘a! http://x.uz\nRahmat, ustoz","out":"1: Shubhali\n2: SPAM\n3: Oddiy"},{"in":"2\nZo‘r!! Rahmat.\nBugun aksiya bormi?","out":"1: Oddiy\n2: Shubhali","nom":"2 ta ! — chegara"}]</script>
+    <script type="text/plain" class="yechim">
+n = int(input())
+for i in range(1, n + 1):
+    izoh = input().lower()
+    kalit = False
+    for k in ["yutuq", "bepul", "aksiya", "sovg‘a"]:
+        if k in izoh:
+            kalit = True
+    havola = "http" in izoh or "t.me/" in izoh
+    undov = izoh.count("!") >= 3
+    if (kalit and havola) or undov:
+        qaror = "SPAM"
+    elif kalit or havola:
+        qaror = "Shubhali"
+    else:
+        qaror = "Oddiy"
+    print(f"{i}: {qaror}")
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"4 xil natijali masala uchun if…elif…else zanjiri qanday tuziladi?","o":["if + 2 ta elif + else","if + 4 ta elif","4 ta alohida if","if + 3 ta elif + else"],"a":0,"e":"1 + 2 + 1 = 4 tarmoq."},
+   {"q":"So‘z «lar» bilan tugashini (katta-kichik farqsiz) to‘g‘ri tekshiruvchi ifoda?","o":["<code>s.lower().endswith(\"lar\")</code>","<code>\"lar\" in s</code>","<code>s.endswith(\"LAR\")</code>","<code>s[-3] == \"lar\"</code>"],"a":0,"e":"in — istalgan joyda qidiradi; s[-3] — bitta belgi."},
+   {"q":"«Uzunligi 1–3 — Qisqa» sharti uchun eng muhim test qiymatlari?","o":["3 va 4 harfli so‘zlar","1 va 10 harfli so‘zlar","5 va 6 harfli","faqat 2 harfli"],"a":0,"e":"Chegaraning ikki tomoni."},
+   {"q":"<code>not s.isdigit() and len(s) &gt; 2</code> qaysi so‘z uchun rost?","o":["kitob","12345","ab","7"],"a":0,"e":"«kitob» raqam emas va uzunligi 5 &gt; 2."},
+   {"q":"Gap oxirida bo‘sh joy bo‘lishi mumkin bo‘lsa, oxirgi belgini qanday olasiz?","o":["<code>gap.strip()[-1]</code>","<code>gap[-1]</code>","<code>gap[0]</code>","<code>gap.split()[-1]</code>"],"a":0,"e":"strip() chetdagi bo‘shliqlarni olib tashlaydi; split()[-1] esa oxirgi so‘zni beradi, belgini emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Tarmoqlanuvchi algoritm nima? Matn bilan ishlashdan misol keltiring.</summary><p>Shartga qarab bir nechta yo‘ldan biri tanlanadigan algoritm. Misol: gap oxiridagi belgiga qarab uning turini aniqlash.</p></details>
+    <details class="qa"><summary>if, if…else va if…elif…else qanday tanlanadi?</summary><p>Natijalar soniga qarab: bitta qo‘shimcha ish — if; ikki holat — if…else; uch va ko‘p — if…elif…else.</p></details>
+    <details class="qa"><summary>Nega elif shartlarining tartibi muhim?</summary><p>Zanjirda birinchi rost shart bajariladi; keng shart tor shartdan oldin tursa, tor shartning tarmog‘i hech qachon ishlamaydi.</p></details>
+    <details class="qa"><summary>Ichma-ich if qachon kerak?</summary><p>Bir shart rost bo‘lgandagina mazmunli bo‘ladigan ikkinchi tanlovda: harf bo‘lsa → unli yoki undosh.</p></details>
+    <details class="qa"><summary>Filtrlash nima va u qanday amalga oshiriladi?</summary><p>To‘plamdan shartni qanoatlantiruvchi elementlarni ajratish: sikl + shart + natija ro‘yxatiga qo‘shish.</p></details>
+    <details class="qa"><summary>Nima uchun «lar» bilan tugash har doim ko‘plik emas?</summary><p>Bu qo‘shimcha fe’llarda (olishdilar), atoqli otlarda (Anvarlar) ham uchraydi. To‘g‘ri aniqlash uchun morfologik tahlil kerak.</p></details>
+    <details class="qa"><summary>Nega <code>"o‘qish".isalpha()</code> False?</summary><p>Tutuq belgisi ‘ harf hisoblanmaydi. O‘zbekcha so‘zlarni tekshirishda uni oldindan olib tashlash kerak.</p></details>
+    <details class="qa"><summary>Qaror jadvali nima va u nima uchun foydali?</summary><p>Shartlarning barcha kombinatsiyalari va ularga mos natijalar jadvali. U hech bir holat unutilmaganini tekshirishga va testlarni tuzishga yordam beradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Matndan gaplar va so‘zlarni avtomatik ajratish algoritmlari»</b> (6 soat). Variantingiz bo‘yicha tarmoqlanuvchi algoritm tuzing, blok-sxemasini chizing, Python’da yozing va <b>sinov jadvali</b>ni (har bir tarmoq + chegaraviy qiymatlar) tuzing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Matndagi so‘zlarni uch guruhga ajrating: unli bilan boshlanadigan, undosh bilan boshlanadigan, raqam bilan boshlanadigan.","Matnni gaplarga ajrating va har bir gapdagi so‘zlar sonini chiqaring.","Gapdagi so‘zlarni uzunligi bo‘yicha «qisqa (≤3)», «o‘rta (4–7)», «uzun (≥8)» guruhlariga ajrating.","Matndagi so‘roq gaplarni alohida chiqaring.","So‘zlarni oxirgi qo‘shimchasiga ko‘ra ajrating: «-ni» (tushum kelishigi?), «-ning» (qaratqich?), «-da» (o‘rin-payt?), boshqa. Natijadagi xatolarni tahlil qiling.","Gapdagi bosh harf bilan yozilgan so‘zlarni (birinchisidan tashqari) va kichik harfli so‘zlarni ajrating.","Matndagi tokenlarni «so‘z», «son», «sana (kk.oo.yyyy)» va «boshqa» guruhlariga ajrating.","SMS matni: 160 belgidan oshsa «Uzun SMS (N qism)», aks holda «Oddiy SMS»; kirill harfi bo‘lsa — 70 belgilik chegara.","Gapdagi so‘zlarni «faqat lotin harflari», «o‘/g‘ bor», «raqam aralash» guruhlariga ajrating.","Izohdagi so‘kinish so‘zlarini (o‘zingiz tuzgan 5 so‘zlik ro‘yxat) «***» bilan yashiring va izoh tozami — aniqlang.","Matndagi gaplarni uzunligi bo‘yicha (so‘zlar soni) «qisqa», «o‘rta», «uzun» deb belgilang.","Parol kuchi: uzunlik, katta harf, raqam, belgi borligiga qarab «Zaif», «O‘rtacha», «Kuchli»."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Dastur barcha tarmoqlarda to‘g‘ri natija beradi</td><td>2</td></tr>
+    <tr><td>Shartlar tartibi va chegaraviy qiymatlar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Blok-sxema kod bilan mos</td><td>1</td></tr>
+    <tr><td>Sinov jadvali va algoritm cheklovlari (lingvistik xatolar) tahlili</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Avval sanang</b>Natijalar soni operatorni belgilaydi: 1 → if, 2 → if…else, 3+ → if…elif…else.</div>
+    <div><b>Tartib</b>Tor (maxsus) shartlar avval, keng shartlar keyin.</div>
+    <div><b>Predikatlar</b>startswith, endswith, isupper, isdigit, isalpha, in — so‘z tekshirish asboblari.</div>
+    <div><b>Filtr</b>Sikl + shart + ro‘yxat: so‘zlarni guruhlarga ajratish.</div>
+    <div><b>Tozalash</b>strip() — tinish belgilari va bo‘shliqlar shartni buzmasin.</div>
+    <div><b>Formal ≠ lingvistik</b>«lar» bilan tugash ko‘plikni kafolatlamaydi — morfologiya kerak.</div>
+    <div><b>Sinov</b>Har bir tarmoq + har bir chegaraning ikki tomoni; qaror jadvali yordam beradi.</div>
+  </div>
+</section>
