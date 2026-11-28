@@ -743,7 +743,7 @@
         var bx; try { bx = t.getBBox(); } catch (e) { bx = null; }
         if (bx && bx.height) {
           var h = Math.max(bx.height, 8), ik = svg(nom);
-          ik.setAttribute("x", bx.x + (bx.width - h) / 2); ik.setAttribute("y", bx.y); ik.setAttribute("width", h); ik.setAttribute("height", h);
+          ik.setAttribute("x", bx.x + (bx.width - h) / 2); ik.setAttribute("y", bx.y); ik.setAttribute("width", h); ik.setAttribute("height", h); ik.style.setProperty("width", h + "px", "important"); ik.style.setProperty("height", h + "px", "important");
           var f = t.getAttribute("fill") || getComputedStyle(t).fill; if (f && f !== "none") { ik.style.color = f; }
           t.parentNode.replaceChild(ik, t); return;
         }
@@ -757,7 +757,7 @@
         var b2; try { b2 = t.getBBox(); } catch (e) { b2 = null; }
         if (b2 && b2.height) {
           var h2 = b2.height * 0.85, ik2 = svg(bnom);
-          ik2.setAttribute("x", b2.x); ik2.setAttribute("y", b2.y + (b2.height - h2) / 2); ik2.setAttribute("width", h2); ik2.setAttribute("height", h2);
+          ik2.setAttribute("x", b2.x); ik2.setAttribute("y", b2.y + (b2.height - h2) / 2); ik2.setAttribute("width", h2); ik2.setAttribute("height", h2); ik2.style.setProperty("width", h2 + "px", "important"); ik2.style.setProperty("height", h2 + "px", "important");
           var f2 = t.getAttribute("fill") || getComputedStyle(t).fill; if (f2 && f2 !== "none") { ik2.style.color = f2; }
           t.parentNode.insertBefore(ik2, t);
         } else { t.textContent = qolgan; }
@@ -770,7 +770,7 @@
   window.ikonka = function (nom) { return svg(nom); };
   window.ikonkaHTML = function (nom) { var d = document.createElement("div"); d.appendChild(svg(nom)); return d.innerHTML; };
   var css = document.createElement("style");
-  css.textContent = ".ik{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}" +
+  css.textContent = ".ik{display:inline-block;width:1.15em!important;height:1.15em!important;max-width:none!important;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}" +
     ".ik-logo{fill:currentColor;stroke:none}.ik-yashil{color:#16a34a}.ik-qizil{color:#dc2626}.ik-sariq{color:#d97706}" +
     "@media (prefers-color-scheme:dark){.ik-yashil{color:#4ade80}.ik-qizil{color:#f87171}.ik-sariq{color:#fbbf24}}" +
     "[data-theme=dark] .ik-yashil{color:#4ade80}[data-theme=dark] .ik-qizil{color:#f87171}[data-theme=dark] .ik-sariq{color:#fbbf24}" +

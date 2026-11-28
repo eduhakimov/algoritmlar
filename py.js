@@ -57,6 +57,9 @@ def _input(prompt=""):
     js.globalThis.daPyOut(v + "\n", "in")
     return v
 builtins.input = _input
+import warnings as _w
+_w.filterwarnings("ignore", category=DeprecationWarning)  # masalan, birinchi import pandas paytidagi pyarrow ogohlantirishi test natijasiga tushmasin
+_w.filterwarnings("ignore", category=FutureWarning)
 
 class CheksizSikl(Exception):
     pass
