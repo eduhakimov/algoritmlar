@@ -1,0 +1,1636 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第13讲 字符串和文本处理算法. 标准搜索  算法的理论</title>
+<meta name="description" content="在 Telegram 上搜索 ozbek&#x27;通过Ctrl+F，我们可以从300页的书中快速找到一个单词，而反抄袭系统则能够在数千篇文章中查找同样的句子. 这一切都源于字符串处理和默认搜索算法.">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html">
+<meta name="theme-color" content="#101014">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('al26:theme')||'dark')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «8-bit arkada — retro o‘yin zali» mavzusi */
+:root{--accent:#FFEC27;--accent-2:#29ADFF;--accent-rgb:255,236,39;--bg:#101014;--bg-2:#18181F;--text:#F2F2F7;--text-2:#B8B8C8;--muted:#80808F;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Chakra Petch","Segoe UI",system-ui,sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#C2410C;--accent-2:#0284C7;--accent-rgb:194,65,12;--bg:#FBF8EF;--bg-2:#F2EEE1;--text:#16161D;--text-2:#43434F;--muted:#777785;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px) 0 0/24px 24px;background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+.kicker,.brand .logo,.hero .num,.mod h3 span{font-family:'Press Start 2P',monospace!important;letter-spacing:0}.kicker{font-size:.62rem!important}
+
+/* QA: mobil toshishdan himoya (375px) */
+.sec-head>div{min-width:0}.sec h2,.sec h3{overflow-wrap:anywhere}
+.sec select,.sec input,.sec textarea{max-width:100%}
+.checklist li>*{min-width:0;overflow-wrap:anywhere}
+.sec li,.sec p{overflow-wrap:anywhere}
+.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}
+.sec .card table{display:block;overflow-x:auto;max-width:100%}.sec div>b{overflow-wrap:anywhere}
+.m06-bar,.m07-row{flex-wrap:wrap}
+.hook,.hook .q{overflow-wrap:anywhere}.sec .card [class$="-fn"]{overflow-wrap:anywhere}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html">
+</head>
+<body data-prog="alg">
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "alg", "title": "处理行和文本的算法. 默认搜索", "lead": "在Telegram上搜索\"乌兹别克语\"，但没有发现任何\"乌兹别克語\". Ctrl+F可以在300页的书中立即找到一个单词，而反抄袭系统则能从数千个案例中查出同一句话. <b>用行处理</b> 和第 <b>根据默认搜索</b> 今天，我们将在后台进行一场斗：Naive，KMP和Boyer-Moore-Horspool 谁能以更少的比较获胜？", "duration": "2 个学时（80 分钟）", "goals": ["您可以用乌兹别克文的例子来解释字符，行和标记.", "o‘zbek matnidagi apostrof turlarini (' ‘ ʻ `) aniqlab, matnni normallashtiruvchi algoritm yoza olasiz", "您可以使用线性算法来搜索字符，单词和句子，全文查找和反向索引.", "naiv andoza qidirish algoritmini yozib, uning O(n·m) murakkabligini asoslay olasiz", "你可以在Python中手动计算KMP算法的前函数", "您可以解释BoyerMooreHorspool和RabinKarp的想法，然后选择合适的算法."], "plan": ["处理行和文本的概念", "在文本中搜索字符，单词和行", "默认搜索算法及其应用"], "file": "13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
+  <span class="crumb">/ 讲座课程 / 第13讲</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握程度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">演讲课程 · 算法 · Python</span>
+  <h1>处理行和文本的算法. 默认搜索</h1>
+  <p class="lead">在Telegram上搜索"乌兹别克语"，但没有发现任何"乌兹别克語". Ctrl+F可以在300页的书中立即找到一个单词，而反抄袭系统则能从数千个案例中查出同一句话. <b>用行处理</b> 和第 <b>根据默认搜索</b> 今天，我们将在后台进行一场斗：Naive，KMP和Boyer-Moore-Horspool 谁能以更少的比较获胜？</p>
+  <div class="meta">
+    <span class="chip">：双册： <b>第十三次报告</b></span>
+    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
+    <span class="chip">👾 <b>视觉化工具</b> 在 Python 浏览器中</span>
+    <span class="chip">在文本中搜索：已找到！</span>
+  </div>
+  <div class="num">13</div>
+</header>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以用乌兹别克文的例子来解释字符，行和标记.</li><li>o‘zbek matnidagi apostrof turlarini (' ‘ ʻ `) aniqlab, matnni normallashtiruvchi algoritm yoza olasiz</li><li>您可以使用线性算法来搜索字符，单词和句子，全文查找和反向索引.</li><li>naiv andoza qidirish algoritmini yozib, uning O(n·m) murakkabligini asoslay olasiz</li><li>你可以在Python中手动计算KMP算法的前函数</li><li>您可以解释BoyerMooreHorspool和RabinKarp的想法，然后选择合适的算法.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>处理行和文本的概念</li><li>在文本中搜索字符，单词和行</li><li>默认搜索算法及其应用</li></ol></div></div><div class="pyto"><p>后台上的每一个比较都是币. 用最少的钱找出安卓游戏的人就赢了. 今天的主人是KMP和Horspool，一旦你知道他们的秘密，你永远不会忘记Ctrl+F如何工作.</p></div></section>
+<div class="hook"><b class="q">为什么"乌兹别克语"不等于"乌兹别克"？</b><p>它们看上去是相同的，而计算机却不一样. <code>没有</code> （U+2018），第二个 <code>'</code> (U+0027) <b>完全不同的符号</b>所以它会说"搜索无法找到". 任何处理文本的程序 （如搜索引擎，拼写检查器，翻译器或聊天机器人） 都需要先查看该文本. <b>可以理解的</b>，然后在 <b>默认的搜索</b>今天，我们将在算法上研究这两个问题.</p></div>
+
+<section class="sec" data-toc="关键术语" data-sub="术语表">
+  <h2>关键术语</h2>
+  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
+  <div class="w-flip" data-title="10 个核心术语"><script type="application/json">
+  [
+   {"t":"Satr (string)","d":"Belgilarning tartiblangan ketma-ketligi: <code>\"kitob\"</code>. Har bir belgining o‘z <b>indeksi</b> bor (0 dan boshlanadi)."},
+   {"t":"符号和代码点","d":"Unicode jadvalidagi har bir belgining raqami. <code>ord(\"a\")</code> → 97, <code>ord(\"‘\")</code> → 8216 (U+2018)."},
+   {"t":"Normallashtirish (normalization)","d":"整合文本：缩小字母，将分词类型替换为单个符号，删除多余的空格."},
+   {"t":"Tokenizatsiya (tokenization)","d":"将文本分成有意义的片段 <b>代币的使用</b>分析文字的第一步是分辨字符，数字和句号."},
+   {"t":"文本和默认模式","d":"在搜索问题中：长度 <i>在</i> 大行 文本 T，需要查找的长度 <i>m 在</i> 字符串是默认的P."},
+   {"t":"简单的算法 （粗暴力量）","d":"Andozani matnning har bir pozitsiyasiga qo‘yib, belgi-belgi solishtirish. Eng yomon holatda O(n·m)."},
+   {"t":"Prefiks-funksiya (π)","d":"对于 KMP 的表格： π[i]  在 0..i 部分的默认 <b>没有前和后</b> 这里是最长的行."},
+   {"t":"KMP algoritmi","d":"Knuth–Morris–Pratt (1977). Moslik buzilganda matnda orqaga qaytmaydi — π-jadval yordamida andozani «aqlli» suradi. Murakkabligi O(n + m)."},
+   {"t":"波耶尔摩尔霍斯普尔","d":"Andozani o‘ngdan chapga solishtiradi; moslik bo‘lmasa, «yomon belgi» jadvaliga qarab andozani birdaniga bir necha pozitsiyaga suradi. Amalda juda tez."},
+   {"t":"Rabin–Karp","d":"Andoza va matn bo‘laklarining <b>xeshini</b> solishtiradi; xesh mos kelsagina belgilarni tekshiradi. Bir vaqtda ko‘p andoza izlashda qulay."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="行和文本概念" data-sub="主题 13.1">
+  <h2>处理行和文本的概念</h2>
+  <p class="lead-p">在计算机语言学中最常用的数据 <b>这里</b>一篇报纸文章，一条电报消息，一本书，一个法庭裁决 - 它们都存储在计算机内. <b>字符串：</b> 为了理解文字处理算法，我们首先需要了解字符串的结构.</p>
+
+  <div class="callout def"><span class="ct">定义</span><p><strong>字母表格</strong> 由 （string） 字母符组成的边界序列： <i>s = 时间<sub>0</sub>在<sub>1</sub>在 ...<sub>在n−1</sub></i>， 在这里 <i>在</i> 行长 <strong>处理文本</strong> 是一组算法，可以在行上进行搜索，替换，分离，比较和更改.</p></div>
+
+  <h3>索引字符串行</h3>
+  <p>设想一行是游戏中的单元格列，每个单元格都有一个符号，每个单元格有一个数字 （索引）. 在Python中，索引从0开始，负索引从最后开始.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 150" role="img" aria-label="本行索引">
+      <g font-family="IBM Plex Mono, monospace" font-size="18" text-anchor="middle">
+        <g fill="#18181F" stroke="#FFEC27" stroke-width="2">
+          <rect x="30" y="40" width="64" height="54"/><rect x="94" y="40" width="64" height="54"/><rect x="158" y="40" width="64" height="54"/><rect x="222" y="40" width="64" height="54"/><rect x="286" y="40" width="64" height="54"/><rect x="350" y="40" width="64" height="54"/><rect x="414" y="40" width="64" height="54"/><rect x="478" y="40" width="64" height="54"/>
+        </g>
+        <g fill="#F2F2F7"><text x="62" y="74">k</text><text x="126" y="74">i</text><text x="190" y="74">t</text><text x="254" y="74">o</text><text x="318" y="74">b</text><text x="382" y="74">l</text><text x="446" y="74">a</text><text x="510" y="74">r</text></g>
+        <g fill="#29ADFF" font-size="13"><text x="62" y="30">0</text><text x="126" y="30">1</text><text x="190" y="30">2</text><text x="254" y="30">3</text><text x="318" y="30">4</text><text x="382" y="30">5</text><text x="446" y="30">6</text><text x="510" y="30">7</text></g>
+        <g fill="#FB7185" font-size="13"><text x="62" y="114">-8</text><text x="126" y="114">-7</text><text x="190" y="114">-6</text><text x="254" y="114">-5</text><text x="318" y="114">-4</text><text x="382" y="114">-3</text><text x="446" y="114">-2</text><text x="510" y="114">-1</text></g>
+        <text x="600" y="60" fill="#FFEC27" font-size="12">这就是为什么</text>
+        <text x="600" y="82" fill="#80808F" font-size="12">时间[0：5]</text>
+        <text x="600" y="100" fill="#80808F" font-size="12">"kitob"</text>
+        <rect x="30" y="126" width="320" height="6" fill="#34D399"/>
+        <text x="190" y="146" fill="#34D399" font-size="12">s[0：5]  乌克兰</text>
+        <rect x="350" y="126" width="192" height="6" fill="#29ADFF"/>
+        <text x="446" y="146" fill="#29ADFF" font-size="12">s[-3：] 额外</text>
+      </g>
+    </svg>
+    <figcaption><b>13.1 图</b> 书籍行：通过正和负的索引，切片来分离子和附加值</figcaption>
+  </figure>
+
+  <h3>符号，字节和Unicode：中文文字的图</h3>
+  <p>而不是电脑的标志. <b>时间：</b> 每个字符都包含一个Unicode数字 <b>代码点</b> 在文件或网络传输中 ，该数字被转换为字节 （最常用的方法是 <b>UTF-8 字体</b>）：拉丁字母需要1个字节，尾和西里尔文字需要23个字节.</p>
+  <p>乌兹别克文的拉丁字母 <b>这里</b> 和第 <b>时间</b> 字母是用两个符号写成的，第二个符号语句实际上至少有5种不同的形式：</p>
+  <div class="table-wrap"><div class="cap">图表 13.1. 在乌兹别克文文本中出现的使徒</div>
+  <table><thead><tr><th>标志</th><th>代码点</th><th>名称</th><th>常见于何处</th></tr></thead><tbody>
+    <tr><td><code>'</code></td><td>在U+0027</td><td>一个简单的</td><td>在键盘上快速写入 （最多）</td></tr>
+    <tr><td><code>‘</code></td><td>在 U+2018</td><td>左指甲</td><td>Word 的自动更换，发布文本</td></tr>
+    <tr><td><code>ʻ</code></td><td>U+02BB 时间</td><td>harf-modifikator</td><td>对于 o，g 的推符号</td></tr>
+    <tr><td><code>`</code></td><td>时间： U+0060</td><td>反向凸字</td><td>在聊天和短信中</td></tr>
+    <tr><td><code>’</code> / <code>ʼ</code></td><td>在 U+2019 / U+02BC</td><td>右指甲 / 脚</td><td>的标志：意义，艺术</td></tr>
+  </tbody></table></div>
+  <p>这意味着"儿子"可以用25种不同的 （5×5） 形式来写！在进行任何搜索或计算频率之前，请先查看 <b>规范化的</b> 在下面的代码中，我们将相同的单词变为rentgen：</p>
+  <div class="w-py" id="py-1" data-title="射线：符号和代码点" data-desc="然后在词汇表中，尝试将你的母语单词加上各种各样的分号.">
+  <script type="text/plain" class="kod">
+sozlar = ["o'zbek", "o‘zbek", "oʻzbek", "o`zbek"]
+for s in sozlar:
+    kodlar = [hex(ord(b)) for b in s[:2]]
+    print(s, "| uzunlik:", len(s), "| baytlar:", len(s.encode("utf-8")), "| ilk 2 belgi:", kodlar)
+print("Hammasi tengmi?", len(set(sozlar)) == 1)
+  </script></div>
+
+  <h3>标准化算法</h3>
+  <p>Normallashtirish — bu matnni yagona standartga keltiruvchi <b>chiziqli</b> algoritm: har bir belgi bir marta ko‘riladi, demak murakkabligi O(n).</p>
+  <ol class="steps">
+    <li><div class="st-title">调整为小写</div><p><code>"Andijon"</code> 和第 <code>"ANDIJON"</code> 一个字. <code>s.lower()</code>.</p></li>
+    <li><div class="st-title">连接字母组</div><p><b>这</b> 和第 <b>g） 在</b> 任何一个尾词 → <code>没有</code>; 在其他地方的尾 （句号） → <code>没有</code>.</p></li>
+    <li><div class="st-title">清除空格</div><p>连续多个空格，表格，新行 → 一个空格： <code>" ".join（s.split （（）） 没有</code>.</p></li>
+    <li><div class="st-title">删除 （可选） 的标签</div><p>书，和书必须相同才能计算频率.</p></li>
+  </ol>
+  <div class="w-py" id="py-2" data-title="标准化器" data-trace data-desc="函数将字符串连接在一起，并清除空格.  用一步到步按键观察每一个字符的交换情况">
+  <script type="text/plain" class="kod">
+APOSTROFLAR = "'`‘’ʻʼ"
+
+def normallashtir(matn):
+    matn = matn.lower()
+    natija = []
+    for i, b in enumerate(matn):
+        if b in APOSTROFLAR:
+            oldingi = matn[i - 1] if i > 0 else ""
+            natija.append("‘" if oldingi in "og" else "’")
+        else:
+            natija.append(b)
+    return " ".join("".join(natija).split())
+
+print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
+  </script></div>
+
+  <h3>文字处理输送机</h3>
+  <p>在专业系统中 （搜索，翻译，语音助手） 文本是多个阶段的 <b>输送机</b> 每个阶段都有一个算法：</p>
+  <figure class="fig">
+    <svg viewBox="0 0 700 130" role="img" aria-label="文字处理输送机">
+      <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
+      <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
+        <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">专用文本</text><text x="65" y="76" fill="#80808F" font-size="10">"乌兹别克语！"</text>
+        <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">TOZALASH</text><text x="205" y="76" fill="#80808F" font-size="10">符号，空格</text>
+        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"乌兹别克语"</text>
+        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
+        <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">TAHLIL</text><text x="640" y="76" fill="#80808F" font-size="10">搜索，日期</text>
+        <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
+        <text x="350" y="118" fill="#80808F" font-size="11">每个阶段的线性过渡  O （（n）</text>
+      </g>
+    </svg>
+    <figcaption><b>13.2 图</b> 文本处理输送机：从原始文字到分析</figcaption>
+  </figure>
+
+  <h3>在Python中使用的基本行操作及其成本</h3>
+  <div class="table-wrap"><div class="cap">表 13.2 . 行操作和时间复杂度 （n 行长）</div>
+  <table><thead><tr><th>操作</th><th>示例</th><th>结果</th><th>复杂性</th></tr></thead><tbody>
+    <tr><td>uzunlik</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>在 （） 1）</td></tr>
+    <tr><td>indeks</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>在 （） 1）</td></tr>
+    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>复制的字符数量为 O （（k）  k</td></tr>
+    <tr><td>小写字母</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>在 （n）</td></tr>
+    <tr><td>bo‘lish</td><td><code>"我是一名学生.split（）</code></td><td><code>我是学生.</code></td><td>在 （n）</td></tr>
+    <tr><td>birlashtirish</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O （（总长度）</td></tr>
+    <tr><td>almashtirish</td><td><code>s.replace（"'"， '" '"） 没有</code></td><td>换行</td><td>在 （n）</td></tr>
+    <tr><td>qidirish</td><td><code>s.find("lar")</code>, <code>在"lar"中</code></td><td>索引 / 真正</td><td>O （（n·m） 在最坏的情况下*</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">注意： 行不变</span><p>在Python中使用行 <b>不变的</b> （不可变）： <code>s[0] = "K"</code> 每一个 <code>s = s + b 在</code> 活动 <b>新的一行</b> 创建一个完整的副本. 在循环中添加n次可以得到O （n2）. 正确的方法是将块放在列表上，然后在最后做一次 <code>"".join(royxat)</code> （这正是我们在上面的规范化器中所做的）.</p></div>
+  <p><small>* 在CPython的 <code>找到</code> 和第 <code>在</code> 它实际上使用了一个优化的算法，它是Boyer-Moore和其他想法的混合物，所以实际上运行得更快.</small></p>
+
+  <div class="w-tf" data-title="快速检测：主题 13.1"><script type="application/json">
+  [{"s":"<code>len(\"o‘g‘il\")</code> natijasi 4 ga teng.","a":false,"e":"每一个字母是个单独的符号：o， ʻ， g， ʻ， i， l 6个."},
+   {"s":"<code>\"o'zbek\" == \"o‘zbek\"</code> ifodasi <code>False</code> qaytaradi.","a":true,"e":"它们有不同的符号点：U+0027和U+2018."},
+   {"s":"Normallashtirish algoritmi matnni bir marta o‘qib chiqadi, shuning uchun uning murakkabligi O(n).","a":true,"e":"每个符号都需要一定的时间."},
+   {"s":"Python’da <code>s[0] = \"K\"</code> yozib satrning birinchi harfini o‘zgartirish mumkin.","a":false,"e":"Satr o‘zgarmas. Yangi satr yasaladi: <code>s = \"K\" + s[1:]</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="查找字符，字节和行" data-sub="主题 13.2">
+  <h2>在文本中搜索字符，单词和行</h2>
+  <p class="lead-p">有三个级别的搜索： <b>标志 的</b> （文中有多少个q字母？）， <b>一个字</b> （有没有"书籍"这个词？） <b>部分行</b> 最简单的算法是，每个人都可以从头到尾读一遍. <b>在线切换</b>.</p>
+
+  <h3>1. 符号搜索和字母频率</h3>
+  <p>在密码学，语言自动识别和键盘设计中，字母的频率非常重要.例如，q和x在乌兹别克语中比英语更为常见，这些符号可以让软件预测文本语言.但在乌兹别克文字库里 <b>这是一个很好的例子.</b> 用两个字符表示 <b>一个字母</b>. 简单的符号计数会将它们分成两部分. <b>在字母</b> （图形） 进行分解：</p>
+  <div class="w-py" id="py-3" data-title="计算乌兹别克文字" data-trace data-desc="字中有多少个sh？一个简单的数是2个s和2个h，正确答案是2个sh. 看看i指数如何跳转.">
+  <script type="text/plain" class="kod">
+QOSHALOQ = ["sh", "ch", "o‘", "g‘"]
+
+def harflarga_ajrat(soz):
+    harflar = []
+    i = 0
+    while i < len(soz):
+        juft = soz[i:i + 2]
+        if juft in QOSHALOQ:
+            harflar.append(juft)
+            i += 2          # ikki belgini bitta harf sifatida o‘tamiz
+        else:
+            harflar.append(soz[i])
+            i += 1
+    return harflar
+
+h = harflarga_ajrat("shoshqaloq")
+print(h)
+print("sh soni:", h.count("sh"), "| harflar soni:", len(h))
+  </script></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>有时， s和 h实际上是不同的字母： <b>艾萨克</b>, <b>其他</b>拼写规则是把字符 （ʼ） 放在它们之间，这就是字符的意思，它告诉算法"不是".</p></div>
+
+  <h3>2. 寻找单词：不是部分行，整个字！</h3>
+  <p>ot （动物） 的词 <code>"地"中的文字</code> ，如果我们用<b>马的</b>这是一个很好的选择.<b>马的</b>，s 的意思<b>马的</b>,b<b>马的</b>ot也可以在词里找到，例如 ir. <b>部分行</b> 它们的搜索. <b>一个字</b> 首先将文本分解成代币，然后使用默认的 <b>完全没有</b> 需要进行比较：</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">分行</h4><pre class="code">文本 = <span class="ts">"我的父亲买了一匹马"</span>
+<span class="tb">打印</span>（文本.数值）<span class="ts">"ot"</span>))   <span class="tc"># 3 是错误的</span></pre><p style="margin:0">«<b>马的</b>， 这里<b>马的</b>, s<b>马的</b>这三人都是数的.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ 一个完整的字</h4><pre class="code">代币 = 分解 （））
+<span class="tb">打印</span>（代币.count）<span class="ts">"ot"</span>))  <span class="tc"># 1  是的</span></pre><p style="margin:0">只有ot才能被计算.</p></div>
+  </div>
+
+  <h3>3. 反向索引是搜索系统的核心</h3>
+  <p>谷歌或Telegram并不能每次重复阅读你的所有文字，这太慢了. <b>反向索引</b> 建立一个反向索引：每个单词的文件 （或位置） 的列表. 构建索引需要 O （（N） 次时间，而每次后续查询则是从字典中的一条引用平均O （（1）！）</p>
+  <div class="w-py" id="py-4" data-title="迷你搜索引擎" data-desc="对于3个文档，我们会建立一个反向索引. 请尝试改变查询： 书， 个人， 大学.">
+  <script type="text/plain" class="kod">
+hujjatlar = [
+    "Andijon davlat universiteti talabalari kitob o‘qiydi",
+    "Kitob — bilim manbai. Talaba har kuni kitob o‘qisin",
+    "Andijon — qadimiy shahar",
+]
+indeks = {}
+for nomer, h in enumerate(hujjatlar):
+    for soz in h.lower().replace(".", " ").replace("—", " ").split():
+        indeks.setdefault(soz, set()).add(nomer)
+
+for soz in ["kitob", "andijon", "universitet"]:
+    print(f"{soz:12} → hujjatlar: {sorted(indeks.get(soz, []))}")
+print("Indeksdagi so‘zlar soni:", len(indeks))
+  </script></div>
+  <p>需要注意的是，由于文本中包含了"大学"，所以无法找到"大学". <b>引发一个</b> 这就是我们将在第十四和第十五讲中讨论的.</p>
+
+  <h3>4. 搜索部分行：查找，索引，计数</h3>
+  <div class="table-wrap"><div class="cap">表 13.3 . Python 的搜索方法</div>
+  <table><thead><tr><th>方法</th><th>返回什么</th><th>没有找到</th></tr></thead><tbody>
+    <tr><td><code>在T</code></td><td><code>真正的</code> / <code>错误的</code></td><td><code>错误的</code></td></tr>
+    <tr><td><code>查找 （P）</code></td><td>第一次会面的指数</td><td><code>-1</code></td></tr>
+    <tr><td><code>查找 （P，开始）</code></td><td><code>开始</code> 后面的第一个索引</td><td><code>-1</code></td></tr>
+    <tr><td><code>搜索 （P）</code></td><td>最后一次会议的索引</td><td><code>-1</code></td></tr>
+    <tr><td><code>标签： T.index （P）</code></td><td>第一个索引</td><td><b>错误值</b> 没有错误</td></tr>
+    <tr><td><code>时间数 （P）</code></td><td><b>没有叠加</b> 会议次数</td><td><code>0</code></td></tr>
+  </tbody></table></div>
+  <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
+  [{"t":"Ustma-ust uchrashuvlar","task":"<p>Pastdagi laboratoriyada yozing: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"Nima chiqadi?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"ana在0位和2位出现，但它们会叠加. <code>数字表示</code> 只有1个，所以它会继续搜索.","more":"为了找到所有 （排列） 的约会，我们需要一个默认的搜索算法."},
+   {"t":"查找和启动","task":"<p>Yozing: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"搜索从第1个索引开始，跳过了0位的书. 下一个在第9个索引."},
+   {"t":"Katta-kichik harf","task":"<p>Yozing: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","错误"],"a":1},"result":"<code>-1</code>","why":"Qidiruv harf registriga sezgir. Avval ikkalasini <code>lower()</code> qilish kerak."}]
+  </script></div>
+  <div class="w-py" id="py-5" data-title="实验室" data-rows="5" data-desc="在这里做以上的测试.">
+  <script type="text/plain" class="kod">
+print("ananas".count("ana"))
+  </script></div>
+</section>
+
+<section class="sec" data-toc="根据默认搜索" data-sub="主题 13.3">
+  <h2>默认搜索算法及其应用</h2>
+  <p class="lead-p"><b>问题：</b> 的长度 <i>在</i> 文本的T和长度为 <i>m 在</i> 给定一个默认的P （<i>m ≤ n 在</i>） 在P的T <b>所有的</b> 找到相遇的位置.这是计算机科学中最著名的问题之一：已经有几十个算法被用来解决这个问题.我们将研究四个点的概念.</p>
+
+  <h3>1. 纯粹的算法 （完全选择）</h3>
+  <p>最自然的方法是将标记置于文本中的0，1，2，......位置，然后从左向右对比. 在第一个不匹配的字符上停下来，并把标记放到 <b>一个</b> 让我们把它拉到正确位置.</p>
+  <pre class="code"><span class="code-cap">伪代码</span><span class="tk">ALGORITM</span> 简单的搜索T，P） n ← T;m → P
+  <span class="tk">UCHUN</span> s ← 0 个 <span class="tk">DAN</span> 在 n - m <span class="tk">GACHA</span>： j ← 0 没有
+      <span class="tk">TOKI</span> 在 &lt; m 在 <span class="tk">VA</span> T[s + j] = P[j]： j ← j + 1 这样，我们可以看到
+      <span class="tk">AGAR</span> j = m 在 <span class="tk">可以</span>在结果中添加： s</pre>
+  <p><b>复杂性.</b> 外循环 （n − m + 1） 次，内循环最多为 m 次 → 最坏情况 <b>O (((n − m + 1) · m) ≈ O (((n·m))</b>坏情况：T = aaaaaaaab，P = aaab  在每一个位置上几乎都会有整个默认的匹配. 而在普通文本中，不匹配很快就被发现了，算法运行非常直线.</p>
+  <div class="w-py" id="py-6" data-title="简单的搜索 + 比较计算器" data-trace data-desc="换个字体和背景.试着用aaaaaaaab 和 aaab 来看看对比率有多高.">
+  <script type="text/plain" class="kod">
+def naiv(T, P):
+    n, m = len(T), len(P)
+    topildi, taqqos = [], 0
+    for s in range(n - m + 1):
+        j = 0
+        while j < m:
+            taqqos += 1
+            if T[s + j] != P[j]:
+                break
+            j += 1
+        if j == m:
+            topildi.append(s)
+    return topildi, taqqos
+
+print(naiv("banan, ananas", "ana"))
+  </script></div>
+
+  <h3>2. KMP 算法： 不回头的艺术</h3>
+  <p>简单的算法在不兼容性问题上让默认变得更远. <b>重复使用已对比的符号</b> 克努斯，莫里斯和普拉特 （1977） 的结论是：如果我们把P的第一个值 <i>q 在</i> 如果我们知道每一个符号都匹配了，那么这就意味着 <i>q 在</i> 标志着 <b>我们知道</b> 等于P[0..q−1]！现在我们只需要知道可以推多远. <b>在默认的文件中</b> 现在我们可以预先计算.</p>
+  <div class="callout def"><span class="ct">函数前</span><p><b>这样做是不合理的.</b> 在 P[0..i] 行 <b>没有前和后</b> 最长的特征部分 （比整行短） 的长度. 在不匹配的情况下，默认会被删除以使相应部分的后现在占据前位置.</p></div>
+  <div class="table-wrap"><div class="cap">表 13.4 . π-表为南斯的公式</div>
+  <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
+    <tr><td>时间：</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
+    <tr><td>这就是P[0..</td><td>a</td><td>an</td><td><b>一个</b>在<b>一个</b></td><td><b>时间</b><b>时间</b></td><td><b>其他</b>在<b>一个</b>…</td><td>ananas</td></tr>
+    <tr><td>这样做是不合理的.</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
+  </tbody></table></div>
+  <p>例如，π[4] = 3：在anana的行中，ana既出现在开头和尾.如果文本中的anana与第6位符号的s相匹配，那么我们可以将该字母移动到前置ana落在文本中的最后一个ana上，并进行比较. <b>在文本中的位置</b> 字体的索引永远不会倒退，所以复杂性是 <b>在 （n + m）</b>.</p>
+  <div class="w-py" id="py-7" data-title="函数前和 KMP" data-desc="首先是pi-table，然后是搜索.把标准改为dada，lola或abab，看看pi的变化如何.">
+  <script type="text/plain" class="kod">
+def prefiks_funksiya(P):
+    pi = [0] * len(P)
+    k = 0
+    for i in range(1, len(P)):
+        while k > 0 and P[i] != P[k]:
+            k = pi[k - 1]          # qisqaroq «chegara»ga o‘tamiz
+        if P[i] == P[k]:
+            k += 1
+        pi[i] = k
+    return pi
+
+def kmp(T, P):
+    pi, q, topildi = prefiks_funksiya(P), 0, []
+    for i, b in enumerate(T):
+        while q > 0 and b != P[q]:
+            q = pi[q - 1]
+        if b == P[q]:
+            q += 1
+        if q == len(P):
+            topildi.append(i - len(P) + 1)
+            q = pi[q - 1]
+    return topildi
+
+P = "ananas"
+print("π =", prefiks_funksiya(P))
+print("Topildi:", kmp("banan, ananas va anananas", P))
+  </script></div>
+
+  <h3>3. 尔·莫尔·霍斯普尔：从右转，跳远</h3>
+  <p>博耶和穆尔 （1977） 则采取了相反的方法：将标记置于文字中，然后把字符 <b>从右到左</b> 霍斯波尔 （1980） 将这个想法简化为：如果有不匹配，你会在文本中使用默认的 <b>在最后一个符号下面的符号</b> 预先建立的 <b>移动表</b> 我们将在下面的页面上画一个默认图.</p>
+  <ul>
+    <li>如果该符号在默认中根本不存在 ，那么它将是 <b>全长为m</b> 可以推 （与它没有任何匹配）.</li>
+    <li>如果存在，则将的最右边标志 （除了最后一个） 删除，使其落在文本中的标志下面.</li>
+  </ul>
+  <div class="table-wrap"><div class="cap">表 13.5 . 南瓜的霍斯波尔移动表 （m = 6）</div>
+  <table><thead><tr><th>标志</th><th>a</th><th>n</th><th>任何其他 （s，b，空格...）</th></tr></thead><tbody>
+    <tr><td>偏移</td><td>1</td><td>2</td><td>6</td></tr>
+  </tbody></table></div>
+  <p>在自然语言文字中，字母表很大 （在乌兹别克语中约有30个字母 + 符号），因此通常可以跳动到一个完整的m. <b>尽管每一个符号</b> 中等 <i>其他</i> 在较长的默认中，它是最快的实用算法之一;像GNU grep这样的工具基于Boyer Moore家族的想法.</p>
+
+  <h3>4. RabinCarp： 默认的指纹</h3>
+  <p>Rabin–Karp (1987) belgilarni emas, <b>xeshlarni</b> solishtiradi. Andozaning xeshi bir marta hisoblanadi; matnda uzunligi m bo‘lgan «oyna» suriladi va uning xeshi <b>sirpanuvchi xesh</b> (rolling hash) usulida O(1) da yangilanadi: chapdan chiqqan belgining hissasi ayiriladi, o‘ngdan kirgani qo‘shiladi. Xeshlar teng bo‘lsagina belgilar tekshiriladi (chunki turli satrlarning xeshi tasodifan teng bo‘lishi — <b>kolliziya</b> — mumkin). O‘rtacha O(n + m). Eng katta afzalligi — <b>bir vaqtda minglab andozani</b> izlash: barcha andoza xeshlarini to‘plamga solib, har bir oyna xeshini to‘plamdan qidirish kifoya. Antiplagiat tizimlari aynan shu g‘oyadan foydalanadi.</p>
+
+  <h3>竞技场：算法之战</h3>
+  <p>现在让我们来看一下这三种算法.输入文本和默认字符，然后选择算法， <b>▶ 步骤</b> 或根据 <b>自动</b> 绿色是匹配的对照，红色是不匹配的，黄色是已找到的约会. <b>在</b> 按下这个按，三者可以比较算法的匹配次数.</p>
+  <div class="card" id="m13-arena">
+    <style>
+      #m13-arena .m13-in{display:grid;grid-template-columns:1fr 160px 150px;gap:8px;margin-bottom:10px}
+      @media (max-width:640px){#m13-arena .m13-in{grid-template-columns:1fr}}
+      #m13-arena input,#m13-arena select{width:100%;padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 .95rem var(--f-mono)}
+      #m13-arena .m13-board{overflow-x:auto;padding:10px 0 6px;background:#0B0B10;border:2px solid #29ADFF;border-radius:6px;box-shadow:0 0 0 4px #18181F,0 0 18px rgba(41,173,255,.25)}
+      #m13-arena .m13-row{display:flex;gap:2px;padding:0 10px;min-height:32px}
+      #m13-arena .m13-c{flex:0 0 26px;height:30px;display:flex;align-items:center;justify-content:center;font:700 15px var(--f-mono);color:#F2F2F7;background:#18181F;border:1px solid #2A2A36}
+      #m13-arena .m13-ix .m13-c{height:16px;font-size:9px;color:#80808F;background:none;border:none}
+      #m13-arena .m13-c.e{background:none;border-color:transparent}
+      #m13-arena .m13-c.p{background:#26263A;border-color:#FFEC27;color:#FFEC27}
+      #m13-arena .m13-c.ok{background:#0F5132;border-color:#34D399;color:#fff}
+      #m13-arena .m13-c.no{background:#5B1220;border-color:#FB7185;color:#fff}
+      #m13-arena .m13-c.f{box-shadow:inset 0 -5px 0 #FFEC27}
+      #m13-arena .m13-hud{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;font:700 .8rem 'Press Start 2P',monospace}
+      #m13-arena .m13-hud span{padding:8px 10px;background:#0B0B10;border:2px solid #FFEC27;color:#FFEC27;border-radius:4px}
+      #m13-arena .m13-hud span.g{border-color:#34D399;color:#34D399}
+      #m13-arena .m13-hud span.b{border-color:#29ADFF;color:#29ADFF}
+      #m13-arena .m13-msg{font:600 .9rem var(--f-mono);min-height:1.6em;color:var(--text-2)}
+      #m13-arena .m13-race{margin-top:10px;display:none}
+      #m13-arena .m13-bar{display:flex;align-items:center;gap:8px;margin:6px 0;font:600 .85rem var(--f-mono)}
+      #m13-arena .m13-bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,#FFEC27 0 8px,#C9B800 8px 10px);transition:width .6s steps(12)}
+      #m13-arena .m13-bar b{width:96px;flex:none}
+    </style>
+    <h4 style="margin-top:0">PATTERN ARENA 默认的搜索游戏</h4>
+    <div class="m13-in">
+      <input class="m13-t" value="banan, ananas va anananas" aria-label="文本">
+      <input class="m13-p" value="ananas" aria-label="模板">
+      <select class="m13-alg" aria-label="算法"><option value="naiv">很天真</option><option value="kmp">KMP</option><option value="bmh">霍斯波尔</option></select>
+    </div>
+    <div class="m13-board"><div class="m13-row m13-ix"></div><div class="m13-row m13-tr"></div><div class="m13-row m13-pr"></div></div>
+    <div class="m13-hud"><span class="m13-cmp">CMP 000 没有</span><span class="m13-sh b">转换到00</span><span class="m13-fd g">基金 -</span></div>
+    <div class="m13-msg">准备好了. ▶ 点击下一步</div>
+    <div class="row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+      <button class="btn sm primary m13-step" type="button">▶ 步骤</button>
+      <button class="btn sm m13-auto" type="button">⏩ Avto</button>
+      <button class="btn sm m13-end" type="button">⏭ 运行到结束</button>
+      <button class="btn sm m13-reset" type="button">⟲ 重来</button>
+      <button class="btn sm m13-racebtn" type="button">在</button>
+    </div>
+    <div class="m13-race"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-arena'); if(!w) return;
+    var iT=w.querySelector('.m13-t'), iP=w.querySelector('.m13-p'), sel=w.querySelector('.m13-alg');
+    var rIx=w.querySelector('.m13-ix'), rT=w.querySelector('.m13-tr'), rP=w.querySelector('.m13-pr'), msg=w.querySelector('.m13-msg'), race=w.querySelector('.m13-race');
+    var steps=[], k=0, timer=null, T=[], P=[];
+    function pref(p){ var pi=[0],q=0; for(var i=1;i<p.length;i++){ while(q>0&&p[i]!==p[q]) q=pi[q-1]; if(p[i]===p[q]) q++; pi[i]=q; } return pi; }
+    function gen(t,p,a){
+      var st=[], n=t.length, m=p.length; if(!m||m>n) return st;
+      if(a==='naiv'){
+        for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; st.push({s:s,j:j,ok:ok}); if(!ok) break; j++; } if(j===m) st.push({s:s,f:true}); }
+      } else if(a==='kmp'){
+        var pi=pref(p), q=0;
+        for(var i=0;i<n;i++){
+          while(true){ var ok2=t[i]===p[q]; st.push({s:i-q,j:q,ok:ok2}); if(ok2){ q++; break; } if(q===0) break; var oq=q; q=pi[q-1]; st.push({s:i-q,info:'π['+(oq-1)+'] = '+q+' → andoza '+(oq-q)+' 在文本中没有回转'}); }
+          if(q===m){ st.push({s:i-m+1,f:true}); q=pi[m-1]; }
+        }
+      } else {
+        var sh={}; for(var x=0;x<m-1;x++) sh[p[x]]=m-1-x;
+        var s2=0;
+        while(s2<=n-m){ var j2=m-1; while(j2>=0){ var ok3=t[s2+j2]===p[j2]; st.push({s:s2,j:j2,ok:ok3}); if(!ok3) break; j2--; }
+          if(j2<0) st.push({s:s2,f:true});
+          var c=t[s2+m-1], d=(c in sh)?sh[c]:m; st.push({s:s2+d,info:'最后一个单元格下面的'+c+'» → siljish '+d,jump:true}); s2+=d; }
+      }
+      return st;
+    }
+    function cell(ch,cls){ var d=document.createElement('div'); d.className='m13-c'+(cls?' '+cls:''); d.textContent=ch; return d; }
+    function pad(x,l){ x=String(x); while(x.length<l) x='0'+x; return x; }
+    function load(){ stop(); T=Array.from(iT.value); P=Array.from(iP.value); steps=gen(T,P,sel.value); k=0; race.style.display='none'; draw(); msg.textContent=P.length&&P.length<=T.length?'Tayyor: '+steps.filter(function(x){return 'ok' in x;}).length+' ▶ 点击下一步.':'默认值为空或比文本长.'; }
+    function draw(){
+      var cur=k>0?steps[k-1]:{s:0}, found=[], cmp=0, shifts=0, last=0;
+      for(var i=0;i<k;i++){ var x=steps[i]; if('ok' in x) cmp++; if(x.f) found.push(x.s); if(x.s!==last){ shifts++; last=x.s; } }
+      rIx.innerHTML=''; rT.innerHTML=''; rP.innerHTML='';
+      var fset={}; found.forEach(function(s){ for(var j=0;j<P.length;j++) fset[s+j]=1; });
+      for(var i2=0;i2<T.length;i2++){
+        rIx.appendChild(cell(i2));
+        var cls=fset[i2]?'f':''; if(cur&&'ok' in cur&&cur.s+cur.j===i2) cls+=(cur.ok?' ok':' no');
+        rT.appendChild(cell(T[i2]===' '?'·':T[i2],cls));
+      }
+      var s=Math.min(cur.s,T.length);
+      for(var i3=0;i3<s;i3++) rP.appendChild(cell('', 'e'));
+      for(var j3=0;j3<P.length&&s+j3<T.length+P.length;j3++){ var c2='p'; if(cur&&'ok' in cur&&cur.j===j3) c2=cur.ok?'ok':'no'; rP.appendChild(cell(P[j3],c2)); }
+      w.querySelector('.m13-cmp').textContent='CMP '+pad(cmp,3);
+      w.querySelector('.m13-sh').textContent='SHIFT '+pad(shifts,2);
+      w.querySelector('.m13-fd').textContent='FOUND '+(found.length?found.join(','):'-');
+      if(k>0){ if(cur.f) msg.textContent='🎯 Topildi! Pozitsiya '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'» va P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'mos emas ✕'); }
+      if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' 根据对比，发现的位置： '+(found.length?found.join(', '):'yo‘q')+'.';
+    }
+    function step(){ if(k<steps.length){ k++; draw(); } else stop(); }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Avto'; } }
+    w.querySelector('.m13-step').addEventListener('click',function(){ stop(); step(); });
+    w.querySelector('.m13-auto').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pauza'; timer=setInterval(step,380); });
+    w.querySelector('.m13-end').addEventListener('click',function(){ stop(); k=steps.length; draw(); });
+    w.querySelector('.m13-reset').addEventListener('click',load);
+    [iT,iP,sel].forEach(function(e){ e.addEventListener('change',load); });
+    w.querySelector('.m13-racebtn').addEventListener('click',function(){
+      var t=Array.from(iT.value), p=Array.from(iP.value), names={naiv:'Naiv',kmp:'KMP',bmh:'Horspool'}, res={}, mx=1;
+      ['naiv','kmp','bmh'].forEach(function(a){ res[a]=gen(t,p,a).filter(function(x){return 'ok' in x;}).length; mx=Math.max(mx,res[a]); });
+      race.innerHTML=''; race.style.display='block';
+      ['naiv','kmp','bmh'].forEach(function(a){ var d=document.createElement('div'); d.className='m13-bar'; var b=document.createElement('b'); b.textContent=names[a]; var i=document.createElement('i'); i.style.width='0'; var sp=document.createElement('span'); sp.textContent=res[a]+' taqqoslash'; d.appendChild(b); d.appendChild(i); d.appendChild(sp); race.appendChild(d); setTimeout(function(){ i.style.width=Math.max(4,Math.round(res[a]/mx*60))+'%'; },30); });
+      var best=Object.keys(res).sort(function(x,y){return res[x]-res[y];})[0];
+      var p2=document.createElement('p'); p2.style.margin='6px 0 0'; p2.textContent='🥇 G‘olib: '+names[best]+'. Matn uzunligi n = '+t.length+'. Sinab ko‘ring: matn «aaaaaaaaaaaaaaab», andoza «aaab» — naiv va KMP farqi; matn uzun gap, andoza uzun so‘z — Horspool sakrashlari.';
+      race.appendChild(p2);
+    });
+    load();
+  })();
+  </script>
+
+  <div class="table-wrap"><div class="cap">表 13.6 标准搜索算法的比较</div>
+  <table><thead><tr><th>算法</th><th>预处理</th><th>搜索 （最差）</th><th>搜索 （一般）</th><th>何时选择</th></tr></thead><tbody>
+    <tr><td>很天真</td><td>yo‘q</td><td>O(n·m)</td><td>≈ O (n)</td><td>短文本和默认，需要快速写入</td></tr>
+    <tr><td>KMP</td><td>O （m）  π-表</td><td>O(n + m)</td><td>O(n + m)</td><td>保证的速度，流文本，重复的默认</td></tr>
+    <tr><td>波耶尔摩尔霍斯普尔</td><td>O （（m + 关于） 移动表</td><td>O(n·m)</td><td>≈ O (n/m)</td><td>长默认，大字母 （自然语言）</td></tr>
+    <tr><td>Rabin–Karp</td><td>在 （） 哈希</td><td>O(n·m)</td><td>O(n + m)</td><td>同时检查多个默认文件</td></tr>
+  </tbody></table></div>
+
+  <h3>应用</h3>
+  <div class="hayot">
+    <div><span class="e">🔎</span><b>Ctrl+F 和搜索</b>浏览器，Word，Telegram  在页面上找到单词.</div>
+    <div><span class="e">📚</span><b>抗作</b>通过 RabinCarp 的想法，在文本中寻找相同的段落 （n-grams）.</div>
+    <div><span class="e">🛡</span><b>防病毒软件</b>在文件中查找病毒符号 （字节值）.</div>
+    <div><span class="e">🧬</span><b>生物信息学</b>在DNA链中找到基因序列 （A，C，G，T字母）.</div>
+    <div><span class="e">🗂</span><b>词汇和语体</b>从语料库中删除所有包含词组的句子 （协和音）.</div>
+    <div><span class="e">🚫</span><b>调节时间</b>聊天机器人会从邮件中查找有冒犯性文字的列表.</div>
+  </div>
+  <div class="w-match" data-title="算法及其思想"><script type="application/json">
+  [["Naiv","在每一个位置，从左向右移动1"],["KMP","在文本中使用 prefix-function 不回退"],["Horspool","从右边对比，跳过最后一个符号"],["Rabin–Karp","对比跳动的哈希"],["Teskari indeks","预先为每个单词创建文档列表"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="常见错误" data-sub="注意">
+  <h2>常见错误</h2>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
+    <tr><td><code>for s in range （n - m）： 在范围内</code></td><td>不检查最后的位置： ma文中没有找到</td><td><code>range （（n - m + 1） 在</code></td></tr>
+    <tr><td>没有正常化搜索</td><td>乌兹别克语，乌兹别克语和乌兹别克语这三个单词都不一样了.</td><td>在此之前 <code>lower()</code> + 结合字母</td></tr>
+    <tr><td><code>matn.count("ot")</code> 用于数字</td><td>量，也可以算为销售</td><td>分为符号，以整个单词计数</td></tr>
+    <tr><td><code>数字表示</code> 排列赛的时间</td><td>ananas  在 ana  1 （实际上是 2）</td><td>检查每个位置的算法</td></tr>
+    <tr><td>在KMP中找到后 <code>q = 0 在</code></td><td>不再有重叠的会面</td><td><code>q = pi[q - 1] 这样</code></td></tr>
+    <tr><td>在循环中 <code>s = s + 符号</code></td><td>大字体 O（n2）， 缓慢</td><td>便把他们招聚起来， <code>"".join()</code></td></tr>
+  </tbody></table></div>
+  <div class="w-py" id="py-8" data-bug data-title="： 所有会议" data-desc="函数应该将所有默认的交会位置 （包括顶上） 输出空格;如果没有，则 不存在. 输入两行文本和默认. 该程序有3个错误." data-stdin="ananas\nana">
+  <script type="text/plain" class="kod">
+T = input()
+P = input()
+topildi = []
+for s in range(len(T) - len(P)):
+    if T[s:s + len(P)] = P:
+        topildi.append(s)
+print(*topildi if topildi else "yo‘q")
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"ustma-ust"},{"in":"olma\nma","out":"2","nom":"oxirgi pozitsiya"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
+  <script type="text/plain" class="yechim">
+T = input()
+P = input()
+topildi = []
+for s in range(len(T) - len(P) + 1):
+    if T[s:s + len(P)] == P:
+        topildi.append(s)
+print(*topildi) if topildi else print("yo‘q")
+  </script></div>
+</section>
+
+<section class="sec" data-toc="代码任务" data-sub="实践">
+  <h2>代码任务</h2>
+  <p class="lead-p">记录每一个任务 <b>检查</b> 按一下"开始"按 <code>input()</code> 在没有邀请文本的情况下使用"请来".</p>
+  <div class="w-py" id="py-9" data-title="1. 乌兹别克语搜索" data-desc="输入一行文本. 将其中的尾符号 （ʼ ʻ ʼ ʻ） 正规化，并计算出语部分行出现次数 （不考虑大小写）." data-stdin="O'zbek tili — oʻzbek xalqining tili. O`ZBEK!">
+  <script type="text/plain" class="kod">
+matn = input()
+# apostroflarni ‘ ga almashtiring, lower() qiling va sanang
+  </script>
+  <script type="application/json" class="testlar">[{"in":"O'zbek tili — oʻzbek xalqining tili. O`ZBEK!","out":"3"},{"in":"o‘zbekona taomlar","out":"1"},{"in":"Uzbekistan","out":"0"}]</script>
+  <script type="text/plain" class="yechim">
+matn = input().lower()
+for a in "'`’ʻʼ":
+    matn = matn.replace(a, "‘")
+print(matn.count("o‘zbek"))
+  </script></div>
+  <div class="w-py" id="py-10" data-title="2. 纯粹的搜索：比较数量" data-desc="输入文本和默认.使用简单的算法找到所有位置，并取出两个行： Positions： ... （含空格;如果没有发现，则是-） 和 Compare： K （每个符号的比较都会被计算出来，在不匹配的情况下停止）." data-stdin="aaaab\naab">
+  <script type="text/plain" class="kod">
+T = input()
+P = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"aaaab\naab","out":"Pozitsiyalar: 2\nTaqqoslashlar: 9"},{"in":"banan\nan","out":"Pozitsiyalar: 1 3\nTaqqoslashlar: 6"},{"in":"kitob\nx","out":"Pozitsiyalar: -\nTaqqoslashlar: 5"}]</script>
+  <script type="text/plain" class="yechim">
+T = input()
+P = input()
+poz, k = [], 0
+for s in range(len(T) - len(P) + 1):
+    j = 0
+    while j < len(P):
+        k += 1
+        if T[s + j] != P[j]:
+            break
+        j += 1
+    if j == len(P):
+        poz.append(str(s))
+print("Pozitsiyalar:", " ".join(poz) if poz else "-")
+print("Taqqoslashlar:", k)
+  </script></div>
+  <div class="w-py" id="py-11" data-title="3 ， 前置函数" data-desc="这是一个默认值，请用空格来分离它的π表." data-stdin="ananas">
+  <script type="text/plain" class="kod">
+P = input()
+  </script>
+  <script type="application/json" class="testlar">[{"in":"ananas","out":"0 0 1 2 3 0"},{"in":"dada","out":"0 0 1 2"},{"in":"aabaaab","out":"0 1 0 1 2 2 3"},{"in":"kitob","out":"0 0 0 0 0"}]</script>
+  <script type="text/plain" class="yechim">
+P = input()
+pi = [0] * len(P)
+k = 0
+for i in range(1, len(P)):
+    while k > 0 and P[i] != P[k]:
+        k = pi[k - 1]
+    if P[i] == P[k]:
+        k += 1
+    pi[i] = k
+print(*pi)
+  </script></div>
+</section>
+
+<section class="sec" data-toc="巩固" data-sub="练习">
+  <h2>巩固</h2>
+  <div class="minut"><h4>// 1 分钟记住</h4><ol>
+    <li>字符序列中的行索引;在Python中不变. 符号是一个Unicode代码点.</li>
+    <li>语文： 至少5种尾词 → 在搜索前 <b>规范化的</b> （下一个字母 + 语句 + 空格）</li>
+    <li>Belgi/so‘z/qism satr izlash — chiziqli o‘tish O(n); so‘z — tokenlab, butun so‘z bo‘yicha.</li>
+    <li>反向索引：词 → 文档;是搜索系统的基础.</li>
+    <li>Naiv O(n·m); KMP O(n + m) — π-jadval; Horspool — o‘ngdan, sakrab, odatda ≈ n/m; Rabin–Karp — xesh, ko‘p andoza.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">💬</span><b>在 Telegram 中搜索</b>电子邮件是预先索引的，所以搜索速度很快.</div>
+    <div><span class="e">📝</span><b>Word： 搜索和替换</b>默认搜索 + 创建新行</div>
+    <div><span class="e">🎓</span><b>毕业论文</b>窃防范系统将您的作品与数千个文本进行n-gram比较.</div>
+  </div>
+  <div class="w-tf" data-title="对还是错？"><script type="application/json">
+  [{"s":"在KMP算法中，文本索引永远不会倒退.","a":true,"e":"在不一致的情况下，它只能在默认的 π 表上被删除."},
+   {"s":"霍斯普尔算法将标准从左向右进行比较.","a":false,"e":"他从右转到左，然后跳过最后一个字符."},
+   {"s":"«dada» andozasi uchun π = [0, 0, 1, 2].","a":true,"e":"d→0，da→0，dad→1 （d），dad→2 （da） 的时间."},
+   {"s":"假如拉比尼卡尔普的哈希数是相同的，那么默认值肯定会被发现.","a":false,"e":"可能发生碰撞，因此需要进行额外的检查."},
+   {"s":"Naiv algoritmning eng yomon holatdagi murakkabligi O(n·m).","a":true,"e":"Masalan, T = «aaa…ab», P = «aa…ab»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="结业测试" data-sub="检测">
+  <h2>结业测试</h2>
+  <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
+  [{"q":"<code>len(\"g‘isht\")</code> natijasi nechaga teng?","o":["6","5","4","7"],"a":0,"e":"字母为g， ʻ， i， s， h， t.它们有6个符号 （字母是4个：g， i， sh， t）."},
+   {"q":"在代币化之前， 文字处理机通常会做什么？","o":["清理和规范","Saralash","Tarjima","Xeshlash"],"a":0,"e":"首先将文本带到一个单一的视图中，然后分为多个标记."},
+   {"q":"<code>\"kitobxon kitob\".count(\"kitob\")</code> natijasi?","o":["2","1","0","3"],"a":0,"e":"部分作为一行出现2次 （也包括在图书馆内）."},
+   {"q":"简单的默认搜索算法最不复杂的是：","o":["O(n·m)","O(n + m)","O(log n)","O(n/m)"],"a":0,"e":"在每一个n − m + 1位置上，比较到m."},
+   {"q":"abab 的前置函数：","o":["0 0 1 2","0 1 2 3","0 0 0 1","0 1 0 1"],"a":0,"e":"aba → a, abab → ab."},
+   {"q":"什么是KMP算法的最大优势？","o":["Matnda orqaga qaytmaydi, O(n + m) kafolatlangan","完全不使用内存","将默认从右侧对比","同时查找多个默认文件"],"a":0,"e":"π-jadval tufayli har bir matn belgisi amortizatsiya bo‘yicha O(1) marta ko‘riladi."},
+   {"q":"在Horspool移动表中，对于一个不存在的字符来说，它是多少？","o":["m (andoza uzunligi)","1","0","m − 1"],"a":0,"e":"这种符号不兼容  可以完全跳过默认."},
+   {"q":"如何在文本中同时查找1万个短语？","o":["RabinKarp （哈希集）","测试一个简单的算法10，000次","Pufakchali saralash","Ikkilik qidiruv"],"a":0,"e":"Har bir oyna xeshi andoza xeshlari to‘plamidan O(1) da qidiriladi."},
+   {"q":"什么是反向指数？","o":["每个单词的文件列表","逆读文字","Andozaning π-jadvali","反排序行列"],"a":0,"e":"搜索引擎可以从索引中快速找到答案."},
+   {"q":"Nima uchun sikl ichida <code>s = s + b</code> sekin?","o":["行不变  每次复制新行","Python 不知道如何添加","行长限制为 255","不支持 Unicode 字符"],"a":0,"e":"Jami O(n²) nusxalash; <code>\"\".join()</code> — O(n)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="复习题" data-sub="问答">
+  <h2>复习题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>一行是什么？请用一个例子来解释索引和切线的概念.</summary><p>字符的排序顺序.索引字符的位置 （从 0）： <code>"kitob"[0]</code> = k.截面部分行： <code>"kitoblar"[:5]</code> = 书.</p></details>
+    <details class="qa"><summary>什么是点位码和UTF-8的区别？</summary><p>符号点是Unicode表中的一个字符的数字 （例如， U+2018）. UTF-8 是将这个数字编码为14字节的方式.</p></details>
+    <details class="qa"><summary>为什么要在搜索之前对中文文字进行规范化？</summary><p>写出异词时使用不同的符号 （' ʻ ʻ ʼ ʼ），字母是大小的. 如果不规范化，同一个单词被认为是不同行，并导致搜索/计算错误.</p></details>
+    <details class="qa"><summary>分行搜索和全字搜索有什么区别？</summary><p>部分行可以在任何位置找到 （ot → otam， sotib）. 全文搜索将整个文字分解为代码并对每个代码进行完全的默认比较.</p></details>
+    <details class="qa"><summary>如何构建反向索引，为什么要快？</summary><p>对于每个文档的每一个单词，字典将输入word → document numbers. 在查询中只需要从字典中引用一个 （平均为O（1））.</p></details>
+    <details class="qa"><summary>简单的算法是如何工作的，它最糟糕的情况是什么？</summary><p>Andoza har bir pozitsiyaga qo‘yilib, chapdan o‘ngga solishtiriladi; mos kelmaslikda 1 ga suriladi. Eng yomon holat — T = «aaa…ab», P = «a…ab»: O(n·m).</p></details>
+    <details class="qa"><summary>什么是前函数？</summary><p>π[i] 是P[0..i]中最长的前和后.</p></details>
+    <details class="qa"><summary>为什么 KMP 的复杂度为 O （（n + m）？</summary><p>π-jadval O(m) da tuziladi; qidiruvda matn ko‘rsatkichi faqat oldinga yuradi, q ning kamayishlari soni uning oshishlari sonidan oshmaydi — jami O(n).</p></details>
+    <details class="qa"><summary>霍斯普尔算法怎么可能根本看不到某些符号呢？</summary><p>在不匹配的情况下，如果最后一个字母的下方不是默认字符，则默认跳转到m位置 之间的字符不会被比较.</p></details>
+    <details class="qa"><summary>给出计算机语言学中标准搜索算法的3个应用.</summary><p>在语料库中找到对应词，反抄袭 （n字符匹配），在拼写检查器上搜索字典，在节目中找出被禁止的单词.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="自主学习" data-sub="任务">
+  <h2>自主学习</h2>
+  <p>科目课程中的独立教育主题： <b>在搜索引擎中检测和查找文本的算法</b> 编写一个你喜欢的Python程序，用至少3个英文文本来测试它，然后做一份简短的报告：算法概念，伪代码，复杂性，测试结果.</p>
+  <ol class="num-list">
+    <li>通过对两个文本进行规范化，计算出它们中共3个单词 （连续3个单词） 的比例.</li>
+    <li>根据对比率 （对比数） 将您选择的算法与原始算法的比较 .</li>
+  </ol>
+  <div class="w-variant" data-title="个人任务"><script type="application/json">
+  ["简单的算法：从书中的文本中找到给定的词汇，并将每一个字符与其周围的15个字符 （协和） 相结合.",
+   "KMP: matn va andoza kiritiladi; π-jadval, barcha pozitsiyalar va taqqoslashlar sonini chiqaring.",
+   "查看Horspool：显示一个跳转表，并列出搜索过程中所有跳跃的结果.",
+   "Rabin–Karp: sirpanuvchi xesh bilan andoza qidiring; kolliziyalar sonini alohida sanang.",
+   "小小的反抄袭：计算两个文本中共有3个单词的百分比 （雅卡尔系数）.",
+   "Teskari indeks: 5 ta matn (gazeta xabarlari) uchun indeks quring; ikki so‘zli so‘rovga (ikkala so‘z ham uchraydigan hujjatlar) javob bering.",
+   "句号规范化器：在文本中找到所有类型的句号，并将其统计到一个单一的格式.",
+   "根据单个字母的频率：sh，ch，u，g，在文本中最常见的10个字母.",
+   "禁止单词过器：用星号隐藏列表中的单词 （按字数）.",
+   "多种模式：通过 Rabindranath Tagore 的想法，在文本中找到 20 个基准标题，然后计算每一个的数量.",
+   "在同一个1万字符的文字中，比较Navigate，CMP和Horspool，并列出对应数.",
+   "搜索系统：根据查询词数对文件进行排名 （最符合的文件先选）."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
+  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>该应用程序运行无故障并在所有测试中提供正确的结果</td><td>2</td></tr>
+    <tr><td>文本正常化 （字母符号，注册表，空格）</td><td>1</td></tr>
+    <tr><td>伪代码和复杂度值是正确的</td><td>1</td></tr>
+    <tr><td>报告：测试表，与原始算法对比，结论</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="小结" data-sub="总结">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>字母表格</b>索引式，不变的字符序列;符号是一个Unicode代码点.</div>
+    <div><b>标准化</b>在乌兹别克文中，必须使用：注册表，字母 （' ʻ ʻ ʼ），空格.</div>
+    <div><b>输送机</b>清除 → 规范化 → 代码化 → 分析.</div>
+    <div><b>一词≠部分行</b>词搜索是以代码为标的; 搜索引擎反向索引.</div>
+    <div><b>Naiv</b>Oddiy, lekin eng yomon holatda O(n·m).</div>
+    <div><b>KMP</b>π-jadval, matnda orqaga qaytmaslik, O(n + m).</div>
+    <div><b>霍斯波尔</b>在自然语言中，从右转到右是非常快的.</div>
+    <div><b>拉宾卡尔普</b>的哈希是针对许多默认和反抄袭.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你的本课成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有章节，完成练习和任务。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><small>← 上一个课</small><b>第12讲 有效的排序算法.结合和快速排序方法</b></a><a class="next" href="14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><small>下一个课 →</small><b>第14讲 常规表达式，边框自动化和词分析算法</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"算法理论"学科课程 （AN1106） · 安迪жан州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'al26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'al26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('al26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('al26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'章节'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个章节'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'测试','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一页'); var nextBtn=el('button','btn sm primary','下一页 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'结果':'下一页 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'测试'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'优秀！你已经很好地掌握了本主题。':p>=71?'成绩不错。回顾一下你答错的题目。':p>=56?'及格。请再读一遍本主题。':'请重新阅读本主题，然后再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'正确 / 错误','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'正确/错误'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 再来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'匹配','配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'匹配'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连对：<b>'+streak+'</b></span><span>最佳：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面导览','点击各个圆点进行了解');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','查找你的题目');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题目 — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 号：按列表循环，对应第 '+(k+1)+' 题。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','已完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'已完成'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读章节</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实践步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手完成</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 查看结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'已完成')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'已完成'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>
