@@ -308,17 +308,6 @@
     }
     document.body.appendChild(el("div", { "class": "ks-suv", "aria-hidden": "true" }));
 
-    if (!ichki) { // bosh sahifa (index.html) o'z tugmalariga ega — faqat til tanlash
-      if ((SAYT.tillar || []).length < 2) { return; }
-      var tp = el("nav", { "class": "ks-panel", "aria-label": t("til") });
-      var th = "<span class='ks-til'>";
-      [["uz", "UZ"], ["en", "EN"], ["ru", "RU"], ["zh", "中文"]].forEach(function (x) {
-        th += "<a href='" + tilManzil(x[0]) + "' hreflang='" + x[0] + "'" + (x[0] === TIL ? " aria-current='true'" : "") + ">" + x[1] + "</a>";
-      });
-      tp.innerHTML = th + "</span>";
-      document.body.appendChild(tp);
-      return;
-    }
 
     var p = el("nav", { "class": "ks-panel", "aria-label": t("panel") });
     var vid = DARS && SAYT.videolar[DARS.kalit];
@@ -335,7 +324,7 @@
         "<a href='#' data-dt='en'" + (DT === "en" ? " aria-current='true'" : "") + ">EN</a><a href='#' data-dt='ru'" + (DT === "ru" ? " aria-current='true'" : "") + ">RU</a></span>";
     }
     if (vid) { h += "<a href='#' class='ks-yt' data-video='" + vid + "'>▶ " + t("video_dars") + "</a>"; }
-    if (darsRaqam) { h += "<a href='#' class='ks-vz' style='background:#5865f2;border-color:#5865f2'>" + t("vz_btn") + "</a>"; }
+    if (darsRaqam || !ichki) { h += "<a href='#' class='ks-vz' style='background:#5865f2;border-color:#5865f2'>" + t("vz_btn") + "</a>"; }
     // PDF: ../pdf/<m|a|l><NN>.pdf (_pdf/pdf_qurish.py yaratadi)
     var pdfIldiz = ildiz + (TIL !== "uz" ? "../" : "");  // PDF faqat o‘zbekcha: til sahifalarida asosiy pdf/ papkaga
     var pdfId = DARS ? (DARS.kalit.charAt(0) + ("0" + DARS.raqam).slice(-2)) : "";
@@ -345,7 +334,7 @@
       h += "<a class='ks-pdf' href='" + pdfIldiz + "pdf/" + pdfId + ".pdf' target='_blank' rel='noopener' title='PDF ko‘rish'>" + PDF_IK + " PDF</a>";
       h += "<a class='ks-pdf' href='" + pdfIldiz + "pdf/" + pdfId + ".pdf' download title='PDF yuklab olish' aria-label='PDF yuklab olish'>" + YUK_IK + "</a>";
     }
-    h += "<a href='" + ildiz + "index.html'>" + t("kurs") + "</a>";
+    if (ichki) { h += "<a href='" + ildiz + "index.html'>" + t("kurs") + "</a>"; }
     h += "<a href='" + SAYT.youtube + "' target='_blank' rel='noopener'>YouTube</a>";
     h += "<a href='" + SAYT.telegram + "' target='_blank' rel='noopener'>Telegram</a>";
     if (SAYT.discord) { h += "<a href='" + SAYT.discord + "' target='_blank' rel='noopener'>Discord</a>"; }
@@ -850,22 +839,22 @@
     uz: { taq: "Taqdimot rejimi (P)", full: "To‘liq ekran (F)", tema: "Yorug‘ / qorong‘i (T)", parda: "Ekranni yopish (B)", yordam: "Qisqa tugmalar (?)",
       old: "Oldingi slayd (←)", kel: "Keyingi slayd (→)", royxat: "Slaydlar ro‘yxati (G)", chiq: "Taqdimotdan chiqish (Esc)", katta: "Shriftni kattalashtirish (+)", kichik: "Shriftni kichraytirish (−)",
       slayd: "Slayd", kelDars: "Keyingi dars", pardaM: "Ekran vaqtincha yopilgan. Davom etish uchun istalgan tugmani bosing yoki ekranga teging.",
-      yopish: "Yopish", qisqa: "Qisqa tugmalar", bolimlar: "Bo‘limlar",
+      uy: "Bosh sahifa · eduhakimov.github.io", yopish: "Yopish", qisqa: "Qisqa tugmalar", bolimlar: "Bo‘limlar",
       q: [["← →", "Oldingi / keyingi bo‘lim (taqdimotda — slayd)"], ["PgUp PgDn", "Oldingi / keyingi slayd (pult)"], ["Home End", "Birinchi / oxirgi slayd"], ["P", "Taqdimot rejimi"], ["F", "To‘liq ekran"], ["T", "Yorug‘ / qorong‘i tema"], ["B", "Ekranni yopish (parda)"], ["G", "Slaydlar ro‘yxati"], ["+ −", "Shrift o‘lchami (taqdimotda)"], ["Esc", "Oynani yopish / taqdimotdan chiqish"], ["?", "Shu yordam oynasi"]] },
     en: { taq: "Presentation mode (P)", full: "Full screen (F)", tema: "Light / dark (T)", parda: "Blank screen (B)", yordam: "Keyboard shortcuts (?)",
       old: "Previous slide (←)", kel: "Next slide (→)", royxat: "Slide list (G)", chiq: "Exit presentation (Esc)", katta: "Larger text (+)", kichik: "Smaller text (−)",
       slayd: "Slide", kelDars: "Next lesson", pardaM: "The screen is blanked. Press any key or tap the screen to continue.",
-      yopish: "Close", qisqa: "Keyboard shortcuts", bolimlar: "Sections",
+      uy: "Home page · eduhakimov.github.io", yopish: "Close", qisqa: "Keyboard shortcuts", bolimlar: "Sections",
       q: [["← →", "Previous / next section (slide in presentation)"], ["PgUp PgDn", "Previous / next slide (clicker)"], ["Home End", "First / last slide"], ["P", "Presentation mode"], ["F", "Full screen"], ["T", "Light / dark theme"], ["B", "Blank screen"], ["G", "Slide list"], ["+ −", "Text size (in presentation)"], ["Esc", "Close window / exit presentation"], ["?", "This help window"]] },
     ru: { taq: "Режим презентации (P)", full: "Полный экран (F)", tema: "Светлая / тёмная (T)", parda: "Затемнить экран (B)", yordam: "Горячие клавиши (?)",
       old: "Предыдущий слайд (←)", kel: "Следующий слайд (→)", royxat: "Список слайдов (G)", chiq: "Выйти из презентации (Esc)", katta: "Крупнее текст (+)", kichik: "Мельче текст (−)",
       slayd: "Слайд", kelDars: "Следующий урок", pardaM: "Экран временно затемнён. Нажмите любую клавишу или коснитесь экрана, чтобы продолжить.",
-      yopish: "Закрыть", qisqa: "Горячие клавиши", bolimlar: "Разделы",
+      uy: "Главная страница · eduhakimov.github.io", yopish: "Закрыть", qisqa: "Горячие клавиши", bolimlar: "Разделы",
       q: [["← →", "Предыдущий / следующий раздел (в презентации — слайд)"], ["PgUp PgDn", "Предыдущий / следующий слайд (пульт)"], ["Home End", "Первый / последний слайд"], ["P", "Режим презентации"], ["F", "Полный экран"], ["T", "Светлая / тёмная тема"], ["B", "Затемнить экран"], ["G", "Список слайдов"], ["+ −", "Размер текста (в презентации)"], ["Esc", "Закрыть окно / выйти из презентации"], ["?", "Это окно справки"]] },
     zh: { taq: "演示模式 (P)", full: "全屏 (F)", tema: "浅色 / 深色 (T)", parda: "黑屏 (B)", yordam: "快捷键 (?)",
       old: "上一张 (←)", kel: "下一张 (→)", royxat: "幻灯片列表 (G)", chiq: "退出演示 (Esc)", katta: "放大文字 (+)", kichik: "缩小文字 (−)",
       slayd: "幻灯片", kelDars: "下一课", pardaM: "屏幕已暂时遮挡。按任意键或轻触屏幕继续。",
-      yopish: "关闭", qisqa: "快捷键", bolimlar: "章节",
+      uy: "主页 · eduhakimov.github.io", yopish: "关闭", qisqa: "快捷键", bolimlar: "章节",
       q: [["← →", "上一节 / 下一节（演示时为幻灯片）"], ["PgUp PgDn", "上一张 / 下一张（翻页笔）"], ["Home End", "第一张 / 最后一张"], ["P", "演示模式"], ["F", "全屏"], ["T", "浅色 / 深色主题"], ["B", "黑屏"], ["G", "幻灯片列表"], ["+ −", "文字大小（演示时）"], ["Esc", "关闭窗口 / 退出演示"], ["?", "本帮助窗口"]] }
   };
   var T = LUG[L] || LUG.uz;
@@ -883,12 +872,13 @@
     royxat: svg('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
     chiq: svg('<path d="M18 6 6 18M6 6l12 12"/>'),
     katta: svg('<path d="M4 18 9 6l5 12M5.8 14h6.4M17 8v6M14 11h6"/>'),
+    uy: svg('<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>'),
     kichik: svg('<path d="M4 18 9 6l5 12M5.8 14h6.4M14 11h6"/>')
   };
 
   var CSS =
     ".da-btn{position:relative}.da-btn svg{width:18px;height:18px}" +
-    "@media (max-width:640px){.topbar .da-yor,.topbar .da-fs{display:none}}" +
+    "@media (max-width:640px){.topbar .da-yor,.topbar .da-fs,.ix-top .da-yor,.ix-top .da-fs{display:none}}.ix-top{gap:10px}.ix-top .brand{min-width:0;flex:1 1 auto}.ix-top .brand>span:last-child{white-space:normal;overflow-wrap:anywhere;min-width:0}.ix-top a.da-btn,.da-suz a.da-btn{display:grid;place-items:center;text-decoration:none;color:inherit}.da-suz a.da-btn{color:#fff}" +
     ".topbar.da-tb>.icon-btn,.topbar.da-tb .actions>*{flex-shrink:0}.topbar.da-tb .brand{min-width:0;overflow:hidden}.topbar.da-tb .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}" +
     ".da-suz{position:fixed;top:12px;right:12px;z-index:70;display:flex;gap:6px}" +
     ".da-suz .da-btn{width:38px;height:38px;border-radius:11px;border:1px solid rgba(127,127,127,.35);background:rgba(20,22,30,.78);color:#fff;display:grid;place-items:center;cursor:pointer}" +
@@ -941,6 +931,30 @@
     var sl = [].slice.call(asos.querySelectorAll("section.sec"));
     if (sl.length < 2) { sl = [].filter.call(asos.querySelectorAll("section"), function (s) { return s.parentNode === asos; }); }
     sl = sl.filter(function (s) { return !sl.some(function (o) { return o !== s && o.contains(s); }); });
+    var BOSH = !/\/[123]_[^\/]+\/[^\/]*$/.test(decodeURIComponent(location.pathname)); // kurs bosh sahifasi (dars emas)
+    if (sl.length < 2 && BOSH) { // qo'lda yasalgan bosh sahifalar: bo'limlarni sarlavhalar bo'yicha avtomatik slaydlarga ajratamiz
+      var kont = document.querySelector(".ix, body > .wrap, body > .w");
+      if (kont) {
+        var gr = [], g = null;
+        [].slice.call(kont.children).forEach(function (ch) {
+          var tg = ch.tagName, c = ch.classList;
+          if (/^(SCRIPT|STYLE|FOOTER|NOSCRIPT)$/.test(tg) || c.contains("ix-top") || c.contains("foot2") || c.contains("huquq")) { return; }
+          var yangi = /^(H1|H2|HEADER)$/.test(tg) || c.contains("hub-hero") || c.contains("group-h") || c.contains("howto") ||
+            (tg === "SECTION" && !(g && g.bosh && /^(H2)$/.test(g.bosh.tagName)));
+          if (!g || yangi) { g = { bosh: ch, a: [] }; gr.push(g); }
+          g.a.push(ch);
+        });
+        if (gr.length >= 2) {
+          sl = gr.map(function (x) {
+            var w = el("section", "da-avto"); x.bosh.parentNode.insertBefore(w, x.bosh);
+            x.a.forEach(function (n) { w.appendChild(n); });
+            var h = w.querySelector("h1,h2,.group-h,h3"); if (h) { w.setAttribute("data-toc", h.textContent.replace(/\s+/g, " ").trim()); }
+            return w;
+          });
+          asos = kont;
+        }
+      }
+    }
     if (sl.length < 2) { return; }
     var hero = asos.querySelector("header.hero, .hero");
     if (hero && !sl.some(function (s) { return s.contains(hero) || hero.contains(s); }) && (hero.compareDocumentPosition(sl[0]) & 4)) { sl.unshift(hero); }
@@ -966,11 +980,19 @@
     var fsBor = !!(html.requestFullscreen || html.webkitRequestFullscreen);
 
     // ---- sahifa asboblar paneliga tugmalar (sahifada bor narsani takrorlamaymiz) ----
-    var joy = document.querySelector(".topbar .actions");
+    var joy = document.querySelector(".topbar .actions, .ix-top .actions");
+    if (!joy && document.querySelector(".ix-top")) { // eski bosh sahifa: tugmalar uchun joy yaratamiz
+      joy = el("div", "actions"); var it = document.querySelector(".ix-top");
+      var tb0 = document.getElementById("themeBtn"); if (tb0 && tb0.parentNode === it) { joy.appendChild(tb0); }
+      it.appendChild(joy); joy.style.cssText = "display:flex;gap:8px;flex:none";
+    }
     var qutiK = joy ? null : el("div", "da-suz");
     var cls = joy ? "icon-btn da-btn" : "da-btn";
     var bTaq = tugma(cls, "taq", T.taq), bFull = fsBor ? tugma(cls + " da-fs", "full", T.full) : null, bYor = tugma(cls + " da-yor", "yordam", T.yordam);
     var qoshiladi = [bTaq, bFull, bYor].filter(Boolean);
+    if (BOSH && !(joy && joy.querySelector("a[href*='eduhakimov.github.io/']"))) { // kurs bosh sahifasi: muallif saytiga "uy" tugmasi
+      var uy = el("a", cls, IK.uy); uy.href = "https://eduhakimov.github.io/"; uy.title = T.uy; uy.setAttribute("aria-label", T.uy); qoshiladi.unshift(uy);
+    }
     if (joy) {
       if (joy.parentNode && joy.parentNode.classList) { joy.parentNode.classList.add("da-tb"); }
       var oldin = temaBtn && temaBtn.parentNode === joy ? temaBtn : null;
