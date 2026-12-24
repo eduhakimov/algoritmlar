@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Algorithms for searching data Theory of algorithms</title>
-<meta name="description" content="In this talk, you'll learn about two basic search algorithms: linear search that looks at everything one by one and binary search that splits the search space in half with each step.">
+<title>Lecture 9. Data search algorithms — Theory of Algorithms</title>
+<meta name="description" content="You search for a contact in Telegram, a product on Uzum, a word in an electronic dictionary — a large share of a computer’s time goes into searching.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html">
 <meta name="theme-color" content="#101014">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "alg", "title": "Algorithms to search for data", "lead": "You're looking for a contact on Telegram, a product on Vine, a word in an electronic dictionary -- most of your computer time is spent searching. <b>to search</b> In this talk, you'll learn about two basic search algorithms: the all-in-one viewer <b>linear search</b> and each step divides the search area into two <b>binary search</b>In a million-word dictionary, one compares millions of times and the other only 20 times.", "duration": "2 academic hours (80 minutes)", "goals": ["you can clearly define the query (key, search field, result)", "you can describe the search algorithms by their characteristics (precondition, number of comparisons, best/worst/average)", "chiziqli qidiruvni Python’da yozib, uning O(n) murakkabligini asoslay olasiz", "You can write binary search iteratively and recursively to see how the boundaries (low, high, mid) move.", "ikkilik qidiruvning O(log n) samaradorligini hisoblab, berilgan masala uchun mos qidiruv usulini tanlay olasiz", "You can use the bisect module to search for words and prefixes in an organized dictionary"], "plan": ["Linear and binary search,", "Search algorithms and their main features", "Linear search algorithm and its principle of operation", "Binary search algorithm and its efficiency"], "file": "09_Malumotlarni_qidirish_algoritmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "alg", "title": "Data search algorithms", "lead": "You search for a contact in Telegram, a product on Uzum, a word in an electronic dictionary — a large share of a computer’s time goes into <b>searching</b>. In this lecture you will learn the two main search algorithms: <b>linear search</b>, which looks at everything one by one, and <b>binary search</b>, which halves the search area at every step. In a dictionary of a million words one makes a million comparisons and the other only 20 — you will see the difference with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["you can clearly define the query (key, search field, result)", "you can describe the search algorithms by their characteristics (precondition, number of comparisons, best/worst/average)", "you will be able to write linear search in Python and justify its O(n) complexity", "You can write binary search iteratively and recursively to see how the boundaries (low, high, mid) move.", "you will be able to calculate the O(log n) efficiency of binary search and choose a suitable search method for a given problem", "You can use the bisect module to search for words and prefixes in an organized dictionary"], "plan": ["Linear and binary search,", "Search algorithms and their main features", "Linear search algorithm and its principle of operation", "Binary search algorithm and its efficiency"], "file": "09_Malumotlarni_qidirish_algoritmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>The theory of algorithms</span></a>
-  <span class="crumb">/ Lesson of the lecture / Lecture 9</span>
+  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
+  <span class="crumb">/ Lecture / Lecture 9</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -641,18 +641,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture lesson · Algorithms · Python</span>
-  <h1>Algorithms to search for data</h1>
-  <p class="lead">You're looking for a contact on Telegram, a product on Vine, a word in an electronic dictionary -- most of your computer time is spent searching. <b>to search</b> In this talk, you'll learn about two basic search algorithms: the all-in-one viewer <b>linear search</b> and each step divides the search area into two <b>binary search</b>In a million-word dictionary, one compares millions of times and the other only 20 times.</p>
+  <span class="kicker">Lecture · Algorithms · Python</span>
+  <h1>Data search algorithms</h1>
+  <p class="lead">You search for a contact in Telegram, a product on Uzum, a word in an electronic dictionary — a large share of a computer’s time goes into <b>searching</b>. In this lecture you will learn the two main search algorithms: <b>linear search</b>, which looks at everything one by one, and <b>binary search</b>, which halves the search area at every step. In a dictionary of a million words one makes a million comparisons and the other only 20 — you will see the difference with your own eyes.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Report number nine</b></span>
+    <span class="chip">:ik-kitob: <b>Lecture 9</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">👾 <b>Visualizers</b> · In the Python browser</span>
-    <span class="chip">Divide by two and add</span>
+    <span class="chip">👾 <b>Visualizers</b> · Python in the browser</span>
+    <span class="chip">⚡ Halve it and find it</span>
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can clearly define the query (key, search field, result)</li><li>you can describe the search algorithms by their characteristics (precondition, number of comparisons, best/worst/average)</li><li>chiziqli qidiruvni Python’da yozib, uning O(n) murakkabligini asoslay olasiz</li><li>You can write binary search iteratively and recursively to see how the boundaries (low, high, mid) move.</li><li>ikkilik qidiruvning O(log n) samaradorligini hisoblab, berilgan masala uchun mos qidiruv usulini tanlay olasiz</li><li>You can use the bisect module to search for words and prefixes in an organized dictionary</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Linear and binary search,</li><li>Search algorithms and their main features</li><li>Linear search algorithm and its principle of operation</li><li>Binary search algorithm and its efficiency</li></ol></div></div><div class="pyto"><p>Binary search is a single, but <b>firmly</b> condition: data <b>ordered</b> In the unordered list, it just silently gives the wrong answer. No error message!</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can clearly define the query (key, search field, result)</li><li>you can describe the search algorithms by their characteristics (precondition, number of comparisons, best/worst/average)</li><li>you will be able to write linear search in Python and justify its O(n) complexity</li><li>You can write binary search iteratively and recursively to see how the boundaries (low, high, mid) move.</li><li>you will be able to calculate the O(log n) efficiency of binary search and choose a suitable search method for a given problem</li><li>You can use the bisect module to search for words and prefixes in an organized dictionary</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Linear and binary search,</li><li>Search algorithms and their main features</li><li>Linear search algorithm and its principle of operation</li><li>Binary search algorithm and its efficiency</li></ol></div></div><div class="pyto"><p>Binary search is a single, but <b>firmly</b> condition: data <b>ordered</b> In the unordered list, it just silently gives the wrong answer. No error message!</p></div></section>
 <div class="hook"><b class="q">Can you figure out the number from 1 to 100 in 7 questions?</b><p>Your friend counts, and you say 50? bigger. 75? smaller. 62?... <b>half of</b> Seven questions is always enough! If you ask 1, 2, 3, ... unfortunately, you would need 100 questions. These two strategies binary and linear search are the heroes of today's lesson. Try yourself in the game below.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -697,7 +697,7 @@ code{color:var(--accent)}
       <div class="m09-lives">❤❤❤❤❤❤❤</div>
       <div class="m09-big">I've thought about it!</div>
       <div class="m09-strip"></div>
-      <div class="m09-row"><input type="number" min="1" max="100" class="m09-in" aria-label="taxmin"><button class="btn sm primary m09-try" type="button">Estimated</button><button class="btn sm m09-bot" type="button">Let the bot play</button><button class="btn sm m09-new" type="button">New game</button></div>
+      <div class="m09-row"><input type="number" min="1" max="100" class="m09-in" aria-label="guess"><button class="btn sm primary m09-try" type="button">Estimated</button><button class="btn sm m09-bot" type="button">Let the bot play</button><button class="btn sm m09-new" type="button">New game</button></div>
       <div class="m09-hist"></div>
     </div>
   </div>
@@ -755,24 +755,24 @@ code{color:var(--accent)}
     <div class="feature"><div class="ic">1</div><h4>Sequential</h4><p>Linear search, barrier search. lists, linked lists, files, and text flow.</p></div>
     <div class="feature"><div class="ic">2</div><h4>Shortening the interval</h4><p>Binary, interpolational, exponential search -- sorted arrays.</p></div>
     <div class="feature"><div class="ic">3</div><h4>By tree</h4><p>Binary search tree, trie 6th paper and 9th lab.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>Hashing</h4><p>Address directly from the key: Python <code>dict is</code>, <code>set to</code> The 10th lecture.</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Hashing</h4><p>Address directly from the key: Python <code>dict</code>, <code>set</code> The 10th lecture.</p></div>
   </div>
-  <p>In addition to that, <b>in the graph</b> search (BFS, DFS report 7) and <b>default in the text</b> Today, we're going to look at two of the main methods on this list that are foundational.</p>
+  <p>Besides these, there is also searching <b>in a graph</b> (BFS, DFS — Lecture 7) and searching <b>for a pattern in text</b> (Lecture 13). Today we focus on their foundation — the two main methods for lists.</p>
 
   <div class="callout tip"><span class="ct">Algorithm selection rule</span><p>One-time searches and unsorted data <b>linear</b>Data that is searched frequently, with little variation once before <b>order of</b> (O ((n log n))), then every time <b>two</b> search (O(log n)). Just the question are? and no order needed <b>hashed</b> (set/dict) and</p></div>
 
   <div class="w-match" data-title="The situation and the most appropriate search mode"><script type="application/json">
-  [["Search for a word in an unsorted SMS once","Chiziqli qidiruv"],["Search for a translation in an alphabetically arranged 200,000 word dictionary","Ikkilik qidiruv"],["Spell checker: is the word in a dictionary? (does not matter)","Xesh-to‘plam (set)"],["All words beginning with kito (sorted list)","space between bisect and prefix"],["The shortest route between two stops in the metro","BFS (search by graph)"]]
+  [["Search for a word in an unsorted SMS once","Linear search"],["Search for a translation in an alphabetically arranged 200,000 word dictionary","Binary search"],["Spell checker: is the word in a dictionary? (does not matter)","Xesh-to‘plam (set)"],["All words beginning with kito (sorted list)","space between bisect and prefix"],["The shortest route between two stops in the metro","BFS (search by graph)"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Chiziqli qidiruv" data-sub="Topic 9.3">
+<section class="sec" data-toc="Linear search" data-sub="Topic 9.3">
   <h2>Linear search algorithm and its principle of operation</h2>
   <p class="lead-p">The simplest and most universal approach is to compare each element with a key, starting with the first one. if it matches, we stop and reposition; if it doesn't match until the last one, we cancel (−1).</p>
-<pre class="code"><span class="code-cap">the pseudo-code</span><span class="tk">the function</span> BIND ((A, x)):
-    <span class="tk">i = 0 to n − 1</span>:
-        <span class="tk">if</span> A[i] is equal to x: <span class="tk">to return</span> and      <span class="tc"># found</span>
-    <span class="tk">to return</span> −1                     <span class="tc"># not found</span></pre>
+<pre class="code"><span class="code-cap">psevdokod</span><span class="tk">funksiya</span> CHIZIQLI(A, x):
+    <span class="tk">i = 0 dan n − 1 gacha</span>:
+        <span class="tk">agar</span> A[i] = x: <span class="tk">qaytar</span> i      <span class="tc"># topildi</span>
+    <span class="tk">qaytar</span> −1                     <span class="tc"># topilmadi</span></pre>
   <div class="w-py" id="py-1" data-title="Linear search: counting comparisons" data-trace data-desc="Replace the key with alma, zamin and kompot, which doesn't exist in the dictionary, to see how the number of comparisons changes.">
   <script type="text/plain" class="kod">
 def chiziqli(royxat, x):
@@ -800,15 +800,16 @@ for kalit in ["non", "maktab", "zamin", "kompot"]:
 
   <h3>Searching with Barer (sentinel)</h3>
   <p>Each step in a simple cycle <b>two</b> There are two checks: list not complete? and found?. If we temporarily add x to the end of the list, it will be found without any need for a first check. In low-level languages (C, assembler), this provides significant acceleration; in Python, it is important as an idea.</p>
-<pre class="code"><span class="code-cap">barrier search</span><span class="tk">and def</span> <span class="tb">with barrier</span>(a , x): a.append(x)            <span class="tc"># barer</span>
-    i is <span class="tn">0</span>
-    <span class="tk">while:</span> where a[i] != x:       <span class="tc"># only one condition!</span>
+<pre class="code"><span class="code-cap">sentinel search</span><span class="tk">def</span> <span class="tb">barerli</span>(a, x):
+    a.append(x)            <span class="tc"># barer</span>
+    i = <span class="tn">0</span>
+    <span class="tk">while</span> a[i] != x:       <span class="tc"># faqat bitta shart!</span>
         i += <span class="tn">1</span>
-    a.pop()                <span class="tc"># remove the barrier</span>
-    <span class="tk">return</span> and <span class="tk">if not</span> and &lt; <span class="tb">and</span>(a) the <span class="tk">other ... else</span> -<span class="tn">1</span></pre>
+    a.pop()                <span class="tc"># barerni olib tashlaymiz</span>
+    <span class="tk">return</span> i <span class="tk">if</span> i &lt; <span class="tb">len</span>(a) <span class="tk">else</span> -<span class="tn">1</span></pre>
 
   <h3>Linear search in text</h3>
-  <p>In computational linguistics, linear search occurs at every step: finding all the places of a word in a text, creating a concordance (a word and its surrounding context). <code>in the</code>, <code>list.index()</code>, <code>str.find()</code>, <code>list.count()</code> It's a very linear search within its actions.</p>
+  <p>In computational linguistics, linear search occurs at every step: finding all the places of a word in a text, creating a concordance (a word and its surrounding context). <code>in</code>, <code>list.index()</code>, <code>str.find()</code>, <code>list.count()</code> It's a very linear search within its actions.</p>
   <div class="w-py" id="py-2" data-title="Concordance: the word and its context" data-trace data-stdin="kitob" data-desc="Search for other words: me, friend. Change the context width (k) to 2.">
   <script type="text/plain" class="kod">
 matn = ("Men kitob o‘qishni yaxshi ko‘raman. Do‘stim menga yangi kitob sovg‘a qildi. "
@@ -828,24 +829,25 @@ print("Jami:", topildi)
 
   <div class="w-quiz" data-title="Linear search queries"><script type="application/json">
   [{"q":"In a list of 10,000 elements, how many comparisons do you need to make in order to linearly search for the missing element?","o":["10 000","5 000","14","1"],"a":0,"e":"To confirm a missing item, all items are shown."},
-   {"q":"In Python <code>List of x</code> What is the search function doing?","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"for list <code>in the</code> It checks each string from the beginning. set/dict uses a hash."},
+   {"q":"In Python <code>x in royxat</code> What is the search function doing?","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"for list <code>in</code> It checks each string from the beginning. set/dict uses a hash."},
    {"q":"Why is a barrier (sentinel) put in?","o":["To uncheck Is the list over? in each step","To sort the list","To save memory","To switch to binary search"],"a":0,"e":"Since x must exist at the end, the loop only checks for is it found?."}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Ikkilik qidiruv" data-sub="Topic 9.4">
+<section class="sec" data-toc="Binary search" data-sub="Topic 9.4">
   <h2>Binary search algorithm and its efficiency</h2>
   <p class="lead-p">Sorted list <b>the middle</b> If x is less than , we don't need the right half to search for it; if it's more than , we just look at the left half.</p>
-<pre class="code"><span class="code-cap">the pseudo-code</span><span class="tk">the function</span> most commonly used commands:            <span class="tc"># A in ascending order</span>
-    low ← 0; high ← n − 1
-    <span class="tk">the current</span> low ≤ high: mid ← (low + high) div 2
-        <span class="tk">if</span> A[mid] = x: <span class="tk">to return</span> and mid
-        <span class="tk">otherwise , if</span> A[mid] &lt; x: low ← mid + 1      <span class="tc"># right half</span>
-        <span class="tk">otherwise</span>: high ← mid − 1     <span class="tc"># left half</span>
-    <span class="tk">to return</span> −1</pre>
+<pre class="code"><span class="code-cap">psevdokod</span><span class="tk">funksiya</span> IKKILIK(A, x):            <span class="tc"># A — o‘sish tartibida</span>
+    low ← 0;  high ← n − 1
+    <span class="tk">toki</span> low ≤ high:
+        mid ← (low + high) div 2
+        <span class="tk">agar</span> A[mid] = x: <span class="tk">qaytar</span> mid
+        <span class="tk">aks holda agar</span> A[mid] &lt; x: low ← mid + 1      <span class="tc"># o‘ng yarmi</span>
+        <span class="tk">aks holda</span>:              high ← mid − 1     <span class="tc"># chap yarmi</span>
+    <span class="tk">qaytar</span> −1</pre>
 
   <h3>Laboratory: search competition</h3>
-  <p>mini-language of 31 words in alphabetical order. <b>The Race</b> click: the top dashed search index moves from left to right, bottom binary search <code>low...high</code> The number of comparisons for each is counted. Try a word that doesn't exist in the dictionary.</p>
+  <p>mini-language of 31 words in alphabetical order. <b>The Race</b> click: the top dashed search index moves from left to right, bottom binary search <code>low…high</code> The number of comparisons for each is counted. Try a word that doesn't exist in the dictionary.</p>
   <div class="card" id="m09-r">
     <style>
       #m09-r .m09-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:10px 0 6px}
@@ -908,7 +910,7 @@ print("Jami:", topildi)
   </script>
 
   <h3>Iterative binary search in Python</h3>
-  <p>With the Step by step button <code>low low</code>, <code>high</code>, <code>and mid</code> And you can see how it changes. <code>high − low</code> It's about twice as small.</p>
+  <p>With the Step by step button <code>low</code>, <code>high</code>, <code>mid</code> And you can see how it changes. <code>high − low</code> It's about twice as small.</p>
   <div class="w-py" id="py-3" data-title="Binary search (iterative)" data-trace data-stdin="maktab" data-desc="Look up a word that doesn't exist in the dictionary (e.g., limon): when does the cycle stop?">
   <script type="text/plain" class="kod">
 lugat = ["anor", "bahor", "daftar", "gul", "ilm", "kitob", "lola",
@@ -934,16 +936,16 @@ print("Natija (indeks):", ikkilik(lugat, x))
   </script></div>
 
   <h3>Recursive option</h3>
-  <p>Binary search is recursive in nature: check the middle of the range; in the desired half <b>the same</b> search. key conditions found or spaced (<code>low low &gt; high</code>).</p>
-<pre class="code"><span class="code-cap">Recursion in report 8 + today ' s search</span><span class="tk">and def</span> <span class="tb">ikkilik_r</span>(a, x, low, high):
-    <span class="tk">if not</span> low low &gt; high:                       <span class="tc"># primary condition 1: not found</span>
+  <p>Binary search is recursive in nature: check the middle of the range; in the desired half <b>the same</b> search. key conditions found or spaced (<code>low &gt; high</code>).</p>
+<pre class="code"><span class="code-cap">Recursion from Lecture 8 + today’s search</span><span class="tk">def</span> <span class="tb">ikkilik_r</span>(a, x, low, high):
+    <span class="tk">if</span> low &gt; high:                       <span class="tc"># base case 1: not found</span>
         <span class="tk">return</span> -<span class="tn">1</span>
     mid = (low + high) // <span class="tn">2</span>
-    <span class="tk">if not</span> a[mid] == x:                      <span class="tc"># primary state 2: found</span>
-        <span class="tk">return</span> and mid
-    <span class="tk">if not</span> a[mid] &lt; x is:
-        <span class="tk">return</span> binary_r (a, x, mid) + <span class="tn">1</span>, high)
-    <span class="tk">return</span> binary_r{a, x, low, mid} is <span class="tn">1</span>)</pre>
+    <span class="tk">if</span> a[mid] == x:                      <span class="tc"># base case 2: found</span>
+        <span class="tk">return</span> mid
+    <span class="tk">if</span> a[mid] &lt; x:
+        <span class="tk">return</span> ikkilik_r(a, x, mid + <span class="tn">1</span>, high)
+    <span class="tk">return</span> ikkilik_r(a, x, low, mid - <span class="tn">1</span>)</pre>
 
   <h3>Why O ((log n)?</h3>
   <p>After each comparison, the search area is halved: n → n/2 → n/4 → ... → 1. <b>and k</b> times, where 2k ≈ n is <b>k ≈ log2 n</b>In fact, the worst case is log2 n + 1 comparison.</p>
@@ -976,7 +978,7 @@ print(f"Ikkilik taxminan {(t1 - t0) / max(t2 - t1, 1e-9):,.0f} baravar tez")
   </script></div>
 
   <h3>bisect module and prefix search</h3>
-  <p><code>bisect.bisect_left (a, x)</code> ordered <code>and</code> where da x can be placed without disrupting the order <b>leftmost</b> returns a binary search. is found if x occupies that position. Using this, the autocomplete <b>beginning with prefix</b> You can find the spaces between all words: they're right next to each other in a sorted dictionary!</p>
+  <p><code>bisect.bisect_left(a, x)</code> ordered <code>a</code> where da x can be placed without disrupting the order <b>leftmost</b> returns a binary search. is found if x occupies that position. Using this, the autocomplete <b>beginning with prefix</b> You can find the spaces between all words: they're right next to each other in a sorted dictionary!</p>
   <div class="w-py" id="py-5" data-title="Autocomplete: search by prefix" data-trace data-stdin="ki" data-desc="Try the prefixes ma, s, and qa. \uffff is one of the largest characters: the prefix +\uffff is larger than all words with these prefixes.">
   <script type="text/plain" class="kod">
 import bisect
@@ -1003,7 +1005,7 @@ print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Binary search in unsorted list</td><td>existing element not found</td><td>before <code>sorted()</code></td></tr>
     <tr><td><code>while low &lt; high</code> (= forgotten)</td><td>single-element interval is not checked</td><td><code>while low &lt;= high</code></td></tr>
-    <tr><td><code>low = mid</code> or <code>high = mid</code></td><td>infinite loop</td><td><code>mid + 1</code> / <code>mid - 1</code></td></tr>
+    <tr><td><code>low = mid</code> or <code>high = mid</code></td><td>infinite loop</td><td><code>mid + 1</code> / <code>mid − 1</code></td></tr>
     <tr><td><code>mid = (low + high) / 2</code></td><td>float index → TypeError</td><td><code>//</code> to be whole</td></tr>
     <tr><td>Return nothing when not found</td><td>None, then confusing errors</td><td>at the end <code>return -1</code></td></tr>
     <tr><td>Reorder before each query</td><td>O ((n log n) slower than linear</td><td>sort once, search many times</td></tr>
@@ -1049,8 +1051,8 @@ print(natija)
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
     <li>Search: List A and key x → index or −1.</li>
-    <li>Chiziqli: har qanday ro‘yxat, eng yomon n taqqoslash, O(n).</li>
-    <li>Ikkilik: faqat tartiblangan, har qadamda yarmi tashlanadi, O(log n); 1 million → 20 qadam.</li>
+    <li>Linear: any list, worst case n comparisons, O(n).</li>
+    <li>Binary: sorted lists only, half is discarded at every step, O(log n); 1 million → 20 steps.</li>
     <li>Boundaries: <code>while low &lt;= high</code>, <code>mid = (low + high) // 2</code>, <code>low = mid + 1</code>, <code>high = mid − 1</code>.</li>
     <li><code>bisect_left</code> Precompiled binary search; useful for finding prefix spaces.</li>
     <li>Multiple query → once sorted, binary; have? → set.</li>
@@ -1072,7 +1074,7 @@ print(natija)
 
 <section class="sec" data-toc="Code assignments" data-sub="Practice">
   <h2>Code assignments</h2>
-  <p class="lead-p"><code>input()</code> You can also write the name of your child without an invitation. <code>index()</code>, <code>in the</code>, <code>bisect from</code> Write the algorithm yourself (except for task 5).</p>
+  <p class="lead-p"><code>input()</code> You can also write the name of your child without an invitation. <code>index()</code>, <code>in</code>, <code>bisect</code> Write the algorithm yourself (except for task 5).</p>
 
   <div class="w-py" id="py-7" data-title="1 . Linear search" data-trace data-desc="Row 1 words, row 2 key. Subtract the index of the first occurrence of the key (from 0) or −1." data-stdin="non olma kitob olma uzum\nolma">
   <script type="text/plain" class="kod">
@@ -1171,7 +1173,7 @@ print(ong - chap)
 
   <div class="boss">
     <h3>Boss level: electronic dictionary Could not find, maybe...</h3>
-    <p>Row 1 n . In the next n rows <code>word translation</code> pairs (in no order). The last word you want to search for . Arrange the pairs by words and <b>binary search</b> If it does: <code>book → book</code>. Failure to find: <code>Could not be found. Probable: X</code>, where X is the first word that follows a search term (if there isn ' t any such word , then is the last word). <span class="xp">+ 50 of XP</span></p>
+    <p>Row 1 n . In the next n rows <code>so‘z tarjima</code> pairs (in no order). The last word you want to search for . Arrange the pairs by words and <b>binary search</b> If it does: <code>book → book</code>. Failure to find: <code>Topilmadi. Ehtimol: X</code>, where X is the first word that follows a search term (if there isn ' t any such word , then is the last word). <span class="xp">+ 50 of XP</span></p>
     <div class="w-py" id="py-12" data-title="Binary search dictionary" data-trace data-stdin="5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob" data-rows="14">
     <script type="text/plain" class="kod">
 n = int(input())
@@ -1211,7 +1213,7 @@ else:
   </div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
   [{"q":"What's the worst case time complexity of linear search?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"All n elements are displayed."},
@@ -1222,7 +1224,7 @@ else:
    {"q":"What's the advantage of linear search over both?","o":["Works with unordered data","Always faster","Kamroq kod yoziladi va O(log n)","Works with numbers only"],"a":0,"e":"The initial condition does not require it."},
    {"q":"In Binary Search <code>while low &lt; high</code> What happens if it's written down?","o":["The last one-element interval may not be checked","Infinite loop must occur","Nothing changes","IndexError chiqadi"],"a":0,"e":"low = high bo‘lgan holat o‘tkazib yuboriladi."},
    {"q":"A standard module that performs binary search on a sorted list in Python?","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left, bisect_right, insort."},
-   {"q":"What search does the Sentinel method apply to?","o":["Chiziqli qidiruv","Ikkilik qidiruv","BFS","Xeshlash"],"a":0,"e":"By putting a key at the end of the list, you avoid checking the boundary in the loop."},
+   {"q":"What search does the Sentinel method apply to?","o":["Linear search","Binary search","BFS","Xeshlash"],"a":0,"e":"By putting a key at the end of the list, you avoid checking the boundary in the loop."},
    {"q":"A 100,000-word dictionary is searched a million times per day.","o":["Binary search (or hash) every time you sort","Linear search every time","Sort before each query","Reverse the dictionary"],"a":0,"e":"The order is paid once, for ~17 comparisons per request."}]
   </script></div>
 </section>
@@ -1233,12 +1235,12 @@ else:
     <details class="qa"><summary>How do we ask the question of search?</summary><p>A dataset and key are given; it determines if an element matches the key, and where .</p></details>
     <details class="qa"><summary>What are the characteristics of search algorithms that compare?</summary><p>The initial condition, the output type, time complexity (best/worst/average), additional memory, cost when data changes.</p></details>
     <details class="qa"><summary>What types of search methods are there?</summary><p>Sequential (linear, barred), space-sharing (binary, interpolated), tree searching, hashing, graph searching, and text searching by default.</p></details>
-    <details class="qa"><summary>How does linear search work, and how complex is it?</summary><p>Elementlar boshidan birma-bir kalit bilan solishtiriladi. Eng yaxshi — 1, o‘rtacha — (n+1)/2, eng yomon — n taqqoslash: O(n).</p></details>
+    <details class="qa"><summary>How does linear search work, and how complex is it?</summary><p>Elements are compared with the key one by one from the start. Best case — 1, average — (n+1)/2, worst — n comparisons: O(n).</p></details>
     <details class="qa"><summary>What's the idea behind the sentinel method?</summary><p>The key is placed at the end of the list it's sure to be found, so in a loop is the list complete? there's no need to check; if the index found is n, then the element isn't.</p></details>
     <details class="qa"><summary>Explain the binary search algorithm step by step.</summary><p>low = 0, high = n − 1. if low ≤ high: mid = (low + high) // 2; A[mid] = x, then is found; A[mid] &lt; If x is low = mid + 1; otherwise high = mid − 1.</p></details>
     <details class="qa"><summary>Why is binary search O ((log n)?</summary><p>After each comparison, the search area is reduced by a factor of 2; to reduce n to 1, you need log2n times.</p></details>
-    <details class="qa"><summary>What are typical mistakes in binary search?</summary><p>Unordered list; <code>low low &lt; high</code> sharti; <code>low = mid</code> (infinite cycle); <code>/</code> instead of <code>//</code> not used; no return if it is not found.</p></details>
-    <details class="qa"><summary>Explain how bisect can help you find prefixes.</summary><p><code>bisect_left (a, x)</code> The leftmost place where you can insert x (with binary search). Words with prefixes will appear consecutively in a sorted dictionary: space <code>[bisect_left(a, p), bisect_left(a, p + "\uffff"))</code>.</p></details>
+    <details class="qa"><summary>What are typical mistakes in binary search?</summary><p>Unordered list; <code>low &lt; high</code> sharti; <code>low = mid</code> (infinite cycle); <code>/</code> instead of <code>//</code> not used; no return if it is not found.</p></details>
+    <details class="qa"><summary>Explain how bisect can help you find prefixes.</summary><p><code>bisect_left(a, x)</code> The leftmost place where you can insert x (with binary search). Words with prefixes will appear consecutively in a sorted dictionary: space <code>[bisect_left(a, p), bisect_left(a, p + "\uffff"))</code>.</p></details>
     <details class="qa"><summary>When do you choose linear, and when binary?</summary><p>A small or unordered, one-time search linear. Large, low-variable and frequently requested data binary in a single order. If you don't need an order, use hash (set/dict).</p></details>
   </div>
 </section>
@@ -1268,8 +1270,8 @@ else:
   <div class="takeaways">
     <div><b>Search issue</b>List + key → index or −1.</div>
     <div><b>Features of</b>The initial condition is the number of comparisons, best/worst/average, memory.</div>
-    <div><b>Chiziqli</b>Universal, O(n); o‘rtacha (n+1)/2 taqqoslash; barer bilan bitta shart.</div>
-    <div><b>Ikkilik</b>Faqat tartiblangan; har qadamda yarmi tashlanadi; O(log n).</div>
+    <div><b>Linear</b>Universal, O(n); (n+1)/2 comparisons on average; with a sentinel, only one condition.</div>
+    <div><b>Binary</b>Sorted only; half is discarded at every step; O(log n).</div>
     <div><b>Numbers</b>One thousand → ten, one million → twenty, one billion → thirty steps.</div>
     <div><b>Boundaries</b>low ≤ high, mid = (low+high) /2, mid ± 1.</div>
     <div><b>bisect from</b>Binary search is enabled; prefix space autocomplete.</div>
@@ -1285,8 +1287,8 @@ else:
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"><small>← Previous lesson</small><b>Paper 8: Recursive algorithms and their applications</b></a><a class="next" href="10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"><small>Next class →</small><b>Lecture 10 - Algorithms for indexing and working with electronic dictionaries</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the theory of algorithms (AN1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"><small>← Previous lesson</small><b>Lecture 8. Recursive algorithms and their applications</b></a><a class="next" href="10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"><small>Next lesson →</small><b>Lecture 10. Hashing and algorithms for working with electronic dictionaries</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Theory of Algorithms” course syllabus (AN1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

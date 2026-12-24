@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Laboratory work 21. development of an algorithm for the linguistic analysis of text. separation, sorting and simple morphological analysis of words The theory of algorithms</title>
-<meta name="description" content="Final! Everything you've learned in the course - tokenization, vocabulary, sorting, search, regular expressions, recursive thinking - is now integrated into a single linguistic analysis conveyor that can break down Uzbek text into words, sort them by alphabetical order and then use it to analyze what's going on in our books.">
+<title>Lab work 21. Building a text linguistic analysis algorithm. Splitting and sorting words and simple morphological analysis — Theory of Algorithms</title>
+<meta name="description" content="The final! Everything you have learned during the course — tokenization, dictionaries (hash tables), sorting, searching, regular expressions, recursive thinking — comes together today in one linguistic analysis pipeline.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html">
 <meta name="theme-color" content="#101014">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "alg", "title": "Developing an algorithm for linguistic analysis of text, including separation, sorting and simple morphological analysis", "lead": "Final! Everything we learned in the course tokenization, vocabulary (slash-table), sorting, search, regular expressions, recursive thinking today is one <b>linguistic analytical conveyor</b>You can use a tool that breaks up the Uzbek text into words, and then you have to sort them out. <b>the Uzbek alphabet</b> You'll write a program that sorts the words in our books and finds the book itself from the word \"book\".", "duration": "2 academic hours (80 minutes)", "goals": ["you can design a language analysis algorithm by separating the text into stages (conveyor)", "you can create a frequency dictionary, remove stop words and identify keywords in the text", "You can write a key function that sorts words in alphabetical order (o, g, sh, ch separate letters)", "You can create a simple morphological analyzer (stemmer) based on rules and vocabulary, taking into account the agglutinative structure of Uzbek", "analyze algorithmic errors (excessive and insufficient cuts) to protect the final draft"], "plan": ["Creating an algorithm for linguistic analysis of text", "Separation, sorting and simple morphological analysis of words"], "file": "21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "alg", "title": "Building a text linguistic analysis algorithm. Splitting and sorting words and simple morphological analysis", "lead": "The final! Everything you have learned during the course — tokenization, dictionaries (hash tables), sorting, searching, regular expressions, recursive thinking — comes together today in one <b>linguistic analysis pipeline</b>. You will write a program that splits Uzbek text into words, sorts them in <b>Uzbek alphabetical</b> order and finds the stem «kitob» in the word «kitoblarimizda».", "duration": "2 academic hours (80 minutes)", "goals": ["you can design a language analysis algorithm by separating the text into stages (conveyor)", "you can create a frequency dictionary, remove stop words and identify keywords in the text", "You can write a key function that sorts words in alphabetical order (o, g, sh, ch separate letters)", "You can create a simple morphological analyzer (stemmer) based on rules and vocabulary, taking into account the agglutinative structure of Uzbek", "analyze algorithmic errors (excessive and insufficient cuts) to protect the final draft"], "plan": ["Creating an algorithm for linguistic analysis of text", "Separation, sorting and simple morphological analysis of words"], "file": "21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>The theory of algorithms</span></a>
-  <span class="crumb">/ Laboratory work / Laboratory work 21</span>
+  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
+  <span class="crumb">/ Lab work / Lab work 21</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -642,13 +642,13 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · Algorithms · Python</span>
-  <h1 class="uzun">Developing an algorithm for linguistic analysis of text, including separation, sorting and simple morphological analysis</h1>
-  <p class="lead">Final! Everything we learned in the course tokenization, vocabulary (slash-table), sorting, search, regular expressions, recursive thinking today is one <b>linguistic analytical conveyor</b>You can use a tool that breaks up the Uzbek text into words, and then you have to sort them out. <b>the Uzbek alphabet</b> You'll write a program that sorts the words in our books and finds the book itself from the word "book".</p>
+  <h1 class="uzun">Building a text linguistic analysis algorithm. Splitting and sorting words and simple morphological analysis</h1>
+  <p class="lead">The final! Everything you have learned during the course — tokenization, dictionaries (hash tables), sorting, searching, regular expressions, recursive thinking — comes together today in one <b>linguistic analysis pipeline</b>. You will write a program that splits Uzbek text into words, sorts them in <b>Uzbek alphabetical</b> order and finds the stem «kitob» in the word «kitoblarimizda».</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Laboratory work 21</b></span>
+    <span class="chip">:ik-kitob: <b>Lab work 21</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">👾 <b>Visualizers</b> · In the Python browser</span>
-    <span class="chip">Final boss: understand the text</span>
+    <span class="chip">👾 <b>Visualizers</b> · Python in the browser</span>
+    <span class="chip">⚡ Final boss: understand the text</span>
   </div>
   <div class="num">21</div>
 </header>
@@ -661,7 +661,7 @@ code{color:var(--accent)}
   [
    {"t":"Linguistic analytical pipeline (NLP)","d":"The steps that are applied sequentially to the text: normalization → tokenization → separation into sentences → stop words → morphology → frequency → sorting → report."},
    {"t":"Chastota lug‘ati","d":"So‘z → necha marta uchragani. Python’da <code>dict</code> (xesh-jadval) bilan O(n) da tuziladi."},
-   {"t":"Stop-so‘zlar","d":"Words that are very common but don't carry meaning: and, with, for, this, also... are excluded when searching keywords."},
+   {"t":"Stop words","d":"Words that are very common but don't carry meaning: and, with, for, this, also... are excluded when searching keywords."},
    {"t":"The lexical variety (TTR)","d":"Type-Token Ratio = noyob so‘zshakllar soni / jami tokenlar soni. 1 ga yaqin — so‘zlar kam takrorlanadi."},
    {"t":"Agglyutinativ til","d":"A language that is made by adding sequential additions to the word itself: Uzbek, Turkish, Kazakh, Finnish, Korean."},
    {"t":"Stem or root","d":"The main part of the word without adjectives: books-as-us → <b>book</b>."},
@@ -672,7 +672,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Procedure" data-sub="Laboratory">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">🎯 Aim of the work</h4><p>Creating a comprehensive algorithm (conveyor) for linguistic analysis of the text in Uzbek: separation of words, compilation of frequency vocabulary, sorting of words according to the Uzbek alphabet, simple morphological analysis based on rules and dictionary; production of a text report based on the results and assessment of limitations of the algorithm.</p></div>
@@ -688,13 +688,13 @@ code{color:var(--accent)}
   </ol>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>Additions to the name in Uzbek <b>strictly</b> is added: <b>square + (multiple) + (equal) + (similar)</b>. A morphological analyst will use the word <b>in reverse order</b> starts at the end and ends with : first is singular, then possessive, then plural.</p>
   <figure class="fig">
     <svg viewBox="0 0 640 150" role="img" aria-label="morphemes of the word in our books">
       <rect x="20" y="30" width="180" height="56" rx="4" fill="rgba(255,236,39,.18)" stroke="#FFEC27" stroke-width="3"></rect>
-      <text x="110" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">kitob</text>
+      <text x="110" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">book</text>
       <rect x="210" y="30" width="120" height="56" rx="4" fill="rgba(52,211,153,.18)" stroke="#34D399" stroke-width="3"></rect>
       <text x="270" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">lar</text>
       <rect x="340" y="30" width="150" height="56" rx="4" fill="rgba(41,173,255,.18)" stroke="#29ADFF" stroke-width="3"></rect>
@@ -711,14 +711,14 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">Table 21.1: Additions known to our analyst (in horses)</div>
   <table><thead><tr><th>Group</th><th>Extra</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
-    <tr><td>Plural</td><td>- years</td><td>ko‘plik</td><td>book<b>and the</b></td></tr>
+    <tr><td>Plural</td><td>- years</td><td>plural</td><td>book<b>and the</b></td></tr>
     <tr><td rowspan="5">Egalik</td><td>and</td><td>1 person unit (mine)</td><td>book<b>and im</b></td></tr>
     <tr><td>-ing</td><td>2 person unit (of you)</td><td>book<b>and in</b></td></tr>
     <tr><td>- i / s</td><td>Person 3 (his or their)</td><td>book<b>and</b>, child<b>and</b></td></tr>
     <tr><td>- our</td><td>1-person plural (our)</td><td>book<b>and our</b></td></tr>
     <tr><td>- your</td><td>2-person plural (yours)</td><td>book<b>the inside</b></td></tr>
     <tr><td rowspan="5">We agree</td><td>of the</td><td>the turntable (whose?)</td><td>book<b>of the</b></td></tr>
-    <tr><td>- of</td><td>tushum (kimni? nimani?)</td><td>book<b>and</b></td></tr>
+    <tr><td>- of</td><td>accusative (whom? what?)</td><td>book<b>and</b></td></tr>
     <tr><td>- to (-ka, -ka)</td><td>direction (to whom? where?)</td><td>school<b>and</b>, request<b>and</b>, rural<b>and</b></td></tr>
     <tr><td>and</td><td>place-pays (where?)</td><td>school<b>in the</b></td></tr>
     <tr><td>- from</td><td>exit (from where?)</td><td>school<b>from</b></td></tr>
@@ -824,17 +824,21 @@ code{color:var(--accent)}
   <div class="callout tip"><b>Observe on the conveyor:</b> 1) How did plural (with a simple apostrophe) change in step 1? 2) Which words were outlined in step 4? 3) Which words became ? in step 5 and why (not in the verb, verb, adjective...)? 4) Compare the two arrangements in step 7 which words changed their place?</div>
 
   <h3>General scheme of the algorithm (psevcode)</h3>
-  <pre class="code"><span class="code-cap">The text of the table</span>1. text is ← NORMALLASH (text)                 <span class="tc"># apostrophes and spaces</span>
-2. tokens ← TOKENLASH (text) is the number of tokens             <span class="tc"># 18 lab: stateful tokenizer</span>
-3. g ← GAPLAR_SONI(text) 4. meaningful ← [t ∈ tokens: t STOP]   <span class="tc"># set O(1) check is</span>
-5. for each t ∈ meaningful: the root ← MORFOLOGICAL_TAHLIL (t)       <span class="tc"># from right to left, with a dictionary</span>
-       frequency[low] += 1               <span class="tc"># hash table</span>
-6. top ← SARALASH (((the number, the key = (−number, alphabet)) 7. dictionary ← TOP============= OUZAKS, the key = THE ALPHABET) 8. ACCOUNT ((g, tokens, the top, the dictionary)</pre>
+  <pre class="code"><span class="code-cap">MATN_TAHLILI(matn)</span>1. matn ← NORMALLASH(matn)                 <span class="tc"># apostroflar, bo‘sh joylar</span>
+2. tokenlar ← TOKENLASH(matn)             <span class="tc"># 18-lab: holatli tokenizator</span>
+3. g ← GAPLAR_SONI(matn)
+4. mazmunli ← [t ∈ tokenlar : t ∉ STOP]   <span class="tc"># to‘plam — O(1) tekshiruv</span>
+5. har bir t ∈ mazmunli uchun:
+       o‘zak ← MORFOLOGIK_TAHLIL(t)       <span class="tc"># o‘ngdan chapga, lug‘at bilan</span>
+       chastota[o‘zak] += 1               <span class="tc"># xesh-jadval</span>
+6. top ← SARALASH(chastota, kalit = (−soni, alifbo))
+7. lug‘at ← SARALASH(o‘zaklar, kalit = O‘ZBEK_ALIFBOSI)
+8. HISOBOT(g, tokenlar, top, lug‘at)</pre>
   <div class="table-wrap"><div class="cap">Table 21.2.Conveyor stages and their complexity (n characters, N tokens)</div>
   <table><thead><tr><th>Stage</th><th>Structure of data</th><th>Complexity</th><th>Lessons Learned</th></tr></thead><tbody>
     <tr><td>Normalization, tokenization and sentences</td><td>row, list</td><td>O (n)</td><td>18 and 20</td></tr>
-    <tr><td>Stop-so‘zlar</td><td>set of all</td><td>O (N)</td><td>8th lab</td></tr>
-    <tr><td>The morphological analysis</td><td>lists + collection</td><td>O ((N · A), number of additions to A</td><td>bugun</td></tr>
+    <tr><td>Stop words</td><td>set of all</td><td>O (N)</td><td>8th lab</td></tr>
+    <tr><td>Morphological analysis</td><td>lists + collection</td><td>O ((N · A), number of additions to A</td><td>today</td></tr>
     <tr><td>Frequency</td><td>dictionary (dict, hash table)</td><td>O (N)</td><td>14th floor</td></tr>
     <tr><td>Sorting</td><td>list + key function</td><td>O ((K log K)</td><td>1516-lab is</td></tr>
   </tbody></table></div>
@@ -842,9 +846,9 @@ code{color:var(--accent)}
   <h3>Sample assignment 1 . Frequency vocabulary and keywords</h3>
   <ol class="steps">
     <li><div class="st-title">Token + lower case</div><p>Book and Book to be one word <code>lower()</code> We're going to do it.</p></li>
-    <li><div class="st-title">Count by dictionary</div><p><code>sanoq[t] = sanoq.get(t, 0) + 1</code> — har bir token uchun O(1).</p></li>
-    <li><div class="st-title">Sort by Two Criteria</div><p><code>key=lambda s: (-number[s], s) is the number of</code>: decreases first numerically (minus sign!), equals alphabetically.</p></li>
-    <li><div class="st-title">Stop-so‘zlar</div><p>Compare the results with and without them The difference is huge!</p></li>
+    <li><div class="st-title">Count by dictionary</div><p><code>sanoq[t] = sanoq.get(t, 0) + 1</code> — O(1) for every token.</p></li>
+    <li><div class="st-title">Sort by Two Criteria</div><p><code>key=lambda s: (-sanoq[s], s)</code>: decreases first numerically (minus sign!), equals alphabetically.</p></li>
+    <li><div class="st-title">Stop words</div><p>Compare the results with and without them The difference is huge!</p></li>
   </ol>
   <div class="w-py" id="py-1" data-title="Sample 1: Frequencies and Keywords" data-stdin="Bu kitob juda qiziqarli. Bu kitob va bu muallif haqida ko‘p eshitganman. Kitob bilan do‘st bo‘ling!" data-trace data-desc="Watch how the number dictionary fills up in mode.">
   <script type="text/plain" class="kod">
@@ -879,7 +883,7 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"sorted() va o‘zbek alifbosi","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() belgilarning Unicode kodlarini solishtiradi. olma va o‘rik: birinchi harf bir xil, ikkinchisida «l» (108) &lt; «‘» (8216) — olma oldin. o‘rik va pista: birinchi harfning o‘zi hal qiladi — «o» &lt; «p».","more":"In the Uzbek alphabet, O follows Z: The correct order is apple, pistachio, spinach, oregano."},
    {"t":"Sorting by Cortege","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"Avval −soni: bilim (−3) birinchi; dars va kitob (−2) teng — ular alifbo bo‘yicha.","more":"The minus sign reverses the numeric key."},
-   {"t":"Rule stamping error","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"The result of the rule?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>know + im</code> That's not true!","why":"bilim uzak (knowledge + my was historically constructed, but is now one word).","more":"Solution dictionary: if the word itself is in a dictionary, it won't be cut."},
+   {"t":"Rule stamping error","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"The result of the rule?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> That's not true!","why":"bilim uzak (knowledge + my was historically constructed, but is now one word).","more":"Solution dictionary: if the word itself is in a dictionary, it won't be cut."},
    {"t":"Set and list speeds","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Which is faster?","o":["STOP_SET in t","STOP_LIST in t","bir xil","bog‘liq emas"],"a":0},"result":"<code>t in STOP_SET</code> — o‘rtacha O(1)","why":"In linear searches in the list (up to 200 comparisons), one reference on hashes in the collection.","more":"For a million tokens, the difference could be hundreds of times."}]
   </script></div>
 </section>
@@ -890,7 +894,7 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
 
   <h3>Sorting by Uzbek alphabet</h3>
   <p>The Uzbek Latin alphabet is: <b>A B D E F G H I J K L M N O P Q R S T U V X Y Z O G u Sh Ch Ng has been appointed</b> and the dot sign (ʼ). Notice: <b>D immediately after B</b> (no C) <b>o, g, sh, ch</b> is a separate letter, and it comes after the Z. So choy is from zebra <b>then</b> Python puts it before d.</p>
-  <div class="callout def"><b>The idea is the key function.</b> The Word <b>characters</b> We sort each letter in the alphabetical order: choy → [27, 13, 22] Python compares lists from left to right is exactly what we need! <code>sorted (key=key)</code>.</div>
+  <div class="callout def"><b>The idea is the key function.</b> The Word <b>characters</b> We sort each letter in the alphabetical order: choy → [27, 13, 22] Python compares lists from left to right is exactly what we need! <code>sorted(sozlar, key=kalit)</code>.</div>
   <div class="w-py" id="py-2" data-title="Sample 2: sort by Uzbek alphabet" data-stdin="choy olma o‘rik zebra shaftoli gilos g‘oz bodom daraxt" data-trace data-desc="Compare the two outcomes. Ng is represented as n + g for simplicity in this example.">
   <script type="text/plain" class="kod">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
@@ -952,12 +956,12 @@ print("«choy» kaliti:  ", kalit("choy"))
     </div>
     <div class="a21-row">
       <button class="btn sm a21-q" type="button">maktabingizga</button>
-      <button class="btn sm a21-q" type="button">o‘quvchilarning</button>
+      <button class="btn sm a21-q" type="button">of the students</button>
       <button class="btn sm a21-q" type="button">qishloqqa</button>
       <button class="btn sm a21-q" type="button">bilimni</button>
       <button class="btn sm a21-q" type="button">uyida</button>
-      <button class="btn sm a21-q" type="button">yaxshi</button>
-      <button class="btn sm a21-q" type="button">keldi</button>
+      <button class="btn sm a21-q" type="button">good</button>
+      <button class="btn sm a21-q" type="button">came</button>
     </div>
     <div class="a21-lv"><span>Level 1 is the highest level .</span><span>Level 2 is the ENERGY</span><span>Level 3 is a multiple of</span></div>
     <div class="a21-w"></div>
@@ -1019,8 +1023,8 @@ print("«choy» kaliti:  ", kalit("choy"))
   <h3>Model assignment 3 . Voicing based on the rule</h3>
   <ol class="steps">
     <li><div class="st-title">Three lists three levels</div><p><code>KELISHIK</code>, <code>EGALIK</code>, <code>KOPLIK</code>In each list, the long suffixes come first. This is especially important when the short suffix has an end: i si ends, so if i is checked before then bolasi → bolas + i will be left out.</p></li>
-    <li><div class="st-title">Maximum one additional at each level</div><p>As soon as we find a match , we cut and <code>the break</code> We move to the next level.</p></li>
-    <li><div class="st-title">Conditions of protection</div><p><code>can ((s, q)</code>: there should be at least 3 letters left; -ka only ends with kka, and -ka ends with qqa; a word ending in -chi does not have an i (student, worker).</p></li>
+    <li><div class="st-title">Maximum one additional at each level</div><p>As soon as we find a match , we cut and <code>break</code> We move to the next level.</p></li>
+    <li><div class="st-title">Conditions of protection</div><p><code>mumkin(s, q)</code>: there should be at least 3 letters left; -ka only ends with kka, and -ka ends with qqa; a word ending in -chi does not have an i (student, worker).</p></li>
     <li><div class="st-title">Constraints</div><p>at home (minus 2 letters) not cut <b>insufficient cutting</b> (under-stemming); knowledge, good cutting out <b>cutting excess</b> (Over-voicing) We'll fix that with a dictionary in the next example.</p></li>
   </ol>
   <div class="w-py" id="py-3" data-title="Example 3: Rule Stamp" data-stdin="kitoblarimizda bolalarning daftarini qishloqqa o‘quvchilari uyda bilim yaxshi" data-trace data-desc="Notice the last three words Where did the rule go wrong?">
@@ -1056,7 +1060,7 @@ for soz in input().split():
   </script></div>
 
   <h3>Sample assignment 4 - Analysis based on vocabulary</h3>
-  <p>Haqiqiy morfologik tahlilchilar <b>leksikon</b> (o‘zaklar lug‘ati) bilan ishlaydi. G‘oya: so‘zning o‘zi lug‘atda bo‘lsa — tayyor. Aks holda qo‘shimchalarni level bo‘yicha kesib boramiz va har kesishdan keyin «qolgan qism lug‘atdami?» deb so‘raymiz. Birinchi topilgan (eng uzun) o‘zak — javob. Hech biri topilmasa — so‘z noma’lum (<code>None</code>). Lug‘at — <code>set</code>, shuning uchun har bir tekshiruv O(1).</p>
+  <p>Real morphological analyzers work with a <b>lexicon</b> (a dictionary of stems). The idea: if the word itself is in the dictionary, we are done. Otherwise we cut off affixes level by level, and after each cut ask “is the remainder in the dictionary?”. The first (longest) stem found is the answer. If none is found, the word is unknown (<code>None</code>). The dictionary is a <code>set</code>, so each check is O(1).</p>
   <div class="w-py" id="py-4" data-title="Example 4: dictionary + additions" data-stdin="kitoblarimizda maktabingizga uyida bilimni yaxshi keldi qishloqqa" data-trace data-desc="Compare the rule with a stemmeri: at home, knowledge, well, how did it come?">
   <script type="text/plain" class="kod">
 KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
@@ -1089,8 +1093,8 @@ for soz in input().split():
   <div class="callout info"><b>What about in practice?</b> Modern systems combine both approaches: a large lexicon + rules for additions (often in the form of finite automata remember those in lab 20!) + statistical or neural models.</div>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
   <p class="lead-p">8 tasks each one is a single stage of the conveyor. You'll then combine them at Boss level, so it's recommended that you write each as a separate function. Tokenizer The rule in lab 18 (JOIN = <code>'`‘’ʻʼ-</code>).</p>
 
   <div class="w-py" id="py-5" data-title="Frequency: top-3" data-desc="Token the text (in lower case) and print out the 3 most common words as word: k. if equal, sorted() in alphabetical order." data-stdin="Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!">
@@ -1373,10 +1377,10 @@ for s in sorted(sanoq, key=kalit):
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>short before extra long: <code>["i", "si"]</code></td><td>children → bolas + i (there is a break)</td><td>from long to short: <code>["si", "i"]</code></td></tr>
-    <tr><td>after finding the level <code>the break</code> not available</td><td>one group can be ezaked by cutting out a few additional ones (there are no two consonants in the word)</td><td>at least one on each level</td></tr>
+    <tr><td>after finding the level <code>break</code> not available</td><td>one group can be ezaked by cutting out a few additional ones (there are no two consonants in the word)</td><td>at least one on each level</td></tr>
     <tr><td>start analysis from the left</td><td>cannot find attachments or the kernel is corrupted</td><td>from right to left: singular → singular → plural</td></tr>
-    <tr><td>list of stop words (<code>lists</code>) and</td><td>slowly in large text every check O ((k)</td><td><code>set to</code> O ((1))</td></tr>
-    <tr><td><code>sorted (sounds)</code> for Uzbek words</td><td>o, g, sh, ch in the wrong place</td><td><code>sorted (key=key)</code></td></tr>
+    <tr><td>list of stop words (<code>list</code>) and</td><td>slowly in large text every check O ((k)</td><td><code>set</code> O ((1))</td></tr>
+    <tr><td><code>sorted(sozlar)</code> for Uzbek words</td><td>o, g, sh, ch in the wrong place</td><td><code>sorted(sozlar, key=kalit)</code></td></tr>
     <tr><td>before the analysis <code>lower()</code> not to do</td><td>Books not found in the dictionary</td><td>converting tokens to lowercase</td></tr>
     <tr><td>abnormal dictionary search</td><td>student (') does not match student (ʻ) in the dictionary</td><td>normalization of the apostrophe before (18 lab)</td></tr>
   </tbody></table></div>
@@ -1428,7 +1432,14 @@ for soz in input().split():
       <li><b>The dictionary</b> A unique list of known Uzbeks in Uzbek alphabetical order.</li>
     </ol>
     <p><b>Output format (8 rows):</b></p>
-    <pre class="code">Phrases: 3 Tokens: 9 Unique word forms: 9 Lexical variety: 1.00 Meaningful words: 8 Known: 5/8 Top characters: language (3), mythology (1), wealth (1), we are proud of (1), mother (1) Characters (alphabet): mother, language, people</pre>
+    <pre class="code">Gaplar: 3
+Tokenlar: 9
+Noyob so‘zshakllar: 9
+Leksik xilma-xillik: 1.00
+Mazmunli so‘zlar: 8
+Tanilgan: 5/8
+Top o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)
+O‘zaklar (alifbo): ona, til, xalq</pre>
     <p>(For example, Language is a national treasure.</p>
     <div class="w-py" id="py-14" data-title="analyst of the Uzbek text" data-stdin="Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz." data-rows="22">
     <script type="text/plain" class="kod">
@@ -1624,7 +1635,7 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Conveyor</b>The complex analysis is a chain of simple functions: normalization → tokenization → stop → morphology → frequency → sort.</div>
-    <div><b>To‘g‘ri tuzilma</b>dict — sanash, set — tekshirish, list + key — saralash. Har biri o‘z ishida O(1) yoki O(n log n).</div>
+    <div><b>The right structure</b>dict for counting, set for checking, list + key for sorting. Each is O(1) or O(n log n) at its job.</div>
     <div><b>The Uzbek alphabet</b>o, g, sh, ch are separate letters; the key is sorted by function.</div>
     <div><b>Agglutination is</b>Subtract + multiple + possess + conjugate; analysis from right to left.</div>
     <div><b>Rule and Dictionary</b>The rule is simple, but it's misleading; the dictionary should be clear, but large.</div>
@@ -1641,8 +1652,8 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><small>← Previous lesson</small><b>Lab work 20 - Analyzing text using regular expressions to distinguish words, numbers, dates and characters</b></a><span class="ph"></span></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the theory of algorithms (AN1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><small>← Previous lesson</small><b>Lab work 20. Analyzing text with regular expressions. Separating words, numbers, dates and characters</b></a><span class="ph"></span></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Theory of Algorithms” course syllabus (AN1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

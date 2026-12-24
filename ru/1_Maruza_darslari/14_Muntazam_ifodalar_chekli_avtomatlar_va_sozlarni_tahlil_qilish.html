@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лекция 14. Регулярные выражения, граничные автоматы и алгоритмы анализа слов Теория алгоритмов</title>
-<meta name="description" content="Как телеграм-бот узнает номер телефона, дату или сумму в сообщении? Как проверяющий орфографию разделит слово на + лар + мы + да в наших книгах? Ответ: два мощных инструмента - регулярные выражения (regex) и автоматические фиксирующие устройства.">
+<title>Лекция 14. Регулярные выражения, конечные автоматы и алгоритмы разбора слов — Теория алгоритмов</title>
+<meta name="description" content="Как Telegram-бот «выхватывает» из вашего сообщения номер телефона, дату или сумму? Как проверка орфографии разбивает слово «kitoblarimizda» на «kitob + lar + imiz + da»? Ответ — два мощных инструмента: регулярные выражения (regex) и конечные автоматы.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html">
 <meta name="theme-color" content="#101014">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "alg", "title": "Регулярные выражения, граничные автоматы и алгоритмы анализа слов", "lead": "Как телеграм-бот узнает номер телефона, дату или сумму от вашего сообщения? Как проверяющий орфографию в наших книгах разделяет слово на + книги + мы + да? Ответ: два мощных инструмента: <b>регулярные выражения</b> (регех) и <b>автоматы с косяками</b>Сегодня вы увидите, что они - две стороны одного танга: внутри каждого регулярного выражения работает маленькая машина автомат.", "duration": "2 академических часа (80 минут)", "goals": ["С помощью основных элементов регулярного выражения (классы символов, квантификаторы, ангары, группы) вы можете различать слово, число, дату и номер телефона из текста.", "Вы можете использовать функции findall, search, fullmatch, sub, split в модуле re Python", "Вы можете прочитать и нарисовать диаграмму состояния, описывая автоматов с конечным числом в виде пятерки (Q, Σ, δ, q0, F).", "Вы можете написать алгоритм работы автомата с детерминированной границей в Python (с помощью языка)", "Вы можете объяснить взаимосвязь между регулярным выражением и граничной автоматикой (теорема Клин)", "Вы можете разделить узбекские слова на морфемы с помощью регулярных выражений и автоматов, чтобы проверить порядок прибавлений"], "plan": ["Регулярные выражения и их роль в обработке текста", "Граничные автоматы и принцип их работы", "Анализ слов с помощью регулярных выражений и автоматов"], "file": "14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "alg", "title": "Регулярные выражения, конечные автоматы и алгоритмы разбора слов", "lead": "Как Telegram-бот «выхватывает» из вашего сообщения номер телефона, дату или сумму? Как проверка орфографии разбивает слово «kitoblarimizda» на «kitob + lar + imiz + da»? Ответ — два мощных инструмента: <b>регулярные выражения</b> (regex) и <b>конечные автоматы</b>. Сегодня вы увидите, что это две стороны одной медали: внутри каждого регулярного выражения работает маленький «аркадный автомат» — конечный автомат.", "duration": "2 академических часа (80 минут)", "goals": ["С помощью основных элементов регулярного выражения (классы символов, квантификаторы, ангары, группы) вы можете различать слово, число, дату и номер телефона из текста.", "Вы можете использовать функции findall, search, fullmatch, sub, split в модуле re Python", "Вы можете прочитать и нарисовать диаграмму состояния, описывая автоматов с конечным числом в виде пятерки (Q, Σ, δ, q0, F).", "Вы можете написать алгоритм работы автомата с детерминированной границей в Python (с помощью языка)", "Вы можете объяснить взаимосвязь между регулярным выражением и граничной автоматикой (теорема Клин)", "Вы можете разделить узбекские слова на морфемы с помощью регулярных выражений и автоматов, чтобы проверить порядок прибавлений"], "plan": ["Регулярные выражения и их роль в обработке текста", "Граничные автоматы и принцип их работы", "Анализ слов с помощью регулярных выражений и автоматов"], "file": "14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Теория алгоритмов</span></a>
-  <span class="crumb">/ Урок лекции / Лекция No 14</span>
+  <span class="crumb">/ Лекция / Лекция 14</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -641,19 +641,19 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Лекционный урок · Алгоритмы · Python</span>
-  <h1>Регулярные выражения, граничные автоматы и алгоритмы анализа слов</h1>
-  <p class="lead">Как телеграм-бот узнает номер телефона, дату или сумму от вашего сообщения? Как проверяющий орфографию в наших книгах разделяет слово на + книги + мы + да? Ответ: два мощных инструмента: <b>регулярные выражения</b> (регех) и <b>автоматы с косяками</b>Сегодня вы увидите, что они - две стороны одного танга: внутри каждого регулярного выражения работает маленькая машина автомат.</p>
+  <span class="kicker">Лекция · Алгоритмы · Python</span>
+  <h1>Регулярные выражения, конечные автоматы и алгоритмы разбора слов</h1>
+  <p class="lead">Как Telegram-бот «выхватывает» из вашего сообщения номер телефона, дату или сумму? Как проверка орфографии разбивает слово «kitoblarimizda» на «kitob + lar + imiz + da»? Ответ — два мощных инструмента: <b>регулярные выражения</b> (regex) и <b>конечные автоматы</b>. Сегодня вы увидите, что это две стороны одной медали: внутри каждого регулярного выражения работает маленький «аркадный автомат» — конечный автомат.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Доклад No 14</b></span>
+    <span class="chip">:ik-kitob: <b>Лекция 14</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">👾 <b>Визуализаторы</b> · В браузере Python</span>
-    <span class="chip">Regex = автоматический</span>
+    <span class="chip">👾 <b>Визуализаторы</b> · Python в браузере</span>
+    <span class="chip">⚡ Regex = автомат</span>
   </div>
   <div class="num">14</div>
 </header>
 <section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>С помощью основных элементов регулярного выражения (классы символов, квантификаторы, ангары, группы) вы можете различать слово, число, дату и номер телефона из текста.</li><li>Вы можете использовать функции findall, search, fullmatch, sub, split в модуле re Python</li><li>Вы можете прочитать и нарисовать диаграмму состояния, описывая автоматов с конечным числом в виде пятерки (Q, Σ, δ, q0, F).</li><li>Вы можете написать алгоритм работы автомата с детерминированной границей в Python (с помощью языка)</li><li>Вы можете объяснить взаимосвязь между регулярным выражением и граничной автоматикой (теорема Клин)</li><li>Вы можете разделить узбекские слова на морфемы с помощью регулярных выражений и автоматов, чтобы проверить порядок прибавлений</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Регулярные выражения и их роль в обработке текста</li><li>Граничные автоматы и принцип их работы</li><li>Анализ слов с помощью регулярных выражений и автоматов</li></ol></div></div><div class="pyto"><p>Обучение чтению регулярного выражения похоже на изучение нового алфавита: <code>\d{2}\.\d{2}\.\d{4}</code> В начале он выглядит таинственным, а через 15 минут вы увидите: "Две цифры, точка, две цифры, точка, четыре цифры - дата!" Нажмите на готовые шаблоны и посмотрите, что изменится.</p></div></section>
-<div class="hook"><b class="q">Как можно вычислить все номера телефонов из 10 000 сообщений за одну секунду?</b><p>Цифры написаны по-разному: <code>+998 90 123-45-67</code>, <code>90 1234567</code>, <code>+998901234567</code>... для каждого варианта <code>если</code> Описание занимает дней , в то время как однострочное регулярное выражение делает это мгновенно:<br><code>(\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\\d{2}[</code>.<br>Сегодня мы можем читать, писать и работать в этом волшебном ряду. <b>автоматический</b>ni ko‘rishni o‘rganasiz.</p></div>
+<div class="hook"><b class="q">Как можно вычислить все номера телефонов из 10 000 сообщений за одну секунду?</b><p>Цифры написаны по-разному: <code>+998 90 123-45-67</code>, <code>90 1234567</code>, <code>+998901234567</code>... для каждого варианта <code>if</code> Описание занимает дней , в то время как однострочное регулярное выражение делает это мгновенно:<br><code>(\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}</code>.<br>Сегодня мы можем читать, писать и работать в этом волшебном ряду. <b>автоматический</b>ni ko‘rishni o‘rganasiz.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -676,24 +676,24 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Регулярные выражения" data-sub="Тема 14.1">
   <h2>Регулярные выражения и их роль в обработке текста</h2>
-  <p class="lead-p">В докладе No 13 мы <b>конкретный</b> Мы искали ананасы, но зачастую мы не находим четкой линии. <b>тип строки</b> Нужно: любая дата, любой номер телефона, любое слово, заканчивающееся на . <b>регулярные выражения</b>.</p>
+  <p class="lead-p">В лекции 13 мы искали <b>точный</b> образец (например, «ananas»). Но часто нужна не конкретная строка, а <b>тип строк</b>: «любая дата», «любой номер телефона», «любое слово, оканчивающееся на -lar». Язык для компактной записи такого «семейства образцов» — <b>регулярные выражения</b>.</p>
   <div class="callout def"><span class="ct">Определение</span><p><strong>Регулярное выражение</strong> из алфавитных знаков <b>объединить</b> (последовательная запись), <b>выберите</b> (<code>|</code>) и <b>повторить</b> (<code>*</code>) формулу, описывающую набор строк. На практике к ним добавлены классы символов, квантификаторы и ангары для удобства.</p></div>
-  <p>Идея была предложена в 1950-х годах математиком Стивеном Клином в рамках теории нейронных сетей и автоматики, а Кен Томпсон в конце 1960-х годов поместил её в редактор текста, затем стал известным <code>grep (всего)</code> Сегодня регекс используется практически во всех языках программирования, в поиске и обмене в Word/VS Code, в базах данных и каждом проекте НЛП.</p>
+  <p>Идея была предложена в 1950-х годах математиком Стивеном Клином в рамках теории нейронных сетей и автоматики, а Кен Томпсон в конце 1960-х годов поместил её в редактор текста, затем стал известным <code>grep</code> Сегодня регекс используется практически во всех языках программирования, в поиске и обмене в Word/VS Code, в базах данных и каждом проекте НЛП.</p>
 
   <h3>Алфавит Regex: 15 основных элементов</h3>
   <div class="table-wrap"><div class="cap">Таблица 14.1 . Основные элементы регулярных выражений</div>
-  <table><thead><tr><th>Element</th><th>Значение</th><th>Пример</th><th>Совпадает</th></tr></thead><tbody>
-    <tr><td><code>Абц .</code></td><td>эти же символы последовательно</td><td><code>lar</code></td><td>книга<b>lar</b></td></tr>
-    <tr><td><code>.</code></td><td>любой символ , кроме новой строки</td><td><code>к.т.</code></td><td>кат, кит, к7т</td></tr>
+  <table><thead><tr><th>Элемент</th><th>Значение</th><th>Пример</th><th>Совпадает</th></tr></thead><tbody>
+    <tr><td><code>abc</code></td><td>эти же символы последовательно</td><td><code>lar</code></td><td>книга<b>lar</b></td></tr>
+    <tr><td><code>.</code></td><td>любой символ , кроме новой строки</td><td><code>k.t</code></td><td>кат, кит, к7т</td></tr>
     <tr><td><code>[ ]</code></td><td>один символ в классе</td><td><code>[aeiou]</code></td><td>одна унция</td></tr>
     <tr><td><code>[^ ]</code></td><td>в классе <b>ни одного</b> один знак</td><td><code>[^aeiou]</code></td><td>символы , не имеющие значения</td></tr>
     <tr><td><code>\d</code>, <code>\w</code>, <code>\s</code></td><td>число; буква/цифра/_; пробел</td><td><code>\d\d</code></td><td>21, 05</td></tr>
-    <tr><td><code>*</code></td><td>предыдущее 0 или более раз</td><td><code>да *</code></td><td>Х, да, хаха</td></tr>
+    <tr><td><code>*</code></td><td>предыдущее 0 или более раз</td><td><code>ha*</code></td><td>Х, да, хаха</td></tr>
     <tr><td><code>+</code></td><td>1 или более раз</td><td><code>\d+</code></td><td>7, 2026</td></tr>
-    <tr><td><code>?</code></td><td>0 или 1 раз (необязательно)</td><td><code>Книги ?</code></td><td>книга, книги</td></tr>
+    <tr><td><code>?</code></td><td>0 или 1 раз (необязательно)</td><td><code>kitob(lar)?</code></td><td>книга, книги</td></tr>
     <tr><td><code>{n,m}</code></td><td>от n до m раз</td><td><code>\d{2,4}</code></td><td>12, 123, 2026</td></tr>
     <tr><td><code>|</code></td><td>выбор ( или )</td><td><code>ga|ka|qa</code></td><td>прибытие маршрута</td></tr>
-    <tr><td><code>( )</code></td><td>guruh</td><td><code>(ла) +</code></td><td>ла, ла</td></tr>
+    <tr><td><code>( )</code></td><td>группа</td><td><code>(la)+</code></td><td>ла, ла</td></tr>
     <tr><td><code>^</code> / <code>$</code></td><td>начало / конец строки</td><td><code>^[A-Z]</code></td><td>начинается с заглавной буквы</td></tr>
     <tr><td><code>\b</code></td><td>граница слова</td><td><code>\bot\b</code></td><td>от, но не отам</td></tr>
     <tr><td><code>\.</code>, <code>\+</code></td><td>сам метабелл</td><td><code>\+998</code></td><td>+998</td></tr>
@@ -758,17 +758,17 @@ code{color:var(--accent)}
     run();
   })();
   </script>
-  <div class="callout note"><span class="ct">Жадный и ленивый</span><p>«<code>«.*»</code>и<code>«.*?»</code>Сравните кнопки. <code>*</code> по умолчанию <b>жадный</b> (greedy): съедает как можно больше символов , поэтому первый <code>«</code> от ~ ~ ~ 1 <b>последнее</b> <code>»</code> убирает всё до и слова между двумя цитатами. <code>*?</code> — <b>ложка</b> (Lazy): получает кратчайшую комбинацию.</p></div>
+  <div class="callout note"><span class="ct">Жадный и ленивый</span><p>«<code>«.*»</code>и<code>«.*?»</code>Сравните кнопки. <code>*</code> по умолчанию <b>жадный</b> (greedy): съедает как можно больше символов , поэтому первый <code>«</code> от 1 <b>последнее</b> <code>»</code> убирает всё до и слова между двумя цитатами. <code>*?</code> — <b>ложка</b> (Lazy): получает кратчайшую комбинацию.</p></div>
 
   <h3>Модуль re в Python</h3>
   <div class="table-wrap"><div class="cap">Основные функции модуля ре таблицы 14.2</div>
   <table><thead><tr><th>Функция</th><th>Назначение</th><th>Возвращает</th></tr></thead><tbody>
-    <tr><td><code>re.findall ((p , s))</code></td><td>все совпадения</td><td>Список строк (группа группы)</td></tr>
-    <tr><td><code>re.finditer ((p , s))</code></td><td>все совместимости (с позицией)</td><td>Итератор совпадающих объектов</td></tr>
-    <tr><td><code>re.search (p , s)</code></td><td>первое соответствие (где угодно)</td><td>Совпадение или <code>Никакой</code></td></tr>
-    <tr><td><code>re.fullmatch ((p, с)</code></td><td>Соответствует ли вся строка стандарту</td><td>Совпадение или <code>Никакой</code></td></tr>
-    <tr><td><code>re.sub ((p, новое , п)</code></td><td>заменять параметры</td><td>новая строка</td></tr>
-    <tr><td><code>re.split (p , s)</code></td><td>разделение по умолчанию</td><td>ro‘yxat</td></tr>
+    <tr><td><code>re.findall(p, s)</code></td><td>все совпадения</td><td>Список строк (группа группы)</td></tr>
+    <tr><td><code>re.finditer(p, s)</code></td><td>все совместимости (с позицией)</td><td>Итератор совпадающих объектов</td></tr>
+    <tr><td><code>re.search(p, s)</code></td><td>первое соответствие (где угодно)</td><td>Совпадение или <code>None</code></td></tr>
+    <tr><td><code>re.fullmatch(p, s)</code></td><td>Соответствует ли вся строка стандарту</td><td>Совпадение или <code>None</code></td></tr>
+    <tr><td><code>re.sub(p, yangi, s)</code></td><td>заменять параметры</td><td>новая строка</td></tr>
+    <tr><td><code>re.split(p, s)</code></td><td>разделение по умолчанию</td><td>список</td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-1" data-title="re: сохранять данные из текста" data-desc="В тексте выделяются даты, номера телефонов и предложения.">
   <script type="text/plain" class="kod">
@@ -787,7 +787,7 @@ for t in re.findall(r"(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}", matn)
 # 3. Gaplarga bo‘lish: . ! ? dan keyingi bo‘shliq bo‘yicha
 print(re.split(r"(?<=[.!?])\s+", matn))
   </script></div>
-  <div class="callout warn"><span class="ct">Примечание: r"..." и апострофы</span><p>Всегда использовать Regex <b>строка сырая</b> <code>r"…"</code> впишите: иначе <code>"\b"</code> Для Python остается символ backspace. <code>\w</code> Знает буквы Unicode, <code>" % s</code> Он считает, что U+02BB - это буква. <code>" % s</code> (U+2018) и <code>'</code> Ни нет. Поэтому <code>re.findall(r"\w+", "узбекский")</code> результатом <code>['о', 'узбекский]</code>! Добавить апостроф для слов на узбекском языке: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
+  <div class="callout warn"><span class="ct">Примечание: r"..." и апострофы</span><p>Всегда использовать Regex <b>строка сырая</b> <code>r"…"</code> впишите: иначе <code>"\b"</code> Для Python остается символ backspace. <code>\w</code> Знает буквы Unicode, <code>ʻ</code> Он считает, что U+02BB - это буква. <code>‘</code> (U+2018) и <code>'</code> Ни нет. Поэтому <code>re.findall(r"\w+", "o‘zbek")</code> результатом <code>['o', 'zbek']</code>! Добавить апостроф для слов на узбекском языке: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
 
   <div class="w-quiz" data-title="Читать regex"><script type="application/json">
   [{"q":"<code>^\\d{3}$</code> qaysi satrga to‘liq mos keladi?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"От начала до конца - три цифры."},
@@ -798,7 +798,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
 
 <section class="sec" data-toc="Автоматы граничные" data-sub="Тема 14.2">
   <h2>Граничные автоматы и принцип их работы</h2>
-  <p class="lead-p">Вспомните турникеты метро. <b>закрытый</b> и ~ ~ ~ статьями <b>открытый</b>Когда вы нажимаете на карту, она открывается; когда вы проходите мимо нее, она закрывается; когда вы толкаете запертую турникету - ничего не меняется. <b>текущее состояние</b>Это , наиболее простое число. <b>автоматический чехол</b>.</p>
+  <p class="lead-p">Вспомните турникеты метро. <b>закрытый</b> и <b>открытый</b>Когда вы нажимаете на карту, она открывается; когда вы проходите мимо нее, она закрывается; когда вы толкаете запертую турникету - ничего не меняется. <b>текущее состояние</b>Это , наиболее простое число. <b>автоматический чехол</b>.</p>
   <figure class="fig">
     <svg viewBox="0 0 620 190" role="img" aria-label="Автомат турникета метро">
       <defs><marker id="m14a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
@@ -806,22 +806,23 @@ print(re.split(r"(?<=[.!?])\s+", matn))
         <path d="M40 95H118" stroke="#F2F2F7" stroke-width="2" marker-end="url(#m14a1)"/><text x="70" y="85" fill="#80808F" font-size="11">start</text>
         <circle cx="180" cy="95" r="60" fill="#18181F" stroke="#FB7185" stroke-width="3"/><text x="180" y="92" fill="#FB7185">YOPIQ</text><text x="180" y="112" fill="#80808F" font-size="11">🔒</text>
         <circle cx="440" cy="95" r="60" fill="#18181F" stroke="#34D399" stroke-width="3"/><text x="440" y="92" fill="#34D399">ОТКРЫТО</text><text x="440" y="112" fill="#80808F" font-size="11">🔓</text>
-        <path d="M232 66Q310 20 388 66" fill="none" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a1)"/><text x="310" y="36" fill="#FFEC27">karta</text>
-        <path d="M388 124Q310 170 232 124" fill="none" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a1)"/><text x="310" y="168" fill="#FFEC27">o‘tish</text>
+        <path d="M232 66Q310 20 388 66" fill="none" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a1)"/><text x="310" y="36" fill="#FFEC27">карта</text>
+        <path d="M388 124Q310 170 232 124" fill="none" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a1)"/><text x="310" y="168" fill="#FFEC27">переход</text>
         <path d="M150 42C120 0 240 0 210 42" fill="none" stroke="#29ADFF" stroke-width="2" marker-end="url(#m14a1)"/><text x="180" y="12" fill="#29ADFF">itarish</text>
-        <path d="M410 42C380 0 500 0 470 42" fill="none" stroke="#29ADFF" stroke-width="2" marker-end="url(#m14a1)"/><text x="440" y="12" fill="#29ADFF">karta</text>
+        <path d="M410 42C380 0 500 0 470 42" fill="none" stroke="#29ADFF" stroke-width="2" marker-end="url(#m14a1)"/><text x="440" y="12" fill="#29ADFF">карта</text>
       </g>
     </svg>
     <figcaption><b>Рисунок 14.1 .</b> Турникет метро Автомат с двумя краями. Стрелки Переходы, над которыми входящий знак</figcaption>
   </figure>
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Автомат с детерминированным краем</strong> (ДФА) пятилетки <i>A = (Q, Σ, δ, q0, F)</i>: <b>С</b> предельный набор случаев; <b>Σ</b> входящий алфавит; <b>δ: Q × Σ → Q</b> переходная функция; <b>q0 ∈ Q</b> исходное состояние; <b>F Q</b> принимающие (последние) состояния. Автоматически читает слово один раз слева направо; если последнее состояние относится к F, то слово <b>принимается</b>.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Автомат с детерминированным краем</strong> (ДФА) пятилетки <i>A = (Q, Σ, δ, q0, F)</i>: <b>Q</b> предельный набор случаев; <b>Σ</b> входящий алфавит; <b>δ: Q × Σ → Q</b> переходная функция; <b>q0 ∈ Q</b> исходное состояние; <b>F Q</b> принимающие (последние) состояния. Автоматически читает слово один раз слева направо; если последнее состояние относится к F, то слово <b>принимается</b>.</p></div>
 
   <h3>Алгоритм работы</h3>
-  <pre class="code"><span class="code-cap">псевдокод</span><span class="tk">ALGORITM</span> Запустить автомат (Слово) состояние ← q0
-  <span class="tk">Каждый</span> символ c <span class="tk">UCHUN</span> в слове:
-      <span class="tk">AGAR</span> δ(состояние, c) не определено <span class="tk">СОЗНАНИЕ</span>: <span class="tk">QAYTAR</span> RAD    <span class="tc">// смертный состояние</span>
-      состояние ← δ(состояние, c)
-  <span class="tk">QAYTAR</span> состояние ∈ F</pre>
+  <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">ALGORITM</span> AvtomatniIshgaTushir(A, so‘z)
+  holat ← q₀
+  <span class="tk">HAR BIR</span> belgi c <span class="tk">UCHUN</span> so‘zda:
+      <span class="tk">AGAR</span> δ(holat, c) aniqlanmagan <span class="tk">BO‘LSA</span>: <span class="tk">QAYTAR</span> RAD    <span class="tc">// «o‘lik» holat</span>
+      holat ← δ(holat, c)
+  <span class="tk">QAYTAR</span> holat ∈ F</pre>
   <p>Один адрес таблицы для каждого символа , то есть автоматический <b>О ((n)</b> в сроки и <b>О(1)</b> Поэтому лексические анализаторы (первая ступень компиляторов), сетевые протоколы, поведение игровых персонажей и даже стиральная машина проектируются как автоматы.</p>
 
   <h3>Симулятор автоматики</h3>
@@ -841,7 +842,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
       #m14-dfa td.hl{background:rgba(255,236,39,.28);font-weight:700}
       #m14-dfa .m14-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     </style>
-    <h4 style="margin-top:0">AUTOMATON RUNNER (по умолчанию)</h4>
+    <h4 style="margin-top:0">AUTOMATON RUNNER</h4>
     <div class="m14-ctl">
       <select class="m14-sel" aria-label="Автоматически"><option value="lar">Заканчивается на -лар</option><option value="son">Число (целое или десятичное)</option><option value="cv">Слово с сокращением CV</option></select>
       <input class="m14-w" value="kitoblar" aria-label="Входящее слово">
@@ -852,7 +853,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     <div class="m14-quick"></div>
     <svg class="m14-svg" viewBox="0 0 640 230" role="img" aria-label="Диаграмма автоматических состояний"></svg>
     <div class="m14-tape"></div>
-    <div class="m14-v">READY</div>
+    <div class="m14-v">ГОТОВО</div>
     <p class="m14-desc" style="margin:8px 0;color:var(--text-2)"></p>
     <div class="table-wrap" style="margin:0"><table class="m14-tab"></table></div>
   </div>
@@ -963,7 +964,7 @@ for s in ["talabalar", "lola", "kitoblarni"]:
     <div class="feature"><div class="ic">3</div><h4>DFA</h4><p>Конструкция множеств: один переход на каждый символ, работа O ((n)</p></div>
   </div>
   <div class="callout info"><span class="ct">Теорема Клин</span><p>Язык характеризуется регулярным выражением , которое распознаётся конечным автоматом. <b>двуязычные</b>Но ни один из них не способен на все: например, "Правильно ли закрыты брови?" - это вопрос, который не может решить машина с конечным устройством для произвольной глубины.</p></div>
-  <p><small>Встроенная версия <code>реестра</code> модуль фактически <b>backtracking (отслеживание)</b> Это дает вам группы и другие удобства, но при некоторых "плохих" настройках может замедлиться экспоненциально. <code>grep (всего)</code> В то же время, устройства вроде Google Maps и Google Chrome опираются на идею автоматизации, гарантируя линейное время.</small></p>
+  <p><small>Встроенная версия <code>re</code> модуль фактически <b>backtracking (отслеживание)</b> Это дает вам группы и другие удобства, но при некоторых "плохих" настройках может замедлиться экспоненциально. <code>grep</code> В то же время, устройства вроде Google Maps и Google Chrome опираются на идею автоматизации, гарантируя линейное время.</small></p>
 </section>
 
 <section class="sec" data-toc="Анализ слов" data-sub="Тема 14.3">
@@ -987,7 +988,7 @@ for m in TOKEN.finditer(matn):
   </script></div>
 
   <h3>2 . Морфотактика Автомат порядка дополнений</h3>
-  <p>Дополнения в словесной системе узбекского языка приходят в следующем порядке (каждое из них является добровольным): <b>собственное → множественное (-ые) → принадлежность (-им, -инг, -и/-си, -ими, -иными) → сущность (-нинга, -нига, -да, -дан)</b>. Книга<b>lar</b><b>ная</b><b>от ~ ~ ~ 1</b>правильный; книга<b>от ~ ~ ~ 1</b><b>lar</b>неправильный порядок. Это правило представляет собой граничную автоматику только теперь ее знаки не являются буквами, <b>морфемы</b>:</p>
+  <p>Дополнения в словесной системе узбекского языка приходят в следующем порядке (каждое из них является добровольным): <b>собственное → множественное (-ые) → принадлежность (-им, -инг, -и/-си, -ими, -иными) → сущность (-нинга, -нига, -да, -дан)</b>. Книга<b>lar</b><b>ная</b><b>от 1</b>правильный; книга<b>от 1</b><b>lar</b>неправильный порядок. Это правило представляет собой граничную автоматику только теперь ее знаки не являются буквами, <b>морфемы</b>:</p>
   <figure class="fig">
     <svg viewBox="0 0 700 200" role="img" aria-label="Морфотактический автомат слова узбекская лошадь">
       <defs><marker id="m14a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
@@ -998,10 +999,10 @@ for m in TOKEN.finditer(matn):
         <circle cx="395" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="395" cy="110" r="28" fill="none" stroke="#34D399"/><text x="395" y="114" fill="#34D399">МНОГИЕ</text>
         <circle cx="530" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="530" cy="110" r="28" fill="none" stroke="#34D399"/><text x="530" y="114" fill="#34D399">EGALIK</text>
         <circle cx="650" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="650" cy="110" r="28" fill="none" stroke="#34D399"/><text x="650" y="114" fill="#34D399">Приезжайте.</text>
-        <path d="M119 110H209" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="164" y="102" fill="#29ADFF">kitob</text>
+        <path d="M119 110H209" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="164" y="102" fill="#29ADFF">книга</text>
         <path d="M279 110H359" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="319" y="102" fill="#29ADFF">lar</text>
         <path d="M429 110H494" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="462" y="102" fill="#29ADFF">imiz</text>
-        <path d="M564 110H614" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="589" y="102" fill="#29ADFF">dan</text>
+        <path d="M564 110H614" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="589" y="102" fill="#29ADFF">из</text>
         <path d="M266 82Q388 10 506 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="388" y="40" fill="#29ADFF">egalik</text>
         <path d="M266 138Q450 210 630 140" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="450" y="188" fill="#29ADFF">kelishik</text>
         <path d="M418 84Q530 30 632 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="560" y="50" fill="#29ADFF">kelishik</text>
@@ -1037,7 +1038,7 @@ for s in ["kitob+lar+imiz+dan", "uy+ga", "kitob+dan+lar", "ona+lar+ning+im"]:
   </script></div>
 
   <h3>3. разделение на морфемы с помощью регекса</h3>
-  <p>А теперь обратный вопрос: разделить готовое слово на морфемы. Соберем морфотактический автомат в один регекс: каждый случай добровольная группа (<code>(…)?</code>), узкий - <b>ложка</b> <code>\w+?</code> он стремится быть самым коротким, а остальная часть должна полностью соответствовать дополнениям (<code>fullmatch (полное совпадение)</code>).</p>
+  <p>А теперь обратный вопрос: разделить готовое слово на морфемы. Соберем морфотактический автомат в один регекс: каждый случай добровольная группа (<code>(…)?</code>), узкий - <b>ложка</b> <code>\w+?</code> он стремится быть самым коротким, а остальная часть должна полностью соответствовать дополнениям (<code>fullmatch</code>).</p>
   <div class="w-py" id="py-5" data-title="Регекс-морфоанализатор" data-desc="Попробуйте поменять список слов. Обратите внимание на результат учёные и учёный!">
   <script type="text/plain" class="kod">
 import re
@@ -1055,19 +1056,19 @@ for soz in ["kitoblarimizdan", "talabalarning", "onamga", "uyda",
   <div class="callout warn"><span class="ct">Проблема: многоцелесообразность</span><p>bilim → bil + im (не my knowledge!), olim → ol + im. Регекс только <b>к форме</b> Вывод: <b>словарь узков</b>Если есть несколько анализов, выберите то, что уже есть в словаре. Кроме того, в узбекском языке существуют звуковые изменения: shahar → shah<b>(продолжение</b>, уст → ог<b>из</b>, носой → носом<b>(порядок введения</b>Профессиональные морфологические анализаторы (например, в проекте Apertium для тюркских языков) <b>трансдукторы граничного состояния</b> Мы продолжим этот процесс в 15-й лекции.</p></div>
 
   <div class="w-order" data-title="Создайте слово из ваших тетрадей" data-desc="Поставьте морфемы в правильном порядке."><script type="application/json">
-  ["<b>daftar</b> — o‘zak","<b>lar</b> — ko‘plik","<b>входящий</b> владение (II лицевое, множественное число)","<b>в ~ ~ ~ декабре</b> совпадение","<b>gi</b> создатель качества"]
+  ["<b>daftar</b> — o‘zak","<b>lar</b> — ko‘plik","<b>входящий</b> владение (II лицевое, множественное число)","<b>в декабре</b> совпадение","<b>gi</b> создатель качества"]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>re.findall (("\bot\b", с)</code></td><td><code>\b</code> превращается в backspace ничего не найдено</td><td><code>r"\bot\b"</code> необработанная</td></tr>
+    <tr><td><code>re.findall("\bot\b", s)</code></td><td><code>\b</code> превращается в backspace ничего не найдено</td><td><code>r"\bot\b"</code> необработанная</td></tr>
     <tr><td><code>\d+.\d+</code> для десятичного числа</td><td>точка Любой знак: также подходит 12a34</td><td><code>\d+\.\d+</code></td></tr>
     <tr><td><code>«.*»</code> в тексте с несколькими цитатами</td><td>очка: от первой до последней</td><td><code>«.*?»</code> либо <code>«[^»]*»</code></td></tr>
-    <tr><td><code>re.match (поправка)</code> Поиск по середине текста</td><td><code>совпадение</code> проверяет только начало строки</td><td><code>re.search (поиск)</code></td></tr>
-    <tr><td><code>\w+</code> и ~ ~ ~ узбекские слова</td><td>узбекский → о, узбекский</td><td>Добавить апостроф в класс</td></tr>
-    <tr><td>Не проверять отсутствие в таблице значка в DFA</td><td><code>КлючОшибка</code> сбой программы</td><td><code>.get(c)</code> и смертность</td></tr>
+    <tr><td><code>re.match</code> Поиск по середине текста</td><td><code>match</code> проверяет только начало строки</td><td><code>re.search</code></td></tr>
+    <tr><td><code>\w+</code> и узбекские слова</td><td>узбекский → о, узбекский</td><td>Добавить апостроф в класс</td></tr>
+    <tr><td>Не проверять отсутствие в таблице значка в DFA</td><td><code>KeyError</code> сбой программы</td><td><code>.get(c)</code> и смертность</td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-6" data-bug data-title="Буг хант : отделить даты" data-desc="Вывести все даты в формате dd.mm.yyyy из однострочного текста в формате yyyy-mm-dd, каждое в отдельной строке. Без даты Дата отсутствует. Программа имеет 3 ошибки." data-stdin="Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567">
   <script type="text/plain" class="kod">
@@ -1156,9 +1157,9 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Regex - стандартный набор строк: <code>[ ]</code> класс, <code>* + ? {n,m}</code> повторять <code>^ $ \ б</code> якорь, <code>( )</code> группа, <code>|</code> выбор.</li>
-    <li>Python: <code>re.findall / finditer / search / fullmatch / sub / split (полное совпадение)</code>; по умолчанию <code>r"…"</code> Напиши это.</li>
-    <li>DFA = (Q, Σ, δ, q₀, F); so‘zni bir marta o‘qiydi — O(n); oxirgi holat F da bo‘lsa — qabul.</li>
+    <li>Regex - стандартный набор строк: <code>[ ]</code> класс, <code>* + ? {n,m}</code> повторять <code>^ $ \b</code> якорь, <code>( )</code> группа, <code>|</code> выбор.</li>
+    <li>Python: <code>re.findall / finditer / search / fullmatch / sub / split</code>; по умолчанию <code>r"…"</code> Напиши это.</li>
+    <li>ДКА = (Q, Σ, δ, q₀, F); читает слово один раз — O(n); принимает, если конечное состояние принадлежит F.</li>
     <li>Теорема Клини: regex является автоматическим с границей. внутри Regex двигателей работает автоматический или backtracking.</li>
     <li>Английское слово: узак → множественный → владение → кошелек морфотактический автомат; разделяется регекс-группами, но может быть неверным без словаря.</li>
   </ol></div>
@@ -1173,7 +1174,7 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"Для любого регулярного выражения существует автомат с его равной мощностью.","a":true,"e":"Klini teoremasi."},
    {"s":"В DFA можно перейти из одного состояния в два разных по одному знаку.","a":false,"e":"Это особенность NFA."},
-   {"s":"<code>а *</code> встроенная строка также может быть пустой.","a":true,"e":"* — nol yoki ko‘p marta."},
+   {"s":"<code>a*</code> встроенная строка также может быть пустой.","a":true,"e":"* — nol yoki ko‘p marta."},
    {"s":"Автомат с границей может проверять правильность скобки на произвольной глубине.","a":false,"e":"Buning uchun cheksiz xotira (stek) kerak; chekli avtomat faqat chekli holat eslay oladi."}]
   </script></div>
 </section>
@@ -1200,7 +1201,7 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
     <details class="qa"><summary>Что такое регулярное выражение, и какие три основных принципа его строят?</summary><p>Формула , описывающая набор строк; объединить (письма последовательно), выбрать (<code>|</code>) и повторяемости (<code>*</code>).</p></details>
     <details class="qa"><summary><code>*</code>, <code>+</code>, <code>?</code>, <code>{n,m}</code> Какова разница между коэффициентами?</summary><p>0+, 1+, 0, или 1, от n до m повторений.</p></details>
     <details class="qa"><summary>Приведите пример, показывающий разницу между алчными и ленивыми квантификаторами.</summary><p><code>«.*»</code> получает от первого до последнего ; <code>«.*?»</code> и получает каждую цитату по отдельности.</p></details>
-    <details class="qa"><summary><code>re.search (поиск)</code>, <code>re.match (поправка)</code> и ~ ~ ~ статьями <code>re.fullmatch (полное сочетание)</code> Чем они отличаются?</summary><p>search первое совпадение в любом месте; match только с начала строки; fullmatch вся строка должна соответствовать по умолчанию.</p></details>
+    <details class="qa"><summary><code>re.search</code>, <code>re.match</code> и <code>re.fullmatch</code> Чем они отличаются?</summary><p>search первое совпадение в любом месте; match только с начала строки; fullmatch вся строка должна соответствовать по умолчанию.</p></details>
     <details class="qa"><summary>Опишите автомат с детерминированной границей.</summary><p>(Q, Σ, δ, q0, F): состояния, алфавит, переходная функция (единственное последующее состояние для каждого состояния и символа), начальное состояние, принимающие состояния.</p></details>
     <details class="qa"><summary>Как автоматическая проверка слов и сколько времени это займет?</summary><p>Начиная с q0 и проходя через δ по каждому знаку; принимается, когда состояние в конце F. O(n) время, O(1) дополнительная память.</p></details>
     <details class="qa"><summary>В чем разница между DFA и NFA?</summary><p>В NFA может быть несколько переходов и ε-переходов по одному и тому же символу.</p></details>
@@ -1242,7 +1243,7 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
     <div><b>Регекс</b>Язык, в котором компактно описывается семейство стандартов: классы, квантификаторы, ангары, группы.</div>
     <div><b>модуль re</b>findall, finditer, search, fullmatch, sub, split; всегда есть r"..."</div>
     <div><b>Жадный</b>.* самый длинный, .*? самый короткий соотношение.</div>
-    <div><b>DFA</b>(Q, Σ, δ, q₀, F); O(n) vaqtda, jadval bo‘yicha ishlaydi.</div>
+    <div><b>ДКА</b>(Q, Σ, δ, q₀, F); работает по таблице за время O(n).</div>
     <div><b>NFA → DFA</b>Конструкция Томпсона и множества; одинаковая мощность.</div>
     <div><b>Клин</b>Regex - автомат с краями; не подходит для таких задач, как скобки.</div>
     <div><b>Морфотактика</b>собственное → множественное → владение → единственное проверяется автоматом.</div>
@@ -1258,8 +1259,8 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><small>← Предыдущий урок</small><b>Доклад 13. Алгоритмы обработки строк и текста. Поиск по умолчанию</b></a><a class="next" href="15_Kompyuter_lingvistikasida_algoritmlar.html"><small>Следующий урок →</small><b>Лекция 15.Алгоритмы в компьютерной лингвистике</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Теория алгоритмов (AN1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><small>← Предыдущее занятие</small><b>Лекция 13. Алгоритмы обработки строк и текстов. Поиск по шаблону</b></a><a class="next" href="15_Kompyuter_lingvistikasida_algoritmlar.html"><small>Следующее занятие →</small><b>Лекция 15. Алгоритмы в компьютерной лингвистике</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Теория алгоритмов» (AN1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

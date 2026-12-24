@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lecture 12 Effective sorting algorithms Combining and fast-sorting methods Theory of Algorithms</title>
-<meta name="description" content="It takes about half a trillion words from the national corpus of Uzbek language to be sorted by bubble sorting - that's hours on a standard computer. ">
+<title>Lecture 12. Efficient sorting algorithms. Merge sort and quicksort — Theory of Algorithms</title>
+<meta name="description" content="Sorting 1,000,000 words from the Uzbek National Corpus with bubble sort takes up to half a trillion comparisons — hours on an ordinary computer. Merge sort and quick sort do the same job in about 20 million comparisons, in a few seconds. The secret is the “divide and conquer” strategy.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html">
 <meta name="theme-color" content="#101014">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "alg", "title": "Efficient sorting algorithms. Combination and rapid sorting methods", "lead": "To sort a million words from the national corpus of Uzbek in a bubble-like manner, you need to compare half a trillion - that's hours on a standard computer. <b>Combine with</b> and <b>quick sorting</b> In this tutorial, you're going to learn about both algorithms step-by-step, combining them yourself, separating them, and competing against each other.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the divide and conquer strategy", "you can merge two sorted lists manually and in Python", "birlashtirish orqali tartiblash algoritmini rekursiv yozib, uning O(n log n) ekanini asoslay olasiz", "you can perform the steps of rapid sorting (selection, segmentation, recursion) step by step", "you can show how the base element selection affects quick sorting efficiency", "You can compare the two algorithms in terms of time, memory and stability to choose the one that works best for you."], "plan": ["Principle of operation of the combining sort algorithm", "Quick sort algorithm and its steps", "Comparing the efficiency of aggregation and rapid sort algorithms"], "file": "12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M12", "kind": "maruza", "num": 12, "prog": "alg", "title": "Efficient sorting algorithms. Merge sort and quicksort", "lead": "Sorting 1,000,000 words from the Uzbek National Corpus with bubble sort takes up to half a trillion comparisons — hours on an ordinary computer. <b>Merge sort</b> and <b>quick sort</b> do the same job in about 20 million comparisons, in a few seconds. The secret is the “divide and conquer” strategy. In this lesson you will study both algorithms step by step, do the “merging” and “partitioning” yourself, and race them against each other.", "duration": "2 academic hours (80 minutes)", "goals": ["You can explain the divide and conquer strategy", "you can merge two sorted lists manually and in Python", "you will be able to write merge sort recursively and justify that it is O(n log n)", "you can perform the steps of rapid sorting (selection, segmentation, recursion) step by step", "you can show how the base element selection affects quick sorting efficiency", "You can compare the two algorithms in terms of time, memory and stability to choose the one that works best for you."], "plan": ["Principle of operation of the combining sort algorithm", "Quick sort algorithm and its steps", "Comparing the efficiency of aggregation and rapid sort algorithms"], "file": "12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>The theory of algorithms</span></a>
-  <span class="crumb">/ Lesson of the lecture / Lecture 12</span>
+  <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
+  <span class="crumb">/ Lecture / Lecture 12</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -641,18 +641,18 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Lecture lesson · Algorithms · Python</span>
-  <h1>Efficient sorting algorithms. Combination and rapid sorting methods</h1>
-  <p class="lead">To sort a million words from the national corpus of Uzbek in a bubble-like manner, you need to compare half a trillion - that's hours on a standard computer. <b>Combine with</b> and <b>quick sorting</b> In this tutorial, you're going to learn about both algorithms step-by-step, combining them yourself, separating them, and competing against each other.</p>
+  <span class="kicker">Lecture · Algorithms · Python</span>
+  <h1>Efficient sorting algorithms. Merge sort and quicksort</h1>
+  <p class="lead">Sorting 1,000,000 words from the Uzbek National Corpus with bubble sort takes up to half a trillion comparisons — hours on an ordinary computer. <b>Merge sort</b> and <b>quick sort</b> do the same job in about 20 million comparisons, in a few seconds. The secret is the “divide and conquer” strategy. In this lesson you will study both algorithms step by step, do the “merging” and “partitioning” yourself, and race them against each other.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Report No. 12 was</b></span>
+    <span class="chip">:ik-kitob: <b>Lecture 12</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">👾 <b>Visualizers</b> · In the Python browser</span>
-    <span class="chip">Divide and conquer</span>
+    <span class="chip">👾 <b>Visualizers</b> · Python in the browser</span>
+    <span class="chip">⚡ Divide and conquer</span>
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the divide and conquer strategy</li><li>you can merge two sorted lists manually and in Python</li><li>birlashtirish orqali tartiblash algoritmini rekursiv yozib, uning O(n log n) ekanini asoslay olasiz</li><li>you can perform the steps of rapid sorting (selection, segmentation, recursion) step by step</li><li>you can show how the base element selection affects quick sorting efficiency</li><li>You can compare the two algorithms in terms of time, memory and stability to choose the one that works best for you.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Principle of operation of the combining sort algorithm</li><li>Quick sort algorithm and its steps</li><li>Comparing the efficiency of aggregation and rapid sort algorithms</li></ol></div></div><div class="pyto"><p>The two heroes of today are both recursive Remember the 8th lecture: big problem → small problems → basic condition. Merge sort is done first, then it works, and quick sort is done first, and then it happens. If you remember this one sentence, half the lesson is yours</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can explain the divide and conquer strategy</li><li>you can merge two sorted lists manually and in Python</li><li>you will be able to write merge sort recursively and justify that it is O(n log n)</li><li>you can perform the steps of rapid sorting (selection, segmentation, recursion) step by step</li><li>you can show how the base element selection affects quick sorting efficiency</li><li>You can compare the two algorithms in terms of time, memory and stability to choose the one that works best for you.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Principle of operation of the combining sort algorithm</li><li>Quick sort algorithm and its steps</li><li>Comparing the efficiency of aggregation and rapid sort algorithms</li></ol></div></div><div class="pyto"><p>The two heroes of today are both recursive Remember the 8th lecture: big problem → small problems → basic condition. Merge sort is done first, then it works, and quick sort is done first, and then it happens. If you remember this one sentence, half the lesson is yours</p></div></section>
 <div class="hook"><b class="q">How do you organize 1,000 test sheets in 10 minutes?</b><p>The dean of the college received 1,000 sheets, and they had to be sorted by last name. If one lab technician put them in their place, it would take all day. <b>will be</b>, each of which arranges its own part, then the ordered brushes are pair-wise <b>is combined</b>So, let's say that you have two sets of data: take the first set from each row and put it on a new row. This is sorting by combination. Today you will see why this method is thousands of times faster than standard algorithms for big data.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -665,10 +665,10 @@ code{color:var(--accent)}
    {"t":"Sort by merge","d":"Massivni teng ikkiga bo‘lish, har bir yarmini rekursiv tartiblash va birlashtirish. Doim O(n log n). 1945-yilda Jon fon Neyman taklif qilgan."},
    {"t":"Quick sorting","d":"Selecting a base element, subdividing the array into smaller and larger elements, and recursively ordering the components. Tony Hoar (1959)."},
    {"t":"The base element (pivot)","d":"The element selected to be sorted in QuickSort: left smaller, right larger."},
-   {"t":"Bo‘laklash (partition)","d":"Massivni tayanch atrofida qayta joylash amali. Lomuto va Xoar sxemalari mashhur. O(n)."},
+   {"t":"Partitioning (partition)","d":"Massivni tayanch atrofida qayta joylash amali. Lomuto va Xoar sxemalari mashhur. O(n)."},
    {"t":"O(n log n)","d":"«Chiziqli-logarifmik» murakkablik. n = 1 000 000 da ~20 000 000 amal (n² da esa 10¹² amal)."},
    {"t":"Rekursiya chuqurligi","d":"Ichma-ich chaqiruvlar soni. Merge sortda ~log₂ n; tezkor tartiblashda eng yomon holatda n gacha yetadi."},
-   {"t":"Qo‘shimcha xotira","d":"Merge sort birlashtirish uchun O(n) yordamchi massiv talab qiladi; quicksort joyida ishlaydi (faqat rekursiya steki)."},
+   {"t":"Extra memory","d":"Merge sort birlashtirish uchun O(n) yordamchi massiv talab qiladi; quicksort joyida ishlaydi (faqat rekursiya steki)."},
    {"t":"Gibrid algoritm","d":"Bir nechta algoritm kuchli tomonlarini birlashtiruvchi algoritm: Timsort (Python), Introsort (C++ std::sort)."}
   ]
   </script></div>
@@ -821,7 +821,7 @@ print(merge_sort(sozlar))
   <ol class="steps">
     <li><div class="st-title">Primary state</div><p>If the array has 0 or 1 elements, it's orderly and we don't do anything.</p></li>
     <li><div class="st-title">Select the base element</div><p>Select one element from the array <b>support</b> We can choose the pivot: last, first, middle or random.</p></li>
-    <li><div class="st-title">Bo‘laklash (partition)</div><p>So we're going to rearrange the elements in this way, starting from the base. <b>small letters left</b>, <b>greater than or equal to right</b> And the pillar itself is in between them. <b>in the final place</b>!</p></li>
+    <li><div class="st-title">Partitioning (partition)</div><p>So we're going to rearrange the elements in this way, starting from the base. <b>small letters left</b>, <b>greater than or equal to right</b> And the pillar itself is in between them. <b>in the final place</b>!</p></li>
     <li><div class="st-title">Recursion</div><p>We're going to arrange the left and right pieces separately in the same way, so we don't have to merge -- they're already in the correct order.</p></li>
   </ol>
 
@@ -840,7 +840,7 @@ print(quick(["olma", "anor", "uzum", "behi", "nok", "gilos"]))
   </script></div>
 
   <h3>Locally segmented: Lomuto schema</h3>
-  <p>True quick sort does not create additional lists items <b>in place</b> replaces it. In a Lomuto scheme, the base last element <code>p = a[hi]</code>; <code>and</code> The boundary of the minors zone. <code>and j</code> moves from left to right: <code>a[j] is &lt; and p</code> is <code>a[i] is</code> And finally, the base is replaced by a new base and the zone expands. <code>a[i] is</code> In the simulator below, walk through each step yourself.</p>
+  <p>True quick sort does not create additional lists items <b>in place</b> replaces it. In a Lomuto scheme, the base last element <code>p = a[hi]</code>; <code>i</code> The boundary of the minors zone. <code>j</code> moves from left to right: <code>a[j] &lt; p</code> is <code>a[i]</code> And finally, the base is replaced by a new base and the zone expands. <code>a[i]</code> In the simulator below, walk through each step yourself.</p>
 
   <div class="card" id="m12-part">
     <style>
@@ -938,7 +938,7 @@ print(a)
 
 <section class="sec" data-toc="Comparing the Efficiency" data-sub="Topic 12.3">
   <h2>Comparing the efficiency of aggregation and rapid sort algorithms</h2>
-  <p class="lead-p">Ikkala algoritm ham o‘rtacha O(n log n). Unda qaysi biri yaxshiroq? Javob — «vaziyatga qarab». Keling, avval poygada ko‘ramiz, so‘ng jadvalga yig‘amiz.</p>
+  <p class="lead-p">Both algorithms are O(n log n) on average. So which one is better? The answer is “it depends”. Let’s first watch them race, then sum it up in a table.</p>
 
   <div class="card" id="m12-race">
     <style>
@@ -954,14 +954,14 @@ print(a)
     </style>
     <p class="m12-h">▶ O ((N LOG N) POYGASI · MERGE vs QUICK vs INSERTION</p>
     <div class="m12-ctl">
-      <label>Data: <select class="m12-d"><option value="r">tasodifiy</option><option value="s">tartiblangan</option><option value="v">reverse order</option><option value="f">ko‘p takroriy</option></select></label>
-      <label>Quick support: <select class="m12-p"><option value="last">oxirgi</option><option value="mid">o‘rtadagi</option><option value="rnd">tasodifiy</option></select></label>
+      <label>Data: <select class="m12-d"><option value="r">random</option><option value="s">tartiblangan</option><option value="v">reverse order</option><option value="f">many duplicates</option></select></label>
+      <label>Quick support: <select class="m12-p"><option value="last">last</option><option value="mid">middle</option><option value="rnd">random</option></select></label>
       <label>n is <select class="m12-n"><option>30</option><option selected>60</option><option>100</option></select></label>
     </div>
     <div class="m12-ctl">
       <button class="btn sm primary m12-go" type="button">▶ Start</button>
       <button class="btn sm m12-nw" type="button">New data</button>
-      <label>Speed <input type="range" class="m12-sp" min="1" max="10" value="7" aria-label="tezlik"></label>
+      <label>Speed <input type="range" class="m12-sp" min="1" max="10" value="7" aria-label="speed"></label>
     </div>
     <div class="m12-lanes"></div>
     <div class="m12-res">Select the data type and support, ▶ Click Start. Try a combination of Sorted + Last Support first!</div>
@@ -1012,7 +1012,7 @@ print(a)
       L.forEach(function(l){if(l.done)return;var r=l.it.next();
         if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇':place===2?'🥈':'🥉')+' '+(tick-1)+' tik';}
         else{l.ev=r.value;alive=true;}draw(l);});
-      if(!alive){stop();var s='🏁 Natija ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'ko‘p takroriy'})[q('.m12-d').value]+', n = '+base.length+', quick tayanchi: '+({last:'oxirgi',mid:'o‘rtadagi',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
+      if(!alive){stop();var s='🏁 Natija ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'many duplicates'})[q('.m12-d').value]+', n = '+base.length+', quick tayanchi: '+({last:'oxirgi',mid:'middle',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
         L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' taqqoslash + '+l.st.s+' '+l.g.s+(l.g.id==='qui'?' · rekursiya chuqurligi '+l.st.md:'')+'\n';});
         q('.m12-res').textContent=s;}
       return alive;}
@@ -1070,11 +1070,11 @@ for nom, data in [("tasodifiy", random.sample(range(n), n)), ("tartiblangan", li
     <tr><td>The best state</td><td>O(n log n)</td><td>O(n log n)</td></tr>
     <tr><td>Average state</td><td>O(n log n)</td><td>O ((n log n) is often faster in practice (small constant)</td></tr>
     <tr><td>Worst case</td><td><b>O ((n log n)</b> guaranteed</td><td><b>O ((n2))</b> poor support selection</td></tr>
-    <tr><td>Qo‘shimcha xotira</td><td>O ((n) secondary massif</td><td>O ((log n) only the recursion stack (mean)</td></tr>
+    <tr><td>Extra memory</td><td>O ((n) secondary massif</td><td>O ((log n) only the recursion stack (mean)</td></tr>
     <tr><td>Steady</td><td>✅ yes</td><td>None (option in place)</td></tr>
     <tr><td>Located</td><td>❌ no</td><td>✅ yes</td></tr>
     <tr><td>Linked list, external memory (a large file on disk)</td><td>✅ Very consistent Reads sequentially</td><td>less consistent more random referrals</td></tr>
-    <tr><td>Where is it in practice?</td><td>Python and Java (objects) Team-based</td><td>C and C++ <code>std:: sort is</code> (Introsort), Java primitives with two-base quick sort</td></tr>
+    <tr><td>Where is it in practice?</td><td>Python and Java (objects) Team-based</td><td>C and C++ <code>std::sort</code> (Introsort), Java primitives with two-base quick sort</td></tr>
   </tbody></table></div>
 
   <h3>Which one should I choose?</h3>
@@ -1082,16 +1082,16 @@ for nom, data in [("tasodifiy", random.sample(range(n), n)), ("tartiblangan", li
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">Merge sort is selected if...</h4><ul><li>condition of stability (first by surname, then by score);</li><li>even the worst case should be guaranteed;</li><li>the data does not fit in memory sort a large disk (out-of-order)</li><li>sort the linked list.</li></ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">Select QuickSort if you want to...</h4><ul><li>memory is limited, must be sorted on the spot;</li><li>the data is massive and randomly distributed;</li><li>base is well chosen (random / median of three);</li><li>stability is not important (e.g., prime numbers).</li></ul></div>
   </div>
-  <div class="callout tip"><span class="ct">Practical tip</span><p>Kundalik Python dasturlarida o‘zingiz yozgan merge yoki quick sortdan emas, <code>sorted()</code> / <code>list.sort()</code> dan foydalaning: ular C tilida yozilgan, barqaror va har qanday holatda O(n log n). O‘z algoritmingizni yozish — <b>tushunish</b> va maxsus holatlar (tashqi tartiblash, o‘zbek alifbosi kaliti) uchun.</p></div>
+  <div class="callout tip"><span class="ct">Practical tip</span><p>In everyday Python programs use <code>sorted()</code> / <code>list.sort()</code> rather than a merge sort or quick sort you wrote yourself: they are written in C, are stable and are O(n log n) in every case. Writing your own algorithm is for <b>understanding</b> and for special cases (external sorting, a key for the Uzbek alphabet).</p></div>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Forget the primary state in merge sort</td><td>RecursionError to be infinite</td><td><code>if len(a) &lt;= 1: return a</code></td></tr>
-    <tr><td>Do not add remaining elements in the merge</td><td>resulting in loss of elements</td><td><code>the result is + a[i:] + b[j:]</code></td></tr>
-    <tr><td><code>a[i] is &lt; and b[j]</code> (<code>&lt;=</code> instead of)</td><td>The result is orderly, but it loses stability.</td><td>take the left half if it is equal to: <code>&lt;=</code></td></tr>
-    <tr><td>Add a base to recursion in quick sorting</td><td>infinite recursion (remains in the base part)</td><td><code>quick ((lo, k−1)) is</code> and <code>quick ((k + 1, hi)</code></td></tr>
+    <tr><td>Do not add remaining elements in the merge</td><td>resulting in loss of elements</td><td><code>natija + a[i:] + b[j:]</code></td></tr>
+    <tr><td><code>a[i] &lt; b[j]</code> (<code>&lt;=</code> instead of)</td><td>The result is orderly, but it loses stability.</td><td>take the left half if it is equal to: <code>&lt;=</code></td></tr>
+    <tr><td>Add a base to recursion in quick sorting</td><td>infinite recursion (remains in the base part)</td><td><code>quick(lo, k−1)</code> and <code>quick(k+1, hi)</code></td></tr>
     <tr><td>Last column in ordered data</td><td>O ((n2) and RecursionError</td><td>random or average base</td></tr>
     <tr><td>Do not return the merge sort result (<code>return</code> not available)</td><td>None is returned TypeError</td><td>in each field <code>return</code></td></tr>
   </tbody></table></div>
@@ -1137,7 +1137,7 @@ print(*ms(input().split()))
     <li>Divide and conquer: divide → recursively subtract → combine.</li>
     <li>Merge sort: divide by two, sort the halves. <b>combine</b> It's always O (n log n), O (n) memory, which is constant.</li>
     <li>Quicksort: select the header, <b>split by</b> (small left), recursively order the parts. mean is O{\displaystyle n} log n, worst is O{\displaystyle N} 2 .</li>
-    <li>Tayanch — quicksortning taqdiri: tartibli massiv + oxirgi tayanch = O(n²). Tasodifiy yoki medianali tayanch.</li>
+    <li>The pivot is quicksort’s fate: a sorted array + last pivot = O(n²). Use a random or median pivot.</li>
     <li>In practice: <code>sorted()</code> (Timsort) Stable and guaranteed.</li>
   </ol></div>
   <div class="hayot">
@@ -1146,7 +1146,7 @@ print(*ms(input().split()))
     <div><span class="e">📚</span><b>How to add dictionaries</b>Making a dictionary out of two prefabricated alphabets is one act of assembly, no reordering necessary.</div>
   </div>
   <div class="w-match" data-title="Explanation and commentary"><script type="application/json">
-  [["Birlashtirish (merge)","Ikki tartiblangan ro‘yxatdan bittasini O(n) da hosil qilish"],["Bo‘laklash (partition)","Place the smaller ones to the left of the base, and the larger ones to the right"],["Tayanch (pivot)","Selected element to be split"],["log₂ n","The number of layers in a merge sort tree"],["O(n²)","Ordinal array + quicksort with last support"],["O(n) xotira","Merge sort cost"]]
+  [["Birlashtirish (merge)","Ikki tartiblangan ro‘yxatdan bittasini O(n) da hosil qilish"],["Partitioning (partition)","Place the smaller ones to the left of the base, and the larger ones to the right"],["Tayanch (pivot)","Selected element to be split"],["log₂ n","The number of layers in a merge sort tree"],["O(n²)","Ordinal array + quicksort with last support"],["O(n) xotira","Merge sort cost"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"After the Quicksort partition, the base is in its final position.","a":true,"e":"The left is just the minors, and the big ones are on the right so it doesn't go anywhere else."},
@@ -1237,7 +1237,7 @@ print(*quick(input().split()))
 
   <div class="boss">
     <h3>Boss: synthesis of dictionaries</h3>
-    <p>In the first row <code>and k</code> number of dictionaries. next <code>and k</code> in each row <b>in alphabetical order</b> So let's say you have a dictionary that combines all of these into one alphabetic dictionary. <b>repeating words once</b> leave and extract the result on a single line. Only use the join operation (either pairwise or sequentially). <span class="xp">+ 50 of XP</span></p>
+    <p>In the first row <code>k</code> number of dictionaries. next <code>k</code> in each row <b>in alphabetical order</b> So let's say you have a dictionary that combines all of these into one alphabetic dictionary. <b>repeating words once</b> leave and extract the result on a single line. Only use the join operation (either pairwise or sequentially). <span class="xp">+ 50 of XP</span></p>
     <div class="w-py" id="py-11" data-title="Synthesis of dictionaries" data-stdin="3\nanor kitob olma\nbehi kitob til\nanor daftar">
     <script type="text/plain" class="kod">
 k = int(input())
@@ -1268,7 +1268,7 @@ print(*yakun)
   </div>
 </section>
 
-<section class="sec" data-toc="Final test" data-sub="Review">
+<section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 12"><script type="application/json">
   [{"q":"What is the correct sequence of a divide and conquer strategy?","o":["Divide → undo the parts → merge","Merge → divide → unmerge","Sort → search → share","Solve → divide → check"],"a":0,"e":"Divide → conquer → combine."},
@@ -1293,7 +1293,7 @@ print(*yakun)
     <details class="qa"><summary>Why is the complexity of merge sort O(n log n)?</summary><p>There are log2n layers in the partition tree, each layer containing a total of n elements that can be combined (O(n) times.</p></details>
     <details class="qa"><summary>What are the stages of rapid sorting?</summary><p>Check the ground state, select a base, split (minors left, adults right, base center) and recursively arrange two parts.</p></details>
     <details class="qa"><summary>How does the Lomuto partitioning scheme work?</summary><p>The base is the last element; i is the boundary of the minor zone. j goes from left to right, a[j] &lt; p is replaced by a[i] and i is increased.</p></details>
-    <details class="qa"><summary>How does base selection affect the quicksort speed?</summary><p>Teng bo‘linish — O(n log n); har gal eng kichik/katta element tanlansa — O(n²) va rekursiya chuqurligi n. Tasodifiy yoki uchtaning medianasi xavfni kamaytiradi.</p></details>
+    <details class="qa"><summary>How does base selection affect the quicksort speed?</summary><p>Even split — O(n log n); if the smallest/largest element is chosen every time — O(n²) and recursion depth n. A random pivot or the median of three reduces the risk.</p></details>
     <details class="qa"><summary>Compare merge sort and quick sort by memory.</summary><p>Merge sort O(n) in the auxiliary array; quicksort in the location, with an average of O ((log n) stake memory (in the worst case O ((n)).</p></details>
     <details class="qa"><summary>Which algorithm is stable, and why?</summary><p>Merge sort is taken from the left half in equal elements (<code>&lt;=</code>The long substitutions in the subdivision disrupt the order of equal elements.</p></details>
     <details class="qa"><summary>What sorting algorithms are used in Python, Java and C++ libraries?</summary><p>Python Timsort (merge + replace); Java Timsort for objects, two-base quicksort for primitives; C++ std::sort commonly known as Introsort (quicksort + heapsort + replace).</p></details>
@@ -1330,12 +1330,12 @@ print(*yakun)
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>The Strategy</b>Divide and conquer: divide → unite.</div>
-    <div><b>Birlashtirish</b>Ikki tartiblangan ro‘yxat → bitta, O(n). Merge sortning yuragi.</div>
+    <div><b>Merging</b>Two sorted lists → one, O(n). The heart of merge sort.</div>
     <div><b>Sort by Merge</b>It's always O ((n log n), which is stable, but it has O ((n) of extra memory.</div>
     <div><b>Quickly sort</b>Base + partitioning + recursion; mean O{\displaystyle \mathrm {O} } n log n), in place, is not stable.</div>
-    <div><b>Tayanch</b>Yomon tanlov (tartibli massiv + oxirgi tayanch) → O(n²). Tasodifiy yoki mediana.</div>
+    <div><b>Pivot</b>A bad choice (sorted array + last pivot) → O(n²). Use random or median.</div>
     <div><b>n log of n vs n2</b>The difference between ~20 million and 1012 operations for a million elements is thousands of times.</div>
-    <div><b>Tanlov</b>Kafolat va barqarorlik → merge; xotira tejash → quick; kundalik ish → sorted().</div>
+    <div><b>Choosing</b>Guarantee and stability → merge; saving memory → quick; everyday work → sorted().</div>
     <div><b>Linguistics and</b>Quicksort was born out of machine translation; a merger of corpus and dictionary merge.</div>
   </div>
 </section>
@@ -1348,8 +1348,8 @@ print(*yakun)
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="11_Tartiblash_algoritmlari_Pufakchali_tanlash_va_orniga_qoyish_u.html"><small>← Previous lesson</small><b>Lecture 11: Arrangement algorithms: Verbal, selection and replacement methods</b></a><a class="next" href="13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><small>Next class →</small><b>Lecture 13: Algorithms for processing lines and text.</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the theory of algorithms (AN1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="11_Tartiblash_algoritmlari_Pufakchali_tanlash_va_orniga_qoyish_u.html"><small>← Previous lesson</small><b>Lecture 11. Sorting algorithms. Bubble, selection and insertion methods</b></a><a class="next" href="13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><small>Next lesson →</small><b>Lecture 13. Algorithms for processing strings and text. Pattern matching</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Theory of Algorithms” course syllabus (AN1106) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

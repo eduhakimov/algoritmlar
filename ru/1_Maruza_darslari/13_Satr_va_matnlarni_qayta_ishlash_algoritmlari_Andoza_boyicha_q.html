@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лекция 13. Алгоритмы обработки строк и текста. Поиск по умолчанию Теория алгоритмов</title>
-<meta name="description" content="В Telegram вы ищете ozbek o&#x27;Ctrl+F набирает слово из 300 страниц книги, а антиплагиат - одни и те же фразы в тысячах сообщений.">
+<title>Лекция 13. Алгоритмы обработки строк и текстов. Поиск по шаблону — Теория алгоритмов</title>
+<meta name="description" content="Вы ищете в Telegram «o‘zbek», а сообщения с написанием «o&#x27;zbek» не находятся. Ctrl+F мгновенно находит слово в книге на 300 страниц, а система антиплагиата — одинаковое предложение среди тысяч работ. За всем этим стоят алгоритмы работы со строками и поиска по образцу.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html">
 <meta name="theme-color" content="#101014">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "alg", "title": "Алгоритмы обработки строк и текста. По умолчанию", "lead": "В Telegram вы ищете \"Узбекский\", но не найдете сообщений с надписью \"Узбекский\". Ctrl+F набирает слово из 300-страничной книги, а антиплагиатная система - одно и то же предложение из тысячи работ. <b>Работа с строками</b> и ~ ~ ~ статьями <b>поиск по умолчанию</b> Сегодня мы увидим, как они сражаются на арене: наивный, КМП и Бойер Мур Хорспул кто выиграет при меньшем количестве сравнений?", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить понятия строки, знака, точек (Unicode) и токенизации на примере узбекского текста", "o‘zbek matnidagi apostrof turlarini (' ‘ ʻ `) aniqlab, matnni normallashtiruvchi algoritm yoza olasiz", "Вы можете использовать линейные алгоритмы поиска символов, слов и фрагментов текста, поиск по целому слову и обратный индекс", "naiv andoza qidirish algoritmini yozib, uning O(n·m) murakkabligini asoslay olasiz", "Вы можете вычислить префикс-функцию алгоритма KMP вручную и на Python", "Вы можете объяснить идею Бойер-Мур-Хорспула и Рабин-Карпа, а затем выбрать подходящий алгоритм."], "plan": ["Понятия обработки строк и текста", "Алгоритмы поиска символов, слов и строк в тексте", "Алгоритмы поиска по умолчанию и их применение"], "file": "13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "alg", "title": "Алгоритмы обработки строк и текстов. Поиск по шаблону", "lead": "Вы ищете в Telegram «o‘zbek», а сообщения с написанием «o'zbek» не находятся. Ctrl+F мгновенно находит слово в книге на 300 страниц, а система антиплагиата — одинаковое предложение среди тысяч работ. За всем этим стоят алгоритмы <b>работы со строками</b> и <b>поиска по образцу</b>. Сегодня устроим им «битву» на аркадной арене: наивный, КМП и Бойера–Мура–Хорспула — кто победит с меньшим числом сравнений?", "duration": "2 академических часа (80 минут)", "goals": ["Вы можете объяснить понятия строки, знака, точек (Unicode) и токенизации на примере узбекского текста", "вы сможете определить виды апострофов в узбекском тексте (' ‘ ʻ `) и написать алгоритм, нормализующий текст", "Вы можете использовать линейные алгоритмы поиска символов, слов и фрагментов текста, поиск по целому слову и обратный индекс", "вы сможете написать наивный алгоритм поиска по шаблону и обосновать его сложность O(n·m)", "Вы можете вычислить префикс-функцию алгоритма KMP вручную и на Python", "Вы можете объяснить идею Бойер-Мур-Хорспула и Рабин-Карпа, а затем выбрать подходящий алгоритм."], "plan": ["Понятия обработки строк и текста", "Алгоритмы поиска символов, слов и строк в тексте", "Алгоритмы поиска по умолчанию и их применение"], "file": "13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Теория алгоритмов</span></a>
-  <span class="crumb">/ Урок лекции / Лекция No 13</span>
+  <span class="crumb">/ Лекция / Лекция 13</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -641,19 +641,19 @@ code{color:var(--accent)}
 </aside>
 <main>
 <header class="hero">
-  <span class="kicker">Лекционный урок · Алгоритмы · Python</span>
-  <h1>Алгоритмы обработки строк и текста. По умолчанию</h1>
-  <p class="lead">В Telegram вы ищете "Узбекский", но не найдете сообщений с надписью "Узбекский". Ctrl+F набирает слово из 300-страничной книги, а антиплагиатная система - одно и то же предложение из тысячи работ. <b>Работа с строками</b> и ~ ~ ~ статьями <b>поиск по умолчанию</b> Сегодня мы увидим, как они сражаются на арене: наивный, КМП и Бойер Мур Хорспул кто выиграет при меньшем количестве сравнений?</p>
+  <span class="kicker">Лекция · Алгоритмы · Python</span>
+  <h1>Алгоритмы обработки строк и текстов. Поиск по шаблону</h1>
+  <p class="lead">Вы ищете в Telegram «o‘zbek», а сообщения с написанием «o'zbek» не находятся. Ctrl+F мгновенно находит слово в книге на 300 страниц, а система антиплагиата — одинаковое предложение среди тысяч работ. За всем этим стоят алгоритмы <b>работы со строками</b> и <b>поиска по образцу</b>. Сегодня устроим им «битву» на аркадной арене: наивный, КМП и Бойера–Мура–Хорспула — кто победит с меньшим числом сравнений?</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Доклад No 13</b></span>
+    <span class="chip">:ik-kitob: <b>Лекция 13</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">👾 <b>Визуализаторы</b> · В браузере Python</span>
-    <span class="chip">Поиск в тексте: найдено по умолчанию!</span>
+    <span class="chip">👾 <b>Визуализаторы</b> · Python в браузере</span>
+    <span class="chip">⚡ Охота в тексте: шаблон найден!</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить понятия строки, знака, точек (Unicode) и токенизации на примере узбекского текста</li><li>o‘zbek matnidagi apostrof turlarini (' ‘ ʻ `) aniqlab, matnni normallashtiruvchi algoritm yoza olasiz</li><li>Вы можете использовать линейные алгоритмы поиска символов, слов и фрагментов текста, поиск по целому слову и обратный индекс</li><li>naiv andoza qidirish algoritmini yozib, uning O(n·m) murakkabligini asoslay olasiz</li><li>Вы можете вычислить префикс-функцию алгоритма KMP вручную и на Python</li><li>Вы можете объяснить идею Бойер-Мур-Хорспула и Рабин-Карпа, а затем выбрать подходящий алгоритм.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Понятия обработки строк и текста</li><li>Алгоритмы поиска символов, слов и строк в тексте</li><li>Алгоритмы поиска по умолчанию и их применение</li></ol></div></div><div class="pyto"><p>Каждое сравнивание в серии - это монета, и побеждает тот, кто потратит меньше монет на то, чтобы найти андозу.</p></div></section>
-<div class="hook"><b class="q">Почему слово узбек не то же самое, что узбек?</b><p>Для вас они выглядят одинаково, но для компьютера первая версия выглядит совершенно иначе. <code>" % s</code> (U+2018), во втором <code>'</code> (U+0027) <b>совершенно другие символы</b>Каждая программа, работающая с текстом (поисковая система, проверка орфографии, переводчик, чат-бот) сначала должна проверить текст. <b>дает понятный вид</b>, затем в <b>поиск по умолчанию</b>Сегодня мы будем изучать эти две задачи на алгоритмическом уровне.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить понятия строки, знака, точек (Unicode) и токенизации на примере узбекского текста</li><li>вы сможете определить виды апострофов в узбекском тексте (' ‘ ʻ `) и написать алгоритм, нормализующий текст</li><li>Вы можете использовать линейные алгоритмы поиска символов, слов и фрагментов текста, поиск по целому слову и обратный индекс</li><li>вы сможете написать наивный алгоритм поиска по шаблону и обосновать его сложность O(n·m)</li><li>Вы можете вычислить префикс-функцию алгоритма KMP вручную и на Python</li><li>Вы можете объяснить идею Бойер-Мур-Хорспула и Рабин-Карпа, а затем выбрать подходящий алгоритм.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Понятия обработки строк и текста</li><li>Алгоритмы поиска символов, слов и строк в тексте</li><li>Алгоритмы поиска по умолчанию и их применение</li></ol></div></div><div class="pyto"><p>Каждое сравнивание в серии - это монета, и побеждает тот, кто потратит меньше монет на то, чтобы найти андозу.</p></div></section>
+<div class="hook"><b class="q">Почему слово узбек не то же самое, что узбек?</b><p>Для вас они выглядят одинаково, но для компьютера первая версия выглядит совершенно иначе. <code>‘</code> (U+2018), во втором <code>'</code> (U+0027) <b>совершенно другие символы</b>Каждая программа, работающая с текстом (поисковая система, проверка орфографии, переводчик, чат-бот) сначала должна проверить текст. <b>дает понятный вид</b>, затем в <b>поиск по умолчанию</b>Сегодня мы будем изучать эти две задачи на алгоритмическом уровне.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -664,7 +664,7 @@ code{color:var(--accent)}
    {"t":"Знак и кодовый пункт","d":"Unicode jadvalidagi har bir belgining raqami. <code>ord(\"a\")</code> → 97, <code>ord(\"‘\")</code> → 8216 (U+2018)."},
    {"t":"Normallashtirish (normalization)","d":"Однообразие текста: уменьшение букв, замена видов апострофов на один символ, удаление лишних пробелов."},
    {"t":"Tokenizatsiya (tokenization)","d":"Разделить текст на значимые части <b>токены</b>Первый шаг в текстовом анализе - выделить слова, цифры и знаки препинания."},
-   {"t":"Текст и шаблон","d":"Вопрос поиска: длина <i>n ~ ~ ~ квартал</i> большая строка текст T, длина которой должна быть найдена <i>м . ~ ~ ~ 1</i> где строка является P по умолчанию"},
+   {"t":"Текст и шаблон","d":"Вопрос поиска: длина <i>n</i> большая строка текст T, длина которой должна быть найдена <i>м . 1</i> где строка является P по умолчанию"},
    {"t":"Наивный алгоритм (brute force)","d":"Andozani matnning har bir pozitsiyasiga qo‘yib, belgi-belgi solishtirish. Eng yomon holatda O(n·m)."},
    {"t":"Prefiks-funksiya (π)","d":"Таблица для KMP: π[i] в части 0..i по умолчанию <b>ни префикс, ни суффикс</b> длина самой длинной строки."},
    {"t":"KMP algoritmi","d":"Knuth–Morris–Pratt (1977). Moslik buzilganda matnda orqaga qaytmaydi — π-jadval yordamida andozani «aqlli» suradi. Murakkabligi O(n + m)."},
@@ -678,7 +678,7 @@ code{color:var(--accent)}
   <h2>Понятия обработки строк и текста</h2>
   <p class="lead-p">Наиболее часто используемая информация в компьютерной лингвистике <b>текст</b>Газета, сообщение в телеграмме, книга, судебное решение - все это хранится в памяти компьютера. <b>строка</b> Чтобы понять алгоритмы обработки текста, сначала нужно знать структуру строки.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Строка</strong> (string) Граничная последовательность из символов алфавита : <i>s = с<sub>0</sub>с ~ ~ ~ в<sub>1</sub>... с<sub>n−1</sub></i>, где <i>n ~ ~ ~ квартал</i> длина строки. <strong>Обработка текста</strong> Совокупность алгоритмов, выполняющих поиск по строкам, обмен, сортировку, сравнение и изменение.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Строка</strong> (string) Граничная последовательность из символов алфавита : <i>s = с<sub>0</sub>с<sub>1</sub>... с<sub>n−1</sub></i>, где <i>n</i> длина строки. <strong>Обработка текста</strong> Совокупность алгоритмов, выполняющих поиск по строкам, обмен, сортировку, сравнение и изменение.</p></div>
 
   <h3>Строка индексированная строка ячейки</h3>
   <p>Представьте, что строка представляет собой ряд ячеек в аркадной игре: каждая ячейка имеет один символ, каждая ячейки - номер (индекс).</p>
@@ -705,12 +705,12 @@ code{color:var(--accent)}
 
   <h3>Знак, байт и Unicode: тузоги узбекского текста</h3>
   <p>Это не компьютерный символ, <b>в количестве</b> Каждый символ имеет номер в стандарте Unicode <b>точка кода</b> При передаче файла или через Интернет данное число преобразуется в байты (наиболее распространенный способ <b>УТФ-8</b>): латинские буквы занимают 1 байт, а апострофы и кириллицы 23 байта.</p>
-  <p>Узбекская латиница <b>о у</b> и ~ ~ ~ статьями <b>г ~ ~ ~ в</b> буквы пишутся двузначными символами, а второй символ апостроф встречается практически в 5 различных формах:</p>
+  <p>Узбекская латиница <b>о у</b> и <b>г</b> буквы пишутся двузначными символами, а второй символ апостроф встречается практически в 5 различных формах:</p>
   <div class="table-wrap"><div class="cap">Таблица 13.1 . апостофы , встречающиеся в узбекских текстах</div>
   <table><thead><tr><th>Признак</th><th>Кодовая точка</th><th>Название</th><th>Где встречается</th></tr></thead><tbody>
     <tr><td><code>'</code></td><td>U+0027</td><td>простой апостроф</td><td>скорость записи по клавиатуре (максимум)</td></tr>
     <tr><td><code>‘</code></td><td>U+2018</td><td>левый ноготь</td><td>Автозамена в Word, тексты издателей</td></tr>
-    <tr><td><code>ʻ</code></td><td>U+02BB</td><td>harf-modifikator</td><td>Рекомендуемый символ для oʻ, g</td></tr>
+    <tr><td><code>ʻ</code></td><td>U+02BB</td><td>буква-модификатор</td><td>Рекомендуемый символ для oʻ, g</td></tr>
     <tr><td><code>`</code></td><td>U+0060</td><td>обратный ударение</td><td>в чатах и SMS</td></tr>
     <tr><td><code>’</code> / <code>ʼ</code></td><td>U+2019 / U+02BC</td><td>правый ноготь / локоть</td><td>знаки пальца: значение, искусство</td></tr>
   </tbody></table></div>
@@ -725,11 +725,11 @@ print("Hammasi tengmi?", len(set(sozlar)) == 1)
   </script></div>
 
   <h3>Алгоритм нормирования</h3>
-  <p>Normallashtirish — bu matnni yagona standartga keltiruvchi <b>chiziqli</b> algoritm: har bir belgi bir marta ko‘riladi, demak murakkabligi O(n).</p>
+  <p>Нормализация — это <b>линейный</b> алгоритм, приводящий текст к единому стандарту: каждый символ просматривается один раз, значит, сложность O(n).</p>
   <ol class="steps">
-    <li><div class="st-title">Переключить в &amp; amp; нижний регистр</div><p><code>"Andijon"</code> и ~ ~ ~ статьями <code>"ANDIJON"</code> одно и то же слово. <code>s.lower()</code>.</p></li>
-    <li><div class="st-title">Объединить апострофы</div><p><b>о ~ ~ ~ в</b> и ~ ~ ~ статьями <b>г . ~ ~ ~ июль</b> любой апостроф после → <code>" % s</code>; в другом месте апостроф (пустышка) → <code>&amp; # 91;</code>.</p></li>
-    <li><div class="st-title">Очистить пробелы</div><p>Несколько пробелов подряд, таблица, новая строка → одно пространство: <code>" ".join(s.split (())</code>.</p></li>
+    <li><div class="st-title">Переключить в &amp; amp; нижний регистр</div><p><code>"Andijon"</code> и <code>"ANDIJON"</code> одно и то же слово. <code>s.lower()</code>.</p></li>
+    <li><div class="st-title">Объединить апострофы</div><p><b>о</b> и <b>г . июль</b> любой апостроф после → <code>‘</code>; в другом месте апостроф (пустышка) → <code>’</code>.</p></li>
+    <li><div class="st-title">Очистить пробелы</div><p>Несколько пробелов подряд, таблица, новая строка → одно пространство: <code>" ".join(s.split())</code>.</p></li>
     <li><div class="st-title">Удалить знаки препинания (по выбору)</div><p>Чтобы рассчитать частоту, книга, и книга должны быть одинаковыми.</p></li>
   </ol>
   <div class="w-py" id="py-2" data-title="Нормирующий" data-trace data-desc="Функция объединяет апострофы и очищает пробелы. С помощью кнопки шаг за шагом следите, как каждый символ меняется">
@@ -757,10 +757,10 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
       <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
         <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">ТЕКСТ РАМНЫЙ</text><text x="65" y="76" fill="#80808F" font-size="10">"Узбекский язык!"</text>
-        <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">TOZALASH</text><text x="205" y="76" fill="#80808F" font-size="10">символы, пространство</text>
+        <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">ОЧИСТКА</text><text x="205" y="76" fill="#80808F" font-size="10">символы, пространство</text>
         <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"узбекский язык"</text>
         <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
-        <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">TAHLIL</text><text x="640" y="76" fill="#80808F" font-size="10">поиск, отсчет</text>
+        <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">АНАЛИЗ</text><text x="640" y="76" fill="#80808F" font-size="10">поиск, отсчет</text>
         <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
         <text x="350" y="118" fill="#80808F" font-size="11">линейный переход с каждым этапом O ((n)</text>
       </g>
@@ -771,17 +771,17 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
   <h3>Основные действия строки в Python и их стоимость</h3>
   <div class="table-wrap"><div class="cap">Таблица 13.2 . Сложность действий строки и времени (длина n строк)</div>
   <table><thead><tr><th>Операция</th><th>Пример</th><th>Результат</th><th>Сложность</th></tr></thead><tbody>
-    <tr><td>uzunlik</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>О(1)</td></tr>
-    <tr><td>indeks</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>О(1)</td></tr>
+    <tr><td>длина</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>О(1)</td></tr>
+    <tr><td>индекс</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>О(1)</td></tr>
     <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>О(к) к символов копируются</td></tr>
     <tr><td>строчная буква</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>О ((n)</td></tr>
-    <tr><td>bo‘lish</td><td><code>"я студент".split()</code></td><td><code>["Я", "ученик"]</code></td><td>О ((n)</td></tr>
-    <tr><td>birlashtirish</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>О ((общая длина)</td></tr>
-    <tr><td>almashtirish</td><td><code>s.replace("'", " '")</code></td><td>новая строка</td><td>О ((n)</td></tr>
-    <tr><td>qidirish</td><td><code>s.find("lar")</code>, <code>" лары "</code></td><td>индекс / True</td><td>O ((n·m) в худшем случае*</td></tr>
+    <tr><td>разделение</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>О ((n)</td></tr>
+    <tr><td>объединение</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>О ((общая длина)</td></tr>
+    <tr><td>замена</td><td><code>s.replace("'", "‘")</code></td><td>новая строка</td><td>О ((n)</td></tr>
+    <tr><td>поиск</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>индекс / True</td><td>O ((n·m) в худшем случае*</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Примечание: строки неизменны</span><p>Строка в Python <b>неизменный</b> (неизменный): <code>s[0] = "K"</code> будет ошибкой. <code>s = s + b</code> действия <b>новая строка</b> Создает и полностью копирует старый. n добавлений в цикле может привести к O (n2). Правильный путь состоит в том, чтобы собрать элементов в список, а затем один раз в конце <code>"".join(royxat)</code> (Именно это мы и сделали в вышеуказанном нормализаторе).</p></div>
-  <p><small>* Составление <code>найти ...</code> и ~ ~ ~ статьями <code>в ~ ~ ~ декабре</code> В основном, это оптимизированный алгоритм с комбинацией идей Бойер-Мура и других, поэтому он работает намного быстрее.</small></p>
+  <p><small>* Составление <code>find</code> и <code>in</code> В основном, это оптимизированный алгоритм с комбинацией идей Бойер-Мура и других, поэтому он работает намного быстрее.</small></p>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 13.1"><script type="application/json">
   [{"s":"<code>len(\"o‘g‘il\")</code> natijasi 4 ga teng.","a":false,"e":"Каждый апостроф является отдельным знаком: o, ʻ, g, ʻ, i, l 6 символов."},
@@ -821,16 +821,16 @@ print("sh soni:", h.count("sh"), "| harflar soni:", len(h))
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Иногда s и h на самом деле являются отдельными буквами: <b>Исаак</b>, <b>асхаб</b>. Согласно правилу орфографии, в этом месте они помещаются с запятой (ʼ) именно этот символ сигнализирует алгоритму это не он.</p></div>
 
   <h3>Поиск слов: не части строки, а целое слово!</h3>
-  <p>ot (животное) <code>текст в "ot"</code> , если вы используете<b>лошадь</b>а,<b>лошадь</b>ash, s<b>лошадь</b>ib, b<b>лошадь</b>Это означает, что ot в слове ir. <b>часть строки</b> поиск. <b>Слово</b> для поиска сначала разделить текст на токены, а затем по умолчанию <b>полностью</b> необходимо сравнить:</p>
+  <p>ot (животное) <code>"ot" in matn</code> , если вы используете<b>лошадь</b>а,<b>лошадь</b>ash, s<b>лошадь</b>ib, b<b>лошадь</b>Это означает, что ot в слове ir. <b>часть строки</b> поиск. <b>Слово</b> для поиска сначала разделить текст на токены, а затем по умолчанию <b>полностью</b> необходимо сравнить:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Раздельная строка</h4><pre class="code">текст = <span class="ts">"Отец купил лошадь"</span>
-<span class="tb">печать</span>(текст.счет ((<span class="ts">"ot"</span>))   <span class="tc"># 3 Неправильно!</span></pre><p style="margin:0">«<b>лошадь</b>am,<b>лошадь</b>, s<b>лошадь</b>Иб - это три числа.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Полное слово</h4><pre class="code">токены = textn.split (())
-<span class="tb">печать</span>(токены.count(<span class="ts">"ot"</span>))  <span class="tc"># 1 Правильно</span></pre><p style="margin:0">Только токен ot будет считаться.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Раздельная строка</h4><pre class="code">matn = <span class="ts">"otam ot sotib oldi"</span>
+<span class="tb">print</span>(matn.count(<span class="ts">"ot"</span>))   <span class="tc"># 3 — noto‘g‘ri!</span></pre><p style="margin:0">«<b>лошадь</b>am,<b>лошадь</b>, s<b>лошадь</b>Иб - это три числа.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Полное слово</h4><pre class="code">tokenlar = matn.split()
+<span class="tb">print</span>(tokenlar.count(<span class="ts">"ot"</span>))  <span class="tc"># 1 — to‘g‘ri</span></pre><p style="margin:0">Только токен ot будет считаться.</p></div>
   </div>
 
   <h3>3 . Обратный индекс сердце поисковых систем</h3>
-  <p>Google или Telegram не будут перечитывать каждый раз, когда вы отправляете сообщение - это будет слишком медленно. <b>обратный индекс</b> (inverted index) создается: список документов (или позиций), в которых встречается каждое слово. Создание индекса занимает один раз O(N), а каждый следующий запрос - одна ссылка из словаря средний О(1) (хэш-таблица на 10-м докладе!).</p>
+  <p>Google или Telegram не перечитывают каждый раз все тексты с начала — это было бы слишком медленно. Вместо этого заранее строится <b>обратный индекс</b> (inverted index): для каждого слова — список документов (или позиций), где оно встречается. Построение индекса один раз занимает O(N), а каждый следующий запрос — это одно обращение к словарю, в среднем O(1) (хеш-таблица из лекции 10!).</p>
   <div class="w-py" id="py-4" data-title="Мини-поисковая система" data-desc="Для 3 документов будет создан обратный индекс. Попробуйте изменить запрос: книга, индижан, университет.">
   <script type="text/plain" class="kod">
 hujjatlar = [
@@ -852,15 +852,15 @@ print("Indeksdagi so‘zlar soni:", len(indeks))
   <h3>Поиск в строках: find, index, count</h3>
   <div class="table-wrap"><div class="cap">Таблица 13.3 . Методы поиска Python</div>
   <table><thead><tr><th>Метод</th><th>Что возвращает</th><th>Не найдено</th></tr></thead><tbody>
-    <tr><td><code>П в Т</code></td><td><code>Верно</code> / <code>Ложное</code></td><td><code>Ложное</code></td></tr>
-    <tr><td><code>T.find ((P))</code></td><td>индекс первой встречи</td><td><code>-1</code></td></tr>
-    <tr><td><code>T.find(P, start)</code></td><td><code>start (начало)</code> первый последующий индекс</td><td><code>-1</code></td></tr>
-    <tr><td><code>T.rfind ((P))</code></td><td>индекс последней встречи</td><td><code>-1</code></td></tr>
-    <tr><td><code>T.index (((P))</code></td><td>первый индекс</td><td><b>Ошибка значения</b> ошибка</td></tr>
-    <tr><td><code>T.count ((P))</code></td><td><b>не перекрывающиеся</b> количество встреч</td><td><code>0</code></td></tr>
+    <tr><td><code>P in T</code></td><td><code>True</code> / <code>False</code></td><td><code>False</code></td></tr>
+    <tr><td><code>T.find(P)</code></td><td>индекс первой встречи</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.find(P, start)</code></td><td><code>start</code> первый последующий индекс</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.rfind(P)</code></td><td>индекс последней встречи</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.index(P)</code></td><td>первый индекс</td><td><b>Ошибка значения</b> ошибка</td></tr>
+    <tr><td><code>T.count(P)</code></td><td><b>не перекрывающиеся</b> количество встреч</td><td><code>0</code></td></tr>
   </tbody></table></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Ustma-ust uchrashuvlar","task":"<p>Pastdagi laboratoriyada yozing: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"Nima chiqadi?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"ana встречается в позиции 0 и 2, но они накладываются друг на друга. <code>count (счет)</code> Он продолжает поиск после того, как найдет кусочек, поэтому он считает только 1.","more":"Для того чтобы найти все встречи (вверх-вниз), нужен стандартный алгоритм поиска следующая тема."},
+  [{"t":"Ustma-ust uchrashuvlar","task":"<p>Pastdagi laboratoriyada yozing: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"Nima chiqadi?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"ana встречается в позиции 0 и 2, но они накладываются друг на друга. <code>count</code> Он продолжает поиск после того, как найдет кусочек, поэтому он считает только 1.","more":"Для того чтобы найти все встречи (вверх-вниз), нужен стандартный алгоритм поиска следующая тема."},
    {"t":"найти и начать","task":"<p>Yozing: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"Поиск начинается с индекса 1, пропуская книгу на позиции 0, и следующую в индексе 9."},
    {"t":"Katta-kichik harf","task":"<p>Yozing: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","Ошибка"],"a":1},"result":"<code>-1</code>","why":"Qidiruv harf registriga sezgir. Avval ikkalasini <code>lower()</code> qilish kerak."}]
   </script></div>
@@ -872,14 +872,16 @@ print("ananas".count("ana"))
 
 <section class="sec" data-toc="Поиск по умолчанию" data-sub="Тема 13.3">
   <h2>Алгоритмы поиска по умолчанию и их применение</h2>
-  <p class="lead-p"><b>Вопрос:</b> длина <i>n ~ ~ ~ квартал</i> T и длина текста <i>м . ~ ~ ~ 1</i> по умолчанию P (<i>m ≤ n</i>) в графе Т <b>Всего</b> Это одна из самых популярных задач в информатике: для этого созданы десятки алгоритмов.</p>
+  <p class="lead-p"><b>Вопрос:</b> длина <i>n</i> T и длина текста <i>м . 1</i> по умолчанию P (<i>m ≤ n</i>) в графе Т <b>Всего</b> Это одна из самых популярных задач в информатике: для этого созданы десятки алгоритмов.</p>
 
   <h3>1. наивный алгоритм (полное выделение)</h3>
   <p>Наиболее естественный способ: мы помещаем падеж в позиции 0, 1, 2, ... и сравниваем символы слева направо, останавливаясь на первом несовместимом знаке. <b>один</b> Положим его в положение.</p>
-  <pre class="code"><span class="code-cap">псевдокод</span><span class="tk">ALGORITM</span> НаивныйПоиск{T, P) n ← T ∈ M → P
-  <span class="tk">UCHUN</span> s ← 0 <span class="tk">DAN</span> n - м <span class="tk">GACHA</span>: j ← 0
-      <span class="tk">TOKI</span> д / п &lt; м . ~ ~ ~ 1 <span class="tk">VA</span> T[s + j] = P[j]: j ← j + 1
-      <span class="tk">AGAR</span> j = м <span class="tk">СОЗНАНИЕ</span>Добавить: s в результат</pre>
+  <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">ALGORITM</span> NaivQidiruv(T, P)
+  n ← |T|;  m ← |P|
+  <span class="tk">UCHUN</span> s ← 0 <span class="tk">DAN</span> n − m <span class="tk">GACHA</span>:
+      j ← 0
+      <span class="tk">TOKI</span> j &lt; m <span class="tk">VA</span> T[s + j] = P[j]:  j ← j + 1
+      <span class="tk">AGAR</span> j = m <span class="tk">BO‘LSA</span>: s ni natijaga qo‘sh</pre>
   <p><b>Сложность.</b> Внешний цикл вращается (n − m + 1) раз, внутренний - м → в худшем случае <b>O (((n − m + 1) · м) ≈ О (((n·м)</b>Пример плохого сценария: T = aaaaaaaaab, P = aaab в каждой позиции сравнивается почти весь шаблон. В обычных текстах несоответствия обнаруживаются быстро и алгоритм работает практически линейно.</p>
   <div class="w-py" id="py-6" data-title="Счетчик наивного поиска + сравнений" data-trace data-desc="Попробуйте с aaaaaaaab и aaab, чтобы увидеть, сколько сопоставлений увеличивается.">
   <script type="text/plain" class="kod">
@@ -906,7 +908,7 @@ print(naiv("banan, ananas", "ana"))
   <div class="table-wrap"><div class="cap">Таблица 13.4 . π-таблица для ананасовой схемы</div>
   <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
     <tr><td>П[и]</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
-    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>(абзац первый</b>n ~ ~ ~ квартал<b>(абзац первый</b></td><td><b>м / с</b><b>м / с</b></td><td><b>материнская</b>n ~ ~ ~ квартал<b>(абзац первый</b>…</td><td>ananas</td></tr>
+    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>(абзац первый</b>n<b>(абзац первый</b></td><td><b>м / с</b><b>м / с</b></td><td><b>материнская</b>n<b>(абзац первый</b>…</td><td>ananas</td></tr>
     <tr><td>π[i]</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
   </tbody></table></div>
   <p>Например, π[4] = 3: В строке анана ана стоит как в начале, так и в конце. Если текст совпадает с анана, то вместо s из 6-го знака появляется другая буква, мы перемещаем диаграмму таким образом, что префикс ана опускается над последней ана в тексте и сравниваем <b>с того же места в тексте</b> Индекс никогда не возвращается назад, поэтому сложность <b>О ((n + м)</b>.</p>
@@ -953,7 +955,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
   <p>В естественном тексте алфавит большой (около 30 букв + знаков в русском языке), поэтому часто можно перепрыгнуть по умолчанию на полную m. <b>независимо от каждого знака</b> среднее <i>н / м</i> При длинных замыслах это один из самых быстрых алгоритмов; такие инструменты, как GNU grep, основаны на идеях семьи Бойер-Мур.</p>
 
   <h3>4. RabinKarp: отпечаток пальца по умолчанию</h3>
-  <p>Rabin–Karp (1987) belgilarni emas, <b>xeshlarni</b> solishtiradi. Andozaning xeshi bir marta hisoblanadi; matnda uzunligi m bo‘lgan «oyna» suriladi va uning xeshi <b>sirpanuvchi xesh</b> (rolling hash) usulida O(1) da yangilanadi: chapdan chiqqan belgining hissasi ayiriladi, o‘ngdan kirgani qo‘shiladi. Xeshlar teng bo‘lsagina belgilar tekshiriladi (chunki turli satrlarning xeshi tasodifan teng bo‘lishi — <b>kolliziya</b> — mumkin). O‘rtacha O(n + m). Eng katta afzalligi — <b>bir vaqtda minglab andozani</b> izlash: barcha andoza xeshlarini to‘plamga solib, har bir oyna xeshini to‘plamdan qidirish kifoya. Antiplagiat tizimlari aynan shu g‘oyadan foydalanadi.</p>
+  <p>Алгоритм Рабина–Карпа (1987) сравнивает не символы, а <b>хеши</b>. Хеш образца вычисляется один раз; по тексту скользит «окно» длины m, и его хеш обновляется за O(1) методом <b>скользящего хеша</b> (rolling hash): вклад символа, вышедшего слева, вычитается, а вошедшего справа — добавляется. Символы проверяются только при равенстве хешей (ведь у разных строк хеши могут случайно совпасть — это <b>коллизия</b>). В среднем O(n + m). Главное преимущество — поиск <b>тысяч образцов одновременно</b>: достаточно сложить хеши всех образцов в множество и искать в нём хеш каждого окна. Именно эту идею используют системы антиплагиата.</p>
 
   <h3>Arena: битва алгоритмов</h3>
   <p>Введите текст и шаблон, выберите алгоритм, а затем выполните следующие действия: <b>▶ Шаг</b> либо <b>Авто</b> Нажмите на кнопку. совпадает, красный - не совпадает, желтый - встречается. <b>Погоня</b> Нажмите на кнопку, чтобы сравнить количество сопоставлений в алгоритме.</p>
@@ -1045,7 +1047,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
       w.querySelector('.m13-sh').textContent='SHIFT '+pad(shifts,2);
       w.querySelector('.m13-fd').textContent='FOUND '+(found.length?found.join(','):'-');
       if(k>0){ if(cur.f) msg.textContent='🎯 Topildi! Pozitsiya '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'» va P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'mos emas ✕'); }
-      if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' сопоставление, выявленные позиции: '+(found.length?found.join(', '):'yo‘q')+'.';
+      if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' сопоставление, выявленные позиции: '+(found.length?found.join(', '):'нет')+'.';
     }
     function step(){ if(k<steps.length){ k++; draw(); } else stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Avto'; } }
@@ -1069,7 +1071,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
 
   <div class="table-wrap"><div class="cap">Таблица 13.6 Сравнение алгоритмов поиска по умолчанию</div>
   <table><thead><tr><th>Алгоритм</th><th>Предварительная обработка</th><th>Поиск (худший)</th><th>Поиск (обычно)</th><th>Когда выбирается</th></tr></thead><tbody>
-    <tr><td>Наивный</td><td>yo‘q</td><td>O(n·m)</td><td>≈ О (n)</td><td>короткий текст и по умолчанию, нужно писать быстро</td></tr>
+    <tr><td>Наивный</td><td>нет</td><td>O(n·m)</td><td>≈ О (n)</td><td>короткий текст и по умолчанию, нужно писать быстро</td></tr>
     <tr><td>KMP</td><td>O ((m) π-таблица</td><td>O(n + m)</td><td>O(n + m)</td><td>гарантированная скорость, текст потока, повторяющиеся шаблоны</td></tr>
     <tr><td>Бойер Моор Хорспул</td><td>О ((m + █) перемещение таблицы</td><td>O(n·m)</td><td>≈ О ((n/m)</td><td>длинный по умолчанию, большой алфавит (натуральный язык)</td></tr>
     <tr><td>Rabin–Karp</td><td>O ((m) хеширование</td><td>O(n·m)</td><td>O(n + m)</td><td>одновременный поиск не только по умолчанию, но и во многих случаях</td></tr>
@@ -1092,12 +1094,12 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>for s in range ((n - m)):</code></td><td>последняя позиция не проверяется: в тексте алмаз отсутствует маз</td><td><code>range ((n - м + 1)</code></td></tr>
+    <tr><td><code>for s in range(n - m):</code></td><td>последняя позиция не проверяется: в тексте алмаз отсутствует маз</td><td><code>range(n - m + 1)</code></td></tr>
     <tr><td>поиск без нормализации</td><td>Узбек, узбек, узбек остаются тремя разными словами.</td><td>впервые <code>lower()</code> + объединение апострофов</td></tr>
     <tr><td><code>matn.count("ot")</code> для подсчета слов</td><td>Считается также отам, сатип</td><td>Число слов в токенах по целому слову</td></tr>
-    <tr><td><code>count (счет)</code> подсчет встреч наряду с</td><td>анас да ана 1 штука (на самом деле 2)</td><td>алгоритм проверки каждой позиции</td></tr>
+    <tr><td><code>count</code> подсчет встреч наряду с</td><td>анас да ана 1 штука (на самом деле 2)</td><td>алгоритм проверки каждой позиции</td></tr>
     <tr><td>После обнаружения в KMP <code>q = 0</code></td><td>пропадают встречи подряд</td><td><code>q = pi[q - 1]</code></td></tr>
-    <tr><td>Внутри цикла <code>знак s = s +</code></td><td>O(n2) в большом тексте , медленно</td><td>собрав перепись, <code>"".join()</code></td></tr>
+    <tr><td>Внутри цикла <code>s = s + belgi</code></td><td>O(n2) в большом тексте , медленно</td><td>собрав перепись, <code>"".join()</code></td></tr>
   </tbody></table></div>
   <div class="w-py" id="py-8" data-bug data-title="Bug hunt : все встречи" data-desc="Функция должна выводить все позиции встречи по умолчанию (включая вертикальные) с пробелом; если не найдена, то нет. Введен текст и стандарт в двух строках. Программа имеет 3 ошибки." data-stdin="ananas\nana">
   <script type="text/plain" class="kod">
@@ -1182,9 +1184,9 @@ print(*pi)
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
     <li>Строка - последовательность индексированных символов; неизменна в Python. Символ является точкой Unicode</li>
     <li>Русский текст: апостроф не менее 5 раз → перед поиском <b>нормирование</b> (нижние + апострофы + пробелы).</li>
-    <li>Belgi/so‘z/qism satr izlash — chiziqli o‘tish O(n); so‘z — tokenlab, butun so‘z bo‘yicha.</li>
+    <li>Поиск символа/слова/подстроки — линейный проход O(n); слово — токенизировать и искать по целому слову.</li>
     <li>Обратный индекс: слово → документы; основа поисковых систем.</li>
-    <li>Naiv O(n·m); KMP O(n + m) — π-jadval; Horspool — o‘ngdan, sakrab, odatda ≈ n/m; Rabin–Karp — xesh, ko‘p andoza.</li>
+    <li>Наивный O(n·m); КМП O(n + m) — π-таблица; Хорспул — справа налево, прыжками, обычно ≈ n/m; Рабин–Карп — хеш, много образцов.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">💬</span><b>Поиск в Telegram</b>Сообщения индексируются заранее, поэтому поиск работает мгновенно.</div>
@@ -1224,9 +1226,9 @@ print(*pi)
     <details class="qa"><summary>Почему нужно нормализовать текст на узбекском языке перед поиском?</summary><p>Апостроф пишется разными символами (' ʻ ʻ ʼ ʼ), буквы заглавные и заглавные. Если не нормализовать, то одно и то же слово будет рассматриваться как разные строки, что приведет к ошибке поиска/счета.</p></details>
     <details class="qa"><summary>В чем разница между поиском по части строки и поиском по целому слову?</summary><p>Поиск части строки будет выполняться в любом месте (ot → otam, sotib). Поиск целых слов разделяет текст на токены и полностью сравнивает каждый токен по умолчанию.</p></details>
     <details class="qa"><summary>Как строится обратный индекс и почему он быстрый?</summary><p>Для каждого слова в каждом документе в словарь записывается слово → номера документов. В запросе обращается только один человек из словаря (в среднем О(1).</p></details>
-    <details class="qa"><summary>Как работает наивный алгоритм, и каково его худшее состояние?</summary><p>Andoza har bir pozitsiyaga qo‘yilib, chapdan o‘ngga solishtiriladi; mos kelmaslikda 1 ga suriladi. Eng yomon holat — T = «aaa…ab», P = «a…ab»: O(n·m).</p></details>
+    <details class="qa"><summary>Как работает наивный алгоритм, и каково его худшее состояние?</summary><p>Образец прикладывается к каждой позиции и сравнивается слева направо; при несовпадении сдвигается на 1. Худший случай — T = «aaa…ab», P = «a…ab»: O(n·m).</p></details>
     <details class="qa"><summary>Что такое префикс-функция?</summary><p>π[i] Длина самой длинной части P[0..i], которая является как префиксом, так и суффиксом. Ананас: 0 0 1 2 3 0.</p></details>
-    <details class="qa"><summary>Почему сложность КМП O(n + m)?</summary><p>π-jadval O(m) da tuziladi; qidiruvda matn ko‘rsatkichi faqat oldinga yuradi, q ning kamayishlari soni uning oshishlari sonidan oshmaydi — jami O(n).</p></details>
+    <details class="qa"><summary>Почему сложность КМП O(n + m)?</summary><p>π-таблица строится за O(m); при поиске указатель текста движется только вперёд, а число уменьшений q не превышает числа его увеличений — всего O(n).</p></details>
     <details class="qa"><summary>Почему алгоритм Хорспула вообще не замечает некоторые символы?</summary><p>Если знак под последней ячейкой не является символом по умолчанию, то по умолчанию он переходит в позицию m и не сравнивается с другими символами.</p></details>
     <details class="qa"><summary>Назовите 3 применения алгоритмов поиска по умолчанию в компьютерной лингвистике.</summary><p>Конкорданс в корпусе, антиплагиат (совместимость н-грамм), поиск словарного слова в орфографической проверке, нахождение запрещенных слов в модерации.</p></details>
   </div>
@@ -1269,8 +1271,8 @@ print(*pi)
     <div><b>Нормирование</b>В узбекском тексте обязательны: регистр, апострофы (' ʻ ʻ ʼ), пробелы.</div>
     <div><b>Конвейер</b>Очистка → нормализация → токенирование → анализ.</div>
     <div><b>Слово ≠ часть строки</b>Поиск слов по токенам; поисковые системы обратный индекс.</div>
-    <div><b>Naiv</b>Oddiy, lekin eng yomon holatda O(n·m).</div>
-    <div><b>KMP</b>π-jadval, matnda orqaga qaytmaslik, O(n + m).</div>
+    <div><b>Наивный</b>Простой, но в худшем случае O(n·m).</div>
+    <div><b>КМП</b>π-таблица, без возвратов по тексту, O(n + m).</div>
     <div><b>Хорспол</b>Сравнение и скачок справа очень быстрые в естественном языке.</div>
     <div><b>РабинКарп</b>Флиртующий хэш для большинства стандартов и антиплагиат.</div>
   </div>
@@ -1284,8 +1286,8 @@ print(*pi)
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><small>← Предыдущий урок</small><b>Доклад No 12: Эффективные алгоритмы сортировки.</b></a><a class="next" href="14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><small>Следующий урок →</small><b>Доклад No 14: Алгоритмы анализа регулярных выражений, фрагментарных машин и слов</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы Теория алгоритмов (AN1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="12_Samarali_tartiblash_algoritmlari_Birlashtirish_va_tezkor_tart.html"><small>← Предыдущее занятие</small><b>Лекция 12. Эффективные алгоритмы сортировки. Сортировка слиянием и быстрая сортировка</b></a><a class="next" href="14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><small>Следующее занятие →</small><b>Лекция 14. Регулярные выражения, конечные автоматы и алгоритмы разбора слов</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Теория алгоритмов» (AN1106) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>
