@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "alg", "title": "图与图的搜索算法", "lead": "你在 Telegram 上的朋友、塔什干地铁的车站、Yandex 地图上的道路，甚至单词之间的语义联系——这些都是同一个数学对象：<b>图</b>。在本讲中你将学习什么是图、如何在计算机内存中存储它，以及在图中寻路的两个“经典”算法——<b>广度优先（BFS）</b>和<b>深度优先（DFS）</b>搜索。你将通过动画观看每个算法，然后亲自用 Python 编写。", "duration": "2 个学时（80 分钟）", "goals": ["图形，三角形，边缘，等级，路径，循环，连接图的概念.", "你可以区分有定向，无定向和权重的图表.", "您可以将图形表示为邻域矩阵，邻域列表和边缘列表并对它们进行比较.", "您可以使用Python字典 （dict） 来编写图表构造器和三角函数计算程序", "通过逐步执行BFS和DFS算法，您可以预测绕过的顺序.", "使用 BFS 在无重量图中找到最短的路径"], "plan": ["图的概念，它的边缘和端", "表达和处理图表的方法", "图表中的宽度和深度搜索算法"], "file": "07_Graflar_va_graflarda_qidirish_algoritmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "alg", "title": "图与图的搜索算法", "lead": "你在 Telegram 上的朋友、塔什干地铁的车站、Yandex 地图上的道路，甚至单词之间的语义联系——这些都是同一个数学对象：<b>图</b>。在本讲中你将学习什么是图、如何在计算机内存中存储它，以及在图中寻路的两个“经典”算法——<b>广度优先（BFS）</b>和<b>深度优先（DFS）</b>搜索。你将通过动画观看每个算法，然后亲自用 Python 编写。", "duration": "2 个学时（80 分钟）", "goals": ["举例阐释图、顶点、边、度、路径、环和连通图的概念", "区分有向图、无向图和带权图", "用邻接矩阵、邻接表和边列表表示图，并对它们进行比较", "编写程序，用 Python 字典（dict）构建图并计算顶点的度", "逐步执行 BFS（队列）和 DFS（栈）算法，并预判遍历顺序", "利用 BFS 在无权图中找出最短路径"], "plan": ["图的概念及其顶点和边", "图的表示方法及其使用", "图的广度优先搜索与深度优先搜索算法"], "file": "07_Graflar_va_graflarda_qidirish_algoritmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -652,13 +652,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>图形，三角形，边缘，等级，路径，循环，连接图的概念.</li><li>你可以区分有定向，无定向和权重的图表.</li><li>您可以将图形表示为邻域矩阵，邻域列表和边缘列表并对它们进行比较.</li><li>您可以使用Python字典 （dict） 来编写图表构造器和三角函数计算程序</li><li>通过逐步执行BFS和DFS算法，您可以预测绕过的顺序.</li><li>使用 BFS 在无重量图中找到最短的路径</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>图的概念，它的边缘和端</li><li>表达和处理图表的方法</li><li>图表中的宽度和深度搜索算法</li></ol></div></div><div class="pyto"><p>工作的黄金规则是： <b>必须标记访问过的端子</b>否则，算法就会在循环中无休止地旋转着 - - 就像一个玩家在迷宫里一遍又一遍地走过同样的路径一样.</p></div></section>
-<div class="hook"><b class="q">如何从安第到布哈拉通过最少的城市？</b><p>看着地图，它看起来很容易找到.但是导航程序不会看到地图. 它的内存只能保存 <b>哪个城市与哪个城市相连</b> 我们需要特殊的算法来在几毫秒内从这个列表中找到路径.今天我们将介绍一些最基本的，并且可以看到这些算法用于查找单词之间的联系，以及在Telegram上显示"共同朋友"，或者通过游戏中的迷宫找到角色.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>举例阐释图、顶点、边、度、路径、环和连通图的概念</li><li>区分有向图、无向图和带权图</li><li>用邻接矩阵、邻接表和边列表表示图，并对它们进行比较</li><li>编写程序，用 Python 字典（dict）构建图并计算顶点的度</li><li>逐步执行 BFS（队列）和 DFS（栈）算法，并预判遍历顺序</li><li>利用 BFS 在无权图中找出最短路径</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>图的概念及其顶点和边</li><li>图的表示方法及其使用</li><li>图的广度优先搜索与深度优先搜索算法</li></ol></div></div><div class="pyto"><p>处理图的黄金法则：<b>一定要标记访问过的顶点</b>！否则算法会沿着环永远转下去——就像迷宫里反复走同一条走廊的玩家 👾。</p></div></section>
+<div class="hook"><b class="q">从安集延到布哈拉，怎样走经过的城市最少？</b><p>看着地图，用眼睛找似乎很容易。但导航应用并不会“看”地图——它的内存里只有一张<b>“哪个城市和哪个城市相连”</b>的清单。要在几毫秒内根据这张清单找到路线，需要专门的算法。今天你将认识其中最基本的几个——你会看到，同样的算法还能用来查找单词之间的联系、在 Telegram 中显示“共同好友”、帮游戏角色在迷宫中寻路。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想一下这个术语的含义，然后点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Graf (graph)","d":"Uchlar to‘plami va ularni juft-juft bog‘lovchi qirralar to‘plami: <b>G = (V, E)</b>. Masalan, shaharlar va ular orasidagi yo‘llar."},
    {"t":"三个 （vertex， node）","d":"图中的\"点\"：城市，人，站点和单词."},
@@ -674,16 +674,16 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="图表的定义" data-sub="主题 7.1">
-  <h2>图的概念，它的边缘和端</h2>
-  <p class="lead-p">在上一次演讲中，我们学习了树：每个节点都有一个.现在我们可以消除这个限制. 可以连接到任何三个节点. <b>图表</b>是计算机科学中最普遍的数据结构.</p>
+<section class="sec" data-toc="图的概念" data-sub="主题 7.1">
+  <h2>图的概念及其顶点和边</h2>
+  <p class="lead-p">上一讲我们学习了树：树中每个结点只有一个“父亲”。现在去掉这个限制——任意顶点都可以和任意顶点相连。结果就是<b>图</b>，计算机科学中最通用的数据结构。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>图表</strong> 这是 <b>这就是G.</b> 这里是对的 <b>V</b> 是一个顶点集， <b>E</b> 是边缘的集合，每个边接着两个端. <b>这里是V 组=n</b>， 边数 <b>这就是E字母 = m</b> 标题是：</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>图</strong>是二元组 <b>G = (V, E)</b>，其中 <b>V</b> 是顶点（vertex）集合，<b>E</b> 是边（edge）集合；每条边连接两个顶点。顶点数通常记作 <b>|V| = n</b>，边数记作 <b>|E| = m</b>。</p></div>
 
-  <p>1736年，莱昂纳德·艾勒 （Leonard Euler） 解开了科尼格斯堡七座桥梁的题： "是否可以一遍经过所有的桥梁，然后返回起点？" <b>不存在</b> 他提出了一个重要的观点： 解决问题通常需要 <b>什么与什么相关</b> 距离，形状和颜色没有关系.</p>
+  <p>图论诞生于 1736 年，当时莱昂哈德·欧拉解决了哥尼斯堡七桥之谜：“能否每座桥恰好走一次并回到出发点？”欧拉用点（河岸和岛屿）和线（桥）代替了城市地图，证明了这样的路线<b>不存在</b>。他由此揭示了一个重要思想：解决问题时，往往只有<b>什么和什么相连</b>才重要，距离、形状和颜色都无关紧要。</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 660 230" role="img" aria-label="三种类型的图形：无定向，有定向和有权重">
+    <svg viewBox="0 0 660 230" role="img" aria-label="三种图：无向图、有向图和带权图">
       <defs><marker id="m07f-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#29ADFF"/></marker></defs>
       <g font-family="IBM Plex Mono, monospace" font-size="13">
         <text x="105" y="20" fill="#FFEC27" text-anchor="middle" font-size="12">无向</text>
@@ -699,38 +699,38 @@ code{color:var(--accent)}
         <g fill="#FF77A8" text-anchor="middle" font-size="12"><text x="550" y="62">5</text><text x="505" y="128">2</text><text x="596" y="128">7</text></g>
         <g fill="#1D2B53" stroke="#FF77A8" stroke-width="3"><rect x="474" y="54" width="32" height="32"/><rect x="594" y="54" width="32" height="32"/><rect x="534" y="154" width="32" height="32"/></g>
         <g fill="#F2F2F7" text-anchor="middle"><text x="490" y="75">一个</text><text x="610" y="75">B 时间</text><text x="550" y="175">C 类型</text></g>
-        <text x="330" y="222" fill="#80808F" text-anchor="middle" font-size="12">A→B 有， B→A 没有</text>
+        <text x="330" y="222" fill="#80808F" text-anchor="middle" font-size="12">有 A→B，没有 B→A          A–C 最低代价：2</text>
       </g>
     </svg>
-    <figcaption><b>图7.1 这里</b> 图形有三种基本类型. 左边是四个三角，四个边缘; B的等级是3.</figcaption>
+    <figcaption><b>图 7.1</b> 图的三种基本类型。左图：4 个顶点、4 条边；B 的度为 3。</figcaption>
   </figure>
 
-  <h3>图表在生活和语言学中</h3>
-  <div class="table-wrap"><div class="cap">图表7.1.图形模型：什么是三，什么是边？</div>
-  <table><thead><tr><th>领域</th><th>顶点</th><th>边缘部分</th><th>图形类型</th></tr></thead><tbody>
-    <tr><td>东京地铁</td><td>bekatlar</td><td>两站之间的地平线</td><td>不定向 （重量分钟）</td></tr>
-    <tr><td>电报联系人</td><td>用户</td><td>已经连接了</td><td>无向</td></tr>
-    <tr><td>在Instagram上订阅</td><td>akkauntlar</td><td>A B 的订阅</td><td>有向</td></tr>
-    <tr><td>讯导航</td><td>chorrahalar</td><td>街道 （也可以单向）</td><td>面向的，有权衡的</td></tr>
-    <tr><td>同义词字典</td><td>单词</td><td>同情的态度</td><td>无向</td></tr>
-    <tr><td>电话键盘 （T9，建议）</td><td>单词</td><td>A之后是B （用句号）</td><td>面向的，有权衡的</td></tr>
-    <tr><td>网站页面</td><td>页面</td><td>giperhavolalar</td><td>有向</td></tr>
+  <h3>生活与语言学中的图</h3>
+  <div class="table-wrap"><div class="cap">表 7.1 图模型：什么是顶点，什么是边？</div>
+  <table><thead><tr><th>领域</th><th>顶点</th><th>边</th><th>图的类型</th></tr></thead><tbody>
+    <tr><td>塔什干地铁</td><td>bekatlar</td><td>两站之间的区间</td><td>无向（带权——分钟数）</td></tr>
+    <tr><td>Telegram 联系人</td><td>用户</td><td>互相添加为联系人</td><td>无向</td></tr>
+    <tr><td>Instagram 关注关系</td><td>akkauntlar</td><td>“A 关注 B”</td><td>有向</td></tr>
+    <tr><td>Yandex 导航</td><td>chorrahalar</td><td>街道（也有单行道）</td><td>有向、带权</td></tr>
+    <tr><td>同义词词典</td><td>单词</td><td>“同义”关系</td><td>无向</td></tr>
+    <tr><td>手机键盘（T9、推荐）</td><td>单词</td><td>“单词 A 之后出现 B”（带频率）</td><td>有向、带权</td></tr>
+    <tr><td>网页</td><td>页面</td><td>giperhavolalar</td><td>有向</td></tr>
   </tbody></table></div>
 
-  <div class="callout info"><span class="ct">在计算机语言学中</span><p>著名的 <b>在 WordNet</b> 词汇库：英语单词的巨大图表，三角形是含义词组，边缘是关系，如狗 → 动物和车.句子结构分析器也会以树形式输出结果.因此，图表是计算机语言学家日常使用的工具.</p></div>
+  <div class="callout info"><span class="ct">在计算语言学中</span><p>著名的 <b>WordNet</b> 词汇数据库是一个庞大的英语单词图：顶点是同义词组，边是诸如“种类”（狗 → 动物）和“部分”（车轮 → 汽车）之类的关系。分析句子结构的句法分析器也以图（树）的形式给出结果。因此图是计算语言学家的日常利器。</p></div>
 
   <h3>基本概念</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">边缘和水平</h4><p>如果A和B连接于两边， <b>其他</b> （adjacent）. 没有 <b>其他国家</b> <code>deg(v)</code> 是它接壤的边数.图7.1显示：A=2，B=3，C=2和D=1.</p></div>
-    <div class="card"><h4 style="margin-top:0">路径和循环</h4><p><b>路径：</b> 沿边相连的三角形：A → B → D.长度 = 边数 （2）. 一条路开始和结束时都是一个三角形 <b>周期</b>: A → B → C → A .</p></div>
-    <div class="card"><h4 style="margin-top:0">相关图表</h4><p>如果有任何两条三角点之间的路径，则该图形 <b>相关的</b> （connected）. 否则 ，它可以连接多个 <b>组件</b>的小子.</p></div>
-    <div class="card"><h4 style="margin-top:0">树独立图</h4><p>无循环连接图 <b>一个树</b>. 在n三元树中 ，总是 <b>n - 1 个</b> 这就是为什么树是最经济的连接形式.</p></div>
+    <div class="card"><h4 style="margin-top:0">邻接顶点与度</h4><p>如果 A 和 B 之间有边相连，它们就是<b>邻接的</b>（adjacent）。顶点的<b>度</b> <code>deg(v)</code> 是与它相连的边数。在图 7.1 中：deg(A)=2，deg(B)=3，deg(C)=2，deg(D)=1。</p></div>
+    <div class="card"><h4 style="margin-top:0">路径与环</h4><p><b>路径</b>是沿着边依次经过的顶点序列：A → B → D。长度 = 边数（2）。起点和终点是同一顶点的路径称为<b>环</b>：A → B → C → A。</p></div>
+    <div class="card"><h4 style="margin-top:0">连通图</h4><p>如果任意两个顶点之间都有路径，图就是<b>连通的</b>（connected）。否则它由若干个<b>连通分量</b>——“小岛”——组成。</p></div>
+    <div class="card"><h4 style="margin-top:0">树是一种特殊的图</h4><p>没有环的连通图就是<b>树</b>。有 n 个顶点的树总有 <b>n − 1</b> 条边。因此树是图最“节省”的连通形式。</p></div>
   </div>
 
-  <div class="callout tip"><span class="ct">帮忙的主题</span><p>在非定向图中 <b>所有三角形的等级和边数的两倍</b>结果是：每边的等级都加上两个三角形的一次. 所以，偶数三角形总是 <b>一对</b>（例如，在一个7人组中，每个人都不可能与3个人握手： 7·3 = 21 奇数！）</p></div>
+  <div class="callout tip"><span class="ct">握手引理</span><p>在无向图中，<b>所有顶点的度数之和等于边数的两倍</b>：Σ deg(v) = 2m。原因是每条边给两个顶点的度各加 1。推论：度为奇数的顶点个数总是<b>偶数</b>。（例如，在 7 人小组中，不可能每人都恰好与 3 人握过手：7·3 = 21 是奇数！）</p></div>
 
-  <p>了解如何在计算机上计算图形概念. 在Python中，最适合的图形结构是 <b>一个字典</b>关键是三，值是邻居列表.运行代码，然后按下"一步步"，看楼层如何数量.</p>
-  <div class="w-py" id="py-1" data-title="阶级和帮忙的原则" data-trace data-desc="试着在图中添加一个新的边 （无论是三角形的列表！） 并检查该定理是否实现.">
+  <p>看看图的这些概念如何用计算机计算。在 Python 中表示图最方便的结构是<b>字典</b>：键是顶点，值是邻居列表。先运行代码，再用“单步执行”按钮观察度是怎样统计的。</p>
+  <div class="w-py" id="py-1" data-title="度与握手引理" data-trace data-desc="试着给图添加一条新边（两个顶点的列表里都要加！），并检验引理是否成立。">
   <script type="text/plain" class="kod">
 graf = {
     "A": ["B", "C"],
@@ -756,47 +756,47 @@ print("Qirralar soni:", qirralar)
   </script></div>
 </section>
 
-<section class="sec" data-toc="图表表示" data-sub="主题 7.2">
-  <h2>表达和处理图表的方法</h2>
-  <p class="lead-p">图像不能在计算机上显示，只能用数字和列表来写出. 有三种主要方法，每一种都有其优缺点.</p>
+<section class="sec" data-toc="图的表示" data-sub="主题 7.2">
+  <h2>图的表示方法及其使用</h2>
+  <p class="lead-p">没法把图画“拿给”计算机看——必须用数字和列表把图写出来。主要有三种方法，各有优缺点。</p>
 
   <div class="tabs">
     <div class="tab" data-label="Qo‘shnilik matritsasi">
-      <p>一个n×n表： <code>M[i][j] = 1</code>如果i和j是连接的，则为0，否则在无定向图中 <b>没有对称</b> （M[i][j] = M[j][i]）. 在有重量图中，重量取代为1.</p>
-<pre class="code"><span class="code-cap">图7.1 的左边</span><span class="tc"># A B C D 没有</span>
-M = [[ 时间<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>],   <span class="tc"># A 是</span>
-     [<span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>],   <span class="tc"># B 没有</span>
-     [<span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>],   <span class="tc"># C 是</span>
-     [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>]]   <span class="tc"># 在</span></pre>
-      <p>✅ A和B是否相关？ <b>在 （） 1）</b> 时间回应. 内存 <b>在 （n2）</b>一个100，000字的词典有10亿个单元，几乎都是0个.</p>
+      <p>一张 n×n 的表：如果顶点 i 和 j 相连，则 <code>M[i][j] = 1</code>，否则为 0。无向图的矩阵是<b>对称的</b>（M[i][j] = M[j][i]）。带权图中用权值代替 1。</p>
+<pre class="code"><span class="code-cap">图 7.1 中的左图</span><span class="tc">#      A  B  C  D</span>
+M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>],   <span class="tc"># A</span>
+     [<span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>],   <span class="tc"># B</span>
+     [<span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>],   <span class="tc"># C</span>
+     [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>]]   <span class="tc"># D</span></pre>
+      <p>✅ 用 <b>O(1)</b> 时间回答“A 和 B 是否相连？”。❌ 内存为 <b>O(n²)</b>：对 100,000 个单词的词典来说是 100 亿个单元，而且几乎全是 0。</p>
     </div>
     <div class="tab" data-label="Qo‘shnilik ro‘yxati">
-      <p>对于每个三角形，只存储它的邻居. 在Python中，是字典中的列表 （或集合）.</p>
-<pre class="code"><span class="code-cap">最常用的方法</span>图表 = {
+      <p>每个顶点只保存它的邻居。在 Python 中，就是由列表（或集合）组成的字典。</p>
+<pre class="code"><span class="code-cap">最常用的方法</span>graf = {
     <span class="ts">"A"</span>: [<span class="ts">"B"</span>, <span class="ts">"C"</span>],
     <span class="ts">"B"</span>: [<span class="ts">"A"</span>, <span class="ts">"C"</span>, <span class="ts">"D"</span>],
     <span class="ts">"C"</span>: [<span class="ts">"A"</span>, <span class="ts">"B"</span>],
     <span class="ts">"D"</span>: [<span class="ts">"B"</span>],
 }</pre>
-      <p>✅ 在内存中 <b>在 （n + m）</b> 对于稀疏的图形来说是理想的. 快速转换三边的所有邻数. 有AB圆吗？ 需要在邻数列表中搜索 （而不是列表） <code>set</code> 如果是 ，则平均为O （（1））.</p>
+      <p>✅ 内存 <b>O(n + m)</b>：非常适合稀疏图。遍历一个顶点的所有邻居很快。❌ 判断“是否存在边 A–B”需要在邻居列表中查找（如果用 <code>set</code> 代替列表，平均为 O(1)）。</p>
     </div>
     <div class="tab" data-label="Qirralar ro‘yxati">
-      <p>所有的角落都是偶数： <code>[("A","B"), ("A","C"), ("B","C"), ("B","D")]</code>. 从文件中读取图表时通常会出现这种情况 （例如，CSV文件中的每个行一个边）.</p>
+      <p>就是把所有的边写成数对：<code>[("A","B"), ("A","C"), ("B","C"), ("B","D")]</code>。从文件读取图时，常常就是这种形式（例如 CSV 文件的每一行是一条边）。</p>
       <p>✅ 非常简单，便于存储和传输。❌ 查找邻居需要遍历整个列表——O(m)。通常读入后立即转换为邻接表。</p>
     </div>
   </div>
 
-  <div class="table-wrap"><div class="cap">表7.2. 使用方法比较 （n 端数，m 边数）</div>
+  <div class="table-wrap"><div class="cap">表 7.2 各种表示方法的比较（n 为顶点数，m 为边数）</div>
   <table><thead><tr><th>操作</th><th>矩阵</th><th>邻接表</th><th>边表</th></tr></thead><tbody>
-    <tr><td>内存</td><td>在 （n2）</td><td>O(n + m)</td><td>时间 （m）</td></tr>
-    <tr><td>这世界有没有尽头？</td><td><b>在 （） 1）</b></td><td>在 （在）</td><td>时间 （m）</td></tr>
-    <tr><td>它的所有邻居</td><td>在 （n）</td><td><b>在 （在）</b></td><td>时间 （m）</td></tr>
-    <tr><td>添加一个边</td><td>在 （） 1）</td><td>在 （） 1）</td><td>在 （） 1）</td></tr>
-    <tr><td>何时选择</td><td>密集的小图</td><td>稀有图 （几乎总是）</td><td>存储，传输</td></tr>
+    <tr><td>内存</td><td>O(n²)</td><td>O(n + m)</td><td>O(m)</td></tr>
+    <tr><td>是否存在边 u–v？</td><td><b>在 （） 1）</b></td><td>O(deg u)</td><td>O(m)</td></tr>
+    <tr><td>u 的所有邻居</td><td>在 （n）</td><td><b>O(deg u)</b></td><td>O(m)</td></tr>
+    <tr><td>添加一条边</td><td>在 （） 1）</td><td>在 （） 1）</td><td>在 （） 1）</td></tr>
+    <tr><td>何时选择</td><td>稠密的小图</td><td>稀疏图（几乎总是如此）</td><td>存储、传输</td></tr>
   </tbody></table></div>
 
-  <h3>实验室：图形构造器</h3>
-  <p>下面的"三角形"是关于学校生活. <b>连续点击两个终端</b> 将会显示它们之间的边缘 （如果再次点击，则将被关闭）.右侧的邻域矩阵和Python字典将会在实时更新.启动导向模式并观察矩阵对称如何崩.</p>
+  <h3>实验课：图构造器</h3>
+  <p>在下面的“游戏区”中，顶点是校园生活里的词语。<b>依次点击两个顶点</b>，它们之间就会出现一条边（再点一次就会消失）。右侧的邻接矩阵和 Python 字典会实时更新。打开“有向”模式，观察矩阵的对称性是怎样被打破的。</p>
   <div class="card" id="m07-mx">
     <style>
       #m07-mx .m07-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -812,20 +812,20 @@ M = [[ 时间<span class="tn">0</span>, <span class="tn">1</span>, <span class="
       #m07-mx .m07-info{margin-top:8px;font:600 .85rem var(--f-mono);color:var(--text-2)}
       #m07-mx label{font-size:.9rem;display:inline-flex;gap:6px;align-items:center}
     </style>
-    <p class="m07-h">▶ 图形构造器</p>
+    <p class="m07-h">▶ 图构造器</p>
     <div class="m07-g">
       <div>
-        <svg viewBox="0 0 360 300" aria-label="图形的面积"><defs><marker id="m07-ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#29ADFF"/></marker></defs><g class="m07-e"></g><g class="m07-v"></g></svg>
+        <svg viewBox="0 0 360 300" aria-label="图区域"><defs><marker id="m07-ar" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#29ADFF"/></marker></defs><g class="m07-e"></g><g class="m07-v"></g></svg>
         <div class="row" style="margin-top:8px;gap:12px;display:flex;flex-wrap:wrap">
           <label><input type="checkbox" class="m07-dir"> 有向</label>
-          <button class="btn sm m07-clr" type="button">🧹 清除</button>
-          <button class="btn sm m07-def" type="button">样本</button>
+          <button class="btn sm m07-clr" type="button">🧹 清空</button>
+          <button class="btn sm m07-def" type="button">↺ 示例</button>
         </div>
       </div>
       <div>
-        <p class="m07-h">复数矩阵</p>
+        <p class="m07-h">邻接矩阵</p>
         <div class="m07-mat"></div>
-        <p class="m07-h">在 Python 语言中</p>
+        <p class="m07-h">PYTHON 字典</p>
         <pre class="m07-list"></pre>
         <div class="m07-info"></div>
       </div>
@@ -872,9 +872,9 @@ M = [[ 时间<span class="tn">0</span>, <span class="tn">1</span>, <span class="
   })();
   </script>
 
-  <h3>从边缘列表到邻居列表</h3>
-  <p>在实践中，图表通常是文件或文本形式：每行一个边. 将其转换为字典是任何图表算法的第一个步骤. 在无定向图表中，边被定义为 <b>这两个</b> 记住把这三个加在你的名单上！</p>
-  <div class="w-py" id="py-2" data-title="构建同义词图表" data-trace data-desc="每个边都有有意义的单词对. 添加新的单词对到列表中：例如， （漂亮， 美丽）.">
+  <h3>从边列表到邻接表</h3>
+  <p>实际应用中，图常常以文件或文本的形式给出，每行一条边。把它转换成字典，是任何图算法的第一步。在无向图中，别忘了把边同时加入<b>两个</b>顶点的列表！</p>
+  <div class="w-py" id="py-2" data-title="构建同义词图" data-trace data-desc="每条边是一对同义词。向列表中添加一对新词，例如（“chiroyli”，“go‘zal”）。">
   <script type="text/plain" class="kod">
 juftlar = [("katta", "ulkan"), ("katta", "yirik"), ("ulkan", "bahaybat"),
            ("chiroyli", "go‘zal"), ("go‘zal", "ko‘rkam")]
@@ -886,23 +886,23 @@ for soz in sorted(graf):
     print(soz, "→", ", ".join(graf[soz]))
 print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
   </script></div>
-  <div class="callout note"><span class="ct">设置默认会做什么？</span><p><code>graf.setdefault(a, [])</code> 如果 <code>a</code> 如果密钥不在字典中，则从空的列表创建它并返回该列表;如果存在，则返回已有的列表. 同样做 <code>collections.defaultdict(list)</code> 没有人会这样做.</p></div>
+  <div class="callout note"><span class="ct">setdefault 有什么作用？</span><p><code>graf.setdefault(a, [])</code>：如果键 <code>a</code> 不在字典中，就用空列表创建它并返回该列表；如果已经存在，则返回现有的列表。<code>collections.defaultdict(list)</code> 也能完成同样的工作。</p></div>
 
-  <div class="w-match" data-title="形势和最合适的表达方式"><script type="application/json">
+  <div class="w-match" data-title="场景与最合适的表示方法"><script type="application/json">
   [["一万字的同义词词典 （每个单词有35个含义）","邻接表"],["8个城市之间的距离表 （全部连接）","Qo‘shnilik matritsasi"],["在CSV文件中，word1，word2行","边表"],["\"这两个三点是否相关？\" 一秒钟里有100万次.","Qo‘shnilik matritsasi"],["快速绕过三角形的所有邻居","邻接表"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="BFS 和 DFS" data-sub="主题 7.3">
-  <h2>图表中的宽度和深度搜索算法</h2>
-  <p class="lead-p">绕过图 （横向） 按顺序访问所有三角点，每一个都一次. 有两个主要策略：像一波石头一样被扔进水中. <b>扩展</b> 在BFS或迷宫中保持墙壁 <b>深化工作</b> （DFS） 的情况.</p>
+<section class="sec" data-toc="BFS 与 DFS" data-sub="主题 7.3">
+  <h2>图的广度优先搜索与深度优先搜索算法</h2>
+  <p class="lead-p">图的遍历（traversal）就是按顺序访问所有顶点，每个顶点只访问一次。主要有两种策略：像石子投入水中激起的波纹一样<b>向外扩展</b>（BFS），或者像在迷宫里扶着墙走那样<b>不断深入</b>（DFS）。</p>
 
   <div class="grid c2">
-    <div class="feature"><div class="ic">🌊</div><h4>宽度为 BFS</h4><p>距离原始三位数1步远的 → 2步远的 → ... 数据结构： <b>排队 （FIFO）</b>. 在无重量图中 <b>最短路径</b>这样做是很好的.</p></div>
-    <div class="feature"><div class="ic">🕳</div><h4>DFS  在深度</h4><p>一条路径到底，如果头是垂直的，则向后追踪. 数据结构： <b>这里是 LIFO</b> 或是循环，或组件，或者迷宫.</p></div>
+    <div class="feature"><div class="ic">🌊</div><h4>BFS：广度优先搜索</h4><p>先访问距起点 1 步的顶点 → 再访问距离 2 步的顶点 → …… 数据结构：<b>队列（FIFO）</b>。在无权图中可以得到<b>最短路径</b>。</p></div>
+    <div class="feature"><div class="ic">🕳</div><h4>DFS：深度优先搜索</h4><p>沿一条路走到底，遇到死胡同就退回来（回溯，backtracking）。数据结构：<b>栈（LIFO）</b>或递归。适合处理环、连通分量和迷宫。</p></div>
   </div>
 
-  <h3>BFS算法 （psev代码）</h3>
+  <h3>BFS 算法（伪代码）</h3>
 <pre class="code"><span class="code-cap">BFS(G, s)</span>tashrif ← {s};  navbat ← [s]
 <span class="tk">toki</span> navbat bo‘sh emas:
     u ← navbat boshidan olinadi          <span class="tc"># dequeue</span>
@@ -912,10 +912,10 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
             tashrif ← tashrif ∪ {v}
             v ni navbat oxiriga qo‘sh    <span class="tc"># enqueue</span></pre>
 
-  <div class="callout warn"><span class="ct">重要的敏感位置</span><p>在三行 <b>在添加时</b> 表扬是指责的，而不是在接受的时候.否则可能会导致同一排列中的三人多次失败，这不会损害结果，但会增加工作量.</p></div>
+  <div class="callout warn"><span class="ct">一个重要的细节</span><p>顶点应在<b>加入队列时</b>就标记为“已访问”，而不是在取出时标记。否则同一个顶点可能多次进入队列：结果不会出错，但工作量会增加。</p></div>
 
-  <h3>实验室： BFS 和 DFS 的动画</h3>
-  <p>下面是12个乌兹别克斯坦城市的简化公路图 （不包括实际距离只是连接）. 选择起始城市并逐步完成BFS或DFS. <b>蓝色的</b> 在排队/待机， <b>黄色的</b> 经过回收， <b>红色</b> 当前的三个. 在BFS中，每个三个都会得到它到原始城市的距离 （步数）.</p>
+  <h3>实验课：BFS 与 DFS 动画</h3>
+  <p>下面是乌兹别克斯坦 12 个城市的简化公路示意图（不考虑实际距离，只表示连接关系）。选择起始城市，然后逐步执行 BFS 或 DFS。<b>蓝色</b>表示正在队列/栈中等待，<b>黄色</b>表示已处理，<b>红色</b>表示当前顶点。在 BFS 中，每个顶点上方会显示它到起始城市的距离（步数）。</p>
   <div class="card" id="m07-q">
     <style>
       #m07-q svg{width:100%;height:auto;background:#0B1020;border:3px solid var(--accent);display:block}
@@ -927,19 +927,19 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
       #m07-q .m07-cells.ord span{border-color:#FFEC27;color:#FFEC27;background:rgba(255,236,39,.08)}
       #m07-q .m07-log{font:.85rem/1.5 var(--f-mono);color:var(--text-2);min-height:42px;margin-top:6px}
     </style>
-    <p class="m07-h" style="margin-top:0">▶ 路径 · 7 级</p>
-    <svg viewBox="0 0 660 380" aria-label="城市图表"><g class="m07-e"></g><g class="m07-v"></g></svg>
+    <p class="m07-h" style="margin-top:0">▶ 寻路者 · LEVEL 7</p>
+    <svg viewBox="0 0 660 380" aria-label="城市图"><g class="m07-e"></g><g class="m07-v"></g></svg>
     <div class="m07-bar">
-      <label>开始： <select class="m07-s"></select></label>
+      <label>起点： <select class="m07-s"></select></label>
       <label>目标： <select class="m07-t"></select></label>
-      <button class="btn sm primary m07-bfs" type="button">BFS 的</button>
-      <button class="btn sm primary m07-dfs" type="button">DFS 的</button>
-      <button class="btn sm m07-st" type="button">⏭ 步骤</button>
-      <button class="btn sm m07-au" type="button">自动</button>
+      <button class="btn sm primary m07-bfs" type="button">🌊 BFS</button>
+      <button class="btn sm primary m07-dfs" type="button">🕳 DFS</button>
+      <button class="btn sm m07-st" type="button">⏭ 单步</button>
+      <button class="btn sm m07-au" type="button">⏯ 自动</button>
     </div>
     <p class="m07-h m07-lab">队列</p><div class="m07-cells m07-fr"></div>
-    <p class="m07-h">简介：</p><div class="m07-cells ord m07-or"></div>
-    <div class="m07-log">选择一个算法：BFS或DFS.</div>
+    <p class="m07-h">访问顺序</p><div class="m07-cells ord m07-or"></div>
+    <div class="m07-log">请选择算法：🌊 BFS 或 🕳 DFS。</div>
   </div>
   <script>
   (function(){
@@ -984,7 +984,7 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
       w.querySelector('.m07-lab').textContent=mode==='DFS'?'（右端顶）':'NAVBAT （左边头）';
       w.querySelector('.m07-fr').innerHTML=S.fr.map(function(i){return '<span>'+nm(i)+'</span>';}).join('');
       w.querySelector('.m07-or').innerHTML=S.ord.map(function(i,k){return '<span>'+(k+1)+'. '+nm(i)+'</span>';}).join('');
-      var msg=S.msg||'选择一个算法：BFS或DFS.';
+      var msg=S.msg||'请选择算法：🌊 BFS 或 🕳 DFS。';
       if(steps.length&&si===steps.length-1){ msg+=' ✔ Tugadi: '+S.ord.length+' ta uch.'; if(mode==='BFS'){var t=+ts.value; msg+=' '+nm(+ss.value)+' → '+nm(t)+': eng qisqa yo‘l '+S.dist[t]+' qadam (yashil).';} }
       w.querySelector('.m07-log').textContent=msg;
     }
@@ -1001,11 +1001,11 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
   })();
   </script>
 
-  <div class="callout info"><span class="ct">请观察</span><p>从安迪开始，BFS：先是1的城市 （南门，费尔干），然后是2的城市 （科冈，塔什金）... 像一波浪一样扩大. DFS则突然入了远方，那就是Namangan → Kocaeli → ... . <b>所有的</b> 只是有不同的顺序.</p></div>
+  <div class="callout info"><span class="ct">请观察</span><p>从安集延开始执行 BFS：先访问距离为 1 的城市（纳曼干、费尔干纳），再访问距离为 2 的城市（浩罕、塔什干）……像波纹一样向外扩展。而 DFS 则一下子“潜”得很远：纳曼干 → 浩罕 → …… 两种算法都会遍历<b>所有</b>顶点，只是顺序不同。</p></div>
 
-  <h3>在 Python 中使用 BFS： <code>collections.deque</code></h3>
+  <h3>Python 中的 BFS：<code>collections.deque</code></h3>
   <p>用 <code>pop(0)</code> 从普通列表中取元素很慢（O(n)）——所有元素都要左移。因此队列使用 <code>deque</code>（双端队列）：<code>popleft()</code> 为 O(1)。</p>
-  <div class="w-py" id="py-3" data-title="BFS： 在单词图表中翻页" data-trace data-desc="取代最初的字母为，然后观察顺序的变化.">
+  <div class="w-py" id="py-3" data-title="BFS：遍历词语图" data-trace data-desc="把起始单词换成 “olma”，观察顺序如何变化。">
   <script type="text/plain" class="kod">
 from collections import deque
 
@@ -1041,16 +1041,16 @@ for soz in tartib:
     print(f"  {soz:6} : {masofa[soz]} qadam")
   </script></div>
 
-  <h3>DFS： 递归的和有格子的</h3>
-  <p>编写 DFS 的最短路径 <b>复制</b> （下一篇文章的主题！）： 进入，标记它，为每个未见的邻居调用自己. 在内在使用的是stech函数，因此也可以用简单的列表-stech来编写.</p>
+  <h3>DFS：递归版与栈版</h3>
+  <p>编写 DFS 最简短的方法是<b>递归</b>（下一讲的主题！）：“进入顶点，做标记，对每个未访问的邻居调用自身。”递归在内部用的正是栈，因此也可以用普通的列表当作栈来实现。</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">递归的 DFS</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs</span>(graf, u, tashrif, tartib):
+    <div class="card"><h4 style="margin-top:0">递归 DFS</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs</span>(graf, u, tashrif, tartib):
     tashrif.add(u)
     tartib.append(u)
     <span class="tk">for</span> v <span class="tk">in</span> graf[u]:
         <span class="tk">if</span> v <span class="tk">not in</span> tashrif:
             dfs(graf, v, tashrif, tartib)</pre></div>
-    <div class="card"><h4 style="margin-top:0">DFS与堆</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs_stek</span>(graf, s):
+    <div class="card"><h4 style="margin-top:0">用栈实现 DFS</h4><pre class="code"><span class="tk">def</span> <span class="tb">dfs_stek</span>(graf, s):
     tashrif, tartib, stek = <span class="tb">set</span>(), [], [s]
     <span class="tk">while</span> stek:
         u = stek.pop()          <span class="tc"># tepadan</span>
@@ -1061,8 +1061,8 @@ for soz in tartib:
                 stek.append(v)
     <span class="tk">return</span> tartib</pre></div>
   </div>
-  <p><code>reversed</code> 为什么呢？ 最后一个进入子，就是第一个. 如果我们把邻居排成反序，那么第一位就会上升到顶部，结果与循环式的方法相同.</p>
-  <div class="w-trace" data-title="DFS 逐步：如何变化数据库？">
+  <p>为什么需要 <code>reversed</code>？最后压入栈的元素最先弹出。如果按相反顺序压入邻居，第一个邻居就会位于栈顶，结果便与递归版一致。</p>
+  <div class="w-trace" data-title="逐步执行 DFS：栈是如何变化的？">
   <script type="text/plain" class="kod">
 graf = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": [], "E": []}
 tashrif, tartib, stek = set(), [], ["A"]
@@ -1078,9 +1078,9 @@ while stek:
 print(tartib)
   </script></div>
 
-  <h3>使用 BFS 的最短路径</h3>
-  <p>BFS会以逐渐增长的距离顺序打开三角形，这意味着当你第一次打开它时，你已经通过了最短的路径来到达它.对于每个三角形，我们从哪里来？<b>其他</b>我们可以从目的地到目标点，然后重建路径.</p>
-  <div class="w-py" id="py-4" data-title="最短路线：城市" data-trace data-stdin="Andijon\nBuxoro" data-desc="试试其他城市：特米兹 → 南曼，吉萨克 → 法尔干.">
+  <h3>用 BFS 求最短路径</h3>
+  <p>BFS 按距离递增的顺序发现顶点。因此，一个顶点第一次被发现时，走到它的就是最短路径。如果为每个顶点记下“从哪里来”（<b>父节点</b>，parent），就可以从目标往起点回溯，还原出路径。</p>
+  <div class="w-py" id="py-4" data-title="最短路径：城市" data-trace data-stdin="Andijon\nBuxoro" data-desc="试试其他城市组合：铁尔梅兹 → 纳曼干，吉扎克 → 费尔干纳。">
   <script type="text/plain" class="kod">
 from collections import deque
 yollar = [("Andijon","Namangan"), ("Andijon","Farg‘ona"), ("Namangan","Qo‘qon"),
@@ -1115,18 +1115,18 @@ yol.reverse()
 print(" → ".join(yol), f"({len(yol) - 1} qadam)")
   </script></div>
 
-  <div class="table-wrap"><div class="cap">表7.3 . 比较BFS和DFS</div>
+  <div class="table-wrap"><div class="cap">表 7.3 BFS 与 DFS 的比较</div>
   <table><thead><tr><th>特性</th><th>BFS</th><th>DFS</th></tr></thead><tbody>
-    <tr><td>数据结构</td><td>排队 （FIFO）</td><td>在 LIFO / 复制</td></tr>
-    <tr><td>时间复杂度 （邻里列表）</td><td>O(n + m)</td><td>O(n + m)</td></tr>
-    <tr><td>额外内存</td><td>它保留了最宽的层</td><td>保持 O（n）  最深的路径</td></tr>
-    <tr><td>在无重量图中最短的路径</td><td>✅ 有保证</td><td>没有保证</td></tr>
-    <tr><td>典型的应用</td><td>最短的路径， 朋友的朋友，层次上的层</td><td>循环，组件，迷宫和拓</td></tr>
+    <tr><td>数据结构</td><td>队列（FIFO）</td><td>栈（LIFO）/ 递归</td></tr>
+    <tr><td>时间复杂度（邻接表）</td><td>O(n + m)</td><td>O(n + m)</td></tr>
+    <tr><td>额外内存</td><td>O(n)：需保存最宽的一“层”</td><td>O(n)：需保存最深的路径</td></tr>
+    <tr><td>无权图中的最短路径</td><td>✅ 有保证</td><td>❌ 无保证</td></tr>
+    <tr><td>典型应用</td><td>最短路径、“朋友的朋友”、按层级分层</td><td>环检测、连通分量、迷宫、拓扑排序</td></tr>
   </tbody></table></div>
 
-  <div class="callout info"><span class="ct">你知道吗？</span><p>在有权重的图表中 （例如，如果路径长度不同），最短的路径不是 BFS <b>戴克斯特拉的算法</b> 发现：它使用最接近的优先次序，而不是简单的排队.导航应用程序采用了这个想法的一些改进版本.</p></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>在带权图中（例如各条道路长度不同），求最短路径要用的不是 BFS，而是 <b>Dijkstra 算法</b>：它用“最近者优先出队”的优先队列代替普通队列。导航应用使用的就是这一思想的改进版本。</p></div>
 
-  <div class="w-order" data-title="排序 BFS 的步骤" data-desc="顺序排列一个 BFS 算法的代和开始."><script type="application/json">
+  <div class="w-order" data-title="为 BFS 的步骤排序" data-desc="请将 BFS 算法的初始化和一次迭代按正确顺序排列。"><script type="application/json">
   ["标记前三名为已订购并将他们排在队列中","检查队列是否空","从队列开始取出第一个","查看 u 的每一个邻 v","如果没有v ， 并将其添加到队列末尾"]
   </script></div>
 </section>
@@ -1134,15 +1134,15 @@ print(" → ".join(yol), f"({len(yol) - 1} qadam)")
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>没有指定访问者</td><td>在循环图中无限旋转</td><td><code>tashrif</code> 在集合中运行</td></tr>
-    <tr><td>不定向的边缘只能在一个方向上加入</td><td>从B到A的路径将会消失</td><td><code>graf[a].append(b)</code> <b>和第</b> <code>graf[b].append(a)</code></td></tr>
-    <tr><td>在 BFS 中 <code>list.pop(0)</code></td><td>在大图中非常缓慢 （每次O（n））</td><td><code>deque.popleft()</code></td></tr>
-    <tr><td>在 BFS 中排队 <code>pop()</code> （最后一个）</td><td>这将是DFS，而不是BFS！</td><td>从排队开始</td></tr>
-    <tr><td>在接待时进行标记</td><td>在三行中多次下降</td><td>在排队时选择</td></tr>
-    <tr><td><code>tashrif</code> 作为列表</td><td><code>v in tashrif</code> O（n），在大图中缓慢</td><td><code>set()</code> 中等 O（1）</td></tr>
-    <tr><td>在图中调用无三</td><td>关键错误</td><td><code>graf.get(u, [])</code> 或预先检查</td></tr>
+    <tr><td>未标记已访问的顶点</td><td>在有环图中无限循环</td><td>维护一个 <code>tashrif</code> 集合（set）</td></tr>
+    <tr><td>无向边只添加了一个方向</td><td>结果从 B 到 A 变成“无路可走”</td><td><code>graf[a].append(b)</code> <b>和第</b> <code>graf[b].append(a)</code></td></tr>
+    <tr><td>在 BFS 中使用 <code>list.pop(0)</code></td><td>在大图上非常慢（每次 O(n)）</td><td><code>deque.popleft()</code></td></tr>
+    <tr><td>在 BFS 中对队列使用 <code>pop()</code>（从末尾取）</td><td>这就不再是 BFS，而变成 DFS 了！</td><td>队列应从队首取出</td></tr>
+    <tr><td>在出队时才做标记</td><td>顶点会多次进入队列</td><td>应在入队时做标记</td></tr>
+    <tr><td>把 <code>tashrif</code> 用作列表（list）</td><td><code>v in tashrif</code> 是 O(n)，在大图上很慢</td><td><code>set()</code>：平均 O(1)</td></tr>
+    <tr><td>用图中不存在的顶点调用</td><td>KeyError</td><td>使用 <code>graf.get(u, [])</code> 或事先检查</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-5" data-bug data-title="：这不是BFS！" data-desc="该程序应该从输入的单词中生成BFS序列.它有3个错误：一个导致无限循环，另一个将序列转换为DFS，另一个添加边缘." data-stdin="a">
+  <div class="w-py" id="py-5" data-bug data-title="Bug hunt 🐞：这根本不是 BFS！" data-desc="程序本应从输入的单词开始输出 BFS 顺序。其中有 3 个错误：一个导致无限循环，一个使顺序变成 DFS，还有一个只在一个方向上添加边。" data-stdin="a">
   <script type="text/plain" class="kod">
 from collections import deque
 qirralar = [("a", "b"), ("a", "c"), ("b", "d"), ("c", "d"), ("d", "e")]
@@ -1186,18 +1186,18 @@ print(" ".join(tartib))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>图形G= （V，E）：边和角. 有定向/无定向，有重量/没有重量.</li>
-    <li>在无定向图中， Σ deg（v） = 2m  是等级的和对.</li>
-    <li>使用：矩阵O（n2），邻域列表是O （（n + m） 在稀疏图中的列表.</li>
-    <li>BFS 是无重量图中最短的路径.</li>
+    <li>图 G = (V, E)：由顶点和边组成。类型：有向 / 无向、带权 / 无权。</li>
+    <li>Σ deg(v) = 2m：无向图中各顶点度数之和为偶数。</li>
+    <li>表示方法：矩阵 O(n²)，邻接表 O(n + m)；稀疏图用邻接表。</li>
+    <li>BFS：队列，逐层推进，在无权图中求最短路径。</li>
     <li>DFS——栈/递归，向深处走，回溯。两者都是 O(n + m)。</li>
-    <li>查看已办理的 <code>set</code> 在  中选择，否则是无限循环.</li>
+    <li>用 <code>set</code> 标记已访问的顶点，否则会无限循环。</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">👥</span><b>你可能认识的人</b>社交网络会邀请你在BFS上距离你两步之遥的朋友.</div>
-    <div><span class="e">🚇</span><b>地铁</b>在无重量图中，站点间最短的路线是 BFS.</div>
-    <div><span class="e">📖</span><b>字典使用</b>在同义词图中，我们可以找到与 DFS 属于同一"含义家族"的所有单词.</div>
-    <div><span class="e">🎮</span><b>游戏：</b>迷宫的发电机可以通过DFS出路径，而敌人角色则可以使用BFS找到你.</div>
+    <div><span class="e">👥</span><b>“你可能认识的人”</b>社交网络会向你推荐按 BFS 距离你 2 步的人，也就是你朋友的朋友。</div>
+    <div><span class="e">🚇</span><b>地铁</b>在车站之间找经过站数最少的路线，就是在无权图上做 BFS。</div>
+    <div><span class="e">📖</span><b>词典</b>在同义词图上做 DFS，可以找出属于同一个“词义家族”的所有单词。</div>
+    <div><span class="e">🎮</span><b>游戏</b>迷宫生成器用 DFS“挖”出通道，而敌方角色用 BFS 找到通往你的路。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"BFS是依据排队，而 DFS则是依据堆.","a":true,"e":"BFS  FIFO （第一个来的是第一位）， DFS  LIFO."},
@@ -1208,11 +1208,11 @@ print(" ".join(tartib))
   </script></div>
 </section>
 
-<section class="sec" data-toc="代码任务" data-sub="实践">
-  <h2>代码任务</h2>
-  <p class="lead-p">在所有任务中 ，图表以边框形式呈现为一行： <code>a-b a-c b-d</code> （未定向）. 邻居将按输入的顺序存储. <code>input()</code> 在没有邀请的情况下 <b>检查</b> 按一下"开始"按</p>
+<section class="sec" data-toc="编程题" data-sub="实践">
+  <h2>编程题</h2>
+  <p class="lead-p">所有任务中，图都以一行边的形式给出：<code>a-b a-c b-d</code>（无向）。邻居按输入顺序保存。编写 <code>input()</code> 时不要带提示语，然后点击 <b>🧪 检查</b> 按钮。</p>
 
-  <div class="w-py" id="py-6" data-title="1.三级阶段" data-trace data-desc="每个边都有一个排列.请按字母顺序排列三个，以三：梯度的形式." data-stdin="kitob-daftar kitob-qalam daftar-maktab">
+  <div class="w-py" id="py-6" data-title="1. 顶点的度" data-trace data-desc="输入一行边。按字母顺序以 “uch: daraja”（顶点: 度）的形式输出每个顶点。" data-stdin="kitob-daftar kitob-qalam daftar-maktab">
   <script type="text/plain" class="kod">
 qirralar = input().split()
 daraja = {}
@@ -1230,7 +1230,7 @@ for u in sorted(daraja):
     print(f"{u}: {daraja[u]}")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . 经过BFS的程序" data-trace data-desc="一行是边，二行是初三.用空格划出BFS的顺序." data-stdin="a-b a-c b-d c-e d-f\na">
+  <div class="w-py" id="py-7" data-title="2. BFS 顺序" data-trace data-desc="第 1 行是边，第 2 行是起始顶点。输出 BFS 顺序，用空格分隔。" data-stdin="a-b a-c b-d c-e d-f\na">
   <script type="text/plain" class="kod">
 from collections import deque
 qirralar = input().split()
@@ -1260,7 +1260,7 @@ while navbat:
 print(" ".join(tartib))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3. DFS 模式 （递归）" data-trace data-desc="输入相同，但取出递归的 DFS 顺序 （邻居会以他们输入的顺序显示）." data-stdin="a-b a-c b-d c-e d-f\na">
+  <div class="w-py" id="py-8" data-title="3. DFS 顺序（递归）" data-trace data-desc="输入相同，但输出递归 DFS 的顺序（按输入顺序查看邻居）。" data-stdin="a-b a-c b-d c-e d-f\na">
   <script type="text/plain" class="kod">
 qirralar = input().split()
 s = input()
@@ -1287,7 +1287,7 @@ dfs(s)
 print(" ".join(tartib))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 最短距离" data-trace data-desc="1行边， 2行两三 （含空格）. 求出它们之间的最短路径长度 （边数）;如果没有路径，则取 -1." data-stdin="a-b b-c c-d a-e e-d x-y\na d">
+  <div class="w-py" id="py-9" data-title="4. 最短距离" data-trace data-desc="第 1 行是边，第 2 行是两个顶点（用空格分隔）。输出它们之间最短路径的长度（边数）；若没有路径，输出 −1。" data-stdin="a-b b-c c-d a-e e-d x-y\na d">
   <script type="text/plain" class="kod">
 from collections import deque
 qirralar = input().split()
@@ -1334,49 +1334,49 @@ print(masofa.get(t, -1))
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是图形？给出三角和边的实例.</summary><p>G = （V，E） 是三角形和连接它们的边数集合. 例如：站点与地铁站点，用户与友好关系 （Telegram），词汇与意义 （同义词大全）.</p></details>
-    <details class="qa"><summary>引导图，非引导图和权重图的区别是什么？</summary><p>在指向时，边是箭头 （A → B），在不指向时是双重链接.在权衡图中，每个边都会被附加一个数字 （距离，时间，价格）.</p></details>
-    <details class="qa"><summary>三级是什么？ 解释一下交手的原理.</summary><p>三角相邻的边数. 在无定向图中， Σ deg（v） = 2m，因为每个边都贡献了两个三角的等级;因此奇点的边数是偶数.</p></details>
-    <details class="qa"><summary>解释路径，循环和连接图的概念.</summary><p>路是沿着边缘连续的三角形;循环开始和结束于同一条路;交联图在任意两条三角之间存在一条路.</p></details>
-    <details class="qa"><summary>根据内存和速度对比邻域矩阵和邻域列表.</summary><p>矩阵 O （（n2）） 的内存检查边在 O （（1） 中.列表转换为 O （（n + m） 的内存，邻近的位置在 O （（deg）. 在稀有图中，列表是优先级.</p></details>
-    <details class="qa"><summary>如何在Python中保存图表？</summary><p>词汇：关键三，值邻数列表或集合.未定向边将被添加到两位三的列表中.</p></details>
-    <details class="qa"><summary>解释一下BFS算法的工作原理.</summary><p>确定前三名，然后把他们排到一排.从头取出三个，并将其未见的邻居加到最后一个，直到队伍空白为止.结果是按距离进行层次旋转.</p></details>
-    <details class="qa"><summary>如何使用递归和stech来写DFS？</summary><p>递归：标记三个，为每个未见的邻居重新调用函数. 叠加式：从中取出三个，如果看到就跳过，否则标记并将邻居 （反序） 放入中.</p></details>
-    <details class="qa"><summary>为什么BFS在无重量图中是最短的路径？</summary><p>他会按着距离的增长顺序打开三角形：先是1步，然后是2步...前三个开的时候，就是最短路径到达他的时候.</p></details>
-    <details class="qa"><summary>BFS和DFS的时间复杂性是多少，为什么？</summary><p>O （（n + m）：每一个三角形都被重复处理一次，每个边缘在邻近列表中只会出现一次 （或者如果未定向的话两次）.</p></details>
+    <details class="qa"><summary>什么是图？请举出生活中顶点和边的例子。</summary><p>G = (V, E) 是顶点以及连接它们的边所组成的集合。例如：车站与区间（地铁）、用户与好友关系（Telegram）、单词与同义关系（同义词词典）。</p></details>
+    <details class="qa"><summary>有向图、无向图和带权图有什么区别？</summary><p>在有向图中，边是箭头（A → B）；在无向图中，边是双向的连接。在带权图中，每条边都附有一个数值（距离、时间、价格）。</p></details>
+    <details class="qa"><summary>什么是顶点的度？请解释握手引理。</summary><p>与该顶点相连的边的数目。在无向图中 Σ deg(v) = 2m，因为每条边都为两个顶点的度各贡献 1；因此度为奇数的顶点个数是偶数。</p></details>
+    <details class="qa"><summary>请解释路径、环和连通图的概念。</summary><p>路径是沿着边依次经过的顶点序列；环是起点和终点相同的路径；连通图中任意两个顶点之间都存在路径。</p></details>
+    <details class="qa"><summary>请从内存和速度两方面比较邻接矩阵和邻接表。</summary><p>矩阵占用 O(n²) 内存，判断边是否存在只需 O(1)。邻接表占用 O(n + m) 内存，遍历邻居需 O(deg)。稀疏图宜用邻接表。</p></details>
+    <details class="qa"><summary>在 Python 中用什么方式存储图比较方便？</summary><p>字典：键是顶点，值是邻居的列表或集合。无向边要同时加入两个顶点的列表。</p></details>
+    <details class="qa"><summary>请说明 BFS 算法的执行过程。</summary><p>先标记起始顶点并将其入队。只要队列非空，就从队首取出一个顶点，把它未访问的邻居做标记并加到队尾。结果是按距离逐层遍历。</p></details>
+    <details class="qa"><summary>如何分别用递归和栈编写 DFS？</summary><p>递归版：标记顶点，对每个未访问的邻居再次调用函数。栈版：从栈中弹出顶点；若已访问则跳过；否则做标记，并将其邻居（按相反顺序）压入栈。</p></details>
+    <details class="qa"><summary>为什么 BFS 能在无权图中得到最短路径？</summary><p>它按距离递增的顺序发现顶点：先是 1 步远的，再是 2 步远的…… 顶点第一次被发现时，就是沿最短路径到达它的时刻。</p></details>
+    <details class="qa"><summary>BFS 和 DFS 的时间复杂度是多少？为什么？</summary><p>O(n + m)：每个顶点处理一次，每条边在邻居列表中被查看一次（无向图为两次）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>查找数据并选择相关算法</b> （6小时）. 通过这门课程：在图表中设置一个查找问题，从BFS或DFS中根据结果选择相应的值，然后用Python实现.</p>
+  <p>课程大纲中的自主学习课题：<b>“数据搜索与合适算法的选择”</b>（6 学时）。结合本课：提出一个图搜索问题，在 BFS 和 DFS 中选择合适的一种并说明理由，然后用 Python 实现。</p>
   <ol class="num-list">
-    <li>在纸上画出你想要的图形 （至少有8个三角，10个边），写下它的邻域矩阵和邻域列表.</li>
-    <li>根据3×4的句子，确定哪个算法 （BFS或DFS） 是最适合这个问题.</li>
-    <li>在Python中，以字典形式构建图表并写出算法; 结果与手动 （纸面） 的结果进行比较.</li>
+    <li>在纸上画出你的题目变体对应的图（至少 8 个顶点、10 条边），并写出它的邻接矩阵和邻接表。</li>
+    <li>用 3～4 句话说明哪种算法（BFS 还是 DFS）适合该问题，并给出理由。</li>
+    <li>在 Python 中用字典构建图并编写算法；将结果与手工（纸上）得出的结果进行对比。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Toshkent metrosining 10 ta bekatidan graf tuzing; «Chilonzor» dan «Amir Temur xiyoboni» gacha eng kam bekatli yo‘lni BFS bilan toping.","Guruhingizdagi 10 talabaning «kim kim bilan Telegram’da yozishadi» grafini tuzing; berilgan talabadan 2 qadam uzoqdagilarni (do‘stning do‘sti) BFS bilan toping.","15 ta so‘zdan sinonimlar grafini tuzing; DFS bilan ma’nodosh so‘zlar guruhlarini (komponentalarni) ajrating.","Farg‘ona vodiysining 10 ta tumani markazidan yo‘llar grafini tuzing; ikki tuman orasidagi eng kam oraliq punktli yo‘lni toping.","Universitet binosi xonalari va yo‘laklar grafini (kamida 10 xona) tuzing; kirish eshigidan barcha xonalarni aylanib chiqish tartibini BFS va DFS bilan solishtiring.","10 ta veb-sahifa va ular orasidagi havolalarning yo‘naltirilgan grafini tuzing; bosh sahifadan qaysi sahifalarga yetib bo‘lmasligini aniqlang.","«Meva – olma – qizil – rang …» kabi assotsiatsiyalar grafini (12 so‘z) tuzing; ikki so‘z orasidagi eng qisqa assotsiativ zanjirni toping.","8×8 katakli labirintni graf sifatida ifodalang (devorlar — qirra yo‘q); kirishdan chiqishga eng qisqa yo‘lni BFS bilan toping.","Fanlar orasidagi «avval o‘qilishi kerak» munosabatining yo‘naltirilgan grafini (10 fan) tuzing; DFS bilan sikl yo‘qligini tekshiring.","O‘zbekiston viloyatlari markazlari grafini (qo‘shni viloyatlar bog‘langan) tuzing; Nukusdan har bir markazgacha nechta «viloyat chegarasi» kesib o‘tilishini BFS bilan hisoblang.","Kitoblar va mualliflar grafini tuzing (uch — kitob yoki muallif); berilgan muallif bilan hammualliflik orqali bog‘langan barcha mualliflarni toping.","Futbol jamoasi o‘yinchilari orasidagi paslar yo‘naltirilgan grafini (11 o‘yinchi) tuzing; darvozabondan hujumchigacha eng kam pasli zanjirni toping."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>图表正确建模：三角形的意义，矩阵和列表</td><td>1</td></tr>
-    <tr><td>基于算法选择 （为什么是BFS或DFS）</td><td>1</td></tr>
-    <tr><td>这个Python程序运行无误，结果是正确的</td><td>2</td></tr>
-    <tr><td>手动检查和代码注释</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>图的建模正确：顶点与边的含义、矩阵和邻接表</td><td>1</td></tr>
+    <tr><td>算法选择有依据（选 BFS 还是 DFS，以及原因）</td><td>1</td></tr>
+    <tr><td>Python 程序运行无误，结果正确</td><td>2</td></tr>
+    <tr><td>手工验算和代码注释</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>图表</b>G= （V，E）：三角形和边缘. 普遍模型是路径，朋友，词汇.</div>
-    <div><b>类型</b>导向/非导向，有重量/无重量;树无循环连接图.</div>
-    <div><b>级别：</b>这就是手的乐章.</div>
+    <div><b>图</b>G = (V, E)：顶点和边。一种通用模型：道路、好友、单词。</div>
+    <div><b>类型</b>有向 / 无向、带权 / 无权；树是无环的连通图。</div>
+    <div><b>度</b>Σ deg(v) = 2m：握手引理。</div>
     <div><b>表示方法</b>矩阵 O(n²)，邻接表 O(n + m)，边表 O(m)。</div>
-    <div><b>在Python中</b>字典 + 列表 （或集合）; 不定向的边双方向.</div>
-    <div><b>BFS</b>一个deque，一个层次式，在无重量图中最短的距离.</div>
-    <div><b>DFS</b>或循环，深入和回归.</div>
+    <div><b>在 Python 中</b>字典 + 列表（或 set）；无向边要添加两个方向。</div>
+    <div><b>BFS</b>队列（deque），逐层推进，在无权图中求最短路径。</div>
+    <div><b>DFS</b>栈或递归，向深处探索并回溯。</div>
     <div><b>访问标记</b>用 set 标记已访问的顶点——防止陷入环。两种算法都是 O(n + m)。</div>
   </div>
 </section>

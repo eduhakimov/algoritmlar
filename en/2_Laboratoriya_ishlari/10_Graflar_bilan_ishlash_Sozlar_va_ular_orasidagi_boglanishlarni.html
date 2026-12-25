@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "alg", "title": "Working with graphs. Representing words and the relationships between them as a graph", "lead": "When you type «Assalomu», your phone suggests «alaykum». How does it know? Because a graph of <b>“which word follows which”</b> has been built from millions of messages. In this lab you will practise building, storing and measuring graphs in Python, then turn the words of a text into vertices and the links between them into edges: a co-occurrence graph, a “next word” graph and finding keywords with a graph.", "duration": "2 academic hours (80 minutes)", "goals": ["you can create a neighborhood list and a neighborhood matrix from the edge list", "You can figure out the degree of these triangles, which ones are most connected and which ones are closest.", "you can calculate incoming and outgoing levels in a directed graph", "You can create a co-occurrence graph by separating text into sentences and words", "You can predict the next word based on a weighted directed acrostic graph", "you can sort text keywords by graph level"], "plan": ["Graphing work", "Graphing words and their relationships"], "file": "10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "alg", "title": "Working with graphs. Representing words and the relationships between them as a graph", "lead": "When you type «Assalomu», your phone suggests «alaykum». How does it know? Because a graph of <b>“which word follows which”</b> has been built from millions of messages. In this lab you will practise building, storing and measuring graphs in Python, then turn the words of a text into vertices and the links between them into edges: a co-occurrence graph, a “next word” graph and finding keywords with a graph.", "duration": "2 academic hours (80 minutes)", "goals": ["build an adjacency list and an adjacency matrix from an edge list", "determine vertex degrees and the most connected and isolated vertices", "calculate in-degrees and out-degrees in a directed graph", "split a text into sentences and words and build a word co-occurrence graph", "predict the “next word” using a weighted directed bigram graph", "extract the keywords of a text by graph degree"], "plan": ["Working with graphs", "Representing words and the links between them as a graph"], "file": "10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can create a neighborhood list and a neighborhood matrix from the edge list</li><li>You can figure out the degree of these triangles, which ones are most connected and which ones are closest.</li><li>you can calculate incoming and outgoing levels in a directed graph</li><li>You can create a co-occurrence graph by separating text into sentences and words</li><li>You can predict the next word based on a weighted directed acrostic graph</li><li>you can sort text keywords by graph level</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Graphing work</li><li>Graphing words and their relationships</li></ol></div></div><div class="pyto"><p>Answer two questions in advance when you plot the text: <b>1) What's three?</b> (word, lemma or sentence) <b>2) When are two threes connected?</b> If the answers are different, then the graph is going to look completely different.</p></div></section>
-<div class="hook"><b class="q">Who are the closest friends of Bahor?</b><p>There is a famous phrase in linguistics: <i>You know the word from his companions</i> If the word "spring" is frequently used in texts alongside gul, liq and yashil, they are related in meaning. <b>word chain</b> The most frequently linked words in this network are the keywords of the text. modern word vectors (word2vec) and large language models are also long-term followers of this idea.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>build an adjacency list and an adjacency matrix from an edge list</li><li>determine vertex degrees and the most connected and isolated vertices</li><li>calculate in-degrees and out-degrees in a directed graph</li><li>split a text into sentences and words and build a word co-occurrence graph</li><li>predict the “next word” using a weighted directed bigram graph</li><li>extract the keywords of a text by graph degree</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Working with graphs</li><li>Representing words and the links between them as a graph</li></ol></div></div><div class="pyto"><p>When building a graph from a text, answer two questions in advance: <b>1) What is a vertex?</b> (a word, a lemma, a sentence) <b>2) When are two vertices connected?</b> (when they are adjacent, appear in the same sentence, or are synonyms). If the answers differ, the graph will be completely different 👾.</p></div></section>
+<div class="hook"><b class="q">Who are the closest “friends” of the word «bahor»?</b><p>There is a famous saying in linguistics: <i>“You shall know a word by the company it keeps”</i> (J. R. Firth, 1957). If the word «bahor» often appears in texts next to «gul», «iliq», «yashil», they are related in meaning. If we take words as vertices and adjacency as an edge, a text turns into a <b>network of words</b>. The most connected words in this network are the keywords of the text. Modern word vectors (word2vec) and large language models are distant successors of this very idea.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -673,15 +673,15 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p>From Exhibit 7: graph G = (V, E); in an undirected graph Σ deg(v) = 2 isE; in sparse graphs <b>neighborhood list</b> (O ((n + m) memory), in small dense graphs <b>the matrix</b> (O(n2)) is handy. The basic tools in Python are:</p>
-  <div class="table-wrap"><div class="cap">Table 10.1 Python blocks for graphing</div>
+  <p>From Lecture 7: a graph G = (V, E); in an undirected graph Σ deg(v) = 2|E|; for sparse graphs an <b>adjacency list</b> is convenient (O(n + m) memory), for small dense graphs a <b>matrix</b> (O(n²)). The main tools in Python:</p>
+  <div class="table-wrap"><div class="cap">Table 10.1. Python “building blocks” for working with graphs</div>
   <table><thead><tr><th>Task</th><th>Code</th></tr></thead><tbody>
-    <tr><td>Neighborhood list (no duplicates)</td><td><code>graf.setdefault(a, set()).add(b)</code></td></tr>
-    <tr><td>Weighing circle (number of times)</td><td><code>vazn[(a, b)] = vazn.get((a, b), 0) + 1</code></td></tr>
-    <tr><td>Automatically null</td><td><code>from collections import defaultdict; graf = defaultdict(set)</code></td></tr>
+    <tr><td>Adjacency list (no duplicates)</td><td><code>graf.setdefault(a, set()).add(b)</code></td></tr>
+    <tr><td>Weighted edge (how many times)</td><td><code>vazn[(a, b)] = vazn.get((a, b), 0) + 1</code></td></tr>
+    <tr><td>Automatic empty value</td><td><code>from collections import defaultdict; graf = defaultdict(set)</code></td></tr>
     <tr><td>Counting</td><td><code>from collections import Counter; Counter(bigrammalar).most_common(3)</code></td></tr>
-    <tr><td>Level of three</td><td><code>len(graf[v])</code></td></tr>
-    <tr><td>Sort by decreasing degree, then alphabetically</td><td><code>sorted(graf, key=lambda v: (-len(graf[v]), v))</code></td></tr>
+    <tr><td>Degree of a vertex</td><td><code>len(graf[v])</code></td></tr>
+    <tr><td>Sorting: by degree descending, then alphabetically</td><td><code>sorted(graf, key=lambda v: (-len(graf[v]), v))</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"The unoriented edge should be written twice (for both thirds) in the neighborhood list.","a":true,"e":"ab: graph[a] has b, graph[b] has a."},
@@ -691,44 +691,44 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Laboratory manual" data-sub="Instructions">
-  <h2>Laboratory work manual</h2>
+<section class="sec" data-toc="Lab guide" data-sub="Instructions">
+  <h2>Lab work guide</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>Develop skills in constructing and analyzing graphs in Python; representing the relationships (recurrence, sequence) between words in a text as a graph to predict keywords and next word.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>Browser (Python on this page), optional Python 3.10+ (<code>collections</code> Text for analysis in Uzbek: a news article or story (200400 words).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>To develop skills in building and analysing graphs in Python; to represent the links between words in a text (co-occurrence, sequence) as a graph and obtain keywords and “next word” predictions from it.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>A browser (the Python on this page), optionally Python 3.10+ (the <code>collections</code> module is standard). An Uzbek text for analysis: a news article or a story (200–400 words).</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Manually graph</div><p>Draw the graph in Example Task 1 on a piece of paper, and write down the neighborhood list and matrix.</p></li>
-    <li><div class="st-title">Run the templates</div><p>Run each sample code and follow it step by step.</p></li>
-    <li><div class="st-title">Experience with widgets</div><p>Add your text to the Word Chain and Next Word widgets.</p></li>
-    <li><div class="st-title">Independent assignments (7 items) and Boss</div><p>Write, Check with check.</p></li>
-    <li><div class="st-title">Report</div><p>Prepare according to the list below.</p></li>
+    <li><div class="st-title">A graph by hand</div><p>Draw the graph from worked task 1 on paper and write its adjacency list and matrix.</p></li>
+    <li><div class="st-title">Work through the examples</div><p>Run each example code and follow it step by step.</p></li>
+    <li><div class="st-title">Experiments in the widgets</div><p>Put your own text into the “Word network” and “Next word” widgets.</p></li>
+    <li><div class="st-title">Independent tasks (7) and the Boss</div><p>Write them and check with 🧪 Check.</p></li>
+    <li><div class="st-title">Report</div><p>Prepare it according to the list below.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">A hand-drawn graph with its neighborhood list and matrix</li>
-    <li data-pts="3">7 independent assignment codes and Test results</li>
-    <li data-pts="2">A screenshot of your own text with no stop words and 5 keywords</li>
-    <li data-pts="1">2 Automatic sentences and comments based on the following word graph</li>
-    <li data-pts="2">Boss: a keyword-scraping and analyzing tool</li>
-    <li data-pts="1">Summary: What new information is provided by viewing the text as a graph (3 5 sentences)</li>
+    <li data-pts="1">A hand-drawn graph, its adjacency list and matrix</li>
+    <li data-pts="3">Code of the 7 independent tasks and the 🧪 Check results</li>
+    <li data-pts="2">A screenshot of your text's word network (without stop words) and 5 keywords</li>
+    <li data-pts="1">2 “automatic” sentences generated from the “Next word” graph, with comments</li>
+    <li data-pts="2">Boss: a keyword extraction program and analysis of the result</li>
+    <li data-pts="1">Conclusion: what new information does viewing a text as a graph give (3–5 sentences)</li>
   </ul>
 </section>
 
-<section class="sec" data-toc="Graphing work" data-sub="Topic 10.1">
-  <h2>Graphing work</h2>
-  <p class="lead-p">The first step in graphing correct it <b>construction of</b>Usually the data comes in as a list of edges (a file, table, query result), we convert it into a neighborhood list and matrix, then scale.</p>
+<section class="sec" data-toc="Working with graphs" data-sub="Topic 10.1">
+  <h2>Working with graphs</h2>
+  <p class="lead-p">The first step in working with a graph is to <b>build</b> it correctly. The data usually arrives as a list of edges (a file, a table, a query result). We turn it into an adjacency list and a matrix, then measure it.</p>
 
-  <h3>Sample assignment 1 . Graph of related words</h3>
-  <p><b>Condition:</b> Take the graph as a neighborhood list and matrix, find the level of each word and the one with the most synonyms.</p>
+  <h3>Worked task 1. A graph of synonyms</h3>
+  <p><b>Task:</b> synonym pairs are given. Print the graph as an adjacency list and a matrix, find the degree of each word and the word with the most synonyms.</p>
   <ol class="steps">
-    <li><div class="st-title">Collect the threes</div><p>All sets of words → sorted list. For the matrix, we index each word: <code>idx = {soz: i}</code>.</p></li>
-    <li><div class="st-title">Adjacency list</div><p><code>graf[a].add(b)</code> and <code>graf[b].add(a)</code> not directed.</p></li>
-    <li><div class="st-title">The Matrix</div><p><code>M = [[0] * n for _ in range(n)]</code> and two cells for each edge 1.Attention: <code>[[0] * n] * n</code> error (n copies of a single row)!</p></li>
-    <li><div class="st-title">Degree and Maximum</div><p><code>max(uchlar, key=lambda v: len(graf[v]))</code>.</p></li>
+    <li><div class="st-title">Collect the vertices</div><p>A set of all words → a sorted list. For the matrix we give each word an index: <code>idx = {soz: i}</code>.</p></li>
+    <li><div class="st-title">Adjacency list</div><p><code>graf[a].add(b)</code> and <code>graf[b].add(a)</code> — undirected.</p></li>
+    <li><div class="st-title">Matrix</div><p><code>M = [[0] * n for _ in range(n)]</code> and a 1 in two cells for each edge. Careful: <code>[[0] * n] * n</code> is wrong (n copies of one row)!</p></li>
+    <li><div class="st-title">Degree and maximum</div><p><code>max(uchlar, key=lambda v: len(graf[v]))</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: Graph of synonyms" data-trace data-desc="Add a new pair: (high, low) The matrix will automatically enlarge.">
+  <div class="w-py" id="py-1" data-title="Example 1: graph of synonyms" data-trace data-desc="Add a new pair: («baland», «yuksak») — the matrix grows automatically.">
   <script type="text/plain" class="kod">
 juftlar = [("katta", "ulkan"), ("katta", "yirik"), ("ulkan", "bahaybat"),
            ("yirik", "ulkan"), ("kichik", "mitti")]
@@ -754,9 +754,9 @@ eng = max(uchlar, key=lambda v: len(graf[v]))
 print("\nEng ko‘p ma’nodoshli:", eng)
   </script></div>
 
-  <h3>Sample assignment 2.Directed graph: who subscribes to whom?</h3>
-  <p>Instagram subscriptions directed graph: <code>a → b</code> subscriber to a b. incoming level number of subscribers, outgoing number of subscriptions. Mutual subscription edge in both directions.</p>
-  <div class="w-py" id="py-2" data-title="Example 2: Graph of subscriptions" data-trace>
+  <h3>Worked task 2. A directed graph: who follows whom?</h3>
+  <p>Follows on Instagram form a directed graph: <code>a → b</code> means “a follows b”. The in-degree is the number of followers, the out-degree the number of accounts followed. A “mutual follow” is an edge in both directions.</p>
+  <div class="w-py" id="py-2" data-title="Example 2: graph of follows" data-trace>
   <script type="text/plain" class="kod">
 obunalar = [("aziz", "malika"), ("malika", "aziz"), ("bobur", "malika"),
             ("dilnoza", "malika"), ("aziz", "bobur")]
@@ -772,16 +772,16 @@ print("O‘zaro obunalar:", ozaro)
   </script></div>
 
   <h3>Test cases</h3>
-  <div class="w-trials" data-title="Traps in graph construction"><script type="application/json">
+  <div class="w-trials" data-title="Pitfalls in building graphs"><script type="application/json">
   [{"t":"Matritsa tuzog‘i","task":"<pre class=\"code\">M = [[0] * 3] * 3\nM[0][1] = 1\nprint(M)</pre>","predict":{"q":"Nima chiqadi?","o":["[[0, 1, 0], [0, 0, 0], [0, 0, 0]]","[[0, 1, 0], [0, 1, 0], [0, 1, 0]]","Error","[[1, 1, 1], [0, 0, 0], [0, 0, 0]]"],"a":1},"result":"<code>[[0, 1, 0], [0, 1, 0], [0, 1, 0]]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yaratadi — o‘zgarish hammasida ko‘rinadi.","more":"To‘g‘ri: <code>[[0] * 3 for _ in range(3)]</code>."},
    {"t":"List or collection","task":"<pre class=\"code\">g = {}\nfor a, b in [(\"x\",\"y\"), (\"x\",\"y\"), (\"y\",\"x\")]:\n    g.setdefault(a, []).append(b)\n    g.setdefault(b, []).append(a)\nprint(len(g[\"x\"]))</pre>","predict":{"q":"len(g[\"x\"]) = ?","o":["1","2","3","6"],"a":2},"result":"<code>3</code> — [\"y\", \"y\", \"y\"]","why":"Bir xil qirra uch marta kiritilgan; ro‘yxat takrorlarni saqlaydi, daraja noto‘g‘ri chiqadi.","more":"Qo‘shnilar uchun <code>set()</code> ishlating yoki vaznni alohida sanang."},
    {"t":"Darajalar yig‘indisi","task":"<p>An undirected graph has 5 vertices and 7 edges.</p>","predict":{"q":"Darajalar yig‘indisi?","o":["7","12","14","35"],"a":2},"result":"<b>14</b>","why":"Σ deg = 2m = 14.","more":"Yo‘naltirilgan grafda esa Σ in = Σ out = m = 7."}]
   </script></div>
 
-  <h3>Independent assignments (14)</h3>
-  <p class="lead-p">Input: the number of n edges in row 1, next n rows <code>a b</code>The name of the triad is a single word. There may be multiple edges consider them as one.</p>
+  <h3>Independent tasks (1–4)</h3>
+  <p class="lead-p">Input: line 1 is n — the number of edges; the next n lines are <code>a b</code>. A vertex name is one word. There may be duplicate edges — count them as one.</p>
 
-  <div class="w-py" id="py-3" data-title="1.Neighborhood list" data-trace data-desc="Undirected graph. Extract each triangle in alphabetical order as three: neighbour1 neighbor2 ... (neighbors also in alphabetical order)." data-stdin="4\nnon choy\nchoy shakar\nnon osh\nchoy non">
+  <div class="w-py" id="py-3" data-title="1. Adjacency list" data-trace data-desc="An undirected graph. Print each vertex in alphabetical order in the form «uch: qo‘shni1 qo‘shni2 …» (the neighbours also in alphabetical order)." data-stdin="4\nnon choy\nchoy shakar\nnon osh\nchoy non">
   <script type="text/plain" class="kod">
 n = int(input())
 graf = {}
@@ -798,7 +798,7 @@ for v in sorted(graf):
     print(f"{v}: {' '.join(sorted(graf[v]))}")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2 . Neighborhood matrix" data-trace data-desc="An undirected graph. Arrange the triangles in alphabetical order to form a matrix: 0/1s on each row with spaces." data-stdin="3\nnon choy\nchoy shakar\nnon osh">
+  <div class="w-py" id="py-4" data-title="2. Adjacency matrix" data-trace data-desc="An undirected graph. Arrange the vertices alphabetically and print the matrix: 0s and 1s separated by spaces in each row." data-stdin="3\nnon choy\nchoy shakar\nnon osh">
   <script type="text/plain" class="kod">
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
@@ -818,7 +818,7 @@ for qator in M:
     print(" ".join(map(str, qator)))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3.The most connected and isolated ends" data-trace data-desc="In row 1, all triads (with spaces), in row 2, n, then n edges. Eliminate: Maximum: three (degrees) highest degree (first in alphabetical order if equal) and Yaks: ... Triads with 0 degrees are listed alphabetically or Yaks: -" data-stdin="kitob daftar qalam ruchka sumka\n3\nkitob daftar\nkitob qalam\nqalam daftar">
+  <div class="w-py" id="py-5" data-title="3. The most connected and isolated vertices" data-trace data-desc="Line 1 lists all vertices (space-separated), line 2 is n, followed by n edges. Print: «Maks: uch (daraja)» — the vertex with the highest degree (if tied, the first alphabetically) and «Yakkalar: …» — the vertices of degree 0 in alphabetical order, or «Yakkalar: -»." data-stdin="kitob daftar qalam ruchka sumka\n3\nkitob daftar\nkitob qalam\nqalam daftar">
   <script type="text/plain" class="kod">
 uchlar = input().split()
 n = int(input())
@@ -838,7 +838,7 @@ yakka = sorted(v for v in uchlar if not graf[v])
 print("Yakkalar:", " ".join(yakka) if yakka else "-")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 . Entrance and exit levels" data-trace data-desc="Directed graph: a b a → b. Extract each of the three in alphabetical order as uch: incoming outgoing." data-stdin="5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur">
+  <div class="w-py" id="py-6" data-title="4. In-degrees and out-degrees" data-trace data-desc="A directed graph: «a b» means a → b. Print each vertex in alphabetical order in the form «uch: kiruvchi chiquvchi»." data-stdin="5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -855,17 +855,17 @@ for v in sorted(set(kir) | set(chiq)):
   </script></div>
 </section>
 
-<section class="sec" data-toc="Graph of words" data-sub="Topic 10.2">
-  <h2>Graphing words and their relationships</h2>
-  <p class="lead-p">Now three words in the text. When do we connect two words? There are three common rules each gives us a graph of its own.</p>
+<section class="sec" data-toc="A graph of words" data-sub="Topic 10.2">
+  <h2>Representing words and the links between them as a graph</h2>
+  <p class="lead-p">Now the vertices are words of a text. When do we connect two words? There are three common rules — each gives its own graph.</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">↔</div><h4>Going side by side</h4><p>In a sentence, the words that come in sequence (or k word window) are linked.</p></div>
-    <div class="feature"><div class="ic">→</div><h4>Bigramma (further word)</h4><p>A is followed by B → A → B. Oriented, weighted. Keyboard suggestions for text generation.</p></div>
-    <div class="feature"><div class="ic">≈</div><h4>A Spiritual Connection</h4><p>Synonyms, antonyms, turi (apple → fruit), derived from dictionaries such as WordNet.</p></div>
+    <div class="feature"><div class="ic">↔</div><h4>Co-occurrence</h4><p>Words that follow one another in a sentence (or within a window of k words) are connected. Undirected, weighted. For keywords and topics.</p></div>
+    <div class="feature"><div class="ic">→</div><h4>Bigram (next word)</h4><p>“B came after A” → A → B. Directed, weighted. For keyboard suggestions and text generation.</p></div>
+    <div class="feature"><div class="ic">≈</div><h4>Semantic relation</h4><p>Synonym, antonym, “kind of” (olma → meva). Taken from dictionaries (such as WordNet).</p></div>
   </div>
 
-  <h3>Prepare the text: sentences and words</h3>
-  <p>Only the side-by-side <b>within a single sentence</b> The last word of a sentence is not related to the first word of the next sentence, so it's divided into sentences before and words after.</p>
+  <h3>Preparing the text: sentences and words</h3>
+  <p>It is more correct to count co-occurrence only <b>within one sentence</b>: the last word of one sentence is not connected with the first word of the next. So the text is split first into sentences, then into words.</p>
 <pre class="code"><span class="code-cap">sentences → words (this function is used in all tasks)</span><span class="tk">def</span> <span class="tb">gaplarga</span>(matn):
     <span class="tk">for</span> b <span class="tk">in</span> <span class="ts">"!?"</span>:
         matn = matn.replace(b, <span class="ts">"."</span>)
@@ -878,8 +878,8 @@ for v in sorted(set(kir) | set(chiq)):
             gaplar.append(sozlar)
     <span class="tk">return</span> gaplar</pre>
 
-  <h3>Lab: word chain</h3>
-  <p>Write text The widget builds a side-by-side graph and arranges it in the manner of forces: linked words are drawn together, unlinked ones pushed. Three sizes level. Click three its neighbors will light up. Turn on and off Stopwords to see how the graph clears.</p>
+  <h3>Lab: word network</h3>
+  <p>Write a text — the widget builds a co-occurrence graph and lays it out with a “force” method: connected words attract each other, unconnected ones repel. A vertex's size is its degree. Click a vertex to light up its neighbours. Turn “Stop words” on and off and watch the graph get cleaner.</p>
   <div class="card" id="a10-net">
     <style>
       #a10-net .a10-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
@@ -889,14 +889,14 @@ for v in sorted(set(kir) | set(chiq)):
       #a10-net .a10-info{font:.85rem/1.6 var(--f-mono);color:var(--text-2);margin-top:8px;background:var(--surface-2);padding:8px 10px;border-radius:8px}
       #a10-net .a10-top span{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:2px solid #FFEC27;color:#FFEC27;font:600 .8rem var(--f-mono)}
     </style>
-    <p class="a10-h">▶ CO-OCCURRENCE - the number of occurrences</p>
-    <textarea aria-label="Text">Spring has come, the flowers of spring have blown and the gardens are green. The warm spring breeze brings a fragrance of flowers. Children play in the garden and the flowers are picked. Green gardens enjoy the spring sunshine.</textarea>
+    <p class="a10-h">▶ WORD NETWORK · CO-OCCURRENCE</p>
+    <textarea aria-label="Text">Bahor keldi. Bahor gullari ochildi va bog‘lar yashil bo‘ldi. Iliq bahor shamoli gullar hidini olib keldi. Bolalar bog‘da o‘ynadi va gullar terdi. Yashil bog‘lar bahor quyoshida yashnadi.</textarea>
     <div class="a10-bar">
-      <label><input type="checkbox" class="a10-stop" checked> Remove stop words</label>
-      <label>The window: <select class="a10-win"><option value="1" selected>1 (neighbor)</option><option value="2">2</option><option value="99">whole sentence</option></select></label>
-      <button class="btn sm a10-shake" type="button">Relocate</button>
+      <label><input type="checkbox" class="a10-stop" checked> Removing stop words</label>
+      <label>Window: <select class="a10-win"><option value="1" selected>1 (adjacent)</option><option value="2">2</option><option value="99">whole sentence</option></select></label>
+      <button class="btn sm a10-shake" type="button">🔀 Rearrange</button>
     </div>
-    <svg viewBox="0 0 680 380" aria-label="Graph of words"></svg>
+    <svg viewBox="0 0 680 380" aria-label="A graph of words"></svg>
     <div class="a10-info"></div>
   </div>
   <script>
@@ -941,14 +941,14 @@ for v in sorted(set(kir) | set(chiq)):
   })();
   </script>
 
-  <h3>Sample assignment 3 Graph of back-and-forth and keywords</h3>
+  <h3>Worked task 3. Co-occurrence graph and keywords</h3>
   <ol class="steps">
-    <li><div class="st-title">Sentences and words</div><p><code>gaplarga(matn)</code> → List of word lists.</p></li>
-    <li><div class="st-title">Remove stop words</div><p><code>[s for s in gap if s not in STOP]</code> Check O ((1) from the set.</p></li>
-    <li><div class="st-title">The edges</div><p>Sequential pairs in each sentence <code>zip(gap, gap[1:])</code> We're adding two sides to the neighborhood list.</p></li>
-    <li><div class="st-title">Sort by Level</div><p>The words with the most different word associations are concepts in center text.</p></li>
+    <li><div class="st-title">Sentences and words</div><p><code>gaplarga(matn)</code> → a list of word lists.</p></li>
+    <li><div class="st-title">Removing stop words</div><p><code>[s for s in gap if s not in STOP]</code> — an O(1) check against a set.</p></li>
+    <li><div class="st-title">Edges</div><p>In each sentence the consecutive pairs <code>zip(gap, gap[1:])</code> are the adjacent words. We add them to the adjacency list in both directions.</p></li>
+    <li><div class="st-title">Sorting by degree</div><p>Words connected with the most different words are the concepts at the centre of the text.</p></li>
   </ol>
-  <div class="w-py" id="py-7" data-title="Example 3: String of words" data-trace data-desc="Replace the text or expand the STOP collection.">
+  <div class="w-py" id="py-7" data-title="Example 3: word network" data-trace data-desc="Replace the text or extend the STOP set.">
   <script type="text/plain" class="kod">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir"}
 
@@ -976,8 +976,8 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
     print(f"{soz:10} daraja {len(graf[soz])}: {sorted(graf[soz])}")
   </script></div>
 
-  <h3>Laboratory: graph of the following word</h3>
-  <p>Now let's create a weighted graph with an arrow next to each word, showing the number of times that weight has been applied. Click on the word and it will give you the probability curves and outputs. Speech-making creates new gap by randomly moving across the graph in proportion to the weights. <b>The Markov Chain</b>It's the simplest ancestor of language models.</p>
+  <h3>Lab: the “next word” graph</h3>
+  <p>Now we build a directed weighted graph: an arrow from each word to the word that followed it, the weight being how many times it did. Click a word to see its outgoing arcs and probabilities. “🎲 Make a sentence” walks the graph at random (in proportion to the weights) and composes a new “sentence” — this is a <b>Markov chain</b>, the simplest ancestor of language models.</p>
   <div class="card" id="a10-next">
     <style>
       #a10-next .a10-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
@@ -989,11 +989,11 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
       #a10-next .a10-bar{height:12px;background:#FFEC27;display:inline-block;vertical-align:middle;margin:0 8px}
       #a10-next .a10-gen{margin-top:10px;font:700 1rem var(--f-mono);color:#00E436;min-height:1.6em}
     </style>
-    <p class="a10-h">▶ T9 · KEY WORD GRAPH What is the keyword ?</p>
-    <textarea aria-label="Text">I read a book. I write a book. You read a book. I go to school.</textarea>
+    <p class="a10-h">▶ T9 · NEXT WORD GRAPH</p>
+    <textarea aria-label="Text">men kitob o‘qiyman. men kitob yozaman. sen kitob o‘qiysan. men maktabga boraman. men maktabda o‘qiyman. sen maktabga borasan.</textarea>
     <div class="a10-words"></div>
     <div class="a10-out">Choose a word.</div>
-    <button class="btn sm primary a10-g" type="button" style="margin-top:10px">Sentencing</button>
+    <button class="btn sm primary a10-g" type="button" style="margin-top:10px">🎲 Make a sentence</button>
     <div class="a10-gen"></div>
   </div>
   <script>
@@ -1013,8 +1013,8 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
   })();
   </script>
 
-  <h3>Model assignment 4 . Bigram graph and prediction</h3>
-  <div class="w-py" id="py-8" data-title="Example 4: Predict the next word" data-trace data-stdin="men" data-desc="Try the words ten, book, schoolga.">
+  <h3>Worked task 4. Bigram graph and prediction</h3>
+  <div class="w-py" id="py-8" data-title="Example 4: predicting the next word" data-trace data-stdin="men" data-desc="Try the words «sen», «kitob», «maktabga».">
   <script type="text/plain" class="kod">
 matn = ("men kitob o‘qiyman. men kitob yozaman. sen kitob o‘qiysan. "
         "men maktabga boraman. men maktabda o‘qiyman. sen maktabga borasan.")
@@ -1036,16 +1036,16 @@ else:
   </script></div>
 
   <h3>Test cases</h3>
-  <div class="w-trials" data-title="Predictions of the text graph"><script type="application/json">
+  <div class="w-trials" data-title="Predictions about text graphs"><script type="application/json">
   [{"t":"Gap chegarasi","task":"<p>Text: I came. You went. A side-by-side graph is only constructed inside a sentence.</p>","predict":{"q":"Are keldim and sen connected?","o":["Ha","Yo‘q"],"a":1},"result":"<b>Yo‘q</b>","why":"They're in different sentences: the dot breaks the connection.","more":"If you think of the entire text as a single sequence, it's going to be random links like \"I went\" and \"you go\"."},
    {"t":"Qirralar soni","task":"<p>It's a side-by-side undirected graph (window 1) with one repetitive edge.</p>","predict":{"q":"Nechta qirra?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: reading and love of books","why":"In an undirected graph, the first two are one edge.","more":"A directed (bigram) graph would have 3 arcs."},
    {"t":"Bashorat","task":"<p>Text: \"I read books. I write books. I go to school\".</p>","predict":{"q":"What's the most likely word after \"me\"?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 marta, 67%)","why":"I → book weight is 2, and I → school weight is 1.","more":"T9 vidjetida tekshiring."}]
   </script></div>
 
-  <h3>Independent assignments (57)</h3>
-  <p class="lead-p">Text is entered in a single line. Sentencing: <code>. ! ?</code>the following words are inserted: <code>,;:«»"()—</code> It's a small letter. <code>gaplarga()</code> use the function (without stop words).</p>
+  <h3>Independent tasks (5–7)</h3>
+  <p class="lead-p">The text is given on one line. Splitting into sentences: <code>. ! ?</code>; into words: <code>,;:«»"()—</code> are removed, lowercase. Use the <code>gaplarga()</code> function above (without stop words).</p>
 
-  <div class="w-py" id="py-9" data-title="5 . Size of the bigram graph" data-trace data-desc="Construct a directed bigram graph (words in sequence, repeating arcs one). Triangles: N, Arcs: M." data-stdin="Men kitob o‘qiyman. Men kitob yozaman! Sen kitob o‘qiysan?">
+  <div class="w-py" id="py-9" data-title="5. Size of the bigram graph" data-trace data-desc="Build a directed bigram graph (consecutive words within a sentence, duplicate arcs counted once). Print in the form «Uchlar: N, yoylar: M»." data-stdin="Men kitob o‘qiyman. Men kitob yozaman! Sen kitob o‘qiysan?">
   <script type="text/plain" class="kod">
 def gaplarga(matn):
     for b in "!?":
@@ -1083,7 +1083,7 @@ for g in gaplar:
 print(f"Uchlar: {len(uchlar)}, yoylar: {len(yoylar)}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="6. neighbors of the word" data-trace data-desc="Line 1 text, line 2 word. Remove all different words in the sentence that come directly before or after this word alphabetically; otherwise No neighbor" data-stdin="Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor">
+  <div class="w-py" id="py-10" data-title="6. Neighbours of a word" data-trace data-desc="Line 1 is a text, line 2 a word. Print in alphabetical order all the different words that come immediately before or after this word within a sentence; if there are none, «Qo‘shni yo‘q»." data-stdin="Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor">
   <script type="text/plain" class="kod">
 def gaplarga(matn):
     for b in "!?":
@@ -1123,7 +1123,7 @@ q = graf.get(x, set())
 print(" ".join(sorted(q)) if q else "Qo‘shni yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="7 The Next Word Prophecy" data-trace data-desc="Row 1 text, row 2 word. Subtract the most frequently occurring word from the bigram graph (first in alphabetical order if it is equal to ). If not No prediction" data-stdin="Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen">
+  <div class="w-py" id="py-11" data-title="7. Predicting the next word" data-trace data-desc="Line 1 is a text, line 2 a word. From the bigram graph, print the word that most often followed this word (if tied, the first alphabetically). If there is none, «Bashorat yo‘q»." data-stdin="Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen">
   <script type="text/plain" class="kod">
 def gaplarga(matn):
     for b in "!?":
@@ -1169,15 +1169,15 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>[[0] * n] * n</code></td><td>matrix rows remain bound</td><td><code>[[0] * n for _ in range(n)]</code></td></tr>
-    <tr><td>Save Neighbors in the List</td><td>increases the level of repetitive edges</td><td><code>set()</code> or separate weight counting</td></tr>
-    <tr><td>Make the entire text a single sentence</td><td>false connections in sentence boundaries</td><td>first break it down into sentences</td></tr>
-    <tr><td>Do not match uppercase and lowercase</td><td>Spring and Spring two-three</td><td><code>.lower()</code></td></tr>
-    <tr><td>Leave the stop words</td><td>and , this can move to the center of the graph.</td><td>Filter by STOP set</td></tr>
-    <tr><td>Graphing a bigram as an undirected graph</td><td>The word order is lost, the prophecy is broken.</td><td>bigram only a → b</td></tr>
-    <tr><td>Do not determine the order in equal weights</td><td>the result may be different for each run</td><td><code>key=lambda b: (-vazn[b], b)</code></td></tr>
+    <tr><td><code>[[0] * n] * n</code></td><td>the matrix rows stay “linked” together</td><td><code>[[0] * n for _ in range(n)]</code></td></tr>
+    <tr><td>Keeping neighbours in a list</td><td>duplicate edges inflate the degree</td><td><code>set()</code> or counting the weight separately</td></tr>
+    <tr><td>Treating the whole text as one sentence</td><td>false links across sentence boundaries</td><td>split into sentences first</td></tr>
+    <tr><td>Not unifying letter case</td><td>«Bahor» and «bahor» — two vertices</td><td><code>.lower()</code></td></tr>
+    <tr><td>Leaving the stop words in</td><td>«va», «bu» climb into the centre of the graph</td><td>filtering with a STOP set</td></tr>
+    <tr><td>Making the bigram graph undirected</td><td>word order is lost and prediction breaks</td><td>a bigram is only a → b</td></tr>
+    <tr><td>Not defining the order for equal weights</td><td>the result may differ on every run</td><td><code>key=lambda b: (-vazn[b], b)</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-bug data-title="Bug hunt : degree counter" data-desc="The program should output each of the three levels in a non-directional graph alphabetically (repeating edges one at a time). There are 3 errors." data-stdin="4\nnon choy\nchoy non\nosh non\nchoy shakar">
+  <div class="w-py" id="py-12" data-bug data-title="Bug hunt 🐞: degree counter" data-desc="The program must print the degree of each vertex of an undirected graph in alphabetical order (duplicate edges count once). There are 3 errors." data-stdin="4\nnon choy\nchoy non\nosh non\nchoy shakar">
   <script type="text/plain" class="kod">
 n = int(input())
 graf = {}
@@ -1203,9 +1203,9 @@ for v in sorted(graf):
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: keywords with graphs</h3>
-    <p>The text is entered in a single line. Separate it into sentences and words, remove the punctuation: <code>va, bilan, ham, bu, u, uchun, juda, esa, bir, edi, shu, bo‘ldi</code>. In each sentence <b>2 words in the window</b> Graph the adjacency: i-word is associated with (i+1) - and (i+2) -words (not the same word itself). <b>the top 3</b> the word (in alphabetical order if it is equal to ) <code>so‘z(daraja)</code> It's a simplified version of keyword algorithms like TextRank. <span class="xp">+ 60 XP</span></p>
-    <div class="w-py" id="py-13" data-title="Separator of Keywords" data-trace data-stdin="Andijon — qadimiy shahar. Andijon bozorlari mashhur va gavjum. Shahar bozorlari mevalar bilan to‘la. Andijon mevalari shirin bo‘ldi." data-rows="18">
+    <h3>Boss level: keywords with the help of a graph</h3>
+    <p>The text is given on one line. Split it into sentences and words and remove the stop words: <code>va, bilan, ham, bu, u, uchun, juda, esa, bir, edi, shu, bo‘ldi</code>. In each sentence build a co-occurrence graph with a <b>window of 2 words</b>: word i is connected with words (i+1) and (i+2) (a word is not connected with itself). Print the <b>top 3</b> words by degree (alphabetically if equal) in the form <code>so‘z(daraja)</code>, separated by spaces. This is a simple version of keyword algorithms such as TextRank. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-13" data-title="Keyword extractor" data-trace data-stdin="Andijon — qadimiy shahar. Andijon bozorlari mashhur va gavjum. Shahar bozorlari mevalar bilan to‘la. Andijon mevalari shirin bo‘ldi." data-rows="18">
     <script type="text/plain" class="kod">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi", "shu", "bo‘ldi"}
 matn = input()
@@ -1249,48 +1249,48 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How do I construct a neighborhood list from an edge list?</summary><p>For each edge (a, b) <code>graf[a].add(b)</code>, if not directed, also <code>graf[b].add(a)</code>; <code>setdefault</code> or <code>defaultdict(set)</code> with.</p></details>
-    <details class="qa"><summary>How do we index the triangles when constructing a neighbourhood matrix?</summary><p>Three were chosen. <code>idx = {v: i for i, v in enumerate(uchlar)}</code> the dictionary is created.</p></details>
-    <details class="qa"><summary>What is a triangle, and how do you find it?</summary><p>Three of degree 0. When all three are listed separately, the neighborhood set is empty.</p></details>
-    <details class="qa"><summary>What is the input and output level?</summary><p>For each row a → b, exit[a] += 1, enter[b] += 1; repeating rows must first be removed with the set.</p></details>
-    <details class="qa"><summary>How does a sideways flow graph work, and what does it show?</summary><p>The words in the k-word window of a sentence are pairwise linked: strongly linked words central concepts of the text, links contextual closeness between words.</p></details>
-    <details class="qa"><summary>What is a bigram graph, and how do we use it?</summary><p>A directed weighted graph between consecutive words, next word prediction, text generation with Markov chains, probability estimation in speech recognition.</p></details>
-    <details class="qa"><summary>What's the idea of graphing keywords?</summary><p>In a non-stop word alignment graph , the words with the most different keyword associations (high ranking or high centrality) are taken as keywords (the idea of TextRank).</p></details>
-    <details class="qa"><summary>Why should you first break the text into sentences?</summary><p>The words on the sentence boundary are not related in content; linking them adds false edges to the graph.</p></details>
+    <details class="qa"><summary>How is an adjacency list built from a list of edges?</summary><p>For each edge (a, b): <code>graf[a].add(b)</code>, and if undirected also <code>graf[b].add(a)</code>; using <code>setdefault</code> or <code>defaultdict(set)</code>.</p></details>
+    <details class="qa"><summary>How are vertices given indices when building an adjacency matrix?</summary><p>The vertices are sorted and a dictionary <code>idx = {v: i for i, v in enumerate(uchlar)}</code> is built.</p></details>
+    <details class="qa"><summary>What is an isolated vertex and how do you find it?</summary><p>A vertex of degree 0. When the list of all vertices is given separately, it is those whose set of neighbours is empty.</p></details>
+    <details class="qa"><summary>How are the in-degree and out-degree calculated?</summary><p>For every arc a → b: chiq[a] += 1, kir[b] += 1; duplicate arcs must be removed first with a set.</p></details>
+    <details class="qa"><summary>How is a co-occurrence graph built and what does it show?</summary><p>Words within a window of k words inside a sentence are connected in pairs. Highly connected words are the central concepts of the text, and the links show contextual closeness between words.</p></details>
+    <details class="qa"><summary>What is a bigram graph and how is it used?</summary><p>A directed weighted graph between consecutive words. Next-word prediction, text generation with a Markov chain, estimating probabilities in speech recognition.</p></details>
+    <details class="qa"><summary>What is the idea of extracting keywords with a graph?</summary><p>In a co-occurrence graph without stop words, the words connected with the most different words (high degree or high centrality) are taken as keywords (the idea of TextRank).</p></details>
+    <details class="qa"><summary>Why must a text first be split into sentences?</summary><p>Words on sentence boundaries are not related in content; linking them adds false edges to the graph.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Algorithms for extracting keywords from text and determining word frequency</b> (6 hours) Compare the two approaches by choosing a text of at least 300 words: <b>frequency</b> keywords and <b>level of the graph</b> keywords for the year.</p>
+  <p>Independent study topic from the course syllabus: <b>“Algorithms for extracting keywords from a text and determining word frequencies”</b> (6 hours). Choose a text according to your variant (at least 300 words) and compare two methods: keywords by <b>frequency</b> and keywords by <b>graph degree</b>.</p>
   <ol class="num-list">
-    <li>Make a word frequency chart (without stop words) of the 10 most commonly used words.</li>
-    <li>Draw a graph of adjacency (window 2), with the top 10 words.</li>
-    <li>Compare the two lists: common words (crossword!), differences, and which one best reflects the content of the text.</li>
+    <li>Make a word frequency table (without stop words) and print the 10 most frequent words.</li>
+    <li>Build a co-occurrence graph (window 2) and print the 10 words with the highest degree.</li>
+    <li>Compare the two lists: write a conclusion about the common words (intersection!), the differences and which of them better reflects the content of the text.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["This is an ecology news article.","Sports commentary on a football game.","The Uzbek people's tomorrow (e.g., Zumrad and Qimmat).","Official information about the university.","A popular science article on artificial intelligence.","Text on the history of Andijan region","An article about agriculture (cotton, horticulture)","Example (ghazal) word chain from Uzbek classical poetry.","A blog post about healthy living.","This is a summary of mobile technology news.","Travel impressions (Samarqand or Bukhara).","This is a compilation of 15 posts from the Telegram channel."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The text is divided into sentences and words; the stop-word list is based</td><td>1</td></tr>
-    <tr><td>Frequency table calculated correctly</td><td>1</td></tr>
-    <tr><td>The graph is linear, the degrees are right</td><td>2</td></tr>
-    <tr><td>Two methods compared, reasoned conclusion</td><td>1</td></tr>
+    <tr><td>The text is split correctly into sentences and words; the stop word list is justified</td><td>1</td></tr>
+    <tr><td>The frequency table is calculated correctly</td><td>1</td></tr>
+    <tr><td>The graph is built correctly and the degrees are correct</td><td>2</td></tr>
+    <tr><td>The two methods are compared, with a well-founded conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Construction</b>List of edges → neighborhood list (set) or matrix (with indexes).</div>
-    <div><b>Measuring</b>Degree, three of max degree, unified triads; Σ deg = 2m.</div>
-    <div><b>Redirected</b>Incoming and outgoing level; interconnection two arcs.</div>
-    <div><b>Text → graph</b>Three words, edges coming side by side; first separate them into sentences.</div>
-    <div><b>Stop words</b>If it's not removed, it takes up the center of the graph.</div>
-    <div><b>The Bigram</b>Directed weighted graph → next word prediction, Markov chain.</div>
-    <div><b>Key words</b>Rank centrality is a simplified version of TextRank.</div>
-    <div><b>The procedure</b>Choose alphabetically in equal cases, and stabilize the result.</div>
+    <div><b>Building</b>Edge list → adjacency list (set) or matrix (with indices).</div>
+    <div><b>Measuring</b>Degree, the vertex of maximum degree, isolated vertices; Σ deg = 2m.</div>
+    <div><b>Directed</b>In-degree and out-degree; a mutual link is two arcs.</div>
+    <div><b>Text → graph</b>A vertex is a word, an edge is co-occurrence; split into sentences first.</div>
+    <div><b>Stop words</b>If not removed, they take over the centre of the graph.</div>
+    <div><b>Bigram</b>A directed weighted graph → next-word prediction, Markov chain.</div>
+    <div><b>Keywords</b>Degree centrality — a simple version of TextRank.</div>
+    <div><b>Order</b>Break ties alphabetically so that the result is stable.</div>
   </div>
 </section>
 <section class="final" id="natija">

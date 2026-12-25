@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "alg", "title": "Linear and binary search. Looking up words in an electronic dictionary", "lead": "When looking up the word «quyosh» in a paper dictionary, nobody reads from the first page: you open the dictionary in the middle and, knowing you need «Q», discard the useless half… This is <b>binary search</b>. In this lab you will write linear and binary search, count their steps, and then build a real <b>electronic dictionary</b>: exact search, autocomplete by prefix and “did you perhaps mean this?” suggestions.", "duration": "2 academic hours (80 minutes)", "goals": ["You can write a linear search and count the number of comparisons.", "you can write binary search in iterative form without errors (borderline, middle index)", "you can experimentally compare the number of steps (n and log2 n) in two searches", "You can use the bisect module to do insertion point, prefix search and frequency counting", "You can create an electronic dictionary with translations and recommendations based on a sorted list of words"], "plan": ["Linear and Binary Search", "Search for words in the electronic dictionary"], "file": "13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "alg", "title": "Linear and binary search. Looking up words in an electronic dictionary", "lead": "When looking up the word «quyosh» in a paper dictionary, nobody reads from the first page: you open the dictionary in the middle and, knowing you need «Q», discard the useless half… This is <b>binary search</b>. In this lab you will write linear and binary search, count their steps, and then build a real <b>electronic dictionary</b>: exact search, autocomplete by prefix and “did you perhaps mean this?” suggestions.", "duration": "2 academic hours (80 minutes)", "goals": ["write linear search and count the number of comparisons", "write binary search iteratively without errors (bounds, middle index)", "compare the number of steps of the two searches (n and log₂ n) experimentally", "find insertion points, search by prefix and count frequencies using the bisect module", "create an electronic dictionary that gives translations and suggestions from a sorted list of words"], "plan": ["Linear and binary search", "Searching for words in an electronic dictionary"], "file": "13_Chiziqli_va_ikkilik_qidiruv_Elektron_lugatdan_sozlarni_izlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can write a linear search and count the number of comparisons.</li><li>you can write binary search in iterative form without errors (borderline, middle index)</li><li>you can experimentally compare the number of steps (n and log2 n) in two searches</li><li>You can use the bisect module to do insertion point, prefix search and frequency counting</li><li>You can create an electronic dictionary with translations and recommendations based on a sorted list of words</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Linear and Binary Search</li><li>Search for words in the electronic dictionary</li></ol></div></div><div class="pyto"><p>The golden rule of binary search is: <b>The word you're looking for can only be between [lo, hi]</b>If this sentence is true after each step, then you're right.</p></div></section>
-<div class="hook"><b class="q">In a dictionary of 1,000,000 words, how many questions would you find the word in?</b><p>Your friend thinks of a word in the dictionary. All you can do is ask, "Is your word before an X?" If you ask it one at a time At worst, there are millions of questions. What if each time you asked for the middle word? Each answer would eliminate half of the remaining words: 1,000,000 → 500,000 → 250,000 ... → → 1. <b>20 questions</b>Today, we're going to translate this magic into code and put it in your dictionary.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>write linear search and count the number of comparisons</li><li>write binary search iteratively without errors (bounds, middle index)</li><li>compare the number of steps of the two searches (n and log₂ n) experimentally</li><li>find insertion points, search by prefix and count frequencies using the bisect module</li><li>create an electronic dictionary that gives translations and suggestions from a sorted list of words</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Linear and binary search</li><li>Searching for words in an electronic dictionary</li></ol></div></div><div class="pyto"><p>The golden rule of binary search: <b>“if the word being searched for exists, it can only be in the range [lo, hi]”</b>. If this statement stays true after every step, your code is correct. When you get confused about the boundaries, remember this sentence 👾</p></div></section>
+<div class="hook"><b class="q">How many questions does it take to find a word in a dictionary of 1,000,000 words?</b><p>Your friend has picked a word from the dictionary. You may only ask, “Does your word come before X in the alphabet?” If you go through the words one by one, the worst case takes a million questions. But what if you ask about the middle word every time? Each answer rules out half of the remaining words: 1,000,000 → 500,000 → 250,000 → … → 1. Just <b>20 questions</b>! Today we will turn this “magic” into code and build it into your own electronic dictionary.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -674,36 +674,36 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>Practical writing of linear and binary search algorithms, experimental evaluation of their performance through the number of comparisons, and creation of an electronic dictionary with precise search, prefix search, and recommendation functions based on binary search.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><ul><li>Computer, Python 3.10+ (IDLE/Thonny/VS Code) or the browser environment on this page</li><li><code>bisect</code> module (comes with Python)</li><li>List of Uzbek words with at least 100 words (for independent work)</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>To write linear and binary search algorithms in practice, to evaluate their efficiency experimentally by the number of comparisons, and to build an electronic dictionary with exact search, prefix search and suggestion features based on binary search.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><ul><li>A computer with Python 3.10+ (IDLE/Thonny/VS Code) or the browser environment on this page</li><li>The <code>bisect</code> module (comes with Python)</li><li>A list of at least 100 Uzbek words (for independent work)</li></ul></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">The theoretical note and QIDIRUV DUELI</div><p>Perform the duel at least 3 times (with the word next, last and no in the dictionary), recording the number of steps.</p></li>
-    <li><div class="st-title">Sample assignments</div><p>Take a step-by-step look at linear and binary search.</p></li>
-    <li><div class="st-title">Independent assignments 17</div><p>Each one Pass the test.</p></li>
-    <li><div class="st-title">Boss: an electronic dictionary</div><p>Complete a dictionary of translations and references.</p></li>
-    <li><div class="st-title">Report</div><p>Fill out the following requirements.</p></li>
+    <li><div class="st-title">Theory notes and the SEARCH DUEL</div><p>Run the duel at least 3 times (with a word at the beginning, one at the end and one not in the dictionary) and write down the number of steps.</p></li>
+    <li><div class="st-title">Sample assignments</div><p>Watch linear and binary search step by step.</p></li>
+    <li><div class="st-title">Independent tasks 1–7</div><p>Each one must pass 🧪 Check.</p></li>
+    <li><div class="st-title">Boss: electronic dictionary</div><p>Finish a dictionary that gives translations and suggestions.</p></li>
+    <li><div class="st-title">Report</div><p>Prepare the report according to the requirements below.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title page and aim of the work</li>
-    <li data-pts="1">Linear and binary search codes, each with a block diagram or pseudocode</li>
-    <li data-pts="1">Experiment table: number of comparisons for both searches at n = 10, 100, 1000, 10 000</li>
-    <li data-pts="1">E-Dictionary (boss) code and the result of 5 queries</li>
-    <li data-pts="1">Summary: which search to use when</li>
+    <li data-pts="1">Code for linear and binary search, each with a flowchart or pseudocode</li>
+    <li data-pts="1">Experiment table: the number of comparisons for both searches at n = 10, 100, 1000, 10,000</li>
+    <li data-pts="1">Code of the electronic dictionary (boss) and the results of 5 queries</li>
+    <li data-pts="1">Conclusion: which search to use and when</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 13.1 Comparing two searches</div>
-  <table><thead><tr><th>Indicator</th><th>Linear search</th><th>Binary search</th></tr></thead><tbody>
-    <tr><td>Requirement</td><td>none any list</td><td>list of <b>ordered</b> must be</td></tr>
-    <tr><td>Worst case</td><td>n comparisons</td><td>log2 n + 1 comparison</td></tr>
-    <tr><td>n = 1 000</td><td>1 000</td><td>10</td></tr>
-    <tr><td>n = 1 000 000</td><td>1 000 000</td><td>20</td></tr>
-    <tr><td>When is it good?</td><td>small or unordered list, one-time search</td><td>large list, multiple searches (sorting once is justified)</td></tr>
+  <div class="table-wrap"><div class="cap">Table 13.1. Comparing the two searches</div>
+  <table><thead><tr><th>Characteristic</th><th>Linear search</th><th>Binary search</th></tr></thead><tbody>
+    <tr><td>Requirement</td><td>no: any list</td><td>the list must be <b>sorted</b></td></tr>
+    <tr><td>Worst case</td><td>n comparisons</td><td>⌊log₂ n⌋ + 1 comparisons</td></tr>
+    <tr><td>n = 1,000</td><td>1 000</td><td>10</td></tr>
+    <tr><td>n = 1,000,000</td><td>1 000 000</td><td>20</td></tr>
+    <tr><td>When is it good?</td><td>a small or unsorted list, a one-off search</td><td>a large list searched many times (sorting it once pays off)</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">binary search — pseudocode</span>lo ← 0;  hi ← n − 1
 <span class="tk">toki</span> lo ≤ hi:
@@ -720,12 +720,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Linear and Binary Search" data-sub="13.1 , and">
-  <h2>Linear and Binary Search</h2>
-  <p class="lead-p">First, we put the two algorithms side by side and then write each one in code.</p>
+<section class="sec" data-toc="Linear and binary search" data-sub="Exercise 13.1">
+  <h2>Linear and binary search</h2>
+  <p class="lead-p">First we pit the two algorithms against each other in a “battle”, then we code each of them.</p>
 
   <h3>SEARCH DUEL</h3>
-  <p>Both panels have the same sorted dictionary (in computer code order). linear search on the left (the pointer goes one way), binary search on the right (yellow middle element, brown discarded half). Each tik has both of them comparing by one. Select or type a word and click ▶ Duel.</p>
+  <p>Both panels hold the same sorted dictionary (in computer code order). On the left is linear search (the pointer moves one item at a time), on the right binary search (yellow marks the middle element, dimmed shows the discarded half). On every “tick” each of them makes one comparison. Choose or type a word and press ▶ Duel.</p>
   <div class="card" id="a13-duel">
     <style>
       #a13-duel{border:3px solid #29ADFF;box-shadow:6px 6px 0 rgba(0,0,0,.45);border-radius:4px}
@@ -746,18 +746,18 @@ code{color:var(--accent)}
       #a13-duel .a13-c.rng{border-color:#FFA300}
       #a13-duel .a13-log{font:.86rem var(--f-mono);padding:8px 10px;background:#0B1020;color:#C2C3C7;border-left:4px solid #29ADFF;white-space:pre-wrap;min-height:42px;margin-top:10px}
     </style>
-    <p class="a13-h">▶ A Tough Match · DIFFERENT vs. a team of two</p>
+    <p class="a13-h">▶ SEARCH DUEL · LINEAR vs BINARY</p>
     <div class="a13-ctl">
-      <input type="text" class="a13-in" value="quyosh" aria-label="the search word">
-      <button class="btn sm primary a13-go" type="button">▶ The Duel</button>
-      <button class="btn sm a13-rnd" type="button">Random word</button>
-      <button class="btn sm a13-miss" type="button">Word not in the dictionary</button>
+      <input type="text" class="a13-in" value="quyosh" aria-label="word to search for">
+      <button class="btn sm primary a13-go" type="button">▶ Duel</button>
+      <button class="btn sm a13-rnd" type="button">🎲 Random word</button>
+      <button class="btn sm a13-miss" type="button">👻 A word not in the dictionary</button>
     </div>
     <div class="a13-g">
       <div class="a13-p"><div class="a13-ph"><span style="color:#FF77A8">LINEAR</span><span>COMP <b class="a13-k1">0</b></span></div><div class="a13-cells a13-L"></div></div>
       <div class="a13-p"><div class="a13-ph"><span style="color:#00E436">IKKILIK</span><span>TAQQ <b class="a13-k2">0</b></span></div><div class="a13-cells a13-B"></div></div>
     </div>
-    <div class="a13-log">Enter a word and click ▶ Duel.</div>
+    <div class="a13-log">Enter a word and press ▶ Duel.</div>
   </div>
   <script>
   (function(){
@@ -798,13 +798,13 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>Model assignment 1 . With a linear search counter</h3>
+  <h3>Sample task 1. Linear search with a counter</h3>
   <ol class="steps">
-    <li><div class="st-title">Cycle and compare</div><p>Each index <code>i</code> for <code>sozlar[i] == x</code> The counter goes up by 1.</p></li>
-    <li><div class="st-title">Early exit</div><p>With the Finding <code>return i</code> You don't need to see the rest of the words.</p></li>
-    <li><div class="st-title">Not found</div><p>End of cycle does not mean: <code>-1</code> we return (as in Python <code>str.find</code> He does that .</p></li>
+    <li><div class="st-title">Loop and comparison</div><p>For each index <code>i</code> we check <code>sozlar[i] == x</code> and increase the counter by 1.</p></li>
+    <li><div class="st-title">Early exit</div><p>As soon as it is found, <code>return i</code>: there is no need to look at the remaining words.</p></li>
+    <li><div class="st-title">If not found</div><p>The loop has ended, so it is not there: we return <code>-1</code> (Python's <code>str.find</code> does the same).</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-trace data-title="Linear search: counting comparisons">
+  <div class="w-py" id="py-1" data-trace data-title="Linear search: counting the comparisons">
   <script type="text/plain" class="kod">
 def chiziqli(sozlar, x):
     taqq = 0
@@ -819,13 +819,13 @@ print(chiziqli(sozlar, "behi"))
 print(chiziqli(sozlar, "xurmo"))
   </script></div>
 
-  <h3>Sample assignment 2 . Dual search</h3>
+  <h3>Sample task 2. Binary search</h3>
   <ol class="steps">
-    <li><div class="st-title">Boundaries</div><p><code>lo = 0</code>, <code>hi = len(a) − 1</code> the entire list of fields. <code>lo &lt;= hi</code> (the field is not empty).</p></li>
-    <li><div class="st-title">Mean and compare</div><p><code>mid = (lo + hi) // 2</code>Equal to found. <code>a[mid] &lt; x</code> word to the right: <code>lo = mid + 1</code>Otherwise , on the left: <code>hi = mid − 1</code>.</p></li>
-    <li><div class="st-title">Why do we need +1 and −1?</div><p><code>a[mid]</code> It's already been checked. <code>lo = mid</code> is written in a two-element field <code>mid</code> cyclically, without changing <b>infinitely</b> aylanishi mumkin.</p></li>
+    <li><div class="st-title">Borders</div><p><code>lo = 0</code>, <code>hi = len(a) − 1</code>: the search range is the whole list. Loop condition: <code>lo &lt;= hi</code> (the range is not empty).</p></li>
+    <li><div class="st-title">Middle and comparison</div><p><code>mid = (lo + hi) // 2</code>. Equal: found. <code>a[mid] &lt; x</code> means the word is on the right: <code>lo = mid + 1</code>. Otherwise it is on the left: <code>hi = mid − 1</code>.</p></li>
+    <li><div class="st-title">Why are “+1” and “−1” needed?</div><p><code>a[mid]</code> has already been checked. If you write <code>lo = mid</code>, then in a two-element range <code>mid</code> may stay the same and the loop can run <b>forever</b>.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-trace data-title="Binary search: how does the domain shrink?">
+  <div class="w-py" id="py-2" data-trace data-title="Binary search: how does the range shrink?">
   <script type="text/plain" class="kod">
 def ikkilik(a, x):
     lo, hi = 0, len(a) - 1
@@ -853,9 +853,9 @@ print("Natija:", ikkilik(lugat, "gul"))
    {"t":"lo = mid xatosi","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # +1 unutildi</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"Nima bo‘ladi?","o":["1 topiladi","Cheksiz sikl","-1","IndexError"],"a":1},"result":"<b>Endless cycle</b> the program will be lost","why":"lo = 0, hi = 1 → mid = 0; «anor» &lt; «bahor» → lo = mid = 0. Soha o‘zgarmadi, keyingi aylanishda hammasi aynan takrorlanadi.","more":"a[mid] allaqachon tekshirilgan — uni sohada qoldirish shart emas: doim <code>lo = mid + 1</code>, <code>hi = mid − 1</code>."}]
   </script></div>
 
-  <h3>Independent assignments (14)</h3>
-  <p class="lead-p">Data format: first row contains words (with spaces), second row the search term. <code>index()</code>, <code>in</code> and <code>bisect</code> Write the algorithm yourself.</p>
-  <div class="w-py" id="py-3" data-title="1 . Linear search" data-desc="Find the index of the first occurrence, if it doesn't exist -1." data-stdin="olma anor uzum behi\nuzum">
+  <h3>Independent tasks (1–4)</h3>
+  <p class="lead-p">Data format: the first line holds the words (separated by spaces), the second the word to search for. Indices start from 0. Do not use <code>index()</code>, <code>in</code> or <code>bisect</code>; write the algorithm yourself.</p>
+  <div class="w-py" id="py-3" data-title="1. Linear search" data-desc="Print the index of the first occurrence of the word, or −1 if it is absent." data-stdin="olma anor uzum behi\nuzum">
   <script type="text/plain" class="kod">
 sozlar = input().split()
 x = input().strip()
@@ -872,7 +872,7 @@ for i in range(len(sozlar)):
 print(javob)
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2 . Linear: the comparisons" data-desc="If found Found: i, comparisons: k; if not found Not found, comparisons: K." data-stdin="bahor yoz kuz qish\nkuz">
+  <div class="w-py" id="py-4" data-title="2. Linear: comparisons" data-desc="If found, print “Topildi: i, taqqoslashlar: k”; if not, “Topilmadi, taqqoslashlar: k”." data-stdin="bahor yoz kuz qish\nkuz">
   <script type="text/plain" class="kod">
 sozlar = input().split()
 x = input().strip()
@@ -891,7 +891,7 @@ else:
     print(f"Topilmadi, taqqoslashlar: {k}")
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 . Binary search" data-desc="The first row is the alphabetical order of words. Use binary search to find a word index, or -1." data-stdin="anor bahor daryo ilm kitob lola non til\nkitob">
+  <div class="w-py" id="py-5" data-title="3. Binary search" data-desc="The first line holds words in alphabetical (code) order. Use binary search to print the index of the word or −1." data-stdin="anor bahor daryo ilm kitob lola non til\nkitob">
   <script type="text/plain" class="kod">
 a = input().split()
 x = input().strip()
@@ -914,7 +914,7 @@ while lo <= hi:
 print(javob)
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 . Binary search trace" data-desc="As in problem 3, but with each step middle: remove the word, and end with either Found or Not found. mid = (lo + hi) // 2." data-stdin="anor bahor daryo ilm kitob lola non til\nnon">
+  <div class="w-py" id="py-6" data-title="4. Binary search trace" data-desc="As in task 3, but at every step print “o‘rta: so‘z”, and at the end “Topildi” or “Topilmadi”. mid = (lo + hi) // 2." data-stdin="anor bahor daryo ilm kitob lola non til\nnon">
   <script type="text/plain" class="kod">
 a = input().split()
 x = input().strip()
@@ -939,26 +939,26 @@ print("Topildi" if topildi else "Topilmadi")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Search in the English Dictionary" data-sub="Section 13.2 is amended">
-  <h2>Search for words in the electronic dictionary</h2>
-  <p class="lead-p">The electronic dictionary gives the user three things: <b>specific search</b> ( book book), <b>automatically</b> And then there's the book, library, and so on. <b>the recommendation</b> All three use sorted list and binary search.</p>
+<section class="sec" data-toc="Searching in the electronic dictionary" data-sub="Exercise 13.2">
+  <h2>Searching for words in an electronic dictionary</h2>
+  <p class="lead-p">An electronic dictionary gives the user three things: <b>exact search</b> (“kitob” is book), <b>autocomplete</b> (type “kit” and get kitob, kitobxon, kitobxona…) and <b>suggestions</b> (“kitb” is not found, did you mean “kitob”?). All three use a sorted list and binary search.</p>
 
-  <h3>bisect Python &amp; apos; s ready binary search</h3>
-  <div class="table-wrap"><div class="cap">Table 13.2 . Bisect functions (ordered list a )</div>
-  <table><thead><tr><th>Function</th><th>What it returns</th><th>Example: a = [bread]</th></tr></thead><tbody>
-    <tr><td><code>bisect_left(a, x)</code></td><td>where x could be put <b>leftmost</b> index (before elements equal to x)</td><td><code>bisect_left(a, "kitob")</code> → 1</td></tr>
-    <tr><td><code>bisect_right(a, x)</code></td><td><b>rightmost</b> index of insertion (after equal elements)</td><td><code>bisect_right(a, "kitob")</code> → 3</td></tr>
-    <tr><td><code>insort(a, x)</code></td><td>adds x without disrupting the order (search O(log n), scroll O(n))</td><td><code>insort(a, "lola")</code> → [..., "book", "loaf", "bread"]</td></tr>
+  <h3>bisect: Python's ready-made binary search</h3>
+  <div class="table-wrap"><div class="cap">Table 13.2. bisect functions (a is a sorted list)</div>
+  <table><thead><tr><th>Function</th><th>What it returns</th><th>Example: a = ["anor", "kitob", "kitob", "non"]</th></tr></thead><tbody>
+    <tr><td><code>bisect_left(a, x)</code></td><td>the <b>leftmost</b> index where x can be inserted (before elements equal to x)</td><td><code>bisect_left(a, "kitob")</code> → 1</td></tr>
+    <tr><td><code>bisect_right(a, x)</code></td><td>the <b>rightmost</b> insertion index (after the equal elements)</td><td><code>bisect_right(a, "kitob")</code> → 3</td></tr>
+    <tr><td><code>insort(a, x)</code></td><td>inserts x without breaking the order (search O(log n), shifting O(n))</td><td><code>insort(a, "lola")</code> → [..., "kitob", "lola", "non"]</td></tr>
   </tbody></table></div>
   <div class="callout tip"><span class="ct">Three useful tricks</span><p><b>1) Is it there?</b> <code>i = bisect_left(a, x); i &lt; len(a) and a[i] == x</code>. <b>2) How many?</b> <code>bisect_right(a, x) − bisect_left(a, x)</code> — word frequency in a sorted corpus. <b>3) Prefix:</b> words starting with «kit» begin at <code>bisect_left(a, "kit")</code> and stand side by side up to the first word that does not start with «kit».</p></div>
 
-  <h3>Example assignment 3 Automation</h3>
+  <h3>Sample task 3. Autocomplete</h3>
   <ol class="steps">
     <li><div class="st-title">Sort the dictionary</div><p>Once, at program start: <code>lugat.sort()</code> — O(n log n).</p></li>
-    <li><div class="st-title">Starting Point</div><p><code>i = bisect_left(lugat, prefiks)</code> The first word (if any) that starts with the prefix is right there.</p></li>
-    <li><div class="st-title">Collection</div><p><code>lugat[i]</code> until prefixed with (<code>startswith</code>) words; at most k (such as 3 recommendations on a telephone keyboard).</p></li>
+    <li><div class="st-title">Starting point</div><p><code>i = bisect_left(lugat, prefiks)</code>: the first word starting with the prefix (if there is one) is exactly here.</p></li>
+    <li><div class="st-title">Collection</div><p>We take words while <code>lugat[i]</code> starts with the prefix (<code>startswith</code>), at most k of them (like the 3 suggestions on a phone keyboard).</p></li>
   </ol>
-  <div class="w-py" id="py-7" data-trace data-title="Automatically: bisect + startswith">
+  <div class="w-py" id="py-7" data-trace data-title="Autocomplete: bisect + startswith">
   <script type="text/plain" class="kod">
 from bisect import bisect_left
 
@@ -980,9 +980,9 @@ print("zz →", toldir("zz"))
   </script></div>
   <div class="callout info"><span class="ct">Why not a hash table?</span><p>In Lecture 10 we saw that <code>dict</code> finds an exact word in O(1) but cannot find the words that start with «kit» — hashing scatters similar words across different buckets. A sorted list, however, keeps them <b>side by side</b>. That is why real dictionary apps often use both together, or a special prefix tree (trie).</p></div>
 
-  <h3>Independent assignments (57)</h3>
-  <p class="lead-p">In these assignments <code>bisect</code> can be used (and recommended).</p>
-  <div class="w-py" id="py-8" data-title="5 Search by prefix" data-desc="The first line is a list of dictionary words (possibly in no particular order!), the second one is prefixes. Select ALL words beginning with a prefix, alphabetically; otherwise No" data-stdin="kitob til kino kitobxon qalam kit\nkit">
+  <h3>Independent tasks (5–7)</h3>
+  <p class="lead-p">In these tasks you may (and are encouraged to) use the <code>bisect</code> module.</p>
+  <div class="w-py" id="py-8" data-title="5. Search by prefix" data-desc="The first line holds the dictionary words (they may be unsorted!), the second a prefix. Print ALL words starting with the prefix in alphabetical (code) order, separated by spaces; if there are none, print “Yo‘q”." data-stdin="kitob til kino kitobxon qalam kit\nkit">
   <script type="text/plain" class="kod">
 from bisect import bisect_left
 lugat = sorted(input().split())
@@ -1001,7 +1001,7 @@ while i < len(lugat) and lugat[i].startswith(p):
 print(" ".join(natija) if natija else "Yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="6. Close neighbors" data-desc="The first row is a sorted dictionary, the second one is a word. If there is Found. If not, then No. Previous: A, next: B, where A and B are neighbors (otherwise -) of the place where the word should be put." data-stdin="anor bahor daryo ilm kitob\ngul">
+  <div class="w-py" id="py-9" data-title="6. Nearest neighbours" data-desc="The first line holds a sorted dictionary, the second a word. If the word is there, print “Topildi”. If not, print “Yo‘q. Oldingi: A, keyingi: B”, where A and B are the neighbours of the position where the word would be inserted (use “-” if there is none)." data-stdin="anor bahor daryo ilm kitob\ngul">
   <script type="text/plain" class="kod">
 from bisect import bisect_left
 a = input().split()
@@ -1021,7 +1021,7 @@ else:
     print(f"Yo‘q. Oldingi: {old}, keyingi: {key}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="7 . Word frequency in the corpus" data-desc="The first row is the text (in lower case). Sort its words and find how many times it occurs with two bisects for each query. The second row are the queries (with spaces). For each query, word: number." data-stdin="til xalqning ruhi til yo‘qolsa xalq ham yo‘qoladi\ntil xalq kitob">
+  <div class="w-py" id="py-10" data-title="7. Word frequency in a corpus" data-desc="The first line holds a text (in lowercase). Sort its words and, for each query, find how many times it occurs using two bisect calls. The second line holds the queries (separated by spaces). For each query print “so‘z: son”." data-stdin="til xalqning ruhi til yo‘qolsa xalq ham yo‘qoladi\ntil xalq kitob">
   <script type="text/plain" class="kod">
 from bisect import bisect_left, bisect_right
 korpus = sorted(input().split())
@@ -1040,14 +1040,14 @@ for s in sorovlar:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Binary search in unsorted list</td><td>there is a word not found</td><td>before <code>sort()</code> or linear search</td></tr>
-    <tr><td><code>while lo &lt; hi</code> (<code>&lt;=</code> instead of)</td><td>single-element field will not be checked</td><td><code>while lo &lt;= hi</code></td></tr>
+    <tr><td>Binary search on an unsorted list</td><td>a word that exists is “not found”</td><td>use <code>sort()</code> first, or linear search</td></tr>
+    <tr><td><code>while lo &lt; hi</code> (instead of <code>&lt;=</code>)</td><td>a one-element range is left unchecked</td><td><code>while lo &lt;= hi</code></td></tr>
     <tr><td><code>lo = mid</code> / <code>hi = mid</code></td><td>infinite loop</td><td><code>mid + 1</code> / <code>mid − 1</code></td></tr>
-    <tr><td><code>mid = (lo + hi) / 2</code></td><td>TypeError: float the index</td><td><code>//</code></td></tr>
-    <tr><td>Vocabulary and query normalized differently</td><td>Books, reading not found</td><td>both have the same <code>lower()</code> + replacing the apostrophe</td></tr>
-    <tr><td>Before each query <code>sort()</code></td><td>every time O ((n log n) is slower than linear</td><td>sort once, search multiple times</td></tr>
+    <tr><td><code>mid = (lo + hi) / 2</code></td><td>TypeError: the index is a float</td><td><code>//</code></td></tr>
+    <tr><td>The dictionary and the query are normalized differently</td><td>“Kitob” and “o'qish” are not found</td><td>apply the same <code>lower()</code> and apostrophe replacement to both</td></tr>
+    <tr><td>Calling <code>sort()</code> before every query</td><td>O(n log n) every time: even slower than linear search</td><td>sort once and search many times</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-11" data-bug data-title="Bug hunt : binary search" data-desc="The program needs to find the word index (or −1) from a sorted dictionary. There are 3 errors." data-stdin="anor bahor daryo ilm kitob\nkitob">
+  <div class="w-py" id="py-11" data-bug data-title="Bug hunt 🐞: binary search" data-desc="The program should find the index of a word (or −1) in a sorted dictionary. There are 3 bugs." data-stdin="anor bahor daryo ilm kitob\nkitob">
   <script type="text/plain" class="kod">
 a = input().split()
 x = input().strip()
@@ -1086,15 +1086,15 @@ print(javob)
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Mini-app from Lugʻat.uz</h3>
-    <p>In the first row <code>n</code>, subsequent <code>n</code> in the row <code>so‘z tarjima</code> (in no particular order). <code>m</code> and <code>m</code> normalize the queries (<code>lower()</code>) For each query:</p>
+    <h3>Boss level: the “Lug‘at.uz” mini app</h3>
+    <p>The first line holds <code>n</code>, the next <code>n</code> lines hold <code>so‘z tarjima</code> pairs (unsorted). Then come <code>m</code> and <code>m</code> queries. Normalize the queries (<code>lower()</code>). For each query:</p>
     <ul>
-      <li>if there is a word: <code>so‘z — tarjima</code>;</li>
-      <li>if not, the query <b>first 2 letters</b> the first 3 words in alphabetical order: <code>so‘z — topilmadi; balki: a, b, c</code>;</li>
-      <li>And if there is no such word: <code>word not found</code>.</li>
+      <li>if the word exists: <code>so‘z — tarjima</code>;</li>
+      <li>if not, the first 3 in alphabetical order of the dictionary words that start with the <b>first 2 letters</b> of the query: <code>so‘z — topilmadi; balki: a, b, c</code>;</li>
+      <li>if there are no such words either: <code>so‘z — topilmadi</code>.</li>
     </ul>
-    <p>Searches should be performed with binary search (or bisect). <span class="xp">+ 50 of XP</span></p>
-    <div class="w-py" id="py-12" data-title="English Dictionary" data-stdin="5\nkitob book\nkino cinema\nkitobxon reader\nqalam pen\ntil language\n3\nKitob\nkitb\nolma" data-rows="18">
+    <p>Perform the searches with binary search (or bisect). <span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-12" data-title="Lug‘at.uz" data-stdin="5\nkitob book\nkino cinema\nkitobxon reader\nqalam pen\ntil language\n3\nKitob\nkitb\nolma" data-rows="18">
     <script type="text/plain" class="kod">
 from bisect import bisect_left
 n = int(input())
@@ -1138,20 +1138,20 @@ for _ in range(m):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>So how does linear search work, and what's its best and worst case?</summary><p>Elements are compared one at a time from the beginning. 1 best comparison (first element), n worst (last or not).</p></details>
-    <details class="qa"><summary>Explain how binary search works.</summary><p>Compares to the middle element in the sorted list; finds if equal, continues searching on right half of small and left half of large.</p></details>
-    <details class="qa"><summary>Why is binary search O ((log n)?</summary><p>After each comparison, the area is reduced by half; n divided by 1 is log2n.</p></details>
-    <details class="qa"><summary><code>lo = mid + 1</code> instead of <code>lo = mid</code> What happens if it's written down?</summary><p>In a two-element field, mid = lo and the field does not contract can be looped indefinitely.</p></details>
-    <details class="qa"><summary>What is an inflection point, and how is it used in a dictionary?</summary><p>An index that can be used to replace missing elements without disrupting the order. It can be used to add new words, recommend related words and start prefix searches.</p></details>
-    <details class="qa"><summary>What's the difference between bisect_left and bisect_right?</summary><p>If there are equal elements, the first element returns their leftmost boundary and the second element returns their rightmost boundary.</p></details>
-    <details class="qa"><summary>How does prefix autofill work in an electronic dictionary?</summary><p>The vocabulary is arranged; <code>bisect_left(lugat, prefiks)</code> words starting with prefix are taken consecutively.</p></details>
-    <details class="qa"><summary>When is linear search better than binary?</summary><p>If the list is small, unordered, and can only be searched once or twice, then the sorting cost (O(n log n)) doesn't justify itself.</p></details>
+    <details class="qa"><summary>How does linear search work? What are its best and worst cases?</summary><p>Elements are compared one by one from the start. The best case is 1 comparison (the first element), the worst is n (the last one or not present).</p></details>
+    <details class="qa"><summary>Explain how binary search works.</summary><p>The target is compared with the middle element of a sorted list; if they are equal, it is found; if the middle element is smaller, the search continues in the right half, if larger, in the left half. If the range becomes empty, the item is not there.</p></details>
+    <details class="qa"><summary>Why is binary search O(log n)?</summary><p>After each comparison the range is halved; the number of times n can be halved down to 1 is log₂ n.</p></details>
+    <details class="qa"><summary>What happens if you write <code>lo = mid</code> instead of <code>lo = mid + 1</code>?</summary><p>In a two-element range mid equals lo, so the range does not shrink and the loop may run forever.</p></details>
+    <details class="qa"><summary>What is an insertion point and how is it used in a dictionary?</summary><p>It is the index at which a missing element can be inserted without breaking the order. With it you can add a new word in its place, suggest neighbouring (similar) words and start a prefix search.</p></details>
+    <details class="qa"><summary>What is the difference between bisect_left and bisect_right?</summary><p>When there are equal elements, the first returns their leftmost boundary and the second their rightmost. The difference between them is the number of occurrences of that element.</p></details>
+    <details class="qa"><summary>How is prefix autocomplete implemented in an electronic dictionary?</summary><p>The dictionary is sorted; starting from <code>bisect_left(lugat, prefiks)</code>, words beginning with the prefix are taken one after another.</p></details>
+    <details class="qa"><summary>When is linear search preferable to binary search?</summary><p>When the list is small, unsorted and searched only once or twice: the cost of sorting (O(n log n)) does not pay off.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>The principle and efficiency of linear and binary search algorithms</b> (6 hours) Write a variation program; measure the number of comparisons for both searches at n = 10, 100, 1000, 10,000, and prepare a table and brief summary.</p>
+  <p>Independent study topic from the course syllabus: <b>“How linear and binary search algorithms work and how efficient they are”</b> (6 hours). Write a program for your variant; measure the number of comparisons of both searches for n = 10, 100, 1000, 10,000 and prepare a table and a short conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Uzbek-English dictionary (100+ words): translation with double search and 3 recommendations.",
    "List of students (sorted by surname): find a student and remove the group with binary search.",
@@ -1168,10 +1168,10 @@ for _ in range(m):
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Search algorithms working correctly (borderline conditions tested)</td><td>2</td></tr>
-    <tr><td>Table of the number of comparisons (n = 10 ... 10 000)</td><td>1</td></tr>
-    <tr><td>The results are interpreted by n and log2n</td><td>1</td></tr>
-    <tr><td>Code clean, annotated; normalization accounted for</td><td>1</td></tr>
+    <tr><td>The search algorithms work correctly (edge cases tested)</td><td>2</td></tr>
+    <tr><td>A table of comparison counts (n = 10 … 10,000)</td><td>1</td></tr>
+    <tr><td>The results are explained in terms of n and log₂ n</td><td>1</td></tr>
+    <tr><td>Clean, commented code; normalization is taken into account</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1179,12 +1179,12 @@ for _ in range(m):
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Linear</b>Works on any list; O(n). For small and one-off searches.</div>
-    <div><b>Dual</b>Only in the sorted list; O ((log n): million words 20 steps.</div>
-    <div><b>Boundaries</b>lo ≤ hi, mid = (lo + hi) // 2, mid ± 1 three rules, three classical errors.</div>
-    <div><b>bisect from</b>Ready binary search: insertion point, frequency, and prefix head.</div>
-    <div><b>Automatically</b>Words with the same prefix are next to each other in an ordered dictionary.</div>
-    <div><b>Recommended</b>The neighbors and prefixes of the unfound word are but is this what you mean?.</div>
-    <div><b>Normalizing</b>Even the most sophisticated algorithm won't be able to find it if the dictionary and query are not in the same format.</div>
+    <div><b>Binary</b>Only on a sorted list; O(log n): a million words take 20 steps.</div>
+    <div><b>Boundaries</b>lo ≤ hi, mid = (lo + hi) // 2, mid ± 1: three rules, three classic mistakes.</div>
+    <div><b>bisect</b>Ready-made binary search: insertion point, frequency, start of a prefix.</div>
+    <div><b>Autocomplete</b>Words with the same prefix sit next to each other in a sorted dictionary.</div>
+    <div><b>Suggestions</b>The neighbours of a missing word and words sharing its prefix: “did you perhaps mean this?”.</div>
+    <div><b>Normalization</b>If the dictionary and the query are not in the same form, even the best algorithm will not find a match.</div>
   </div>
 </section>
 <section class="final" id="natija">

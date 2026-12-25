@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "alg", "title": "Regular expressions, finite automata and algorithms for parsing words", "lead": "How does a Telegram bot “pick out” a phone number, a date or a sum of money from your message? How does a spell checker split the word «kitoblarimizda» into «kitob + lar + imiz + da»? The answer is two powerful tools: <b>regular expressions</b> (regex) and <b>finite automata</b>. Today you will see that they are two sides of the same coin: inside every regular expression runs a small “arcade machine” — an automaton.", "duration": "2 academic hours (80 minutes)", "goals": ["You can use the basic elements of a regular expression (a class of characters, quantifiers, anchors, groups) to distinguish between words, numbers, dates, and phone numbers.", "You can use the findall, search, fullmatch, sub, split functions in Python's re module", "You can read and draw a state diagram by describing the automaton in terms of quintiles (Q, Σ, δ, q0, F).", "you can write the algorithm of a deterministic bounded automaton in Python (via language)", "Explain the relationship between regular expressions and finite automata (Kline ' s theorem)", "You can use regular expressions and automata to break down Uzbek words into morphemes, checking the order of additions"], "plan": ["Regular expressions and their role in word processing", "Boundary automata and their principle of operation", "Analyzing words using regular expressions and automata"], "file": "14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "alg", "title": "Regular expressions, finite automata and algorithms for parsing words", "lead": "How does a Telegram bot “pick out” a phone number, a date or a sum of money from your message? How does a spell checker split the word «kitoblarimizda» into «kitob + lar + imiz + da»? The answer is two powerful tools: <b>regular expressions</b> (regex) and <b>finite automata</b>. Today you will see that they are two sides of the same coin: inside every regular expression runs a small “arcade machine” — an automaton.", "duration": "2 academic hours (80 minutes)", "goals": ["extract words, numbers, dates and phone numbers from text using the basic elements of a regular expression (character classes, quantifiers, anchors, groups)", "use the findall, search, fullmatch, sub and split functions of Python’s re module", "define a finite automaton as a 5-tuple (Q, Σ, δ, q₀, F) and read and draw state diagrams", "write the algorithm of a deterministic finite automaton in Python (using a dictionary)", "explain the connection between regular expressions and finite automata (Kleene’s theorem)", "split Uzbek words into morphemes using regular expressions and automata and check the order of suffixes"], "plan": ["Regular expressions and their role in text processing", "Finite automata and how they work", "Analysing words with regular expressions and automata"], "file": "14_Muntazam_ifodalar_chekli_avtomatlar_va_sozlarni_tahlil_qilish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can use the basic elements of a regular expression (a class of characters, quantifiers, anchors, groups) to distinguish between words, numbers, dates, and phone numbers.</li><li>You can use the findall, search, fullmatch, sub, split functions in Python's re module</li><li>You can read and draw a state diagram by describing the automaton in terms of quintiles (Q, Σ, δ, q0, F).</li><li>you can write the algorithm of a deterministic bounded automaton in Python (via language)</li><li>Explain the relationship between regular expressions and finite automata (Kline ' s theorem)</li><li>You can use regular expressions and automata to break down Uzbek words into morphemes, checking the order of additions</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Regular expressions and their role in word processing</li><li>Boundary automata and their principle of operation</li><li>Analyzing words using regular expressions and automata</li></ol></div></div><div class="pyto"><p>Learning to read a regular expression is like learning a new alphabet: <code>\d{2}\.\d{2}\.\d{4}</code> It looks like a mystery at first, and then 15 minutes later it says two digits, dot, two digits, dot, four digits date!.</p></div></section>
-<div class="hook"><b class="q">How do you extract all the phone numbers from 10,000 messages in one second?</b><p>The numbers are written differently: <code>+998 90 123-45-67</code>, <code>90 1234567</code>, <code>+998901234567</code>... for each option <code>if</code> Writing it out takes days. A one-line regular expression does this in an instant:<br><code>(\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}</code>.<br>Today, we're reading and writing this magical string and working within it. <b>automatically</b>You learn how to see things.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>extract words, numbers, dates and phone numbers from text using the basic elements of a regular expression (character classes, quantifiers, anchors, groups)</li><li>use the findall, search, fullmatch, sub and split functions of Python’s re module</li><li>define a finite automaton as a 5-tuple (Q, Σ, δ, q₀, F) and read and draw state diagrams</li><li>write the algorithm of a deterministic finite automaton in Python (using a dictionary)</li><li>explain the connection between regular expressions and finite automata (Kleene’s theorem)</li><li>split Uzbek words into morphemes using regular expressions and automata and check the order of suffixes</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Regular expressions and their role in text processing</li><li>Finite automata and how they work</li><li>Analysing words with regular expressions and automata</li></ol></div></div><div class="pyto"><p>Learning to read regular expressions is like learning a new alphabet: <code>\d{2}\.\d{2}\.\d{4}</code> looks mysterious at first, but 15 minutes later you read it as “two digits, a dot, two digits, a dot, four digits — a date!” Click the ready-made patterns in the playground and watch what changes.</p></div></section>
+<div class="hook"><b class="q">How can you extract every phone number from 10,000 messages in 1 second?</b><p>The numbers are written in different ways: <code>+998 90 123-45-67</code>, <code>90 1234567</code>, <code>+998901234567</code>… Writing an <code>if</code> for every variant would take days. A one-line regular expression does it in an instant:<br><code>(\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}</code>.<br>Today you will learn to read and write this “magic line” and to see the <b>automaton</b> that works inside it.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Regular expression (regex)","d":"Satrlar to‘plamini (tilni) tavsiflovchi andoza tili. Masalan, <code>\\d+</code> — «bir yoki undan ko‘p raqam»."},
@@ -675,33 +675,33 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Regular expressions" data-sub="Topic 14.1">
-  <h2>Regular expressions and their role in word processing</h2>
+  <h2>Regular expressions and their role in text processing</h2>
   <p class="lead-p">In Lecture 13 we searched for an <b>exact</b> pattern (for example, «ananas»). But often we need not an exact string but a <b>kind of string</b>: “any date”, “any phone number”, “any word ending in -lar”. The compact language for writing such “families of patterns” is <b>regular expressions</b>.</p>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Regular expression</strong> from alphabetic characters <b>to combine</b> (sequential writing), <b>Select</b> (<code>|</code>) and <b>to repeat</b> (<code>*</code>A formula that describes a set of rows, constructed using the operations (a) and (b), in practice having character classes, quantifiers, and anchors added to them for convenience.</p></div>
-  <p>The idea was proposed by mathematician Stephen Cline in the 1950s as part of his theory of neural networks and automata, and Ken Thompson took it to a text editor in the late 1960s and then famously used it to create an algorithm for computational complexity. <code>grep</code> Today, regex is used in almost every programming language, from Search and Replace in Word/VS Code to databases and every NLP project.</p>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>regular expression</strong> is a formula describing a set of strings, built from alphabet symbols using the operations of <b>concatenation</b> (writing one after another), <b>alternation</b> (<code>|</code>) and <b>repetition</b> (<code>*</code>). In practice, character classes, quantifiers and anchors are added for convenience.</p></div>
+  <p>The idea was proposed in the 1950s by the mathematician Stephen Kleene within the theory of neural nets and automata. In the late 1960s Ken Thompson built it into a text editor and later carried it into the famous <code>grep</code> program. Today regex is used in almost every programming language, in “Find and Replace” in Word and VS Code, in databases and in every NLP project.</p>
 
-  <h3>Regex alphabet: 15 of the basic elements</h3>
-  <div class="table-wrap"><div class="cap">Table 14.1 Basic elements of regular expressions</div>
+  <h3>The regex alphabet: 15 basic elements</h3>
+  <div class="table-wrap"><div class="cap">Table 14.1. Basic elements of regular expressions</div>
   <table><thead><tr><th>Element</th><th>Meaning</th><th>Example</th><th>Matches</th></tr></thead><tbody>
-    <tr><td><code>abc</code></td><td>the same characters sequentially</td><td><code>lar</code></td><td>book<b>and the</b></td></tr>
-    <tr><td><code>.</code></td><td>any character other than a new line</td><td><code>k.t</code></td><td>where k,k7t</td></tr>
-    <tr><td><code>[ ]</code></td><td>one character in a class</td><td><code>[aeiou]</code></td><td>one ounce</td></tr>
-    <tr><td><code>[^ ]</code></td><td>in class <b>not available</b> one character</td><td><code>[^aeiou]</code></td><td>unstressed character</td></tr>
-    <tr><td><code>\d</code>, <code>\w</code>, <code>\s</code></td><td>number; letter/number/_; space</td><td><code>\d\d</code></td><td>21, 05</td></tr>
-    <tr><td><code>*</code></td><td>previous 0 or more times</td><td><code>ha*</code></td><td>It's like, yeah.</td></tr>
+    <tr><td><code>abc</code></td><td>exactly these characters in sequence</td><td><code>lar</code></td><td>kitob<b>lar</b></td></tr>
+    <tr><td><code>.</code></td><td>any character except a newline</td><td><code>k.t</code></td><td>kat, kit, k7t</td></tr>
+    <tr><td><code>[ ]</code></td><td>one character from the class</td><td><code>[aeiou]</code></td><td>one vowel</td></tr>
+    <tr><td><code>[^ ]</code></td><td>one character <b>not</b> in the class</td><td><code>[^aeiou]</code></td><td>a character that is not a vowel</td></tr>
+    <tr><td><code>\d</code>, <code>\w</code>, <code>\s</code></td><td>digit; letter/digit/_; whitespace</td><td><code>\d\d</code></td><td>21, 05</td></tr>
+    <tr><td><code>*</code></td><td>the preceding item 0 or more times</td><td><code>ha*</code></td><td>h, ha, haaa</td></tr>
     <tr><td><code>+</code></td><td>1 or more times</td><td><code>\d+</code></td><td>7, 2026</td></tr>
-    <tr><td><code>?</code></td><td>0 or 1 times (optional)</td><td><code>kitob(lar)?</code></td><td>books, books</td></tr>
-    <tr><td><code>{n,m}</code></td><td>n to m times</td><td><code>\d{2,4}</code></td><td>12, 123, 2026</td></tr>
-    <tr><td><code>|</code></td><td>select ( or )</td><td><code>ga|ka|qa</code></td><td>arrival of direction</td></tr>
-    <tr><td><code>( )</code></td><td>group</td><td><code>(la)+</code></td><td>la, the</td></tr>
-    <tr><td><code>^</code> / <code>$</code></td><td>start / end of line</td><td><code>^[A-Z]</code></td><td>begins with a capital letter</td></tr>
-    <tr><td><code>\b</code></td><td>word boundary</td><td><code>\bot\b</code></td><td>ot, but not otam</td></tr>
-    <tr><td><code>\.</code>, <code>\+</code></td><td>the meta tag itself</td><td><code>\+998</code></td><td>+998</td></tr>
-    <tr><td><code>*?</code>, <code>+?</code></td><td>Repeat when (shortest)</td><td><code>«.*?»</code></td><td>inside one parenthesis</td></tr>
+    <tr><td><code>?</code></td><td>0 or 1 time (optional)</td><td><code>kitob(lar)?</code></td><td>kitob, kitoblar</td></tr>
+    <tr><td><code>{n,m}</code></td><td>from n to m times</td><td><code>\d{2,4}</code></td><td>12, 123, 2026</td></tr>
+    <tr><td><code>|</code></td><td>alternation (“or”)</td><td><code>ga|ka|qa</code></td><td>dative (directional) case</td></tr>
+    <tr><td><code>( )</code></td><td>group</td><td><code>(la)+</code></td><td>la, lala</td></tr>
+    <tr><td><code>^</code> / <code>$</code></td><td>start / end of line</td><td><code>^[A-Z]</code></td><td>starts with a capital letter</td></tr>
+    <tr><td><code>\b</code></td><td>word boundary</td><td><code>\bot\b</code></td><td>«ot», but not «otam»</td></tr>
+    <tr><td><code>\.</code>, <code>\+</code></td><td>the metacharacter itself</td><td><code>\+998</code></td><td>+998</td></tr>
+    <tr><td><code>*?</code>, <code>+?</code></td><td>“lazy” (shortest) repetition</td><td><code>«.*?»</code></td><td>the contents of one pair of quotation marks</td></tr>
   </tbody></table></div>
 
   <h3>Regex playground</h3>
-  <p>Type a banner or click one of the pre-made buttons matching slices will be highlighted in text, and a list of groups will appear at the bottom. You can also change the text.</p>
+  <p>Type a pattern or press one of the ready-made buttons: the matching fragments light up in the text, and the list of groups appears below. You can also change the text.</p>
   <div class="card" id="m14-rx">
     <style>
       #m14-rx .m14-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -715,24 +715,24 @@ code{color:var(--accent)}
       #m14-rx table{width:100%;font-size:.85rem}
       #m14-rx .m14-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     </style>
-    <h4 style="margin-top:0">Regex Playground</h4>
-    <div class="m14-row"><input class="m14-pat" value="\d{2}\.\d{2}\.\d{4}" aria-label="Regular expression"><label><input type="checkbox" class="m14-i"> i (registered or not)</label></div>
+    <h4 style="margin-top:0">👾 REGEX PLAYGROUND</h4>
+    <div class="m14-row"><input class="m14-pat" value="\d{2}\.\d{2}\.\d{4}" aria-label="Regular expression"><label><input type="checkbox" class="m14-i"> i (ignore case)</label></div>
     <div class="m14-pre">
-      <button class="btn sm" type="button" data-p="[A-Za-z]+(?:[ʻ‘'’`][A-Za-z]+)*">The Words</button>
+      <button class="btn sm" type="button" data-p="[A-Za-z]+(?:[ʻ‘'’`][A-Za-z]+)*">Words</button>
       <button class="btn sm" type="button" data-p="\d+">Numbers</button>
       <button class="btn sm" type="button" data-p="\b(\d{2})\.(\d{2})\.(\d{4})\b">Date (groups)</button>
       <button class="btn sm" type="button" data-p="(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}">Phone</button>
-      <button class="btn sm" type="button" data-p="\b[A-Za-z]+(lar)\b">- are words</button>
-      <button class="btn sm" type="button" data-p="\b[A-Z][A-Za-zʻ‘]*">Uppercase and lowercase</button>
-      <button class="btn sm" type="button" data-p="«.*»">.* (out of sight)</button>
-      <button class="btn sm" type="button" data-p="«.*?»">.*? (loudly)</button>
+      <button class="btn sm" type="button" data-p="\b[A-Za-z]+(lar)\b">Words with -lar</button>
+      <button class="btn sm" type="button" data-p="\b[A-Z][A-Za-zʻ‘]*">Capitalized</button>
+      <button class="btn sm" type="button" data-p="«.*»">«.*» (greedy)</button>
+      <button class="btn sm" type="button" data-p="«.*?»">«.*?» (lazy)</button>
       <button class="btn sm" type="button" data-p="[\w.]+@[\w.]+\.[a-z]{2,}">Email</button>
     </div>
-    <textarea class="m14-txt" aria-label="Text">On March 15, 2026, the Science Week and Navoi Readings were held at Andijan State University. 120 students and 15 teachers participated in the event. For information: +998 90 123-45-67 or 74 223 88 10.The next meeting will be on 21.10.2026.Books, notebooks and pens have been donated. Email: info@adu.uz</textarea>
+    <textarea class="m14-txt" aria-label="Text">2026-yil 15-mart kuni Andijon davlat universitetida «Ilm-fan haftaligi» va «Navoiy o‘qishlari» o‘tkazildi. Tadbirda 120 nafar talaba va 15 ta o‘qituvchi qatnashdi. Ma’lumot uchun: +998 90 123-45-67 yoki 74 223 88 10. Keyingi uchrashuv 21.10.2026 da. Kitoblar, daftarlar va qalamlar sovg‘a qilindi. Email: info@adu.uz</textarea>
     <div class="m14-err"></div>
     <div class="m14-out"></div>
     <div class="m14-stat"></div>
-    <div class="table-wrap" style="margin:0"><table><thead><tr><th>#</th><th>Found</th><th>The position</th><th>Groups</th></tr></thead><tbody class="m14-tb"></tbody></table></div>
+    <div class="table-wrap" style="margin:0"><table><thead><tr><th>#</th><th>Found</th><th>Position</th><th>Groups</th></tr></thead><tbody class="m14-tb"></tbody></table></div>
   </div>
   <script>
   (function(){
@@ -758,19 +758,19 @@ code{color:var(--accent)}
     run();
   })();
   </script>
-  <div class="callout note"><span class="ct">Greedy and Lazy</span><p>«<code>«.*»</code>and<code>«.*?»</code>Compare the buttons. <code>*</code> silently <b>greedy</b> (greedy): eats as many characters as possible, so the first <code>«</code> from <b>the last</b> <code>»</code> Everything up to takes away both quotes and the words in between. <code>*?</code> — <b>with a bowl</b> (lazy): takes the shortest match.</p></div>
+  <div class="callout note"><span class="ct">Greedy and lazy</span><p>Compare the “<code>«.*»</code>” and “<code>«.*?»</code>” buttons. By default <code>*</code> is <b>greedy</b>: it “eats” as many characters as possible, so it takes everything from the first <code>«</code> to the <b>last</b> <code>»</code> — both quotations and the words between them. <code>*?</code> is <b>lazy</b>: it takes the shortest match.</p></div>
 
   <h3>The re module in Python</h3>
-  <div class="table-wrap"><div class="cap">The main functions of table 14.2 module re</div>
+  <div class="table-wrap"><div class="cap">Table 14.2. Main functions of the re module</div>
   <table><thead><tr><th>Function</th><th>Purpose</th><th>Returns</th></tr></thead><tbody>
-    <tr><td><code>re.findall(p, s)</code></td><td>all matches</td><td>List of rows (group groups)</td></tr>
-    <tr><td><code>re.finditer(p, s)</code></td><td>all matches (with position)</td><td>Iterator of matching objects</td></tr>
-    <tr><td><code>re.search(p, s)</code></td><td>first match (where desired)</td><td>Match or <code>None</code></td></tr>
-    <tr><td><code>re.fullmatch(p, s)</code></td><td>Whether the entire row is set to default</td><td>Match or <code>None</code></td></tr>
-    <tr><td><code>re.sub(p, yangi, s)</code></td><td>replace settings</td><td>newline</td></tr>
-    <tr><td><code>re.split(p, s)</code></td><td>split by default</td><td>list</td></tr>
+    <tr><td><code>re.findall(p, s)</code></td><td>all matches</td><td>list of strings (if there are groups — the groups)</td></tr>
+    <tr><td><code>re.finditer(p, s)</code></td><td>all matches (with positions)</td><td>iterator of Match objects</td></tr>
+    <tr><td><code>re.search(p, s)</code></td><td>first match (anywhere)</td><td>Match or <code>None</code></td></tr>
+    <tr><td><code>re.fullmatch(p, s)</code></td><td>whether the whole string matches the pattern</td><td>Match or <code>None</code></td></tr>
+    <tr><td><code>re.sub(p, yangi, s)</code></td><td>replacing matches</td><td>newline</td></tr>
+    <tr><td><code>re.split(p, s)</code></td><td>splitting by a pattern</td><td>a list</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-1" data-title="re: extracting data from text" data-desc="The text separates dates, phone numbers and sentences. Try adding your date and number to the text.">
+  <div class="w-py" id="py-1" data-title="re: “hunting” for data in text" data-desc="Dates, phone numbers and sentences are extracted from the text. Try adding your own date and number to the text.">
   <script type="text/plain" class="kod">
 import re
 matn = ("Imtihon 21.01.2027 da, qayta topshirish 04.02.2027 da. "
@@ -787,20 +787,20 @@ for t in re.findall(r"(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}", matn)
 # 3. Gaplarga bo‘lish: . ! ? dan keyingi bo‘shliq bo‘yicha
 print(re.split(r"(?<=[.!?])\s+", matn))
   </script></div>
-  <div class="callout warn"><span class="ct">Note: r"... and apostrophes</span><p>Always use Regex <b>raw row</b> <code>r"…"</code> write inside: otherwise <code>"\b"</code> For Python, the backspace character is left. <code>\w</code> It recognizes Unicode characters, <code>ʻ</code> It's going to think that U+02BB is a letter, but <code>‘</code> (U+2018) and <code>'</code> So this is the same thing as saying that <code>re.findall(r"\w+", "o‘zbek")</code> the result <code>['o', 'zbek']</code>! Add an apostrophe to the class for English words: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
+  <div class="callout warn"><span class="ct">Note: r"…" and apostrophes</span><p>Always write a regex inside a <b>raw string</b> <code>r"…"</code>: otherwise <code>"\b"</code> remains a “backspace” character for Python. One more trap: in Python <code>\w</code> recognizes Unicode letters and counts <code>ʻ</code> (U+02BB) as a letter too, but not <code>‘</code> (U+2018) or <code>'</code>. That is why <code>re.findall(r"\w+", "o‘zbek")</code> returns <code>['o', 'zbek']</code>! For Uzbek words, add the apostrophes to the class: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
 
-  <div class="w-quiz" data-title="Read the Regex"><script type="application/json">
+  <div class="w-quiz" data-title="Read the regex"><script type="application/json">
   [{"q":"<code>^\\d{3}$</code> qaysi satrga to‘liq mos keladi?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"From start to finish, it's exactly three numbers."},
    {"q":"<code>kitob(lar)?(ni)?</code> qaysi so‘zni <b>to‘liq</b> tavsiflamaydi?","o":["kitobnilar","kitob","kitoblarni","kitobni"],"a":0,"e":"The order of the groups is fixed: first lar, then ni."},
    {"q":"What is the correct default for words that begin with a vowel?","o":["<code>\\b[aeiou]\\w*</code>","<code>[aeiou]$</code>","<code>\\b[^aeiou]\\w*</code>","<code>aeiou+</code>"],"a":0,"e":"The word limit, the unli, then any number of letters."}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Boundary automatons" data-sub="Topic 14.2">
-  <h2>Boundary automata and their principle of operation</h2>
-  <p class="lead-p">Remember the subway turnstile, it has two states: <b>closed</b> and <b>open</b>If you tap the card, it opens; if you go past it, it closes again; and if you push the closed turnkey, nothing changes. <b>current state</b>This is the simplest . <b>with edge automaton</b>.</p>
+<section class="sec" data-toc="Finite automata" data-sub="Topic 14.2">
+  <h2>Finite automata and how they work</h2>
+  <p class="lead-p">Think of a metro turnstile. It is in one of two states: <b>locked</b> or <b>unlocked</b>. Tap your card and it unlocks; walk through and it locks again; push a locked turnstile and nothing changes. The turnstile’s “memory” is just its <b>current state</b>. This is the simplest <b>finite automaton</b>.</p>
   <figure class="fig">
-    <svg viewBox="0 0 620 190" role="img" aria-label="Automatic of the metro tower">
+    <svg viewBox="0 0 620 190" role="img" aria-label="Metro turnstile automaton">
       <defs><marker id="m14a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
       <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
         <path d="M40 95H118" stroke="#F2F2F7" stroke-width="2" marker-end="url(#m14a1)"/><text x="70" y="85" fill="#80808F" font-size="11">start</text>
@@ -812,21 +812,21 @@ print(re.split(r"(?<=[.!?])\s+", matn))
         <path d="M410 42C380 0 500 0 470 42" fill="none" stroke="#29ADFF" stroke-width="2" marker-end="url(#m14a1)"/><text x="440" y="12" fill="#29ADFF">card</text>
       </g>
     </svg>
-    <figcaption><b>Figure 14.1 is shown below.</b> A subway turnstile is a two-position automaton with arrows that point to passages, and above them, an entrance sign.</figcaption>
+    <figcaption><b>Figure 14.1.</b> Metro turnstile — a finite automaton with 2 states. The arrows are transitions; above them is the input “symbol”</figcaption>
   </figure>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Deterministically finite automaton</strong> (DFA) five <i>A = (Q, Σ, δ, q0, F)</i>: <b>Q</b> a finite set of cases; <b>Σ</b> the incoming alphabet; <b>δ: Q × Σ → Q</b> the transition function; <b>q0 ∈ Q</b> the initial state; <b>F Q</b> receiving (final) states. The automaton reads the word once from left to right; if the last state is F, the word <b>is accepted</b>.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>deterministic finite automaton</strong> (DFA) is a 5-tuple <i>A = (Q, Σ, δ, q₀, F)</i>: <b>Q</b> is a finite set of states; <b>Σ</b> is the input alphabet; <b>δ: Q × Σ → Q</b> is the transition function; <b>q₀ ∈ Q</b> is the start state; <b>F ⊆ Q</b> are the accepting (final) states. The automaton reads a word once from left to right; if the state at the end belongs to F, the word is <b>accepted</b>.</p></div>
 
-  <h3>Algorithm of operation</h3>
+  <h3>How it works (the algorithm)</h3>
   <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">ALGORITM</span> AvtomatniIshgaTushir(A, so‘z)
   holat ← q₀
   <span class="tk">HAR BIR</span> belgi c <span class="tk">UCHUN</span> so‘zda:
       <span class="tk">AGAR</span> δ(holat, c) aniqlanmagan <span class="tk">BO‘LSA</span>: <span class="tk">QAYTAR</span> RAD    <span class="tc">// «o‘lik» holat</span>
       holat ← δ(holat, c)
   <span class="tk">QAYTAR</span> holat ∈ F</pre>
-  <p>One table address for each character so automated <b>O (n)</b> in time and <b>O ((1))</b> This is why lexical analyzers (the first stage of compilers), network protocols, the behavior of game characters and even a washing machine are designed as automata.</p>
+  <p>One table lookup per character — so an automaton runs in <b>O(n)</b> time with <b>O(1)</b> extra memory (the table size does not depend on the word length). That is why lexical analyzers (the first stage of compilers), network protocols, the behaviour of game characters and even washing machines are designed as automata.</p>
 
-  <h3>Automated simulator</h3>
-  <p>Select Automatic, type the word and <b>▶ Step by step</b> click. yellow circle current state, two-dashed circle receiving state. in the transition table below which cell was used is illuminated.</p>
+  <h3>Automaton simulator</h3>
+  <p>Choose an automaton, type a word and press <b>▶ Step</b>. The yellow circle is the current state, a double circle is an accepting state. In the transition table below, the cell being used lights up.</p>
   <div class="card" id="m14-dfa">
     <style>
       #m14-dfa .m14-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -842,16 +842,16 @@ print(re.split(r"(?<=[.!?])\s+", matn))
       #m14-dfa td.hl{background:rgba(255,236,39,.28);font-weight:700}
       #m14-dfa .m14-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     </style>
-    <h4 style="margin-top:0">AUTOMATON RUNNER is the</h4>
+    <h4 style="margin-top:0">👾 AUTOMATON RUNNER</h4>
     <div class="m14-ctl">
-      <select class="m14-sel" aria-label="Automatically"><option value="lar">Ends with -lar</option><option value="son">Number (integer or decimal)</option><option value="cv">CV-linked word</option></select>
-      <input class="m14-w" value="kitoblar" aria-label="The keyword">
+      <select class="m14-sel" aria-label="Automaton"><option value="lar">ends with «-lar»</option><option value="son">Number (integer or decimal)</option><option value="cv">CV-syllable word</option></select>
+      <input class="m14-w" value="kitoblar" aria-label="Input word">
       <button class="btn sm primary m14-st" type="button">▶ Step</button>
       <button class="btn sm m14-au" type="button">⏩ Avto</button>
       <button class="btn sm m14-rs" type="button">⟲ Again</button>
     </div>
     <div class="m14-quick"></div>
-    <svg class="m14-svg" viewBox="0 0 640 230" role="img" aria-label="Schematic of automatic states"></svg>
+    <svg class="m14-svg" viewBox="0 0 640 230" role="img" aria-label="Automaton state diagram"></svg>
     <div class="m14-tape"></div>
     <div class="m14-v">READY</div>
     <p class="m14-desc" style="margin:8px 0;color:var(--text-2)"></p>
@@ -935,8 +935,8 @@ print(re.split(r"(?<=[.!?])\s+", matn))
   })();
   </script>
 
-  <h3>Automatically in Python: dictionary most useful table</h3>
-  <div class="w-py" id="py-2" data-title="DFA: words ending in -s" data-trace data-desc="The table of transitions is in the form of an internal dictionary. Notice how states change between and students.">
+  <h3>An automaton in Python: a dictionary is the most convenient table</h3>
+  <div class="w-py" id="py-2" data-title="DFA: words ending with «-lar»" data-trace data-desc="The transition table is a nested dictionary. Use 👣 to watch how the states change on the word «talabalar».">
   <script type="text/plain" class="kod">
 DELTA = {
     "q0": {"l": "q1"},
@@ -956,24 +956,24 @@ for s in ["talabalar", "lola", "kitoblarni"]:
     print(s, "→", "QABUL" if ishga_tushir(s) else "RAD")
   </script></div>
 
-  <h3>NFA, Kline's theorem and regex engines</h3>
-  <p><b>Not determined</b> multiple transitions from one state to the same character in an automated (NFA) or unread <b>ε-pass</b> NFA is easy to draw can be built directly from a regular expression (<b>Thompson construction</b>): each <code>|</code>, <code>*</code> And then there's a piece ready to be assembled. <b>construction of sets</b> And with subset construction, you can convert an NFA into a DFA.</p>
+  <h3>NFA, Kleene’s theorem and regex engines</h3>
+  <p>In a <b>nondeterministic</b> automaton (NFA), a state may have several transitions on the same symbol, or an <b>ε-transition</b> that reads no symbol. An NFA is easy to draw: it is built directly from a regular expression (<b>Thompson’s construction</b>), with a ready-made “piece” for each <code>|</code>, <code>*</code> and concatenation. Then the NFA can be turned into a DFA by the <b>powerset construction</b> (subset construction).</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>The Regex</h4><p><code>(a|b)*abb</code> Human-friendly writing</p></div>
-    <div class="feature"><div class="ic">2</div><h4>NFA</h4><p>Thompson construction: built automatically from regex</p></div>
-    <div class="feature"><div class="ic">3</div><h4>DFA</h4><p>Construction of sets: one transition for each character, O ((n) operation</p></div>
+    <div class="feature"><div class="ic">1</div><h4>Regex</h4><p><code>(a|b)*abb</code> — a notation convenient for humans</p></div>
+    <div class="feature"><div class="ic">2</div><h4>NFA</h4><p>Thompson’s construction: built automatically from the regex</p></div>
+    <div class="feature"><div class="ic">3</div><h4>DFA</h4><p>Powerset construction: one transition per symbol, O(n) execution</p></div>
   </div>
-  <div class="callout info"><span class="ct">The Kline theorem</span><p>A language is characterized by a regular expression that can be recognized by the finite automaton, so regex and automaton have the same power. <b>two languages</b>But both are not capable of doing everything: for example, Are the brackets closed correctly? The problem cannot be solved by a machine with an arbitrary depth limit.</p></div>
-  <p><small>The Python <code>re</code> module is actually <b>backtracking</b> This gives you groups and other features, but it can slow down exponentially in some "bad" defaults. <code>grep</code> And then there's the idea of automation, which guarantees linear time.</small></p>
+  <div class="callout info"><span class="ct">Kleene’s theorem</span><p>A language is described by a regular expression ⇔ it is recognized by a finite automaton. So regex and automata are <b>two languages</b> of equal power: one for writing, the other for execution. But neither can do everything: for example, a finite automaton cannot decide “are the brackets closed correctly?” for arbitrary nesting depth — that requires a stack (Lecture 5).</p></div>
+  <p><small>Python’s <code>re</code> module actually works by <b>backtracking</b>: this gives groups and other conveniences, but on some “bad” patterns it can slow down exponentially. Google’s RE2 library and tools like <code>grep</code>, on the other hand, rely on the automaton idea and guarantee linear time.</small></p>
 </section>
 
-<section class="sec" data-toc="Analyzing words" data-sub="Topic 14.3">
-  <h2>Analyzing words using regular expressions and automata</h2>
-  <p class="lead-p">Uzbek language <b>and agglutinative</b> language: a word is made by smoothing out the additions to itself. From our books one word, but it has four units of meaning (morphemes). The additions come in a fixed order that order <b>automatically</b> and morphemes <b>regex groups</b> You can divide by 2.</p>
+<section class="sec" data-toc="Word analysis" data-sub="Topic 14.3">
+  <h2>Analysing words with regular expressions and automata</h2>
+  <p class="lead-p">Uzbek is an <b>agglutinative</b> language: words are formed by “gluing” suffixes onto a root. «Kitoblarimizdan» is a single word, yet it contains four units of meaning (morphemes). Suffixes follow a strict order — this order can be described by an <b>automaton</b>, and the morphemes can be separated with <b>regex groups</b>.</p>
 
-  <h3>1 . Tokenization with regex</h3>
-  <p>The first step of the analysis is to sort text into words, numbers and punctuation.<code>|</code>) to represent each token type.</p>
-  <div class="w-py" id="py-3" data-title="Tokenizer in English" data-desc="Each token type is identified by a group of names. Try writing your own sentence in the text.">
+  <h3>1. Tokenization with regex</h3>
+  <p>The first step of analysis is to split the text into words, numbers and punctuation marks. A single regex does this: with alternation (<code>|</code>) we specify each token type.</p>
+  <div class="w-py" id="py-3" data-title="Uzbek tokenizer" data-desc="Each token type is marked with a named group. Try typing your own sentence into the text.">
   <script type="text/plain" class="kod">
 import re
 TOKEN = re.compile(r"""
@@ -987,19 +987,19 @@ for m in TOKEN.finditer(matn):
     print(f"{m.lastgroup:6} {m.group()}")
   </script></div>
 
-  <h3>2 . Automatic sequence of morphotactic additions</h3>
-  <p>In the Uzbek language , there is a series of suffixes in the following order (each one optional): <b>singular → plural (s) → possessive (-im, -ing, -i/-si, -imiz, -ingiz) → conjugated (-ning, -ni, -ga, -da, -dan)</b>. The Book<b>and the</b><b>and our</b><b>from</b>right; book<b>from</b><b>and the</b>is the wrong order. This rule is represented by a finite automaton only that its symbols are no longer letters, <b>morphemes</b>:</p>
+  <h3>2. Morphotactics — an automaton of suffix order</h3>
+  <p>Suffixes of Uzbek nouns come in the following order (each is optional): <b>root → plural (-lar) → possessive (-im, -ing, -i/-si, -imiz, -ingiz) → case (-ning, -ni, -ga, -da, -dan)</b>. «Kitob<b>lar</b><b>imiz</b><b>dan</b>» is correct; «kitob<b>dan</b><b>lar</b>» is the wrong order. A finite automaton expresses this rule — only now its “symbols” are not letters but <b>morphemes</b>:</p>
   <figure class="fig">
-    <svg viewBox="0 0 700 200" role="img" aria-label="The morphotaktischeskiy automat of the Uzbek word for horse">
+    <svg viewBox="0 0 700 200" role="img" aria-label="Morphotactic automaton of the Uzbek noun">
       <defs><marker id="m14a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
         <path d="M10 110H48" stroke="#F2F2F7" stroke-width="2" marker-end="url(#m14a2)"/>
         <circle cx="85" cy="110" r="34" fill="#18181F" stroke="#F2F2F7" stroke-width="2.5"/><text x="85" y="114" fill="#F2F2F7">START</text>
-        <circle cx="245" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="245" cy="110" r="28" fill="none" stroke="#34D399"/><text x="245" y="114" fill="#34D399">OZAK is</text>
-        <circle cx="395" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="395" cy="110" r="28" fill="none" stroke="#34D399"/><text x="395" y="114" fill="#34D399">MULTIPLE is</text>
+        <circle cx="245" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="245" cy="110" r="28" fill="none" stroke="#34D399"/><text x="245" y="114" fill="#34D399">ROOT</text>
+        <circle cx="395" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="395" cy="110" r="28" fill="none" stroke="#34D399"/><text x="395" y="114" fill="#34D399">PLURAL</text>
         <circle cx="530" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="530" cy="110" r="28" fill="none" stroke="#34D399"/><text x="530" y="114" fill="#34D399">EGALIK</text>
-        <circle cx="650" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="650" cy="110" r="28" fill="none" stroke="#34D399"/><text x="650" y="114" fill="#34D399">It's called "coming".</text>
-        <path d="M119 110H209" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="164" y="102" fill="#29ADFF">book</text>
+        <circle cx="650" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="650" cy="110" r="28" fill="none" stroke="#34D399"/><text x="650" y="114" fill="#34D399">CASE</text>
+        <path d="M119 110H209" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="164" y="102" fill="#29ADFF">kitob</text>
         <path d="M279 110H359" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="319" y="102" fill="#29ADFF">lar</text>
         <path d="M429 110H494" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="462" y="102" fill="#29ADFF">imiz</text>
         <path d="M564 110H614" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="589" y="102" fill="#29ADFF">from</text>
@@ -1008,9 +1008,9 @@ for m in TOKEN.finditer(matn):
         <path d="M418 84Q530 30 632 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="560" y="50" fill="#29ADFF">kelishik</text>
       </g>
     </svg>
-    <figcaption><b>Figure 14.2 is shown below.</b> Morphotactic automaton of the word horse: every additional transition, all cases (except START) receiver</figcaption>
+    <figcaption><b>Figure 14.2.</b> Morphotactic automaton of the noun: each suffix is a transition; all states except START are accepting</figcaption>
   </figure>
-  <div class="w-py" id="py-4" data-title="Automatically checking sequence of morphemes" data-trace data-desc="The words are divided into morphemes by +. Automatic addition checks that the order is correct.">
+  <div class="w-py" id="py-4" data-title="An automaton that checks a sequence of morphemes" data-trace data-desc="The word is given split into morphemes with «+». The automaton checks whether the suffix order is correct.">
   <script type="text/plain" class="kod">
 TUR = {"lar": "KOPLIK",
        "im": "EGALIK", "ing": "EGALIK", "i": "EGALIK", "si": "EGALIK",
@@ -1037,9 +1037,9 @@ for s in ["kitob+lar+imiz+dan", "uy+ga", "kitob+dan+lar", "ona+lar+ning+im"]:
     print(f"{s:20} {tekshir(s)}")
   </script></div>
 
-  <h3>3 . Decomposition into morphemes with regex</h3>
-  <p>Now we have the opposite problem: decomposing a word into its morphemes. Gather the morphotactic automaton in one regex: each case voluntary group (<code>(…)?</code>), and Uzbek <b>with a bowl</b> <code>\w+?</code> it should be as short as possible, and the rest of the text must fully conform to the appendices (<code>fullmatch</code>).</p>
-  <div class="w-py" id="py-5" data-title="Regex-morphing analyzer" data-desc="Try changing the word list. Note that bilim and olim result!">
+  <h3>3. Splitting into morphemes with regex</h3>
+  <p>Now the reverse problem: splitting a finished word into morphemes by itself. We “pack” the morphotactic automaton into one regex: each state is an optional group (<code>(…)?</code>), and the root is a <b>lazy</b> <code>\w+?</code> — it tries to be as short as possible, while the rest must match the suffixes completely (<code>fullmatch</code>).</p>
+  <div class="w-py" id="py-5" data-title="Regex morphological analyzer" data-desc="Try changing the list of words. Pay attention to the results for «bilim» and «olim»!">
   <script type="text/plain" class="kod">
 import re
 SOZ = re.compile(r"(?P<ozak>\w+?)"
@@ -1053,9 +1053,9 @@ for soz in ["kitoblarimizdan", "talabalarning", "onamga", "uyda",
     qismlar = [m.group("ozak")] + [m.group(g) for g in ("koplik", "egalik", "kelishik") if m.group(g)]
     print(f"{soz:16} → {' + '.join(qismlar)}")
   </script></div>
-  <div class="callout warn"><span class="ct">The problem: multiple meanings</span><p>bilim → bil + im (not my knowledge!), olim → ol + im. Regex is only <b>to form</b> And the solution is <b>dictionary of Uzbek</b>If the whole word is in a dictionary, don't separate it; if there are multiple analyses, choose one that already exists.<b>and</b>, mouth → mouth<b>and</b>, head → head<b>and</b>are resolved by a table of exceptions. Professional morphological analyzers (such as those in the Apertium project for Turkic languages) <b>transducers with edge state</b> And we're going to continue that trend in talk 15.</p></div>
+  <div class="callout warn"><span class="ct">Problem: ambiguity</span><p>«bilim» → «bil + im» (it is not «mening bilim», “my bil”!), «olim» → «ol + im». Regex looks only at the <b>form</b> and knows nothing about meaning. The solution is a <b>dictionary of roots</b>: if the whole word is in the dictionary, do not split it; if there are several analyses, choose the one whose root is in the dictionary. In addition, Uzbek has sound changes: «shahar» → «shah<b>ri</b>», «og‘iz» → «og‘<b>zi</b>», «burun» → «bur<b>ni</b>» — a table of exceptions handles them. Professional morphological analyzers (for example, those for Turkic languages in the Apertium project) are built on <b>finite-state transducers</b> (FST) — automata with output. We continue this topic in Lecture 15.</p></div>
 
-  <div class="w-order" data-title="Create a word from your notebooks" data-desc="Arrange morphemes in the correct word order."><script type="application/json">
+  <div class="w-order" data-title="Build the word «Daftarlaringizdagi»" data-desc="Put the morphemes in their correct order in the word."><script type="application/json">
   ["<b>daftar</b> — o‘zak","<b>lar</b> — ko‘plik","<b>the inside</b> ownership (II person, plural)","<b>in the</b> matching","<b>of the</b> quality maker"]
   </script></div>
 </section>
@@ -1063,14 +1063,14 @@ for soz in ["kitoblarimizdan", "talabalarning", "onamga", "uyda",
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>re.findall("\bot\b", s)</code></td><td><code>\b</code> becomes backspace nothing found</td><td><code>r"\bot\b"</code> raw line</td></tr>
-    <tr><td><code>\d+.\d+</code> for decimal number</td><td>dot Any character: 12a34 is also suitable</td><td><code>\d+\.\d+</code></td></tr>
-    <tr><td><code>«.*»</code> text with multiple citations</td><td>octave: takes from first to last</td><td><code>«.*?»</code> or <code>«[^»]*»</code></td></tr>
-    <tr><td><code>re.match</code> Search through text with</td><td><code>match</code> checks only the beginning of a row</td><td><code>re.search</code></td></tr>
-    <tr><td><code>\w+</code> and Uzbek words</td><td>Uzbek → o, Uzbek</td><td>add an apostrophe to a class</td></tr>
-    <tr><td>Do not check the tablespace sign in DFA</td><td><code>KeyError</code> the program crashes</td><td><code>.get(c)</code> and death</td></tr>
+    <tr><td><code>re.findall("\bot\b", s)</code></td><td><code>\b</code> turns into a backspace character — nothing is found</td><td><code>r"\bot\b"</code> — a raw string</td></tr>
+    <tr><td><code>\d+.\d+</code> for a decimal number</td><td>a dot means “any character”: «12a34» matches too</td><td><code>\d+\.\d+</code></td></tr>
+    <tr><td><code>«.*»</code> on a text with several quotations</td><td>greedy: takes everything from the first « to the last »</td><td><code>«.*?»</code> or <code>«[^»]*»</code></td></tr>
+    <tr><td>searching the middle of a text with <code>re.match</code></td><td><code>match</code> checks only from the start of the string</td><td><code>re.search</code></td></tr>
+    <tr><td>Uzbek words with <code>\w+</code></td><td>«o‘zbek» → «o», «zbek»</td><td>adding the apostrophe to the class</td></tr>
+    <tr><td>not checking in a DFA for a symbol missing from the table</td><td><code>KeyError</code> — the program crashes</td><td><code>.get(c)</code> and a “dead” state</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-6" data-bug data-title="Bug hunt : separate the dates" data-desc="You need to extract all the dates in the format yy-mm-dd from a single line of text, each one on a separate row. If there is no date, then No date. There are 3 errors in the program." data-stdin="Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567">
+  <div class="w-py" id="py-6" data-bug data-title="Bug hunt 🐞: extracting dates" data-desc="From a one-line text, all dates of the form dd.mm.yyyy must be printed in the «yyyy-mm-dd» format, each on a separate line. If there is no date, print «Sana yo‘q». The program has 3 bugs." data-stdin="Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1092,10 +1092,10 @@ if not sanalar:
   </script></div>
 </section>
 
-<section class="sec" data-toc="Code assignments" data-sub="Practice">
-  <h2>Code assignments</h2>
-  <p class="lead-p">Write down each assignment and <b>Checking</b> and click the button. <code>input()</code> Use the word "invitation" without the invitation text.</p>
-  <div class="w-py" id="py-7" data-title="1.Sum of numbers in the text" data-desc="Enter a single line of text. Find all the integers (a sequence of numbers) in it with regex and subtract the sum." data-stdin="120 nafar talaba, 15 ta o‘qituvchi va 3 ta mehmon">
+<section class="sec" data-toc="Coding tasks" data-sub="Practice">
+  <h2>Coding tasks</h2>
+  <p class="lead-p">Write each task and press the <b>🧪 Check</b> button. Use <code>input()</code> without a prompt text.</p>
+  <div class="w-py" id="py-7" data-title="1. Sum of the numbers in a text" data-desc="One line of text is entered. Find all the integers (sequences of digits) in it with a regex and print their sum." data-stdin="120 nafar talaba, 15 ta o‘qituvchi va 3 ta mehmon">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1106,7 +1106,7 @@ import re
 matn = input()
 print(sum(int(x) for x in re.findall(r"\d+", matn)))
   </script></div>
-  <div class="w-py" id="py-8" data-title="2 . Normalization of telephone numbers" data-desc="There are several phone numbers in a row (in different formats: +998 90 123-45-67, 901234567, 90 123 45 67). Put each number on a separate line as +998XXXXXXX. The number is made up of the 9-digit national part (which may or may not be preceded by +998)." data-stdin="Qo‘ng‘iroq qiling: +998 90 123-45-67 yoki 93 555 66 77">
+  <div class="w-py" id="py-8" data-title="2. Normalizing phone numbers" data-desc="One line contains several phone numbers (written in different ways: +998 90 123-45-67, 901234567, 90 123 45 67). Print each on a separate line in the form «+998XXXXXXXXX». A number consists of a 9-digit national part (with or without +998 in front)." data-stdin="Qo‘ng‘iroq qiling: +998 90 123-45-67 yoki 93 555 66 77">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1118,7 +1118,7 @@ matn = input()
 for t in re.findall(r"(?:\+998[ -]?)?\d{2}[ -]?\d{3}[ -]?\d{2}[ -]?\d{2}", matn):
     print("+998" + re.sub(r"\D", "", t)[-9:])
   </script></div>
-  <div class="w-py" id="py-9" data-title="3. Automatic: words ending in" data-desc="Enter a single line of text (in lowercase, with words separated by spaces). Check each word with an automaton that has an edge (a dictionary of cases) and extract the number of words ending in ning. Do not use endswith and regex to write the target automaton." data-stdin="talabalarning kitobi universitetning kutubxonasida">
+  <div class="w-py" id="py-9" data-title="3. Automaton: words ending with «-ning»" data-desc="One line of text is entered (in lowercase, words separated by spaces). Check each word with a finite automaton (a dictionary of states) and print the number of words ending with «ning». Do not use endswith or regex — the goal is to write an automaton." data-stdin="talabalarning kitobi universitetning kutubxonasida">
   <script type="text/plain" class="kod">
 DELTA = {
     "q0": {"n": "q1"},
@@ -1157,18 +1157,18 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>The default Regex string set is: <code>[ ]</code> the class, <code>* + ? {n,m}</code> repeatedly, <code>^ $ \b</code> the anchor, <code>( )</code> the group, <code>|</code> selecting.</li>
-    <li>Python: <code>re.findall / finditer / search / fullmatch / sub / split</code>; the default <code>r"…"</code> Write it down.</li>
+    <li>A regex is a pattern describing a set of strings: <code>[ ]</code> class, <code>* + ? {n,m}</code> repetition, <code>^ $ \b</code> anchor, <code>( )</code> group, <code>|</code> alternation.</li>
+    <li>Python: <code>re.findall / finditer / search / fullmatch / sub / split</code>; write the pattern inside <code>r"…"</code>.</li>
     <li>DFA = (Q, Σ, δ, q₀, F); reads the word once — O(n); accepts if the final state is in F.</li>
-    <li>Kline's theorem: Regex is a finite automaton.</li>
-    <li>English word: self → plural → possession → property morphotactic automaton; separated by regex groups, but may be a lexical error.</li>
+    <li>Kleene’s theorem: regex ⇔ finite automaton. Inside regex engines runs either an automaton or backtracking.</li>
+    <li>An Uzbek word: root → plural → possessive → case — a morphotactic automaton; it can be split with regex groups, but without a dictionary there may be errors.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">📱</span><b>Sign-up form</b>Requests for phone, email, and passwords are checked with regex.</div>
-    <div><span class="e">🚇</span><b>Metro tower, elevator and traffic lights</b>They're all vending machines.</div>
-    <div><span class="e">🤖</span><b>The Telegram bot is</b>/start, /help commands and chat phases automated states.</div>
+    <div><span class="e">📱</span><b>Sign-up form</b>Phone, email and password requirements are checked with regex.</div>
+    <div><span class="e">🚇</span><b>Metro turnstile, lift, traffic light</b>All of them are finite automata.</div>
+    <div><span class="e">🤖</span><b>Telegram bot</b>The «/start» and «/help» commands and the stages of a dialogue are automaton states.</div>
   </div>
-  <div class="w-match" data-title="Regex and What It Means"><script type="application/json">
+  <div class="w-match" data-title="A regex and its meaning"><script type="application/json">
   [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","dd.mm.yyyy ko‘rinishidagi sana"],["<code>^[A-Z]</code>","row beginning with a capital letter"],["<code>(lar)?</code>","optional plural addition"],["<code>\\s+</code>","one or more space characters"],["<code>ga|ka|qa</code>","options for the arrival of a destination"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
@@ -1198,22 +1198,22 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a regular expression, and what are the three basic steps it takes to build one?</summary><p>Formula describing the set of rows; combine (sequence), select (<code>|</code>) and repetition (<code>*</code>).</p></details>
-    <details class="qa"><summary><code>*</code>, <code>+</code>, <code>?</code>, <code>{n,m}</code> What's the difference in their quantifiers?</summary><p>0+, 1+, 0, or 1, n to m times.</p></details>
-    <details class="qa"><summary>Illustrate the difference between greedy and lazy quantifiers.</summary><p><code>«.*»</code> takes from the first to the last ; <code>«.*?»</code> And then it's going to take each quote separately.</p></details>
-    <details class="qa"><summary><code>re.search</code>, <code>re.match</code> and <code>re.fullmatch</code> What's the difference?</summary><p>search first match from anywhere; match only from the beginning of a row; fullmatch entire row must match by default.</p></details>
-    <details class="qa"><summary>Describe an automaton with a deterministic boundary.</summary><p>(Q, Σ, δ, q0, F): states, alphabet, transition function (a single next state for each state and character), initial state, receiving states.</p></details>
-    <details class="qa"><summary>How does the machine check for words, and how long does it take?</summary><p>Starting from q0 and going through δ for each character; the last state is when F is in. O(n) time, O(1) additional memory.</p></details>
-    <details class="qa"><summary>What's the difference between DFA and NFA?</summary><p>An NFA can have multiple transitions and ε-transitions on the same character. The power is the same: each NFA can be converted to a DFA by constructing sets.</p></details>
-    <details class="qa"><summary>What is the practical significance of Kline's theorem?</summary><p>Regex (easy to write) can be automated (quick to execute) grep, that's how lexical analyzers work.</p></details>
-    <details class="qa"><summary>What is morphotactic? Draw an automaton for the Uzbek horse.</summary><p>Rules for the order of morphemes. START → (smallest) → Smallest → [s] → MULTIPLE → [equal] → EQUALITY → [closest] → CLOSE, each addition is optional.</p></details>
-    <details class="qa"><summary>What are the limitations of regex-based morphological analysis?</summary><p>Multiplication (knowledge → know+im), sound changes (city → city), not knowing the word order.</p></details>
+    <details class="qa"><summary>What is a regular expression, and through which three basic operations is it built?</summary><p>A formula describing a set of strings; concatenation (writing one after another), alternation (<code>|</code>) and repetition (<code>*</code>).</p></details>
+    <details class="qa"><summary>What is the difference between the quantifiers <code>*</code>, <code>+</code>, <code>?</code> and <code>{n,m}</code>?</summary><p>Repetition 0 or more, 1 or more, 0 or 1, and from n to m times.</p></details>
+    <details class="qa"><summary>Explain the difference between greedy and lazy quantifiers with an example.</summary><p><code>«.*»</code> takes everything from the first « to the last »; <code>«.*?»</code> takes each quotation separately.</p></details>
+    <details class="qa"><summary>How do <code>re.search</code>, <code>re.match</code> and <code>re.fullmatch</code> differ?</summary><p>search — the first match anywhere; match — only from the start of the string; fullmatch — the whole string must match the pattern.</p></details>
+    <details class="qa"><summary>Define a deterministic finite automaton.</summary><p>(Q, Σ, δ, q₀, F): states, alphabet, transition function (a single next state for each state and symbol), start state, accepting states.</p></details>
+    <details class="qa"><summary>How does an automaton check a word, and how long does it take?</summary><p>Starting from q₀, it moves by δ on each symbol; if the final state is in F, the word is accepted. O(n) time, O(1) extra memory.</p></details>
+    <details class="qa"><summary>What is the difference between a DFA and an NFA? Do they differ in power?</summary><p>An NFA may have several transitions on the same symbol, as well as ε-transitions. Their power is the same: any NFA can be converted into a DFA by the powerset construction.</p></details>
+    <details class="qa"><summary>What is the practical significance of Kleene’s theorem?</summary><p>A regex (convenient to write) can be converted into an automaton (fast to execute) — this is how grep and lexical analyzers work.</p></details>
+    <details class="qa"><summary>What is morphotactics? Draw the automaton for the Uzbek noun.</summary><p>The rules of morpheme order. START → (root) → ROOT → [lar] → PLURAL → [possessive] → POSSESSIVE → [case] → CASE, each suffix being optional.</p></details>
+    <details class="qa"><summary>What are the limitations of regex-based morphological analysis?</summary><p>Ambiguity (bilim → bil+im), sound changes (shahar → shahri), no knowledge of the part of speech. The solution is a dictionary of roots, exceptions and FSTs.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Specific features of algorithms for processing Uzbek language texts</b> (6 hours) Write a program based on your variant of regex or automaton and explain which feature of the Uzbek language (apostrophes, two-letter sounds, agglutination, Latin-Cyrillic writing, sound changes) was taken into account in the report.</p>
+  <p>Independent study topic from the course syllabus: <b>“Specific features of algorithms for processing Uzbek-language texts”</b> (6 hours). Write a program for your variant based on regex or a finite automaton and explain in the report which feature of Uzbek (apostrophes, two-letter sounds, agglutination, Latin and Cyrillic scripts, sound changes) was taken into account.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Matndan barcha sanalarni (dd.mm.yyyy, «15-mart», «2026-yil 1-sentabr») ajratib, yagona yyyy-mm-dd formatga keltiruvchi regex yozing.",
    "Find phone numbers (in various formats) and convert them to +998XXXXXXX, grouped by carrier codes.",
@@ -1230,24 +1230,24 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The program runs without errors, with at least 10 test examples of correct results</td><td>2</td></tr>
-    <tr><td>Regex/auto correctly constructed and annotated (or a state diagram drawn)</td><td>1</td></tr>
-    <tr><td>The peculiarities of the Uzbek language are taken into account</td><td>1</td></tr>
-    <tr><td>Report: analysis of constraints and errors</td><td>1</td></tr>
+    <tr><td>The program runs without errors and gives correct results on at least 10 test cases</td><td>2</td></tr>
+    <tr><td>The regex/automaton is correctly built and commented (or a state diagram is drawn)</td><td>1</td></tr>
+    <tr><td>Specific features of Uzbek are taken into account</td><td>1</td></tr>
+    <tr><td>Report: analysis of limitations and error cases</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The Regex</b>A language that describes a family of standards in compact form: classes, quantifiers, anchors, groups.</div>
-    <div><b>and re module</b>"findall, finditer, search, fullmatch, sub, split; always r"..."</div>
-    <div><b>Greedy or greedy</b>.* is the longest, and .*? is the shortest match.</div>
+    <div><b>Regex</b>A language for concisely describing a family of patterns: classes, quantifiers, anchors, groups.</div>
+    <div><b>The re module</b>findall, finditer, search, fullmatch, sub, split; always r"…".</div>
+    <div><b>Greedy/lazy</b>.* — the longest match, .*? — the shortest.</div>
     <div><b>DFA</b>(Q, Σ, δ, q₀, F); runs from a table in O(n) time.</div>
-    <div><b>NFA → DFA</b>Thompson and set constructions; same power.</div>
-    <div><b>Cleaned</b>Regex is an automaton with edges; it doesn't get to things like parentheses.</div>
-    <div><b>Morphology</b>singular → plural → possessive → singular is checked with an automaton.</div>
-    <div><b>Restriction</b>Form-based analysis is flawed in many senses You need a dictionary and FST.</div>
+    <div><b>NFA → DFA</b>Thompson’s and powerset constructions; equal power.</div>
+    <div><b>Kleene</b>Regex ⇔ finite automaton; not enough for problems such as brackets.</div>
+    <div><b>Morphotactics</b>root → plural → possessive → case — checked by an automaton.</div>
+    <div><b>Limitation</b>Form-based analysis makes mistakes on ambiguity — a dictionary and an FST are needed.</div>
   </div>
 </section>
 <section class="final" id="natija">

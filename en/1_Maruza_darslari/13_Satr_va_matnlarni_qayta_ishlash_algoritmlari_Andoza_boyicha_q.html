@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "alg", "title": "Algorithms for processing strings and text. Pattern matching", "lead": "You search Telegram for «o‘zbek», and messages written as «o'zbek» are not found. Ctrl+F finds a word in a 300-page book in an instant, and an anti-plagiarism system finds the same sentence among thousands of papers. Behind all of this are <b>string processing</b> and <b>pattern matching</b> algorithms. Today we will make them “battle” in an arcade arena: naive, KMP and Boyer–Moore–Horspool — who wins with the fewest comparisons?", "duration": "2 academic hours (80 minutes)", "goals": ["Explain the concepts of line, character, code point (Unicode) and tokenization on an example of Uzbek text", "you will be able to identify the kinds of apostrophes in Uzbek text (' ‘ ʻ `) and write an algorithm that normalizes the text", "You can use linear algorithms to search for characters, words and paragraphs in text, full-word searches, and reverse indexing.", "you will be able to write the naive pattern-matching algorithm and justify its O(n·m) complexity", "You can calculate the prefix function of a KMP algorithm manually and in Python", "You can explain the Boyer-Moore-Horspool and Rabin-Karp ideas, then choose an algorithm that fits your situation."], "plan": ["Concepts of line and text processing", "Algorithms for searching characters, words and lines in text", "Default search algorithms and their applications"], "file": "13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "alg", "title": "Algorithms for processing strings and text. Pattern matching", "lead": "You search Telegram for «o‘zbek», and messages written as «o'zbek» are not found. Ctrl+F finds a word in a 300-page book in an instant, and an anti-plagiarism system finds the same sentence among thousands of papers. Behind all of this are <b>string processing</b> and <b>pattern matching</b> algorithms. Today we will make them “battle” in an arcade arena: naive, KMP and Boyer–Moore–Horspool — who wins with the fewest comparisons?", "duration": "2 academic hours (80 minutes)", "goals": ["explain the concepts of string, character, code point (Unicode) and tokenisation using Uzbek text", "identify the kinds of apostrophes in Uzbek text (' ‘ ʻ `) and write an algorithm that normalizes the text", "apply linear algorithms for searching a text for characters, words and substrings, whole-word search and an inverted index", "write the naive pattern-matching algorithm and justify its O(n·m) complexity", "calculate the prefix function of the KMP algorithm by hand and in Python", "explain the ideas of Boyer–Moore–Horspool and Rabin–Karp and choose an algorithm that suits the situation"], "plan": ["Concepts of string and text processing", "Algorithms for searching a text for characters, words and strings", "Pattern-matching search algorithms and their applications"], "file": "13_Satr_va_matnlarni_qayta_ishlash_algoritmlari_Andoza_boyicha_q.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the concepts of line, character, code point (Unicode) and tokenization on an example of Uzbek text</li><li>you will be able to identify the kinds of apostrophes in Uzbek text (' ‘ ʻ `) and write an algorithm that normalizes the text</li><li>You can use linear algorithms to search for characters, words and paragraphs in text, full-word searches, and reverse indexing.</li><li>you will be able to write the naive pattern-matching algorithm and justify its O(n·m) complexity</li><li>You can calculate the prefix function of a KMP algorithm manually and in Python</li><li>You can explain the Boyer-Moore-Horspool and Rabin-Karp ideas, then choose an algorithm that fits your situation.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Concepts of line and text processing</li><li>Algorithms for searching characters, words and lines in text</li><li>Default search algorithms and their applications</li></ol></div></div><div class="pyto"><p>Each match in the queue is a coin, and whoever spends less money to find it wins. Today's bosses are KMP and Horspool. Once you learn their secrets, you'll never forget how Ctrl+F works again.</p></div></section>
-<div class="hook"><b class="q">Why is oʊzbek not the same as oʊzbék?</b><p>They look the same to your eyes, but they don't look the same to a computer. <code>‘</code> (U+2018), the second <code>'</code> (U+0027) <b>completely different characters</b>Every text-based application (search engine, spell checker, translator, chatbot) first looks at the text. <b>makes it appear understandable</b>, then <b>search by default</b>So what we're going to do today is algorithmically look at those two things.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>explain the concepts of string, character, code point (Unicode) and tokenisation using Uzbek text</li><li>identify the kinds of apostrophes in Uzbek text (' ‘ ʻ `) and write an algorithm that normalizes the text</li><li>apply linear algorithms for searching a text for characters, words and substrings, whole-word search and an inverted index</li><li>write the naive pattern-matching algorithm and justify its O(n·m) complexity</li><li>calculate the prefix function of the KMP algorithm by hand and in Python</li><li>explain the ideas of Boyer–Moore–Horspool and Rabin–Karp and choose an algorithm that suits the situation</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Concepts of string and text processing</li><li>Algorithms for searching a text for characters, words and strings</li><li>Pattern-matching search algorithms and their applications</li></ol></div></div><div class="pyto"><p>In the arcade, each comparison costs one coin. Whoever finds the pattern spending the fewest coins wins. Today's “bosses” are KMP and Horspool. Once you learn their secret, you will never forget how Ctrl+F works.</p></div></section>
+<div class="hook"><b class="q">Why is the word «o‘zbek» not the same as «o'zbek»?</b><p>To your eye the two look the same. But for a computer the first contains <code>‘</code> (U+2018) and the second <code>'</code> (U+0027): <b>completely different characters</b>. That is why the search says “not found”. Every program that works with text (a search engine, spell checker, translator, chatbot) first <b>brings the text into a form it understands</b> and then <b>searches it for a pattern</b>. Today we will study exactly these two jobs at the level of algorithms.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Satr (string)","d":"Belgilarning tartiblangan ketma-ketligi: <code>\"kitob\"</code>. Har bir belgining o‘z <b>indeksi</b> bor (0 dan boshlanadi)."},
@@ -668,22 +668,22 @@ code{color:var(--accent)}
    {"t":"Naive algorithm (brute force)","d":"Andozani matnning har bir pozitsiyasiga qo‘yib, belgi-belgi solishtirish. Eng yomon holatda O(n·m)."},
    {"t":"Prefiks-funksiya (π)","d":"Table for KMP: π[i] in part 0..i of the default <b>both prefix and suffix</b> the length of the longest row."},
    {"t":"KMP algoritmi","d":"Knuth–Morris–Pratt (1977). Moslik buzilganda matnda orqaga qaytmaydi — π-jadval yordamida andozani «aqlli» suradi. Murakkabligi O(n + m)."},
-   {"t":"Boyer to Moore to Horspool","d":"Andozani o‘ngdan chapga solishtiradi; moslik bo‘lmasa, «yomon belgi» jadvaliga qarab andozani birdaniga bir necha pozitsiyaga suradi. Amalda juda tez."},
+   {"t":"Boyer–Moore–Horspool","d":"Andozani o‘ngdan chapga solishtiradi; moslik bo‘lmasa, «yomon belgi» jadvaliga qarab andozani birdaniga bir necha pozitsiyaga suradi. Amalda juda tez."},
    {"t":"Rabin–Karp","d":"Andoza va matn bo‘laklarining <b>xeshini</b> solishtiradi; xesh mos kelsagina belgilarni tekshiradi. Bir vaqtda ko‘p andoza izlashda qulay."}
   ]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Line and text concepts" data-sub="Topic 13.1">
-  <h2>Concepts of line and text processing</h2>
-  <p class="lead-p">The most used data in computational linguistics <b>and text</b>A newspaper article, a telegram message, a book, a court decision -- all in the computer's memory. <b>row</b> In order to understand the algorithms for processing text, you first need to know how a line is constructed.</p>
+<section class="sec" data-toc="The concepts of string and text" data-sub="Topic 13.1">
+  <h2>Concepts of string and text processing</h2>
+  <p class="lead-p">The data most often processed in computational linguistics is <b>text</b>. A newspaper article, a Telegram message, a book, a court ruling: all are stored in computer memory as <b>strings</b>. To understand text processing algorithms, you first need to know how a string is built.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>Line by line</strong> (string) A bounded sequence of alphabetic characters: <i>s = s<sub>0</sub>and s<sub>1</sub>The ... s<sub>n−1</sub></i>, where <i>and n</i> row length. <strong>Reworking text</strong> A set of algorithms that perform line-based search, replacement, sorting, comparison and modification.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>string</strong> is a finite sequence of characters from an alphabet: <i>s = s<sub>0</sub>s<sub>1</sub>…s<sub>n−1</sub></i>, where <i>n</i> is the length of the string. <strong>Text processing</strong> is a set of algorithms that search, replace, split, compare and transform strings.</p></div>
 
-  <h3>Row indexed row of cells</h3>
-  <p>Think of a string as a row of cells in an arcade game: each cell has one character, each cell has a number (index). In Python the index starts at 0, and the negative index counts from the end.</p>
+  <h3>A string is a “row of cells” with indexes</h3>
+  <p>Imagine a string as a row of cells in an arcade game: each cell holds one character and has its own number (index). In Python the index starts at 0, and a negative index counts from the end.</p>
   <figure class="fig">
-    <svg viewBox="0 0 660 150" role="img" aria-label="indexes of book rows">
+    <svg viewBox="0 0 660 150" role="img" aria-label="indexes of the string kitoblar">
       <g font-family="IBM Plex Mono, monospace" font-size="18" text-anchor="middle">
         <g fill="#18181F" stroke="#FFEC27" stroke-width="2">
           <rect x="30" y="40" width="64" height="54"/><rect x="94" y="40" width="64" height="54"/><rect x="158" y="40" width="64" height="54"/><rect x="222" y="40" width="64" height="54"/><rect x="286" y="40" width="64" height="54"/><rect x="350" y="40" width="64" height="54"/><rect x="414" y="40" width="64" height="54"/><rect x="478" y="40" width="64" height="54"/>
@@ -691,31 +691,31 @@ code{color:var(--accent)}
         <g fill="#F2F2F7"><text x="62" y="74">k</text><text x="126" y="74">i</text><text x="190" y="74">t</text><text x="254" y="74">o</text><text x="318" y="74">b</text><text x="382" y="74">l</text><text x="446" y="74">a</text><text x="510" y="74">r</text></g>
         <g fill="#29ADFF" font-size="13"><text x="62" y="30">0</text><text x="126" y="30">1</text><text x="190" y="30">2</text><text x="254" y="30">3</text><text x="318" y="30">4</text><text x="382" y="30">5</text><text x="446" y="30">6</text><text x="510" y="30">7</text></g>
         <g fill="#FB7185" font-size="13"><text x="62" y="114">-8</text><text x="126" y="114">-7</text><text x="190" y="114">-6</text><text x="254" y="114">-5</text><text x="318" y="114">-4</text><text x="382" y="114">-3</text><text x="446" y="114">-2</text><text x="510" y="114">-1</text></g>
-        <text x="600" y="60" fill="#FFEC27" font-size="12">where len = 8</text>
-        <text x="600" y="82" fill="#80808F" font-size="12">s[0:5] is</text>
+        <text x="600" y="60" fill="#FFEC27" font-size="12">len = 8</text>
+        <text x="600" y="82" fill="#80808F" font-size="12">s[0:5]</text>
         <text x="600" y="100" fill="#80808F" font-size="12">"kitob"</text>
         <rect x="30" y="126" width="320" height="6" fill="#34D399"/>
-        <text x="190" y="146" fill="#34D399" font-size="12">s[0:5] English</text>
+        <text x="190" y="146" fill="#34D399" font-size="12">s[0:5]: root</text>
         <rect x="350" y="126" width="192" height="6" fill="#29ADFF"/>
-        <text x="446" y="146" fill="#29ADFF" font-size="12">s[-3:] additional</text>
+        <text x="446" y="146" fill="#29ADFF" font-size="12">s[-3:]: suffix</text>
       </g>
     </svg>
-    <figcaption><b>Figure 13.1 is shown below.</b> Books row: positive and negative indices, slices to separate the root and addend</figcaption>
+    <figcaption><b>Fig. 13.1.</b> The string «kitoblar»: positive and negative indexes, separating the root and the suffix with slices</figcaption>
   </figure>
 
-  <h3>The character, byte and Unicode: tuzogı of the Uzbek text</h3>
-  <p>It's not a computer character. <b>number of</b> Each character has a Unicode number <b>code point</b> This number is converted to bytes (the most common method <b>UTF-8 is</b>): Latin takes 1 byte, and apostrophes and Cyrillic take 23 bytes.</p>
-  <p>Uzbek in Latin script <b>he / she</b> and <b>and g</b> The apostrophe is written with two characters, and the second character apostrophe can be found in at least five different ways:</p>
-  <div class="table-wrap"><div class="cap">Table 13.1: apostrofes that appear in Uzbek texts</div>
-  <table><thead><tr><th>Symptom</th><th>Point of code</th><th>Name</th><th>Where it is found</th></tr></thead><tbody>
-    <tr><td><code>'</code></td><td>U+0027</td><td>common apostrophe</td><td>when typing faster than the keyboard (maximum)</td></tr>
-    <tr><td><code>‘</code></td><td>U+2018</td><td>left nail</td><td>Auto replace with Word, publishing text</td></tr>
-    <tr><td><code>ʻ</code></td><td>U+02BB</td><td>modifier letter</td><td>recommended character for oʻ, g</td></tr>
-    <tr><td><code>`</code></td><td>U+0060</td><td>reverse stress</td><td>chat and SMS</td></tr>
-    <tr><td><code>’</code> / <code>ʼ</code></td><td>U+2019 / U+02BC</td><td>right foot / heel</td><td>the sign of the thumb: meaning, art</td></tr>
+  <h3>Character, byte and Unicode: the “trap” of Uzbek text</h3>
+  <p>A computer stores not a character but a <b>number</b>. In the Unicode standard each character is given a number, its <b>code point</b>. When stored in a file or sent over the Internet, this number is turned into bytes (the most common method is <b>UTF-8</b>): Latin letters take 1 byte, apostrophes and Cyrillic letters 2–3 bytes.</p>
+  <p>In the Uzbek Latin script the letters <b>oʻ</b> and <b>gʻ</b> are written with two characters, and the second one, the apostrophe, occurs in practice in at least 5 different forms:</p>
+  <div class="table-wrap"><div class="cap">Table 13.1. “Apostrophes” found in Uzbek texts</div>
+  <table><thead><tr><th>Symptom</th><th>Code point</th><th>Name</th><th>Where it is found</th></tr></thead><tbody>
+    <tr><td><code>'</code></td><td>U+0027</td><td>plain apostrophe</td><td>when typing quickly on a keyboard (the most common)</td></tr>
+    <tr><td><code>‘</code></td><td>U+2018</td><td>left quotation mark</td><td>Word autocorrect, publishing house texts</td></tr>
+    <tr><td><code>ʻ</code></td><td>U+02BB</td><td>modifier letter</td><td>the recommended character for oʻ and gʻ</td></tr>
+    <tr><td><code>`</code></td><td>U+0060</td><td>grave accent</td><td>in chats and SMS</td></tr>
+    <tr><td><code>’</code> / <code>ʼ</code></td><td>U+2019 / U+02BC</td><td>right quotation mark / tutuq sign</td><td>tutuq belgisi (glottal stop sign): ma’no, san’at</td></tr>
   </tbody></table></div>
-  <p>This means that the word son can be written in 25 different ways (5 × 5) for a computer! <b>and normalization</b> In the following code , we make rentgen inside words that look identical:</p>
-  <div class="w-py" id="py-1" data-title="X-ray: characters and code points" data-desc="Then try adding the word in your language with different apostrophes to the list of words.">
+  <p>So the word «o‘g‘il» can be written in 25 different ways (5 × 5) from the computer's point of view! Before any search or frequency count, the text must be <b>normalized</b>. In the code below we “X-ray” words that look identical:</p>
+  <div class="w-py" id="py-1" data-title="X-ray: characters and code points" data-desc="Run it. Then add the word «g‘isht» with different apostrophes to the list of words yourself.">
   <script type="text/plain" class="kod">
 sozlar = ["o'zbek", "o‘zbek", "oʻzbek", "o`zbek"]
 for s in sozlar:
@@ -724,15 +724,15 @@ for s in sozlar:
 print("Hammasi tengmi?", len(set(sozlar)) == 1)
   </script></div>
 
-  <h3>Algorithm of normalization</h3>
+  <h3>Normalization algorithm</h3>
   <p>Normalization is a <b>linear</b> algorithm that brings text to a single standard: each character is looked at once, so its complexity is O(n).</p>
   <ol class="steps">
-    <li><div class="st-title">Lowercase</div><p><code>"Andijon"</code> and <code>"ANDIJON"</code> the same word. <code>s.lower()</code>.</p></li>
-    <li><div class="st-title">Combining Apostrophes</div><p><b>and</b> and <b>and g</b> any apostrophe after → <code>‘</code>; an apostrophe in another place (box) → <code>’</code>.</p></li>
-    <li><div class="st-title">Clear the spaces</div><p>Multiple spaces in a row, tablature, new row → single space: <code>" ".join(s.split())</code>.</p></li>
-    <li><div class="st-title">Remove the (optional) tick marks</div><p>To calculate the frequency, book, and book should be equal.</p></li>
+    <li><div class="st-title">Converting to lower case</div><p><code>"Andijon"</code> and <code>"ANDIJON"</code> are the same word. <code>s.lower()</code>.</p></li>
+    <li><div class="st-title">Unifying apostrophes</div><p>Any apostrophe after <b>o</b> and <b>g</b> → <code>‘</code>; an apostrophe anywhere else (the tutuq belgisi) → <code>’</code>.</p></li>
+    <li><div class="st-title">Cleaning up whitespace</div><p>Several spaces, tabs or newlines in a row → a single space: <code>" ".join(s.split())</code>.</p></li>
+    <li><div class="st-title">(Optional) removing punctuation marks</div><p>For frequency counting, «kitob,» and «kitob» must be the same.</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="The normalizing" data-trace data-desc="The function combines apostrophes and clears spaces. With the step-by-step button, watch how each character changes.">
+  <div class="w-py" id="py-2" data-title="Normalizer" data-trace data-desc="The function unifies apostrophes and cleans up whitespace. Use the 👣 Step by step button to watch how each character gets replaced.">
   <script type="text/plain" class="kod">
 APOSTROFLAR = "'`‘’ʻʼ"
 
@@ -750,38 +750,38 @@ def normallashtir(matn):
 print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
   </script></div>
 
-  <h3>Conveyor for text processing</h3>
-  <p>In professional systems (search, translation, voice assistant), the text consists of several steps <b>conveyor</b> Each step has a separate algorithm:</p>
+  <h3>Text processing pipeline</h3>
+  <p>In professional systems (search, translation, voice assistants), text passes through a <b>pipeline</b> of several stages. Each stage is a separate algorithm:</p>
   <figure class="fig">
-    <svg viewBox="0 0 700 130" role="img" aria-label="Conveyor for text processing">
+    <svg viewBox="0 0 700 130" role="img" aria-label="Text processing pipeline">
       <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#FFEC27"/></marker></defs>
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
-        <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">This is the text</text><text x="65" y="76" fill="#80808F" font-size="10">"Uzbek language!" was launched.</text>
-        <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">CLEANING</text><text x="205" y="76" fill="#80808F" font-size="10">characters, space</text>
-        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"Uzbek language"</text>
+        <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">RAW TEXT</text><text x="65" y="76" fill="#80808F" font-size="10">"O'zbek  tili!"</text>
+        <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">CLEANING</text><text x="205" y="76" fill="#80808F" font-size="10">characters, whitespace</text>
+        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
         <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
-        <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">ANALYSIS</text><text x="640" y="76" fill="#80808F" font-size="10">search, count</text>
+        <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">ANALYSIS</text><text x="640" y="76" fill="#80808F" font-size="10">search, counting</text>
         <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
-        <text x="350" y="118" fill="#80808F" font-size="11">a linear transition with each step O ((n)</text>
+        <text x="350" y="118" fill="#80808F" font-size="11">each stage is a linear O(n) pass</text>
       </g>
     </svg>
-    <figcaption><b>Figure 13.2 is shown below.</b> Text processing conveyor: from raw text to analysis</figcaption>
+    <figcaption><b>Figure 13.2.</b> Text processing pipeline: from raw text to analysis</figcaption>
   </figure>
 
-  <h3>Basic row actions in Python and their cost</h3>
-  <div class="table-wrap"><div class="cap">Table 13.2 - Line actions and time complexity (n line length)</div>
+  <h3>Basic string operations in Python and their cost</h3>
+  <div class="table-wrap"><div class="cap">Table 13.2. String operations and time complexity (n is the string length)</div>
   <table><thead><tr><th>Operation</th><th>Example</th><th>Result</th><th>Complexity</th></tr></thead><tbody>
     <tr><td>length</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>O ((1))</td></tr>
     <tr><td>index</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>O ((1))</td></tr>
-    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O ((k) k characters are copied</td></tr>
+    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k) — k characters are copied</td></tr>
     <tr><td>lowercase</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>O (n)</td></tr>
     <tr><td>splitting</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>O (n)</td></tr>
-    <tr><td>joining</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O (total length)</td></tr>
+    <tr><td>joining</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O(total length)</td></tr>
     <tr><td>replacing</td><td><code>s.replace("'", "‘")</code></td><td>newline</td><td>O (n)</td></tr>
-    <tr><td>searching</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>index / True</td><td>O ((n·m) in the worst case*</td></tr>
+    <tr><td>searching</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>index / True</td><td>O(n·m) in the worst case*</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Warning: rows are fixed</span><p>Row in Python <b>constant</b> (immutable) is <code>s[0] = "K"</code> It returns an error. <code>s = s + b</code> and practice <b>new row</b> The correct path is to add chunks into the list and then add them once at the end of the cycle. <code>"".join(royxat)</code> (That ' s what we did in the normalizer above).</p></div>
-  <p><small>* The CPython <code>find</code> and <code>in</code> And it's really a very fast algorithm, because it actually uses an optimized algorithm that is a mixture of Boyer-Moore and other ideas.</small></p>
+  <div class="callout warn"><span class="ct">Note: strings are immutable</span><p>In Python a string is <b>immutable</b>: <code>s[0] = "K"</code> raises an error. Every <code>s = s + b</code> operation creates a <b>new string</b> and copies the old one in full. Appending n times inside a loop can lead to O(n²). The right way is to collect the pieces in a list and call <code>"".join(royxat)</code> once at the end (that is exactly what we did in the normalizer above).</p></div>
+  <p><small>* CPython’s <code>find</code> and <code>in</code> operations actually use an optimized algorithm that mixes Boyer–Moore with other ideas, so in practice they run much faster.</small></p>
 
   <div class="w-tf" data-title="Quick check: Topic 13.1"><script type="application/json">
   [{"s":"<code>len(\"o‘g‘il\")</code> natijasi 4 ga teng.","a":false,"e":"Each apostrophe is a separate character: o, ʻ, g, ʻ, i, l 6 characters."},
@@ -791,13 +791,13 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
   </script></div>
 </section>
 
-<section class="sec" data-toc="Search for a character, word or string" data-sub="Topic 13.2">
-  <h2>Algorithms for searching characters, words and lines in text</h2>
-  <p class="lead-p">There are three levels of search: <b>the sign</b> (How many q are there in the text?), <b>the word</b> (Is there a word for book?) and <b>part of row</b> The simplest algorithm for each of these is to read from beginning to end, one time. <b>linear transition</b>.</p>
+<section class="sec" data-toc="Searching for characters, words and strings" data-sub="Topic 13.2">
+  <h2>Algorithms for searching a text for characters, words and strings</h2>
+  <p class="lead-p">Search has three levels: a <b>character</b> (how many letters «q» are in the text?), a <b>word</b> (does the sentence contain the word «kitob»?) and a <b>substring</b> (where does «lar» occur in the text?). For each of them the simplest algorithm is to read the text once from start to end, that is, a <b>linear scan</b>.</p>
 
-  <h3>1 . Frequency of character search and letters</h3>
-  <p>In cryptography, automatic language detection, and keyboard design, letter frequencies are very important. For example, the letters q and x occur much more often in Uzbek than they do in English. These characters allow a program to predict the text language. <b>sh, ch, o, g</b> written with two characters <b>one letter</b>. A simple character count will split them in half. <b>to letters</b> (in graphemes) is:</p>
-  <div class="w-py" id="py-3" data-title="Counting Uzbek characters" data-trace data-desc="How many letters sh are there in the word shk? A simple counting symbol says 2 s and 2 h, and the correct answer is 2 sh. Watch how the i pointer jumps with .">
+  <h3>1. Finding characters and letter frequencies</h3>
+  <p>Letter frequencies are very important in cryptography, automatic language detection and keyboard design. For example, the letters «q» and «x» are far more common in Uzbek than in English, so a program can guess the language of a text from such characters. But in the Uzbek alphabet <b>sh, ch, o‘, g‘</b> are each <b>a single letter</b> written with two characters. Plain character counting splits them in two. So we first break the text into <b>letters</b> (graphemes):</p>
+  <div class="w-py" id="py-3" data-title="Counting Uzbek letters" data-trace data-desc="How many letters «sh» are in the word «shoshqaloq»? Plain character counting says 2 «s» and 2 «h», but the correct answer is 2 «sh». Use 👣 to watch how the index i jumps.">
   <script type="text/plain" class="kod">
 QOSHALOQ = ["sh", "ch", "o‘", "g‘"]
 
@@ -818,20 +818,20 @@ h = harflarga_ajrat("shoshqaloq")
 print(h)
 print("sh soni:", h.count("sh"), "| harflar soni:", len(h))
   </script></div>
-  <div class="callout info"><span class="ct">Did you know?</span><p>Sometimes s and h are actually separate letters: <b>Isaac is</b>, <b>and associate</b>The spelling rule is to put a hyphen between them, , which tells the algorithm that is not sh.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>Sometimes «s» and «h» really are separate letters: <b>Is’hoq</b>, <b>as’hob</b>. By the spelling rules, a tutuq belgisi (’) is placed between them in such cases, and this very mark tells the algorithm that «this is not sh».</p></div>
 
-  <h3>2.Word search: not a line, but the whole word!</h3>
-  <p>The word ot (animal) <code>"ot" in matn</code> And if you look at it with,<b>horse</b>a,<b>horse</b>ash, s<b>horse</b>and b<b>horse</b>It's also the ot inside words like ir. <b>part of row</b> the search. <b>The Word</b> To do this, we first split the text into tokens and then set each token to <b>fully</b> should be compared:</p>
+  <h3>2. Finding a word: the whole word, not a substring!</h3>
+  <p>If you search for the word «ot» (horse) with <code>"ot" in matn</code>, you will also find the «ot» inside words such as «<b>ot</b>a», «<b>ot</b>ash», «s<b>ot</b>ib» and «b<b>ot</b>ir». That is a <b>substring</b> search. For a <b>word</b> search, you first split the text into tokens and then compare each token with the pattern <b>in full</b>:</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Line of Partition</h4><pre class="code">matn = <span class="ts">"otam ot sotib oldi"</span>
-<span class="tb">print</span>(matn.count(<span class="ts">"ot"</span>))   <span class="tc"># 3 — noto‘g‘ri!</span></pre><p style="margin:0">«<b>horse</b>am,<b>horse</b>, s<b>horse</b>The three of them were numbered ib .</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Full word</h4><pre class="code">tokenlar = matn.split()
-<span class="tb">print</span>(tokenlar.count(<span class="ts">"ot"</span>))  <span class="tc"># 1 — to‘g‘ri</span></pre><p style="margin:0">Only the ot token is counted.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Substring</h4><pre class="code">matn = <span class="ts">"otam ot sotib oldi"</span>
+<span class="tb">print</span>(matn.count(<span class="ts">"ot"</span>))   <span class="tc"># 3 — noto‘g‘ri!</span></pre><p style="margin:0">«<b>ot</b>am», «<b>ot</b>», «s<b>ot</b>ib» — all three were counted.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Whole word</h4><pre class="code">tokenlar = matn.split()
+<span class="tb">print</span>(tokenlar.count(<span class="ts">"ot"</span>))  <span class="tc"># 1 — to‘g‘ri</span></pre><p style="margin:0">Only the exact token «ot» is counted.</p></div>
   </div>
 
-  <h3>3 . Reverse index is the heart of search engines</h3>
-  <p>Google or Telegram doesn't just memorize all of your text every time -- that would be too slow. <b>reverse index of</b> (inverted index) is constructed: a list of documents (or positions) for each word in which it occurs. Building an index takes O{\displaystyle O} times, and every subsequent query is one reference from the dictionary on average O{\displaystyle O{\\displaystyle O} 1) (the hash table in paper 10!).</p>
-  <div class="w-py" id="py-4" data-title="Mini search engine" data-desc="For 3 documents, the reverse index is constructed. Try changing the query: book, indian, university.">
+  <h3>3. The inverted index — the heart of search engines</h3>
+  <p>Google or Telegram does not reread all texts from scratch every time: that would be far too slow. Instead, an <b>inverted index</b> is built in advance: for each word, a list of the documents (or positions) where it occurs. Building the index takes O(N) time once, and every later query is a single dictionary lookup — O(1) on average (the hash table from Lecture 10!).</p>
+  <div class="w-py" id="py-4" data-title="Mini search system" data-desc="An inverted index is built for 3 «documents». Try changing the query: «kitob», «andijon», «universitet».">
   <script type="text/plain" class="kod">
 hujjatlar = [
     "Andijon davlat universiteti talabalari kitob o‘qiydi",
@@ -847,43 +847,43 @@ for soz in ["kitob", "andijon", "universitet"]:
     print(f"{soz:12} → hujjatlar: {sorted(indeks.get(soz, []))}")
 print("Indeksdagi so‘zlar soni:", len(indeks))
   </script></div>
-  <p>Note: "university" is not found because the text contains "university". <b>to trigger</b> This is what we're going to talk about in the 14th and 15th lectures.</p>
+  <p>Note that «universitet» was not found, because the text contains «universiteti». Search engines solve this problem by <b>reducing words to their stem</b> (stemming) — we will study this in Lectures 14 and 15.</p>
 
-  <h3>4. search for a subroutine: find, index, count</h3>
-  <div class="table-wrap"><div class="cap">Table 13.3 Python search methods</div>
-  <table><thead><tr><th>Method</th><th>What it returns</th><th>Not found</th></tr></thead><tbody>
+  <h3>4. Finding substrings: find, index, count</h3>
+  <div class="table-wrap"><div class="cap">Table 13.3. Python search methods</div>
+  <table><thead><tr><th>Method</th><th>What it returns</th><th>If not found</th></tr></thead><tbody>
     <tr><td><code>P in T</code></td><td><code>True</code> / <code>False</code></td><td><code>False</code></td></tr>
-    <tr><td><code>T.find(P)</code></td><td>index of first meeting</td><td><code>-1</code></td></tr>
-    <tr><td><code>T.find(P, start)</code></td><td><code>start</code> first index after</td><td><code>-1</code></td></tr>
-    <tr><td><code>T.rfind(P)</code></td><td>index of the last meeting</td><td><code>-1</code></td></tr>
-    <tr><td><code>T.index(P)</code></td><td>first index</td><td><b>ValueError is</b> the error</td></tr>
-    <tr><td><code>T.count(P)</code></td><td><b>not overlapping</b> number of meetings</td><td><code>0</code></td></tr>
+    <tr><td><code>T.find(P)</code></td><td>index of the first occurrence</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.find(P, start)</code></td><td>first index from <code>start</code> onwards</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.rfind(P)</code></td><td>index of the last occurrence</td><td><code>-1</code></td></tr>
+    <tr><td><code>T.index(P)</code></td><td>first index</td><td><b>ValueError</b> exception</td></tr>
+    <tr><td><code>T.count(P)</code></td><td>number of <b>non-overlapping</b> occurrences</td><td><code>0</code></td></tr>
   </tbody></table></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
   [{"t":"Ustma-ust uchrashuvlar","task":"<p>Pastdagi laboratoriyada yozing: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"Nima chiqadi?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"ana occurs in the 0th and 2nd positions, but they overlap. <code>count</code> It's going to continue searching after it finds the piece, so it counts only 1.","more":"A default search algorithm is required to find all (top-down) encounters next topic."},
    {"t":"find and start","task":"<p>Yozing: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"The search starts at index 1, skips book in position 0, and the next one is at index 9."},
    {"t":"Katta-kichik harf","task":"<p>Yozing: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","Error"],"a":1},"result":"<code>-1</code>","why":"Qidiruv harf registriga sezgir. Avval ikkalasini <code>lower()</code> qilish kerak."}]
   </script></div>
-  <div class="w-py" id="py-5" data-title="Lab" data-rows="5" data-desc="Perform the above tests here.">
+  <div class="w-py" id="py-5" data-title="Lab" data-rows="5" data-desc="Run the experiments above right here.">
   <script type="text/plain" class="kod">
 print("ananas".count("ana"))
   </script></div>
 </section>
 
-<section class="sec" data-toc="Search by default" data-sub="Topic 13.3">
-  <h2>Default search algorithms and their applications</h2>
-  <p class="lead-p"><b>The problem:</b> length <i>and n</i> T and length of text <i>and m</i> given the default P (<i>m ≤ n</i>) in T of P <b>all of them</b> This is one of the most famous problems in computer science: dozens of algorithms have been created for it.</p>
+<section class="sec" data-toc="Pattern matching" data-sub="Topic 13.3">
+  <h2>Pattern-matching search algorithms and their applications</h2>
+  <p class="lead-p"><b>Problem:</b> given a text T of length <i>n</i> and a pattern P of length <i>m</i> (<i>m ≤ n</i>), find <b>all</b> positions where P occurs in T. This is one of the most famous problems in computer science, and dozens of algorithms have been created for it. We will study the ideas behind four of them.</p>
 
-  <h3>1. naive algorithm (totally selective)</h3>
-  <p>The most natural approach is to set the default at 0, 1, 2, ... and then compare them from left to right, stopping at the first character that doesn't match, and setting the default. <b>one</b> We're going to pull it into position.</p>
+  <h3>1. The naive algorithm (brute force)</h3>
+  <p>The most natural method: place the pattern at position 0, 1, 2, … of the text and compare characters from left to right. At the first mismatch we stop and shift the pattern by <b>one</b> position.</p>
   <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">ALGORITM</span> NaivQidiruv(T, P)
   n ← |T|;  m ← |P|
   <span class="tk">UCHUN</span> s ← 0 <span class="tk">DAN</span> n − m <span class="tk">GACHA</span>:
       j ← 0
       <span class="tk">TOKI</span> j &lt; m <span class="tk">VA</span> T[s + j] = P[j]:  j ← j + 1
       <span class="tk">AGAR</span> j = m <span class="tk">BO‘LSA</span>: s ni natijaga qo‘sh</pre>
-  <p><b>The complexity.</b> The outer cycle rotates (n − m + 1) times, and the inner cycle rotates at most m times → worst case <b>O (((n − m + 1) · m) ≈ O (((n·m)</b>A bad case example: T = aaaaaaaab, P = aaab matches almost the entire default at each position. In normal texts, however, mismatch is detected quickly and the algorithm runs nearly linearly.</p>
-  <div class="w-py" id="py-6" data-title="Naive search + comparison calculator" data-trace data-desc="Change the text and background. aaaaaaaab and aaab to see how many comparisons increase.">
+  <p><b>Complexity.</b> The outer loop runs (n − m + 1) times and the inner loop at most m times → in the worst case <b>O((n − m + 1)·m) ≈ O(n·m)</b>. A worst-case example: T = «aaaaaaaaab», P = «aaab» — almost the whole pattern is compared at every position. In ordinary texts, however, mismatches are found quickly and the algorithm runs in almost linear time.</p>
+  <div class="w-py" id="py-6" data-title="Naive search + comparison counter" data-trace data-desc="Change the text and the pattern. Try «aaaaaaaaab» and «aaab» and see how sharply the number of comparisons grows.">
   <script type="text/plain" class="kod">
 def naiv(T, P):
     n, m = len(T), len(P)
@@ -902,17 +902,17 @@ def naiv(T, P):
 print(naiv("banan, ananas", "ana"))
   </script></div>
 
-  <h3>KMP algorithm: the art of not going backwards</h3>
-  <p>A naive algorithm takes the default one step further in incompatibility. <b>re-compare characters that have already been compared</b> Knuth, Morris and Pratt (1977) found that if we take the first <i>and q</i> If we know that the sign matches, then it means that in the text <i>and q</i> the sign ta <b>we know</b> Now we just have to figure out how far you can push the bar. <b>from the default</b> And we can calculate that in advance.</p>
-  <div class="callout def"><span class="ct">Prefixed function</span><p><b>π[i] is</b> of row P[0..i] <b>both prefix and suffix</b> the length of the longest characteristic part (shorter than the entire line). The default is to delete a match when there's a mismatch, so that the suffix for the matching part now takes the place of the prefix.</p></div>
-  <div class="table-wrap"><div class="cap">Table 13.4 . π-table for the pineapple formula</div>
+  <h3>2. The KMP algorithm: the art of never going back</h3>
+  <p>On a mismatch the naive algorithm shifts the pattern by one step and compares <b>already compared characters all over again</b>. Knuth, Morris and Pratt (1977) noticed this: if we know that the first <i>q</i> characters of P matched, then we <b>know</b> those <i>q</i> characters of the text — they equal P[0..q−1]! So how far the pattern can be shifted can be computed in advance from <b>the pattern itself</b> alone.</p>
+  <div class="callout def"><span class="ct">Prefix function</span><p><b>π[i]</b> is the length of the longest proper part (shorter than the whole string) of P[0..i] that is <b>both its prefix and its suffix</b>. When a mismatch occurs, the pattern is shifted so that the suffix of the matched part now sits where the prefix is.</p></div>
+  <div class="table-wrap"><div class="cap">Table 13.4. The π table for the pattern «ananas»</div>
   <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
-    <tr><td>P[i] is</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
-    <tr><td>P[0..i] is</td><td>a</td><td>an</td><td><b>and</b>and n<b>and</b></td><td><b>second</b><b>second</b></td><td><b>mother</b>and n<b>and</b>…</td><td>ananas</td></tr>
-    <tr><td>π[i] is</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
+    <tr><td>P[i]</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
+    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>and</b>and n<b>and</b></td><td><b>second</b><b>second</b></td><td><b>mother</b>and n<b>and</b>…</td><td>ananas</td></tr>
+    <tr><td>π[i]</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
   </tbody></table></div>
-  <p>For example, π[4] = 3: anana has ana at both the beginning and end of the line. If there is a corresponding anana in the text that replaces s on the 6th digit, we can move the index so that the prefix ana falls over the last ana in the text and compare <b>from the same place in the text</b> The text index never goes backwards, so the complexity <b>O ((n + m)</b>.</p>
-  <div class="w-py" id="py-7" data-title="Prefix-function and KMP" data-desc="First, it's a π-table, then search. Change the default to dada, lola or abab and see how pi changes.">
+  <p>For example, π[4] = 3: in the string «anana», «ana» stands both at the beginning and at the end. If «anana» has matched in the text and the 6th character turns out to be some other letter instead of «s», we shift the pattern so that the prefix «ana» lands on the last «ana» of the text — and continue comparing <b>from that same place in the text</b>. The text pointer never moves back, so the complexity is <b>O(n + m)</b>.</p>
+  <div class="w-py" id="py-7" data-title="Prefix function and KMP" data-desc="First the π table is computed, then the search runs. Change the pattern to «dada», «lola» or «abab» and see how π changes.">
   <script type="text/plain" class="kod">
 def prefiks_funksiya(P):
     pi = [0] * len(P)
@@ -942,23 +942,23 @@ print("π =", prefiks_funksiya(P))
 print("Topildi:", kmp("banan, ananas va anananas", P))
   </script></div>
 
-  <h3>3.BoyerMooreHorspool: look to the right, jump far</h3>
-  <p>Boyer and Moore (1977) did the opposite: using a standard text to represent characters. <b>right to left</b> Horspool (1980) simplified the idea: if there's a mismatch, the text should have the default <b>to the sign under the last character</b> and pre-arranged <b>moving table</b> So we're going to draw the default.</p>
+  <h3>3. Boyer–Moore–Horspool: look from the right, jump far</h3>
+  <p>Boyer and Moore (1977) went the other way: we place the pattern over the text and compare characters <b>from right to left</b>. Horspool (1980) simplified the idea: on a mismatch, we look at the <b>text character under the last character of the pattern</b> and shift the pattern according to a precomputed <b>shift table</b>.</p>
   <ul>
-    <li>If that character doesn ' t exist by default at all default <b>whole length m ga</b> can be pushed (there will be no compatibility with it).</li>
-    <li>If there is a , the character on the far right (except for the last one) in the pattern will be erased so that it falls underneath the character in the text.</li>
+    <li>If that character does not occur in the pattern at all, the pattern can be shifted by <b>its full length m</b> (no match involving that character is possible).</li>
+    <li>If it does occur, the pattern is shifted so that the rightmost such character in the pattern (excluding the last one) lands under that character of the text.</li>
   </ul>
-  <div class="table-wrap"><div class="cap">Table 13.5 . Horspool shift table for ananas (m = 6)</div>
-  <table><thead><tr><th>Symptom</th><th>a</th><th>n</th><th>any other (s, b, space...)</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 13.5. Horspool shift table for «ananas» (m = 6)</div>
+  <table><thead><tr><th>Symptom</th><th>a</th><th>n</th><th>any other (s, b, space…)</th></tr></thead><tbody>
     <tr><td>Shift</td><td>1</td><td>2</td><td>6</td></tr>
   </tbody></table></div>
-  <p>In natural language text, the alphabet is large (about 30 letters + characters in English), so it's often possible to skip the default by a full m. <b>regardless of each character</b> average <i>n / m</i> In the long run, it's one of the fastest practical algorithms; tools like GNU grep are based on ideas from the Boyer-Moore family.</p>
+  <p>In natural-language text the alphabet is large (about 30 letters plus symbols in Uzbek), so the pattern can often jump the full m positions. As a result the algorithm <b>does not even look at every character</b> of the text — on average close to <i>n/m</i> comparisons! With long patterns it is one of the fastest practical algorithms; tools such as GNU grep rely on ideas from the Boyer–Moore family.</p>
 
-  <h3>4. RabinKarp: the default fingerprint</h3>
+  <h3>4. Rabin–Karp: the “fingerprint” of a pattern</h3>
   <p>Rabin–Karp (1987) compares not characters but <b>hashes</b>. The hash of the pattern is computed once; a “window” of length m slides along the text, and its hash is updated in O(1) by the <b>rolling hash</b> method: the contribution of the character leaving on the left is subtracted and that of the character entering on the right is added. Characters are checked only if the hashes are equal (because different strings may happen to have equal hashes — a <b>collision</b>). O(n + m) on average. Its biggest advantage is searching for <b>thousands of patterns at once</b>: just put all the pattern hashes into a set and look up each window hash in it. Anti-plagiarism systems use exactly this idea.</p>
 
-  <h3>Arena: the battle of algorithms</h3>
-  <p>Now let's see all three algorithms in action. <b>▶ Step by step</b> or <b>Car or truck</b> The green cell matched match, the red did not match, and the yellow found a match. <b>The Race</b> The button compares the number of matches between the three algorithms.</p>
+  <h3>Arena: battle of the algorithms</h3>
+  <p>Now see all three algorithms with your own eyes. Enter a text and a pattern, choose an algorithm and press the <b>▶ Step</b> or <b>⏩ Auto</b> button. A green cell is a successful comparison, red is a mismatch, yellow is a found occurrence. The <b>🏁 Race</b> button compares the number of comparisons made by the three algorithms.</p>
   <div class="card" id="m13-arena">
     <style>
       #m13-arena .m13-in{display:grid;grid-template-columns:1fr 160px 150px;gap:8px;margin-bottom:10px}
@@ -983,21 +983,21 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
       #m13-arena .m13-bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,#FFEC27 0 8px,#C9B800 8px 10px);transition:width .6s steps(12)}
       #m13-arena .m13-bar b{width:96px;flex:none}
     </style>
-    <h4 style="margin-top:0">PATTERN ARENA The default search game</h4>
+    <h4 style="margin-top:0">👾 PATTERN ARENA — the pattern search game</h4>
     <div class="m13-in">
       <input class="m13-t" value="banan, ananas va anananas" aria-label="Text">
       <input class="m13-p" value="ananas" aria-label="Template">
-      <select class="m13-alg" aria-label="Algorithm"><option value="naiv">Naive and naive</option><option value="kmp">KMP</option><option value="bmh">Horspool</option></select>
+      <select class="m13-alg" aria-label="Algorithm"><option value="naiv">Naive</option><option value="kmp">KMP</option><option value="bmh">Horspool</option></select>
     </div>
     <div class="m13-board"><div class="m13-row m13-ix"></div><div class="m13-row m13-tr"></div><div class="m13-row m13-pr"></div></div>
-    <div class="m13-hud"><span class="m13-cmp">CMP 000</span><span class="m13-sh b">SHIFT 00 is</span><span class="m13-fd g">The Foundation -</span></div>
-    <div class="m13-msg">Ready. ▶ Click on the next button.</div>
+    <div class="m13-hud"><span class="m13-cmp">CMP 000</span><span class="m13-sh b">SHIFT 00</span><span class="m13-fd g">FOUND -</span></div>
+    <div class="m13-msg">Ready. Press the ▶ Step button.</div>
     <div class="row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
       <button class="btn sm primary m13-step" type="button">▶ Step</button>
       <button class="btn sm m13-auto" type="button">⏩ Avto</button>
       <button class="btn sm m13-end" type="button">⏭ To the end</button>
       <button class="btn sm m13-reset" type="button">⟲ Again</button>
-      <button class="btn sm m13-racebtn" type="button">The Race</button>
+      <button class="btn sm m13-racebtn" type="button">🏁 Race</button>
     </div>
     <div class="m13-race"></div>
   </div>
@@ -1069,24 +1069,24 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
   })();
   </script>
 
-  <div class="table-wrap"><div class="cap">Table 13.6: Comparison of the standard search algorithms</div>
-  <table><thead><tr><th>Algorithm</th><th>Pre-processing</th><th>Search (worst)</th><th>Search (usually)</th><th>When to choose it</th></tr></thead><tbody>
-    <tr><td>Naive and naive</td><td>no</td><td>O(n·m)</td><td>≈ O (n)</td><td>short text and default, need to write fast</td></tr>
-    <tr><td>KMP</td><td>O ((m) π-table</td><td>O(n + m)</td><td>O(n + m)</td><td>guaranteed speed, stream text, repeated defaults</td></tr>
-    <tr><td>Boyer to Moore to Horspool</td><td>O ((m + █) moving table</td><td>O(n·m)</td><td>≈ O (n/m)</td><td>long default, large alphabet (natural language)</td></tr>
-    <tr><td>Rabin–Karp</td><td>O ((m) hash</td><td>O(n·m)</td><td>O(n + m)</td><td>multiple default, plagiarism search at the same time</td></tr>
+  <div class="table-wrap"><div class="cap">Table 13.6. Comparison of pattern search algorithms</div>
+  <table><thead><tr><th>Algorithm</th><th>Preprocessing</th><th>Search (worst case)</th><th>Search (typical)</th><th>When to choose it</th></tr></thead><tbody>
+    <tr><td>Naive</td><td>no</td><td>O(n·m)</td><td>≈ O (n)</td><td>short text and pattern, code needed quickly</td></tr>
+    <tr><td>KMP</td><td>O(m) — π table</td><td>O(n + m)</td><td>O(n + m)</td><td>guaranteed speed, stream text, repetitive patterns</td></tr>
+    <tr><td>Boyer–Moore–Horspool</td><td>O(m + |Σ|) — shift table</td><td>O(n·m)</td><td>≈ O(n/m)</td><td>long pattern, large alphabet (natural language)</td></tr>
+    <tr><td>Rabin–Karp</td><td>O(m) — hash</td><td>O(n·m)</td><td>O(n + m)</td><td>many patterns at once, plagiarism detection</td></tr>
   </tbody></table></div>
 
   <h3>Application</h3>
   <div class="hayot">
-    <div><span class="e">🔎</span><b>Ctrl+F and Search</b>Browser, Word, Telegram Finding the word on the page.</div>
-    <div><span class="e">📚</span><b>Antiplagiarism is</b>Search for the same pieces of text (n-grams) with RabinKarp.</div>
-    <div><span class="e">🛡</span><b>Anti-virus is</b>Searching for virus signatures (byte sizes) within a file.</div>
-    <div><span class="e">🧬</span><b>and Bioinformatics</b>Finding the gene sequence from a DNA strand (alphabet A, C, G, T).</div>
-    <div><span class="e">🗂</span><b>Vocabulary and corpus</b>Remove from the corpus all sentences (concordance) in which a phrase is involved.</div>
-    <div><span class="e">🚫</span><b>Moderated</b>Chatbots look for a list of offensive words in messages.</div>
+    <div><span class="e">🔎</span><b>Ctrl+F and search</b>Browser, Word, Telegram — finding a word on a page.</div>
+    <div><span class="e">📚</span><b>Plagiarism detection</b>Finding identical fragments (n-grams) in texts using the Rabin–Karp idea.</div>
+    <div><span class="e">🛡</span><b>Antivirus</b>Searching a file for virus “signatures” (byte patterns).</div>
+    <div><span class="e">🧬</span><b>Bioinformatics</b>Finding a gene sequence in a DNA strand (alphabet A, C, G, T).</div>
+    <div><span class="e">🗂</span><b>Dictionaries and corpora</b>Extracting from a corpus all sentences that contain a given phrase (a concordance).</div>
+    <div><span class="e">🚫</span><b>Moderation</b>Chat bots search messages for words from a list of insults.</div>
   </div>
-  <div class="w-match" data-title="Algorithm and its idea"><script type="application/json">
+  <div class="w-match" data-title="The algorithm and its idea"><script type="application/json">
   [["Naiv","compare the default from left to right at each position and move by 1"],["KMP","not going backwards in the text with a prefix-function"],["Horspool","Compare from the right and jump over the last character"],["Rabin–Karp","comparison of pop-up hashes"],["Teskari indeks","Pre-compile the list of documents for each word"]]
   </script></div>
 </section>
@@ -1094,14 +1094,14 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>for s in range(n - m):</code></td><td>last position not checked: ma cannot be found in the text of ma</td><td><code>range(n - m + 1)</code></td></tr>
-    <tr><td>search without normalizing</td><td>O'zbek, o'zbek and o'zbek ?? are three different words.</td><td>before <code>lower()</code> + combining apostrophes</td></tr>
-    <tr><td><code>matn.count("ot")</code> for word count</td><td>output, also counted as selling</td><td>Counting by whole word, divided by tokens</td></tr>
-    <tr><td><code>count</code> Counting of overlapping meetings with</td><td>ananas da ana 1 (actually 2)</td><td>algorithm that checks each position</td></tr>
-    <tr><td>After being found in KMP <code>q = 0</code></td><td>the overlapping meetings will disappear</td><td><code>q = pi[q - 1]</code></td></tr>
-    <tr><td>Within a cycle <code>s = s + belgi</code></td><td>O(n2) in large text , slow</td><td>He gathered a census, <code>"".join()</code></td></tr>
+    <tr><td><code>for s in range(n - m):</code></td><td>the last position is not checked: «ma» is not found in the text «olma»</td><td><code>range(n - m + 1)</code></td></tr>
+    <tr><td>searching without normalization</td><td>«O‘zbek», «o'zbek», «oʻzbek» remain three different words</td><td>first <code>lower()</code> + unify apostrophes</td></tr>
+    <tr><td><code>matn.count("ot")</code> to count a word</td><td>«otam» and «sotib» are counted too</td><td>split into tokens and count whole words</td></tr>
+    <tr><td>counting overlapping occurrences with <code>count</code></td><td>1 «ana» in «ananas» (there are actually 2)</td><td>an algorithm that checks every position</td></tr>
+    <tr><td><code>q = 0</code> after a match in KMP</td><td>overlapping occurrences are lost</td><td><code>q = pi[q - 1]</code></td></tr>
+    <tr><td><code>s = s + belgi</code> inside a loop</td><td>O(n²) on large text, slow</td><td>collect into a list and use <code>"".join()</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-8" data-bug data-title="Bug hunt : all appointments" data-desc="The function should output all of the default (including top-to-bottom) meeting positions with blank space; if not, none. In two rows, text and default are entered. There are 3 errors in the program." data-stdin="ananas\nana">
+  <div class="w-py" id="py-8" data-bug data-title="Bug hunt 🐞: all occurrences" data-desc="The function must print all positions where the pattern occurs (including overlapping ones), separated by spaces; if there are none, «yo‘q». The text and the pattern are entered on two lines. The program has 3 bugs." data-stdin="ananas\nana">
   <script type="text/plain" class="kod">
 T = input()
 P = input()
@@ -1123,10 +1123,10 @@ print(*topildi) if topildi else print("yo‘q")
   </script></div>
 </section>
 
-<section class="sec" data-toc="Code assignments" data-sub="Practice">
-  <h2>Code assignments</h2>
-  <p class="lead-p">Write down each assignment and <b>Checking</b> and click the button. <code>input()</code> Use the word "invitation" without the invitation text.</p>
-  <div class="w-py" id="py-9" data-title="1. Uzbek search" data-desc="Enter a single line of text. Normalize the apostrophes (' ʻ ʻ ʻ ʼ) in it and find out how many times the Uzbek subline appears (regardless of capitalization)." data-stdin="O'zbek tili — oʻzbek xalqining tili. O`ZBEK!">
+<section class="sec" data-toc="Coding tasks" data-sub="Practice">
+  <h2>Coding tasks</h2>
+  <p class="lead-p">Write each task and press the <b>🧪 Check</b> button. Use <code>input()</code> without a prompt text.</p>
+  <div class="w-py" id="py-9" data-title="1. Searching for «o‘zbek»" data-desc="One line of text is entered. Normalize the apostrophes in it (' ` ‘ ’ ʻ ʼ) and print how many times the substring «o‘zbek» occurs (ignoring case)." data-stdin="O'zbek tili — oʻzbek xalqining tili. O`ZBEK!">
   <script type="text/plain" class="kod">
 matn = input()
 # apostroflarni ‘ ga almashtiring, lower() qiling va sanang
@@ -1138,7 +1138,7 @@ for a in "'`’ʻʼ":
     matn = matn.replace(a, "‘")
 print(matn.count("o‘zbek"))
   </script></div>
-  <div class="w-py" id="py-10" data-title="2 . Naive search: number of comparisons" data-desc="Enter text and a default. Use the naive algorithm to find all positions, and output two lines: Positions: ... (with spaces; if not found -) and Comparisons: K (each character comparison is counted, paused for incompatibility)." data-stdin="aaaab\naab">
+  <div class="w-py" id="py-10" data-title="2. Naive search: number of comparisons" data-desc="The text and the pattern are entered. Find all positions with the naive algorithm and print two lines: «Pozitsiyalar: …» (separated by spaces; «-» if none) and «Taqqoslashlar: K» (every character comparison is counted; stop at a mismatch)." data-stdin="aaaab\naab">
   <script type="text/plain" class="kod">
 T = input()
 P = input()
@@ -1160,7 +1160,7 @@ for s in range(len(T) - len(P) + 1):
 print("Pozitsiyalar:", " ".join(poz) if poz else "-")
 print("Taqqoslashlar:", k)
   </script></div>
-  <div class="w-py" id="py-11" data-title="3 . Prefix-function is" data-desc="It's the default, and you can divide its π-table by a space." data-stdin="ananas">
+  <div class="w-py" id="py-11" data-title="3. Prefix function" data-desc="A pattern is entered. Print its π table separated by spaces." data-stdin="ananas">
   <script type="text/plain" class="kod">
 P = input()
   </script>
@@ -1182,16 +1182,16 @@ print(*pi)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>String is a sequence of indexed characters; unchanged in Python.</li>
-    <li>English text: apostrophe at least 5 different → before search <b>and normalization</b> (lower + apostrophes + spaces)</li>
+    <li>A string is an indexed sequence of characters; in Python it is immutable. A character is a Unicode code point.</li>
+    <li>Uzbek text: at least 5 kinds of apostrophe → <b>normalize</b> before searching (lower + apostrophes + whitespace).</li>
     <li>Searching for a character/word/substring is a linear pass, O(n); for a word — tokenize and match whole words.</li>
-    <li>Reverse index: word → document; the basis of search engines.</li>
+    <li>Inverted index: word → documents; the basis of search engines.</li>
     <li>Naive O(n·m); KMP O(n + m) — π table; Horspool — from the right, with jumps, usually ≈ n/m; Rabin–Karp — hashing, many patterns.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">💬</span><b>How to search for Telegram</b>Messages are pre-indexed so the search works instantly.</div>
-    <div><span class="e">📝</span><b>Word: Find and replace</b>Default search + create new row</div>
-    <div><span class="e">🎓</span><b>Diploma work</b>The anti-plagiarism system compares your work against thousands of texts in n-grams.</div>
+    <div><span class="e">💬</span><b>Telegram search</b>Messages are indexed in advance, which is why search works in an instant.</div>
+    <div><span class="e">📝</span><b>Word: “Find and Replace”</b>Pattern search + building a new string.</div>
+    <div><span class="e">🎓</span><b>Diploma thesis</b>The plagiarism checker compares your work with thousands of texts by n-grams.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"In the KMP algorithm, a text index is never backward-compatible.","a":true,"e":"In inconsistency, only the default π-table is deleted."},
@@ -1221,25 +1221,25 @@ print(*pi)
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a row? Give an example of the notions of index and slice.</summary><p>The ordered sequence of characters in row .The position of the index character (from 0): <code>"kitob"[0]</code> = k. section line: <code>"kitoblar"[:5]</code> = book .</p></details>
-    <details class="qa"><summary>How does a dot code differ from UTF-8?</summary><p>The code point is the number of a character in the Unicode table (e.g., U+2018). UTF-8 is the way to encode this number as 14 bytes.</p></details>
-    <details class="qa"><summary>Why do we need to normalize the Uzbek text before searching?</summary><p>The apostrophe is written with different characters (' ʻ ʻ ʼ ʼ), the letters are uppercase and lowercase. If not normalized, the same word will be treated as a different line and search/counting error occurs.</p></details>
-    <details class="qa"><summary>What's the difference between a partial line search and a full-word search?</summary><p>A partial line is found anywhere (ot → otam, sotib). Whole-word search breaks the text into tokens and compares each token to its default in full.</p></details>
-    <details class="qa"><summary>How is the inverse index constructed, and why quickly?</summary><p>For each word in a document, the dictionary enters word → document number. Only one reference from the dictionary is made per query (average O(1)).</p></details>
-    <details class="qa"><summary>How does a naive algorithm work, and what is its worst case?</summary><p>The pattern is placed at every position and compared from left to right; on a mismatch it shifts by 1. The worst case is T = «aaa…ab», P = «a…ab»: O(n·m).</p></details>
-    <details class="qa"><summary>What is the prefix-function? Calculate for ananas.</summary><p>π[i] The length of the longest proper part of P[0..i] that is both a prefix and a suffix. Ananas: 0 0 1 2 3 0.</p></details>
-    <details class="qa"><summary>Why is the complexity of CPM O ((n + m)?</summary><p>The π table is built in O(m); during the search the text pointer only moves forward, and the number of times q decreases does not exceed the number of times it increases — O(n) in total.</p></details>
-    <details class="qa"><summary>How can the Horspool algorithm ignore some characters altogether?</summary><p>In a mismatch, if the character under the last cell is not in default, then the default jumps to position m and no comparisons are made.</p></details>
-    <details class="qa"><summary>Name three uses of the standard search algorithm in computational linguistics.</summary><p>Concordance in the corpus, antiplagiarism (matching n-grams), dictionary searching on a spell checker, and finding forbidden words in moderation.</p></details>
+    <details class="qa"><summary>What is a string? Explain the concepts of index and slice with examples.</summary><p>A string is an ordered sequence of characters. An index is the position of a character (from 0): <code>"kitob"[0]</code> = «k». A slice is a substring: <code>"kitoblar"[:5]</code> = «kitob».</p></details>
+    <details class="qa"><summary>What is the difference between a code point and UTF-8?</summary><p>A code point is the number of a character in the Unicode table (for example, U+2018). UTF-8 is a way of encoding that number into 1–4 bytes.</p></details>
+    <details class="qa"><summary>Why should Uzbek text be normalized before searching?</summary><p>The apostrophe is written with different characters (' ‘ ʻ ` ’), and letters may be upper or lower case. Without normalization the same word is treated as different strings, and searching and counting go wrong.</p></details>
+    <details class="qa"><summary>What is the difference between substring search and whole-word search?</summary><p>A substring is found anywhere («ot» → «otam», «sotib»). Whole-word search splits the text into tokens and compares each token with the pattern in full.</p></details>
+    <details class="qa"><summary>How is an inverted index built and why is it fast?</summary><p>For every word of every document, an entry «word → document numbers» is added to a dictionary. A query makes just one dictionary lookup (O(1) on average).</p></details>
+    <details class="qa"><summary>How does the naive algorithm work, and what is its worst case?</summary><p>The pattern is placed at every position and compared from left to right; on a mismatch it shifts by 1. The worst case is T = «aaa…ab», P = «a…ab»: O(n·m).</p></details>
+    <details class="qa"><summary>What is the prefix function? Compute it for «ananas».</summary><p>π[i] is the length of the longest proper part of P[0..i] that is both its prefix and its suffix. «ananas»: 0 0 1 2 3 0.</p></details>
+    <details class="qa"><summary>Why is the complexity of KMP O(n + m)?</summary><p>The π table is built in O(m); during the search the text pointer only moves forward, and the number of times q decreases does not exceed the number of times it increases — O(n) in total.</p></details>
+    <details class="qa"><summary>How does the Horspool algorithm manage not to look at some characters at all?</summary><p>If on a mismatch the character under the last cell is not in the pattern, the pattern jumps m positions, and the characters in between are never compared.</p></details>
+    <details class="qa"><summary>Name 3 applications of pattern search algorithms in computational linguistics.</summary><p>Concordances in a corpus (sentences containing a phrase), plagiarism detection (matching n-grams), dictionary lookup in a spell checker, finding banned words in moderation.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Algorithms for plagiarism detection and text search in search engines</b> Write a Python program of your choice, test it with at least 3 English texts and prepare a short report: algorithm idea, pseudo-code, complexity, test results.</p>
+  <p>Independent study topic from the course syllabus: <b>“Plagiarism detection and text search algorithms in search engines”</b> (6 hours). Write a Python program for your variant, test it on at least 3 Uzbek texts and prepare a short report: the idea of the algorithm, pseudocode, complexity, test results.</p>
   <ol class="num-list">
-    <li>Write a mini antiplagiat that normalizes the two texts and calculates the proportion of 3-grams (three consecutive words) of common word in them.</li>
-    <li>Compare the algorithm of your choice with a naive algorithm by comparison share (number of comparisons).</li>
+    <li>Write a “mini plagiarism checker” that normalizes two texts and computes the share of common word 3-grams (3 consecutive words) in them.</li>
+    <li>Compare the algorithm from your variant with the naive algorithm by their ratio (number of comparisons).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["A naive algorithm: find all the occurrences of a given word in a textbook and match each with its 15 surrounding characters.",
@@ -1257,24 +1257,24 @@ print(*pi)
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The program runs without errors and returns the correct result in all tests</td><td>2</td></tr>
-    <tr><td>The text is normalized (apostrophe, register, space)</td><td>1</td></tr>
-    <tr><td>Pseudocode and complexity value correct</td><td>1</td></tr>
-    <tr><td>Report: test chart, comparison with naive algorithm, and conclusion</td><td>1</td></tr>
+    <tr><td>The program runs without errors and gives correct results on all tests</td><td>2</td></tr>
+    <tr><td>The text is normalized (apostrophes, case, whitespace)</td><td>1</td></tr>
+    <tr><td>The pseudocode and complexity estimate are correct</td><td>1</td></tr>
+    <tr><td>Report: test table, comparison with the naive algorithm, conclusions</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Line by line</b>An indexed, fixed sequence of characters; the character is a Unicode code point.</div>
-    <div><b>Normalizing</b>Mandatory in the English text: registers, apostrophes (' ʻ ʻ ʼ), spaces.</div>
-    <div><b>Conveyor</b>Clean up → normalize → tokenize → analyze.</div>
-    <div><b>Word ≠ part of row</b>Keyword search by token; search engines reverse index.</div>
+    <div><b>String</b>An indexed, immutable sequence of characters; a character is a Unicode code point.</div>
+    <div><b>Normalization</b>Mandatory for Uzbek text: case, apostrophes (' ‘ ʻ `), whitespace.</div>
+    <div><b>Pipeline</b>Cleaning → normalization → tokenization → analysis.</div>
+    <div><b>Word ≠ substring</b>Word search works on tokens; search engines use an inverted index.</div>
     <div><b>Naive</b>Simple, but O(n·m) in the worst case.</div>
     <div><b>KMP</b>π table, no going back in the text, O(n + m).</div>
-    <div><b>Horspool</b>Comparing and jumping from right to left is very fast in natural language.</div>
-    <div><b>The Lord of the Rings</b>The floating hash is for many defaults and antiplagiarism.</div>
+    <div><b>Horspool</b>Right-to-left comparison and jumping — very fast on natural language.</div>
+    <div><b>Rabin–Karp</b>A rolling hash — for many patterns and plagiarism detection.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "alg", "title": "模式匹配。在文本中查找给定的词语和词组", "lead": "Ctrl+F、Google、反抄袭系统、电子词典——它们的核心都是同一个问题：<b>在文本中查找模式</b>。今天你将亲手编写三种算法——朴素查找、<b>KMP</b> 和 <b>Boyer–Moore–Horspool</b>，让它们“赛跑”比较，并在文本中查找整词、词组以及 «kitob*» 这样的通配符模式。", "duration": "2 个学时（80 分钟）", "goals": ["你可以写一个简单的搜索算法来计算对比数.", "您可以使用 KMP 算法来查找所有输入，并将其构建为默认的前函数 （π）.", "你可以创建一个快速移动表，并解释为什么它会运行得更快.", "您可以编写一个全文词，句子和协调 （KWIC） 搜索程序", "能够用动态规划表匹配带 * 和 ? 通配符的模式"], "plan": ["根据默认搜索", "在文本中搜索给定的单词和组合"], "file": "19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "alg", "title": "模式匹配。在文本中查找给定的词语和词组", "lead": "Ctrl+F、Google、反抄袭系统、电子词典——它们的核心都是同一个问题：<b>在文本中查找模式</b>。今天你将亲手编写三种算法——朴素查找、<b>KMP</b> 和 <b>Boyer–Moore–Horspool</b>，让它们“赛跑”比较，并在文本中查找整词、词组以及 «kitob*» 这样的通配符模式。", "duration": "2 个学时（80 分钟）", "goals": ["编写朴素（直接匹配）查找算法并统计比较次数", "为模式串构造前缀函数（π），并用 KMP 算法找出所有匹配位置", "构造 Horspool 移动表，并解释它为何运行速度快", "编写在文本中按全词、词组和语境索引（KWIC）查找的程序", "用动态规划表匹配带 * 和 ? 通配符的模式"], "plan": ["模式匹配", "在文本中查找给定的单词和词组"], "file": "19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你可以写一个简单的搜索算法来计算对比数.</li><li>您可以使用 KMP 算法来查找所有输入，并将其构建为默认的前函数 （π）.</li><li>你可以创建一个快速移动表，并解释为什么它会运行得更快.</li><li>您可以编写一个全文词，句子和协调 （KWIC） 搜索程序</li><li>能够用动态规划表匹配带 * 和 ? 通配符的模式</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>根据默认搜索</li><li>在文本中搜索给定的单词和组合</li></ol></div></div><div class="pyto"><p>评估搜索算法的最诚实的方法 <b>计算对比数</b>时间在计算机上，而对比的数量仅限于算法. 今天我们将每个算法的计算器插入.</p></div></section>
-<div class="hook"><b class="q">如何快速地找到过去的金币？</b><p>在小说中有成千上万个字符.最简单的方法是将标记一遍又一遍地移动在文本中，然后每次对比从头开始.这很有效，但它不太好. <b>在 n·m</b> 1977年，克努特，莫里斯和普拉特几乎与波伊尔和穆尔同时发布了"永不倒退"的搜索算法. 今天你写下这些算法，你可以看到它们节省了多少比较.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>编写朴素（直接匹配）查找算法并统计比较次数</li><li>为模式串构造前缀函数（π），并用 KMP 算法找出所有匹配位置</li><li>构造 Horspool 移动表，并解释它为何运行速度快</li><li>编写在文本中按全词、词组和语境索引（KWIC）查找的程序</li><li>用动态规划表匹配带 * 和 ? 通配符的模式</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>模式匹配</li><li>在文本中查找给定的单词和词组</li></ol></div></div><div class="pyto"><p>评价搜索算法最公正的方法是<b>统计比较次数</b>。运行时间取决于计算机，而比较次数只取决于算法。今天我们给每个算法都装上计数器。</p></div></section>
+<div class="hook"><b class="q">在《O‘tkan kunlar》中查找“Kumush”这个词能有多快？</b><p>这部长篇小说有几十万个字符。最简单的方法是让模式串沿文本逐位移动，每次都从头比较。这样可行，但最坏情况下要做 <b>n·m</b> 次比较。1977 年，Knuth、Morris 和 Pratt，以及几乎同时的 Boyer 和 Moore，发表了“永不回退”和“跳跃前进”的搜索方法。今天你也将亲手编写这些算法——亲眼看看它们能省下多少次比较。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Andoza (pattern)","d":"搜索的行长 <b>m 在</b>文字的长度是： <b>在</b>."},
    {"t":"Siljish (shift)","d":"默认的位置与文本相对应：在s-line中，默认将被匹配为t[s..s+m−1]."},
@@ -671,32 +671,32 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">🎯 实验目的</h4><p>实现简单的KMP和Horspool标准搜索算法，通过对比数量来评估其效率;创建一个全词，无关注册和文本中给定的单词和词组合搜索程序.</p></div>
-    <div class="card"><h4 style="margin-top:0">🧰 设备与软件</h4><ul class="clean"><li>本页面的浏览器和 Python 编辑器</li><li>默认运行，pi表和小丑DP视觉化器 （页面）</li><li>另选： Python 3.10+， VS Code</li><li>测试文本：文章摘录，词典单词列表</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">🎯 实验目的</h4><p>实现朴素、KMP 和 Horspool 模式匹配算法，并用比较次数评价它们的效率；编写一个程序，按整词、不区分大小写并附带上下文地在文本中查找给定的单词和词组。</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 设备与软件</h4><ul class="clean"><li>浏览器和本页的 Python 编辑器</li><li>匹配算法竞赛、π 表和通配符 DP 可视化工具（在本页）</li><li>可选：Python 3.10+、VS Code</li><li>测试文本：文章片段、词典词条列表</li></ul></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">追踪下一个</div><p>在默认的比赛中，在ananas / ana和aaaaaaab / aaab例子中运行三元算法，并记录对比数量.</p></li>
-    <li><div class="st-title">手动创建 π 表</div><p>首先在纸上，然后在视觉化器中检查 π 的值.</p></li>
-    <li><div class="st-title">在模式下检查样本</div><p>在每个样本中，改变输入并预测结果.</p></li>
-    <li><div class="st-title">9个独立任务</div><p>在每一个测试中都通过了所有测试.</p></li>
-    <li><div class="st-title">Boss level 与报告</div><p>编写一个小搜索引擎，并以报告形式提交它.</p></li>
+    <li><div class="st-title">观看竞赛</div><p>在匹配竞赛中，用“ananas / ana”和“aaaaaaab / aaab”两个例子运行三种算法，把比较次数记在笔记本上。</p></li>
+    <li><div class="st-title">手工构造 π 表</div><p>对“ababaca”和“abcabd”，先在纸上求出 π，再用可视化工具检查。</p></li>
+    <li><div class="st-title">在 👣 模式下学习示例</div><p>在每个示例中修改输入，并提前预测结果。</p></li>
+    <li><div class="st-title">9 道独立练习</div><p>每道题点 🧪 检查后都要通过全部测试。</p></li>
+    <li><div class="st-title">Boss level 与报告</div><p>编写一个迷你搜索系统，并按报告格式提交。</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表 19.1. 默认搜索算法 （n 文本，m 默认长度）</div>
-  <table><thead><tr><th>算法</th><th>思路</th><th>准备工作</th><th>搜索 （最差）</th><th>实践</th></tr></thead><tbody>
-    <tr><td>简单的</td><td>在每次移动时进行反向比较</td><td>—</td><td>O(n·m)</td><td>在自然文本中更快 （不匹配很快被发现）</td></tr>
-    <tr><td>KMP</td><td>记住与π相对应的学习</td><td>时间 （m）</td><td>O(n + m)</td><td>在文本中不退回  可方便流媒体</td></tr>
-    <tr><td>马的</td><td>右向对比 + 跳转表</td><td>在 （m + σ）</td><td>O(n·m)</td><td>在长方程中，最快的速度通常是近n/m</td></tr>
-    <tr><td>拉宾卡尔普</td><td>与引发哈希进行比较</td><td>时间 （m）</td><td>O(n·m)</td><td>平均 O(n + m)；适合同时查找多个模式</td></tr>
+  <div class="table-wrap"><div class="cap">表 19.1 模式匹配算法（n 为文本长度，m 为模式串长度）</div>
+  <table><thead><tr><th>算法</th><th>思路</th><th>预处理</th><th>查找（最坏情况）</th><th>实际表现</th></tr></thead><tbody>
+    <tr><td>朴素算法</td><td>每次移动都从头比较</td><td>—</td><td>O(n·m)</td><td>在自然语言文本上相当快（不匹配很快就能发现）</td></tr>
+    <tr><td>KMP</td><td>利用 π 记住已经“学到”的信息</td><td>O(m)</td><td>O(n + m)</td><td>在文本中从不回退——适合流式数据</td></tr>
+    <tr><td>Horspool</td><td>从右向左比较 + 跳转表</td><td>O(m + σ)</td><td>O(n·m)</td><td>模式串较长时常接近 n/m——属于最快的算法之一</td></tr>
+    <tr><td>Rabin–Karp</td><td>借助“滚动”哈希进行比较</td><td>O(m)</td><td>O(n·m)</td><td>平均 O(n + m)；适合同时查找多个模式</td></tr>
   </tbody></table></div>
-  <div class="callout info"><b>在 Python 中呢？</b> <code>"ana" in s</code>, <code>s.find()</code>, <code>s.count()</code> 它是C语言的优化搜索，基于Boyer-Mur和Horspoole的想法. 实际上使用它们 - 今天我们将揭示其中的一些. 注意： <code>s.count("ana")</code> 计数不切断的输入： <code>"ananas".count("ana")</code> → 1，尽管在0和2的位置出现.</div>
+  <div class="callout info"><b>那 Python 呢？</b> <code>"ana" in s</code>、<code>s.find()</code>、<code>s.count()</code> 内部运行的是用 C 语言编写、基于 Boyer–Moore 和 Horspool 思想的优化搜索。实际开发中请直接使用它们——而今天我们要打开看看它们的“内部”。注意：<code>s.count("ana")</code> 统计的是不重叠的出现次数：<code>"ananas".count("ana")</code> → 1，尽管“ana”在位置 0 和 2 都出现了。</div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"n = 10, m = 3 bo‘lsa, sodda qidiruvda 8 ta siljish tekshiriladi.","a":true,"e":"s = 0, 1, …, n − m: jami n − m + 1 = 8 ta siljish."},
    {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() birinchi kirishni qaytaradi — 0."},
@@ -705,17 +705,17 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="默认的搜索" data-sub="主题 19.1">
-  <h2>根据默认搜索</h2>
-  <p class="lead-p">首先，我们写下最简单的算法并将"比较计数器"安装到它上. 然后在比赛视觉化仪上对三个算法进行横行观察.</p>
+<section class="sec" data-toc="模式匹配" data-sub="主题 19.1">
+  <h2>模式匹配</h2>
+  <p class="lead-p">先编写最简单的算法，并给它装上“比较计数器”。然后在竞赛可视化工具中并排观察三种算法。</p>
 
-  <h3>范例任务 1 ，简单的搜索 + 计算器</h3>
+  <h3>示例任务 1：朴素搜索 + 计数器</h3>
   <ol class="steps">
-    <li><div class="st-title">移动方式</div><p>在 s 0 上 <code>n - m</code> 在： <code>for s in range(n - m + 1)</code>如果忘记了+1，那么你就无法找到最后的输入.</p></li>
-    <li><div class="st-title">内部对比</div><p><code>j</code> 从0开始， <code>t[s+j] == p[j]</code> 每一次比较都会让你感觉到 <code>taqq += 1</code> （我没有来！）</p></li>
-    <li><div class="st-title">找到了吗？</div><p>如果 <code>j == m</code> 是所有符号的匹配， s是入口位置.</p></li>
+    <li><div class="st-title">移动位置</div><p>s 从 0 到 <code>n - m</code>：<code>for s in range(n - m + 1)</code>。如果忘了“+1”，最后一处出现就找不到。</p></li>
+    <li><div class="st-title">内层比较</div><p><code>j</code> 从 0 开始，只要 <code>t[s+j] == p[j]</code> 就向前移动。每做一次比较就执行 <code>taqq += 1</code>（不匹配的也算！）。</p></li>
+    <li><div class="st-title">找到了吗？</div><p>如果 <code>j == m</code>，说明所有字符都匹配，s 就是出现位置。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="示例 1： 简单的搜索" data-stdin="ananas va banan\nana" data-trace data-desc="第一个行是文本，第二个行是默认. 观察S，J和的变化.">
+  <div class="w-py" id="py-1" data-title="示例 1：朴素搜索" data-stdin="ananas va banan\nana" data-trace data-desc="第一行是文本，第二行是模式串。在 👣 模式下观察 s、j 和 taqq 如何变化。">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -735,8 +735,8 @@ print("Pozitsiyalar:", topildi)
 print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   </script></div>
 
-  <h3>实验室工具： 标准</h3>
-  <p>选择一个算法，然后按照步骤进行：上方是文本，下面是默认的当前移动.绿色匹配，红色不匹配. 跟踪按键将同时使用这三种算法来比较对照数量. 请务必尝试坏的例子，例如aaaaaaaab / aaab！</p>
+  <h3>实验工具：匹配算法竞赛 🏁</h3>
+  <p>选择一个算法，用“单步”按钮前进：上方是文本，下方是处于当前位移的模式串。绿色表示匹配，红色表示不匹配。“🏁 竞赛”按钮会同时运行三种算法并对比比较次数。一定要试试“aaaaaaaaab / aaab”这类“糟糕”的例子！</p>
   <div class="card" id="a19-mt">
     <style>
       #a19-mt .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -760,23 +760,23 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       #a19-mt .a19-bar{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font:600 .8rem var(--f-mono)}
       #a19-mt .a19-bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 12px);width:0;transition:width 1s steps(12)}
     </style>
-    <p class="a19-h">窗台 · 3 名玩家</p>
+    <p class="a19-h">匹配竞赛 · 3 名选手</p>
     <div class="a19-in">
       <input class="a19-t" type="text" aria-label="文本" spellcheck="false" value="abracadabra bilan barabanchi">
       <input class="a19-p" type="text" aria-label="模板" spellcheck="false" value="abra">
     </div>
     <div class="a19-row">
-      <select class="a19-alg" aria-label="算法" style="width:auto"><option value="naive">简单的</option><option value="kmp">KMP</option><option value="hors">马的</option></select>
-      <button class="btn sm primary a19-step" type="button">▶ 步骤</button>
+      <select class="a19-alg" aria-label="算法" style="width:auto"><option value="naive">朴素算法</option><option value="kmp">KMP</option><option value="hors">Horspool</option></select>
+      <button class="btn sm primary a19-step" type="button">▶ 单步</button>
       <button class="btn sm a19-auto" type="button">⏩ Avto</button>
       <button class="btn sm a19-rst" type="button">↺ 重来</button>
-      <button class="btn sm a19-go" type="button">在</button>
-      <button class="btn sm a19-pr" type="button" data-t="aaaaaaaaaaaab" data-p="aaab">情况不佳</button>
+      <button class="btn sm a19-go" type="button">🏁 竞赛</button>
+      <button class="btn sm a19-pr" type="button" data-t="aaaaaaaaaaaab" data-p="aaab">最坏情况</button>
       <button class="btn sm a19-pr" type="button" data-t="o‘qituvchi o‘quvchilarga o‘qishni o‘rgatdi" data-p="o‘qi">乌兹别克语</button>
     </div>
     <div class="a19-sc"><div class="a19-ln a19-ix"></div><div class="a19-ln a19-txt"></div><div class="a19-ln a19-pat"></div></div>
     <div class="a19-st"></div>
-    <div class="a19-log">选择一个算法，然后点击"步骤".</div>
+    <div class="a19-log">选择算法，然后点击“单步”。</div>
     <div class="a19-race"></div>
   </div>
   <script>
@@ -828,12 +828,12 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   })();
   </script>
 
-  <h3>范例任务 2. 前函数 （π）</h3>
-  <p>的秘密武器是. <b>这样做是不合理的.</b> — <code>p[0..i]</code> 最长的一行 <b>专用前</b> （不是整行），但同时 <b>的后</b> 例如，ab的 π[3] = 2，因为它既有开头和尾.</p>
+  <h3>示例任务 2：前缀函数（π）</h3>
+  <p>KMP 的“秘密武器”是 π 数组。<b>π[i]</b> 是字符串 <code>p[0..i]</code> 中既是<b>真前缀</b>（不等于整个字符串）又是其<b>后缀</b>的最长部分的长度。例如，对“abab”有 π[3] = 2，因为“ab”既出现在开头，也出现在结尾。</p>
   <ol class="steps">
-    <li><div class="st-title">k  当前匹配长度</div><p><code>k = π[i-1]</code>根据 <code>p[i] == p[k]</code> 这样一来，相称性会扩展到一个： <code>k += 1</code>.</p></li>
-    <li><div class="st-title">如果不匹配  我们的解释</div><p><code>while k &gt; 0 and p[i] != p[k]: k = π[k-1]</code>算法的一个问题是，我们从最长的备份匹配开始进行比较，而不是从头开始.</p></li>
-    <li><div class="st-title">为什么是O （m）？</div><p>在每一步，k只能增加1个，而在while中它只会减少，所以总减值不会超过m.</p></li>
+    <li><div class="st-title">k 是当前匹配长度</div><p><code>k = π[i-1]</code>。如果 <code>p[i] == p[k]</code>，匹配长度加一：<code>k += 1</code>。</p></li>
+    <li><div class="st-title">不匹配时“回落”到更短的匹配</div><p><code>while k &gt; 0 and p[i] != p[k]: k = π[k-1]</code>。这是算法最精妙的地方：新的比较不是从头开始，而是从最长的“备用”匹配开始。</p></li>
+    <li><div class="st-title">为什么是 O(m)？</div><p>每一步 k 最多增加 1，而在 while 循环内只会减小——所以减小的总次数也不超过 m。</p></li>
   </ol>
   <div class="card" id="a19-pi">
     <style>
@@ -848,15 +848,15 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       #a19-pi .a19-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a19-pi .a19-wrap{overflow-x:auto}
     </style>
-    <p class="a19-h">π-表构造器</p>
+    <p class="a19-h">π 表构造器</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <input type="text" value="ababaca" aria-label="模板" spellcheck="false">
-      <button class="btn sm primary a19-s" type="button">▶ 步骤</button>
-      <button class="btn sm a19-a" type="button">全部</button>
+      <button class="btn sm primary a19-s" type="button">▶ 单步</button>
+      <button class="btn sm a19-a" type="button">⏩ 全部</button>
       <button class="btn sm a19-r" type="button">↺ 重来</button>
     </div>
     <div class="a19-wrap"><table></table></div>
-    <div class="a19-log">黄色是i，蓝色是p[k] （比较前的末尾）.</div>
+    <div class="a19-log">黄色是当前的 i，蓝色是 p[k]（正在比较的前缀末尾）。</div>
   </div>
   <script>
   (function(){
@@ -878,7 +878,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     w.querySelector('.a19-r').addEventListener('click',reset); inp.addEventListener('input',reset); reset();
   })();
   </script>
-  <div class="w-py" id="py-2" data-title="范例 2： 前置函数" data-stdin="ababaca" data-trace data-desc="试着用aabaaab，abcabd和aaaa进行测试，然后将结果与视觉化工具相比较.">
+  <div class="w-py" id="py-2" data-title="示例 2：前缀函数" data-stdin="ababaca" data-trace data-desc="用“aabaaab”“abcabd”“aaaa”测试，并将结果与可视化工具对比。">
   <script type="text/plain" class="kod">
 def prefiks(p):
     m = len(p)
@@ -895,9 +895,9 @@ def prefiks(p):
 print(*prefiks(input()))
   </script></div>
 
-  <h3>模范任务3 . KMP搜索</h3>
-  <p>搜索类似于构建π，只不过现在它与文本相匹配而不是默认的自己. <code>q</code> 现在有多少个符号匹配. <code>q == m</code> 则发现了条目 ，并且 <code>q = π[m-1]</code> 继续 （也可以找到切断的输入）.</p>
-  <div class="w-py" id="py-3" data-title="模式 3： KMP" data-stdin="abracadabra bilan barabanchi\nabra" data-trace data-desc="第一个行是文本，第二个行是默认.比较的次数与简单的搜索相比较.">
+  <h3>示例任务 3：KMP 搜索</h3>
+  <p>搜索过程与构造 π 完全相同——只是现在模式串不是和自身比较，而是和文本比较。<code>q</code> 是当前已匹配的字符数。当 <code>q == m</code> 时，找到一处出现，然后令 <code>q = π[m-1]</code> 继续（这样重叠的出现也能找到）。</p>
+  <div class="w-py" id="py-3" data-title="示例 3：KMP" data-stdin="abracadabra bilan barabanchi\nabra" data-trace data-desc="第一行是文本，第二行是模式串。把比较次数与朴素搜索进行对比。">
   <script type="text/plain" class="kod">
 def prefiks(p):
     pi, k = [0] * len(p), 0
@@ -939,25 +939,25 @@ print("Taqqoslashlar:", taqq)
   </script></div>
 </section>
 
-<section class="sec" data-toc="搜索单词和关节" data-sub="主题 19.2">
-  <h2>在文本中搜索给定的单词和组合</h2>
-  <p class="lead-p">语言学家在寻找"书籍"时，他不需要"图书馆里的书籍". <b>一个字</b> 有时，我们需要所有形式的搜索：书籍，我的书籍，对书籍.有三种类型的搜索.</p>
-  <div class="table-wrap"><div class="cap">表 19.2 . 一个文本  三种搜索结果</div>
-  <table><thead><tr><th>文字：书，书和读书.</th><th>请求</th><th>可以找到</th></tr></thead><tbody>
-    <tr><td>部分 （无关注册表）</td><td><code>kitob</code></td><td>这四本书， <b>这本书</b>美国 <b>这本书</b>汉语，书籍</td></tr>
-    <tr><td>整個字</td><td><code>kitob</code></td><td>2 个： 一本书</td></tr>
-    <tr><td>默认的Joker</td><td><code>kitob*</code></td><td>4个字： 书，书籍，读书，BOOK</td></tr>
-    <tr><td>默认的Joker</td><td><code>kitob?ar</code></td><td>1 件：书籍</td></tr>
+<section class="sec" data-toc="查找单词和词组" data-sub="主题 19.2">
+  <h2>在文本中查找给定的单词和词组</h2>
+  <p class="lead-p">语言学家查找“kitob”这个词时，并不需要“kitobxon”里面的“kitob”——他需要的是一个<b>单词</b>。有时恰恰相反，需要所有词形：kitoblar、kitobim、kitobga。我们区分三种搜索方式。</p>
+  <div class="table-wrap"><div class="cap">表 19.2 同一段文本的三种搜索结果</div>
+  <table><thead><tr><th>文本：“Kitob, kitoblar va kitobxon. KITOB!”</th><th>请求</th><th>查找结果</th></tr></thead><tbody>
+    <tr><td>子串（不区分大小写）</td><td><code>kitob</code></td><td>4 处：Kitob、<b>kitob</b>lar、<b>kitob</b>xon、KITOB</td></tr>
+    <tr><td>整词</td><td><code>kitob</code></td><td>2 处：Kitob、KITOB</td></tr>
+    <tr><td>通配符模式</td><td><code>kitob*</code></td><td>4 个单词：Kitob、kitoblar、kitobxon、KITOB</td></tr>
+    <tr><td>通配符模式</td><td><code>kitob?ar</code></td><td>1 个：kitoblar</td></tr>
   </tbody></table></div>
-  <p><b>这个想法：</b> 搜索整个单词和关键字 <b>代币的使用</b> 我们将在第18实验室的代码化器上进行这项工作.这样，句号和空格会自动消失，而则是符号序列. 有趣的是，无论是简单的搜索还是KMP都只能使用 <code>==</code> 所以他们会使用 <b>一个单词列表</b> 现在，它是用字母来表达的.</p>
+  <p><b>思路：</b>整词和词组搜索在<b>词元</b>上进行（使用实验课 18 的分词器）。这样标点符号和多余空格自然就消失了，而词组就是一串词元。有趣的是：朴素搜索和 KMP 都只用到 <code>==</code> 运算，因此它们在<b>单词列表</b>上的工作方式完全相同——此时的“字母表”不再是字母，而是单词！</p>
 
-  <h3>范例任务 4. 在代币上搜索单元</h3>
+  <h3>示例任务 4：在词元上查找词组</h3>
   <ol class="steps">
-    <li><div class="st-title">标记两者</div><p>文本和查询都使用相同的函数标记，并将其转换为小写.</p></li>
-    <li><div class="st-title">简单地搜索列表</div><p><code>T[s:s+m] == Q</code> 对比清单截图.结果是令牌数字 （从1开始）.</p></li>
-    <li><div class="st-title">复杂性</div><p>对于有N个符号和M个单词组合，O{\displaystyle O} N·M） 是字数 （大约6×7次少），而不是N个符号.</p></li>
+    <li><div class="st-title">两者都分词</div><p>文本和查询串用同一个函数分词，并转换为小写。</p></li>
+    <li><div class="st-title">在列表上做朴素搜索</div><p><code>T[s:s+m] == Q</code> 用于比较列表切片。结果是词元序号（从 1 开始）。</p></li>
+    <li><div class="st-title">复杂度</div><p>对 N 个词元和由 M 个单词组成的词组，复杂度为 O(N·M)——但此时 N 是单词数而不是字符数（大约少 6–7 倍）。</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="范例 4： 查找字节" data-stdin="Andijon davlat universiteti — viloyatdagi eng katta oliygoh. Men Andijon  davlat universitetida o‘qiyman, ADU talabasiman.\nandijon davlat universiteti" data-trace data-desc="为什么没有找到&quot;大学&quot;？ 转换为&quot;州&quot;.">
+  <div class="w-py" id="py-4" data-title="示例 4：词组搜索" data-stdin="Andijon davlat universiteti — viloyatdagi eng katta oliygoh. Men Andijon  davlat universitetida o‘qiyman, ADU talabasiman.\nandijon davlat universiteti" data-trace data-desc="为什么没有找到“universitetida”？把查询串改为“andijon davlat”试试。">
   <script type="text/plain" class="kod">
 JOIN = "'`‘’ʻʼ-"
 
@@ -982,9 +982,9 @@ print("Tokenlar soni:", len(T))
 print("Birikma topilgan token raqamlari:", topildi)
   </script></div>
 
-  <h3>实验室工具： 克默认和DP表</h3>
-  <p>在字典中查找所有以书开头的单词 <code>kitob*</code> 默认可用： <code>*</code> 任意 （空的） 符号序列 <code>?</code> 是任何一个字符.检查它 <b>动态编程</b> 问题 （类似于实验室的列温斯坦表17）.</p>
-  <div class="callout def"><b>dp[i][j] 在</b> 一个词的首字母 <b>在</b> 标记是默认的初始值 <b>在</b> 它们是否符合标志？ <br>• <code>p[j-1] == '*'</code>: <code>dp[i][j] = dp[i][j-1]</code> （* 没有） <b>或根据</b> <code>dp[i-1][j]</code> （* 删除了另一个符号） <br>• <code>p[j-1] == '?'</code> 或根据 <code>p[j-1] == w[i-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code>. <br>• 否则是 False . 初始： <code>dp[0][0] = True</code>; <code>dp[0][j]</code> 只有默认标签是星号，则为真. 答案是 <code>dp[len(w)][len(p)]</code>.</div>
+  <h3>实验工具：通配符模式与 DP 表 🧩</h3>
+  <p>要在词典中找出所有以“kitob”开头的单词，用模式 <code>kitob*</code> 很方便：<code>*</code> 表示任意（可以为空的）字符序列，<code>?</code> 表示恰好一个任意字符。检查是否匹配是一个经典的<b>动态规划</b>问题（类似实验课 17 中的 Levenshtein 表）。</p>
+  <div class="callout def"><b>dp[i][j]</b> 表示：单词的前 <b>i</b> 个字符是否匹配模式的前 <b>j</b> 个字符？<br>• <code>p[j-1] == '*'</code>：<code>dp[i][j] = dp[i][j-1]</code>（* 匹配空串）<b>或</b> <code>dp[i-1][j]</code>（* 再“吞掉”一个字符）。<br>• <code>p[j-1] == '?'</code> 或 <code>p[j-1] == w[i-1]</code>：<code>dp[i][j] = dp[i-1][j-1]</code>。<br>• 否则为 False。初始值：<code>dp[0][0] = True</code>；只有当模式开头全是星号时，<code>dp[0][j]</code> 才为 True。答案是 <code>dp[len(w)][len(p)]</code>。</div>
   <div class="card" id="a19-dp">
     <style>
       #a19-dp .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -1000,16 +1000,16 @@ print("Birikma topilgan token raqamlari:", topildi)
       #a19-dp .a19-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a19-dp .a19-res{font:700 .8rem 'Press Start 2P',monospace;margin-top:10px;line-height:1.6}
     </style>
-    <p class="a19-h">JOKER ANDOZA · DP 表格</p>
+    <p class="a19-h">通配符模式 · DP 表</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-      <span>预先设置</span><input class="a19-pp" type="text" value="k?tob*" spellcheck="false" aria-label="模板">
-      <span>一个字</span><input class="a19-ww" type="text" value="kitoblar" spellcheck="false" aria-label="一个字">
-      <button class="btn sm primary a19-s" type="button">▶ 细胞</button>
+      <span>模式</span><input class="a19-pp" type="text" value="k?tob*" spellcheck="false" aria-label="模板">
+      <span>单词</span><input class="a19-ww" type="text" value="kitoblar" spellcheck="false" aria-label="单词">
+      <button class="btn sm primary a19-s" type="button">▶ 单元格</button>
       <button class="btn sm a19-a" type="button">⏩ Avto</button>
       <button class="btn sm a19-r" type="button">↺ 重来</button>
     </div>
     <div class="a19-wrap"><table></table></div>
-    <div class="a19-log">行字符 （i）， 列默认字符 （j）.绿色=True</div>
+    <div class="a19-log">行对应单词的字符（i），列对应模式的字符（j）。绿色 = True。</div>
     <div class="a19-res"></div>
   </div>
   <script>
@@ -1044,7 +1044,7 @@ print("Birikma topilgan token raqamlari:", topildi)
     w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
   })();
   </script>
-  <div class="w-py" id="py-5" data-title="样式 5： 小丑默认 （DP）" data-stdin="kitob*\nkitob kitoblar kitobxon kitobat kitobiga daftar kitoblarim" data-trace data-desc="第一个行是默认字，第二个行是单词. 试用？ul*，*lar，k*b.">
+  <div class="w-py" id="py-5" data-title="示例 5：通配符模式（DP）" data-stdin="kitob*\nkitob kitoblar kitobxon kitobat kitobiga daftar kitoblarim" data-trace data-desc="第一行是模式，第二行是单词。用“?ul*”“*lar”“k*b”测试。">
   <script type="text/plain" class="kod">
 def mos(w, p):
     n, m = len(w), len(p)
@@ -1067,18 +1067,18 @@ for soz in input().split():
         print(soz)
   </script></div>
 
-  <h3>语学家的微镜</h3>
-  <p>在语料库语言学中 ，我们可以研究一个词的使用情况 <b>一致的</b> 每个进口与左边和右边的邻居排在单行中. 这可以让你看出"书籍"是什么动词 （读书，写书等）. <b>标签： 城市</b> 下面的第9个任务是你自己写下来.</p>
-  <pre class="code"><span class="code-cap">KWIC： 书，背景 ±2个字</span>                 [Kitob] bilim manbai
+  <h3>语境索引（KWIC）——语言学家的“显微镜”</h3>
+  <p>在语料库语言学中，为了研究一个词在哪些语境中使用，会编制<b>语境索引</b>：每一处出现连同其左右相邻词单独占一行。它能告诉你“kitob”这个词常和哪些动词搭配（kitob o‘qimoq、kitob yozmoq……）——这叫作<b>词语搭配</b>。下面的第 9 题中你将亲手编写它。</p>
+  <pre class="code"><span class="code-cap">KWIC：“kitob”，上下文 ±2 个单词</span>                 [Kitob] bilim manbai
        manbai Men [kitob] o‘qishni yaxshi
 yaxshi ko‘raman [kitob] do‘stim</pre>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">9个任务：首先是算法本身 （15），然后是它们的语言应用 （69）. <code>find</code>, <code>count</code>, <code>re</code> 和第 <code>fnmatch</code> 写出自己的算法.</p>
+  <p class="lead-p">共 9 道题：先是算法本身（1–5），然后是它们在语言学中的应用（6–9）。不要使用 <code>find</code>、<code>count</code>、<code>re</code> 和 <code>fnmatch</code>——请自己编写算法。</p>
 
-  <div class="w-py" id="py-6" data-title="1. 所有条目 （单）" data-desc="第一行是文本，第二行是默认. 取出所有 （包括切割符） 的标准输入位置 （0的空格）. 如果没有的话，请选择&quot;未找到&quot;." data-stdin="ananas\nana">
+  <div class="w-py" id="py-6" data-title="1. 所有出现位置（朴素算法）" data-desc="第一行是文本，第二行是模式串。输出模式串所有出现位置（包括重叠的，从 0 开始编号），用空格分隔。若没有，则输出“Topilmadi”。" data-stdin="ananas\nana">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1098,7 +1098,7 @@ for s in range(n - m + 1):
 print(" ".join(poz) if poz else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 ，比较计算器" data-desc="执行一个简单的搜索，输出两个行： 发现：k和 比较：c. 每一次 t[s+j] 和 p[j] 的比较，就有一个比较 （即便是不匹配）." data-stdin="aaaaaaaaaa\naab">
+  <div class="w-py" id="py-7" data-title="2. 比较次数计数器" data-desc="执行朴素搜索并输出两行：“Topildi: k”和“Taqqoslashlar: c”。t[s+j] 与 p[j] 每比一次算一次比较（不匹配的也算）。" data-stdin="aaaaaaaaaa\naab">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1121,7 +1121,7 @@ print("Topildi:", topildi)
 print("Taqqoslashlar:", taqq)
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 ， 前置函数" data-desc="输入一个默认值，取出它的π数组和空格." data-stdin="abcabd">
+  <div class="w-py" id="py-8" data-title="3. 前缀函数" data-desc="输入一个模式串。输出它的 π 数组，用空格分隔。" data-stdin="abcabd">
   <script type="text/plain" class="kod">
 p = input()
   </script>
@@ -1139,7 +1139,7 @@ for i in range(1, len(p)):
 print(*pi)
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4 ， KMP 的搜索" data-desc="输入文本和默认. 使用KMP算法，查出所有输入位置 （如果没有的话，请选择未找到）. 不要让文字指针倒退！" data-stdin="abababab\nabab">
+  <div class="w-py" id="py-9" data-title="4. KMP 搜索" data-desc="输入文本和模式串。用 KMP 算法输出所有出现位置（若没有，则输出“Topilmadi”）。文本指针不得回退！" data-stdin="abababab\nabab">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1167,7 +1167,7 @@ for i in range(len(t)):
 print(" ".join(poz) if poz else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5 ， 马移动时间表" data-desc="输入一个标记 （长度为 m ）.除了最后一个之外，每个符号的位移 = m − 1 − （其最近出现的索引）.按照标准中首次出现的顺序将符号排列成：标志：位移 ，最后是：其他：m ." data-stdin="kitob">
+  <div class="w-py" id="py-10" data-title="5. Horspool 移动表" data-desc="输入一个模式串（长度为 m）。对除最后一个字符以外的每个字符，移动量 = m − 1 −（该字符最后一次出现的下标）。按字符在模式串中首次出现的顺序，以“belgi:siljish”的形式输出，最后输出“boshqa:m”。" data-stdin="kitob">
   <script type="text/plain" class="kod">
 p = input()
   </script>
@@ -1183,7 +1183,7 @@ qismlar.append(f"boshqa:{m}")
 print(" ".join(qismlar))
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6. 整句和部分字节" data-desc="输入文字和单词. 在注册表上，随意取出两个数字： 整个字： a （在代币之间是这个字） 和 分行： b （文本中切断的条数）. 代码化器 实验室规则18." data-stdin="Kitob, kitoblar va kitobxon. KITOB!\nkitob">
+  <div class="w-py" id="py-11" data-title="6. 整词与子串" data-desc="输入文本和一个单词。不区分大小写，输出两个数：“Butun so‘z: a”（词元中与该单词完全相同的个数）和“Qism-satr: b”（文本中的出现次数，包括重叠的）。分词器采用实验课 18 的规则。" data-stdin="Kitob, kitoblar va kitobxon. KITOB!\nkitob">
   <script type="text/plain" class="kod">
 matn = input()
 soz = input()
@@ -1213,7 +1213,7 @@ print("Butun so‘z:", butun)
 print("Qism-satr:", qism)
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7 ， 搜索文件" data-desc="输入文本和单词组合.标记 （小写） 这两个字符，并以空格减去开头的代码数字 （1个）.如果没有的话，请选择&quot;未找到&quot;." data-stdin="Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti">
+  <div class="w-py" id="py-12" data-title="7. 词组搜索" data-desc="输入文本和一个词组。把两者分词（转为小写），输出词组起始词元的序号（从 1 开始），用空格分隔。若没有，则输出“Topilmadi”。" data-stdin="Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti">
   <script type="text/plain" class="kod">
 matn = input()
 birikma = input()
@@ -1243,7 +1243,7 @@ poz = [str(s + 1) for s in range(len(T) - m + 1) if T[s:s + m] == Q]
 print(" ".join(poz) if poz else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8. 默认过器" data-desc="第一行是默认的 （* 和 ？），第二行是单词. 按照输入顺序将符合标准的单词用空格删除;如果没有匹配的单词，则  不存在. 使用DP表." data-stdin="*lar\nkitoblar daftar bolalar olma lar qalamlari">
+  <div class="w-py" id="py-13" data-title="8. 通配符模式过滤器" data-desc="第一行是模式（含 * 和 ?），第二行是单词。按输入顺序输出匹配模式的单词，用空格分隔；若没有匹配的单词，输出“Mos so‘z yo‘q”。请使用 DP 表。" data-stdin="*lar\nkitoblar daftar bolalar olma lar qalamlari">
   <script type="text/plain" class="kod">
 andoza = input()
 sozlar = input().split()
@@ -1271,7 +1271,7 @@ mos_sozlar = [s for s in sozlar if mos(s, andoza)]
 print(" ".join(mos_sozlar) if mos_sozlar else "Mos so‘z yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-14" data-title="9 ， 协奏曲 （KWIC）" data-desc="输入文本和单词.标记文本;为每一个单词的字符 （不考虑注册表） 输出一行：左边2个标签， [输入是原始的]，右边2个标签有空格.如果上下文不足，则只有. 如果没有输入，那么就  未找到." data-stdin="Kitob — bilim manbai. Men kitob o‘qishni yaxshi ko‘raman, kitob do‘stim.\nkitob">
+  <div class="w-py" id="py-14" data-title="9. 语境索引（KWIC）" data-desc="输入文本和一个单词。对文本分词；针对该单词的每一处整词出现（不区分大小写）输出一行：左侧 2 个词元、[原文形式的该词]、右侧 2 个词元，用空格分隔。上下文不足时有多少输出多少。若没有出现，则输出“Topilmadi”。" data-stdin="Kitob — bilim manbai. Men kitob o‘qishni yaxshi ko‘raman, kitob do‘stim.\nkitob">
   <script type="text/plain" class="kod">
 matn = input()
 soz = input().lower()
@@ -1305,14 +1305,14 @@ if not bor:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>range(n - m)</code></td><td>不检查最后的移动 将丢失文本末端的输入</td><td><code>range(n - m + 1)</code></td></tr>
-    <tr><td>在 KMP 中找到后 <code>q = 0</code></td><td>切断的插入 （abababab和abab） 将会消失</td><td><code>q = pi[q - 1]</code></td></tr>
-    <tr><td>在π <code>while</code> 取代了 <code>if</code></td><td>在默认情况下为错误，例如： aabaaab</td><td>重复下降直到： <code>while k &gt; 0 and …</code></td></tr>
-    <tr><td><code>s.count(p)</code> 计算输入的时间</td><td>不计数切割者</td><td>检查每次移动</td></tr>
-    <tr><td>一个完整的词 <code>" " + soz + " "</code> 通过搜索</td><td>在句子的开头，逗号/点旁没有字</td><td>标记和比较代币</td></tr>
-    <tr><td>不对注册表和字母进行正常化</td><td>没有找到书 / 书， 阅读 / 阅读</td><td>两边都可以 <code>lower()</code> + 后标记</td></tr>
+    <tr><td><code>range(n - m)</code></td><td>没有检查最后一个位移——会漏掉文本末尾的出现</td><td><code>range(n - m + 1)</code></td></tr>
+    <tr><td>在 KMP 中找到匹配后令 <code>q = 0</code></td><td>会漏掉重叠的出现（如“abababab”中的“abab”）</td><td><code>q = pi[q - 1]</code></td></tr>
+    <tr><td>计算 π 时用 <code>if</code> 代替 <code>while</code></td><td>对“aabaaab”这类模式串会得到错误的 π</td><td>反复回落直到匹配为止：<code>while k &gt; 0 and …</code></td></tr>
+    <tr><td>用 <code>s.count(p)</code> 统计出现次数</td><td>重叠的出现不会被计入</td><td>检查每一个位移</td></tr>
+    <tr><td>用 <code>" " + soz + " "</code> 查找整词</td><td>句首以及紧邻逗号、句号的单词找不到</td><td>先分词，再比较词元</td></tr>
+    <tr><td>不对大小写和撇号做归一化</td><td>“Kitob”/“kitob”、“o'qish”/“o‘qish”无法匹配</td><td>对两边都做 <code>lower()</code> + 撇号归一化</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-15" data-bug data-title="： KMP 的" data-desc="KMP查找应该找到所有输入 （包括切断符），但是程序有3个错误. 检查pi和查找." data-stdin="aabaabaab\naabaab">
+  <div class="w-py" id="py-15" data-bug data-title="捉 Bug 🐞：KMP" data-desc="KMP 搜索应当找出所有出现位置（包括重叠的），但程序里有 3 个错误。请同时检查 π 和搜索部分。" data-stdin="aabaabaab\naabaab">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1361,10 +1361,10 @@ print(*poz)
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 小搜索引擎</h3>
-    <p>输入大学图书馆的搜索系统. 在第一行是文档数量 <b>N</b>下一个N行是文档 （每一行为1个），最后一行是查询 （单词或句子）. 在每个文档中 ，查询次数 <b>整个组合</b> 结果是，我们发现的文件包含了许多不同的类型. <b>减少</b> 文件号： 3. 在任何地方都没有找到任何东西. <span class="xp">+ 70 个XP</span></p>
-    <p><b>建议：</b> 代币化器 + 在任务 7 中搜索列表. 排序： <code>sorted(natija, key=lambda x: (-x[1], x[0]))</code>扩展想法 （可选）：对查询后进行正常化，在代币列表上使用 KMP.</p>
-    <div class="w-py" id="py-16" data-title="迷你搜索引擎" data-stdin="3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar" data-rows="16">
+    <h3>Boss 关卡：迷你搜索系统 🔎</h3>
+    <p>为大学图书馆编写一个“搜索系统”。第一行是文档数量 <b>N</b>，接下来的 N 行是文档（每行一篇），最后一行是查询串（单词或词组）。统计每篇文档中查询串作为<b>完整词组</b>出现的次数（在词元上匹配，不区分大小写，重叠的也算）。结果：按出现次数<b>从多到少</b>列出包含它的文档，次数相同时按文档编号排序，格式为“2-hujjat: 3”。若所有文档都没有，则输出“Hech narsa topilmadi”。<span class="xp">+70 XP</span></p>
+    <p><b>提示：</b>分词器 + 第 7 题的列表搜索。排序：<code>sorted(natija, key=lambda x: (-x[1], x[0]))</code>。扩展思路（选做）：对查询串中的撇号做归一化，并在词元列表上使用 KMP。</p>
+    <div class="w-py" id="py-16" data-title="迷你搜索系统" data-stdin="3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 hujjatlar = [input() for _ in range(n)]
@@ -1409,18 +1409,18 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="报告格式" data-sub="提交">
   <h2>实验报告</h2>
   <ul class="checklist">
-    <li data-pts="10">标题，工作目的和简短的理论部分 （简单，KMP，Horspools想法）</li>
-    <li data-pts="15">竞赛表：至少4个实例中的三种算法的比较数和结论</li>
-    <li data-pts="15">手动绘制的 π 表 （步骤） 对于 ababaca 和 aabaaab</li>
-    <li data-pts="30">9个独立任务的代码和结果截图</li>
-    <li data-pts="20">主人级别：在至少 5 个自己创建的文档集中 ，获得 3 次查询结果</li>
-    <li data-pts="10">总结：在哪种情况下，哪个算法更好</li>
+    <li data-pts="10">封面、实验目的和简短的理论部分（朴素算法、KMP、Horspool 的思想）</li>
+    <li data-pts="15">竞赛表：三种算法在至少 4 个例子上的比较次数及结论</li>
+    <li data-pts="15">手工构造的“ababaca”和“aabaaab”的 π 表（含步骤）</li>
+    <li data-pts="30">9 道独立练习的代码及 🧪 结果截图</li>
+    <li data-pts="20">Boss 关卡：在你自己编写的至少含 5 篇文档的集合上执行 3 次查询的结果</li>
+    <li data-pts="10">结论：什么情况下哪种算法更合适</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"abcab的质量是多少？","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
    {"q":"在最糟糕的情况下，KMP算法的时间复杂性是多少？","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"π ni qurish O(m), qidiruv O(n): matn ko‘rsatkichi hech qachon orqaga qaytmaydi."},
    {"q":"在Horspool算法中，如果窗口末端的标记是默认不存在的，那么默认会被删除多长时间？","o":["m （整个长度）","1 ga","m − 1 ga","0 ga"],"a":0,"e":"没有一个包含这个符号的移动是合适的，所以它被切换成完整的m."},
@@ -1432,21 +1432,21 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何设置默认搜索问题？</summary><p>给出一个长度为 n 的文本和一个长度为 m 的默认;我们需要找到该默认的所有输入位置 （或第一个，或数字）.</p></details>
-    <details class="qa"><summary>什么时候简单的搜索速度最慢？</summary><p>标识和文本中有很多重复的符号，只有在标记末尾发现不匹配时 （t = aaaa...a，p = aa...ab）：大约是 （n − m + 1） ·m 的比较.</p></details>
-    <details class="qa"><summary>函数前是什么意思？计算为 abab.</summary><p>π[i] 是p[0..i]最长的特征前后. abab： 0 0 1 2.</p></details>
-    <details class="qa"><summary>为什么 KMP 不能在文本中倒退？</summary><p>在不匹配的情况下，标准的哪个部分已经符合 π; 默认将被缩小为 π[q−1] ，并从文本中的这个符号继续进行比较.</p></details>
-    <details class="qa"><summary>如何创建一个子移动表？</summary><p>对于标准中除最后一个符号以外的每一个符号，移动率 = m − 1 − （最近出现的索引）;对于没有标准的符号，移动值为  m.</p></details>
-    <details class="qa"><summary>如何区分全词搜索和单行搜索？</summary><p>发现的位置必须在两边有一个字框.实际上，文本会被标记和标记匹配.</p></details>
-    <details class="qa"><summary>如何方便地搜索一个词组？</summary><p>文本和字符串被标记，并将其转换为小写; 然后在代码列表中进行简单的搜索或CMP. 过多的空格和句号本身就无关紧要了.</p></details>
-    <details class="qa"><summary>什么是KWIC，它在语言学中为何重要？</summary><p>这是一个列表，显示每个单词的输入与左和右上下文. 它用于学习字的含义，拼音和应用特点.</p></details>
-    <details class="qa"><summary>为什么要用动态编程来检查默认的Joker？</summary><p>* 符号可以适用于不同长度的片段;尝试所有选项可能是指数式. DP 表计算每 （i，j） 个对结果一次，在 O （（n·m）） 时间内回答.</p></details>
+    <details class="qa"><summary>模式匹配问题是如何表述的？</summary><p>给定长度为 n 的文本和长度为 m 的模式串，需要找出模式串在文本中的所有出现位置（或第一个位置，或出现次数）。</p></details>
+    <details class="qa"><summary>朴素搜索什么时候最慢？</summary><p>当模式串和文本中有大量重复字符，并且直到模式串末尾才发现不匹配时（t = “aaaa…a”，p = “aa…ab”）：大约需要 (n − m + 1)·m 次比较。</p></details>
+    <details class="qa"><summary>前缀函数表示什么？请计算“abab”的前缀函数。</summary><p>π[i] 是 p[0..i] 的最长真前后缀的长度。“abab”的结果为：0 0 1 2。</p></details>
+    <details class="qa"><summary>为什么 KMP 在文本中从不回退？</summary><p>发生不匹配时，π 告诉我们模式串的哪一部分已经匹配；模式串移到 π[q−1] 处，比较从文本的同一个字符继续进行。</p></details>
+    <details class="qa"><summary>Horspool 移动表是如何构造的？</summary><p>对模式串中除最后一个字符以外的每个字符，移动量 = m − 1 −（最后一次出现的下标）；对模式串中没有的字符，移动量为 m。</p></details>
+    <details class="qa"><summary>整词搜索与子串搜索有什么区别？</summary><p>找到的位置两侧必须是单词边界。实际做法是先对文本分词，再比较词元。</p></details>
+    <details class="qa"><summary>用什么方法查找词组比较方便？</summary><p>先对文本和词组分词并转为小写，然后在词元列表上做朴素搜索或 KMP。这样多余的空格和标点符号自然就无关紧要了。</p></details>
+    <details class="qa"><summary>什么是语境索引（KWIC）？它在语言学中有什么用？</summary><p>它是把单词的每一处出现连同左右语境一起列出的清单，用于研究词义、词语搭配和用法特点。</p></details>
+    <details class="qa"><summary>为什么通配符模式匹配是一个动态规划问题？</summary><p>* 可以匹配不同长度的片段，尝试所有方案可能需要指数时间。DP 表对每个 (i, j) 组合只计算一次结果，能在 O(n·m) 时间内给出答案。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>在搜索引擎中检测和查找文本的算法</b> 编写一个你想要的程序，比较至少两个算法的效率 （或时间），并以表格和简短的总结形式将结果呈现出来.</p>
+  <p>课程大纲中的自主学习题目：<b>“抄袭检测与搜索引擎中的文本查找算法”</b>（6 学时）。按你的变体编写程序，从比较次数（或时间）上对比至少 2 种算法的效率，并把结果整理成表格和简短结论。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["找出这两个文本中共有多少5个字的句子，然后计算抄袭率.",
    "写下 Rabin-Karp 的算法，并将其与 10，000 个字符的简单搜索结果进行比较.",
@@ -1462,11 +1462,11 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
    "两个不同的搜索引擎：比较3个查询中的全词和分行结果，计算精度和回忆."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>应用程序完全符合选项条件，通过了测试</td><td>2</td></tr>
-    <tr><td>至少有2个算法被比较，结果如下：</td><td>1</td></tr>
-    <tr><td>在真实的乌兹别克文中进行测试</td><td>1</td></tr>
-    <tr><td>算法的描述，复杂度评估和结论</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>程序完全满足变体要求并通过测试</td><td>2</td></tr>
+    <tr><td>至少对比了 2 种算法，结果列于表格</td><td>1</td></tr>
+    <tr><td>用真实的乌兹别克语文本测试（注明来源）</td><td>1</td></tr>
+    <tr><td>算法描述、复杂度分析和结论</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1474,12 +1474,12 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
   <h2>小结</h2>
   <div class="takeaways">
     <div><b>朴素查找</b>每次移动后都从头比较；简单，但最坏情况为 O(n·m)。</div>
-    <div><b>π  的内存</b>前置函数会记住默认的重复，并将 KMP 变为 O （（n + m）.</div>
-    <div><b>跳跃</b>从右边的对比和移动表实际上提供了最少的对比.</div>
-    <div><b>比较 尺寸</b>通过计算器对算法进行评估：时间取决于计算机，比较的数量取决于算法.</div>
-    <div><b>一个字符</b>在代码上搜索完整的单词和组合;算法不会改变，alifbo会改变.</div>
-    <div><b>标签 = DP</b>* 和 ？ 的默认值在 O（n·m） 检查.</div>
-    <div><b>KWIC</b>协和表示词语的上下文，是体语言学的基本工具.</div>
+    <div><b>π 就是记忆</b>前缀函数记住模式串自身的重复，使 KMP 达到 O(n + m)。</div>
+    <div><b>Horspool 靠跳跃</b>从右向左比较加上移动表，实际中比较次数最少。</div>
+    <div><b>比较次数是尺度</b>用计数器评价算法：时间取决于计算机，比较次数取决于算法。</div>
+    <div><b>单词即词元</b>在词元上查找整词和词组；算法不变，变的只是“字母表”。</div>
+    <div><b>通配符 = DP</b>含 * 和 ? 的模式用表格在 O(n·m) 内完成匹配。</div>
+    <div><b>KWIC</b>语境索引在上下文中展示单词——这是语料库语言学的主要工具。</div>
   </div>
 </section>
 <section class="final" id="natija">

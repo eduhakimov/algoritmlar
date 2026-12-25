@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "alg", "title": "Efficient sorting algorithms. Sorting a large list of words", "lead": "A spelling dictionary has 100,000 words, and a newspaper corpus millions. Sorting them with bubble sort takes several hours; with merge sort or quick sort, a few seconds. In today’s lab you will write <b>merge sort</b> and <b>quick sort</b> with your own hands, “run” them in an arcade race, time them on a list of 20,000 words and, most importantly, learn to arrange words correctly <b>in Uzbek alphabetical order</b> (with o‘, g‘, sh and ch!).", "duration": "2 academic hours (80 minutes)", "goals": ["you can write a merge of two sorted lists and the combined ordering algorithm based on it", "you can do the partition step of quick sort in a Lomuto schema and count the number of comparisons", "you will be able to measure experimentally the difference between O(n²) and O(n log n) algorithms on large lists and draw conclusions", "you will be able to sort by several criteria (length, frequency, alphabet) using the key parameter of the sorted() function", "you can write a key function that arranges words in the Latin alphabet (o, g, sh, ch as separate letters)", "You can use the idea of sorting lists that don ' t have enough memory and combining (outwardly sorting) each list"], "plan": ["Effective sorting algorithms", "Sort large lists of words"], "file": "16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "alg", "title": "Efficient sorting algorithms. Sorting a large list of words", "lead": "A spelling dictionary has 100,000 words, and a newspaper corpus millions. Sorting them with bubble sort takes several hours; with merge sort or quick sort, a few seconds. In today’s lab you will write <b>merge sort</b> and <b>quick sort</b> with your own hands, “run” them in an arcade race, time them on a list of 20,000 words and, most importantly, learn to arrange words correctly <b>in Uzbek alphabetical order</b> (with o‘, g‘, sh and ch!).", "duration": "2 academic hours (80 minutes)", "goals": ["write the operation of merging two sorted lists and the merge sort algorithm based on it", "implement the partition step of quicksort using the Lomuto scheme and count the comparisons", "measure experimentally the difference between O(n²) and O(n log n) algorithms on large lists and draw conclusions", "sort by several criteria (length, frequency, alphabet) using the key parameter of the sorted() function", "write a key function that sorts words by the Uzbek Latin alphabet (o‘, g‘, sh, ch as separate letters)", "apply the ideas of sorting lists that do not fit in memory in chunks and merging k lists (external sorting)"], "plan": ["Efficient sorting algorithms", "Sorting a large list of words"], "file": "16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>you can write a merge of two sorted lists and the combined ordering algorithm based on it</li><li>you can do the partition step of quick sort in a Lomuto schema and count the number of comparisons</li><li>you will be able to measure experimentally the difference between O(n²) and O(n log n) algorithms on large lists and draw conclusions</li><li>you will be able to sort by several criteria (length, frequency, alphabet) using the key parameter of the sorted() function</li><li>you can write a key function that arranges words in the Latin alphabet (o, g, sh, ch as separate letters)</li><li>You can use the idea of sorting lists that don ' t have enough memory and combining (outwardly sorting) each list</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Effective sorting algorithms</li><li>Sort large lists of words</li></ol></div></div><div class="pyto"><p>A lab rule: first try out a small list (5-8 words) on paper, then write code, and then test yourself with the step-by-step button.</p></div></section>
-<div class="hook"><b class="q">Why does Python put alma after urrik and zebo before anor?</b><p>Try this: <code>sorted(["o‘rik", "olma", "anor", "Zebo"])</code> → <code>['Zebo', 'anor', 'olma', 'o‘rik']</code>The capital letters came before the lower case, and o became a continuation of the simple o. <b>O, G, S, and C</b> So, fast sorting is only half the story. <b>correct order</b>Today we're going to solve both.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>write the operation of merging two sorted lists and the merge sort algorithm based on it</li><li>implement the partition step of quicksort using the Lomuto scheme and count the comparisons</li><li>measure experimentally the difference between O(n²) and O(n log n) algorithms on large lists and draw conclusions</li><li>sort by several criteria (length, frequency, alphabet) using the key parameter of the sorted() function</li><li>write a key function that sorts words by the Uzbek Latin alphabet (o‘, g‘, sh, ch as separate letters)</li><li>apply the ideas of sorting lists that do not fit in memory in chunks and merging k lists (external sorting)</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Efficient sorting algorithms</li><li>Sorting a large list of words</li></ol></div></div><div class="pyto"><p>Lab rule: first do it by hand “on paper” with a small list (5–8 words), then write the code, then check yourself with the 👣 step-by-step button. Only after that move on to a large list.</p></div></section>
+<div class="hook"><b class="q">Why does Python put “olma” after “o‘rik” and “Zebo” before “anor”?</b><p>Try it: <code>sorted(["o‘rik", "olma", "anor", "Zebo"])</code> → <code>['Zebo', 'anor', 'olma', 'o‘rik']</code>. Capital letters come before lowercase ones, and “o‘” is treated as a continuation of the ordinary “o”. In an Uzbek dictionary the order is different: after A…Z come <b>O‘, G‘, Sh, Ch</b>. So “sorting fast” is only half the problem. The other half is the <b>correct order</b>. Today we will solve both.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -671,41 +671,41 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="About the lab work" data-sub="Order">
+<section class="sec" data-toc="About the lab work" data-sub="Procedure">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p style="margin:0">Programming of combined and rapid sorting algorithms, experimental evaluation of their effectiveness in large-volume word lists and carrying out ordering according to the rules of the Uzbek alphabet.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p style="margin:0">Computer (or smartphone), modern web browser; the Python environment on this page (Python). Optional: Python 3.10+ and IDLE/VS Code, <code>time</code>, <code>random</code>, <code>heapq</code>, <code>collections</code> and modules.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p style="margin:0">To program merge sort and quick sort, to evaluate their efficiency experimentally on a large list of words, and to implement sorting that follows the rules of the Uzbek alphabet.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p style="margin:0">A computer (or smartphone) and a modern browser; the Python environment on this page (Pyodide). Optional: Python 3.10+ with IDLE/VS Code, and the <code>time</code>, <code>random</code>, <code>heapq</code>, <code>collections</code> modules.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Repeat theoretical note</div><p>The idea of merge and quick sort, the table of complexities (10 minutes).</p></li>
-    <li><div class="st-title">Perform sample assignments</div><p>Run each code, follow it step-by-step with , change the words and test.</p></li>
-    <li><div class="st-title">Run an ordering race</div><p>Write the results on a table in random, ordered and inverse data.</p></li>
-    <li><div class="st-title">Measure in a large list</div><p>The experiment in paragraph 16.2: timetable and conclusion.</p></li>
-    <li><div class="st-title">Independent assignments and the Boss level</div><p>Pass each one by check.</p></li>
-    <li><div class="st-title">Prepare a report</div><p>According to the following format.</p></li>
+    <li><div class="st-title">Review the theory notes</div><p>The idea of merge and quick sort, the complexity table (10 minutes).</p></li>
+    <li><div class="st-title">Do the worked tasks</div><p>Run each piece of code, watch it step by step with 👣, change the words and experiment.</p></li>
+    <li><div class="st-title">Run a sorting race</div><p>Record the results for random, sorted and reversed data in a table.</p></li>
+    <li><div class="st-title">Measure on a large list</div><p>The experiment in section 16.2: a table of times and a conclusion.</p></li>
+    <li><div class="st-title">Independent assignments and the Boss level</div><p>Submit each one through 🧪 Check.</p></li>
+    <li><div class="st-title">Prepare the report</div><p>According to the following format.</p></li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: job title, student F.I.S., group, date</li>
-    <li data-pts="1">Merge sort and quick sort pseudo-codes and their complexity (best, average, worst).</li>
-    <li data-pts="2">Table of results from the ranking race (3 data types × 3 algorithms, number of comparisons) and conclusion.</li>
-    <li data-pts="2">Large list experiment: timeline for n = 1000, 2000, 4000 ... with explanation of growth in O ((n2) and O ((n log n)).</li>
-    <li data-pts="2">Codes and results of independent assignments (screenshot).</li>
-    <li data-pts="2">Key for sorting by the Uzbek alphabet and Boss level solution.</li>
+    <li data-pts="1">Title page: title of the work, student's full name, group, date.</li>
+    <li data-pts="1">Pseudocode of merge sort and quick sort and their complexity (best, average, worst case).</li>
+    <li data-pts="2">Table of sorting race results (3 kinds of data × 3 algorithms, number of comparisons) and a conclusion.</li>
+    <li data-pts="2">Large list experiment: a table of times for n = 1000, 2000, 4000 …, explaining O(n²) and O(n log n) growth.</li>
+    <li data-pts="2">Code of the independent tasks and the 🧪 results (screenshot).</li>
+    <li data-pts="2">A sort key based on the Uzbek alphabet and the Boss level solution.</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <p>The bubble, selection and insertion methods from Lecture 11 compare every pair by way of “neighbours” and make <b>O(n²)</b> comparisons in the worst case. The efficient algorithms of Lecture 12 rely on the <b>divide and conquer</b> principle: split the problem into equal parts and solve each one recursively. There are log₂n levels of splitting with O(n) work on each level → <b>O(n log n)</b>.</p>
-  <div class="table-wrap"><div class="cap">Table 16.1 Conclusion of the sorting algorithms</div>
-  <table><thead><tr><th>Algorithm</th><th>The Best</th><th>Mean</th><th>The Worst</th><th>Extra memory</th><th>Is it stable?</th></tr></thead><tbody>
-    <tr><td>Replace (insertion)</td><td>O (n)</td><td>O ((n2))</td><td>O ((n2))</td><td>O ((1))</td><td>ha</td></tr>
-    <tr><td>Sort by merge</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O (n)</td><td>ha</td></tr>
-    <tr><td>Quick sort is used</td><td>O(n log n)</td><td>O(n log n)</td><td>O ((n2))</td><td>O ((log n) stek is</td><td>no</td></tr>
-    <tr><td>Timestamp (Python sorted</td><td>O (n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O (n)</td><td>ha</td></tr>
+  <div class="table-wrap"><div class="cap">Table 16.1. Summary of sorting algorithms</div>
+  <table><thead><tr><th>Algorithm</th><th>Best</th><th>Moderately often</th><th>Worst</th><th>Extra memory</th><th>Stable?</th></tr></thead><tbody>
+    <tr><td>Insertion sort</td><td>O (n)</td><td>O(n²)</td><td>O(n²)</td><td>O ((1))</td><td>ha</td></tr>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O (n)</td><td>ha</td></tr>
+    <tr><td>Quick sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n): stack</td><td>no</td></tr>
+    <tr><td>Timsort (Python sorted)</td><td>O (n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O (n)</td><td>ha</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">FUNKSIYA</span> MergeSort(A):                    <span class="tk">FUNKSIYA</span> QuickSort(A, lo, hi):
   <span class="tk">AGAR</span> |A| ≤ 1: <span class="tk">QAYTAR</span> A                     <span class="tk">AGAR</span> lo &lt; hi:
@@ -722,18 +722,18 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Efficient sorting" data-sub="Section 16.1">
-  <h2>Effective sorting algorithms</h2>
-  <p class="lead-p">Three sample tasks: merge, merge sort, and quick sort - each with steps first, then code, and finally testing.</p>
+  <h2>Efficient sorting algorithms</h2>
+  <p class="lead-p">Three sample tasks: the merge operation, merge sort and quick sort. In each, first the steps, then the code and finally a test.</p>
 
-  <h3>Example task 1 . Combining two ordered dictionaries</h3>
-  <p><b>Condition:</b> Two groups of students created their dictionaries in alphabetical order, and then they put them into a single organized dictionary. <b>without reordering</b> Put them together.</p>
+  <h3>Sample task 1. Merging two sorted dictionaries</h3>
+  <p><b>Problem:</b> two groups of students each compiled their own dictionary in alphabetical order. Merge them into one sorted dictionary <b>without sorting again</b>.</p>
   <ol class="steps">
-    <li><div class="st-title">Two Pointers</div><p><code>i</code> at the top of the first list, <code>j</code> at the beginning of the second.</p></li>
-    <li><div class="st-title">Subscribe</div><p><code>A[i] &lt;= B[j]</code> if <code>A[i]</code> and adding n to the result, <code>i</code> increase; otherwise <code>B[j]</code> It's not. <code>&lt;=</code> provides stability: if equal, it goes first in the list.</p></li>
-    <li><div class="st-title">Disconnect the rest</div><p>When one of the lists ends, the rest of the other is added unchanged it's already sorted.</p></li>
-    <li><div class="st-title">Complexity</div><p>One element in each step leads to a result → total of n + m steps: <b>O ((n + m)</b>.</p></li>
+    <li><div class="st-title">Two pointers</div><p><code>i</code> is at the start of the first list, <code>j</code> at the start of the second.</p></li>
+    <li><div class="st-title">Taking the smaller one</div><p>If <code>A[i] &lt;= B[j]</code>, we append <code>A[i]</code> to the result and increase <code>i</code>; otherwise <code>B[j]</code>. The <code>&lt;=</code> ensures stability: if equal, the one from the first list goes first.</p></li>
+    <li><div class="st-title">Attaching the remainder</div><p>Once one list runs out, the rest of the other is appended unchanged: it is already sorted.</p></li>
+    <li><div class="st-title">Complexity</div><p>At each step one element moves to the result → n + m steps in total: <b>O(n + m)</b>.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: merge" data-trace data-desc="Use the key to see how i and j move.">
+  <div class="w-py" id="py-1" data-title="Sample 1: merge" data-trace data-desc="Use the 👣 button to watch how the pointers i and j move.">
   <script type="text/plain" class="kod">
 def birlashtir(A, B):
     natija, i, j = [], 0, 0
@@ -751,32 +751,32 @@ guruh2 = ["bola", "daftar", "kitob", "qalam"]
 print(birlashtir(guruh1, guruh2))
   </script></div>
 
-  <h3>Sample assignment 2 Merge sort for words</h3>
+  <h3>Sample task 2. Merge sort for words</h3>
   <ol class="steps">
-    <li><div class="st-title">Primary state</div><p>A list of lengths 0 or 1 is already sorted.</p></li>
-    <li><div class="st-title">Split</div><p><code>o‘rta = len(A) // 2</code>; left and right half recursive sort.</p></li>
-    <li><div class="st-title">Sovereignty of</div><p>Two ordered halves of sample 1 <code>birlashtir</code> adding by.</p></li>
-    <li><div class="st-title">Tree</div><p>Divide 8 words → 3 levels (8 → 4 → 2 → 1) and combine the 3 levels. A total of 8 elements are moved in each level: 8 × 3 = 24 ≈ n log2n.</p></li>
+    <li><div class="st-title">Base case</div><p>A list of length 0 or 1 is already sorted.</p></li>
+    <li><div class="st-title">Split</div><p><code>o‘rta = len(A) // 2</code>; recursively sort the left and right halves.</p></li>
+    <li><div class="st-title">Conquer</div><p>Join the two sorted halves with the <code>birlashtir</code> function from sample 1.</p></li>
+    <li><div class="st-title">Tree</div><p>8 words → 3 levels of splitting (8 → 4 → 2 → 1) and 3 levels of merging. At each level 8 elements are moved in total: 8 × 3 = 24 ≈ n log₂n.</p></li>
   </ol>
   <figure class="fig">
-    <svg viewBox="0 0 680 230" role="img" aria-label="Merge sort and merge tree">
+    <svg viewBox="0 0 680 230" role="img" aria-label="The split and merge tree of merge sort">
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
-        <rect x="160" y="8" width="360" height="30" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="28" fill="#F2F2F7">language mother child anur house eye lesson work</text>
-        <rect x="40" y="62" width="250" height="28" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="165" y="81" fill="#29ADFF">language mother child</text>
-        <rect x="390" y="62" width="250" height="28" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="515" y="81" fill="#29ADFF">home study work</text>
-        <rect x="10" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="80" y="130" fill="#B8B8C8">mother language</text>
-        <rect x="180" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="250" y="130" fill="#B8B8C8">the child is a monkey</text>
-        <rect x="360" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="430" y="130" fill="#B8B8C8">home eye</text>
-        <rect x="530" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="600" y="130" fill="#B8B8C8">class. work</text>
-        <rect x="40" y="160" width="250" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="165" y="179" fill="#34D399">mother tongue</text>
-        <rect x="390" y="160" width="250" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="515" y="179" fill="#34D399">class work at home</text>
-        <rect x="120" y="200" width="440" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="219" fill="#34D399">Anar child class work eye mother tongue home</text>
+        <rect x="160" y="8" width="360" height="30" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="28" fill="#F2F2F7">til ona bola anor uy ko‘z dars ish</text>
+        <rect x="40" y="62" width="250" height="28" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="165" y="81" fill="#29ADFF">til ona bola anor</text>
+        <rect x="390" y="62" width="250" height="28" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="515" y="81" fill="#29ADFF">uy ko‘z dars ish</text>
+        <rect x="10" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="80" y="130" fill="#B8B8C8">til | ona</text>
+        <rect x="180" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="250" y="130" fill="#B8B8C8">bola | anor</text>
+        <rect x="360" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="430" y="130" fill="#B8B8C8">uy | ko‘z</text>
+        <rect x="530" y="112" width="140" height="26" fill="#18181F" stroke="#80808F"/><text x="600" y="130" fill="#B8B8C8">dars | ish</text>
+        <rect x="40" y="160" width="250" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="165" y="179" fill="#34D399">anor bola ona til</text>
+        <rect x="390" y="160" width="250" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="515" y="179" fill="#34D399">dars ish ko‘z uy</text>
+        <rect x="120" y="200" width="440" height="28" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="219" fill="#34D399">anor bola dars ish ko‘z ona til uy</text>
         <text x="660" y="81" fill="#80808F" font-size="10">splitting</text><text x="660" y="179" fill="#80808F" font-size="10">joining</text>
       </g>
     </svg>
-    <figcaption><b>Figure 16.1 is shown below.</b> In 8 words merge sort: top, bottom merge (each pair is first combined with each other)</figcaption>
+    <figcaption><b>Figure 16.1.</b> Merge sort on 8 words: splitting above, merging below (each pair is first merged with each other)</figcaption>
   </figure>
-  <div class="w-py" id="py-2" data-title="Example 2: merge sort" data-trace data-desc="Eight words in a picture. Replace the list with your own.">
+  <div class="w-py" id="py-2" data-title="Sample 2: merge sort" data-trace data-desc="The 8 words from the figure. Replace the list with your own.">
   <script type="text/plain" class="kod">
 def merge_sort(A):
     if len(A) <= 1:
@@ -795,14 +795,14 @@ def merge_sort(A):
 print(merge_sort(["til", "ona", "bola", "anor", "uy", "ko‘z", "dars", "ish"]))
   </script></div>
 
-  <h3>Sample assignment 3 Quick sort: It should be Lomuto</h3>
+  <h3>Sample task 3. Quick sort: the Lomuto partition</h3>
   <ol class="steps">
-    <li><div class="st-title">The Base</div><p>The last element <code>p = A[hi]</code>.</p></li>
-    <li><div class="st-title">Split</div><p><code>i</code> The boundary of the zone of minors. <code>j</code> goes from lo to hi−1: <code>A[j] &lt; p</code> and, <code>A[i]</code> and <code>A[j]</code> is replaced, <code>i</code> It's going to increase.</p></li>
-    <li><div class="st-title">Putting the base in place</div><p>At the End <code>A[i]</code> ↔ <code>A[hi]</code>. Now the base <b>in the final position</b>On the left are the younger ones, on the right are the older ones.</p></li>
-    <li><div class="st-title">Recursion</div><p>The left and right parts are ordered separately.</p></li>
+    <li><div class="st-title">Pivot</div><p>The last element <code>p = A[hi]</code>.</p></li>
+    <li><div class="st-title">Split</div><p><code>i</code> is the boundary of the “smaller zone”. <code>j</code> goes from lo to hi−1: if <code>A[j] &lt; p</code>, then <code>A[i]</code> and <code>A[j]</code> are swapped and <code>i</code> increases.</p></li>
+    <li><div class="st-title">Putting the pivot in place</div><p>At the end <code>A[i]</code> ↔ <code>A[hi]</code>. Now the pivot is <b>in its final position</b>: smaller elements are on its left, larger ones on its right.</p></li>
+    <li><div class="st-title">Recursion</div><p>The left and right parts are sorted separately. Each partition makes (hi − lo) comparisons.</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="Example 3: quick sort + calculator" data-trace data-desc="The number of comparisons is removed. Try sorting the list as a preorder: how will the comparisons change?">
+  <div class="w-py" id="py-3" data-title="Sample 3: quick sort + counter" data-trace data-desc="The number of comparisons is printed. Try making the list sorted beforehand: how do the comparisons change?">
   <script type="text/plain" class="kod">
 taqqos = 0
 
@@ -829,8 +829,8 @@ quick_sort(sozlar, 0, len(sozlar) - 1)
 print(sozlar, "| taqqoslashlar:", taqqos)
   </script></div>
 
-  <h3>In the background: sorting race</h3>
-  <p>The three algorithms sort the same list of words in parallel. Each column is word, height its alphabetical position (slide your mouse over the column). Calculators show the number of comparisons and write/substitutions. All algorithms are running at the same speed <b>action of the same amount</b> So the first one to finish worked less.</p>
+  <h3>Arcade: the sorting race</h3>
+  <p>Three algorithms sort the same list of words in parallel. Each bar is a word and its height is its position in the alphabet (hover the mouse over a bar). The counters show the number of comparisons and of writes/swaps. All algorithms perform <b>the same number of operations</b> at the same speed, so whichever finishes first has done less work.</p>
   <div class="card" id="a16-race">
     <style>
       #a16-race .a16-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -843,12 +843,12 @@ print(sozlar, "| taqqoslashlar:", taqqos)
       #a16-race .a16-bars i.t{background:#FFEC27}
       #a16-race .a16-bars i.d{background:#34D399}
     </style>
-    <h4 style="margin-top:0">SORT or RACE</h4>
+    <h4 style="margin-top:0">👾 SORT RACE</h4>
     <div class="a16-ctl">
       <label>n is <select class="a16-n"><option>16</option><option selected>32</option><option>64</option></select></label>
-      <label>Data: <select class="a16-k"><option value="r">random</option><option value="s">tartiblangan</option><option value="v">reverse</option><option value="d">repeatedly</option></select></label>
-      <button class="btn sm primary a16-go" type="button">▶ Started</button>
-      <button class="btn sm a16-new" type="button">New list</button>
+      <label>Data: <select class="a16-k"><option value="r">random</option><option value="s">tartiblangan</option><option value="v">reverse</option><option value="d">many duplicates</option></select></label>
+      <button class="btn sm primary a16-go" type="button">▶ START</button>
+      <button class="btn sm a16-new" type="button">🎲 New list</button>
     </div>
     <div class="a16-lanes"></div>
     <p class="a16-res" style="margin:10px 0 0;font-family:var(--f-mono)"></p>
@@ -906,7 +906,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
     makeData(); build();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Table of experience (for report)</span><p>Write down the number of comparisons each algorithm made for four different sets of data at n = 64. In sorted data, insertion should be first and quick sort (because the last element is the base) should be last. Why?</p></div>
+  <div class="callout tip"><span class="ct">Experiment table (for the report)</span><p>For n = 64, write down the number of comparisons of each algorithm for the four kinds of data. On “sorted” data insertion sort should come first and quick sort (since the last element is the pivot) should become the slowest. Why?</p></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
@@ -916,13 +916,13 @@ print(sozlar, "| taqqoslashlar:", taqqos)
   </script></div>
 </section>
 
-<section class="sec" data-toc="Sort the list" data-sub="Section 16.2">
-  <h2>Sort large lists of words</h2>
-  <p class="lead-p">Now, the actual size is tens of thousands of words, and that raises three questions: (1) which algorithm actually works fastest? <b>in what order</b> (3) What to do if the data is too large for memory?</p>
+<section class="sec" data-toc="Sorting a large list" data-sub="Section 16.2">
+  <h2>Sorting a large list of words</h2>
+  <p class="lead-p">Now for real volumes: tens of thousands of words. Three questions arise: (1) which algorithm is fast in practice? (2) <b>in what order</b> should the words be arranged (Uzbek alphabet, length, frequency)? (3) what should you do if the data does not fit in memory?</p>
 
-  <h3>Experiment 1: We measure the time</h3>
-  <p>The following program generates random Kurdish words from joints and sorts them in three ways. Insertion sort is used by default on a smaller list otherwise the browser will crash . Record the results to a report table.</p>
-  <div class="w-py" id="py-4" data-tez data-title="Experiment: insertion vs merge vs sorted (()" data-desc="The first run might take a few seconds. change N (say, 1000 → 2000) and see how many times the insertion time increases approximately.">
+  <h3>Experiment 1: measuring time</h3>
+  <p>The program below builds random “Uzbek” words from syllables and sorts them in three ways. Insertion sort is deliberately used on a smaller list; otherwise the browser would “freeze”. Record the results in the report table.</p>
+  <div class="w-py" id="py-4" data-tez data-title="Experiment: insertion vs merge vs sorted()" data-desc="The first run may take a few seconds. Change N (for example, 1000 → 2000) and watch roughly how many times the insertion sort time grows.">
   <script type="text/plain" class="kod">
 import random, time
 random.seed(2026)
@@ -960,18 +960,18 @@ for nom, f, data in [("insertion", insertion, kichik), ("merge sort", merge_sort
     assert natija == sorted(data)
     print(f"{nom:11} n = {len(data):6}  →  {dt * 1000:8.1f} ms")
   </script></div>
-  <div class="callout info"><span class="ct">Why sorted() is the fastest?</span><p>The Python <code>sorted()</code> Timsort, which is written in C and finds the ordered chunks (rounds) of real data and combines them. merge sort as we write it in Python is O(n log n), but each step is done by an interpreter. <b>Conclusion:</b> You write the algorithm so you can understand it, but in a real project <code>sorted()</code> + true <b>the key</b> You can use it.</p></div>
+  <div class="callout info"><span class="ct">Why is sorted() the fastest?</span><p>Python's <code>sorted()</code> is Timsort: it is written in C and finds already sorted “pieces” (runs) in real data and merges them. The merge sort we wrote in Python is also O(n log n), but every step goes through the interpreter. <b>Practical conclusion:</b> write the algorithm yourself to understand it, and in a real project use <code>sorted()</code> with the right <b>key</b>.</p></div>
 
   <h3>Experiment 2: the order of the Uzbek alphabet</h3>
-  <p>Python compares strings by character code points: uppercase (6590) before lowercase (97122), <code>‘</code> (8216) comes after all the letters. <b>A B D E F G H I J K L M N O P R S T U V X Y Z O G h Sh Ch</b>So the keyword function is <b>to letters</b> (i.e., ch, o, g one letter) and replace each letter with an alphabetic number.</p>
-  <div class="table-wrap"><div class="cap">Table 16.2 . Sorted ((() and the order of Uzbek alphabet</div>
-  <table><thead><tr><th>List</th><th>sorted () result</th><th>According to the Uzbek alphabet</th></tr></thead><tbody>
-    <tr><td>oak, apple and cucumber</td><td>apple, oregano, and cinnamon</td><td>apples, turnips and oak</td></tr>
-    <tr><td>milk, sugar and cabbage</td><td>cabbage, sugar and milk</td><td>cabbage, milk and sugar</td></tr>
-    <tr><td>Zebulun, and the pomegranate</td><td>Zebo, an pomegranate</td><td>the pomegranate, Zebo</td></tr>
-    <tr><td>tea, flower, brick</td><td>tea, flower, brick</td><td>flower, brick and tea</td></tr>
+  <p>Python compares strings by the code points of their characters: capital letters (65–90) come before lowercase ones (97–122), and <code>‘</code> (8216) comes after all letters. In the Uzbek Latin alphabet the order is: <b>A B D E F G H I J K L M N O P Q R S T U V X Y Z O‘ G‘ Sh Ch</b>. So the key function must split a word into <b>letters</b> (sh, ch, o‘, g‘ are one letter each) and replace each letter with its number in the alphabet.</p>
+  <div class="table-wrap"><div class="cap">Table 16.2. sorted() and the order of the Uzbek alphabet</div>
+  <table><thead><tr><th>Listing</th><th>Result of sorted()</th><th>By the Uzbek alphabet</th></tr></thead><tbody>
+    <tr><td>o‘rik, olma, zira</td><td>olma, o‘rik, zira ✕</td><td>olma, zira, o‘rik</td></tr>
+    <tr><td>sut, shakar, sabzi</td><td>sabzi, shakar, sut ✕</td><td>sabzi, sut, shakar</td></tr>
+    <tr><td>Zebo, anor</td><td>Zebo, anor ✕</td><td>anor, Zebo</td></tr>
+    <tr><td>choy, gul, g‘isht</td><td>choy, gul, g‘isht ✕</td><td>gul, g‘isht, choy</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-5" data-title="Key for sorting by the Uzbek alphabet" data-trace data-desc="The key () turns each word into a list of numbers; Python compares the lists item-by-item (lexicographically). See how and shakar turn into keys.">
+  <div class="w-py" id="py-5" data-title="A sort key based on the Uzbek alphabet" data-trace data-desc="kalit() turns each word into a list of numbers; Python compares lists element by element (lexicographically). Use 👣 to see what key “shakar” turns into.">
   <script type="text/plain" class="kod">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -992,11 +992,11 @@ sozlar = ["shakar", "sut", "o‘rik", "olma", "Zebo", "choy", "g‘isht", "gul",
 print("sorted():", sorted(sozlar))
 print("o‘zbekcha:", sorted(sozlar, key=kalit))
   </script></div>
-  <div class="callout note"><span class="ct">Attention</span><p>Inside the Key <code>lower()</code> There are, but the words remain in their original form on output The key is only <b>comparison</b> In words like Isaac, the suffix separates s and h so that it is not pronounced as sh. We put the suffix (ʼ) at the end of a non-alphabetic character; in practical dictionaries, it is usually ignored for ordering.</p></div>
+  <div class="callout note"><span class="ct">Attention</span><p>The key contains <code>lower()</code>, but the words stay in their original form in the output: the key is used only for <b>comparison</b>. In words like “Is’hoq” the glottal stop mark keeps “s” and “h” apart, so they are not read as “sh”. We push the mark (’) to the end as a character outside the alphabet; in practical dictionaries it is usually ignored in sorting.</p></div>
 
-  <h3>Experiment 3: multicriteria sorting</h3>
-  <p>As a Key <b>the cortege</b> Python compares first by the first element, and then by the second if it is equal. <b>decrease</b> (referred to in<code>-son</code>), if equal, the word is alphabetical.</p>
-  <div class="w-py" id="py-6" data-title="Frequency vocabulary: key = (−number, word)" data-desc="Change the text. in the second row is ordered by length (alphabetical if equal).">
+  <h3>Experiment 3: multi-criteria sorting</h3>
+  <p>If a <b>tuple</b> is returned as the key, Python compares by the first element first and, if equal, by the second. For example, for a frequency dictionary: first by frequency in <b>descending</b> order (<code>-son</code>), and if equal, by the word alphabetically.</p>
+  <div class="w-py" id="py-6" data-title="Frequency dictionary: kalit = (−son, so‘z)" data-desc="Change the text. The second line shows ordering by length (alphabetical if equal).">
   <script type="text/plain" class="kod">
 from collections import Counter
 matn = ("kitob bilim manbai kitob o‘qigan talaba bilim oladi "
@@ -1007,9 +1007,9 @@ for soz, n in sorted(son.items(), key=lambda x: (-x[1], x[0]))[:5]:
 print(sorted(set(matn.split()), key=lambda s: (len(s), s)))
   </script></div>
 
-  <h3>Experiment 4: list without memory external sort</h3>
-  <p>The entire Internet corpus (e.g., 50 GB of text) does not fit in the laptop's memory. <b>external sorting</b>: (1) splitting the file into memory-sized chunks; (2) writing each of these chunks to disk separately; (3) writing all of the sorted chunks <b>k-rounding combinations</b> takes the smallest element in each step of k. To find the smallest one quickly <b>the column</b> (heap) is used: <code>heapq.merge</code>.</p>
-  <div class="w-py" id="py-7" data-title="External sorting simulation" data-desc="Let's assume that Memory is only 4 words long.">
+  <h3>Experiment 4: a list that does not fit in memory: external sorting</h3>
+  <p>A corpus of the whole internet (for example, 50 GB of text) does not fit into a laptop's memory. The solution is <b>external sorting</b>: (1) split the file into pieces that fit in memory; (2) sort each piece separately and write it to disk; (3) perform a <b>k-way merge</b> of all the sorted pieces, taking the smallest of the k “head” elements at each step. To find the smallest quickly a <b>heap</b> is used: <code>heapq.merge</code>.</p>
+  <div class="w-py" id="py-7" data-title="External sorting simulation" data-desc="Suppose the “memory” holds only 4 words.">
   <script type="text/plain" class="kod">
 import heapq
 katta_fayl = ["til", "ona", "bola", "anor", "uy", "ko‘z", "dars", "ish", "gul", "nok", "kun"]
@@ -1023,9 +1023,9 @@ print("k-tomonlama birlashtirish:", list(heapq.merge(*bolaklar)))
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Eight tasks in easy → difficult order. <code>input()</code> Enter the words in a row with spaces. <code>sorted()</code> and <code>.sort()</code> Write the algorithm yourself.</p>
+  <p class="lead-p">8 tasks ordered from easy to hard. Use <code>input()</code> without a prompt. Words are entered on one line separated by spaces. In the tasks where it is stated, do not use <code>sorted()</code> or <code>.sort()</code>; write the algorithm yourself.</p>
 
-  <div class="w-py" id="py-8" data-title="1. merge two sorted lists" data-desc="Two rows of alphabetically ordered words are given. Combine them into a single sorted list without using sorted() and leave the space." data-stdin="anor kitob talaba\nbola daftar kitob qalam">
+  <div class="w-py" id="py-8" data-title="1. Merging two sorted lists" data-desc="Two lines give words in alphabetical order. Merge them into one sorted list without using sorted() and print it separated by spaces." data-stdin="anor kitob talaba\nbola daftar kitob qalam">
   <script type="text/plain" class="kod">
 A = input().split()
 B = input().split()
@@ -1044,7 +1044,7 @@ R += A[i:] + B[j:]
 print(*R)
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="2 Merge sort" data-desc="Enter the words. Sort them by the merge sort you typed, and leave a space." data-stdin="til ona bola anor uy dars ish">
+  <div class="w-py" id="py-9" data-title="2. Merge sort" data-desc="Words are entered. Sort them with a merge sort you write yourself and print them separated by spaces." data-stdin="til ona bola anor uy dars ish">
   <script type="text/plain" class="kod">
 def merge_sort(A):
     # asosiy holat, bo‘lish va birlashtirishni yozing
@@ -1070,7 +1070,7 @@ def merge_sort(A):
 print(*merge_sort(input().split()))
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="3 Quick sort and comparisons" data-desc="Enter words. Quick sort with the last element being lomuto (base ). Words ordered in the first row, in the second. Comparisons: K (each A[j] &lt; p is calculated)." data-stdin="qalam anor uy kitob dars">
+  <div class="w-py" id="py-10" data-title="3. Quick sort and comparisons" data-desc="Words are entered. Write quick sort with the Lomuto partition (the pivot is the last element). Print the sorted words on the first line and “Taqqoslashlar: K” on the second (every A[j] &lt; p check is counted)." data-stdin="qalam anor uy kitob dars">
   <script type="text/plain" class="kod">
 A = input().split()
   </script>
@@ -1096,7 +1096,7 @@ print(*A)
 print("Taqqoslashlar:", k)
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="4. Length, then alphabet" data-desc="Enter words (which may be repeated). Remove the repetitions, first in ascending order of length, then extract them in alphabetical order of equal length (sorted and key can be used)." data-stdin="kitob uy ona daftar uy bola til">
+  <div class="w-py" id="py-11" data-title="4. Length, then alphabet" data-desc="Words are entered (there may be duplicates). Remove the duplicates and print them by increasing length, alphabetically for equal lengths (you may use sorted and key)." data-stdin="kitob uy ona daftar uy bola til">
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
@@ -1106,7 +1106,7 @@ sozlar = input().split()
 print(*sorted(set(sozlar), key=lambda s: (len(s), s)))
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="5. top-3 in frequency" data-desc="Enter text (lower case, with spaces) The 3 most common words are word: number in decreasing order of frequency, if equal then alphabetically." data-stdin="kitob bilim kitob talaba bilim kitob dars">
+  <div class="w-py" id="py-12" data-title="5. Top 3 by frequency" data-desc="A text is entered (lowercase letters, separated by spaces). Print the 3 most frequent words as “so‘z: son”: by decreasing frequency, alphabetically if equal. If there are fewer than 3 words, print what there is." data-stdin="kitob bilim kitob talaba bilim kitob dars">
   <script type="text/plain" class="kod">
 matn = input().split()
   </script>
@@ -1118,7 +1118,7 @@ for s, n in sorted(c.items(), key=lambda x: (-x[1], x[0]))[:3]:
     print(f"{s}: {n}")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="6 . In the Uzbek alphabet order" data-desc="Words are entered (uppercase and lowercase may be mixed, apostrophe ʻ) in the order of the Latin alphabet (A...Z, Oʻ, Gʻ, Sh, Ch; regardless of register)." data-stdin="choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq">
+  <div class="w-py" id="py-13" data-title="6. In Uzbek alphabetical order" data-desc="Words are entered (upper and lower case may be mixed; the apostrophe is ‘). Print them in their original form in the order of the Uzbek Latin alphabet (A…Z, O‘, G‘, Sh, Ch; case-insensitive)." data-stdin="choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq">
   <script type="text/plain" class="kod">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -1140,7 +1140,7 @@ def kalit(s):
 print(*sorted(input().split(), key=kalit))
   </script></div>
 
-  <div class="w-py" id="py-14" data-title="7 . Number of inversions (through merger)" data-desc="Two judges rated the words. Inversions in a sequence of numbers (i &lt; j and a[i] &gt; Find the number of pairs (a[j]). Rewrite O ((n log n) merge sort." data-stdin="3 1 2 5 4">
+  <div class="w-py" id="py-14" data-title="7. Number of inversions (via merge)" data-desc="Two judges ranked some words. To measure how much the second judge's order “contradicts” the first one's, find the number of inversions in a sequence of numbers (pairs with i &lt; j and a[i] &gt; a[j]). Do it in O(n log n) by modifying merge sort." data-stdin="3 1 2 5 4">
   <script type="text/plain" class="kod">
 a = list(map(int, input().split()))
   </script>
@@ -1164,7 +1164,7 @@ def sanash(A):
 print(sanash(a)[1])
   </script></div>
 
-  <div class="w-py" id="py-15" data-title="Combining 8th ordered dictionaries" data-desc="The first row has k, and the next k is an alphabetical list of words that you can merge into a single sorted list without duplication." data-stdin="3\nanor kitob\nbola kitob uy\ndaftar">
+  <div class="w-py" id="py-15" data-title="8. Merging k sorted dictionaries" data-desc="The first line holds k, the next k lines words in alphabetical order. Merge them all into one sorted list and print it without duplicates. Hint: heapq.merge." data-stdin="3\nanor kitob\nbola kitob uy\ndaftar">
   <script type="text/plain" class="kod">
 import heapq
 k = int(input())
@@ -1185,14 +1185,14 @@ print(*natija)
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Forget to add a residual in merge</td><td>elements are missing</td><td><code>res + L[i:] + R[j:]</code></td></tr>
-    <tr><td>In the Merge <code>&lt;</code> use</td><td>equal elements are unstable</td><td><code>L[i] &lt;= R[j]</code></td></tr>
-    <tr><td>Recursion does not have a primary state</td><td>RecursionError is</td><td><code>if len(A) &lt;= 1: return A</code></td></tr>
-    <tr><td>In the Quick Sort <code>qs(lo, p)</code></td><td>base is reordered, sometimes infinite recursion</td><td><code>qs(lo, p − 1)</code>, <code>qs(p + 1, hi)</code></td></tr>
-    <tr><td>Simplifying Uzbek words <code>sorted()</code> with the</td><td>o, g, sh, ch and uppercase are in the wrong place</td><td>key function by letters</td></tr>
-    <tr><td>Insertion sort to a list</td><td>wait for a while</td><td>O ((n log n) algorithm or <code>sorted()</code></td></tr>
+    <tr><td>Forgetting to add the remainder in merge</td><td>elements “disappear”</td><td><code>res + L[i:] + R[j:]</code></td></tr>
+    <tr><td>Using <code>&lt;</code> in merge</td><td>stability is broken for equal elements</td><td><code>L[i] &lt;= R[j]</code></td></tr>
+    <tr><td>No base case in the recursion</td><td>RecursionError</td><td><code>if len(A) &lt;= 1: return A</code></td></tr>
+    <tr><td><code>qs(lo, p)</code> in quick sort</td><td>the pivot is sorted again, sometimes infinite recursion</td><td><code>qs(lo, p − 1)</code>, <code>qs(p + 1, hi)</code></td></tr>
+    <tr><td>Sorting Uzbek words with plain <code>sorted()</code></td><td>o‘, g‘, sh, ch and capital letters end up in the wrong places</td><td>a letter-based key function</td></tr>
+    <tr><td>Insertion sort on a large list</td><td>waiting for minutes</td><td>an O(n log n) algorithm or <code>sorted()</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-16" data-bug data-title="Bug hunt: corrupted merge sort" data-desc="You type words in, the program has to sort them out." data-stdin="til ona bola anor uy">
+  <div class="w-py" id="py-16" data-bug data-title="Bug hunt 🐞: a broken merge sort" data-desc="Words are entered and the program should print them sorted. There are 3 bugs in the program." data-stdin="til ona bola anor uy">
   <script type="text/plain" class="kod">
 def ms(A):
     o = len(A) // 2
@@ -1227,15 +1227,15 @@ print(*ms(input().split()))
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: spelling dictionary generator</h3>
-    <p>Enter the one-line Uzbek text. <b>Alphabetized indexed dictionary</b> make: <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: a spelling dictionary generator</h3>
+    <p>A one-line Uzbek text is entered. Make a <b>dictionary with an alphabetical index</b> from it: <span class="xp">+60 XP</span></p>
     <ul class="checklist">
-      <li data-pts="1">translate the text into lower case; <code>o</code> or <code>g</code> any apostrophe after<code>' ` ʻ ’ ‘</code>) → <code>‘</code>, an apostrophe elsewhere → <code>’</code> (tutuq);</li>
-      <li data-pts="1">the words <code>re.findall(r"[a-z‘’]+", matn)</code> and remove any duplicates.</li>
-      <li data-pts="1">Select the words in order of Uzbek alphabet (box) <code>’</code> is ignored in the key);</li>
-      <li data-pts="1">Group by uppercase: <code>B: there, gardener, in the garden</code> The letter is capital (O, G, Sh, Ch), with the words , ; groups are in alphabetical order.</li>
+      <li data-pts="1">convert the text to lowercase; any apostrophe after <code>o</code> or <code>g</code> (<code>' ` ʻ ’ ‘</code>) → <code>‘</code>, an apostrophe elsewhere → <code>’</code> (glottal stop mark);</li>
+      <li data-pts="1">split out the words with <code>re.findall(r"[a-z‘’]+", matn)</code> and remove duplicates;</li>
+      <li data-pts="1">sort the words in Uzbek alphabetical order (the glottal stop mark <code>’</code> is ignored in the key);</li>
+      <li data-pts="1">print them grouped by first letter: <code>B: bor, bog‘bon, bog‘ida</code>, with a capital letter (O‘, G‘, Sh, Ch), words separated by “, ”; groups in alphabetical order.</li>
     </ul>
-    <div class="w-py" id="py-17" data-title="The dictionary generator" data-stdin="Shahar bog‘ida o'rik, olma va gilos pishdi. Choyxonada choy, non bor. Bog'bon g‘oyat xursand!" data-rows="18">
+    <div class="w-py" id="py-17" data-title="Dictionary generator" data-stdin="Shahar bog‘ida o'rik, olma va gilos pishdi. Choyxonada choy, non bor. Bog'bon g‘oyat xursand!" data-rows="18">
     <script type="text/plain" class="kod">
 import re
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
@@ -1294,20 +1294,20 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Explain the algorithm for combining two sorted lists.</summary><p>With two pointers, the smaller “head” element is taken at each step, and the remainder is appended at the end. O(n + m).</p></details>
-    <details class="qa"><summary>How does the "be and rule" principle manifest itself in merge sort?</summary><p>Divide into halves; dominate recursively sort each one; merge merge.</p></details>
-    <details class="qa"><summary>How does being a Lomuto work?</summary><p>Base last element; i boundary of the area of subsets; A[j] &lt; p is the replacement and i++; finally, the base A[i] is inserted.</p></details>
-    <details class="qa"><summary>How can we avoid the worst case of Quick Sort?</summary><p>Select the base randomly, or the median of eight; be three-way for multiple repeating data.</p></details>
-    <details class="qa"><summary>What is consistency, and when is it important?</summary><p>The original order of elements with the same key is preserved, important in multi-step sorting (alphabet first, then frequency).</p></details>
-    <details class="qa"><summary>Why is it wrong to sort words in English with simple sorted ()?</summary><p>It compares code points: uppercase letters come first, ʻ is considered the second letter of each character and sh/ch is a double letter.</p></details>
-    <details class="qa"><summary>How do you write a key function in the alphabet?</summary><p>The word is lowercase, separated into letters (digraphs are singular) and each letter is replaced by its alphabetical position; lists are lexicographically compared.</p></details>
-    <details class="qa"><summary>Describe the stages of external sorting.</summary><p>Divide into slices → write each one to disk by sorting them in memory → merge k slices using a stack.</p></details>
+    <details class="qa"><summary>Explain the algorithm for merging two sorted lists. What is its complexity?</summary><p>With two pointers, the smaller “head” element is taken at each step, and the remainder is appended at the end. O(n + m).</p></details>
+    <details class="qa"><summary>How does the “divide and conquer” principle show itself in merge sort?</summary><p>Divide: into two halves; conquer: sort each recursively; combine: merge.</p></details>
+    <details class="qa"><summary>How does the Lomuto partition work?</summary><p>The pivot is the last element; i is the boundary of the smaller zone; if A[j] &lt; p, swap and i++; at the end the pivot is placed at A[i].</p></details>
+    <details class="qa"><summary>How can the worst case of quick sort be avoided?</summary><p>Choose the pivot at random or by the “median of three” method; for data with many duplicates, use three-way partitioning.</p></details>
+    <details class="qa"><summary>What is stable sorting and when is it important?</summary><p>The original order of elements with equal keys is preserved. This matters in multi-stage sorting (first alphabetically, then by frequency).</p></details>
+    <details class="qa"><summary>Why is it wrong to sort Uzbek words with plain sorted()?</summary><p>It compares code points: capital letters come first, the ‘ character comes after the letters, and sh/ch are treated as two letters. In the Uzbek alphabet O‘, G‘, Sh, Ch come after A…Z.</p></details>
+    <details class="qa"><summary>How is a key function based on the Uzbek alphabet built?</summary><p>The word is converted to lowercase, split into letters (digraphs count as one) and each letter is replaced with its position in the alphabet; the lists are compared lexicographically.</p></details>
+    <details class="qa"><summary>Name the stages of external sorting.</summary><p>Split into pieces → sort each in memory and write it to disk → merge the k pieces using a heap.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Comparison of data sorting algorithms: bubble, select, replace and fast sort</b> Compare at least 4 algorithms (smart, select, replace, fast; extra merge sort) in your data set: number of comparisons and timeline, graph, and conclusion.</p>
+  <p>Independent study topic from the course syllabus: <b>“Comparing data sorting algorithms: bubble, selection, insertion and quick sort”</b> (6 hours). On your variant's data set, compare at least 4 algorithms (bubble, selection, insertion, quick; additionally merge sort): a table of comparison counts and times, a chart and a conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["10 000 ta tasodifiy o‘zbekcha so‘z (bo‘g‘inlardan) — alifbo bo‘yicha; n = 500, 1000, 2000, 4000 uchun vaqtlar jadvali.",
    "Gazeta matnidan olingan so‘zlar — chastota kamayishi bo‘yicha; barqaror va barqaror bo‘lmagan algoritmlar natijasini solishtiring.",
@@ -1324,23 +1324,23 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>At least 4 algorithms are correct and the result <code>sorted()</code> checked with</td><td>2</td></tr>
-    <tr><td>Number and timing of comparisons (at least 4 types)</td><td>1</td></tr>
-    <tr><td>Graph or diagram, explanation of the growth in O(n2) and O ((n log n)</td><td>1</td></tr>
-    <tr><td>Conclusion: Which algorithm is preferable in which situation</td><td>1</td></tr>
+    <tr><td>At least 4 algorithms written correctly, with results checked against <code>sorted()</code></td><td>2</td></tr>
+    <tr><td>A table of comparison counts and times (at least 4 values of n)</td><td>1</td></tr>
+    <tr><td>A graph or chart, with an explanation of O(n²) and O(n log n) growth</td><td>1</td></tr>
+    <tr><td>Conclusion: which algorithm is preferable in which situation</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Merge with</b>Two sorted lists merge at O ((n + m) merge sort and external sort basis.</div>
-    <div><b>Sort by Merge</b>It's always O ((n log n), which is stable, but it has O ((n) additional memory.</div>
+    <div><b>Merge</b>Two sorted lists are merged in O(n + m): the basis of merge sort and external sorting.</div>
+    <div><b>Merge sort</b>Always O(n log n), stable, but needs O(n) extra memory.</div>
     <div><b>Quick sort</b>O(n log n) on average, in place; O(n²) if the pivot is chosen badly.</div>
-    <div><b>Experimenting</b>When n is doubled: O{\displaystyle \mathrm {n} } 4 times, O{\displaystyle \thrm {n}} log n) ~ 2 times.</div>
-    <div><b>Operating</b>In a real project, type sorted ((() + correct key; write yourself to understand the algorithm.</div>
-    <div><b>The Uzbek alphabet</b>We need a key function that divides the letters A...Z, O, G, S, C .</div>
-    <div><b>Large size</b>Sort by if memory is insufficient + merge by k-termination.</div>
+    <div><b>Experiment</b>If n doubles: O(n²) gets 4 times slower, O(n log n) about 2 times.</div>
+    <div><b>Practice</b>In a real project use sorted() with the right key; write algorithms yourself to understand them.</div>
+    <div><b>Uzbek alphabet</b>A…Z, O‘, G‘, Sh, Ch: you need a key function that splits into letters.</div>
+    <div><b>Large volumes</b>If it does not fit in memory: sort in chunks and do a k-way merge.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "alg", "title": "字符串与文本处理。切分词语、句子和字符", "lead": "在第 13 讲中你了解了字符串和文本的结构。今天在实验课上，你将编写自己的分词器，把文本“切分”成<b>字符、单词和句子</b>——并亲眼看到为什么简单的 <code>split()</code> 和 <code>title()</code> 在乌兹别克语文本上会出错。", "duration": "2 个学时（80 分钟）", "goals": ["您可以使用字符级别的基本行操作 （索引，切断，方法，序列） 来分析文本", "能够编写规范化算法，把乌兹别克语文本中的各种撇号变体（‘ ’ ' ʻ `）统一为一种形式", "您可以使用字内/外状态来设置分词符号", "您可以将文本分成句子，同时考虑缩写和小数.", "你可以在边界状态下测试算法 （空行，连续的空格，多个点），然后做出实验室报告"], "plan": ["处理行和文本", "区分字，句子和符号"], "file": "18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "alg", "title": "字符串与文本处理。切分词语、句子和字符", "lead": "在第 13 讲中你了解了字符串和文本的结构。今天在实验课上，你将编写自己的分词器，把文本“切分”成<b>字符、单词和句子</b>——并亲眼看到为什么简单的 <code>split()</code> 和 <code>title()</code> 在乌兹别克语文本上会出错。", "duration": "2 个学时（80 分钟）", "goals": ["用字符串基本操作（索引、切片、方法、ord/chr）在字符层面分析文本", "编写规范化算法，把乌兹别克语文本中的各种撇号变体（‘ ’ ' ʻ `）统一为一种形式", "利用“单词内 / 单词外”状态构造将文本切分为单词的分词器", "在考虑缩写和小数的情况下将文本切分为句子", "在边界情况（空字符串、连续空格、省略号）下测试算法，并撰写实验报告"], "plan": ["字符串与文本处理", "单词、句子和字符的切分"], "file": "18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以使用字符级别的基本行操作 （索引，切断，方法，序列） 来分析文本</li><li>能够编写规范化算法，把乌兹别克语文本中的各种撇号变体（‘ ’ ' ʻ `）统一为一种形式</li><li>您可以使用字内/外状态来设置分词符号</li><li>您可以将文本分成句子，同时考虑缩写和小数.</li><li>你可以在边界状态下测试算法 （空行，连续的空格，多个点），然后做出实验室报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>处理行和文本</li><li>区分字，句子和符号</li></ol></div></div><div class="pyto"><p>计算机语言学家的黄金规则是： <b>首先是规范化，然后是代币化，然后是分析.</b>如果尾符号不相同，那么"乌兹别克语"和"乌兹别克語"是不同的词，你的统计数据就会被打破.</p></div></section>
-<div class="hook"><b class="q">为什么Python把"乌兹别克斯坦"分成两部分？</b><p>你想分析你的 Telegram 道的帖子：哪个词是最常用的？ <code>re.findall(r"\w+", matn)</code> 这样一来，你就会得到... <code>['O', 'zbekiston', 'ma', 'no']</code>因为 . <b>没有</b> 这是一个句号，而不是一个字母！ 编写为英语的算法不会直接传输到乌兹别克文. <b>是的</b> 我们可以自己编写分类算法.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>用字符串基本操作（索引、切片、方法、ord/chr）在字符层面分析文本</li><li>编写规范化算法，把乌兹别克语文本中的各种撇号变体（‘ ’ ' ʻ `）统一为一种形式</li><li>利用“单词内 / 单词外”状态构造将文本切分为单词的分词器</li><li>在考虑缩写和小数的情况下将文本切分为句子</li><li>在边界情况（空字符串、连续空格、省略号）下测试算法，并撰写实验报告</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>字符串与文本处理</li><li>单词、句子和字符的切分</li></ol></div></div><div class="pyto"><p>计算语言学家的黄金法则：<b>先归一化，再分词，最后分析</b>。如果撇号不统一，“o‘zbek”和“o'zbek”就会成为两个不同的单词，你的全部统计都会被打乱。</p></div></section>
+<div class="hook"><b class="q">为什么 Python 把“O‘zbekiston”这个词拆成了两段？</b><p>你想分析自己 Telegram 频道里的帖子：哪些词用得最多？你运行了一段网上找来的“现成”代码 <code>re.findall(r"\w+", matn)</code>，结果却是……<code>['O', 'zbekiston', 'ma', 'no']</code>。原因是在 Python 看来，<b>‘</b> 不是字母而是标点符号！为英语编写的算法不能直接套用到乌兹别克语文本上。今天我们要自己编写能<b>正确</b>切分文本的算法。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Satr (string)","d":"在Python中，一个有序的不变符号串. <code>str</code>. <code>s[0]</code> 第一个符号， <code>s[-1]</code> 最后一个."},
    {"t":"Belgi (character)","d":"Satrning bitta elementi: harf, raqam, bo‘sh joy, tinish belgisi. Har bir belgining Unicode kod nuqtasi bor: <code>ord('a') = 97</code>."},
@@ -671,38 +671,38 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">🎯 实验目的</h4><p>开发处理文字的字符，单词和句子级别算法;创建标准化和标记化程序，以计算乌兹别克文字的特征 （o，g，tuq），并对其进行测试.</p></div>
-    <div class="card"><h4 style="margin-top:0">🧰 设备与软件</h4><ul class="clean"><li>计算机或智能手机，使用最新的浏览器 （Chrome，Edge，Firefox）</li><li>本页面的 Python 编辑器 （可在Python浏览器中运行）</li><li>任选： 在PC上安装 Python 3.10+ 和 VS Code 或 IDLE</li><li>测试文本：新闻，电报邮件，短信 （在页面上提供）</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">🎯 实验目的</h4><p>编写在字符、单词和句子层面处理文本的算法；开发考虑乌兹别克语文字特殊符号（o‘、g‘、隔音符号）的归一化与分词程序，并用测试集进行检验。</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 设备与软件</h4><ul class="clean"><li>计算机或智能手机，现代浏览器（Chrome、Edge、Firefox）</li><li>本页面中的 Python 编辑器（Pyodide，即在浏览器中运行的 Python）</li><li>可选：计算机上的 Python 3.10+ 以及 VS Code 或 IDLE</li><li>测试文本：一则新闻、一条 Telegram 帖子、一条短信（页面中已给出）</li></ul></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">重复理论记忆</div><p>查看行方法表并执行"连接"测试.</p></li>
-    <li><div class="st-title">在标志射线上进行实验</div><p>输入您的姓名和"乌兹别克语/乌兹别克文/乌兹别克"，然后对比这些符号.</p></li>
-    <li><div class="st-title">执行示例任务</div><p>在每个样本中，按 （步骤），修改输入并重新启动.</p></li>
-    <li><div class="st-title">自主任务</div><p>按轻易→难度的顺序完成8个任务;在每一个问题上，检查通过所有测试.</p></li>
-    <li><div class="st-title">Boss level 与报告</div><p>写一个"文本护照"程序，拍摄结果并以报告形式提交给我们.</p></li>
+    <li><div class="st-title">复习理论要点</div><p>浏览字符串方法表，并完成“热身”测验。</p></li>
+    <li><div class="st-title">用字符透视仪做实验</div><p>输入你的名字以及“o'zbek / oʻzbek / o‘zbek”几种写法，比较它们的码点。</p></li>
+    <li><div class="st-title">完成示范任务</div><p>在 👣（单步）模式下观察每个示例，修改输入后重新运行。</p></li>
+    <li><div class="st-title">自主任务</div><p>按从易到难的顺序完成 8 道题；每题的 🧪 检查都要通过全部测试。</p></li>
+    <li><div class="st-title">Boss level 与报告</div><p>编写“文本护照”程序，将结果截图，按报告格式提交。</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表18.1 . 处理文本的基本行操作</div>
+  <div class="table-wrap"><div class="cap">表 18.1 处理文本的基本字符串操作</div>
   <table><thead><tr><th>操作</th><th>示例</th><th>结果</th></tr></thead><tbody>
-    <tr><td>长度</td><td><code>len("o‘zbek")</code></td><td><code>6</code> （还有一个符号！）</td></tr>
-    <tr><td>索引，切片</td><td><code>s[0]</code>, <code>s[-1]</code>, <code>s[2:5]</code>, <code>s[::-1]</code></td><td>第一个，最后一个，分数，反向</td></tr>
-    <tr><td>字母大小写</td><td><code>s.lower()</code>、<code>s.upper()</code>、<code>s.capitalize()</code></td><td>小 / 大 / 头一个大</td></tr>
-    <tr><td>分开，合并</td><td><code>s.split()</code>, <code>" ".join(ls)</code></td><td>单词列表 / 行</td></tr>
-    <tr><td>清除</td><td><code>s.strip(".,!?")</code></td><td>删除边缘标志</td></tr>
-    <tr><td>搜索，计时</td><td><code>s.find("x")</code>、<code>s.count("a")</code></td><td>索引 （如果不存在） / 数</td></tr>
-    <tr><td>替换</td><td><code>s.replace("'", "‘")</code></td><td>新行 （旧行没有变化）</td></tr>
-    <tr><td>标记类型</td><td><code>c.isalpha()</code>, <code>c.isdigit()</code>, <code>c.isspace()</code></td><td>真 / 错误</td></tr>
-    <tr><td>代码点</td><td><code>ord("‘")</code>, <code>chr(8216)</code></td><td><code>8216</code>, <code>‘</code></td></tr>
+    <tr><td>长度</td><td><code>len("o‘zbek")</code></td><td><code>6</code>（‘ 也是一个字符！）</td></tr>
+    <tr><td>索引、切片</td><td><code>s[0]</code>, <code>s[-1]</code>, <code>s[2:5]</code>, <code>s[::-1]</code></td><td>首字符、末字符、片段、反转</td></tr>
+    <tr><td>字母大小写</td><td><code>s.lower()</code>、<code>s.upper()</code>、<code>s.capitalize()</code></td><td>小写 / 大写 / 首字母大写</td></tr>
+    <tr><td>分割、连接</td><td><code>s.split()</code>、<code>" ".join(ls)</code></td><td>单词列表 / 字符串</td></tr>
+    <tr><td>清除</td><td><code>s.strip(".,!?")</code></td><td>去掉两端的字符</td></tr>
+    <tr><td>查找、计数</td><td><code>s.find("x")</code>、<code>s.count("a")</code></td><td>下标（不存在则为 −1）/ 个数</td></tr>
+    <tr><td>替换</td><td><code>s.replace("'", "‘")</code></td><td>新字符串（原字符串不变）</td></tr>
+    <tr><td>字符类型</td><td><code>c.isalpha()</code>, <code>c.isdigit()</code>, <code>c.isspace()</code></td><td>True / False</td></tr>
+    <tr><td>码点</td><td><code>ord("‘")</code>, <code>chr(8216)</code></td><td><code>8216</code>, <code>‘</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><b>乌兹别克文的文字有3个.</b> 1) <code>"o‘".isalpha()</code> → <code>False</code>，因为 ʻ  是止息符.2） <code>"o‘zbekiston".title()</code> → <code>"O‘Zbekiston"</code> title() 也会使后面的字母变大. 3） 一个文本中，o可以写成四种不同的文字： <code>o‘</code>, <code>oʻ</code>, <code>o'</code>, <code>o`</code> ，然后计算机将其视为四个不同的单词.</div>
-  <div class="callout info"><b>你知道吗？</b> Unicode 标准为乌兹别克语的 o 和 g 提供了 <b>没有</b> 建议使用"U+02BB，修改字母变成逗号". <b>一个字母</b> 这就是为什么 <code>"ʻ".isalpha()</code> → <code>True</code>在实践中，由于键盘上没有这个字符，所以大多数人会写'或'.</div>
+  <div class="callout warn"><b>乌兹别克语文本的 3 个“陷阱”。</b>1) <code>"o‘".isalpha()</code> → <code>False</code>，因为 ‘ 是标点符号。2) <code>"o‘zbekiston".title()</code> → <code>"O‘Zbekiston"</code>：title() 把 ‘ 后面的字母也变成了大写。3) 同一篇文本中字母 o‘ 可能有四种写法：<code>o‘</code>、<code>oʻ</code>、<code>o'</code>、<code>o`</code>，而计算机会把它们当成四个不同的单词。</div>
+  <div class="callout info"><b>你知道吗？</b>对乌兹别克语的 o‘ 和 g‘，Unicode 标准推荐使用专门的字符 <b>ʻ</b>（U+02BB，“modifier letter turned comma”）。它属于<b>字母</b>类别，所以 <code>"ʻ".isalpha()</code> → <code>True</code>。但实际上键盘上没有它，多数人输入的是 ' 或 ‘。本教材中 o‘ 和 g‘ 用 ‘，隔音符号用 ’。</div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
   [{"s":"<code>len(\"g‘isht\")</code> natijasi 6 ga teng.","a":true,"e":"在语言上，它有4个字母 （g，i，sh，t）！"},
    {"s":"<code>s.replace(\"a\", \"o\")</code> chaqirilgandan keyin <code>s</code> ning o‘zi o‘zgaradi.","a":false,"e":"Satr o‘zgarmas: replace yangi satr qaytaradi. <code>s = s.replace(...)</code> deb yozish kerak."},
@@ -713,11 +713,11 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="处理字符串" data-sub="主题 18.1">
-  <h2>处理行和文本</h2>
-  <p class="lead-p">文字处理总是从字符级别开始：每个字符都是什么 - 是，数字，句号吗？我们先用rentgen来看，然后在Python中做同样的事情.</p>
+  <h2>字符串与文本处理</h2>
+  <p class="lead-p">文本处理总是从字符层面开始：每个字符是什么，是字母、数字还是标点？我们先用“透视仪”观察，再用 Python 完成同样的工作。</p>
 
-  <h3>实验室仪器：标志性X光</h3>
-  <p>输入文本  每个字符看起来都是一个单独的 pixel：上面是一个字符，下面是它的 Unicode 代码.颜色 是该字符的类型. 点击图片：Python <code>isalpha()</code> 然后点击"正常化"，看所有这些字母是如何组合在一起的.</p>
+  <h3>实验仪器：字符透视仪 👾</h3>
+  <p>输入一段文本：每个字符显示为一个单独的“像素块”，上面是字符，下面是它的 Unicode 编码，颜色表示字符类型。点击方块，就能看到 Python 是否认为它满足 <code>isalpha()</code>。然后按“归一化”按钮，观察各种撇号如何合并。</p>
   <div class="card" id="a18-xr">
     <style>
       #a18-xr .a18-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -738,17 +738,17 @@ code{color:var(--accent)}
       #a18-xr .a18-inf{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:2.6em}
       #a18-xr .a18-bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
     </style>
-    <p class="a18-h">其他颜色 · PLAYER 1</p>
-    <textarea aria-label="文本" spellcheck="false">乌兹别克斯坦是一个自行决定命运的国家！ 2025年.</textarea>
+    <p class="a18-h">字符透视仪 · PLAYER 1</p>
+    <textarea aria-label="文本" spellcheck="false">O'zbekiston — oʻz taqdirini o‘zi belgilagan yurt! Ma’no 2025-yil.</textarea>
     <div class="a18-bt">
-      <button class="btn sm primary a18-norm" type="button">✨ 正常化字母</button>
-      <button class="btn sm a18-pr" type="button" data-t="o'zbek oʻzbek o‘zbek o`zbek">4 种乌兹别克语</button>
-      <button class="btn sm a18-pr" type="button" data-t="San'at va ta'lim — ma’naviyat g'unchasi.">子和水</button>
+      <button class="btn sm primary a18-norm" type="button">✨ 归一化撇号</button>
+      <button class="btn sm a18-pr" type="button" data-t="o'zbek oʻzbek o‘zbek o`zbek">4 种“o‘zbek”</button>
+      <button class="btn sm a18-pr" type="button" data-t="San'at va ta'lim — ma’naviyat g'unchasi.">隔音符号与 g‘</button>
       <button class="btn sm a18-pr" type="button" data-t="Narxi: 12 500 so‘m (3.5 kg)">数字</button>
     </div>
     <div class="a18-tl"></div>
     <div class="a18-st"></div>
-    <div class="a18-inf">按一下盘子</div>
+    <div class="a18-inf">点击方块……</div>
   </div>
   <script>
   (function(){
@@ -784,15 +784,15 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>样本任务1 ，标志统计</h3>
-  <p><b>条件：</b> 输入一行文本. 取出字母，数字，空格和其他符号的数量. 在 o 和 g 中选择 <b>字母部分</b> （从语言角度来看是正确的）.</p>
+  <h3>示例任务 1：字符统计</h3>
+  <p><b>题目：</b>输入一行文本。输出其中字母、数字、空格和其他字符的个数。把 o‘ 和 g‘ 中的撇号算作<b>字母的一部分</b>（从语言学角度看这是正确的）。</p>
   <ol class="steps">
-    <li><div class="st-title">计算器</div><p>四个变量： <code>harf = raqam = bosh = boshqa = 0</code>. 文本 <code>for</code> 我们可以把它转换成一个符号.</p></li>
-    <li><div class="st-title">动词 特殊情况</div><p>如果符号是位元和前面的符号 <code>o</code> 或根据 <code>g</code> 是该字母的分数. 这需要一个索引： <code>for i in range(len(s))</code>.</p></li>
-    <li><div class="st-title">顺序很重要</div><p>首先是特殊情况 （字母），然后是一般情况 （<code>isalpha</code>, <code>isdigit</code>, <code>isspace</code>），最后是.</p></li>
-    <li><div class="st-title">测试</div><p>儿子2个. →字母8 （O， ʻ， g， ʻ， i， l， t， a），数字1，空格2，其他1.</p></li>
+    <li><div class="st-title">计数器</div><p>四个变量：<code>harf = raqam = bosh = boshqa = 0</code>。用 <code>for</code> 逐个字符遍历文本。</p></li>
+    <li><div class="st-title">撇号是特殊情况</div><p>如果某个字符是撇号，而它前一个字符是 <code>o</code> 或 <code>g</code>，那么它是字母的一部分。为此需要下标：<code>for i in range(len(s))</code>。</p></li>
+    <li><div class="st-title">顺序很重要</div><p>先处理特殊情况（撇号），再处理一般情况（<code>isalpha</code>、<code>isdigit</code>、<code>isspace</code>），最后归为“其他”。</p></li>
+    <li><div class="st-title">测试</div><p>“O‘g‘il 2 ta.” → 字母 8（O、‘、g、‘、i、l、t、a），数字 1，空格 2，其他 1。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样本 1： 符号统计" data-stdin="O‘g‘il 2 ta." data-trace data-desc="观察i，c和计数器在模式下发生的变化.然后输入您自己的文本.">
+  <div class="w-py" id="py-1" data-title="示例 1：字符统计" data-stdin="O‘g‘il 2 ta." data-trace data-desc="在 👣 模式下观察 i、c 和各计数器如何变化。然后输入你自己的文本。">
   <script type="text/plain" class="kod">
 s = input()
 APOS = "'`‘’ʻʼ"
@@ -815,14 +815,14 @@ print("Bo‘sh joylar:", bosh)
 print("Boshqa:", boshqa)
   </script></div>
 
-  <h3>范例任务2 . 语法标记</h3>
-  <p><b>条件：</b> 文本中的所有插号 （<code>' ` ‘ ’ ʻ ʼ</code>） 用两种符号来表示：o/g 后面是 <b>没有</b> （，g字），否则是 <b>没有</b> （句号） 这是处理语文字的第一步，也是最重要的一步.</p>
+  <h3>示例任务 2：撇号归一化</h3>
+  <p><b>题目：</b>把文本中所有撇号变体（<code>' ` ‘ ’ ʻ ʼ</code>）统一成两种字符：跟在 o/g 后面时用 <b>‘</b>（字母 o‘、g‘），否则用 <b>’</b>（隔音符号）。这是处理乌兹别克语文本的第一步，也是最重要的一步。</p>
   <ol class="steps">
-    <li><div class="st-title">为结果创建新行</div><p>这一行是不变的，所以我们可以将结果 <code>natija = ""</code> 我们可以把这些字符加到 （或在列表中加入，然后 <code>"".join()</code>).</p></li>
-    <li><div class="st-title">查看前一个符号</div><p><code>s[i-1]</code> 是前一个符号. <code>i &gt; 0</code> 请记住： 否则 <code>s[-1]</code> 是最后一个符号！</p></li>
-    <li><div class="st-title">复杂性</div><p>每个字符只显示一次 <b>在 （n）</b>. <code>replace()</code> 它也可以叫做O （n），但它不能回答"o之后吗？"这个问题.</p></li>
+    <li><div class="st-title">为结果建立新字符串</div><p>字符串是不可变的，所以把结果逐个字符累加到 <code>natija = ""</code> 中（或先收集到列表，最后用 <code>"".join()</code>）。</p></li>
+    <li><div class="st-title">查看前一个字符</div><p><code>s[i-1]</code> 是前一个字符。别忘了条件 <code>i &gt; 0</code>：否则 <code>s[-1]</code> 会变成最后一个字符！</p></li>
+    <li><div class="st-title">复杂度</div><p>每个字符只看一次：<b>O(n)</b>。调用 6 次 <code>replace()</code> 也是 O(n)，但它回答不了“是否跟在 o 后面”这个问题。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="样本 2： 规范化" data-stdin="O'zbekiston ma'naviyati va g`alabasi — oʻz taʼlimida" data-trace data-desc="改变输入：尝试用艺术，花园或广告.">
+  <div class="w-py" id="py-2" data-title="示例 2：归一化" data-stdin="O'zbekiston ma'naviyati va g`alabasi — oʻz taʼlimida" data-trace data-desc="修改输入：试试“San'at”“bog'”“e'lon”。">
   <script type="text/plain" class="kod">
 def normallash(s):
     APOS = "'`‘’ʻʼ"
@@ -852,18 +852,18 @@ print(normallash(matn))
   </script></div>
 </section>
 
-<section class="sec" data-toc="单词和句子分离" data-sub="主题 18.2">
-  <h2>区分字，句子和符号</h2>
-  <p class="lead-p">让我们从字符上升一级： <b>一个字</b> 和第 <b>其他</b>. 这种算法可以做到这一点 <b>代币化器</b>谷歌翻译，ChatGPT和拼写检查器都会首先将文本分成标记.</p>
+<section class="sec" data-toc="切分单词与句子" data-sub="主题 18.2">
+  <h2>单词、句子和字符的切分</h2>
+  <p class="lead-p">现在从字符上升一个层次：<b>单词</b>和<b>句子</b>。完成这项工作的算法叫<b>分词器</b>。Google 翻译、ChatGPT 和拼写检查器都要先把文本切分成词元（token）。</p>
 
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">简单的方法： <code>split()</code></h4><p>你好，世界！ → <code>['Salom,', 'dunyo!']</code>动词和语会被认为是两个不同的单词.</p></div>
-    <div class="card"><h4 style="margin-top:0">✅状态机器</h4><p>两个情况是： <b>在WORD中</b> 和第 <b>TASHQARIDA</b>如果字符出现，将填充缓冲区;如果不存在，则保存为代币.</p></div>
+    <div class="card"><h4 style="margin-top:0">❌ 朴素方法：<code>split()</code></h4><p>“Salom, dunyo!” → <code>['Salom,', 'dunyo!']</code>。逗号和叹号粘在单词上：“dunyo!”和“dunyo”被算作两个不同的单词。</p></div>
+    <div class="card"><h4 style="margin-top:0">✅ 状态方法（state machine）</h4><p>逐个字符前进。有两种状态：<b>在单词内</b>和<b>在单词外</b>。遇到单词字符就放入缓冲区，否则把缓冲区作为一个词元保存。</p></div>
   </div>
-  <div class="callout def"><b>字符规则 （在这个实验室）：</b> 字母或数字总是词符号.<code>' ` ‘ ’ ʻ ʼ</code>） 和赤字 （<code>-</code>） 仅限 <b>在两边</b> 如果是字母或数字 （乌兹别克语，意义，蓝红色，2025年）. 否则是分离符.</div>
+  <div class="callout def"><b>单词字符规则（本实验）：</b>字母或数字一定是单词字符。撇号（<code>' ` ‘ ’ ʻ ʼ</code>）和连字符（<code>-</code>）只有当<b>两侧</b>都是字母或数字时才算（o‘zbek、ma’no、ko‘k-qizil、2025-yil）。否则就是分隔符。</div>
 
-  <h3>实验室工具：代币化机</h3>
-  <p>按"步骤"将指针移动到一个符号上.观察状态灯，缓冲器和已完成的代币.在"句子"模式下，您可以看到算法如何决定每个点，提示符和问号是否结束了.</p>
+  <h3>实验仪器：分词游戏厅 🕹</h3>
+  <p>“单步”按钮让光标前进一个字符。请观察状态指示灯、缓冲区和已生成的词元。在“句子”模式下，可以看到算法在每个句号、叹号和问号处如何判断“句子结束了吗？”。</p>
   <div class="card" id="a18-tk">
     <style>
       #a18-tk .a18-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -882,20 +882,20 @@ print(normallash(matn))
       #a18-tk .a18-log{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a18-tk .a18-mode.on{outline:2px solid var(--accent)}
     </style>
-    <p class="a18-h">一个代币卡 · INSERT COIN</p>
+    <p class="a18-h">分词游戏厅 · INSERT COIN</p>
     <input type="text" aria-label="文本" spellcheck="false" value="Prof. Karimov 3.5 soat gapirdi. O‘quvchilar ko‘k-qizil bayroq ko‘tardi!">
     <div class="a18-row">
-      <button class="btn sm a18-mode on" type="button" data-m="soz">词汇</button>
-      <button class="btn sm a18-mode" type="button" data-m="gap">语句</button>
+      <button class="btn sm a18-mode on" type="button" data-m="soz">🔤 单词</button>
+      <button class="btn sm a18-mode" type="button" data-m="gap">📜 句子</button>
       <span style="flex:1"></span>
-      <button class="btn sm primary a18-step" type="button">▶ 步骤</button>
+      <button class="btn sm primary a18-step" type="button">▶ 单步</button>
       <button class="btn sm a18-auto" type="button">⏩ Avto</button>
       <button class="btn sm a18-rst" type="button">↺ 重来</button>
     </div>
     <div class="a18-tape"></div>
-    <div class="a18-row"><span class="a18-lamp out">TASHQARIDA</span><span>缓冲区：</span><span class="a18-buf">""</span><span class="a18-cnt" style="font-family:var(--f-mono)"></span></div>
+    <div class="a18-row"><span class="a18-lamp out">在单词外</span><span>缓冲区：</span><span class="a18-buf">""</span><span class="a18-cnt" style="font-family:var(--f-mono)"></span></div>
     <div class="a18-out"></div>
-    <div class="a18-log">点击"步骤".</div>
+    <div class="a18-log">请按“单步”。</div>
   </div>
   <script>
   (function(){
@@ -951,14 +951,14 @@ print(normallash(matn))
   })();
   </script>
 
-  <h3>模范任务3 . 有状态的代币化器</h3>
-  <p><b>题目：</b>输入一段文本。按照上面的“单词字符规则”将其切分为词元，并用 <code> | </code> 分隔输出这些词元。</p>
+  <h3>示例任务 3：带状态的分词器</h3>
+  <p><b>题目：</b>输入一段文本。按上面的“单词字符规则”切分成词元，并用 <code> | </code> 分隔输出。</p>
   <ol class="steps">
-    <li><div class="st-title">辅助函数</div><p><code>soz_belgisimi(s, i)</code> 是字母/数字吗？ 是的. 如果是一个单词或缺陷，我们检查两个邻居 （以确保我们不会走出边界） <code>0 &lt; i &lt; len(s) - 1</code>).</p></li>
-    <li><div class="st-title">缓冲区</div><p><code>bufer</code> 正在搜索的单词.字符 → <code>bufer += c</code>; 如果分隔器 → 缓冲区是空的，则将其 <code>tokenlar</code> 现在我们可以把它加到水中，然后去清理.</p></li>
-    <li><div class="st-title">记住最后一个标签！</div><p>如果文本以字母结尾，循环会留下一个缓冲单词. 最常见的错误是.</p></li>
+    <li><div class="st-title">辅助函数</div><p><code>soz_belgisimi(s, i)</code>：第 i 个字符是否属于单词？字母或数字则属于。撇号或连字符则检查左右两个邻居（为避免越界，需满足 <code>0 &lt; i &lt; len(s) - 1</code>）。</p></li>
+    <li><div class="st-title">缓冲区</div><p><code>bufer</code> 是当前正在拼装的单词。单词字符 → <code>bufer += c</code>；分隔符 → 如果缓冲区非空，就把它加入 <code>tokenlar</code> 并清空。</p></li>
+    <li><div class="st-title">别忘了最后一个词元！</div><p>如果文本以字母结尾，循环结束后缓冲区里还留着一个单词。最常见的错误就出在这里。</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="模型 3： 代币化器" data-stdin="O‘zbekiston — go‘zal yurt! Ko‘k-qizil bayroq, 2025-yil." data-trace data-desc="在模式下，观察缓冲区和代码列表. 'Hello'  他说.">
+  <div class="w-py" id="py-3" data-title="示例 3：分词器" data-stdin="O‘zbekiston — go‘zal yurt! Ko‘k-qizil bayroq, 2025-yil." data-trace data-desc="在 👣 模式下观察缓冲区和词元列表。再试试“'Salom' — dedi u.”。">
   <script type="text/plain" class="kod">
 JOIN = "'`‘’ʻʼ-"
 
@@ -985,14 +985,14 @@ def tokenlar(s):
 print(" | ".join(tokenlar(input())))
   </script></div>
 
-  <h3>范例任务 4. 分成句子</h3>
-  <p><b>条件：</b> 将文本分成句子. <code>. ! ?</code> （或它们的顺序： <code>...</code>, <code>?!</code>） 结束， <b>但是</b>： 1） 符号后必须有空格和大写字母 （或文本的结尾）; 2） <code>prof.</code>, <code>dots.</code>, <code>akad.</code>, <code>mas.</code> 它们不是句子的结尾.</p>
+  <h3>示例任务 4：切分句子</h3>
+  <p><b>题目：</b>把文本切分成句子。句子以 <code>. ! ?</code>（或它们的连续组合：<code>...</code>、<code>?!</code>）结束，<b>但是</b>：1) 该符号后面必须是空格加大写字母（或文本结束）；2) 缩写 <code>prof.</code>、<code>dots.</code>、<code>akad.</code>、<code>mas.</code> 不结束句子。</p>
   <ol class="steps">
-    <li><div class="st-title">停顿符组</div><p><code>...</code> 让我们继续到最后，以免这三个句子结束了.</p></li>
-    <li><div class="st-title">三次检查</div><p>最后一个字不是缩写吗？ 接下来有空格吗？ 下一个字是大写的吗？ 这都是ha，而则是句子的界限.</p></li>
-    <li><div class="st-title">3.5为什么安全？</div><p>这是一个数字，没有空格. 第2条件不成立.</p></li>
+    <li><div class="st-title">标点符号组</div><p>为了不把 <code>...</code> 当成三个句末，用指针 j 一直走到这组符号的末尾。</p></li>
+    <li><div class="st-title">三项检查</div><p>最后一个词不是缩写吗？后面有空格吗？下一个词是大写开头吗？如果回答都是“是”，这里就是句子边界。</p></li>
+    <li><div class="st-title">为什么“3.5”不会出错？</div><p>句点后面是数字，没有空格，条件 2 不成立。</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="范例 4： 分成句子" data-stdin="Prof. Karimov 3.5 soat ma’ruza o‘qidi. Zo‘r! Nahotki?! Ha, rost..." data-trace data-desc="每个句子都有一个序列.">
+  <div class="w-py" id="py-4" data-title="示例 4：切分句子" data-stdin="Prof. Karimov 3.5 soat ma’ruza o‘qidi. Zo‘r! Nahotki?! Ha, rost..." data-trace data-desc="每个句子单独占一行，并带序号输出。">
   <script type="text/plain" class="kod">
 QISQ = {"prof.", "dots.", "akad.", "mas."}
 
@@ -1020,19 +1020,19 @@ for k, g in enumerate(gaplar(input()), 1):
     print(f"{k}) {g}")
   </script></div>
 
-  <div class="table-wrap"><div class="cap">表18.2. 三种方法的比较</div>
-  <table><thead><tr><th>方法</th><th>世界各位！</th><th>优势</th><th>缺点</th></tr></thead><tbody>
-    <tr><td><code>s.split()</code></td><td><code>['Salom,', 'dunyo!']</code></td><td>非常简单，很快.</td><td>句号与一个词相贴</td></tr>
-    <tr><td><code>s.split()</code> + <code>strip(".,!?")</code></td><td><code>['Salom', 'dunyo']</code></td><td>仅适用于普通文本</td><td>字字 （没有空格） 不分开</td></tr>
-    <tr><td>状态令牌器</td><td><code>['Salom', 'dunyo']</code></td><td>任何分离器都能正常工作，知道后/def</td><td>代码较长 （但仍为O（n））</td></tr>
+  <div class="table-wrap"><div class="cap">表 18.2 三种方法的比较</div>
+  <table><thead><tr><th>方法</th><th>“Salom, dunyo!”</th><th>优势</th><th>缺点</th></tr></thead><tbody>
+    <tr><td><code>s.split()</code></td><td><code>['Salom,', 'dunyo!']</code></td><td>非常简单、快速</td><td>标点粘在单词上</td></tr>
+    <tr><td><code>s.split()</code> + <code>strip(".,!?")</code></td><td><code>['Salom', 'dunyo']</code></td><td>对简单文本够用</td><td>“词—词”（破折号两侧无空格）不会被分开</td></tr>
+    <tr><td>带状态的分词器</td><td><code>['Salom', 'dunyo']</code></td><td>能正确处理任何分隔符，认得撇号和连字符</td><td>代码较长（但仍是 O(n)）</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">这里有8个任务，按顺序简单→困难. <code>input()</code> 没有引文，请输入"查看". 检查按还可以测试边界条件：空格，多点和字母符号.</p>
+  <p class="lead-p">8 道题，从易到难。<code>input()</code> 不带提示文字。🧪 检查按钮还会测试边界情况：空格、省略号、撇号变体。</p>
 
-  <div class="w-py" id="py-5" data-title="1. 字数" data-desc="输入一行文本 （字之间可能有多个空格）. 单词：以N形式取出单词数. 一个单词是用空格分隔的部分." data-stdin="Bugun   havo  juda   yaxshi">
+  <div class="w-py" id="py-5" data-title="1. 单词个数" data-desc="输入一行文本（单词之间可能有多个空格）。以“So‘zlar: N”的形式输出单词个数。单词指被空格分隔开的片段。" data-stdin="Bugun   havo  juda   yaxshi">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -1042,7 +1042,7 @@ matn = input()
 print("So‘zlar:", len(matn.split()))
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="2 ， 语句的规范化" data-desc="替换所有文字中的字母 （'ʼ ʻ ʼ ʼ）：o，O，g，G之后的 ʻ，其他地方的 ʼ （句号）. replace() 不足以连续调用前面的符号." data-stdin="o'zbek tili va san'at">
+  <div class="w-py" id="py-6" data-title="2. 撇号归一化" data-desc="替换文本中的所有撇号（' ` ‘ ’ ʻ ʼ）：在 o、O、g、G 之后换成 ‘，其他位置换成 ’（隔音符号）。仅依次调用 replace() 是不够的，要查看前一个字符。" data-stdin="o'zbek tili va san'at">
   <script type="text/plain" class="kod">
 s = input()
   </script>
@@ -1062,7 +1062,7 @@ for i in range(len(s)):
 print(natija)
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="3 ， 句数" data-desc="给出文中的句子数为字：N.连续出现的 . ！ ？ 符号 （...， ？！） 是一个句子的结尾.如果文没有停顿符，最后部分也是一个句子. （不包括缩写）." data-stdin="Salom! Qalaysiz? Yaxshi.">
+  <div class="w-py" id="py-7" data-title="3. 句子个数" data-desc="以“Gaplar: N”的形式输出文本中的句子数。连续出现的 . ! ?（...、?!）算作一个句末。如果文本结尾没有标点，最后一部分也算一个句子。（不考虑缩写。）" data-stdin="Salom! Qalaysiz? Yaxshi.">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -1084,7 +1084,7 @@ if qism.strip():
 print("Gaplar:", gaplar)
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="4. 个别的" data-desc="输入小写的，规范化的 （为o） 的文本. 在乌兹别克语中有6个单元：a，e，i，o，u，o. 每一个数值以a：2 e：0 i：1 o：1 u：0 o'：1的方式来计算. 注意：o中的o不算是普通的o！" data-stdin="o‘zbek tili boy">
+  <div class="w-py" id="py-8" data-title="4. o‘ 是独立的元音" data-desc="输入一段已归一化的小写文本（o‘ 用 ‘ 表示）。乌兹别克语有 6 个元音：a、e、i、o、u、o‘。按“a:2 e:0 i:1 o:1 u:0 o‘:1”的格式输出每个元音的个数。注意：o‘ 中的 o 不算作普通的 o！" data-stdin="o‘zbek tili boy">
   <script type="text/plain" class="kod">
 s = input()
   </script>
@@ -1104,7 +1104,7 @@ while i < len(s):
 print(" ".join(f"{k}:{v}" for k, v in sanoq.items()))
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="5. 最长的单词" data-desc="通过split() 分隔文本，将每个单词的边缘分号除（&quot;.,!?;:«»()&quot;） 删除. 将最长的单词和其长度输出为 （n） 字，等于 （） 的第一个出现." data-stdin="Assalomu alaykum, O‘zbekistonning yoshlari!">
+  <div class="w-py" id="py-9" data-title="5. 最长的单词" data-desc="用 split() 切分文本，再用 strip(&quot;.,!?;:«»()&quot;) 去掉每个单词两端的标点。以“so‘z (n)”的格式输出最长的单词及其长度。长度相同时取最先出现的那个。" data-stdin="Assalomu alaykum, O‘zbekistonning yoshlari!">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -1119,7 +1119,7 @@ for soz in matn.split():
 print(f"{eng} ({len(eng)})")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="6. 直线大写" data-desc="每个字都是大写的，其余都用小写 （单词之间留一个空格）. title() 不要使用它会变成&quot;乌兹别克斯坦&quot;！" data-stdin="o‘zbekiston respublikasi">
+  <div class="w-py" id="py-10" data-title="6. 正确的首字母大写" data-desc="把每个单词写成首字母大写、其余小写（单词之间保留一个空格）。不要使用 title()，它会写成“O‘Zbekiston”！" data-stdin="o‘zbekiston respublikasi">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -1132,7 +1132,7 @@ for w in matn.split():
 print(" ".join(sozlar))
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="7. 代币化器" data-desc="请自己写出样本3中的规则：字母/数字符号，如果单词的两侧只有一个字母/数字，那么这个字母和缩写符是' ' ' ' .把代币加上' ';如果没有代码，那就没有代币了." data-stdin="O‘zbekiston — go‘zal yurt!">
+  <div class="w-py" id="py-11" data-title="7. 分词器" data-desc="自己实现示例 3 中的规则：字母/数字是单词字符；撇号（' ` ‘ ’ ʻ ʼ）和连字符只有两侧都是字母/数字时才算。词元之间用“ | ”分隔输出；如果没有词元，输出“Token yo‘q”。" data-stdin="O‘zbekiston — go‘zal yurt!">
   <script type="text/plain" class="kod">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1158,7 +1158,7 @@ else:
     print("Token yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="8 ， 分成句子 （含摘要）" data-desc="按照第4个规则，将文本分成句子并以1） ...的形式输出.缩写：prof.，dots.，akad.，e.g. （大小字不区别）." data-stdin="Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?">
+  <div class="w-py" id="py-12" data-title="8. 切分句子（含缩写）" data-desc="按示例 4 的规则把文本切分成句子，以“1) …”的格式输出。缩写：prof.、dots.、akad.、mas.（不区分大小写）。" data-stdin="Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?">
   <script type="text/plain" class="kod">
 matn = input()
 QISQ = {"prof.", "dots.", "akad.", "mas."}
@@ -1191,15 +1191,15 @@ for k, g in enumerate(natija, 1):
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>matn.split(" ")</code> 字数使用</td><td>从连续的空格中出现空词</td><td><code>matn.split()</code></td></tr>
-    <tr><td>在循环结束后不保存缓冲区</td><td>最后一个字消失</td><td><code>if bufer: tokenlar.append(bufer)</code></td></tr>
-    <tr><td><code>s[i-1]</code> 时间： <code>i = 0</code> 检查时间</td><td><code>s[-1]</code> 在文本中 <b>最后一个</b> 获取符号，逻辑错误</td><td>在此之前 <code>i &gt; 0</code></td></tr>
-    <tr><td><code>s[i+1]</code> 在最后一个标记上检查</td><td><code>IndexError</code></td><td><code>i + 1 &lt; len(s)</code> 首先输入条件</td></tr>
-    <tr><td><code>title()</code> 或根据 <code>\w+</code> 标签： 华夏地区</td><td>乌兹别克斯坦， 俄 + 乌兹别格兰</td><td>自己的规则或标准化后的特殊默认</td></tr>
-    <tr><td><code>s.replace(...)</code> 不保存结果</td><td>文本不会改变</td><td><code>s = s.replace(...)</code></td></tr>
-    <tr><td>将每个点视为句子的结尾</td><td>3.5， prof.， ... 分离了句子</td><td>组 + 空格 + 大写字母 + 缩略符列表</td></tr>
+    <tr><td>用 <code>matn.split(" ")</code> 统计单词数</td><td>连续空格会产生空的“单词”</td><td><code>matn.split()</code></td></tr>
+    <tr><td>循环结束后没有保存缓冲区</td><td>最后一个单词丢失</td><td><code>if bufer: tokenlar.append(bufer)</code></td></tr>
+    <tr><td>在 <code>i = 0</code> 时检查 <code>s[i-1]</code></td><td><code>s[-1]</code> 取到的是文本的<b>最后</b>一个字符，属于逻辑错误</td><td>先判断 <code>i &gt; 0</code></td></tr>
+    <tr><td>在最后一个字符处检查 <code>s[i+1]</code></td><td><code>IndexError</code></td><td>先写条件 <code>i + 1 &lt; len(s)</code></td></tr>
+    <tr><td>在乌兹别克语文本上使用 <code>title()</code> 或 <code>\w+</code></td><td>“O‘Zbekiston”、“O”+“zbekiston”</td><td>自定义规则，或归一化后使用专门的匹配模式</td></tr>
+    <tr><td>没有保存 <code>s.replace(...)</code> 的结果</td><td>文本没有变化</td><td><code>s = s.replace(...)</code></td></tr>
+    <tr><td>把每个句点都当成句末</td><td>“3.5”“prof.”“...”会把句子切断</td><td>符号组 + 空格 + 大写字母 + 缩写列表</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-13" data-bug data-title="字数：一个词计" data-desc="该程序应该查出文本中的单词数和最常见的单词 （小写，不含止符）. 是第一个出现的. 它至少有4个错误 （请记住，tire不是一个字）." data-stdin="Kitob — bilim manbai. Kitob o‘qing, kitob!">
+  <div class="w-py" id="py-13" data-bug data-title="Bug hunt 🐞：单词计数器" data-desc="程序应输出文本中的单词数和出现次数最多的单词（小写、去掉标点）。次数相同时取最先出现的。其中至少有 4 处错误（别忘了破折号“—”不是单词）。" data-stdin="Kitob — bilim manbai. Kitob o‘qing, kitob!">
   <script type="text/plain" class="kod">
 matn = input()
 sozlar = matn.split(" ")
@@ -1232,17 +1232,17 @@ print("Eng ko‘p:", eng, sanoq[eng])
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级： 文本护照</h3>
-    <p>每篇文章的编辑会自动创建"护照". 输入一行文字. 请程序生成以下6行： <span class="xp">+ 60 XP 的时间</span></p>
+    <h3>Boss level：“文本护照” 🪪</h3>
+    <p>一家报社编辑部想为每篇文章自动生成“护照”。输入一行文本。程序须输出以下 6 行：<span class="xp">+60 XP</span></p>
     <pre class="code">Belgilar: 62                ← len(matn)
 So‘zlar: 8                  ← 7-topshiriqdagi tokenizator bo‘yicha
 Gaplar: 3                   ← 3-topshiriqdagi qoida bo‘yicha
 O‘rtacha uzunlik: 6.5       ← tokenlar uzunliklarining o‘rtachasi, 1 xona aniqlikda
 Eng uzun: Andijonda         ← eng uzun token (teng bo‘lsa — birinchisi)
 Eng ko‘p: bayram (2)        ← kichik harfdagi eng ko‘p token; teng bo‘lsa — alifbo bo‘yicha birinchisi</pre>
-    <p>（例如：今天是安迪扬的节日.节日举行了庆祝活动！每个人都很高兴.）</p>
-    <p><b>建议：</b> 将标记符和句子计数器作为单独的函数 （从上一个任务中移除）. <code>min(sanoq, key=lambda s: (-sanoq[s], s))</code>如果没有标记 （文本仅为字符），请将0.0取出平均长度，但在测试中并非如此.</p>
-    <div class="w-py" id="py-14" data-title="文本护照" data-stdin="Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand." data-rows="16">
+    <p>（标准输入示例：“Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.”）</p>
+    <p><b>提示：</b>把分词器和句子计数器写成单独的函数（从前面的任务中复制）。求出现最多的单词时用字典 + <code>min(sanoq, key=lambda s: (-sanoq[s], s))</code>。如果没有任何词元（文本只由符号组成），平均长度处请输出 0.0——不过测试中没有这种情况。</p>
+    <div class="w-py" id="py-14" data-title="文本档案" data-stdin="Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand." data-rows="16">
     <script type="text/plain" class="kod">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1309,20 +1309,20 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
 
 <section class="sec" data-toc="报告格式" data-sub="提交">
   <h2>实验报告</h2>
-  <p>报告可以以电子形式 （PDF或Word） 或作为截图集提交.请在下面的列表中标记分数将自动添加.</p>
+  <p>报告以电子版（PDF 或 Word）或一组截图的形式提交。请按下面的清单逐项勾选——分数会自动累加。</p>
   <ul class="checklist">
-    <li data-pts="10">标题：身份证，组号和实验室工作主题，日期</li>
-    <li data-pts="10">工作目标和简短的理论部分 （用你自己的话说，57句）</li>
-    <li data-pts="20">标志X光试验： 4种乌兹别克文字的编码表和结论</li>
-    <li data-pts="30">8个独立任务的代码和结果截图</li>
-    <li data-pts="20">Boss level： 文本护照 在您选择的新闻中 （包含消息来源）</li>
-    <li data-pts="10">摘要：在哪些情况下，分离 （split） 是足够的，什么时候需要代币</li>
+    <li data-pts="10">封面：姓名、班级、实验编号与题目、日期</li>
+    <li data-pts="10">实验目的和简短的理论部分（用自己的话写，5–7 句）</li>
+    <li data-pts="20">字符透视实验：“o‘zbek”的 4 种不同写法的编码表及结论</li>
+    <li data-pts="30">8 道独立练习的代码及 🧪 结果截图</li>
+    <li data-pts="20">Boss 关卡：为你自选的一篇新闻文本制作“文本档案”（注明来源）</li>
+    <li data-pts="10">结论：哪些情况下 split() 就够用，什么时候需要分词器</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"<code>\"  a  b \".split()</code> natijasi qaysi?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"Argumentsiz split() bo‘sh joylar guruhini bitta ajratgich deb oladi va chetdagilarni tashlab yuboradi."},
    {"q":"在状态代币化器中，在循环结束时需要做些什么？","o":["在缓冲区中添加剩余的字符","Tokenlarni saralash","打印缓冲区","Hech narsa"],"a":0,"e":"如果文本以字母结尾，最后一个单词将没有分符，只能在循环结束时保存."},
    {"q":"Nima uchun «3.5 kg» dagi nuqta gap chegarasi emas?","o":["这是一个数字，而不是一个空格.","数字后面的点","这个句子太短了","Python 自动识别小数值"],"a":0,"e":"句子界限规则：符号 + 空格 + 大写 （或文末）."},
@@ -1334,21 +1334,21 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是行，为什么它被称为"不变"？</summary><p>字符的顺序是行. 它不能被替换 （<code>s[0] = "A"</code> 错误）;任何更改 （<code>replace</code>, <code>upper</code>） 返回一个新行.</p></details>
-    <details class="qa"><summary>什么是标准化，为什么它会在代币化之前进行？</summary><p>让文本以单一的形式显示 （句号，注册表和空格），否则不同字体的拼写将会成为不同的标记，从而破坏统计数据和搜索.</p></details>
-    <details class="qa"><summary>在乌兹别克文中，位符的作用是什么？</summary><p>有两种： 1） 字母 u 和 g 的部分 （ʼ，推为 ʻ U+02BB）; 2） 语符号  的含义是艺术和教育 （ʼ，推為 ʼ U+02BC）.</p></details>
-    <details class="qa"><summary>如何使用状态机器的代币？</summary><p>读取字符. 如果一个单词符号出现，它将被添加到缓冲区 （WORD INSIDE）. 如果一个分隔符号出现，该缓冲区将作为代币存储并清除如果该缓冲区没有空白 （PASKIND）. 最后，缓冲区中的余额也会被保存.</p></details>
-    <details class="qa"><summary>什么时候一个词里有个副词和缺点呢？</summary><p>如果两边都有字母或数字：乌兹别克语，意义，蓝红色，2025年. 外置的位符 （在句号位置） 或空格之间的字符分离器.</p></details>
-    <details class="qa"><summary>什么是边界问题？</summary><p>点在小数 （3.5） 中，缩写 （prof.， e.g.），多点 （...） 中出现. 因此，检查符号组，下一个空格和大字母，以及缩写列表.</p></details>
-    <details class="qa"><summary>为什么 <code>"o‘zbekiston".title()</code> 这样做会产生错误的结果吗？</summary><p>title() 将每个非字符的后一个字符作为词首，大写; ʻ不是字母，所以是 Uzbekistan.</p></details>
-    <details class="qa"><summary>那么，代币化算法和分类算法的复杂性如何呢？</summary><p>两者都是线性 O（n）：每一个符号只能被一次检查，并且有固定数量的检查.</p></details>
-    <details class="qa"><summary><code>split()</code> 和第 <code>split(" ")</code> 这有什么不同？</summary><p>split（" "） 在每一个空格中切断，生成空格行;而split() 则可以将任意的空格符 （probel，tab，new row） 作为单个分隔符.</p></details>
+    <details class="qa"><summary>什么是字符串？为什么说它是“不可变的”？</summary><p>字符串是字符的有序序列。其中的字符不能原地替换（<code>s[0] = "A"</code> 会报错）；任何修改（<code>replace</code>、<code>upper</code>）都会返回一个新字符串。</p></details>
+    <details class="qa"><summary>什么是归一化？为什么要在分词之前进行？</summary><p>就是把文本统一成一种形式（撇号、大小写、空格）。否则同一个单词的不同写法会变成不同的词元，统计和搜索就会出错。</p></details>
+    <details class="qa"><summary>在乌兹别克语文本中，撇号有哪些作用？</summary><p>有两种：1）作为字母 o‘ 和 g‘ 的一部分（‘，推荐使用 ʻ U+02BB）；2）作为分隔符号（tutuq belgisi），如 ma’no、san’at、ta’lim（’，推荐使用 ʼ U+02BC）。</p></details>
+    <details class="qa"><summary>基于状态机（state machine）的分词器是如何工作的？</summary><p>文本逐个字符读取。遇到单词字符时，把它加入缓冲区（单词内部）。遇到分隔符时，若缓冲区非空，就把它保存为一个词元并清空（单词外部）。最后，缓冲区里剩下的内容也要保存。</p></details>
+    <details class="qa"><summary>撇号和连字符在什么情况下算作单词的一部分？</summary><p>当它两侧都是字母或数字时：o‘zbek、ma’no、ko‘k-qizil、2025-yil。位于边缘的撇号（充当引号）或两侧为空格的破折号则是分隔符。</p></details>
+    <details class="qa"><summary>判断句子边界时有哪些困难？</summary><p>句点会出现在小数（3.5）、缩写（prof.、mas.）和省略号（...）中。因此要检查标点符号组、其后的空格和大写字母，以及缩写词列表。</p></details>
+    <details class="qa"><summary>为什么 <code>"o‘zbekiston".title()</code> 会得到错误结果？</summary><p>title() 会把任何非字母字符后面的字母当作词首并改为大写；‘ 不是字母，所以结果是“O‘Zbekiston”。</p></details>
+    <details class="qa"><summary>分词算法和分句算法的复杂度是多少？</summary><p>两者都是线性的——O(n)：每个字符只处理一次，检查次数为常数。</p></details>
+    <details class="qa"><summary><code>split()</code> 和 <code>split(" ")</code> 有什么区别？</summary><p>split(" ") 在每个空格处切分，会产生空字符串；而 split() 把任意一串空白字符（空格、制表符、换行）当作一个分隔符。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>自动识别字和句子的算法</b> （6小时）. 编写一个标准化+标记化+句子分离的程序，用于你选择的文本类型. 在至少3个真实文本 （与源） 上测试它，然后将结果输入表格并分析算法错误的地方.</p>
+  <p>课程大纲中的自主学习题目：<b>“从文本中自动切分句子和单词的算法”</b>（6 学时）。针对你所在变体的文本类型，编写归一化 + 分词 + 分句程序。至少用 3 篇真实文本（注明来源）进行测试，把结果填入表格，并分析算法出错的地方。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["在 Telegram 新闻频道的帖子中：将表情符号，标签 （#Andijon） 和链接分为单独的代币.",
    "Gazeta maqolasi: qisqartmalar ro‘yxatini (prof., dots., t.f.n., va b.) kengaytiring va gaplarni to‘g‘ri ajrating.",
@@ -1364,23 +1364,23 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
    "学校教科文本：找出平均句子长度和最长的句子，并评估文本的阅读难度."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>标准化和代币化的选项符合条件，运行正常</td><td>2</td></tr>
-    <tr><td>考虑到分词规则 （缩写，数字，多点）</td><td>1</td></tr>
-    <tr><td>3个真实文本的测试表和错误分析</td><td>1</td></tr>
-    <tr><td>算法的描述 （psevcode或区块链），复杂度评估，代码质量</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>归一化和分词符合变体要求，并且运行正确</td><td>2</td></tr>
+    <tr><td>考虑了分句规则（缩写、数字、省略号）</td><td>1</td></tr>
+    <tr><td>3 篇真实文本的测试表及错误分析</td><td>1</td></tr>
+    <tr><td>算法描述（伪代码或流程图）、复杂度分析、代码质量</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>标志是最小单位</b>每个字符都有一个Unicode代码; 眼相似的字符 （' ʻ ʻ） 对计算机来说是不同的.</div>
-    <div><b>首先进行规范化</b>如果字符串，注册表和空格不一致的话， 词汇统计就会被打破.</div>
-    <div><b>split() 只是一个开始</b>它会把句号贴在字面上;它需要一个条纹 （），或者代码.</div>
-    <div><b>状态令牌器</b>语境内/语境外 + 缓冲区. 请记住最后一个代币！</div>
-    <div><b>语境规则</b>字母和缺点是词的两侧.</div>
-    <div><b>语句边界</b>符号组 + 空格 + 大写字母 + 缩写列表.</div>
+    <div><b>字符是最小单位</b>每个字符都有自己的 Unicode 码；外形相似的字符（' ‘ ʻ）对计算机来说是不同的。</div>
+    <div><b>先归一化</b>如果撇号、大小写和空格不统一，单词统计就会出错。</div>
+    <div><b>split() 只是开始</b>它会让标点符号粘在单词上；需要用 strip() 或分词器。</div>
+    <div><b>状态机分词器</b>“单词内部 / 单词外部”两种状态 + 缓冲区。别忘了最后一个词元！</div>
+    <div><b>上下文规则</b>撇号和连字符两侧都是字母时，属于单词的一部分。</div>
+    <div><b>句子边界</b>标点符号组 + 空格 + 大写字母 + 缩写词列表。</div>
     <div><b>线性时间</b>所有算法都只遍历文本一次——O(n)。</div>
   </div>
 </section>

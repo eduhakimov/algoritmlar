@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "alg", "title": "栈与队列。处理词语和字符序列", "lead": "第 5 讲中你认识了栈和队列。今天就要亲手实现并运用它们：构建一个<b>循环队列</b>，检查 HTML 标签是否正确闭合，“引爆”相邻的重复项，编写一个<b>后缀表达式计算器</b>，最后用 Dijkstra 著名的<b>“调度场”</b>算法计算简单表达式。", "duration": "2 个学时（80 分钟）", "goals": ["作为一个类 （基于list，deque和固态数组），你可以运行steck和queue", "您可以使用模块算法来管理链式排序的头和尾索引", "您可以使用stech来检查字符序列：标签平衡，相邻重复", "您可以用stech来计算反复的波兰语表达式", "您可以使用单词流进行排序：跳动窗口，串行发出", "您可以编写一个算法来将 infix 表达式转换为 postfix"], "plan": ["排队和排队", "处理单词和符号序列"], "file": "07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "alg", "title": "栈与队列。处理词语和字符序列", "lead": "第 5 讲中你认识了栈和队列。今天就要亲手实现并运用它们：构建一个<b>循环队列</b>，检查 HTML 标签是否正确闭合，“引爆”相邻的重复项，编写一个<b>后缀表达式计算器</b>，最后用 Dijkstra 著名的<b>“调度场”</b>算法计算简单表达式。", "duration": "2 个学时（80 分钟）", "goals": ["以类的形式实现栈和队列（基于 list、deque 和定长数组）", "用模运算管理循环队列的队首和队尾下标", "用栈检查字符序列：标签匹配、相邻重复", "用栈计算后缀（逆波兰）表示法的表达式", "用队列处理单词流：滑动窗口、轮流输出", "编写将中缀表达式转换为后缀表达式的算法"], "plan": ["栈与队列", "单词与字符序列的处理"], "file": "07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">07</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>作为一个类 （基于list，deque和固态数组），你可以运行steck和queue</li><li>您可以使用模块算法来管理链式排序的头和尾索引</li><li>您可以使用stech来检查字符序列：标签平衡，相邻重复</li><li>您可以用stech来计算反复的波兰语表达式</li><li>您可以使用单词流进行排序：跳动窗口，串行发出</li><li>您可以编写一个算法来将 infix 表达式转换为 postfix</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>排队和排队</li><li>处理单词和符号序列</li></ol></div></div><div class="pyto"><p>今天的问题是： <b>哪个元素是我们首先需要的？  最后来的还是最先来的呢？</b> 最后一个是饼，第一个是排队.</p></div></section>
-<div class="hook"><b class="q">为什么计算器认为2+3×4是14而不是20呢？</b><p>你从左读到右，但你知道乘法必须是第一个做的事. 计算器只能用一的符号来看待"下一个". 它的秘是： <b>两种贴片</b>1961年，埃德斯盖尔·戴克斯特拉把这个想法比作一个铁路分站：车辆进来和出发的顺序不同.今天你也会建造这样一个火车站.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>以类的形式实现栈和队列（基于 list、deque 和定长数组）</li><li>用模运算管理循环队列的队首和队尾下标</li><li>用栈检查字符序列：标签匹配、相邻重复</li><li>用栈计算后缀（逆波兰）表示法的表达式</li><li>用队列处理单词流：滑动窗口、轮流输出</li><li>编写将中缀表达式转换为后缀表达式的算法</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>栈与队列</li><li>单词与字符序列的处理</li></ol></div></div><div class="pyto"><p>今天每道题都只问一个问题：<b>“先用到的是哪个元素——最后来的还是最先来的？”</b> 是最后来的就用栈，是最先来的就用队列 👾</p></div></section>
+<div class="hook"><b class="q">计算器怎么知道“2 + 3 × 4”等于 14 而不是 20？</b><p>你从左往右读，却知道要先算乘法。计算器则是一个一个地读入符号，看不到“未来”。它的秘密是<b>两个栈</b>：一个放数字，一个放运算符。1961 年，艾兹格·迪科斯彻（Edsger Dijkstra）把这个想法比作铁路编组站：车厢（符号）从一条轨道驶入，按另一种顺序驶出。今天你也要建一个这样的“车站”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"循环缓冲区","d":"在一个固定的尺寸的排队：如果尾部到达了最后，它会从头开始 （指数%容量）."},
    {"t":"头和尾部 （head， tail）","d":"排队出发点 （头） 和入口点 （尾） 的索引."},
@@ -671,43 +671,43 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 实验目的</h4><p style="margin:0">能够独立执行排列和排队结构，并使用它们来处理单词和符号序列 （文本，标签，表达式，语音流）.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 设备与软件</h4><p style="margin:0">计算机，这个页面上的浏览器是Python <code>collections.deque</code>任选： Python 3.10+ 和 VS Code （本地执行报表代码）.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 实验目的</h4><p style="margin:0">掌握独立实现栈和队列结构的方法，并用它们处理单词和符号序列（文本、标签、表达式、单词流）。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 设备与软件</h4><p style="margin:0">一台计算机，本页面浏览器中的 Python，<code>collections.deque</code>。可选：Python 3.10+ 和 VS Code（为写报告在本地运行代码）。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>在理论记忆和"LIFO/FIFO机器"模拟器中，观察两个结构的退出顺序.</li>
-    <li>在 7.1 节中，写出steck，queue 和 ring queue 的类.</li>
-    <li>在第7.2节中，使用标签，并列和后式.</li>
-    <li>测试 7 个独立的任务;在老板层面建立一个分类站.</li>
+    <li>阅读理论要点，并在“LIFO/FIFO 机器”模拟器中观察两种结构的输出顺序。</li>
+    <li>在 7.1 节中编写栈、队列和循环队列类。</li>
+    <li>在 7.2 节中处理标签、相邻重复和后缀表达式。</li>
+    <li>通过 7 个自主任务的测试，在 boss level 中构建调度场（shunting yard）算法。</li>
     <li>请准备好报告，并发送到 Discord 上的课程帖子。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
     <li data-pts="1">标题页与实验目的</li>
-    <li data-pts="1">堆和环列类的代码，每个方法的复杂度 （O（...））</li>
-    <li data-pts="1">后式计算表：每个步骤的代币和steck状态 （至少1个实例）</li>
-    <li data-pts="1">独立任务和boss级代码，测试结果</li>
-    <li data-pts="1">总结：哪个问题是牛排，在哪一个问题上选择了轮，为什么？</li>
+    <li data-pts="1">栈类和循环队列类的代码，以及每个方法的复杂度（O(…)）</li>
+    <li data-pts="1">后缀表达式求值表：每一步的词元和栈状态（至少 1 个示例）</li>
+    <li data-pts="1">自主任务和 boss level 的代码及测试结果</li>
+    <li data-pts="1">结论：哪些问题选用栈，哪些选用队列，为什么</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <div class="table-wrap"><div class="cap">表7.1 . 排队和队列：简要说明</div>
-  <table><thead><tr><th></th><th>时间 （LIFO）</th><th>排队 （FIFO）</th></tr></thead><tbody>
-    <tr><td>添加</td><td><code>s.append(x)</code> 在顶点</td><td><code>q.append(x)</code> 在尾部</td></tr>
-    <tr><td>收到</td><td><code>s.pop()</code> 在峰值</td><td><code>q.popleft()</code> 从头开始 （deque）</td></tr>
+  <div class="table-wrap"><div class="cap">表 7.1　栈与队列速查</div>
+  <table><thead><tr><th></th><th>栈（LIFO）</th><th>队列（FIFO）</th></tr></thead><tbody>
+    <tr><td>添加</td><td><code>s.append(x)</code>——压到栈顶</td><td><code>q.append(x)</code>——加到队尾</td></tr>
+    <tr><td>取出</td><td><code>s.pop()</code>——从栈顶取</td><td><code>q.popleft()</code>——从队首取（deque）</td></tr>
     <tr><td>查看</td><td><code>s[-1]</code></td><td><code>q[0]</code></td></tr>
-    <tr><td>退出方式</td><td>反向</td><td>在入口顺序</td></tr>
-    <tr><td>在文本中</td><td>括号，标签，反转，倒置，表达式</td><td>文字流，消息，跳动窗口，循环排队</td></tr>
+    <tr><td>输出顺序</td><td>反向</td><td>按进入顺序</td></tr>
+    <tr><td>在文本处理中</td><td>括号、标签、撤销、反转、表达式</td><td>单词流、消息、滑动窗口、循环队列</td></tr>
   </tbody></table></div>
 
-  <h3>模拟器：LIFO/FIFO机</h3>
-  <p>两个模式. <b>1） 输入和输出：</b> 同样的符号进入和排队，然后被删除. 比较两种输出顺序. <b>2） 后置计算器：</b> 读取一个表达式的符号：数字推，动作跳出两个数字并将结果推.</p>
+  <h3>模拟器：LIFO/FIFO 机器 👾</h3>
+  <p>两种模式。<b>1）放入与取出：</b>相同的符号同时进入栈和队列，然后取出——比较两种输出顺序。<b>2）后缀计算器：</b>逐个读取表达式的词元：数字则 push；运算符则 pop 两个数，再把结果 push。</p>
   <div class="card" id="a07-mash">
     <style>
       #a07-mash .a07-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
@@ -726,20 +726,20 @@ code{color:var(--accent)}
       #a07-mash .a07-tok.done{opacity:.4}
       #a07-mash .a07-log{margin-top:8px;padding:10px 12px;background:var(--surface-2);font:.88rem var(--f-mono);white-space:pre-wrap;min-height:44px}
     </style>
-    <h4 style="margin-top:0">LIFO/FIFO机器</h4>
+    <h4 style="margin-top:0">🕹 LIFO/FIFO 机器</h4>
     <div class="a07-row">
-      <button class="btn sm primary" type="button" data-m="io">1） 输入和输出</button>
-      <button class="btn sm" type="button" data-m="rpn">2） 后置计算器</button>
+      <button class="btn sm primary" type="button" data-m="io">1）放入与取出</button>
+      <button class="btn sm" type="button" data-m="rpn">2）后缀计算器</button>
     </div>
     <div class="a07-row"><input class="a07-in" value="KITOB" aria-label="输入"><button class="btn sm primary a07-go" type="button">▶ 开始</button></div>
     <div class="a07-tokens"></div>
     <div class="a07-g">
-      <div><div class="a07-lbl" style="color:#FF77A8">▲ 长线</div><div class="a07-st"></div></div>
-      <div class="a07-qbox"><div class="a07-lbl" style="color:#29ADFF">出口 · 外出 · 入口</div><div class="a07-q"></div>
-        <div class="a07-lbl" style="color:#FF77A8">退出 （pop）</div><div class="a07-out a07-o1"></div>
-        <div class="a07-lbl" style="color:#29ADFF">退出 NAV （popleft）</div><div class="a07-out a07-o2"></div></div>
+      <div><div class="a07-lbl" style="color:#FF77A8">栈 ▲ 栈顶</div><div class="a07-st"></div></div>
+      <div class="a07-qbox"><div class="a07-lbl" style="color:#29ADFF">◀ 出队 · 队列 · 入队 ◀</div><div class="a07-q"></div>
+        <div class="a07-lbl" style="color:#FF77A8">出栈结果（pop）</div><div class="a07-out a07-o1"></div>
+        <div class="a07-lbl" style="color:#29ADFF">出队结果（popleft）</div><div class="a07-out a07-o2"></div></div>
     </div>
-    <div class="a07-log">选择模式并点击 ▶ .</div>
+    <div class="a07-log">选择模式，然后点击 ▶。</div>
   </div>
   <script>
   (function(){
@@ -786,18 +786,18 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="排队和排队" data-sub="主题 7.1">
-  <h2>排队和排队</h2>
-  <p class="lead-p">三个典型的任务是：steak类，deque式排队和固定的圆形排队.</p>
+<section class="sec" data-toc="栈与队列" data-sub="主题 7.1">
+  <h2>栈与队列</h2>
+  <p class="lead-p">三个示范任务：栈类、基于 deque 的队列、固定大小的循环队列。</p>
 
-  <h3>样本任务1 . 堆类和使用</h3>
-  <p><b>条件：</b> <code>Stek</code> 写出一个词的类别 （push，pop，peek，space，length） 并用它来反序排列句子中的单词.</p>
+  <h3>示范任务 1：栈类及其使用</h3>
+  <p><b>题目：</b>编写 <code>Stek</code> 类（push、pop、peek、判空、长度），并用它把句子中的单词倒序输出。</p>
   <ol class="steps">
     <li><div class="st-title">内部存储</div><p>Python 列表的<b>末尾</b>就是栈顶。append/pop() 为 O(1)。</p></li>
-    <li><div class="st-title">安全弹出</div><p>清晰的消息在空存储时出现错误 （<code>IndexError("Stek bo‘sh")</code>） 部分内容</p></li>
-    <li><div class="st-title">__len__</div><p>专用方法 <code>__len__</code> 已注册的 <code>len(s)</code> 和第 <code>while s:</code> 这样就行了.</p></li>
+    <li><div class="st-title">安全的 pop</div><p>从空栈取元素时，抛出带清晰提示信息的错误（<code>IndexError("Stek bo‘sh")</code>）。</p></li>
+    <li><div class="st-title">__len__</div><p>只要定义了特殊方法 <code>__len__</code>，<code>len(s)</code> 和 <code>while s:</code> 就能使用。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="样式 1： 堆类" data-trace>
+  <div class="w-py" id="py-1" data-title="示例 1：Stek 类" data-trace>
   <script type="text/plain" class="kod">
 class Stek:
     def __init__(self):
@@ -822,14 +822,14 @@ while s:
 print(" ".join(natija))
   </script></div>
 
-  <h3>样本任务2 . 排队：deque和热</h3>
-  <p><b>条件：</b> 玩家们站在一个圆形中，每次传递时卡片都会转到后面;每次传递时k的手将失去了持有卡片的人.最后留下的赢了比赛.</p>
+  <h3>示范任务 2：队列：deque 与“击鼓传花”</h3>
+  <p><b>题目：</b>玩家围成一圈。每传一次，土豆交给下一个人；每传到第 k 次，拿着土豆的人出局。最后剩下的人获胜。</p>
   <ol class="steps">
-    <li><div class="st-title">圆 = 队列</div><p>谁有子，就在排队的前面. 修改：把排队的前面移到后面 <code>q.rotate(-1)</code> （或根据 <code>q.append(q.popleft())</code>).</p></li>
-    <li><div class="st-title">延长 k - 1 次，然后取出</div><p>当第k人到达排队开始时 <code>q.popleft()</code>.</p></li>
-    <li><div class="st-title">停止条件</div><p><code>while len(q) &gt; 1</code>这也被称为弗拉维斯问题.</p></li>
+    <li><div class="st-title">圆圈 = 队列</div><p>拿着土豆的人位于队首。传递就是把队首移到队尾：<code>q.rotate(-1)</code>（或 <code>q.append(q.popleft())</code>）。</p></li>
+    <li><div class="st-title">传 k − 1 次，然后淘汰</div><p>当第 k 个人来到队首时执行 <code>q.popleft()</code>。</p></li>
+    <li><div class="st-title">终止条件</div><p><code>while len(q) &gt; 1</code>。这也叫约瑟夫斯问题。</p></li>
   </ol>
-  <div class="w-py" id="py-2" data-title="样本2：热" data-trace>
+  <div class="w-py" id="py-2" data-title="示例 2：击鼓传花" data-trace>
   <script type="text/plain" class="kod">
 from collections import deque
 q = deque(["Aziz", "Bobur", "Dilnoza", "Elyor", "Farrux"])
@@ -842,14 +842,14 @@ print("Chiqdi :", ", ".join(chiqqanlar))
 print("G‘olib :", q[0])
   </script></div>
 
-  <h3>样本任务3 . 环形轮 （固体大小的面积）</h3>
-  <p><b>条件：</b> 在一个简单的排列表上， <b>没有冲动</b> 这种排序用于键盘缓冲区，音频/视频流和网络包.</p>
+  <h3>示范任务 3：循环队列（固定大小的数组）</h3>
+  <p><b>题目：</b>在普通列表（数组）上构建一个容量预先给定的队列，并且<b>不移动元素</b>。这种队列用于键盘缓冲区、音视频流和网络数据包处理。</p>
   <ol class="steps">
-    <li><div class="st-title">三个变量</div><p><code>bosh</code> 第一个元素的索引， <code>soni</code> 元素的数量， <code>sigim</code> 质量的长度. 圆柱体指数： <code>(bosh + soni) % sigim</code>.</p></li>
-    <li><div class="st-title">循环： % 动作</div><p>如果指数达到底部， <code>% sigim</code> 这样一来，它就变成了一个巨大的圆环.</p></li>
-    <li><div class="st-title">填充和空白</div><p><code>soni == sigim</code> 完全 （不能添加）， <code>soni == 0</code> 是空的. 这两个操作都不是O（1） 没有人被推！</p></li>
+    <li><div class="st-title">三个变量</div><p><code>bosh</code>——第一个元素的下标，<code>soni</code>——元素个数，<code>sigim</code>——数组长度。队尾下标：<code>(bosh + soni) % sigim</code>。</p></li>
+    <li><div class="st-title">成环：% 运算</div><p>下标走到末尾时，<code>% sigim</code> 让它回到 0，数组就成了一个“环”。</p></li>
+    <li><div class="st-title">满与空</div><p><code>soni == sigim</code> 表示已满（不能添加），<code>soni == 0</code> 表示为空（不能取出）。两个操作都是 O(1)，没有任何元素需要移动！</p></li>
   </ol>
-  <div class="w-py" id="py-3" data-title="样式 3： 环形排列" data-trace data-desc="让我们看一下，在一个阶段的模式中，元素如何被写进了质量层：第4个元素被写入0字母.">
+  <div class="w-py" id="py-3" data-title="示例 3：循环队列" data-trace data-desc="在单步模式下观察元素如何在数组中“转圈”：第 4 个元素写入了 0 号单元。">
   <script type="text/plain" class="kod">
 class HalqaliNavbat:
     def __init__(self, sigim):
@@ -883,7 +883,7 @@ print(q.ol(), q.ol(), q.ol(), q.ol())
   </script></div>
 
   <h3>测试：先预测，再验证</h3>
-  <div class="w-trials" data-title="排队： 表示结果"><script type="application/json">
+  <div class="w-trials" data-title="栈与队列：说出结果"><script type="application/json">
   [{"t":"Aralash amallar","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"取消了C，换成了D.","more":""},
    {"t":"顺序和时间","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","错误"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"当一个新的元素被添加时，最古老的元素就会被删除.","more":"这里是字串中的最后几个单词."},
    {"t":"Halqa indeksi","task":"<p>Sig‘imi 5 bo‘lgan halqali navbatda <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"下一个元素将被写入哪个索引？","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
@@ -892,17 +892,17 @@ print(q.ol(), q.ol(), q.ol(), q.ol())
 </section>
 
 <section class="sec" data-toc="符号序列" data-sub="主题 7.2">
-  <h2>处理单词和符号序列</h2>
-  <p class="lead-p">现在我们将结构应用到文本和表达式上：HTML标签，相邻的重复符号和后子表达式 - 这三个都是从左向右读取一个字符序列并使用stech来解决.</p>
+  <h2>单词与字符序列的处理</h2>
+  <p class="lead-p">现在把这些结构用于文本和表达式：HTML 标签、相邻重复和后缀表达式——三者都是借助栈，从左到右把“符号序列”读一遍来解决。</p>
 
-  <h3>范例任务 4. HTML标签平衡</h3>
-  <p><b>条件：</b> 在本文中 <code>&lt;b&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;p&gt;</code> 检查每一个打开的标签都以相同的名字，并按正确的顺序关闭. 这是从网页中收集文本 （构建体） 的第一个检查之一.</p>
+  <h3>示范任务 4：HTML 标签匹配</h3>
+  <p><b>题目：</b>文本中有 <code>&lt;b&gt;</code>、<code>&lt;i&gt;</code>、<code>&lt;p&gt;</code> 之类的标签。检查每个起始标签是否以同名标签、按正确顺序闭合。这是从网页采集文本（构建语料库）时最先要做的检查之一。</p>
   <ol class="steps">
-    <li><div class="st-title">分离标签</div><p><code>&lt;</code> 发现时，下一个 <code>&gt;</code> 开始于/的部分是标签名.</p></li>
-    <li><div class="st-title">括号算法</div><p>开头的是push;闭尾的是steak，空白或顶点是其他名称则错误，否则pop.</p></li>
-    <li><div class="st-title">在末尾</div><p>在堆中不应该有任何未关闭的标签.</p></li>
+    <li><div class="st-title">提取标签</div><p>遇到 <code>&lt;</code> 时，到下一个 <code>&gt;</code> 之前的部分就是标签名。以“/”开头的是结束标签。</p></li>
+    <li><div class="st-title">括号匹配算法</div><p>起始标签则 push；结束标签时，若栈为空或栈顶名称不同则报错，否则 pop。</p></li>
+    <li><div class="st-title">最后</div><p>栈中不应残留未闭合的标签。</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="模式 4： 标签检查器" data-stdin="&lt;p&gt;Bu &lt;b&gt;muhim &lt;i&gt;matn&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" data-trace>
+  <div class="w-py" id="py-4" data-title="示例 4：标签检查器" data-stdin="&lt;p&gt;Bu &lt;b&gt;muhim &lt;i&gt;matn&lt;/i&gt;&lt;/b&gt;&lt;/p&gt;" data-trace>
   <script type="text/plain" class="kod">
 matn = input()
 stek = []
@@ -926,14 +926,14 @@ if xato is None and stek:
 print("To‘g‘ri ✅" if xato is None else "Xato: " + xato)
   </script></div>
 
-  <h3>模拟任务 5 ，计算后词</h3>
-  <p><b>条件：</b> 输入一个空格区分后式 （整数和 <code>+ - *</code>） 计算出它的值;如果这个表达式是错误的，那么它就是：</p>
+  <h3>示范任务 5：后缀表达式求值</h3>
+  <p><b>题目：</b>输入一个以空格分隔的后缀表达式（整数和 <code>+ - *</code>）。计算它的值；如果表达式无效，输出“Xato”。</p>
   <ol class="steps">
-    <li><div class="st-title">数量  push</div><p>现在把这个数字转换成一个数字，然后放在子上.</p></li>
-    <li><div class="st-title">动作：两次跳，一次推</div><p>第一个 pop <b>右侧</b> 操作数，第二个是 <b>左边的</b>. 在分离过程中 ，顺序是重要的： <code>a - b</code>, <code>b - a</code> 没有！</p></li>
-    <li><div class="st-title">最终检查</div><p>只有一个值才能留在该串的末尾.如果这个数不到2个，或者最后剩下几个数字，则表示是错误的.</p></li>
+    <li><div class="st-title">数字：push</div><p>把词元转换为数字并压入栈。</p></li>
+    <li><div class="st-title">运算符：两次 pop，一次 push</div><p>第一次 pop 得到<b>右</b>操作数，第二次得到<b>左</b>操作数。减法的顺序很重要：是 <code>a - b</code>，不是 <code>b - a</code>！</p></li>
+    <li><div class="st-title">最终检查</div><p>最后栈中应恰好剩一个值。如果遇到运算符时数字不足两个，或最后剩下多个，表达式就无效。</p></li>
   </ol>
-  <div class="w-py" id="py-5" data-title="样式 5： 后置计算器" data-stdin="5 1 2 + 4 * + 3 -" data-trace>
+  <div class="w-py" id="py-5" data-title="示例 5：后缀计算器" data-stdin="5 1 2 + 4 * + 3 -" data-trace>
   <script type="text/plain" class="kod">
 tokenlar = input().split()
 stek = []
@@ -958,11 +958,11 @@ if xato or len(stek) != 1:
 else:
     print(stek[0])
   </script></div>
-  <div class="callout info"><span class="ct">你知道吗？</span><p>后位元是波兰逻辑学家·卢卡塞维奇在1920年代提出的前位元 （Polsha） 的反向形式.一些工程计算器，Forth和PostScript语言，Java虚拟机以及Python的字节代码也基于该概念.</p></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p>后缀记法是作为前缀（“波兰”）记法的逆序形式发展起来的，前缀记法由波兰逻辑学家扬·武卡谢维奇在 20 世纪 20 年代提出。一些工程计算器、Forth 和 PostScript 语言、Java 虚拟机以及 Python 字节码也都基于栈式求值的思想。</p></div>
 
-  <h3>范例任务 6. 在文字流中动的窗口</h3>
-  <p><b>条件：</b> 在文本中的每3个字序列 （三角形） <code>deque(maxlen=3)</code> 这种方法不需要将大文件加载到内存中， <b>流量</b> 这样一来，我们就能把它看作是"有价值的东西".</p>
-  <div class="w-py" id="py-6" data-title="样式 6： deque() 窗口" data-trace>
+  <h3>示范任务 6：单词流上的滑动窗口</h3>
+  <p><b>题目：</b>用 <code>deque(maxlen=3)</code> 输出文本中每个连续 3 个词的序列（三元组）。这种方法可以把大文件当作<b>流</b>来读，而不必全部装入内存。</p>
+  <div class="w-py" id="py-6" data-title="示例 6：deque(maxlen) 窗口" data-trace>
   <script type="text/plain" class="kod">
 from collections import deque
 matn = "men har kuni ertalab kitob o‘qiyman"
@@ -976,9 +976,9 @@ for soz in matn.split():
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">七个任务：容易 → 难. <code>input()</code> 没有邀请文本.</p>
+  <p class="lead-p">共 7 个任务：从易到难。<code>input()</code> 不要写提示文字。</p>
 
-  <div class="w-py" id="py-7" data-title="1. 字体的正反" data-desc="输入句子. 用stech反转每个单词的字母，保持文字顺序. 不要使用 [：：-1] 和 reversed(). 注意：当o被反转时，它会变成o，这是预期的结果." data-stdin="men kitob o‘qiyman">
+  <div class="w-py" id="py-7" data-title="1. 单词内部反转" data-desc="输入一个句子。用栈反转每个单词的字母，单词顺序保持不变。不要使用 [::-1] 和 reversed()。注意：“o‘”反转后会变成“‘o”，这是预期结果。" data-stdin="men kitob o‘qiyman">
   <script type="text/plain" class="kod">
 gap = input()
   </script>
@@ -995,7 +995,7 @@ for soz in gap.split():
 print(" ".join(natija))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2. 引爆相邻对" data-desc="输入一个小字母的行.两个连续出现的相同的字母将爆 （打开）;如果在关闭后出现了新的邻近对，它们也会爆炸.取出剩余的一行;如果所有都关闭了，那么就把它解掉. 与堆一起进行一次过渡." data-stdin="aabccbd">
+  <div class="w-py" id="py-8" data-title="2. 消除相邻对" data-desc="输入一个由小写字母组成的字符串。连续两个相同的字母会“爆炸”（删除）；删除后如果出现新的相邻对，它们也会爆炸。输出剩下的字符串；如果全部删光，输出“Bo‘sh”。请用栈一遍扫描解决。" data-stdin="aabccbd">
   <script type="text/plain" class="kod">
 s = input()
 stek = []
@@ -1012,7 +1012,7 @@ for h in s:
 print("".join(stek) if stek else "Bo‘sh")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3 ， 标签平衡" data-desc="输入文本 （仅标签） &lt;标题：&gt; 和第 &lt;/ 名称&gt; 如果所有标签都打开或关闭正确，则是  正确，否则是 错误." data-stdin="&lt;b&gt;Salom &lt;i&gt;dunyo&lt;/i&gt;&lt;/b&gt;">
+  <div class="w-py" id="py-9" data-title="3. 标签匹配" data-desc="输入一段文本（标签只有 &lt;nom&gt; 和 &lt;/nom&gt; 两种形式）。如果所有标签都正确地开启和闭合，输出“To‘g‘ri”，否则输出“Xato”。" data-stdin="&lt;b&gt;Salom &lt;i&gt;dunyo&lt;/i&gt;&lt;/b&gt;">
   <script type="text/plain" class="kod">
 matn = input()
   </script>
@@ -1038,7 +1038,7 @@ while i < len(matn):
 print("To‘g‘ri" if ok and not stek else "Xato")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="4. 后置计算器" data-desc="输入一个空格区分后代数表达式 （整数， + - *）. 取值;如果表达式是错误的，则 错误." data-stdin="3 4 + 2 *">
+  <div class="w-py" id="py-10" data-title="4. 后缀计算器" data-desc="输入一个以空格分隔的后缀表达式（整数和 + - *）。输出它的值；如果表达式无效，输出“Xato”。" data-stdin="3 4 + 2 *">
   <script type="text/plain" class="kod">
 tokenlar = input().split()
 stek = []
@@ -1061,7 +1061,7 @@ for t in tokenlar:
 print("Xato" if xato or len(stek) != 1 else stek[0])
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="5 ，环形队列" data-desc="在第1行是容量，在第2行是n个命令，接着是n个命令：如果排序不满的话加上 （QOSH） 字 （QOSH），如果排序满的话加上+字 （QOSh），如果排序满则加上;如果排序空的话取头 （QOL） 字，如果排序空的话加上.最后要写成一个符号：K.使用数列和%来表示环状排序." data-stdin="2\n7\nQOSH a\nQOSH b\nQOSH c\nOL\nQOSH c\nOL\nOL">
+  <div class="w-py" id="py-11" data-title="5. 循环队列" data-desc="第 1 行是容量，第 2 行是命令条数 n，接着是 n 条命令：“QOSH so‘z”——队列未满则加入并输出“+so‘z”，已满则输出“To‘la”；“OL”——队列非空则取出队首并输出“-so‘z”，否则输出“Bo‘sh”。最后输出“Navbatda: K”。请用数组（列表）和 % 实现循环队列。" data-stdin="2\n7\nQOSH a\nQOSH b\nQOSH c\nOL\nQOSH c\nOL\nOL">
   <script type="text/plain" class="kod">
 sigim = int(input())
 n = int(input())
@@ -1095,7 +1095,7 @@ for _ in range(n):
 print("Navbatda:", soni)
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="6. 热土豆" data-desc="在第1行，名字 （含空格），在第2行是k. 每当 k 个手拿着卡片时，他就会退出比赛 （从轮开始的数字为1）.  出局： ... （包含垂直和空格） 和  获胜者： ... . 使用deque." data-stdin="Aziz Bobur Dilnoza Elyor Farrux\n2">
+  <div class="w-py" id="py-12" data-title="6. 击鼓传花" data-desc="第 1 行是名字（以空格分隔），第 2 行是 k。每传到第 k 次，拿着土豆的玩家出局（从队首的人开始记作 1）。输出“Chiqdi: …”（用逗号加空格分隔）和“G‘olib: …”。请使用 deque。" data-stdin="Aziz Bobur Dilnoza Elyor Farrux\n2">
   <script type="text/plain" class="kod">
 from collections import deque
 q = deque(input().split())
@@ -1114,7 +1114,7 @@ print("Chiqdi: " + ", ".join(chiqdi))
 print("G‘olib: " + q[0])
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="7 ， 字符串窗口" data-desc="在第1行，句子;在第2行，用k. deque（maxlen=k） 排列所有k个单词序列，最后是总数：N.如果单词少于k字，则窗口不满." data-stdin="men har kuni kitob o‘qiyman\n3">
+  <div class="w-py" id="py-13" data-title="7. k 个词的窗口" data-desc="第 1 行是一个句子，第 2 行是 k。用 deque(maxlen=k) 把所有连续 k 个词的序列分行输出，最后输出“Jami: N”。如果单词少于 k 个，输出“Oyna to‘lmadi”。" data-stdin="men har kuni kitob o‘qiyman\n3">
   <script type="text/plain" class="kod">
 from collections import deque
 sozlar = input().split()
@@ -1142,14 +1142,14 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>顺序排列 <code>q.pop()</code> 通过</td><td>最后一个出来  排队变成一条线</td><td><code>q.popleft()</code></td></tr>
-    <tr><td>在后置函数中更换操作数顺序</td><td><code>10 2 -</code> → −8</td><td>第一个 pop 右 （b），第二个 pop 左 （a）： <code>a - b</code></td></tr>
-    <tr><td>环形排队 <code>% sigim</code> 忘记了</td><td>IndexError 或重写数据</td><td>在每个索引变化中 <code>% sigim</code></td></tr>
-    <tr><td>只有在满/空状态 <code>bosh == dum</code> 根据</td><td>不能区分全和空</td><td>一个单独 <code>soni</code> 计算器</td></tr>
-    <tr><td>暂时不检查最后的插块空间</td><td>«&lt;p&gt;认为abc为真</td><td>最后 <code>not stek</code></td></tr>
-    <tr><td><code>"+-*"</code> 在里面 <code>in</code> 进行检查</td><td>在此行中搜索部分行： <code>"+-" in "+-*"</code> 也认为True 是不正确的代币操作</td><td><code>t in ("+", "-", "*")</code></td></tr>
+    <tr><td>用 <code>q.pop()</code> 从队列取元素</td><td>取出的是最后一个，队列变成了栈</td><td><code>q.popleft()</code></td></tr>
+    <tr><td>后缀求值时把操作数顺序弄反</td><td><code>10 2 -</code> → −8</td><td>第一次 pop 是右操作数（b），第二次是左操作数（a）：<code>a - b</code></td></tr>
+    <tr><td>循环队列中忘记 <code>% sigim</code></td><td>IndexError 或数据被覆盖</td><td>每次修改下标都要 <code>% sigim</code></td></tr>
+    <tr><td>只用 <code>bosh == dum</code> 判断满/空</td><td>无法区分满和空</td><td>单独的 <code>soni</code> 计数器</td></tr>
+    <tr><td>最后不检查栈是否为空</td><td>“&lt;p&gt;abc”会被判为正确</td><td>最后检查 <code>not stek</code></td></tr>
+    <tr><td>用 <code>in</code> 在 <code>"+-*"</code> 中做判断</td><td>这是在字符串中查找子串：<code>"+-" in "+-*"</code> 同样为 True，无效词元会被当成运算符</td><td><code>t in ("+", "-", "*")</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="：消息队列" data-desc="机器人按消息的到来顺序，对第一个k回复，答案： ...;然后在发送中： N.如果超过了k条信息，则会回复所有邮件. 该程序存在3个错误." data-stdin="salom qalaysan dars\n2">
+  <div class="w-py" id="py-14" data-bug data-title="Bug hunt 🐞：消息队列" data-desc="第一行是消息（以空格分隔），第二行是 k。机器人按到达顺序回复前 k 条消息，输出“Javob: …”；然后输出“Kutmoqda: N”。如果 k 大于消息数，则回复现有的全部消息。程序中有 3 处错误。" data-stdin="salom qalaysan dars\n2">
   <script type="text/plain" class="kod">
 from collections import deque
 q = deque(input().split())
@@ -1174,15 +1174,15 @@ print("Kutmoqda:", len(q))
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>总裁级别： Deckstra 的排序站</h3>
-    <p>输入一个以空格隔离的副词：整数， <code>+ - *</code> 和括号 <code>( )</code>. 将其转换为后附录并计算. 输出： <code>Postfiks: …</code> 和第 <code>Natija: …</code>. <code>*</code> 根据 <code>+ -</code> 一样优先级的操作是从左到右执行的. <span class="xp">+ 80 XP 的时间</span></p>
+    <h3>Boss level：迪科斯彻调度场算法</h3>
+    <p>输入一个以空格分隔的中缀表达式：整数、<code>+ - *</code> 和括号 <code>( )</code>。把它转换为后缀记法并求值。输出：<code>Postfiks: …</code> 和 <code>Natija: …</code>。<code>*</code> 的优先级高于 <code>+ -</code>；同级运算从左到右进行。<span class="xp">+80 XP</span></p>
     <ol class="steps">
-      <li><div class="st-title">数</div><p>立即进入出发列表.</p></li>
-      <li><div class="st-title">操作</div><p>在steck的顶端 <b>优先级大于或等于</b> 移动操作 （而不是） 到输出;然后将当前操作放到单元格中.</p></li>
-      <li><div class="st-title">（ 和 ）</div><p>（ 块. 在）   （出来之前，将该块的操作移动到输出端，抛弃.</p></li>
-      <li><div class="st-title">在末尾</div><p>然后用计算器在第4任务中计算后代数表达式.</p></li>
+      <li><div class="st-title">数</div><p>直接放入输出列表。</p></li>
+      <li><div class="st-title">操作</div><p>只要栈顶是<b>优先级高于或等于</b>当前运算符的运算符（且不是“(”），就把它移到输出；然后把当前运算符压入栈。</p></li>
+      <li><div class="st-title">“(”和“)”</div><p>“(”压入栈。遇到“)”时，把栈中的运算符移到输出，直到遇到“(”，并丢弃“(”。</p></li>
+      <li><div class="st-title">最后</div><p>把栈中剩下的运算符移到输出。然后用任务 4 的计算器对后缀表达式求值。</p></li>
     </ol>
-    <div class="w-py" id="py-15" data-title="分选站" data-stdin="( 3 + 4 ) * 2 - 5" data-rows="22">
+    <div class="w-py" id="py-15" data-title="调度场算法" data-stdin="( 3 + 4 ) * 2 - 5" data-rows="22">
     <script type="text/plain" class="kod">
 USTUVOR = {"+": 1, "-": 1, "*": 2}
 tokenlar = input().split()
@@ -1229,7 +1229,7 @@ print("Natija:", stek[0])
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"4 2 3 * -是什么？","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
    {"q":"（1 + 2） * 3的后位是什么？","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"首先是内的和，然后是乘法."},
    {"q":"Sig‘imi 4 bo‘lgan halqali navbatda <code>bosh = 2</code>, <code>soni = 2</code>. Bitta element olingandan keyin <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
@@ -1241,20 +1241,20 @@ print("Natija:", stek[0])
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何在Python中执行一个堆？操作的复杂性是多少？</summary><p>以列表末尾作栈顶：append 即 push，pop() 即 pop，[-1] 即 peek。全部 O(1)。封装成单独的类可提高安全性和可读性。</p></details>
-    <details class="qa"><summary>为什么要使用deque来表示排队？</summary><p>popleft() 和 append() 都是 O(1)，而 list.pop(0) 是 O(n)。</p></details>
-    <details class="qa"><summary>环状排队是如何工作的，它在哪里应用？</summary><p>定长数组中保存队首位置和元素个数，下标通过 % sigim 循环；无需移动元素，操作为 O(1)。用于键盘缓冲区、音视频流和网络数据包。</p></details>
-    <details class="qa"><summary>在环状排列中，满和空的情况有什么不同？</summary><p>单独使用计数器 （数字）： 数量 ==容量 满，数量 == 0 空. 或者永远保持一个单元格为空.</p></details>
-    <details class="qa"><summary>什么是后形的优点？</summary><p>不需要和排序规则;表达式只能用stech来从左到右读取一次.</p></details>
-    <details class="qa"><summary>解释一个算法来计算后式.</summary><p>数量 push; 动作两个 pop （b，a）， a动作 b 的结果是 push; 最后一个值在 stack 中是 result.</p></details>
-    <details class="qa"><summary>什么是分类站算法？</summary><p>后将表达式转换为后，使用一个动作堆，同时考虑优先级和括号.</p></details>
-    <details class="qa"><summary>排队是如何帮助我们处理文本流的？</summary><p>单词按顺序处理; deque（maxlen=k） 保存最后的 k 字窗口，而不是将整个文件加载到内存中，用于 n-gram 和上下文分析.</p></details>
+    <details class="qa"><summary>在 Python 中如何实现栈？各操作的复杂度是多少？</summary><p>以列表末尾作栈顶：append 即 push，pop() 即 pop，[-1] 即 peek。全部 O(1)。封装成单独的类可提高安全性和可读性。</p></details>
+    <details class="qa"><summary>为什么用 deque 实现队列？</summary><p>popleft() 和 append() 都是 O(1)，而 list.pop(0) 是 O(n)。</p></details>
+    <details class="qa"><summary>循环队列如何工作？用在哪些地方？</summary><p>定长数组中保存队首位置和元素个数，下标通过 % sigim 循环；无需移动元素，操作为 O(1)。用于键盘缓冲区、音视频流和网络数据包。</p></details>
+    <details class="qa"><summary>循环队列如何区分“满”和“空”两种状态？</summary><p>用单独的计数器（soni）：soni == sigim 为满，soni == 0 为空。或者采用始终空出一个单元的方法。</p></details>
+    <details class="qa"><summary>后缀记法相比中缀记法有何优势？</summary><p>不需要括号和优先级规则；借助栈从左到右读一遍即可算出结果。</p></details>
+    <details class="qa"><summary>请解释后缀表达式求值算法。</summary><p>数字则 push；运算符则两次 pop（得到 b、a），把 a 与 b 运算的结果 push；最后栈中唯一的值就是结果。</p></details>
+    <details class="qa"><summary>调度场算法有什么用？</summary><p>它借助运算符栈把中缀表达式转换为后缀表达式，并考虑优先级和括号。</p></details>
+    <details class="qa"><summary>队列对处理文本流有什么帮助？</summary><p>单词按到达顺序处理；deque(maxlen=k) 保存最近 k 个词的窗口，可用于 n 元组和上下文分析，而无需把整个文件装入内存。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>列表，堆，队列和树数据结构在算法中的作用</b> 通过使用串或排队来解决你选择的问题，并根据你的结构选择进行至少5次测试 （包括错误输入）.</p>
+  <p>课程大纲中的自主学习题目：<b>“列表、栈、队列和树等数据结构在算法中的作用”</b>（6 学时）。用栈或队列解决你所在组别的题目，说明选择该结构的理由，并用至少 5 个测试用例（包括错误输入）进行测试。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["计算出前 （波兰语） 中的表达式：* + 3 4 2 → 14 （读从右到左，带有标记）.",
    "通过/ （整体） 和^ （升级，从右到左） 来扩展分类站.",
@@ -1270,24 +1270,24 @@ print("Natija:", stek[0])
    "浏览器历史记录：用两个块模拟命令，例如： och URL， orkaga和 oldinga."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>该程序运行正常，经过至少5次测试</td><td>2</td></tr>
-    <tr><td>顺序正确选择和依据</td><td>1</td></tr>
-    <tr><td>错误输入和边界状态 （空，满） 被修复</td><td>1</td></tr>
-    <tr><td>每个步骤的step/queue状态表和复杂度评估</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>程序运行正确，并经过至少 5 个测试</td><td>2</td></tr>
+    <tr><td>栈/队列选择正确并有理由说明</td><td>1</td></tr>
+    <tr><td>处理了错误输入和边界情况（空、满）</td><td>1</td></tr>
+    <tr><td>每一步的栈/队列状态表和复杂度评估</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>选择题</b>最后的应该是牛排;最早的应该是队.</div>
-    <div><b>类型</b>将构建包裹在类中：安全弹出，明确消息， len() 和 while s.</div>
-    <div><b>循环排队</b>质量+头数+容量%：没有推力 O（1） 行.</div>
-    <div><b>标签：</b>字符串算法：打开推，关闭如果名称合适就弹出，最后是空的steck.</div>
-    <div><b>后附录</b>按，动作是两次跳出 （右，然后左），一次推.</div>
-    <div><b>分选站</b>运算表格将后变成后，同时考虑优先级和括号.</div>
-    <div><b>流量</b>deque（maxlen=k） 是一个字串的窗口.</div>
+    <div><b>选择标准</b>需要最后来的用栈；需要最先来的用队列。</div>
+    <div><b>类</b>把结构封装成类：安全的 pop、清晰的提示、len() 和 while s。</div>
+    <div><b>循环队列</b>数组 + bosh + soni + % sigim：无需移动元素的 O(1) 队列。</div>
+    <div><b>标签</b>括号匹配算法：起始标签 push，结束标签名称匹配则 pop，最后栈应为空。</div>
+    <div><b>后缀表达式</b>数字 push；运算符两次 pop（先右后左），一次 push。</div>
+    <div><b>调度场算法</b>运算符栈依据优先级和括号把中缀转换为后缀。</div>
+    <div><b>流</b>deque(maxlen=k)——单词流上的滑动窗口。</div>
   </div>
 </section>
 <section class="final" id="natija">

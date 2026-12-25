@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "alg", "title": "Работа с графами. Представление слов и связей между ними с помощью графа", "lead": "Когда вы пишете «Assalomu», телефон предлагает «alaykum». Откуда он знает? Из миллионов сообщений построен граф <b>«какое слово идёт после какого»</b>. В этой лабораторной работе вы потренируетесь строить, хранить и измерять графы в Python, а затем превратите слова текста в вершины, а связи между ними — в рёбра: граф соседства слов, граф «следующего слова» и поиск ключевых слов с помощью графа.", "duration": "2 академических часа (80 минут)", "goals": ["вы можете создать список соседств и матрицу соседств из списка границ", "Вы можете определить степень треугольников, наиболее связанные и соединенные тройки.", "вы можете рассчитать входящие и исходящие уровни в направленном графике", "Вы можете разделить текст на предложения и слова, чтобы создать график совпадения слов", "Вы можете предсказать следующее слово , основываясь на графе с взвешенной ориентированной биграммой", "вы можете сортировать ключевые слова в тексте по уровню графа"], "plan": ["Работа с графами", "Графическое представление слов и связей между ними"], "file": "10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "alg", "title": "Работа с графами. Представление слов и связей между ними с помощью графа", "lead": "Когда вы пишете «Assalomu», телефон предлагает «alaykum». Откуда он знает? Из миллионов сообщений построен граф <b>«какое слово идёт после какого»</b>. В этой лабораторной работе вы потренируетесь строить, хранить и измерять графы в Python, а затем превратите слова текста в вершины, а связи между ними — в рёбра: граф соседства слов, граф «следующего слова» и поиск ключевых слов с помощью графа.", "duration": "2 академических часа (80 минут)", "goals": ["строить по списку рёбер список смежности и матрицу смежности", "определять степени вершин, самые связанные и изолированные вершины", "вычислять полустепени захода и исхода в ориентированном графе", "разбивать текст на предложения и слова и строить граф совместной встречаемости (co-occurrence) слов", "предсказывать «следующее слово» по взвешенному ориентированному графу биграмм", "выделять ключевые слова текста по степеням вершин графа"], "plan": ["Работа с графами", "Представление слов и связей между ними в виде графа"], "file": "10_Graflar_bilan_ishlash_Sozlar_va_ular_orasidagi_boglanishlarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Теория алгоритмов</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">10</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>вы можете создать список соседств и матрицу соседств из списка границ</li><li>Вы можете определить степень треугольников, наиболее связанные и соединенные тройки.</li><li>вы можете рассчитать входящие и исходящие уровни в направленном графике</li><li>Вы можете разделить текст на предложения и слова, чтобы создать график совпадения слов</li><li>Вы можете предсказать следующее слово , основываясь на графе с взвешенной ориентированной биграммой</li><li>вы можете сортировать ключевые слова в тексте по уровню графа</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Работа с графами</li><li>Графическое представление слов и связей между ними</li></ol></div></div><div class="pyto"><p>Ответьте на два вопроса заранее , когда будете составлять график из текста: <b>1) Что три?</b> (слово, лемма, предложение) <b>2) Когда две тройки связаны?</b> Если ответы будут разными, то и график будет совсем другим.</p></div></section>
-<div class="hook"><b class="q">Кто самые близкие друзья для слова "вечер"?</b><p>В лингвистике есть известное выражение: <i>Слово узнаешь из его сообщников</i> (J. R. Firth, 1957) Если слово "весна" часто встречается в текстах рядом с гул, лики, йелл - они связаны по смыслу. <b>в строку слов</b> Наиболее часто ссылающиеся слова в этой сети - это ключевые слова текста. Современные векторы слов (word2vec) и большие языковые модели являются долгосрочными последователями этой идеи.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы сможете…</h4><ul class="clean"><li>строить по списку рёбер список смежности и матрицу смежности</li><li>определять степени вершин, самые связанные и изолированные вершины</li><li>вычислять полустепени захода и исхода в ориентированном графе</li><li>разбивать текст на предложения и слова и строить граф совместной встречаемости (co-occurrence) слов</li><li>предсказывать «следующее слово» по взвешенному ориентированному графу биграмм</li><li>выделять ключевые слова текста по степеням вершин графа</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Работа с графами</li><li>Представление слов и связей между ними в виде графа</li></ol></div></div><div class="pyto"><p>Строя граф по тексту, заранее ответьте на два вопроса: <b>1) Что такое вершина?</b> (слово, лемма, предложение) <b>2) Когда две вершины соединены?</b> (если стоят рядом, встречаются в одном предложении, являются синонимами). При других ответах и граф будет совсем другим 👾.</p></div></section>
+<div class="hook"><b class="q">Кто самые близкие «друзья» слова «bahor»?</b><p>В лингвистике есть известное выражение: <i>«Слово узнаётся по его окружению»</i> (J. R. Firth, 1957). Если слово «bahor» в текстах часто стоит рядом с «gul», «iliq», «yashil», они связаны по смыслу. Если взять слова за вершины, а соседство за ребро, текст превращается в <b>сеть слов</b>. Самые связанные слова этой сети — ключевые слова текста. Современные векторы слов (word2vec) и большие языковые модели — дальние продолжатели именно этой идеи.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -673,15 +673,15 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p>Из статьи 7: граф G = (V , E); в недиректированном графике Σ deg(v) = 2E; в редких <b>список соседств</b> (O ((n + m) памяти), в малых плотных графах <b>матрица</b> (O(n2)). Основные инструменты в Python:</p>
-  <div class="table-wrap"><div class="cap">Таблица 10.1. Блоки Python для работы с графами</div>
+  <p>Из 7-й лекции: граф G = (V, E); в неориентированном графе Σ deg(v) = 2|E|; для разреженных графов удобен <b>список смежности</b> (память O(n + m)), для небольших плотных — <b>матрица</b> (O(n²)). Основные средства Python:</p>
+  <div class="table-wrap"><div class="cap">Таблица 10.1. «Кирпичики» Python для работы с графами</div>
   <table><thead><tr><th>Назначение</th><th>Код</th></tr></thead><tbody>
-    <tr><td>Список соседств (без дублирования)</td><td><code>graf.setdefault(a, set()).add(b)</code></td></tr>
-    <tr><td>Взвешенная крупа (количество раз)</td><td><code>vazn[(a, b)] = vazn.get((a, b), 0) + 1</code></td></tr>
-    <tr><td>Автоматическое значение</td><td><code>from collections import defaultdict; graf = defaultdict(set)</code></td></tr>
+    <tr><td>Список смежности (без повторов)</td><td><code>graf.setdefault(a, set()).add(b)</code></td></tr>
+    <tr><td>Взвешенное ребро (сколько раз)</td><td><code>vazn[(a, b)] = vazn.get((a, b), 0) + 1</code></td></tr>
+    <tr><td>Автоматическое пустое значение</td><td><code>from collections import defaultdict; graf = defaultdict(set)</code></td></tr>
     <tr><td>Подсчёт</td><td><code>from collections import Counter; Counter(bigrammalar).most_common(3)</code></td></tr>
-    <tr><td>Уровень тройки</td><td><code>len(graf[v])</code></td></tr>
-    <tr><td>Сортировка: понижение, затем алфавит</td><td><code>sorted(graf, key=lambda v: (-len(graf[v]), v))</code></td></tr>
+    <tr><td>Степень вершины</td><td><code>len(graf[v])</code></td></tr>
+    <tr><td>Сортировка: по убыванию степени, затем по алфавиту</td><td><code>sorted(graf, key=lambda v: (-len(graf[v]), v))</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Нерасположенный край нужно записать дважды (для обеих третей) в соседнем списке.","a":true,"e":"ab: граф[a] на b, граф[b] на a."},
@@ -691,44 +691,44 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Лабораторная инструкция" data-sub="Инструкция">
-  <h2>Руководство по лабораторной работе</h2>
+<section class="sec" data-toc="Методические указания" data-sub="Инструкция">
+  <h2>Методические указания к лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Цель работы</h4><p>Формирование навыков построения и анализа графов в Python; представление взаимосвязей между словами в тексте (последовательность, последовательность) в виде графа и получение от него предсказаний ключевых слов и следующего слова.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Оборудование и программы</h4><p>Браузер (Python на этой странице), Python 3.10+ (<code>collections</code> Текст на узбекском языке для анализа: новостная статья или рассказ (200400 слов).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Цель работы</h4><p>Сформировать навыки построения и анализа графов на Python; представить связи между словами текста (соседство, последовательность) в виде графа и получить из него ключевые слова и прогноз «следующего слова».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Оборудование и программы</h4><p>Браузер (Python на этой странице), по желанию Python 3.10+ (модуль <code>collections</code> входит в стандартную библиотеку). Узбекский текст для анализа: новостная статья или рассказ (200–400 слов).</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="steps">
-    <li><div class="st-title">График вручную</div><p>Нарисуйте на бумаге график из примерной задачи 1 и напишите список соседств и матрицу.</p></li>
-    <li><div class="st-title">Использовать шаблоны</div><p>Запустите каждый образец кода и следите за ним шаг за шагом.</p></li>
-    <li><div class="st-title">Опыт работы с виджетами</div><p>Вставьте свой текст в виджеты Словосвод и Следующее слово.</p></li>
-    <li><div class="st-title">Самостоятельные задания (7 штук) и Boss</div><p>Запишите, Проверьте проверкой.</p></li>
-    <li><div class="st-title">Отчёт</div><p>Приготовьтесь по списку ниже.</p></li>
+    <li><div class="st-title">Граф от руки</div><p>Нарисуйте на бумаге граф из разобранного задания 1, выпишите его список и матрицу смежности.</p></li>
+    <li><div class="st-title">Выполните примеры</div><p>Запустите каждый пример кода и проследите по шагам.</p></li>
+    <li><div class="st-title">Эксперименты в виджетах</div><p>Вставьте свой текст в виджеты «Сеть слов» и «Следующее слово».</p></li>
+    <li><div class="st-title">Самостоятельные задания (7) и Boss</div><p>Напишите и проверьте через 🧪 Проверить.</p></li>
+    <li><div class="st-title">Отчёт</div><p>Подготовьте по списку ниже.</p></li>
   </ol>
   <h3>Форма отчёта</h3>
   <ul class="checklist">
-    <li data-pts="1">График, составленный вручную, со списком его окрестностей и матрицей</li>
-    <li data-pts="3">Код 7 самостоятельных заданий и Результаты проверки</li>
-    <li data-pts="2">Скриншот строки слова вашего текста (без стоп-слов) и 5 ключевых слов</li>
-    <li data-pts="1">2 автоматических предложений , созданных на основе графика следующего слова и комментарии к ним</li>
-    <li data-pts="2">Boss: поисковая программа и анализ результатов</li>
-    <li data-pts="1">Резюме: какую новую информацию дает просмотр текста в виде графа (пункт 35)</li>
+    <li data-pts="1">Нарисованный от руки граф, его список и матрица смежности</li>
+    <li data-pts="3">Код 7 самостоятельных заданий и результаты 🧪 Проверить</li>
+    <li data-pts="2">Скриншот сети слов вашего текста (без стоп-слов) и 5 ключевых слов</li>
+    <li data-pts="1">2 «автоматических» предложения, созданных по графу «Следующее слово», и комментарий к ним</li>
+    <li data-pts="2">Boss: программа выделения ключевых слов и анализ результата</li>
+    <li data-pts="1">Вывод: что нового даёт взгляд на текст как на граф (3–5 предложений)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Работа с графами" data-sub="Тема 10.1">
   <h2>Работа с графами</h2>
-  <p class="lead-p">Первый шаг в работе с графом правильный <b>строительства</b>Обычно данные приходят в виде списка границ (файл, таблица, результат запроса), мы преобразуем их в список соседств и матрицу, а затем измеряем.</p>
+  <p class="lead-p">Первый шаг в работе с графом — правильно его <b>построить</b>. Обычно данные приходят в виде списка рёбер (файл, таблица, результат запроса). Мы превращаем его в список смежности и матрицу, а затем измеряем.</p>
 
-  <h3>Примерное задание 1 . График содержательных слов</h3>
-  <p><b>Условие:</b> Выберите из графика соседствующий список и матрицу, найдите уровень каждого слова и слово с наибольшим количеством синонимов.</p>
+  <h3>Разобранное задание 1. Граф синонимов</h3>
+  <p><b>Условие:</b> даны пары синонимов. Выведите граф в виде списка смежности и матрицы, найдите степень каждого слова и слово с наибольшим числом синонимов.</p>
   <ol class="steps">
-    <li><div class="st-title">Соединить тройки</div><p>Набор всех слов → сортированный список. Для матрицы мы даем индекс для каждого слова: <code>idx = {soz: i}</code>.</p></li>
-    <li><div class="st-title">Список смежности</div><p><code>graf[a].add(b)</code> и <code>graf[b].add(a)</code> не ориентирована.</p></li>
-    <li><div class="st-title">Матрица</div><p><code>M = [[0] * n for _ in range(n)]</code> и по две ячейки для каждого конца 1.Внимание: <code>[[0] * n] * n</code> ошибка (n экземпляров одной строки)!</p></li>
-    <li><div class="st-title">Уровень и максимум</div><p><code>max(uchlar, key=lambda v: len(graf[v]))</code>.</p></li>
+    <li><div class="st-title">Соберите вершины</div><p>Множество всех слов → отсортированный список. Для матрицы даём каждому слову индекс: <code>idx = {soz: i}</code>.</p></li>
+    <li><div class="st-title">Список смежности</div><p><code>graf[a].add(b)</code> и <code>graf[b].add(a)</code> — неориентированный граф.</p></li>
+    <li><div class="st-title">Матрица</div><p><code>M = [[0] * n for _ in range(n)]</code> и для каждого ребра 1 в две ячейки. Внимание: <code>[[0] * n] * n</code> — ошибка (n копий одной строки)!</p></li>
+    <li><div class="st-title">Степень и максимум</div><p><code>max(uchlar, key=lambda v: len(graf[v]))</code>.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Пример 1: График синонима" data-trace data-desc="Добавьте новую пару: (высокий, низкий) матрица автоматически увеличивается.">
+  <div class="w-py" id="py-1" data-title="Пример 1: граф синонимов" data-trace data-desc="Добавьте новую пару: («baland», «yuksak») — матрица увеличится автоматически.">
   <script type="text/plain" class="kod">
 juftlar = [("katta", "ulkan"), ("katta", "yirik"), ("ulkan", "bahaybat"),
            ("yirik", "ulkan"), ("kichik", "mitti")]
@@ -754,9 +754,9 @@ eng = max(uchlar, key=lambda v: len(graf[v]))
 print("\nEng ko‘p ma’nodoshli:", eng)
   </script></div>
 
-  <h3>Примерное задание 2.Направленный график: кто подписывается на кого?</h3>
-  <p>Подписчики в Instagram направленный график: <code>a → b</code> Входящий уровень - количество подписчиков, исходящий - число подписок.</p>
-  <div class="w-py" id="py-2" data-title="Образец 2: График подписок" data-trace>
+  <h3>Разобранное задание 2. Ориентированный граф: кто на кого подписан?</h3>
+  <p>Подписки в Instagram — ориентированный граф: <code>a → b</code> — «a подписан на b». Полустепень захода — число подписчиков, полустепень исхода — число подписок. «Взаимная подписка» — ребро в обе стороны.</p>
+  <div class="w-py" id="py-2" data-title="Пример 2: граф подписок" data-trace>
   <script type="text/plain" class="kod">
 obunalar = [("aziz", "malika"), ("malika", "aziz"), ("bobur", "malika"),
             ("dilnoza", "malika"), ("aziz", "bobur")]
@@ -772,16 +772,16 @@ print("O‘zaro obunalar:", ozaro)
   </script></div>
 
   <h3>Эксперименты</h3>
-  <div class="w-trials" data-title="Ловушки графостроения"><script type="application/json">
+  <div class="w-trials" data-title="Ловушки при построении графа"><script type="application/json">
   [{"t":"Matritsa tuzog‘i","task":"<pre class=\"code\">M = [[0] * 3] * 3\nM[0][1] = 1\nprint(M)</pre>","predict":{"q":"Nima chiqadi?","o":["[[0, 1, 0], [0, 0, 0], [0, 0, 0]]","[[0, 1, 0], [0, 1, 0], [0, 1, 0]]","Ошибка","[[1, 1, 1], [0, 0, 0], [0, 0, 0]]"],"a":1},"result":"<code>[[0, 1, 0], [0, 1, 0], [0, 1, 0]]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yaratadi — o‘zgarish hammasida ko‘rinadi.","more":"To‘g‘ri: <code>[[0] * 3 for _ in range(3)]</code>."},
    {"t":"Список или галерея","task":"<pre class=\"code\">g = {}\nfor a, b in [(\"x\",\"y\"), (\"x\",\"y\"), (\"y\",\"x\")]:\n    g.setdefault(a, []).append(b)\n    g.setdefault(b, []).append(a)\nprint(len(g[\"x\"]))</pre>","predict":{"q":"len(g[\"x\"]) = ?","o":["1","2","3","6"],"a":2},"result":"<code>3</code> — [\"y\", \"y\", \"y\"]","why":"Bir xil qirra uch marta kiritilgan; ro‘yxat takrorlarni saqlaydi, daraja noto‘g‘ri chiqadi.","more":"Qo‘shnilar uchun <code>set()</code> ishlating yoki vaznni alohida sanang."},
    {"t":"Darajalar yig‘indisi","task":"<p>У недиректированного графа 5 третей и 7 краев.</p>","predict":{"q":"Darajalar yig‘indisi?","o":["7","12","14","35"],"a":2},"result":"<b>14</b>","why":"Σ deg = 2m = 14.","more":"Yo‘naltirilgan grafda esa Σ in = Σ out = m = 7."}]
   </script></div>
 
-  <h3>Самостоятельные задания (14)</h3>
-  <p class="lead-p">Ввод: число краев n в строке 1, следующая строка n <code>a b</code>Название тройки одно слово. Могут быть повторяющиеся стороны считать их одним словом.</p>
+  <h3>Самостоятельные задания (1–4)</h3>
+  <p class="lead-p">Ввод: в 1-й строке n — число рёбер, в следующих n строках <code>a b</code>. Имя вершины — одно слово. Возможны повторяющиеся рёбра — считайте их одним.</p>
 
-  <div class="w-py" id="py-3" data-title="1 . Список соседств" data-trace data-desc="Ненаправленный график. Выберите каждую тройку в алфавитном порядке, как уч: сосед1 сосед2 ... (соседи также в алфавитном порядку)." data-stdin="4\nnon choy\nchoy shakar\nnon osh\nchoy non">
+  <div class="w-py" id="py-3" data-title="1. Список смежности" data-trace data-desc="Неориентированный граф. Выведите каждую вершину по алфавиту в виде «uch: qo‘shni1 qo‘shni2 …» (соседи тоже по алфавиту)." data-stdin="4\nnon choy\nchoy shakar\nnon osh\nchoy non">
   <script type="text/plain" class="kod">
 n = int(input())
 graf = {}
@@ -798,7 +798,7 @@ for v in sorted(graf):
     print(f"{v}: {' '.join(sorted(graf[v]))}")
   </script></div>
 
-  <div class="w-py" id="py-4" data-title="2. матрица соседства" data-trace data-desc="Ненаправленный график. Поместите все три в алфавитном порядке и создайте матрицу: 0/1 в каждом ряду с пробелами." data-stdin="3\nnon choy\nchoy shakar\nnon osh">
+  <div class="w-py" id="py-4" data-title="2. Матрица смежности" data-trace data-desc="Неориентированный граф. Расположите вершины по алфавиту и выведите матрицу: в каждой строке 0/1 через пробел." data-stdin="3\nnon choy\nchoy shakar\nnon osh">
   <script type="text/plain" class="kod">
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
@@ -818,7 +818,7 @@ for qator in M:
     print(" ".join(map(str, qator)))
   </script></div>
 
-  <div class="w-py" id="py-5" data-title="3 . Наиболее связанные и соединенные концы" data-trace data-desc="В строке 1 все треугольники (с пробелом), в строке 2 - n, затем n краев. Выделите: Максимум: три (степень) Самый высокий уровень (первый по алфавиту, если он равен) и Яки: ... Треугольники с уровнем 0 в алфавитном порядке или Яки: - ." data-stdin="kitob daftar qalam ruchka sumka\n3\nkitob daftar\nkitob qalam\nqalam daftar">
+  <div class="w-py" id="py-5" data-title="3. Самые связанные и изолированные вершины" data-trace data-desc="В 1-й строке все вершины (через пробел), во 2-й — n, затем n рёбер. Выведите: «Maks: uch (daraja)» — вершину с наибольшей степенью (при равенстве — первую по алфавиту) и «Yakkalar: …» — вершины степени 0 по алфавиту или «Yakkalar: -»." data-stdin="kitob daftar qalam ruchka sumka\n3\nkitob daftar\nkitob qalam\nqalam daftar">
   <script type="text/plain" class="kod">
 uchlar = input().split()
 n = int(input())
@@ -838,7 +838,7 @@ yakka = sorted(v for v in uchlar if not graf[v])
 print("Yakkalar:", " ".join(yakka) if yakka else "-")
   </script></div>
 
-  <div class="w-py" id="py-6" data-title="4 . Входящие и исходящие уровни" data-trace data-desc="Направленный график: a b a → b. Выделите каждую тройку в алфавитном порядке как uch: входящий выходящий." data-stdin="5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur">
+  <div class="w-py" id="py-6" data-title="4. Полустепени захода и исхода" data-trace data-desc="Ориентированный граф: «a b» — a → b. Выведите каждую вершину по алфавиту в виде «uch: kiruvchi chiquvchi»." data-stdin="5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur">
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
@@ -855,17 +855,17 @@ for v in sorted(set(kir) | set(chiq)):
   </script></div>
 </section>
 
-<section class="sec" data-toc="График слов" data-sub="Тема 10.2">
-  <h2>Графическое представление слов и связей между ними</h2>
-  <p class="lead-p">Теперь три слова в тексте. Когда мы связываем два слова? Есть три распространенных правила каждый из которых дает свой график.</p>
+<section class="sec" data-toc="Граф слов" data-sub="Тема 10.2">
+  <h2>Представление слов и связей между ними в виде графа</h2>
+  <p class="lead-p">Теперь вершины — слова текста. Когда соединять два слова? Есть три распространённых правила — каждое даёт свой граф.</p>
   <div class="grid c3">
-    <div class="feature"><div class="ic">↔</div><h4>Присоединиться</h4><p>Ключевые слова, темы, словосочетания в одном предложении (или словесном окне).</p></div>
-    <div class="feature"><div class="ic">→</div><h4>Биграмма (далее слово)</h4><p>A, затем B → A → B. Направленный, весомый. Клавиатурные предложения для генерации текста.</p></div>
-    <div class="feature"><div class="ic">≈</div><h4>Духовная связь</h4><p>Синонимы, антонимы, turi (яблоко → фрукт), полученные из словарей (например, WordNet).</p></div>
+    <div class="feature"><div class="ic">↔</div><h4>Соседство</h4><p>Соединяются слова, идущие подряд в предложении (или в окне из k слов). Неориентированный, взвешенный. Для ключевых слов и тем.</p></div>
+    <div class="feature"><div class="ic">→</div><h4>Биграмма (следующее слово)</h4><p>«После A шло B» → A → B. Ориентированный, взвешенный. Для подсказок клавиатуры и генерации текста.</p></div>
+    <div class="feature"><div class="ic">≈</div><h4>Смысловая связь</h4><p>Синоним, антоним, «вид чего-то» (olma → meva). Берётся из словарей (например, WordNet).</p></div>
   </div>
 
   <h3>Подготовка текста: предложения и слова</h3>
-  <p>Присоединение может осуществляться только <b>в одном предложении</b> Это означает, что последнее слово в предложении не связано с первым словом следующего предложения.</p>
+  <p>Правильнее учитывать соседство только <b>внутри одного предложения</b>: последнее слово одного предложения не связано с первым словом следующего. Поэтому текст сначала делят на предложения, затем на слова.</p>
 <pre class="code"><span class="code-cap">предложения → слова (эта функция используется во всех заданиях)</span><span class="tk">def</span> <span class="tb">gaplarga</span>(matn):
     <span class="tk">for</span> b <span class="tk">in</span> <span class="ts">"!?"</span>:
         matn = matn.replace(b, <span class="ts">"."</span>)
@@ -878,8 +878,8 @@ for v in sorted(set(kir) | set(chiq)):
             gaplar.append(sozlar)
     <span class="tk">return</span> gaplar</pre>
 
-  <h3>Лаборатория: словосочетание</h3>
-  <p>Вставьте текст виджет создает график соседних слов и расположил его по методу сил: связанные слова притягиваются друг к другу, несвязанные - отталкиваются. Уровень трех величин . Нажмите на три и выключается их сосед. Отключите и включите Стоп-слова и посмотрите, как очищается граф.</p>
+  <h3>Лаборатория: сеть слов</h3>
+  <p>Введите текст — виджет построит граф соседства и расположит его «силовым» методом: связанные слова притягиваются, несвязанные отталкиваются. Размер вершины — её степень. Нажмите на вершину — подсветятся её соседи. Включайте и выключайте «Стоп-слова» и смотрите, как очищается граф.</p>
   <div class="card" id="a10-net">
     <style>
       #a10-net .a10-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
@@ -889,14 +889,14 @@ for v in sorted(set(kir) | set(chiq)):
       #a10-net .a10-info{font:.85rem/1.6 var(--f-mono);color:var(--text-2);margin-top:8px;background:var(--surface-2);padding:8px 10px;border-radius:8px}
       #a10-net .a10-top span{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border:2px solid #FFEC27;color:#FFEC27;font:600 .8rem var(--f-mono)}
     </style>
-    <p class="a10-h">▶ ОБРАЗОВАНИЕ СЛОВ · CO-OCCURRENCE</p>
-    <textarea aria-label="Текст">Весна наступает, весенние цветы распускаются и сады становятся зелёными. Теплый весенний ветер приносит аромат цветов. Дети играют в саду, цветы выцветают. Зеленые сады наслаждаются солнцем весны.</textarea>
+    <p class="a10-h">▶ СЕТЬ СЛОВ · CO-OCCURRENCE</p>
+    <textarea aria-label="Текст">Bahor keldi. Bahor gullari ochildi va bog‘lar yashil bo‘ldi. Iliq bahor shamoli gullar hidini olib keldi. Bolalar bog‘da o‘ynadi va gullar terdi. Yashil bog‘lar bahor quyoshida yashnadi.</textarea>
     <div class="a10-bar">
-      <label><input type="checkbox" class="a10-stop" checked> Удалить падежи</label>
-      <label>Окно: <select class="a10-win"><option value="1" selected>1 (сосед)</option><option value="2">2</option><option value="99">целое предложение</option></select></label>
-      <button class="btn sm a10-shake" type="button">Переместить</button>
+      <label><input type="checkbox" class="a10-stop" checked> Удаление стоп-слов</label>
+      <label>Окно: <select class="a10-win"><option value="1" selected>1 (соседние)</option><option value="2">2</option><option value="99">всё предложение</option></select></label>
+      <button class="btn sm a10-shake" type="button">🔀 Переложить</button>
     </div>
-    <svg viewBox="0 0 680 380" aria-label="График слов"></svg>
+    <svg viewBox="0 0 680 380" aria-label="Граф слов"></svg>
     <div class="a10-info"></div>
   </div>
   <script>
@@ -941,14 +941,14 @@ for v in sorted(set(kir) | set(chiq)):
   })();
   </script>
 
-  <h3>Типовое задание 3 . График последовательности и ключевые слова</h3>
+  <h3>Разобранное задание 3. Граф соседства и ключевые слова</h3>
   <ol class="steps">
-    <li><div class="st-title">Предложения и слова</div><p><code>gaplarga(matn)</code> → Список слов.</p></li>
-    <li><div class="st-title">Удалить падежи</div><p><code>[s for s in gap if s not in STOP]</code> проверка O(1) из набора.</p></li>
-    <li><div class="st-title">Крайности</div><p>Пара последовательностей в каждом предложении <code>zip(gap, gap[1:])</code> соседствующие слова. Добавим в список соседств две стороны.</p></li>
-    <li><div class="st-title">Сортировка по уровню</div><p>Наибольшее количество слов, связанных с разными понятиями в центре текста.</p></li>
+    <li><div class="st-title">Предложения и слова</div><p><code>gaplarga(matn)</code> → список списков слов.</p></li>
+    <li><div class="st-title">Удаление стоп-слов</div><p><code>[s for s in gap if s not in STOP]</code> — проверка по множеству за O(1).</p></li>
+    <li><div class="st-title">Рёбра</div><p>В каждом предложении пары подряд <code>zip(gap, gap[1:])</code> — это соседние слова. Добавляем их в список смежности в обе стороны.</p></li>
+    <li><div class="st-title">Сортировка по степени</div><p>Слова, связанные с наибольшим числом разных слов, — это понятия в центре текста.</p></li>
   </ol>
-  <div class="w-py" id="py-7" data-title="Образец 3: словосочетание" data-trace data-desc="Заменить текст или расширить набор STOP .">
+  <div class="w-py" id="py-7" data-title="Пример 3: сеть слов" data-trace data-desc="Замените текст или расширьте множество STOP.">
   <script type="text/plain" class="kod">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir"}
 
@@ -976,8 +976,8 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
     print(f"{soz:10} daraja {len(graf[soz])}: {sorted(graf[soz])}")
   </script></div>
 
-  <h3>Лаборатория: график следующего слова</h3>
-  <p>Теперь давайте настроим граф с ориентированным весом: стрелка после каждого слова показывает, сколько раз слово встречается. Нажмите на слово, и вы получите диаграмму вероятности. Создание речи создает новую главу, произвольно проходя по графику в зависимости от веса. <b>Цепь Маркова</b>, простейший предшественник языковых моделей.</p>
+  <h3>Лаборатория: граф «следующее слово»</h3>
+  <p>Теперь построим ориентированный взвешенный граф: из каждого слова стрелка к слову, шедшему после него, вес — сколько раз. Нажмите на слово — увидите исходящие дуги и вероятности. А «🎲 Составить предложение» случайно блуждает по графу (пропорционально весам) и составляет новое «предложение» — это <b>цепь Маркова</b>, самый простой предок языковых моделей.</p>
   <div class="card" id="a10-next">
     <style>
       #a10-next .a10-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:0 0 8px}
@@ -989,11 +989,11 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
       #a10-next .a10-bar{height:12px;background:#FFEC27;display:inline-block;vertical-align:middle;margin:0 8px}
       #a10-next .a10-gen{margin-top:10px;font:700 1rem var(--f-mono);color:#00E436;min-height:1.6em}
     </style>
-    <p class="a10-h">▶ Т9 · КЛИЧНАЯ ГРАФКА СЛОВ</p>
-    <textarea aria-label="Текст">Я читаю книги. Я пишу книги. Ты читаешь книги. Я хожу в школу.</textarea>
+    <p class="a10-h">▶ T9 · ГРАФ СЛЕДУЮЩЕГО СЛОВА</p>
+    <textarea aria-label="Текст">men kitob o‘qiyman. men kitob yozaman. sen kitob o‘qiysan. men maktabga boraman. men maktabda o‘qiyman. sen maktabga borasan.</textarea>
     <div class="a10-words"></div>
     <div class="a10-out">Выберите слово.</div>
-    <button class="btn sm primary a10-g" type="button" style="margin-top:10px">Создание текста</button>
+    <button class="btn sm primary a10-g" type="button" style="margin-top:10px">🎲 Составить предложение</button>
     <div class="a10-gen"></div>
   </div>
   <script>
@@ -1013,8 +1013,8 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
   })();
   </script>
 
-  <h3>Типовое задание 4 . Биграммный график и прогноз</h3>
-  <div class="w-py" id="py-8" data-title="Образец 4: предсказание следующего слова" data-trace data-stdin="men" data-desc="Попробуйте слова &quot;ты&quot;, &quot;книга&quot; и &quot;школа&quot;.">
+  <h3>Разобранное задание 4. Граф биграмм и прогноз</h3>
+  <div class="w-py" id="py-8" data-title="Пример 4: прогноз следующего слова" data-trace data-stdin="men" data-desc="Попробуйте слова «sen», «kitob», «maktabga».">
   <script type="text/plain" class="kod">
 matn = ("men kitob o‘qiyman. men kitob yozaman. sen kitob o‘qiysan. "
         "men maktabga boraman. men maktabda o‘qiyman. sen maktabga borasan.")
@@ -1036,16 +1036,16 @@ else:
   </script></div>
 
   <h3>Эксперименты</h3>
-  <div class="w-trials" data-title="Предсказания текстовых графиков"><script type="application/json">
+  <div class="w-trials" data-title="Прогнозы по графам текста"><script type="application/json">
   [{"t":"Gap chegarasi","task":"<p>Текст: \"Я пришел. Ты ушёл\". График соседних поездок строится только внутри предложения.</p>","predict":{"q":"Связаны ли \"я\" и \"ты\"?","o":["Ha","Yo‘q"],"a":1},"result":"<b>Yo‘q</b>","why":"Они в разных предложениях: точка пересекается.","more":"Если рассматривать весь текст как одну последовательность, то мы получим случайные ссылки типа \"я пошел\" и \"ты пошла\"."},
    {"t":"Qirralar soni","task":"<p>читать книги - любить книги. График с неравновесными краями, повторяющимися по одной стороне (зеркало 1).</p>","predict":{"q":"Nechta qirra?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: чтение и любовь к книгам","why":"Первые два элемента в недиагностированном графике - это один из краев.","more":"А в направленной (биграммической) графике было бы 3 поля."},
    {"t":"Bashorat","task":"<p>Текст: \"Я читаю книги. Я пишу книги. Я хожу в школу\".</p>","predict":{"q":"Какое слово после \"я\" наиболее вероятно?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 marta, 67%)","why":"Я → вес книги 2, я → вес школы 1.","more":"T9 vidjetida tekshiring."}]
   </script></div>
 
-  <h3>Самостоятельные задания (57)</h3>
-  <p class="lead-p">Текст вводится в одну строку . Разделение на предложения: <code>. ! ?</code>; в слова: <code>,;:«»"()—</code> вычеркивается, маленькая буква. <code>gaplarga()</code> Используйте функцию " Stop-word " (без слов стоп).</p>
+  <h3>Самостоятельные задания (5–7)</h3>
+  <p class="lead-p">Текст вводится в одной строке. Разбиение на предложения: <code>. ! ?</code>; на слова: знаки <code>,;:«»"()—</code> убираются, нижний регистр. Используйте функцию <code>gaplarga()</code> выше (без стоп-слов).</p>
 
-  <div class="w-py" id="py-9" data-title="5. Размер диаграммы" data-trace data-desc="Создайте направленный граф биграммы (слова в промежутке, повторяющиеся полосы один)." data-stdin="Men kitob o‘qiyman. Men kitob yozaman! Sen kitob o‘qiysan?">
+  <div class="w-py" id="py-9" data-title="5. Размер графа биграмм" data-trace data-desc="Постройте ориентированный граф биграмм (слова подряд внутри предложения, повторяющиеся дуги считаются одной). Выведите в виде «Uchlar: N, yoylar: M»." data-stdin="Men kitob o‘qiyman. Men kitob yozaman! Sen kitob o‘qiysan?">
   <script type="text/plain" class="kod">
 def gaplarga(matn):
     for b in "!?":
@@ -1083,7 +1083,7 @@ for g in gaplar:
 print(f"Uchlar: {len(uchlar)}, yoylar: {len(yoylar)}")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="6. Соседи слова" data-trace data-desc="В первом ряду текст, во втором ряду слово. Вычеркните все различные слова в предложении непосредственно перед этим словом или после него в алфавитном порядке; иначе Нет соседа ." data-stdin="Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor">
+  <div class="w-py" id="py-10" data-title="6. Соседи слова" data-trace data-desc="1-я строка — текст, 2-я — слово. Выведите по алфавиту все разные слова, стоящие в предложении непосредственно перед или после него; если таких нет — «Qo‘shni yo‘q»." data-stdin="Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor">
   <script type="text/plain" class="kod">
 def gaplarga(matn):
     for b in "!?":
@@ -1123,7 +1123,7 @@ q = graf.get(x, set())
 print(" ".join(sorted(q)) if q else "Qo‘shni yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="7. Следующее слово пророчества" data-trace data-desc="В первом ряду текст, во втором ряду слово. Выберите наибольшее количество слов после этого слова из биграммического графика (если равен то первый по алфавиту). Если нет Нет новостей ." data-stdin="Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen">
+  <div class="w-py" id="py-11" data-title="7. Прогноз следующего слова" data-trace data-desc="1-я строка — текст, 2-я — слово. По графу биграмм выведите слово, чаще всего шедшее после него (при равенстве — первое по алфавиту). Если такого нет — «Bashorat yo‘q»." data-stdin="Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen">
   <script type="text/plain" class="kod">
 def gaplarga(matn):
     for b in "!?":
@@ -1169,15 +1169,15 @@ else:
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>[[0] * n] * n</code></td><td>строки матрицы остаются связанными</td><td><code>[[0] * n for _ in range(n)]</code></td></tr>
-    <tr><td>Сохранить соседей в списке</td><td>повышает уровень повторных краев</td><td><code>set()</code> или отдельное подсчет веса</td></tr>
-    <tr><td>Использовать текст в виде одного предложения</td><td>ложные ссылки в границах предложений</td><td>сначала разделите их на предложения</td></tr>
-    <tr><td>Неравенство прописных букв</td><td>Весна и Весна два три</td><td><code>.lower()</code></td></tr>
-    <tr><td>Оставить вставки</td><td>и, это выходит в центр графа</td><td>Сборник фильтров STOP</td></tr>
-    <tr><td>Графизировать биграмму недиректированно</td><td>словопорядок исчезает, пророчество нарушается.</td><td>биграмма только a → b</td></tr>
-    <tr><td>Не устанавливать порядок при равных весах</td><td>результат может отличаться при каждом запуске</td><td><code>key=lambda b: (-vazn[b], b)</code></td></tr>
+    <tr><td><code>[[0] * n] * n</code></td><td>строки матрицы остаются «связанными»</td><td><code>[[0] * n for _ in range(n)]</code></td></tr>
+    <tr><td>Хранить соседей в списке</td><td>повторные рёбра завышают степень</td><td><code>set()</code> или отдельный подсчёт веса</td></tr>
+    <tr><td>Считать весь текст одним предложением</td><td>ложные связи на границах предложений</td><td>сначала разбейте на предложения</td></tr>
+    <tr><td>Не приводить к одному регистру</td><td>«Bahor» и «bahor» — две вершины</td><td><code>.lower()</code></td></tr>
+    <tr><td>Оставлять стоп-слова</td><td>«va», «bu» вылезают в центр графа</td><td>фильтровать по множеству STOP</td></tr>
+    <tr><td>Делать граф биграмм неориентированным</td><td>теряется порядок слов, прогноз ломается</td><td>биграмма — только a → b</td></tr>
+    <tr><td>Не задавать порядок при равных весах</td><td>результат может отличаться от запуска к запуску</td><td><code>key=lambda b: (-vazn[b], b)</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-12" data-bug data-title="Bug hunt : счетчик уровней" data-desc="Программа должна воспроизводить каждые три уровня в недиректированном графе по алфавиту (одно повторяющееся крае). Есть 3 ошибки." data-stdin="4\nnon choy\nchoy non\nosh non\nchoy shakar">
+  <div class="w-py" id="py-12" data-bug data-title="Bug hunt 🐞: счётчик степеней" data-desc="Программа должна выводить степень каждой вершины неориентированного графа по алфавиту (повторные рёбра считаются одним). В ней 3 ошибки." data-stdin="4\nnon choy\nchoy non\nosh non\nchoy shakar">
   <script type="text/plain" class="kod">
 n = int(input())
 graf = {}
@@ -1203,9 +1203,9 @@ for v in sorted(graf):
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Уровень босса: ключевые слова с помощью графика</h3>
-    <p>Текст вводится одной строкой. Отделите его на предложения и слова, исключите паузы: <code>va, bilan, ham, bu, u, uchun, juda, esa, bir, edi, shu, bo‘ldi</code>. В каждом предложении <b>2 слова в окне</b> Составьте график соседства: слово i связано с словами (i+1) и (i+2) (одно и то же слово не связано само собой). По степени <b>наиболее высокие 3</b> слово (в алфавитном порядке , если равно ) <code>so‘z(daraja)</code> Это простой вариант алгоритмов ключевых слов, таких как TextRank. <span class="xp">+ 60 ОК</span></p>
-    <div class="w-py" id="py-13" data-title="Разделитель ключевых слов" data-trace data-stdin="Andijon — qadimiy shahar. Andijon bozorlari mashhur va gavjum. Shahar bozorlari mevalar bilan to‘la. Andijon mevalari shirin bo‘ldi." data-rows="18">
+    <h3>Boss level: ключевые слова с помощью графа</h3>
+    <p>Текст вводится в одной строке. Разбейте его на предложения и слова, уберите стоп-слова: <code>va, bilan, ham, bu, u, uchun, juda, esa, bir, edi, shu, bo‘ldi</code>. В каждом предложении постройте граф соседства с <b>окном в 2 слова</b>: i-е слово соединяется с (i+1)-м и (i+2)-м (слово само с собой не соединяется). Выведите <b>3 первых</b> слова по степени (при равенстве — по алфавиту) в виде <code>so‘z(daraja)</code> через пробел. Это простой вариант алгоритмов ключевых слов вроде TextRank. <span class="xp">+60 XP</span></p>
+    <div class="w-py" id="py-13" data-title="Выделение ключевых слов" data-trace data-stdin="Andijon — qadimiy shahar. Andijon bozorlari mashhur va gavjum. Shahar bozorlari mevalar bilan to‘la. Andijon mevalari shirin bo‘ldi." data-rows="18">
     <script type="text/plain" class="kod">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi", "shu", "bo‘ldi"}
 matn = input()
@@ -1249,48 +1249,48 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Как построить список соседств из списка границ?</summary><p>Для каждой стороны (a, b) <code>graf[a].add(b)</code>, если граф неориентированный, также <code>graf[b].add(a)</code>; <code>setdefault</code> либо <code>defaultdict(set)</code> с.</p></details>
-    <details class="qa"><summary>Как получить индекс треугольников при построении матрицы соседства?</summary><p>Три из них были отобраны, <code>idx = {v: i for i, v in enumerate(uchlar)}</code> словаря.</p></details>
-    <details class="qa"><summary>Что такое тройка, и как её найти?</summary><p>Трех с нулевой степенью. Когда все тройки перечислены по отдельности, соседний набор пустой.</p></details>
-    <details class="qa"><summary>Как рассчитывают вход и выход?</summary><p>Для каждой оси a → b выходим из[a] += 1, входим из[b] += 1; сначала нужно убрать повторяющиеся оси вместе со множеством.</p></details>
-    <details class="qa"><summary>Как строится график соседства и что он показывает?</summary><p>Слова в окне k-слов в предложении соединяются парами. Слова с большим количеством связей центральные понятия текста, связи контекстуальная близость между словами.</p></details>
-    <details class="qa"><summary>Что такое биграммный график и как его использовать?</summary><p>Взвешенный график между последовательными словами, предсказание следующего слова, генерация текста с помощью цепи Маркова, оценка вероятности в распознавании речи.</p></details>
-    <details class="qa"><summary>В чем суть графика сортировки ключевых слов?</summary><p>В графе соседства без стоп-слов ключевым словом является слово с наибольшим количеством различных слов (высокого уровня или высокой центральности).</p></details>
-    <details class="qa"><summary>Почему сначала нужно разбить текст на предложения?</summary><p>Слова в границах предложений не связаны с содержанием; их соединение добавляет ложные границы к графу.</p></details>
+    <details class="qa"><summary>Как из списка рёбер построить список смежности?</summary><p>Для каждого ребра (a, b): <code>graf[a].add(b)</code>, а если граф неориентированный — ещё и <code>graf[b].add(a)</code>; с помощью <code>setdefault</code> или <code>defaultdict(set)</code>.</p></details>
+    <details class="qa"><summary>Как вершинам назначают индексы при построении матрицы смежности?</summary><p>Вершины сортируют и строят словарь <code>idx = {v: i for i, v in enumerate(uchlar)}</code>.</p></details>
+    <details class="qa"><summary>Что такое изолированная вершина и как её найти?</summary><p>Вершина степени 0. Если список всех вершин дан отдельно — это те, у кого множество соседей пустое.</p></details>
+    <details class="qa"><summary>Как вычисляются полустепени захода и исхода?</summary><p>Для каждой дуги a → b: chiq[a] += 1, kir[b] += 1; повторные дуги нужно предварительно убрать с помощью множества.</p></details>
+    <details class="qa"><summary>Как строится граф соседства и что он показывает?</summary><p>Слова в окне из k слов внутри предложения соединяются попарно. Сильно связанные слова — центральные понятия текста, а связи — контекстная близость слов.</p></details>
+    <details class="qa"><summary>Что такое граф биграмм и как его используют?</summary><p>Ориентированный взвешенный граф между соседними по порядку словами. Прогноз следующего слова, генерация текста цепью Маркова, оценка вероятностей при распознавании речи.</p></details>
+    <details class="qa"><summary>В чём идея выделения ключевых слов с помощью графа?</summary><p>В графе соседства без стоп-слов ключевыми считают слова, связанные с наибольшим числом разных слов (высокая степень или центральность) — это идея TextRank.</p></details>
+    <details class="qa"><summary>Почему текст нужно сначала разбивать на предложения?</summary><p>Слова на границах предложений не связаны по смыслу; соединяя их, мы добавляем в граф ложные рёбра.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Алгоритмы выделения ключевых слов из текста и определение частоты слов</b> (6 часов). Выберите вариант текста (не менее 300 слов), сравните два способа: <b>частота</b> по ключевым словам и <b>уровень графа</b> ключевые слова.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы выделения ключевых слов из текста и определения частоты слов»</b> (6 часов). Выберите текст по своему варианту (не менее 300 слов) и сравните два способа: ключевые слова по <b>частоте</b> и ключевые слова по <b>степени в графе</b>.</p>
   <ol class="num-list">
-    <li>Составьте таблицу частоты слов (без остановочных слов) и выберите 10 наиболее частых.</li>
-    <li>Составьте график соседних слов в окне 2 и выберите 10 наиболее значимых слов.</li>
-    <li>Сравните два списка: общие слова (сокращение!), различия и напишите заключение о том, какой из них лучше отражает содержание текста.</li>
+    <li>Составьте таблицу частот слов (без стоп-слов) и выведите 10 самых частых.</li>
+    <li>Постройте граф соседства (окно 2) и выведите 10 слов с наибольшей степенью.</li>
+    <li>Сравните два списка: напишите вывод об общих словах (пересечение!), различиях и о том, какой из них лучше отражает содержание текста.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Новостная статья на тему экологии.","Спортивный комментарий к футбольному матчу.","Узбекское народное завтра (например, Зумрад и Киммат).","Текст официальной информации о университете.","Научно-популярная статья об искусственном интеллекте.","Текст об истории Андижанской области .","Статья о сельском хозяйстве (хлопковый, садоводство).","Пример из узбекской классической поэзии (газал) словосочетание.","Блог о здоровом образе жизни.","Обзор новостей мобильных технологий.","Впечатления от путешествия (Самарканд или Бухара).","Сборник из 15 постов на канале Telegram."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Текст разделен на строчные предложения, слова; списки стоп-слов основаны</td><td>1</td></tr>
-    <tr><td>Таблица частот правильно рассчитана</td><td>1</td></tr>
-    <tr><td>График выстроен правильно, уровни верны</td><td>2</td></tr>
-    <tr><td>Сравнение двух методов, обоснованный вывод</td><td>1</td></tr>
+    <tr><td>Текст правильно разбит на предложения и слова; список стоп-слов обоснован</td><td>1</td></tr>
+    <tr><td>Таблица частот посчитана правильно</td><td>1</td></tr>
+    <tr><td>Граф построен правильно, степени верны</td><td>2</td></tr>
+    <tr><td>Два способа сравнены, вывод обоснован</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Строительство</b>Список краев → список соседств (набор) или матрица (с индексами).</div>
-    <div><b>Измерение</b>Уровень, три максимума уровня, соединенные тройки; Σ deg = 2m.</div>
-    <div><b>Направленные</b>Входящий и исходящий уровень; взаимосвязь две оси.</div>
-    <div><b>Текст → график</b>Три слова, концы рядом; сначала выделите их в предложения.</div>
-    <div><b>Строка слов</b>Если её не удалить, она будет занимать центр графика.</div>
-    <div><b>Биграмма</b>Граф с направленным весом → предсказание следующего слова, цепочка Маркова.</div>
-    <div><b>Ключевые слова</b>Централизация ранга Простой вариант TextRank.</div>
-    <div><b>Порядок</b>В равных случаях выбирайте по алфавиту и стабилизируйте результат.</div>
+    <div><b>Построение</b>Список рёбер → список смежности (set) или матрица (с индексами).</div>
+    <div><b>Измерение</b>Степень, вершина с максимальной степенью, изолированные вершины; Σ deg = 2m.</div>
+    <div><b>Ориентированный</b>Полустепени захода и исхода; взаимная связь — две дуги.</div>
+    <div><b>Текст → граф</b>Вершина — слово, ребро — соседство; сначала разбейте на предложения.</div>
+    <div><b>Стоп-слова</b>Если их не убрать, они займут центр графа.</div>
+    <div><b>Биграмма</b>Ориентированный взвешенный граф → прогноз следующего слова, цепь Маркова.</div>
+    <div><b>Ключевые слова</b>Центральность по степени — простой вариант TextRank.</div>
+    <div><b>Порядок</b>При равенстве выбирайте по алфавиту, чтобы результат был стабильным.</div>
   </div>
 </section>
 <section class="final" id="natija">

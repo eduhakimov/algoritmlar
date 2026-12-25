@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "alg", "title": "数据查找算法", "lead": "你在 Telegram 里找联系人，在 Uzum 上找商品，在电子词典里查单词——计算机很大一部分时间都花在<b>查找</b>上。本讲你将学习两个主要的查找算法：逐个查看全部元素的<b>线性查找</b>，以及每一步都把查找范围减半的<b>二分查找</b>。在百万词的词典中，前者要比较一百万次，后者只要 20 次——你会亲眼看到差别。", "duration": "2 个学时（80 分钟）", "goals": ["您可以清楚地描述搜索问题 （关键字，查找域，结果）", "根据搜索算法的特点 （前置条件，对比数量，最佳/最差/平均情况）", "能够用 Python 编写线性查找，并论证其 O(n) 复杂度", "通过代和递归编写二进制搜索，你可以逐步观察边界的变化 （low， high， mid）.", "能够计算二分查找的 O(log n) 效率，并为给定问题选择合适的查找方法", "你可以使用 bisect 模块在排列词典中查找单词和前"], "plan": ["线性和二进制搜索，", "搜索算法及其主要特征", "线性搜索算法及其工作原理", "二元搜索算法及其效率"], "file": "09_Malumotlarni_qidirish_algoritmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "alg", "title": "数据查找算法", "lead": "你在 Telegram 里找联系人，在 Uzum 上找商品，在电子词典里查单词——计算机很大一部分时间都花在<b>查找</b>上。本讲你将学习两个主要的查找算法：逐个查看全部元素的<b>线性查找</b>，以及每一步都把查找范围减半的<b>二分查找</b>。在百万词的词典中，前者要比较一百万次，后者只要 20 次——你会亲眼看到差别。", "duration": "2 个学时（80 分钟）", "goals": ["准确表述查找问题（关键字、查找范围、结果）", "按特征（前提条件、比较次数、最好/最坏/平均情况）描述查找算法", "用 Python 编写线性查找，并论证其 O(n) 复杂度", "分别用迭代和递归方式编写二分查找，并逐步跟踪边界（low、high、mid）的变化", "计算二分查找的 O(log n) 效率，并为给定问题选择合适的查找方法", "使用 bisect 模块在有序词典中查找单词和前缀"], "plan": ["线性查找与二分查找，", "查找算法及其主要特征", "线性查找算法及其工作原理", "二分查找算法及其效率"], "file": "09_Malumotlarni_qidirish_algoritmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -652,13 +652,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以清楚地描述搜索问题 （关键字，查找域，结果）</li><li>根据搜索算法的特点 （前置条件，对比数量，最佳/最差/平均情况）</li><li>能够用 Python 编写线性查找，并论证其 O(n) 复杂度</li><li>通过代和递归编写二进制搜索，你可以逐步观察边界的变化 （low， high， mid）.</li><li>能够计算二分查找的 O(log n) 效率，并为给定问题选择合适的查找方法</li><li>你可以使用 bisect 模块在排列词典中查找单词和前</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>线性和二进制搜索，</li><li>搜索算法及其主要特征</li><li>线性搜索算法及其工作原理</li><li>二元搜索算法及其效率</li></ol></div></div><div class="pyto"><p>双元搜索是一个单一的，但 <b>固定的</b> 条件： 数据 <b>顺序排列</b> 在未排序的列表中，他会轻易地给出错误的答案. 没有错误信息！</p></div></section>
-<div class="hook"><b class="q">在第7个问题中，你能找到从1到100的数吗？</b><p>你的朋友在思考一个数字，你会说是50吗？ 75还是小呢？ 62...每一个答案都来自于其他选择. <b>一半</b> 100 → 50 → 25 → 13 → 7 → 4 → 2 → 1. 七个问题总是足够的！ 如果你问 1，2，3，......，那么你需要100个问题. 这两个策略 - - 二元和线性搜索 - - 是我们今天课程的主角. 在下面的游戏中尝试自己.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>准确表述查找问题（关键字、查找范围、结果）</li><li>按特征（前提条件、比较次数、最好/最坏/平均情况）描述查找算法</li><li>用 Python 编写线性查找，并论证其 O(n) 复杂度</li><li>分别用迭代和递归方式编写二分查找，并逐步跟踪边界（low、high、mid）的变化</li><li>计算二分查找的 O(log n) 效率，并为给定问题选择合适的查找方法</li><li>使用 bisect 模块在有序词典中查找单词和前缀</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>线性查找与二分查找，</li><li>查找算法及其主要特征</li><li>线性查找算法及其工作原理</li><li>二分查找算法及其效率</li></ol></div></div><div class="pyto"><p>二分查找只有一个但很<b>严格的</b>条件：数据必须是<b>有序的</b>。在无序列表上，它会悄无声息地给出错误答案，没有任何错误提示！👾</p></div></section>
+<div class="hook"><b class="q">能否用 7 个问题猜出 1 到 100 之间的一个数？</b><p>你的朋友想好了一个数。你问“是 50 吗？”——“大了往上”。“75？”——“小一点”。“62？”…… 每个回答都排除掉剩余可能的<b>一半</b>：100 → 50 → 25 → 13 → 7 → 4 → 2 → 1。七个问题总是足够的！如果按 1、2、3……依次去问，运气不好时就得问 100 次。这两种策略——二分查找和线性查找——就是今天这节课的主角。在下面的游戏里试试身手吧。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想一下这个术语的含义，然后点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Qidiruv (search)","d":"在数据集中查找符合给定的条件的元素 （或其位置）."},
    {"t":"Kalit (key)","d":"搜索值：一个词，身份证号码，电话号码. 该元素将根据该密钥进行比较."},
@@ -674,9 +674,9 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="线性和二元化" data-sub="主题 9.1">
-  <h2>线性和二进制搜索，</h2>
-  <p class="lead-p">搜索问题的概括简单： <b>给出一个n个元素的列表A和一个x键. 如果x在列表中，那么在哪里？</b> 答案是：我们可以通过游戏体验这两种主要方式.</p>
+<section class="sec" data-toc="线性与二分" data-sub="主题 9.1">
+  <h2>线性查找与二分查找，</h2>
+  <p class="lead-p">查找问题的一般提法很简单：<b>给定一个含 n 个元素的列表 A 和一个关键字 x。x 是否在列表中？如果在，位于哪个位置？</b>我们先通过游戏来体会回答这个问题的两种基本方法。</p>
 
   <div class="card" id="m09-g">
     <style>
@@ -692,12 +692,12 @@ code{color:var(--accent)}
       #m09-g .m09-hist{font:.85rem/1.6 var(--f-mono);color:var(--text-2);margin-top:8px;min-height:1.6em}
       #m09-g .m09-lives{font-size:1.1rem;letter-spacing:3px}
     </style>
-    <p class="m09-h">▶ 排名第一 · 1100 · 7 名</p>
+    <p class="m09-h">▶ 猜数字 · 1–100 · 7 次机会</p>
     <div class="m09-scr">
       <div class="m09-lives">❤❤❤❤❤❤❤</div>
-      <div class="m09-big">我已经想到了！</div>
+      <div class="m09-big">我想好了一个数！</div>
       <div class="m09-strip"></div>
-      <div class="m09-row"><input type="number" min="1" max="100" class="m09-in" aria-label="猜测"><button class="btn sm primary m09-try" type="button">估计</button><button class="btn sm m09-bot" type="button">让机器人播放</button><button class="btn sm m09-new" type="button">新的游戏</button></div>
+      <div class="m09-row"><input type="number" min="1" max="100" class="m09-in" aria-label="猜测"><button class="btn sm primary m09-try" type="button">🎯 猜</button><button class="btn sm m09-bot" type="button">🤖 让机器人来玩</button><button class="btn sm m09-new" type="button">↺ 新游戏</button></div>
       <div class="m09-hist"></div>
     </div>
   </div>
@@ -723,11 +723,11 @@ code{color:var(--accent)}
     neu();
   })();
   </script>
-  <p>蓝色线是还活着的选项.每一个正确预测将其缩短一半左右. <b>中间</b> 这是一个二进制搜索.如果你连续查询 1，2，3，......，这就是一个线性搜索.</p>
+  <p>蓝色线条表示仍然“存活”的可能值。每一次选得好的猜测都会让它缩短将近一半。机器人总是说出剩余区间的<b>中间值</b>，这就是二分查找。如果按 1、2、3……依次询问，那就是线性查找。</p>
 
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:#29ADFF">线性搜索</h4><p>你会用灯从左到右照亮一个黑暗的窗户. <b>任何一个</b> 在顺序的列表中运行.如果没有成功， 将显示所有n个元素.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:#FFEC27">二元搜索</h4><p>你打开纸质字典的中间，在需要的词前后放下半. <b>顺序排列</b> 在列表中运行，但速度很快：log2n步.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:#29ADFF">🔦 线性查找</h4><p>就像拿着手电筒从左到右照过一排黑暗的书架。它适用于<b>任意</b>顺序的列表。运气不好时，要查看全部 n 个元素。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:#FFEC27">✂ 二分查找</h4><p>就像从中间翻开一本纸质词典：要找的词在前面或后面，于是扔掉一半。它只适用于<b>有序</b>列表，但速度极快：log₂ n 步。</p></div>
   </div>
   <div class="w-tf" data-title="快速检测：主题 9.1"><script type="application/json">
   [{"s":"对于未排序的列表，二进制搜索也可以使用.","a":false,"e":"如果小于中位数，那么左边的结论只在排序列表中是正确的."},
@@ -736,44 +736,44 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="搜索特性" data-sub="主题 9.2">
-  <h2>搜索算法及其主要特征</h2>
-  <p class="lead-p">搜索算法很多：在列表，树，哈希表，图形和文本中进行搜索.它们需要相同的尺寸来比较.以下特征描述了任何一个搜索算法的特性.</p>
+<section class="sec" data-toc="查找算法的特性" data-sub="主题 9.2">
+  <h2>查找算法及其主要特征</h2>
+  <p class="lead-p">查找算法有很多：在列表、树、哈希表、图、文本中查找。要比较它们，需要一把统一的“卷尺”。下面这些特性可以描述任何查找算法。</p>
 
-  <div class="table-wrap"><div class="cap">表 9.1. 搜索算法的基本特征</div>
+  <div class="table-wrap"><div class="cap">表 9.1 查找算法的主要特性</div>
   <table><thead><tr><th>特性</th><th>问题</th><th>示例</th></tr></thead><tbody>
-    <tr><td><b>原始条件</b></td><td>数据应该是什么样子？</td><td>二元搜索有序;哈希建立了哈希表</td></tr>
-    <tr><td><b>结果</b></td><td>返回什么？</td><td>索引，元素，True/False，所有位置，未找到 （−1，None）</td></tr>
-    <tr><td><b>时间复杂度</b></td><td>有多少比较？</td><td>O （（n），O （（log n），O （（1）） 平均值</td></tr>
-    <tr><td><b>最好 / 最差 / 中等</b></td><td>幸运和失败有多重要？</td><td>线性： 1 / n / ≈ n/2</td></tr>
-    <tr><td><b>额外的内存</b></td><td>算法本身需要多少空间？</td><td>代二元数  O（1）， 递归式  O （（log n）</td></tr>
-    <tr><td><b>如果数据发生变化</b></td><td>添加一个新元素的成本是多少？</td><td>添加到排序列表中</td></tr>
+    <tr><td><b>前提条件</b></td><td>数据必须满足什么要求？</td><td>二分查找：数据有序；哈希查找：已建好哈希表</td></tr>
+    <tr><td><b>返回结果</b></td><td>返回什么？</td><td>下标、元素、True/False、所有位置、“未找到”（−1、None）</td></tr>
+    <tr><td><b>时间复杂度</b></td><td>比较多少次？</td><td>O(n)、O(log n)、平均 O(1)</td></tr>
+    <tr><td><b>最好 / 最坏 / 平均情况</b></td><td>运气好和运气差时各要做多少工作？</td><td>线性查找：1 / n / ≈ n/2</td></tr>
+    <tr><td><b>额外内存</b></td><td>算法本身占用多少空间？</td><td>迭代二分：O(1)；递归二分：O(log n)</td></tr>
+    <tr><td><b>数据发生变化时</b></td><td>添加新元素的代价是多少？</td><td>向有序列表插入元素为 O(n)（需要移动元素）</td></tr>
   </tbody></table></div>
 
-  <h3>搜索方式分类</h3>
+  <h3>查找方法的分类</h3>
   <div class="grid c2">
-    <div class="feature"><div class="ic">1</div><h4>顺序（sequential）</h4><p>线性搜索，边框式搜索. 列表，链接列表，文件，文本流.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>缩短时间间隔</h4><p>二元搜索，插入式搜索，指数式搜索.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>根据树</h4><p>二元搜索树，三元首字树 第6个论文和实验室9.</p></div>
-    <div class="feature"><div class="ic">4</div><h4>哈希</h4><p>从键直接计算地址： Python <code>dict</code>, <code>set</code> 第十讲</p></div>
+    <div class="feature"><div class="ic">1</div><h4>顺序查找（sequential）</h4><p>线性查找、哨兵查找。适用于列表、链表、文件、文本流。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>缩小区间（interval）</h4><p>二分查找、插值查找、指数查找。适用于有序数组。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>基于树的查找</h4><p>二叉查找树、trie（前缀树）：见第6讲和实验课 9。</p></div>
+    <div class="feature"><div class="ic">4</div><h4>哈希</h4><p>根据关键字直接计算出地址：Python 的 <code>dict</code> 和 <code>set</code>，见第10讲。</p></div>
   </div>
-  <p>另外，我们可以看到 <b>在图中</b> 搜索 （BFS，DFS） 和 <b>在文本中按默认</b> 搜索 （第13讲） 今天，我们将重点关注两种主要的方法.</p>
+  <p>此外还有<b>图上的</b>查找（BFS、DFS，见第7讲）和<b>文本中的模式</b>匹配查找（见第13讲）。今天我们关注它们的基础：在列表中查找的两种基本方法。</p>
 
-  <div class="callout tip"><span class="ct">选择算法规则</span><p>一次性搜索和未排序的数据 <b>有线</b>搜索频繁，变化较小的数据 <b>按顺序进行</b> （O（n log n）），然后每次 <b>两个</b> 搜索 （O（log n））. 只需要问"有吗？"而没有顺序. <b>一个哈希</b> （set/dict） 没有</p></div>
+  <div class="callout tip"><span class="ct">选择算法的规则</span><p>对无序数据只查一次：用<b>线性</b>查找。数据要反复查询且很少变化：先<b>排序</b>一次（O(n log n)），之后每次用<b>二分</b>查找（O(log n)）。只问“有没有”且不需要顺序：用<b>哈希</b>（set/dict）。</p></div>
 
-  <div class="w-match" data-title="情况和最佳搜索方式"><script type="application/json">
+  <div class="w-match" data-title="场景与最合适的查找方法"><script type="application/json">
   [["在一个未排序的短信中搜索单词一次","线性查找"],["在200，000字的字母顺序词典中搜索翻译","二分查找"],["拼写检查器：这个词在字典里吗？ （顺序不重要）","Xesh-to‘plam (set)"],["所有以kito开始的单词 （排序列表）","在 bisect 中的前间隔"],["两个地铁站之间的最短路线","BFS （图表搜索）"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="线性查找" data-sub="主题 9.3">
-  <h2>线性搜索算法及其工作原理</h2>
-  <p class="lead-p">最简单，最通用的方法是：从第一个元素开始，我们将每个元素与关键进行比较.如果合适的话，我们会停下来重新找到它;如果没有到最后的元素，那么我们就把放在了 （-1）.</p>
+  <h2>线性查找算法及其工作原理</h2>
+  <p class="lead-p">最简单也最通用的方法：从第一个元素开始，逐个与关键字比较。匹配时停止并返回其位置；直到末尾都没找到，则返回“没有”（−1）。</p>
 <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">funksiya</span> CHIZIQLI(A, x):
     <span class="tk">i = 0 dan n − 1 gacha</span>:
         <span class="tk">agar</span> A[i] = x: <span class="tk">qaytar</span> i      <span class="tc"># topildi</span>
     <span class="tk">qaytar</span> −1                     <span class="tc"># topilmadi</span></pre>
-  <div class="w-py" id="py-1" data-title="线性搜索：计算比较" data-trace data-desc="换个关键字为&quot;ma&quot;， &quot;zamin&quot;， 并用词典中没有的&quot;kompot&quot;， 看看对比数有什么变化.">
+  <div class="w-py" id="py-1" data-title="线性查找：统计比较次数" data-trace data-desc="把关键字分别换成 “olma”、“zamin” 和词典中没有的 “kompot”，看看比较次数如何变化。">
   <script type="text/plain" class="kod">
 def chiziqli(royxat, x):
     taqq = 0
@@ -789,17 +789,17 @@ for kalit in ["non", "maktab", "zamin", "kompot"]:
     print(f"{kalit:7} → indeks {idx:2}, taqqoslashlar: {t}")
   </script></div>
 
-  <h3>有效性分析</h3>
-  <div class="table-wrap"><div class="cap">表 9.2 . 线性搜索中的对比数 （n项列表）</div>
-  <table><thead><tr><th>状态</th><th>何时</th><th>进行比较</th></tr></thead><tbody>
-    <tr><td>最好的</td><td>在第一个元素位置</td><td>1 → O（1） 在</td></tr>
-    <tr><td>平均 （每个位子都有相同的可能性）</td><td>—</td><td>(n + 1) / 2 → O ((n))</td></tr>
-    <tr><td>最糟糕的一次</td><td>在元素末尾或不存在</td><td>n → O (n)</td></tr>
+  <h3>效率分析</h3>
+  <div class="table-wrap"><div class="cap">表 9.2 线性查找的比较次数（含 n 个元素的列表）</div>
+  <table><thead><tr><th>状态</th><th>适用场合</th><th>比较次数</th></tr></thead><tbody>
+    <tr><td>最好</td><td>元素在第一个位置</td><td>1 → O(1)</td></tr>
+    <tr><td>平均（元素存在，各位置概率相同）</td><td>—</td><td>(n + 1) / 2 → O(n)</td></tr>
+    <tr><td>最坏</td><td>元素在末尾或根本不存在</td><td>n → O(n)</td></tr>
   </tbody></table></div>
-  <p>搜索速度也会减慢10倍.在1000个联系人中，这并不显著，但是在一个拥有1亿条记录的数据库中，它是非常明显的.</p>
+  <p>也就是说，列表扩大 10 倍，查找也会大约慢 10 倍。对 1,000 个联系人来说感觉不出来，但在有 1 亿条记录的数据库中就非常明显了。</p>
 
-  <h3>使用Barrer （哨兵） 进行搜索</h3>
-  <p>在简单循环中的每个步骤 <b>两个</b> 检查有： 列表未完成？ 和 已找到？. 如果我们在列表末端暂时添加 x，元素肯定会被发现 不需要进行第一个检查. 在低级语言 （C，汇编） 中，这提供了显著的加速;而在 Python 中，它作为概念非常重要.</p>
+  <h3>哨兵查找（sentinel）</h3>
+  <p>普通循环每一步有<b>两个</b>判断：“列表到头了吗？”和“找到了吗？”。如果临时把 x 添加到列表末尾，就一定能找到它，第一个判断便可省去。在低级语言（C、汇编）中这会带来明显的提速；在 Python 中，重要的是这种思想。</p>
 <pre class="code"><span class="code-cap">哨兵查找</span><span class="tk">def</span> <span class="tb">barerli</span>(a, x):
     a.append(x)            <span class="tc"># barer</span>
     i = <span class="tn">0</span>
@@ -808,9 +808,9 @@ for kalit in ["non", "maktab", "zamin", "kompot"]:
     a.pop()                <span class="tc"># barerni olib tashlaymiz</span>
     <span class="tk">return</span> i <span class="tk">if</span> i &lt; <span class="tb">len</span>(a) <span class="tk">else</span> -<span class="tn">1</span></pre>
 
-  <h3>在文本中线性搜索</h3>
-  <p>在计算机语言学中，线性搜索的每一步都涉及到：在文本中查找一个单词的所有位置，并建立对应符号 （字和其周围的语境）. <code>in</code>, <code>list.index()</code>, <code>str.find()</code>, <code>list.count()</code> 它们可以在自己的行为中进行线性搜索.</p>
-  <div class="w-py" id="py-2" data-title="协和： 一个词及其上下文" data-trace data-stdin="kitob" data-desc="搜索其他单词： 我， 朋友. 将语境宽度 （k） 改为2.">
+  <h3>文本中的线性查找</h3>
+  <p>在计算语言学中，线性查找随处可见：找出某个词在文本中的所有出现位置、编制词语索引（concordance，即一个词及其上下文）。Python 的 <code>in</code>、<code>list.index()</code>、<code>str.find()</code>、<code>list.count()</code> 在内部执行的正是线性查找。</p>
+  <div class="w-py" id="py-2" data-title="词语索引：单词及其上下文" data-trace data-stdin="kitob" data-desc="查找其他单词：“men”、“do‘stim”。把上下文宽度（k）改为 2。">
   <script type="text/plain" class="kod">
 matn = ("Men kitob o‘qishni yaxshi ko‘raman. Do‘stim menga yangi kitob sovg‘a qildi. "
         "Bu kitob O‘zbekiston tarixi haqida. Kitob juda qiziqarli ekan.")
@@ -827,7 +827,7 @@ for i in range(len(sozlar)):          # chiziqli qidiruv — barcha o‘rinlar
 print("Jami:", topildi)
   </script></div>
 
-  <div class="w-quiz" data-title="线性搜索问题"><script type="application/json">
+  <div class="w-quiz" data-title="线性查找问题"><script type="application/json">
   [{"q":"在一万个元素的列表中，有多少对比可以用于线性搜索一个不存在的元素？","o":["10 000","5 000","14","1"],"a":0,"e":"查看所有元素以验证缺失的元素."},
    {"q":"在 Python 中 <code>x in royxat</code> 那么，这个实践在做的是什么？","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"对于list <code>in</code> 对于set/dict，我们使用了hash."},
    {"q":"为什么要设置一个哨兵？","o":["删除每个步骤的\"已完成列表吗？\"检查","用于对列表进行排序","为了节省内存","转到二进制搜索"],"a":0,"e":"由于x必须在最后存在，循环只检查了\"是否找到？\""}]
@@ -835,8 +835,8 @@ print("Jami:", topildi)
 </section>
 
 <section class="sec" data-toc="二分查找" data-sub="主题 9.4">
-  <h2>二元搜索算法及其效率</h2>
-  <p class="lead-p">在排序列表中 <b>中间的</b> 我们将元素与x相比较. 当等于时，我们发现了. 当x小时，我们不需要右半部分，只要在左半部进行搜索; 当x大时，我们会用左半部分进行搜索. 随着每个步骤的逐渐缩小，搜索范围就减少了一倍.</p>
+  <h2>二分查找算法及其效率</h2>
+  <p class="lead-p">把有序列表的<b>中间</b>元素与 x 比较。相等即找到。如果 x 较小，右半部分就不需要了，只在左半部分查找；如果较大，则相反。每一步查找范围缩小一半。</p>
 <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">funksiya</span> IKKILIK(A, x):            <span class="tc"># A — o‘sish tartibida</span>
     low ← 0;  high ← n − 1
     <span class="tk">toki</span> low ≤ high:
@@ -846,8 +846,8 @@ print("Jami:", topildi)
         <span class="tk">aks holda</span>:              high ← mid − 1     <span class="tc"># chap yarmi</span>
     <span class="tk">qaytar</span> −1</pre>
 
-  <h3>实验室：搜索竞赛</h3>
-  <p>在字母顺序的31个单词mini-lugat. 选择一个单词，然后 <b>在</b> 点击：上方的线性搜索从左向右移动，下面是二进制搜索 <code>low…high</code> 缩小字段的距离 （直角被抛弃的一半）. 每个词都有多少次比较. 也可以尝试一个在你的词典中没有这个单词.</p>
+  <h3>实验课：查找赛跑</h3>
+  <p>一个按字母顺序排列、含 31 个单词的“迷你词典”。选一个单词并点击<b>⚔ 赛跑</b>：上方线性查找的指针从左向右移动，下方二分查找不断缩小 <code>low…high</code> 区间（深色格子是被舍弃的半部分）。两者的比较次数分别统计。也试试词典里没有的单词！</p>
   <div class="card" id="m09-r">
     <style>
       #m09-r .m09-h{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--accent);margin:10px 0 6px}
@@ -864,15 +864,15 @@ print("Jami:", topildi)
       #m09-r .m09-sc{font-family:'Press Start 2P',monospace;font-size:.6rem;line-height:1.9;margin-top:8px}
       #m09-r .m09-log{font:.82rem/1.5 var(--f-mono);color:var(--text-2);margin-top:4px;min-height:1.5em}
     </style>
-    <p class="m09-h" style="margin-top:0">有关 · 评价： <span class="m09-nl" style="color:#FF77A8">0</span></p>
+    <p class="m09-h" style="margin-top:0">🔦 线性 · 比较次数：<span class="m09-nl" style="color:#FF77A8">0</span></p>
     <div class="m09-lane m09-L"></div>
-    <p class="m09-h">二次 · 评价： <span class="m09-nb" style="color:#FFEC27">0</span> <span class="m09-lhm" style="color:#29ADFF"></span></p>
+    <p class="m09-h">✂ 二分 · 比较次数：<span class="m09-nb" style="color:#FFEC27">0</span> <span class="m09-lhm" style="color:#29ADFF"></span></p>
     <div class="m09-lane m09-B"></div>
     <div class="m09-bar">
-      <label>一个字： <input class="m09-x" list="m09-dl" value="salom" size="12"></label><datalist id="m09-dl"></datalist>
-      <button class="btn sm primary m09-go" type="button">在</button>
-      <button class="btn sm m09-step" type="button">⏭ 步骤</button>
-      <button class="btn sm m09-rnd" type="button">随机的</button>
+      <label>单词： <input class="m09-x" list="m09-dl" value="salom" size="12"></label><datalist id="m09-dl"></datalist>
+      <button class="btn sm primary m09-go" type="button">⚔ 赛跑</button>
+      <button class="btn sm m09-step" type="button">⏭ 单步</button>
+      <button class="btn sm m09-rnd" type="button">🎲 随机</button>
     </div>
     <div class="m09-log"></div>
   </div>
@@ -909,9 +909,9 @@ print("Jami:", topildi)
   })();
   </script>
 
-  <h3>在Python中代二进制搜索</h3>
-  <p>通过按"步骤" <code>low</code>, <code>high</code>, <code>mid</code> 在每次代中， <code>high − low</code> 它们大约是地球的两倍.</p>
-  <div class="w-py" id="py-3" data-title="二元搜索 （代）" data-trace data-stdin="maktab" data-desc="在字典中搜索一个没有词 （例如，limon）：循环什么时候结束？">
+  <h3>Python 中的迭代二分查找</h3>
+  <p>用“👣 单步执行”按钮观察 <code>low</code>、<code>high</code>、<code>mid</code> 如何变化。每次迭代后 <code>high − low</code> 大约缩小一半。</p>
+  <div class="w-py" id="py-3" data-title="二分查找（迭代版）" data-trace data-stdin="maktab" data-desc="查找一个词典中没有的单词（例如 “limon”）：循环何时停止？">
   <script type="text/plain" class="kod">
 lugat = ["anor", "bahor", "daftar", "gul", "ilm", "kitob", "lola",
          "maktab", "non", "olma", "qalam", "salom", "uzum", "vatan", "zamin"]
@@ -935,8 +935,8 @@ x = input("So‘z: ")
 print("Natija (indeks):", ikkilik(lugat, x))
   </script></div>
 
-  <h3>递归选项</h3>
-  <p>二进制搜索是循环的： 检查范围的中间部分; 在所需的一半 <b>同一个</b> 搜索. 发现关键状态或空格 （<code>low &gt; high</code>).</p>
+  <h3>递归版本</h3>
+  <p>二分查找本质上是递归的：“检查区间中点；在应查的那一半里<b>用同样的方法</b>继续找”。基本情况是：已找到，或区间为空（<code>low &gt; high</code>）。</p>
 <pre class="code"><span class="code-cap">第 8 讲的递归 + 今天的查找</span><span class="tk">def</span> <span class="tb">ikkilik_r</span>(a, x, low, high):
     <span class="tk">if</span> low &gt; high:                       <span class="tc"># 基本情形 1：未找到</span>
         <span class="tk">return</span> -<span class="tn">1</span>
@@ -947,17 +947,17 @@ print("Natija (indeks):", ikkilik(lugat, x))
         <span class="tk">return</span> ikkilik_r(a, x, mid + <span class="tn">1</span>, high)
     <span class="tk">return</span> ikkilik_r(a, x, low, mid - <span class="tn">1</span>)</pre>
 
-  <h3>为什么是O （log n）？</h3>
-  <p>在每次比较后，搜索范围会被减半：n → n/2 → n/4 → ... → 1. 我们有多少次除以1？ <b>k 在</b> 这里是2k ≈ n. <b>k ≈ log2 n 在</b>最糟糕的情况是同log2n+1进行比较.</p>
-  <div class="table-wrap"><div class="cap">表 9.3 最坏情况的比较数</div>
-  <table><thead><tr><th>n （元素）</th><th>线性： n</th><th>双数： log2 n + 1</th><th>示例</th></tr></thead><tbody>
-    <tr><td>100</td><td>100</td><td>7</td><td>组日志</td></tr>
-    <tr><td>1 000</td><td>1 000</td><td>10</td><td>学院的学生</td></tr>
-    <tr><td>100 000</td><td>100 000</td><td>17</td><td>大字节词典</td></tr>
-    <tr><td>1 000 000</td><td>1 000 000</td><td>20</td><td>文字体中的词形</td></tr>
-    <tr><td>1 000 000 000</td><td>1 000 000 000</td><td>30</td><td>大搜索索引</td></tr>
+  <h3>为什么是 O(log n)？</h3>
+  <p>每比较一次，查找范围就减半：n → n/2 → n/4 → … → 1。除以二多少次后只剩 1？<b>k</b> 次，其中 2ᵏ ≈ n，即 <b>k ≈ log₂ n</b>。更准确地说，最坏情况下需要 ⌊log₂ n⌋ + 1 次比较。</p>
+  <div class="table-wrap"><div class="cap">表 9.3 最坏情况下的比较次数</div>
+  <table><thead><tr><th>n（元素个数）</th><th>线性：n</th><th>二分：⌊log₂ n⌋ + 1</th><th>示例</th></tr></thead><tbody>
+    <tr><td>100</td><td>100</td><td>7</td><td>班级点名册</td></tr>
+    <tr><td>1 000</td><td>1 000</td><td>10</td><td>全系学生</td></tr>
+    <tr><td>100 000</td><td>100 000</td><td>17</td><td>大型详解词典</td></tr>
+    <tr><td>1 000 000</td><td>1 000 000</td><td>20</td><td>文本语料库中的词形</td></tr>
+    <tr><td>1 000 000 000</td><td>1 000 000 000</td><td>30</td><td>大型搜索索引</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-4" data-title="实验： 在百万个元素中竞争" data-desc="我们在Python中测量时间.第一次运行可能会有点慢.">
+  <div class="w-py" id="py-4" data-title="实验：在一百万个元素上赛跑" data-desc="在 Python 中测量时间。第一次运行可能稍慢。">
   <script type="text/plain" class="kod">
 import time, bisect
 n = 1_000_000
@@ -977,9 +977,9 @@ print(f"Ikkilik : {(t2 - t1) * 1000:8.4f} ms")
 print(f"Ikkilik taxminan {(t1 - t0) / max(t2 - t1, 1e-9):,.0f} baravar tez")
   </script></div>
 
-  <h3>在 bisect 模块和前搜索中</h3>
-  <p><code>bisect.bisect_left(a, x)</code> 有序 <code>a</code> 可以将 da x 置于不破坏顺序的状态 <b>最左边的</b> 用二进制搜索返回位置. 如果 x 在该位置，则找到. 使用此方法，我们可以使用自动完成的 <b>开始于前的</b> 在排列的字典里，这些单词是彼此相邻的！</p>
-  <div class="w-py" id="py-5" data-title="自动完成： 按前搜索" data-trace data-stdin="ki" data-desc="试着使用前&quot;ma&quot;， &quot;s&quot;， &quot;qa&quot;. \uffff 是其中一个最大的符号：前+\uffff比所有这些字母都大.">
+  <h3>bisect 模块与前缀查找</h3>
+  <p><code>bisect.bisect_left(a, x)</code> 用二分查找返回在有序的 <code>a</code> 中插入 x 而不破坏顺序的<b>最左</b>位置。如果该位置上正是 x，就找到了。利用这一点，可以为自动补全（autocomplete）找出所有<b>以给定前缀开头</b>的单词所在区间：在有序词典中它们是紧挨着的！</p>
+  <div class="w-py" id="py-5" data-title="自动补全：按前缀查找" data-trace data-stdin="ki" data-desc="试试前缀 “ma”、“s”、“qa”。\uffff 是最大的字符之一：前缀+\uffff 大于所有以该前缀开头的单词。">
   <script type="text/plain" class="kod">
 import bisect
 lugat = sorted(["kitob", "kitobxon", "kino", "kim", "maktab", "maqola", "qalam",
@@ -991,7 +991,7 @@ print("Tartiblangan lug‘at:", lugat)
 print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
   </script></div>
 
-  <div class="callout warn"><span class="ct">乌兹别克字母表和计算机排序</span><p>标记Python行 <b>唯一代码</b> 乌兹别克文的拉丁字母是使用 <b>，g，sh，ch，ng 在线阅读</b> o和g'在x，y，z之后的字母末尾. 这就是为什么 <code>sorted()</code> 结果可能不同于正式的字典排序. 重要的是：为了使二进制搜索正常工作，列表 <b>根据搜索中使用的比较规则</b> 真正的乌兹别克字母表在第15实验室中被编写.</p></div>
+  <div class="callout warn"><span class="ct">乌兹别克语字母表与计算机排序</span><p>Python 按字符的 <b>Unicode 编码</b>比较字符串。而在乌兹别克语拉丁字母表中，<b>o‘, g‘, sh, ch, ng</b> 是独立的字母，有各自的位置（例如 “o‘” 和 “g‘” 排在字母表末尾，位于 x、y、z 之后）。因此 <code>sorted()</code> 的结果可能与正式的词典顺序不同。关键在于：要让二分查找正确工作，只需列表是<b>按查找时所用的同一比较规则</b>排好序的。真正的乌兹别克语字母顺序将在实验课 15 中实现。</p></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
   [{"t":"Tartiblanmagan ro‘yxat","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# ikkilik qidiruv bilan 1 ni qidiramiz</pre>","predict":{"q":"双元搜索能找到1吗？","o":["Ha, indeks 1","Yo‘q, −1 qaytaradi","Xato chiqaradi","Cheksiz sikl"],"a":1},"result":"<code>-1</code> 元素在列表中存在，但没有找到它！","why":"mid = 2: 9 &gt; 1 → high = 1; mid = 0: 5 &gt; 1 → high = −1; sikl tugadi. Tartiblanmagan ro‘yxatda «kichik bo‘lsa — chapda» degan xulosa noto‘g‘ri.","more":"Ikkilik qidiruvdan oldin <code>sorted()</code> qiling yoki ro‘yxat tartiblanganiga ishonch hosil qiling. Xato xabari chiqmasligi — eng xavfli tomoni."},
@@ -1003,15 +1003,15 @@ print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>在未排序列表中二元搜索</td><td>已有的元素无法找到</td><td>在此之前 <code>sorted()</code></td></tr>
-    <tr><td><code>while low &lt; high</code> （= 被遗忘了）</td><td>不检查单元区间</td><td><code>while low &lt;= high</code></td></tr>
-    <tr><td><code>low = mid</code> 或根据 <code>high = mid</code></td><td>无限循环</td><td><code>mid + 1</code> / <code>mid − 1</code></td></tr>
-    <tr><td><code>mid = (low + high) / 2</code></td><td>float 索引 → TypeError</td><td><code>//</code> 成为整体</td></tr>
-    <tr><td>没有返回当未找到</td><td>没有，然后是混错误</td><td>在末尾 <code>return -1</code></td></tr>
-    <tr><td>在每个查询之前重新排序</td><td>速度比线性慢</td><td>排序一次，搜索多次</td></tr>
-    <tr><td>大写小写的区别 （书和书）</td><td>没有字</td><td>将字典和密钥整合到相同的格式： <code>.lower()</code></td></tr>
+    <tr><td>在无序列表上做二分查找</td><td>存在的元素却“找不到”</td><td>先调用 <code>sorted()</code></td></tr>
+    <tr><td><code>while low &lt; high</code>（漏掉了 =）</td><td>只含一个元素的区间没有被检查</td><td><code>while low &lt;= high</code></td></tr>
+    <tr><td><code>low = mid</code> 或 <code>high = mid</code></td><td>死循环</td><td><code>mid + 1</code> / <code>mid − 1</code></td></tr>
+    <tr><td><code>mid = (low + high) / 2</code></td><td>float 下标 → TypeError</td><td><code>//</code>：整数除法</td></tr>
+    <tr><td>找不到时什么也不返回</td><td>得到 None，随后出现令人费解的错误</td><td>在末尾写 <code>return -1</code></td></tr>
+    <tr><td>每次查询前都重新排序</td><td>O(n log n)：甚至比线性查找还慢</td><td>排序一次，多次查找</td></tr>
+    <tr><td>大小写差异（“Kitob” 和 “kitob”）</td><td>单词找不到</td><td>把词典和关键字统一成相同形式：<code>.lower()</code></td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-6" data-bug data-title="：二进制搜索中的3个错误" data-desc="第1行是整数，第2行是x.它应该输出一个指数或-1的值. 运行：程序会错误或者失败. 找到3个错误." data-stdin="2 5 8 12 16 23 38 56 72 91\n23">
+  <div class="w-py" id="py-6" data-bug data-title="Bug hunt 🐞：二分查找中的 3 个错误" data-desc="第 1 行是排好序的数，第 2 行是 x。程序应输出下标或 −1。运行一下：程序会报错或“卡死”。请找出 3 个错误。" data-stdin="2 5 8 12 16 23 38 56 72 91\n23">
   <script type="text/plain" class="kod">
 a = list(map(int, input().split()))
 x = int(input())
@@ -1050,18 +1050,18 @@ print(natija)
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>搜索：A列表和x键 → 指数或-1</li>
+    <li>查找：列表 A 和关键字 x → 下标或 −1。</li>
     <li>线性：适用于任意列表，最坏 n 次比较，O(n)。</li>
     <li>二分：仅限有序列表，每步丢弃一半，O(log n)；100 万 → 20 步。</li>
     <li>边界： <code>while low &lt;= high</code>, <code>mid = (low + high) // 2</code>, <code>low = mid + 1</code>, <code>high = mid − 1</code>.</li>
-    <li><code>bisect_left</code> 预装二进制搜索;方便查找前间隔.</li>
-    <li>多次查询 → 一次排序，二元化; 有吗？ → set.</li>
+    <li><code>bisect_left</code>：现成的二分查找；便于查找前缀区间。</li>
+    <li>查询很多 → 排序一次后用二分；只问“有没有” → set。</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">📒</span><b>纸质字典</b>这是一个手动的二进制搜索，我们从中间打开页面.</div>
-    <div><span class="e">🧑‍💻</span><b>在 git 处</b>程序员可以通过二进制搜索在数百个版本中找到错误的版本.</div>
-    <div><span class="e">📱</span><b>联系人</b>电话联系人是有序的：字母跳转和搜索很快.</div>
-    <div><span class="e">⌨</span><b>自动补充</b>键盘可以通过扫描字符，从排序的词典中找到相应的单词间隔.</div>
+    <div><span class="e">📒</span><b>纸质词典</b>从中间翻开寻找需要的页，就是“手工”执行的二分查找。</div>
+    <div><span class="e">🧑‍💻</span><b>git bisect</b>程序员用二分查找从几百个版本中找出引入错误的那个版本。</div>
+    <div><span class="e">📱</span><b>通讯录</b>手机联系人是排好序的：按字母跳转和搜索都很快。</div>
+    <div><span class="e">⌨</span><b>自动补全</b>你一输入单词开头，键盘就在有序词典中找出匹配单词所在的区间。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"在二元搜索中，最好的情况是 1 个对比.","a":true,"e":"如果您要查找的元素正好在中间."},
@@ -1072,11 +1072,11 @@ print(natija)
   </script></div>
 </section>
 
-<section class="sec" data-toc="代码任务" data-sub="实践">
-  <h2>代码任务</h2>
-  <p class="lead-p"><code>input()</code> 在没有邀请的情况下写出"你不需要我". <code>index()</code>, <code>in</code>, <code>bisect</code> 写出自己的算法 （除了第五个任务）.</p>
+<section class="sec" data-toc="编程题" data-sub="实践">
+  <h2>编程题</h2>
+  <p class="lead-p">编写 <code>input()</code> 时不要带提示语。在任务中不要使用 <code>index()</code>、<code>in</code>、<code>bisect</code> 等现成的查找手段，要自己编写算法（任务 5 除外）。</p>
 
-  <div class="w-py" id="py-7" data-title="1. 线性搜索" data-trace data-desc="1 行是字， 2 行是密钥. 减去密钥的第一个出现索引 （0），或-1" data-stdin="non olma kitob olma uzum\nolma">
+  <div class="w-py" id="py-7" data-title="1. 线性查找" data-trace data-desc="第 1 行是若干单词，第 2 行是关键字。输出关键字首次出现的下标（从 0 开始）或 −1。" data-stdin="non olma kitob olma uzum\nolma">
   <script type="text/plain" class="kod">
 sozlar = input().split()
 x = input()
@@ -1093,7 +1093,7 @@ for i in range(len(sozlar)):
 print(natija)
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="2. 所有座位" data-trace data-desc="第1行是句子，第2行是单词. 在一个单词的句子中，用空格计算出它在哪些位置上 （从 1 开始），大小写不变. 如果没有找到的话，那么 未找到" data-stdin="Kitob do‘st kitob ustoz Kitob\nkitob">
+  <div class="w-py" id="py-8" data-title="2. 所有位置" data-trace data-desc="第 1 行是一个句子，第 2 行是一个单词。不区分大小写，输出该单词在句子中出现的位置序号（从 1 数起），用空格分隔。若找不到，输出 “Topilmadi”。" data-stdin="Kitob do‘st kitob ustoz Kitob\nkitob">
   <script type="text/plain" class="kod">
 gap = input().split()
 x = input()
@@ -1109,7 +1109,7 @@ for i in range(len(gap)):
 print(" ".join(orinlar) if orinlar else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="3 ， 双元搜索" data-trace data-desc="第1行是数以增量顺序，第2行是x.用二进制搜索求出x的指数或−1." data-stdin="3 8 15 21 34 47 52 68 70 99\n52">
+  <div class="w-py" id="py-9" data-title="3. 二分查找" data-trace data-desc="第 1 行是升序排列的数，第 2 行是 x。用二分查找输出 x 的下标或 −1。" data-stdin="3 8 15 21 34 47 52 68 70 99\n52">
   <script type="text/plain" class="kod">
 a = list(map(int, input().split()))
 x = int(input())
@@ -1132,7 +1132,7 @@ while low <= high:
 print(natija)
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="4. 二元搜索有多少步骤？" data-trace data-desc="输入n和x.列表是[1，2，...，n].计算上述算法在 （mid = （low + high） // 2） 找到 （或没有找到） x之前需要执行多少次比较 （代）." data-stdin="100\n1">
+  <div class="w-py" id="py-10" data-title="4. 二分查找需要几步？" data-trace data-desc="输入 n 和 x。列表为 [1, 2, …, n]。输出上面的算法（mid = (low + high) // 2）在找到 x（或确定找不到）之前执行了多少次比较（迭代）。" data-stdin="100\n1">
   <script type="text/plain" class="kod">
 n = int(input())
 x = int(input())
@@ -1155,7 +1155,7 @@ while low <= high:
 print(qadam)
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="5 ， 字母前的数量 （bisect）" data-trace data-desc="第1行是单词 （未排序），第2行是前.通过对字的排序，计算出以双截号开始于该前的单词数量." data-stdin="kitob kino maktab kim kitobxon salom kiyim\nkit">
+  <div class="w-py" id="py-11" data-title="5. 带指定前缀的单词数（bisect）" data-trace data-desc="第 1 行是若干单词（无序），第 2 行是前缀。将单词排序，用 bisect 输出以该前缀开头的单词个数。" data-stdin="kitob kino maktab kim kitobxon salom kiyim\nkit">
   <script type="text/plain" class="kod">
 import bisect
 sozlar = sorted(input().split())
@@ -1172,9 +1172,9 @@ print(ong - chap)
   </script></div>
 
   <div class="boss">
-    <h3>没有找到，可能是...</h3>
-    <p>1 行  n . 在下一个n行 <code>so‘z tarjima</code> （无序） 最后一行的搜索词.按单词排列对，然后在第一个字段中查看 <b>二元搜索</b> 找到一个.如果找到： <code>一本书 → book</code>没有找到： <code>Topilmadi. Ehtimol: X</code>， X 次序中搜索后的第一个词 （如果没有的话 ，则是最后一个字）. <span class="xp">+ 50 XP 的时间</span></p>
-    <div class="w-py" id="py-12" data-title="二元搜索字典" data-trace data-stdin="5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob" data-rows="14">
+    <h3>Boss level：电子词典“未找到，或许是……”</h3>
+    <p>第 1 行是 n。接下来的 n 行是 <code>so‘z tarjima</code>（单词 译文）对（无序）。最后一行是要查找的单词。按单词对这些词对排序，用<b>二分查找</b>查找它。找到时输出：<code>kitob → book</code>。找不到时输出：<code>Topilmadi. Ehtimol: X</code>，其中 X 是按顺序排在所查单词之后的第一个单词（若没有这样的单词，则取最后一个单词）。<span class="xp">+50 XP</span></p>
+    <div class="w-py" id="py-12" data-title="带二分查找的词典" data-trace data-stdin="5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob" data-rows="14">
     <script type="text/plain" class="kod">
 n = int(input())
 juftlar = []
@@ -1232,50 +1232,50 @@ else:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>如何解决搜索问题？关键是什么？</summary><p>给出了一个数据集和一个密钥;确定是否有与密钥匹配的元素，以及在哪里. 关键是可以对比这些元素的值 （单词，数字，ID）.</p></details>
-    <details class="qa"><summary>搜索算法有哪些特点可以比较？</summary><p>前置条件，结果类型，时间复杂度 （最佳/最差/平均），额外的内存，数据变化的成本.</p></details>
-    <details class="qa"><summary>有什么类型的搜索方法？</summary><p>序列 （线性，屏障式），缩小距离的 （二进制，插入式），树型，切片，图表搜索，文本默认搜索.</p></details>
-    <details class="qa"><summary>线性搜索是如何工作的，它有多复杂？</summary><p>从头开始将元素逐个与关键字比较。最好 1 次，平均 (n+1)/2 次，最坏 n 次比较：O(n)。</p></details>
-    <details class="qa"><summary>巴雷尔的方法是什么？</summary><p>键被放置在列表的末尾，它肯定会被找到，所以在循环中列表是否已完结？不需要检查;如果发现索引为n，则没有元素.</p></details>
-    <details class="qa"><summary>逐步解释二进制搜索算法.</summary><p>low = 0， high = n − 1. 当low ≤ high时：mid = （low + high） // 2; 发现，当A[mid] = x; A[mid] &lt; 如果x是low = mid + 1;否则high = mid − 1. 没有找到循环结束时的.</p></details>
-    <details class="qa"><summary>为什么二进制搜索是O （（log n））？</summary><p>在每次比较后，搜索范围会缩小一倍;为了将n减到1，需要分成log2n次.</p></details>
-    <details class="qa"><summary>在二进制搜索中，常见的错误是什么？</summary><p>没有排序的列表 <code>low &lt; high</code> sharti; <code>low = mid</code> （无限周期） <code>/</code> 取代了 <code>//</code> 不能使用;如果不能找到，则返回值.</p></details>
-    <details class="qa"><summary>如何使用 bisect？ 解释前查找.</summary><p><code>bisect_left(a, x)</code> x 最左边的位置 （用二进制搜索）. 在排序词典中，有前置的单词会连续存在：间隔 <code>[bisect_left(a, p), bisect_left(a, p + "\uffff"))</code>.</p></details>
-    <details class="qa"><summary>什么时候选择线性搜索，什么时候选择二进制搜索？</summary><p>小的或未排序，一次性搜索 线性的. 大的，变化较小和最常被请求的数据 单次排序二进制. 如果不需要排序，则 hash （set/dict）.</p></details>
+    <details class="qa"><summary>查找问题是如何提出的？什么是关键字？</summary><p>给定一组数据和一个关键字，要确定是否存在与关键字匹配的元素以及它在哪里。关键字就是元素之间用来比较的值（单词、数字、ID）。</p></details>
+    <details class="qa"><summary>查找算法按哪些特性进行比较？</summary><p>前提条件、结果类型、时间复杂度（最好/最坏/平均）、额外内存、数据变化时的代价。</p></details>
+    <details class="qa"><summary>查找方法有哪些类型？</summary><p>顺序查找（线性、哨兵）、缩小区间的查找（二分、插值）、基于树的查找、哈希、图上的查找、文本中的模式匹配。</p></details>
+    <details class="qa"><summary>线性查找是如何工作的？复杂度是多少？</summary><p>从头开始将元素逐个与关键字比较。最好 1 次，平均 (n+1)/2 次，最坏 n 次比较：O(n)。</p></details>
+    <details class="qa"><summary>哨兵（sentinel）法的思想是什么？</summary><p>把关键字放到列表末尾，它就一定能被找到，因此循环内无需判断“列表是否到头”；如果找到的下标等于 n，则说明元素不存在。</p></details>
+    <details class="qa"><summary>请逐步说明二分查找算法。</summary><p>low = 0，high = n − 1。当 low ≤ high 时：mid = (low + high) // 2；若 A[mid] = x，则找到；若 A[mid] &lt; x，则 low = mid + 1；否则 high = mid − 1。循环结束仍未返回，则未找到。</p></details>
+    <details class="qa"><summary>为什么二分查找是 O(log n)？</summary><p>每次比较后查找范围缩小一半；把 n 缩减到 1 需要除 log₂ n 次。</p></details>
+    <details class="qa"><summary>二分查找有哪些常见错误？</summary><p>列表无序；条件 <code>low &lt; high</code> 写错；<code>low = mid</code>（无限循环）；该用 <code>//</code> 时却用了 <code>/</code>；找不到时没有返回值。</p></details>
+    <details class="qa"><summary>bisect 模块有什么帮助？请说明前缀查找。</summary><p><code>bisect_left(a, x)</code> 是可插入 x 的最左位置（用二分查找求得）。带相同前缀的单词在有序词典中连续排列：区间为 <code>[bisect_left(a, p), bisect_left(a, p + "\uffff"))</code>。</p></details>
+    <details class="qa"><summary>什么时候选线性查找，什么时候选二分查找？</summary><p>数据量小或无序、只查一次：用线性查找。数据量大、很少变化且查询频繁：排序一次后用二分查找。不需要顺序：用哈希（set/dict）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>线性和二进制搜索算法的运行原理和效率</b> （6小时）. 根据您的选择：</p>
+  <p>课程大纲中的自主学习课题：<b>“线性查找与二分查找算法的工作原理和效率”</b>（6 学时）。请根据你的题目变体完成：</p>
   <ol class="num-list">
-    <li>在Python中写出问题的线性和二进制搜索;每一个还要返回对比数.</li>
-    <li>在n=100，1，000，10，000，100，000的平均比较次数 （100个随机查询） 中计算出一个表并与理论上的n/2和log2n进行比较.</li>
-    <li>在第2到第3段，总结一下：在哪些情况下，哪种方法更好.</li>
+    <li>用 Python 为该问题编写线性查找和二分查找；两者都要同时返回比较次数。</li>
+    <li>对 n = 100、1,000、10,000、100,000 计算平均比较次数（100 次随机查询），列成表格，并与理论值 n/2 和 log₂ n 进行比较。</li>
+    <li>写 2～3 段结论：什么情况下哪种方法更合适。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["组日志：在学生姓名清单中查找姓氏 （排序 + 二元搜索）.","乌兹别克语英语小字典 （至少50个单词）：搜索翻译和建议：","电话联系人：以姓名搜索，并按名称的首字母 （前） 来查找所有联系人.","通过线性搜索，查找文本中所有单词的位置并输出对应符 （±2个字）.","Talabalar ID raqamlari (tartiblangan) ichida ID izlash; topilmasa qo‘yilish o‘rnini chiqarish (bisect).","通过二进制搜索，在排序数列中找到小于x的元素.","商店产品价格 （排序）：找到最昂贵的产品，以满足给定的预算.","Kitoblar katalogi: ISBN bo‘yicha chiziqli va ikkilik qidiruvni vaqt bo‘yicha (time.perf_counter) solishtirish.","在排序列表中使用二进制搜索查找x的第一个和最后一个重复 （有重复）.","游戏：计算机通过二进制搜索找到你的数字，然后输出问题数.","拼写字典：如果一个词不存在于字典中，请按顺序提供前后单词.","用二进制搜索 （不使用sqrt） 找到一个整数的平方根"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>两个算法都是正确的，边界状态 （第一个，最后一个，没有元素） 被检查</td><td>2</td></tr>
-    <tr><td>经验表对比数量</td><td>1</td></tr>
-    <tr><td>与理论估计 （n/2，log2 n） 的比较</td><td>1</td></tr>
-    <tr><td>有根据的结论和清晰的解释代码</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>两种算法编写正确，并测试了边界情况（第一个、最后一个、不存在的元素）</td><td>2</td></tr>
+    <tr><td>比较次数的实验数据表</td><td>1</td></tr>
+    <tr><td>与理论估计值（n/2、log₂ n）的比较</td><td>1</td></tr>
+    <tr><td>有依据的结论和整洁、带注释的代码</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>搜索问题</b>列表 + 密钥 → 指数 或 −1</div>
-    <div><b>特性：</b>基本条件是对比的次数，最佳/最差/平均值，记忆.</div>
-    <div><b>线性</b>通用，O(n)；平均 (n+1)/2 次比较；使用哨兵只需一个条件判断。</div>
+    <div><b>查找问题</b>列表 + 关键字 → 下标或 −1。</div>
+    <div><b>特性</b>前提条件、比较次数、最好/最坏/平均情况、内存。</div>
+    <div><b>线性查找</b>通用，O(n)；平均比较 (n+1)/2 次；用哨兵后只需一个条件判断。</div>
     <div><b>二分</b>仅限有序；每步丢弃一半；O(log n)。</div>
-    <div><b>数字表示</b>一千步→10步，一百万步→20步，一个亿步→30步.</div>
-    <div><b>边界</b>low ≤ high，mid = （low+high）//2，mid ± 1 这样就没有问题了.</div>
-    <div><b>没有关闭</b>准备二进制搜索;前间隔是自动完成的.</div>
-    <div><b>选择时间</b>一次是直线;多次是顺序二元化;有没有？  set.</div>
+    <div><b>数字</b>1,000 → 10 步，1,000,000 → 20 步，1,000,000,000 → 30 步。</div>
+    <div><b>边界</b>low ≤ high，mid = (low+high)//2，mid ± 1。</div>
+    <div><b>bisect</b>现成的二分查找；前缀区间可实现自动补全。</div>
+    <div><b>选择</b>只查一次用线性查找；查很多次先排序再二分；只问“有没有”用 set。</div>
   </div>
 </section>
 <section class="final" id="natija">

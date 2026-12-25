@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "alg", "title": "Analyzing text with regular expressions. Separating words, numbers, dates and characters", "lead": "In Lecture 14 you saw the theory of regular expressions and finite automata. Today we work with them <b>in practice</b>: with a one-line pattern we “pull out” words, numbers, dates, phone numbers, emails and hashtags from text, write a parser that analyzes a bank SMS, and follow step by step the <b>automaton</b> hidden inside a regex.", "duration": "2 academic hours (80 minutes)", "goals": ["You can analyze text with the basic functions of re (findall, finditer, search, fullmatch, sub, split)", "You can use character classes, quantifiers, groups and anchors to get the default size.", "you can write English words (o, g, tutuq), numbers, dates, telephone and regular expressions that separate money", "you will be able to bring found data to a single (normalized) format using groups and re.sub", "You can draw a machine with an edge that corresponds to a simple regular expression, and then you can explain how it works step by step."], "plan": ["Parse text using regular expressions", "Separate words, numbers, dates and characters"], "file": "20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "alg", "title": "Analyzing text with regular expressions. Separating words, numbers, dates and characters", "lead": "In Lecture 14 you saw the theory of regular expressions and finite automata. Today we work with them <b>in practice</b>: with a one-line pattern we “pull out” words, numbers, dates, phone numbers, emails and hashtags from text, write a parser that analyzes a bank SMS, and follow step by step the <b>automaton</b> hidden inside a regex.", "duration": "2 academic hours (80 minutes)", "goals": ["analyse text with the main functions of the re module (findall, finditer, search, fullmatch, sub, split)", "build patterns using character classes, quantifiers, groups and anchors", "write regular expressions that extract Uzbek words (o‘, g‘, the tutuq apostrophe), numbers, dates, phone numbers and sums of money", "bring found data to a single (normalized) format using groups and re.sub", "draw a finite automaton matching a simple regular expression and explain its operation step by step"], "plan": ["Analysing text with regular expressions", "Extracting words, numbers, dates and characters"], "file": "20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can analyze text with the basic functions of re (findall, finditer, search, fullmatch, sub, split)</li><li>You can use character classes, quantifiers, groups and anchors to get the default size.</li><li>you can write English words (o, g, tutuq), numbers, dates, telephone and regular expressions that separate money</li><li>you will be able to bring found data to a single (normalized) format using groups and re.sub</li><li>You can draw a machine with an edge that corresponds to a simple regular expression, and then you can explain how it works step by step.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Parse text using regular expressions</li><li>Separate words, numbers, dates and characters</li></ol></div></div><div class="pyto"><p>Step 3 of writing regex: <b>1)</b> Write 34 examples to be found . <b>2)</b> Write 23 traps that should not be found; <b>3)</b> Build the template in chunks and test each step with a regex arcade.</p></div></section>
-<div class="hook"><b class="q">How do you extract all the phone numbers from 10,000 Telegram ads in 1 second?</b><p>Advertisements are written differently: +998 90 123 45 67, (91) 234-56-78, 93-555-44-33, 998971112233... If you write if-else for each case, hundreds of lines of code will be generated. <code>\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code>This isn ' t magic: Python is the default . <b>with edge automaton</b>And we're going to see both of these today.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>analyse text with the main functions of the re module (findall, finditer, search, fullmatch, sub, split)</li><li>build patterns using character classes, quantifiers, groups and anchors</li><li>write regular expressions that extract Uzbek words (o‘, g‘, the tutuq apostrophe), numbers, dates, phone numbers and sums of money</li><li>bring found data to a single (normalized) format using groups and re.sub</li><li>draw a finite automaton matching a simple regular expression and explain its operation step by step</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Analysing text with regular expressions</li><li>Extracting words, numbers, dates and characters</li></ol></div></div><div class="pyto"><p>3 steps to writing a regex: <b>1)</b> write 3–4 examples that must be found; <b>2)</b> write 2–3 “traps” that must not be found; <b>3)</b> build the pattern piece by piece, testing it in the regex arcade at every step.</p></div></section>
+<div class="hook"><b class="q">How do you extract all the phone numbers from 10,000 Telegram ads in 1 second?</b><p>The ads are written in all sorts of ways: «+998 90 123 45 67», «(91) 234-56-78», «93-555-44-33», «998971112233»… If you write an if-else for each case, you get hundreds of lines of code. With a regular expression (regex) it is a single line: <code>\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code>. This is not “magic”: Python turns the pattern into a <b>finite automaton</b> and reads through the text character by character. Today we will look at both.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -674,46 +674,46 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">🎯 Aim of the work</h4><p>The Python <code>re</code> to analyze text using the module; develop and test regular expressions that distinguish words, numbers, dates, telephones, sums of money and special characters from Uzbek-language texts; practice the relationship between a regular expression and a finite automaton.</p></div>
-    <div class="card"><h4 style="margin-top:0">🧰 Equipment and software</h4><ul class="clean"><li>Browser and Python editor on this page (<code>import re</code>)</li><li>Regex arcade and edge automated visualizer (on the page)</li><li>This is optional: regex101.com (Python mode), VS Code</li><li>Test texts: announcements, news, and banking SMS (invented)</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">🎯 Aim of the work</h4><p>To analyze text with Python's <code>re</code> module; to develop and test regular expressions that extract words, numbers, dates, phone numbers, sums of money and special characters from Uzbek texts; to see in practice the connection between regular expressions and finite automata.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Equipment and software</h4><ul class="clean"><li>A browser and the Python editor on this page (<code>import re</code>)</li><li>Regex arcade and finite automaton visualizer (on the page)</li><li>Optional: regex101.com (Python mode), VS Code</li><li>Test texts: ads, news items, bank SMS messages (made up)</li></ul></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Repeat the syntax</div><p>See Table 20.1 and perform the Sync test.</p></li>
-    <li><div class="st-title">Experience with Regex Arcade</div><p>Run each of the available patterns (word, number, date, phone...) and add one trap example to see what happens.</p></li>
-    <li><div class="st-title">Automatically track</div><p>Step by step, run the rows -12,5, 2025, 3., 12a on a number machine.</p></li>
-    <li><div class="st-title">8 independent assignments</div><p>Test in each pass all the tests.</p></li>
-    <li><div class="st-title">Boss level and report</div><p>Write a bank SMS parser and submit it on the report form.</p></li>
+    <li><div class="st-title">Review the syntax</div><p>Look through Table 20.1 and take the “Warm-up” test.</p></li>
+    <li><div class="st-title">Experiment in the regex arcade</div><p>Run each ready-made pattern (word, number, date, phone…), add one “trap” example to each and watch the result.</p></li>
+    <li><div class="st-title">Watch the automaton</div><p>Run the strings «-12,5», «2025», «3.» and «12a» step by step through the number-recognizing automaton.</p></li>
+    <li><div class="st-title">8 independent tasks</div><p>In each of them, 🧪 Check must pass all the tests.</p></li>
+    <li><div class="st-title">Boss level and report</div><p>Write a bank SMS parser and submit it following the report form.</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <div class="grid c2">
-  <div class="table-wrap"><div class="cap">Table 20.1: Basic syntax of the</div>
+  <div class="table-wrap"><div class="cap">Table 20.1. Basic syntax</div>
   <table><thead><tr><th>Template</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><code>.</code></td><td>any character other than a new line</td></tr>
-    <tr><td><code>\d</code> <code>\s</code> <code>\w</code></td><td>number / space / punctuation (letter, number, _)</td></tr>
-    <tr><td><code>[a-z‘’]</code> <code>[^,]</code></td><td>one character in the set / no characters in the set</td></tr>
+    <tr><td><code>.</code></td><td>any character except a newline</td></tr>
+    <tr><td><code>\d</code> <code>\s</code> <code>\w</code></td><td>digit / whitespace / word character (letter, digit, _)</td></tr>
+    <tr><td><code>[a-z‘’]</code> <code>[^,]</code></td><td>one character from the set / a character not in the set</td></tr>
     <tr><td><code>a* a+ a?</code></td><td>0+ / 1+ / 0 or 1 time</td></tr>
-    <tr><td><code>\d{2,4}</code></td><td>Number from 2 to 4</td></tr>
-    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;name&gt;…)</code></td><td>group / non-saved group / named group</td></tr>
+    <tr><td><code>\d{2,4}</code></td><td>2 to 4 digits</td></tr>
+    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;name&gt;…)</code></td><td>group / non-capturing group / named group</td></tr>
     <tr><td><code>a|b</code></td><td>a or b</td></tr>
-    <tr><td><code>^ $ \b</code></td><td>beginning / end / word boundary</td></tr>
-    <tr><td><code>\. \( \+</code></td><td>the special character itself (screen)</td></tr>
+    <tr><td><code>^ $ \b</code></td><td>start / end / word boundary</td></tr>
+    <tr><td><code>\. \( \+</code></td><td>the special character itself (escaping)</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Functions of table 20.2 modulo re are</div>
+  <div class="table-wrap"><div class="cap">Table 20.2. Functions of the re module</div>
   <table><thead><tr><th>Function</th><th>Result</th></tr></thead><tbody>
-    <tr><td><code>re.findall(p, s)</code></td><td>list of all compatibilities (group groups)</td></tr>
+    <tr><td><code>re.findall(p, s)</code></td><td>a list of all matches (the groups, if there are any)</td></tr>
     <tr><td><code>re.finditer(p, s)</code></td><td>Match objects: <code>m.group()</code>, <code>m.start()</code></td></tr>
-    <tr><td><code>re.search(p, s)</code></td><td>first compatibility or <code>None</code></td></tr>
-    <tr><td><code>re.fullmatch(p, s)</code></td><td>Whether the entire row is set to default (validation)</td></tr>
-    <tr><td><code>re.sub(p, r, s)</code></td><td>almashtirish; <code>r"\2.\1"</code> with groups</td></tr>
-    <tr><td><code>re.split(p, s)</code></td><td>split by default</td></tr>
-    <tr><td><code>re.compile(p, re.I)</code></td><td>to compile the standard once; <code>re.I</code> Indifferent to the register</td></tr>
+    <tr><td><code>re.search(p, s)</code></td><td>the first match or <code>None</code></td></tr>
+    <tr><td><code>re.fullmatch(p, s)</code></td><td>whether the whole string matches the pattern (validation)</td></tr>
+    <tr><td><code>re.sub(p, r, s)</code></td><td>replacement; <code>r"\2.\1"</code> uses groups</td></tr>
+    <tr><td><code>re.split(p, s)</code></td><td>splitting by a pattern</td></tr>
+    <tr><td><code>re.compile(p, re.I)</code></td><td>“compile” the pattern once; <code>re.I</code> means case-insensitive</td></tr>
   </tbody></table></div>
   </div>
-  <div class="callout warn"><b>Always write a raw string.</b> In a simple row <code>"\b"</code> The character backspace <code>r"\b"</code> In a raw string, the reverse line is not read by Python and goes directly to regex.</div>
+  <div class="callout warn"><b>Always write r"…" (a raw string)!</b> In an ordinary string <code>"\b"</code> is the “backspace” character, whereas <code>r"\b"</code> is a word boundary. In a raw string Python does not “eat” the backslash, so it reaches the regex directly.</div>
   <div class="w-tf" data-title="Warm-up: 5 ideas"><script type="application/json">
   [{"s":"<code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> natijasi <code>['5', '12']</code>.","a":true,"e":"findall satrlar ro‘yxatini qaytaradi — sonlar emas! Kerak bo‘lsa, <code>int()</code> ga o‘giring."},
    {"s":"<code>.</code> belgisi andozada nuqtaning o‘zini bildiradi.","a":false,"e":"<code>.</code> — istalgan belgi. Nuqtaning o‘zi — <code>\\.</code>."},
@@ -723,12 +723,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Analysis with Regex" data-sub="Topic 20.1">
-  <h2>Parse text using regular expressions</h2>
-  <p class="lead-p">Regex is the text exploration language, so we're going to play around with it in an arcade first and then translate those same defaults into Python.</p>
+<section class="sec" data-toc="Analysis with regex" data-sub="Topic 20.1">
+  <h2>Analysing text with regular expressions</h2>
+  <p class="lead-p">Regex is a “search language” for text. First we will play with it by hand in the arcade, then move the very same patterns into Python.</p>
 
-  <h3>Laboratory tool: Regex arcade</h3>
-  <p>Type the default matches will be immediately colored in text, and the table below shows the position and groups of each match.</p>
+  <h3>Lab tool: the regex arcade 🎯</h3>
+  <p>Write a pattern — the matches light up in color in the text at once, and the table below shows the position and groups of each match. Click through the ready-made patterns, then “break” them and experiment.</p>
   <div class="card" id="a20-rx">
     <style>
       #a20-rx .a20-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -746,27 +746,27 @@ code{color:var(--accent)}
       #a20-rx table{font:.82rem var(--f-mono)}
       #a20-rx .a20-note{font-size:.8rem;color:var(--muted);margin-top:6px}
     </style>
-    <p class="a20-h">REGEX ARKADASI · HIGH SCORE</p>
-    <div class="a20-pat"><span>r"</span><input class="a20-p" type="text" spellcheck="false" aria-label="Template" value="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"><span>"</span><label style="white-space:nowrap;font-size:.85rem"><input class="a20-i" type="checkbox"> re. I</label></div>
+    <p class="a20-h">REGEX ARCADE · HIGH SCORE</p>
+    <div class="a20-pat"><span>r"</span><input class="a20-p" type="text" spellcheck="false" aria-label="Template" value="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"><span>"</span><label style="white-space:nowrap;font-size:.85rem"><input class="a20-i" type="checkbox"> re.I</label></div>
     <div class="a20-pr">
-      <button class="btn sm a20-b" type="button" data-p="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*">the word (uzbek)</button>
+      <button class="btn sm a20-b" type="button" data-p="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*">word (Uzbek)</button>
       <button class="btn sm a20-b" type="button" data-p="\w+">\w+ (trap!)</button>
       <button class="btn sm a20-b" type="button" data-p="-?\d+(?:[.,]\d+)?">son</button>
       <button class="btn sm a20-b" type="button" data-p="\b(\d{2})\.(\d{2})\.(\d{4})\b">date</button>
-      <button class="btn sm a20-b" type="button" data-p="(\d{4})-yil (\d{1,2})-(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)">date with text</button>
+      <button class="btn sm a20-b" type="button" data-p="(\d{4})-yil (\d{1,2})-(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)">date in words</button>
       <button class="btn sm a20-b" type="button" data-p="\b\d{1,2}:\d{2}\b">time</button>
       <button class="btn sm a20-b" type="button" data-p="(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})">phone</button>
       <button class="btn sm a20-b" type="button" data-p="[\w.+-]+@[\w-]+(?:\.[\w-]+)+">email</button>
       <button class="btn sm a20-b" type="button" data-p="[#@][A-Za-z0-9_‘’]+">#hashtag / @mention</button>
       <button class="btn sm a20-b" type="button" data-p="(\d{1,3}(?: \d{3})+|\d+) ?so‘m">pul</button>
       <button class="btn sm a20-b" type="button" data-p="<.+>">&lt;.+&gt; greedy</button>
-      <button class="btn sm a20-b" type="button" data-p="<.+?>">&lt;.+?&gt; with a bowl</button>
+      <button class="btn sm a20-b" type="button" data-p="<.+?>">&lt;.+?&gt; lazy</button>
     </div>
     <textarea class="a20-t" spellcheck="false" aria-label="Text">O‘zbekiston kubogi finali 2025-yil 5-oktabrda Andijonda bo‘ladi. Chiptalar 25.09.2025 dan sotuvda, narxi 45 000 so‘m (VIP — 120 000 so‘m). Ma’lumot: +998 90 123 45 67, (74) 223-45-67, info@futbol.uz. Boshlanishi 18:30. Harorat -3,5 daraja. #FutbolUz @andijon_news <b>muhim</b> <i>e’lon</i></textarea>
     <div class="a20-view"></div>
     <div class="a20-st"></div>
-    <div class="a20-tw"><table><thead><tr><th>#</th><th>match</th><th>start</th><th>groups</th></tr></thead><tbody></tbody></table></div>
-    <p class="a20-note">Note: JavaScript runs on the regex engine in the browser. Almost all of the defaults here work the same way in Python; only JS <code>\w</code> only Latin characters, and in Python all Unicode characters (Cyrillic, ʻ...); a group called JS <code>(?&lt;name&gt;…)</code>, in Python <code>(?P&lt;name&gt;…)</code> (the back accepts both).</p>
+    <div class="a20-tw"><table><thead><tr><th>#</th><th>match</th><th>start</th><th>guruhlar</th></tr></thead><tbody></tbody></table></div>
+    <p class="a20-note">Note: the arcade runs on the browser's JavaScript regex engine. Almost all the patterns here work the same way in Python; the differences: in JS <code>\w</code> covers only Latin letters, while in Python it covers all Unicode letters (Cyrillic, ʻ…); a named group is <code>(?&lt;nom&gt;…)</code> in JS and <code>(?P&lt;nom&gt;…)</code> in Python (the arcade accepts both).</p>
   </div>
   <script>
   (function(){
@@ -790,16 +790,16 @@ code{color:var(--accent)}
     pI.addEventListener('input',run); tI.addEventListener('input',run); iI.addEventListener('change',run); run();
   })();
   </script>
-  <div class="callout tip"><b>Try in the background:</b> 1) \w+ (trap!) How is Uzbekistan divided? 2) What did the number system get from 2025 and why not -year? 3)&lt;.+&gt;with&lt;.+?&gt;Find the difference between and 4. <code>[A-Za-z]</code> and <code>[A-Za-z0-9]</code> Change to What changed?</div>
+  <div class="callout tip"><b>Try it in the arcade:</b> 1) “\w+ (trap!)” — how is «O‘zbekiston» split? 2) What did the “number” pattern take from «2025-yil», and why not «-yil»? 3) Find the difference between “&lt;.+&gt;” and “&lt;.+?&gt;”. 4) In the “word” pattern, change <code>[A-Za-z]</code> to <code>[A-Za-z0-9]</code> — what changed?</div>
 
-  <h3>Model assignment 1 . The orthography of Uzbek words</h3>
-  <p><b>Condition:</b> The word is a sequence of Latin letters; it can have an apostrophe (o, g, tutuq) or defect inside but only between the letters.</p>
+  <h3>Sample task 1. A pattern for Uzbek words</h3>
+  <p><b>Task:</b> extract all the words from the text. A word is a sequence of Latin letters; it may contain an apostrophe (o‘, g‘, tutuq) or a hyphen, but only between letters.</p>
   <ol class="steps">
-    <li><div class="st-title">Base: block of letters</div><p><code>[A-Za-z]+</code> at least one letter.</p></li>
-    <li><div class="st-title">Additional sections</div><p><code>(?:[-'‘’ʻʼ`][A-Za-z]+)*</code> The separator + letters block is 0 or more times, so son = O + ʻg + ʻil, and blue-red = blue + ʻk + -red.</p></li>
-    <li><div class="st-title">Why (?: ...)?</div><p>If simple parentheses <code>( )</code> if we use findall <b>group only</b> It's going to return. <code>(?: )</code> Group, but not store.</p></li>
+    <li><div class="st-title">The base: a block of letters</div><p><code>[A-Za-z]+</code> — at least one letter.</p></li>
+    <li><div class="st-title">Additional parts</div><p><code>(?:[-'‘’ʻʼ`][A-Za-z]+)*</code> — a “separator + letters” block, 0 or more times. So «O‘g‘il» = O + ‘g + ‘il, «ko‘k-qizil» = ko + ‘k + -qizil.</p></li>
+    <li><div class="st-title">Why (?: …)?</div><p>If we used ordinary parentheses <code>( )</code>, findall would return <b>only the group</b>. <code>(?: )</code> groups without capturing.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: separating words" data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!" data-trace data-desc="Replace the default with \w+ and compare results.">
+  <div class="w-py" id="py-1" data-title="Example 1: extracting words" data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!" data-trace data-desc="Replace the pattern with \w+ and compare the result.">
   <script type="text/plain" class="kod">
 import re
 SOZ = r"[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"
@@ -810,9 +810,9 @@ print("Soni:", len(sozlar))
 print("\\w+ bilan:", re.findall(r"\w+", matn))
   </script></div>
 
-  <h3>Normalisation with sub-request 2 of the sample assignment</h3>
-  <p>In Lab 18, we normalized the apostrophes with a cycle. <b>group</b> He remembers the letter o/g, <code>\1</code> And then we're going to add these extra spaces in a row.</p>
-  <div class="w-py" id="py-2" data-title="Example 2: Normalization with regex" data-stdin="O'zbekiston   ma'naviyati,  g`alaba  va  oʻsish" data-trace data-desc="Try removing the third step (box) How does it break down?">
+  <h3>Sample task 2. Normalization with re.sub</h3>
+  <p>In Lab work 18 we normalized apostrophes with a loop. With regex it takes two lines: a <b>group</b> “remembers” the letter o/g and <code>\1</code> puts it back. In addition, we collapse consecutive spaces into one.</p>
+  <div class="w-py" id="py-2" data-title="Example 2: normalization with regex" data-stdin="O'zbekiston   ma'naviyati,  g`alaba  va  oʻsish" data-trace data-desc="Try removing the third step (tutuq) — how does the result break?">
   <script type="text/plain" class="kod">
 import re
 s = input()
@@ -822,9 +822,9 @@ s = re.sub(r"\s+", " ", s).strip()              # bo‘sh joylar
 print(s)
   </script></div>
 
-  <h3>Model assignment 3 . Groups and finders</h3>
-  <p>Groups is the best part of regex: by default, it not only finds but also returns a found piece. <b>to square meters</b> Named groups make the code readable: <code>m["kun"]</code>.</p>
-  <div class="w-py" id="py-3" data-title="Example 3: Splitting dates into squares" data-stdin="Imtihonlar 12.01.2026 dan 25.01.2026 gacha, qayta topshirish 05.02.2026." data-trace data-desc="For each date, you get the day, month, year and position.">
+  <h3>Sample task 3. Groups and finditer</h3>
+  <p>Groups are the strongest side of regex: a pattern not only “finds” but also splits the found fragment into <b>fields</b>. Named groups make the code readable: <code>m["kun"]</code>.</p>
+  <div class="w-py" id="py-3" data-title="Example 3: splitting dates into fields" data-stdin="Imtihonlar 12.01.2026 dan 25.01.2026 gacha, qayta topshirish 05.02.2026." data-trace data-desc="For each date the day, month, year and position are printed.">
   <script type="text/plain" class="kod">
 import re
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -835,8 +835,8 @@ for m in SANA.finditer(input()):
     print(f"{m.start():>3}: {int(m['kun'])}-{oy_nomi}, {m['yil']}-yil")
   </script></div>
 
-  <h3>Boundary bus: What's inside the regex?</h3>
-  <p>Kline's theorem states that for every regular expression, there is a corresponding automaton with an edge to recognize it. <code>[-+]?\d+([.,]\d+)?</code> (indicative, arbitrary fractional) default automaton. Enter a line and move characters: the automaton will do one transition on each character. When the line ends <b>receiver</b> The default is in the (two-line) case.</p>
+  <h3>The finite automaton: what is “inside” a regex?</h3>
+  <p>According to Kleene's theorem, every regular expression has a corresponding finite automaton that recognizes it. Below is the automaton for the pattern <code>[-+]?\d+([.,]\d+)?</code> (a number with a sign and an optional fractional part). Enter a string and move through it character by character: the automaton makes one transition per character. If it is in an <b>accepting</b> (double-circled) state when the string ends, the string matches the pattern.</p>
   <div class="card" id="a20-fa">
     <style>
       #a20-fa .a20-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -856,10 +856,10 @@ for m in SANA.finditer(input()):
       #a20-fa .a20-log{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a20-fa .a20-v{font:700 .78rem 'Press Start 2P',monospace;margin-top:8px;line-height:1.6;text-align:center}
     </style>
-    <p class="a20-h">What is the probability that it's going to be a bounded AUTO · [-+]?\d+([.,]\d+)?</p>
+    <p class="a20-h">FINITE AUTOMATON · [-+]?\d+([.,]\d+)?</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <input type="text" value="-12,5" spellcheck="false" aria-label="String">
-      <button class="btn sm primary a20-s" type="button">The sign ▶</button>
+      <button class="btn sm primary a20-s" type="button">▶ Character</button>
       <button class="btn sm a20-a" type="button">⏩ Avto</button>
       <button class="btn sm a20-r" type="button">↺ Again</button>
       <button class="btn sm a20-q" type="button" data-v="2025">2025</button>
@@ -868,7 +868,7 @@ for m in SANA.finditer(input()):
       <button class="btn sm a20-q" type="button" data-v="12a">and 12a</button>
       <button class="btn sm a20-q" type="button" data-v="-">-</button>
     </div>
-    <svg viewBox="0 0 560 185" role="img" aria-label="Automatic with number recognition">
+    <svg viewBox="0 0 560 185" role="img" aria-label="A finite automaton that recognizes numbers">
       <defs><marker id="a20-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--text-2)"></path></marker></defs>
       <path class="ed" id="a20-es" d="M8,110 L34,110" marker-end="url(#a20-ar)"></path>
       <path class="ed" id="a20-e01" d="M79,96 L144,59" marker-end="url(#a20-ar)"></path>
@@ -888,7 +888,7 @@ for m in SANA.finditer(input()):
     </svg>
     <div class="a20-tape"></div>
     <div class="a20-v"></div>
-    <div class="a20-log">q0 initial state. q2 and q4 receiving states.</div>
+    <div class="a20-log">q0 is the initial state. q2 and q4 are the accepting states.</div>
   </div>
   <script>
   (function(){
@@ -924,7 +924,7 @@ for m in SANA.finditer(input()):
     inp.addEventListener('input',reset); reset();
   })();
   </script>
-  <div class="w-py" id="py-4" data-title="Auto-write in Python" data-stdin="-12,5" data-trace data-desc="This is the automaton itself: a dictionary of transitions + one cycle.">
+  <div class="w-py" id="py-4" data-title="Writing the automaton in Python" data-stdin="-12,5" data-trace data-desc="This is the automaton above itself: a dictionary of transitions + one loop. Compare the result with re.fullmatch.">
   <script type="text/plain" class="kod">
 import re
 
@@ -960,31 +960,31 @@ print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "M
   </script></div>
 </section>
 
-<section class="sec" data-toc="Word, number and date" data-sub="Subject 20.2">
-  <h2>Separate words, numbers, dates and characters</h2>
-  <p class="lead-p">The classical problem of computational linguistics (in English <i>named entity recognition</i> The table below is your library of candos.</p>
-  <div class="table-wrap"><div class="cap">Table 20.3 - Stand-alone templates for Uzbek texts , including</div>
-  <table><thead><tr><th>What</th><th>Template</th><th>Finds</th><th>Trap (should not be caught)</th></tr></thead><tbody>
-    <tr><td>The Word</td><td><code>[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*</code></td><td>Uzbek, meaning blue and red</td><td>ʻ outer suffix</td></tr>
+<section class="sec" data-toc="Word, number, date" data-sub="Topic 20.2">
+  <h2>Extracting words, numbers, dates and characters</h2>
+  <p class="lead-p">Extracting “named entities” from text is a classic task of computational linguistics (the simplest, rule-based form of what is called <i>named entity recognition</i>). The table below is your “pattern library”.</p>
+  <div class="table-wrap"><div class="cap">Table 20.3. Ready-made patterns for Uzbek texts</div>
+  <table><thead><tr><th>What</th><th>Template</th><th>Finds</th><th>Trap (must not be found)</th></tr></thead><tbody>
+    <tr><td>Word</td><td><code>[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*</code></td><td>o‘zbek, ma’no, ko‘k-qizil</td><td>‘ as a quotation mark at the edge</td></tr>
     <tr><td>Integer</td><td><code>-?\d+</code></td><td>2025, -3</td><td>—</td></tr>
-    <tr><td>Decimal number</td><td><code>-?\d+(?:[.,]\d+)?</code></td><td>3.5, -12,5</td><td>1, 2, 3 (vertical + space)</td></tr>
-    <tr><td>Number with thousand separators</td><td><code>\d{1,3}(?: \d{3})+</code></td><td>1 250 000</td><td>2 of 350</td></tr>
-    <tr><td>Date (numerical)</td><td><code>\b\d{2}\.\d{2}\.\d{4}\b</code></td><td>25.09.2025</td><td>3.14159</td></tr>
-    <tr><td>Date (with text)</td><td><code>(\d{4})-yil (\d{1,2})-(yanvar|…|dekabr)</code></td><td>October 5 , 2025</td><td>5th class</td></tr>
+    <tr><td>Decimal number</td><td><code>-?\d+(?:[.,]\d+)?</code></td><td>3.5, -12,5</td><td>«1, 2, 3» (comma + space)</td></tr>
+    <tr><td>Number with thousands separators</td><td><code>\d{1,3}(?: \d{3})+</code></td><td>1 250 000</td><td>«2 ta 350»</td></tr>
+    <tr><td>Date (numeric)</td><td><code>\b\d{2}\.\d{2}\.\d{4}\b</code></td><td>25.09.2025</td><td>3.14159</td></tr>
+    <tr><td>Date (in words)</td><td><code>(\d{4})-yil (\d{1,2})-(yanvar|…|dekabr)</code></td><td>2025-yil 5-oktabrda</td><td>«5-sinf»</td></tr>
     <tr><td>Time</td><td><code>\b([01]?\d|2[0-3]):[0-5]\d\b</code></td><td>18:30, 9:05</td><td>25:70</td></tr>
     <tr><td>Phone</td><td><code>(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code></td><td>+998 90 123 45 67, (91) 234-56-78</td><td>—</td></tr>
-    <tr><td>Email</td><td><code>[\w.+-]+@[\w-]+(?:\.[\w-]+)+</code></td><td>This is info@adu.uz</td><td>@ andyjon</td></tr>
-    <tr><td>Hashtags and mentions</td><td><code>#\w+</code> / <code>@\w+</code></td><td>#FutbolUz, @adu_uz</td><td>in the email</td></tr>
+    <tr><td>Email</td><td><code>[\w.+-]+@[\w-]+(?:\.[\w-]+)+</code></td><td>info@adu.uz</td><td>«@andijon»</td></tr>
+    <tr><td>Hashtag / mention</td><td><code>#\w+</code> / <code>@\w+</code></td><td>#FutbolUz, @adu_uz</td><td>the @ inside an email address</td></tr>
   </tbody></table></div>
-  <div class="callout note"><b>The peculiarities of the Uzbek language.</b> 1) Often used as a fractional separator in numbers <b>the vertebrae</b> 2) Large numbers are grouped by space (1.25 million soums). 3) Dates often have <b>additional</b> comes with: on October 5th, until 2025, by default. <code>\b</code> 4) The sequence number is written with a minus sign: 5th grade, 2nd course that's not the date!</div>
+  <div class="callout note"><b>Peculiarities of Uzbek.</b> 1) A <b>comma</b> is often written as the decimal separator (3,5 kg), whereas programming uses a period. 2) Large numbers are grouped with spaces (1 250 000 so‘m). 3) Dates often come with a <b>suffix</b>: «5-oktabrda», «2025-yilgacha» — so do not close the word rigidly with <code>\b</code> in the pattern. 4) An ordinal number is written with a hyphen: «5-sinf», «2-kurs» — these are not dates!</div>
 
-  <h3>Model assignment 4 . Mini NER: all from one text</h3>
+  <h3>Sample task 4. A mini “NER”: everything from one text</h3>
   <ol class="steps">
-    <li><div class="st-title">The default dictionary</div><p>Name and default for each type: <code>{"SANA": r"…", "VAQT": r"…", …}</code>The order is important: first major structures (phone, date), then minor (number).</p></li>
-    <li><div class="st-title">Coloring found</div><p>Find the location so that a piece is not downloaded twice <code>re.sub</code> with a space (length is saved).</p></li>
-    <li><div class="st-title">Sort by Position</div><p>For the results to appear in the order of the text <code>(start, tur, qiymat)</code> We're going to sort through the cortisone.</p></li>
+    <li><div class="st-title">A dictionary of patterns</div><p>A name and a pattern for each type: <code>{"SANA": r"…", "VAQT": r"…", …}</code>. Order matters: first the “large” structures (phone, date), then the “small” ones (number).</p></li>
+    <li><div class="st-title">“Painting over” what has been found</div><p>So that the same fragment is not taken twice, we replace the place found with spaces using <code>re.sub</code> (the length is preserved).</p></li>
+    <li><div class="st-title">Sorting by position</div><p>To print the results in the order they appear in the text, we sort <code>(start, tur, qiymat)</code> tuples.</p></li>
   </ol>
-  <div class="w-py" id="py-5" data-title="Example 4: named units" data-stdin="Final 25.09.2025 kuni 18:30 da. Chipta 45 000 so‘m, tel: +998 90 123 45 67, info@futbol.uz #FutbolUz" data-trace data-desc="Add new units to the text and see what happens.">
+  <div class="w-py" id="py-5" data-title="Example 4: named entities" data-stdin="Final 25.09.2025 kuni 18:30 da. Chipta 45 000 so‘m, tel: +998 90 123 45 67, info@futbol.uz #FutbolUz" data-trace data-desc="Add new entities to the text and watch the result.">
   <script type="text/plain" class="kod">
 import re
 ANDOZA = [
@@ -1010,9 +1010,9 @@ for start, tur, qiymat in sorted(topilgan):
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Eight assignments, all of them. <code>import re</code> It's a good idea to test each component first in the arcade and then port it to Python.</p>
+  <p class="lead-p">8 tasks. Use <code>import re</code> in all of them. It is advisable to test each pattern in the arcade first and then move it into Python.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . Numbers and sums" data-desc="Find all the integers (including negative ones: -5) in this text. Two rows: Numbers: ... (with spaces; if there is no number, it's empty) and Summary: S" data-stdin="2025-yilda 12 ta guruh, harorat -5 daraja">
+  <div class="w-py" id="py-6" data-title="1. Numbers and their sum" data-desc="Find all the integers in the text (including negative ones: «-5»). Two lines: «Sonlar: …» (separated by spaces; empty if there are no numbers) and «Yig‘indi: S»." data-stdin="2025-yilda 12 ta guruh, harorat -5 daraja">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1026,7 +1026,7 @@ print("Sonlar:", " ".join(str(x) for x in sonlar))
 print("Yig‘indi:", sum(sonlar))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . Convert the date to ISO format" data-desc="Replace all kk.oo.yyyy dates in the text with yy-oo-kk (ISO 8601) format, leaving the rest of the text unchanged. use re.sub and groups" data-stdin="Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.">
+  <div class="w-py" id="py-7" data-title="2. Dates to ISO format" data-desc="Replace all «kk.oo.yyyy» dates in the text with the «yyyy-oo-kk» form (ISO 8601), leaving the rest of the text unchanged. Use re.sub and groups." data-stdin="Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1038,7 +1038,7 @@ matn = input()
 print(re.sub(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", r"\3-\2-\1", matn))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 . Normalization of telephone numbers" data-desc="Find the telephone numbers of Uzbekistan in the text (with or without +998; with spaces, diacritics, and parentheses) and extract each one separately as +998XXXXXXX. If there is no number, Number not found" data-stdin="Murojaat: +998 90 123 45 67 yoki (91) 234-56-78.">
+  <div class="w-py" id="py-8" data-title="3. Normalizing phone numbers" data-desc="Find Uzbek phone numbers in the text (with or without +998; with spaces, hyphens, parentheses) and print each on a separate line in the form «+998XXXXXXXXX». If there are no numbers, print «Raqam topilmadi»." data-stdin="Murojaat: +998 90 123 45 67 yoki (91) 234-56-78.">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1052,7 +1052,7 @@ raqamlar = ["+998" + "".join(g) for g in re.findall(TEL, matn)]
 print("\n".join(raqamlar) if raqamlar else "Raqam topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. Email and hashtags" data-desc="Print all email addresses (Email: ...) before the text, then print all hashtags (Hashtag: ...) in separate rows. The hashtag can be a letter, number, _. Not the @mention inside the email!" data-stdin="Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025">
+  <div class="w-py" id="py-9" data-title="4. Emails and hashtags" data-desc="From the text, print first all the email addresses («Email: …»), then all the hashtags («Hashtag: …»), on separate lines. A hashtag may contain letters, digits and _. The @ inside an email is not a mention!" data-stdin="Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1067,7 +1067,7 @@ for h in re.findall(r"#\w+", matn):
     print("Hashtag:", h)
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5 . English words: regex tokenizer" data-desc="Just separate the words (with Latin letters, possibly with an apostrophe or a minus) into two lines: Number: n and the words . Numbers are not words." data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!">
+  <div class="w-py" id="py-10" data-title="5. Uzbek words: a regex tokenizer" data-desc="Extract only words (Latin letters, possibly with an apostrophe or hyphen inside). Two lines: «Soni: n» and the words joined by « | ». Numbers are not words." data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1081,7 +1081,7 @@ print("Soni:", len(sozlar))
 print(" | ".join(sozlar))
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6 . Cash amounts" data-desc="Find the sum of all ... soums in the text (the number may be grouped by a space: 1 250 000 soums; it is also possible that there are no spaces between the number and soum)." data-stdin="Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m">
+  <div class="w-py" id="py-11" data-title="6. Sums of money" data-desc="Find all the «… so‘m» sums in the text (the number may be grouped with spaces: «1 250 000 so‘m»; there may also be no space between the number and «so‘m»). Print «Jami: S so‘m»." data-stdin="Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1094,7 +1094,7 @@ summalar = re.findall(r"(\d{1,3}(?: \d{3})+|\d+) ?so‘m", matn)
 print("Jami:", sum(int(s.replace(" ", "")) for s in summalar), "so‘m")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7 . Dates with text" data-desc="Find the dates in the format September 5th, 2025 (may have an extra after the month name: September 5th, 2025) and extract each one on a separate line as 05.09.2025. If not found The date is missing" data-stdin="Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.">
+  <div class="w-py" id="py-12" data-title="7. Dates in words" data-desc="Find dates of the form «2025-yil 5-sentabr» (the month name may be followed by a suffix: «5-sentabrda») and print each on a separate line as «05.09.2025». If none are found, print «Sana yo‘q»." data-stdin="Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.">
   <script type="text/plain" class="kod">
 import re
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -1115,7 +1115,7 @@ if not topildi:
     print("Sana yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8 Verify the car number" data-desc="Enter the country code. 01 A 123 BC appearance (2 digits, letter, 3 digits, 2 letters) Physical person, 01 123 ABC (2 digits, 3 digits, 3 letters) Legal person, another one is Incorrect. Letters are only capital Latin letters. use re.fullmatch." data-stdin="60 A 777 AA">
+  <div class="w-py" id="py-13" data-title="8. Checking a car number plate" data-desc="A state registration number is given as input. The form «01 A 123 BC» (2 digits, a letter, 3 digits, 2 letters) is «Jismoniy shaxs», «01 123 ABC» (2 digits, 3 digits, 3 letters) is «Yuridik shaxs», anything else is «Noto‘g‘ri». The letters are uppercase Latin letters only. Use re.fullmatch." data-stdin="60 A 777 AA">
   <script type="text/plain" class="kod">
 import re
 raqam = input()
@@ -1136,15 +1136,15 @@ else:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>"\d+"</code> raw without string</td><td>It works a lot, but it doesn't. <code>"\b"</code> the silence is broken (SyntaxWarning)</td><td>always <code>r"…"</code></td></tr>
-    <tr><td>Do not screen the point: <code>\d{2}.\d{2}</code></td><td>12-05, 12a05 will also be a date</td><td><code>\d{2}\.\d{2}</code></td></tr>
-    <tr><td>unwanted group in findall</td><td>returns only group instead of whole match</td><td><code>(?:…)</code></td></tr>
-    <tr><td><code>re.search</code> validation with</td><td>abc12345 is also translated as a five-digit number</td><td><code>re.fullmatch</code></td></tr>
-    <tr><td><code>m.group()</code> Call on None</td><td><code>AttributeError: 'NoneType'…</code></td><td>before <code>if m:</code></td></tr>
-    <tr><td><code>.+</code> and in between</td><td>because of greed , everything between the first and last boundary is taken</td><td><code>.+?</code> or <code>[^&gt;]+</code></td></tr>
-    <tr><td><code>\w</code> and Uzbek words</td><td>o divides the word into ʻ in g</td><td>add the apostrophe explicitly to the default</td></tr>
+    <tr><td><code>"\d+"</code> without a raw string</td><td>often works, but with <code>"\b"</code> it breaks silently (SyntaxWarning)</td><td>always <code>r"…"</code></td></tr>
+    <tr><td>not escaping the period: <code>\d{2}.\d{2}</code></td><td>«12-05» and «12a05» also become dates</td><td><code>\d{2}\.\d{2}</code></td></tr>
+    <tr><td>an unneeded group in findall</td><td>only the group is returned instead of the whole match</td><td><code>(?:…)</code></td></tr>
+    <tr><td>validation with <code>re.search</code></td><td>«abc12345» also passes as a “5-digit number”</td><td><code>re.fullmatch</code></td></tr>
+    <tr><td>calling <code>m.group()</code> on None</td><td><code>AttributeError: 'NoneType'…</code></td><td>first <code>if m:</code></td></tr>
+    <tr><td>taking what is “in between” with <code>.+</code></td><td>because of greediness, everything between the first and the last delimiter is taken</td><td><code>.+?</code> or <code>[^&gt;]+</code></td></tr>
+    <tr><td>Uzbek words with <code>\w</code></td><td>the word is split at the ‘ in o‘ and g‘</td><td>add the apostrophe to the pattern explicitly</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="Bug hunt : time and date" data-desc="The program should extract the lines Time: ... and Date: ... (in order of appearance) by separating the times in the text from the dates. Find 4 errors." data-stdin="Uchrashuv 12.05.2025 kuni 14:30 da, 9:05 da emas.">
+  <div class="w-py" id="py-14" data-bug data-title="Bug hunt 🐞: time and date" data-desc="The program should extract the times (SS:DD) and dates (kk.oo.yyyy) from the text and print «Vaqt: …» and «Sana: …» lines (in the order found). Find the 4 errors." data-stdin="Uchrashuv 12.05.2025 kuni 14:30 da, 9:05 da emas.">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1172,10 +1172,10 @@ if m:
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: the parser for banking SMS</h3>
-    <p>The financial app wants to generate an automatic expense table from the user's banking SMS. A series of SMS are entered (the format is made up, but it looks like a real one):</p>
-    <pre class="code">The card was issued on November 15, 2025, at 14:32 Purchase 125 000.00 UZS, KORZINKA ANDIJON. Balance: 1 234 567.89 UZS</pre>
-    <p>Let the program output 7 rows: <span class="xp">+ 70 XP</span></p>
+    <h3>Boss level: a bank SMS parser 💳</h3>
+    <p>A finance app wants to build a table of expenses automatically from the user's bank SMS messages. One line with an SMS is given as input (the format is made up but resembles a real one):</p>
+    <pre class="code">Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS</pre>
+    <p>The program should print 7 lines: <span class="xp">+70 XP</span></p>
     <pre class="code">Karta: *4417
 Sana: 2025-11-15
 Vaqt: 14:32
@@ -1184,8 +1184,8 @@ Summa: 125000.00
 Joy: KORZINKA ANDIJON
 Balans: 1234567.89</pre>
     <p>Rules: spaces in the amount and balance are removed; the place is everything after «UZS, » up to the full stop; if there is no place (for example, in a «To‘ldirish» operation) — «Joy: —». The operation is the word(s) between the time and the amount. If the SMS does not match the format — only «Format noma’lum».</p>
-    <p><b>Suggestion:</b> one large default instead of several smaller ones <code>re.search</code> First, check if Format unknown means that the date-time-action-sum part is missing.</p>
-    <div class="w-py" id="py-15" data-title="Bank SMS parser is" data-stdin="Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS" data-rows="16">
+    <p><b>Tip:</b> instead of one big pattern, write several small <code>re.search</code> calls and use a named group in each. First check the «Format noma’lum» case: if the date-time-operation-amount part is not found, exit.</p>
+    <div class="w-py" id="py-15" data-title="Bank SMS parser" data-stdin="Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS" data-rows="16">
     <script type="text/plain" class="kod">
 import re
 sms = input()
@@ -1215,12 +1215,12 @@ else:
 <section class="sec" data-toc="Report format" data-sub="Submit">
   <h2>Lab report</h2>
   <ul class="checklist">
-    <li data-pts="10">Short theoretical part based on the title, purpose of work, tables 20.120.2</li>
-    <li data-pts="15">Regex arcade experiments: 4 questions answered and screenshots</li>
-    <li data-pts="15">Number recognition machine: sequence of states table for 5 rows (q0 → ...)</li>
-    <li data-pts="30">Screenshot of 8 independent assignment codes and results</li>
-    <li data-pts="20">Boss level: bank SMS parser + 2 other formats you can think of</li>
-    <li data-pts="10">Conclusion: Regex is better when it's convenient, and simple code (or tokenizer) is better</li>
+    <li data-pts="10">Title page, aim of the work, a short theoretical part based on Tables 20.1–20.2</li>
+    <li data-pts="15">Regex arcade experiments: answers to 4 questions and screenshots</li>
+    <li data-pts="15">The number-recognizing automaton: a table of state sequences for 5 strings (q0 → …)</li>
+    <li data-pts="30">The code of 8 independent tasks and a screenshot of the 🧪 results</li>
+    <li data-pts="20">Boss level: the bank SMS parser + 2 more SMS formats that you invent yourself</li>
+    <li data-pts="10">Conclusion: when regex is convenient and when ordinary code (or a tokenizer) is better</li>
   </ul>
 </section>
 
@@ -1238,20 +1238,20 @@ else:
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is a regular expression, and what role does it play in processing text?</summary><p>The default for describing a set of rows. It is used to search, findall, group, sub, split and fullmatch.</p></details>
-    <details class="qa"><summary><code>*</code>, <code>+</code>, <code>?</code> and <code>{n,m}</code> What's the difference in their quantifiers?</summary><p>* 0 or more, + 1 or more, ? 0 or 1, {n,m} n to m repetitions.</p></details>
-    <details class="qa"><summary>How do greedy and lazy quantifiers differ?</summary><p>Greedy (.+) gets as many symbols as possible, lazy (+.?) gets as few as possible.&lt;b&gt;and x&lt;and / b&gt;in &lt;.+&gt; the entire line, &lt;.+?&gt; And he takes each color separately.</p></details>
-    <details class="qa"><summary>Give an example of a named group.</summary><p>To change the order in which parts of a found piece are retrieved separately, reused (\1) and replaced. <code>(?P&lt;year&gt;\d{4})</code> → <code>m["yil"]</code>.</p></details>
-    <details class="qa"><summary>What's the difference between search, match and fullmatch?</summary><p>search from any part of the string; match only from the beginning; fullmatch the entire string must be set to default.</p></details>
-    <details class="qa"><summary>Why ? <code>\w+</code> misunderstand the meaning of English words, and how to fix it?</summary><p>o' and ʻ (U+2018) in g are not word signs. You should explicitly add apostrophe options to the default: <code>[A-Za-z]+(?:['‘’ʻʼ`][A-Za-z]+)*</code> or normalize the text to ʻ (U+02BB).</p></details>
-    <details class="qa"><summary>How is the automated teller machine constructed and how does it accept a line?</summary><p>The set of states consists of the initial state, the receiving states and the transition function. A character-by-character reading is performed, with one transition per character; if a character is in the final receiving state, then line is received.</p></details>
-    <details class="qa"><summary>What are the peculiarities of distinguishing numbers and dates from Uzbek texts?</summary><p>The fact that the fraction is a comma, that thousands are grouped with spaces, that dates have an addition (on October 5), and that ordinal numbers are written in deficit (5th grade) is taken into account.</p></details>
+    <details class="qa"><summary>What is a regular expression and what tasks does it perform in text processing?</summary><p>A pattern that describes a set of strings. It is used for searching (search, findall), extracting (groups), replacing (sub), splitting (split) and validating (fullmatch).</p></details>
+    <details class="qa"><summary>What is the difference between the quantifiers <code>*</code>, <code>+</code>, <code>?</code> and <code>{n,m}</code>?</summary><p>They denote repetition: * means 0 or more, + means 1 or more, ? means 0 or 1, {n,m} means from n to m times.</p></details>
+    <details class="qa"><summary>How do greedy and lazy quantifiers differ?</summary><p>A greedy one (.+) takes as many characters as possible, a lazy one (.+?) as few as possible. In “&lt;b&gt;x&lt;/b&gt;”, &lt;.+&gt; takes the whole string, while &lt;.+?&gt; takes each tag separately.</p></details>
+    <details class="qa"><summary>Why are groups needed? Give an example of a named group.</summary><p>To get parts of the found fragment separately, to reuse them (\1) and to change their order during replacement. <code>(?P&lt;yil&gt;\d{4})</code> → <code>m["yil"]</code>.</p></details>
+    <details class="qa"><summary>What is the difference between search, match and fullmatch?</summary><p>search looks anywhere in the string; match only at the beginning; with fullmatch the whole string must match the pattern.</p></details>
+    <details class="qa"><summary>Why does <code>\w+</code> split Uzbek words incorrectly, and how can this be fixed?</summary><p>The ‘ (U+2018) in o‘ and g‘ is not a word character. You need to add the apostrophe variants to the pattern explicitly: <code>[A-Za-z]+(?:['‘’ʻʼ`][A-Za-z]+)*</code>, or normalize the text to ʻ (U+02BB).</p></details>
+    <details class="qa"><summary>How is a finite automaton built, and how does it “accept” a string?</summary><p>It consists of a set of states, an initial state, accepting states and a transition function. The string is read character by character, with one transition per character; if the automaton ends in an accepting state, the string is accepted.</p></details>
+    <details class="qa"><summary>What peculiarities are there when extracting numbers and dates from Uzbek texts?</summary><p>One takes into account that the decimal separator may be a comma, thousands are grouped with spaces, dates take suffixes (5-oktabrda), and ordinal numbers are written with a hyphen (5-sinf).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Specific features of algorithms for processing Uzbek language texts</b> (6 hours) Write a program based on regular expressions of your choice, create a test table with at least 10 to be found and 5 traps examples, and analyze the challenges specific to Uzbek writing.</p>
+  <p>Independent work topic from the course syllabus: <b>“Specific features of algorithms for processing Uzbek-language texts”</b> (6 hours). Write a program based on regular expressions for your variant, compose a test table of at least 10 “must be found” and 5 “trap” examples, and analyze the difficulties specific to Uzbek writing.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["The standards for separating Uzbek words in Latin and Cyrillic script, and the transliterator of Cyrillic → Latin (sh → sh, у → oʻ, ғ → gʻ...).",
    "All forms of textual dates include: 5 September, 5 September 2025, 5 September 2025, the 5th day of September → Unified format.",
@@ -1268,23 +1268,23 @@ else:
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Defaults find all forms in the option condition to be true</td><td>2</td></tr>
-    <tr><td>Table of tests: ≥ 10 positive and ≥ 5 trap example</td><td>1</td></tr>
-    <tr><td>Analysis of problems specific to Uzbek writing (apostrophes, additions, verbs...)</td><td>1</td></tr>
-    <tr><td>Code quality, annotations, a bounding automaton drawing for at least one standard</td><td>1</td></tr>
+    <tr><td>The patterns correctly find all the forms required by the variant</td><td>2</td></tr>
+    <tr><td>Test table: ≥ 10 positive and ≥ 5 “trap” examples</td><td>1</td></tr>
+    <tr><td>Analysis of problems specific to Uzbek writing (apostrophe, suffixes, comma…)</td><td>1</td></tr>
+    <tr><td>Code quality, comments, a finite automaton diagram for at least one pattern</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Regex language for text</b>Any shape can be represented with the character classes, quantifiers, groups and anchors.</div>
-    <div><b>It's always r"...</b>The raw string preserves the inverse; \b, \d, \. goes right to regex.</div>
-    <div><b>True function</b>findall all, search first, fullmatch validation, sub replacement.</div>
-    <div><b>Groups fields</b>(P)&lt;name&gt;...) free text is converted to structured data.</div>
-    <div><b>English text</b>Don't believe in \w: consider the apostrophe, the decimal fraction, thousands of spaces, and adding dates.</div>
-    <div><b>Regex = automated</b>Behind every regular expression is a finite automaton of states and transitions.</div>
-    <div><b>Testing with Traps</b>The default should not only find what it needs, but also avoid finding what it doesn't need.</div>
+    <div><b>Regex is a language for text</b>Any “shape” can be described with character classes, quantifiers, groups and anchors.</div>
+    <div><b>Always r"…"</b>A raw string preserves backslashes; \b, \d and \. reach the regex as they are.</div>
+    <div><b>The right function</b>findall — everything, search — the first one, fullmatch — validation, sub — replacement.</div>
+    <div><b>Groups are fields</b>With (?P&lt;nom&gt;…), free text turns into structured data.</div>
+    <div><b>Uzbek text</b>Don't trust \w: account for the apostrophe, decimal commas, thousands separated by spaces and dates with suffixes.</div>
+    <div><b>Regex = automaton</b>Behind every regular expression stands a finite automaton made of states and transitions.</div>
+    <div><b>Test with traps</b>A pattern must not only find what is needed but also not find what is not needed.</div>
   </div>
 </section>
 <section class="final" id="natija">

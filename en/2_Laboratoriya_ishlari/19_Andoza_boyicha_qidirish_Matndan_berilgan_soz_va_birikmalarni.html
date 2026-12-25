@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "alg", "title": "Pattern matching. Searching a text for given words and phrases", "lead": "Ctrl+F, Google, an anti-plagiarism system, an electronic dictionary — at the heart of all of them is one problem: <b>finding a pattern in text</b>. Today you will write three algorithms with your own hands — naive search, <b>KMP</b> and <b>Boyer–Moore–Horspool</b> — compare them in a “race”, and search text for whole words, phrases and wildcard patterns such as «kitob*».", "duration": "2 academic hours (80 minutes)", "goals": ["You can write a simple (direct) search algorithm to calculate the number of comparisons", "You can use the KMP algorithm to find all inputs by constructing a prefix-function (π) for the default", "You can create a slide show and explain why it works so fast.", "You can write a KWIC (word, phrase and concordance) search program from text", "you will be able to check wildcard patterns with * and ? using a dynamic programming table"], "plan": ["Search by default", "Search for given words and phrases in text"], "file": "19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "alg", "title": "Pattern matching. Searching a text for given words and phrases", "lead": "Ctrl+F, Google, an anti-plagiarism system, an electronic dictionary — at the heart of all of them is one problem: <b>finding a pattern in text</b>. Today you will write three algorithms with your own hands — naive search, <b>KMP</b> and <b>Boyer–Moore–Horspool</b> — compare them in a “race”, and search text for whole words, phrases and wildcard patterns such as «kitob*».", "duration": "2 academic hours (80 minutes)", "goals": ["write the naive (straightforward) search algorithm and count the comparisons", "build the prefix function (π) for a pattern and find all occurrences with the KMP algorithm", "build the Horspool shift table and explain why it works fast", "write a program that searches a text for whole words, phrases and concordance (KWIC)", "check wildcard patterns with * and ? using a dynamic programming table"], "plan": ["Pattern matching", "Searching a text for given words and phrases"], "file": "19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can write a simple (direct) search algorithm to calculate the number of comparisons</li><li>You can use the KMP algorithm to find all inputs by constructing a prefix-function (π) for the default</li><li>You can create a slide show and explain why it works so fast.</li><li>You can write a KWIC (word, phrase and concordance) search program from text</li><li>you will be able to check wildcard patterns with * and ? using a dynamic programming table</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Search by default</li><li>Search for given words and phrases in text</li></ol></div></div><div class="pyto"><p>The most honest way to evaluate a search algorithm <b>count the number of comparisons</b>Time is relative to the computer, and the number of comparisons are relative to the algorithm.</p></div></section>
-<div class="hook"><b class="q">How fast can you find the word "silver" from past days?</b><p>There are hundreds of thousands of characters in a novel, and the easiest way to do that is to drag across the text one by one and compare it from beginning to end. <b>n· m</b> In 1977, Knut, Morris and Pratt, almost simultaneously with Boyer and Moore, published a search algorithm that is "never-retroactive" and "swipe-by".</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>write the naive (straightforward) search algorithm and count the comparisons</li><li>build the prefix function (π) for a pattern and find all occurrences with the KMP algorithm</li><li>build the Horspool shift table and explain why it works fast</li><li>write a program that searches a text for whole words, phrases and concordance (KWIC)</li><li>check wildcard patterns with * and ? using a dynamic programming table</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Pattern matching</li><li>Searching a text for given words and phrases</li></ol></div></div><div class="pyto"><p>The most honest way to evaluate a search algorithm is to <b>count the comparisons</b>. Running time depends on the computer, while the number of comparisons depends only on the algorithm. Today we will attach a counter to every algorithm.</p></div></section>
+<div class="hook"><b class="q">How fast can you find the word «Kumush» in «O‘tkan kunlar»?</b><p>The novel contains hundreds of thousands of characters. The simplest method is to slide the pattern along the text one position at a time, comparing from the start each time. It works, but in the worst case it makes <b>n·m</b> comparisons. In 1977 Knuth, Morris and Pratt, and almost simultaneously Boyer and Moore, published search methods that “never go back” and that “jump ahead”. Today you too will write these algorithms — and see with your own eyes how many comparisons they save.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -674,29 +674,29 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">🎯 Aim of the work</h4><p>Implement simple, KMP and Horspool algorithms of default search, evaluating their efficiency by the number of comparisons; create a program that searches for given words and phrases from text with whole word, registry-independent and context.</p></div>
-    <div class="card"><h4 style="margin-top:0">🧰 Equipment and software</h4><ul class="clean"><li>Browser and Python editor on this page</li><li>The default race, π-table and joker-DP visualizers (on the page)</li><li>Optional: Python 3.10+, VS Code is included</li><li>Test texts: article excerpt, list of words in the dictionary</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">🎯 Aim of the work</h4><p>To implement the naive, KMP and Horspool pattern search algorithms and evaluate their efficiency by the number of comparisons; to create a program that searches a text for a given word or phrase as a whole word, case-insensitively and with context.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Equipment and software</h4><ul class="clean"><li>A browser and the Python editor on this page</li><li>Pattern race, π-table and wildcard-DP visualizers (on the page)</li><li>Optional: Python 3.10+, VS Code</li><li>Test texts: an excerpt from an article, a list of dictionary words</li></ul></div>
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Follow the header</div><p>In the default race, run the triple algorithm on examples of ananas / ana and aaaaaaab / aaab, recording the number of comparisons in a notebook.</p></li>
-    <li><div class="st-title">Create a π-table manually</div><p>Check π for ababaca and abcabd first on paper, then in the visualizer.</p></li>
-    <li><div class="st-title">Study the samples in mode</div><p>Change the input in each sample, and predict the result.</p></li>
-    <li><div class="st-title">9 independent assignments</div><p>Test in each pass all the tests.</p></li>
-    <li><div class="st-title">Boss level and report</div><p>Write a mini search engine and submit it on a report form.</p></li>
+    <li><div class="st-title">Watch the race</div><p>In the pattern race, run all three algorithms on the «ananas / ana» and «aaaaaaab / aaab» examples and write the number of comparisons in your notebook.</p></li>
+    <li><div class="st-title">Build the π-table by hand</div><p>For «ababaca» and «abcabd», work out π on paper first, then check it in the visualizer.</p></li>
+    <li><div class="st-title">Study the examples in 👣 mode</div><p>In each example, change the input and predict the result in advance.</p></li>
+    <li><div class="st-title">9 independent tasks</div><p>In each of them, 🧪 Check must pass all the tests.</p></li>
+    <li><div class="st-title">Boss level and report</div><p>Write a mini search system and submit it following the report form.</p></li>
   </ol>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 19.1: Search algorithms by default (n text, m default length)</div>
-  <table><thead><tr><th>Algorithm</th><th>Idea</th><th>Preparedness</th><th>Search (worst)</th><th>In practice</th></tr></thead><tbody>
-    <tr><td>The Simple</td><td>back-to-back comparisons for each shift</td><td>—</td><td>O(n·m)</td><td>much faster in natural text (discrepancies are found quickly)</td></tr>
-    <tr><td>KMP</td><td>Remembering what we learned with π</td><td>O (m)</td><td>O(n + m)</td><td>does not back up in text stream-friendly</td></tr>
-    <tr><td>Horsehair</td><td>right-to-left comparison + jump table</td><td>O ((m + σ)</td><td>O(n·m)</td><td>in the long run, often about n/m of the fastest</td></tr>
-    <tr><td>The Lord of the Rings</td><td>Comparison with swipe hash</td><td>O (m)</td><td>O(n·m)</td><td>O(n + m) on average; convenient for searching many patterns at once</td></tr>
+  <div class="table-wrap"><div class="cap">Table 19.1. Pattern search algorithms (n — text length, m — pattern length)</div>
+  <table><thead><tr><th>Algorithm</th><th>Idea</th><th>Preprocessing</th><th>Search (worst case)</th><th>In practice</th></tr></thead><tbody>
+    <tr><td>Naive</td><td>compare from the start at every shift</td><td>—</td><td>O(n·m)</td><td>quite fast on natural text (mismatches are found quickly)</td></tr>
+    <tr><td>KMP</td><td>remembers what has already been “learned” using π</td><td>O(m)</td><td>O(n + m)</td><td>never goes back in the text — convenient for streaming data</td></tr>
+    <tr><td>Horspool</td><td>right-to-left comparison + jump table</td><td>O(m + σ)</td><td>O(n·m)</td><td>for long patterns often close to n/m — one of the fastest</td></tr>
+    <tr><td>Rabin–Karp</td><td>comparison using a “rolling” hash</td><td>O(m)</td><td>O(n·m)</td><td>O(n + m) on average; convenient for searching many patterns at once</td></tr>
   </tbody></table></div>
-  <div class="callout info"><b>What about Python?</b> <code>"ana" in s</code>, <code>s.find()</code>, <code>s.count()</code> It's written in C, and it has an optimized search engine based on the ideas of Boyer-Moore and Horspoole. <code>s.count("ana")</code> counts the non-intersecting entries: <code>"ananas".count("ana")</code> → 1, although ana occurs in the 0 and 2 positions.</div>
+  <div class="callout info"><b>And in Python?</b> Behind <code>"ana" in s</code>, <code>s.find()</code> and <code>s.count()</code> is an optimized search written in C and based on the Boyer–Moore and Horspool ideas. In practice, use those — but today we will open them up and look “inside”. Note: <code>s.count("ana")</code> counts non-overlapping occurrences: <code>"ananas".count("ana")</code> → 1, although «ana» occurs at both position 0 and position 2.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"n = 10, m = 3 bo‘lsa, sodda qidiruvda 8 ta siljish tekshiriladi.","a":true,"e":"s = 0, 1, …, n − m: jami n − m + 1 = 8 ta siljish."},
    {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() birinchi kirishni qaytaradi — 0."},
@@ -705,17 +705,17 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Default search" data-sub="Topic 19.1">
-  <h2>Search by default</h2>
-  <p class="lead-p">First, we write the simplest algorithm and install a comparison counter on it, then we run all three algorithms side-by-side in the race visualizer.</p>
+<section class="sec" data-toc="Pattern search" data-sub="Topic 19.1">
+  <h2>Pattern matching</h2>
+  <p class="lead-p">First we will write the simplest algorithm and fit it with a “comparison counter”. Then we will watch the three algorithms side by side in the race visualizer.</p>
 
-  <h3>Example Task 1 . Simple search + counter</h3>
+  <h3>Sample task 1. Naive search + counter</h3>
   <ol class="steps">
-    <li><div class="st-title">Movements</div><p>from s 0 <code>n - m</code> to: <code>for s in range(n - m + 1)</code>. If you forget +1, the last entry will not be found.</p></li>
-    <li><div class="st-title">Internal comparison</div><p><code>j</code> Starting from 0, <code>t[s+j] == p[j]</code> Each comparison is <code>taqq += 1</code> And what is the matter with you?</p></li>
-    <li><div class="st-title">Did you find it?</div><p>If the <code>j == m</code> where matches all the characters, s is the entry position.</p></li>
+    <li><div class="st-title">Shifts</div><p>s runs from 0 to <code>n - m</code>: <code>for s in range(n - m + 1)</code>. Forget the “+1” and the last occurrence will not be found.</p></li>
+    <li><div class="st-title">Inner comparison</div><p><code>j</code> starts at 0 and moves forward while <code>t[s+j] == p[j]</code>. Every comparison means <code>taqq += 1</code> (mismatches too!).</p></li>
+    <li><div class="st-title">Found?</div><p>If <code>j == m</code>, all the characters matched and s is the position of the occurrence.</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="Example 1: simple search" data-stdin="ananas va banan\nana" data-trace data-desc="The first row is text, the second one is default. Watch how s, j and tick change in mode.">
+  <div class="w-py" id="py-1" data-title="Example 1: naive search" data-stdin="ananas va banan\nana" data-trace data-desc="The first line is the text, the second is the pattern. In 👣 mode, watch how s, j and taqq change.">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -735,8 +735,8 @@ print("Pozitsiyalar:", topildi)
 print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   </script></div>
 
-  <h3>Laboratory equipment: the standard gauge</h3>
-  <p>Select an algorithm and follow the Step: above is text, below is in default current scrolling. Green matched, red didn't match. Run button uses all three algorithms simultaneously to compare the number of comparisons. Be sure to try a bad example like aaaaaaaab/aaab!</p>
+  <h3>Lab tool: the pattern race 🏁</h3>
+  <p>Choose an algorithm and move with “Step”: the text is at the top, the pattern at its current shift is below. Green means a match, red a mismatch. The “🏁 Race” button runs all three algorithms at once and compares the number of comparisons. Be sure to try a “bad” example such as «aaaaaaaaab / aaab»!</p>
   <div class="card" id="a19-mt">
     <style>
       #a19-mt .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -760,23 +760,23 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       #a19-mt .a19-bar{display:grid;grid-template-columns:90px 1fr 60px;gap:8px;align-items:center;margin:5px 0;font:600 .8rem var(--f-mono)}
       #a19-mt .a19-bar i{display:block;height:16px;background:repeating-linear-gradient(90deg,var(--accent) 0 10px,transparent 10px 12px);width:0;transition:width 1s steps(12)}
     </style>
-    <p class="a19-h">WINDOW POINT · 3 players</p>
+    <p class="a19-h">PATTERN RACE · 3 PLAYERS</p>
     <div class="a19-in">
       <input class="a19-t" type="text" aria-label="Text" spellcheck="false" value="abracadabra bilan barabanchi">
       <input class="a19-p" type="text" aria-label="Template" spellcheck="false" value="abra">
     </div>
     <div class="a19-row">
-      <select class="a19-alg" aria-label="Algorithm" style="width:auto"><option value="naive">The Simple</option><option value="kmp">KMP</option><option value="hors">Horsehair</option></select>
+      <select class="a19-alg" aria-label="Algorithm" style="width:auto"><option value="naive">Naive</option><option value="kmp">KMP</option><option value="hors">Horspool</option></select>
       <button class="btn sm primary a19-step" type="button">▶ Step</button>
       <button class="btn sm a19-auto" type="button">⏩ Avto</button>
       <button class="btn sm a19-rst" type="button">↺ Again</button>
-      <button class="btn sm a19-go" type="button">The Race</button>
-      <button class="btn sm a19-pr" type="button" data-t="aaaaaaaaaaaab" data-p="aaab">poor condition</button>
+      <button class="btn sm a19-go" type="button">🏁 Race</button>
+      <button class="btn sm a19-pr" type="button" data-t="aaaaaaaaaaaab" data-p="aaab">worst case</button>
       <button class="btn sm a19-pr" type="button" data-t="o‘qituvchi o‘quvchilarga o‘qishni o‘rgatdi" data-p="o‘qi">Uzbek</button>
     </div>
     <div class="a19-sc"><div class="a19-ln a19-ix"></div><div class="a19-ln a19-txt"></div><div class="a19-ln a19-pat"></div></div>
     <div class="a19-st"></div>
-    <div class="a19-log">Select the algorithm and click Step.</div>
+    <div class="a19-log">Choose an algorithm and press “Step”.</div>
     <div class="a19-race"></div>
   </div>
   <script>
@@ -828,12 +828,12 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   })();
   </script>
 
-  <h3>Example assignment 2 . Prefix-function (π)</h3>
-  <p>KMP's secret weapon is the π massif. <b>π[i] is</b> — <code>p[0..i]</code> the longest row <b>specific prefix</b> (not a whole row), while its <b>the suffix</b> For example, π[3] = 2 for ab because ab is both at the beginning and end.</p>
+  <h3>Sample task 2. Prefix function (π)</h3>
+  <p>KMP's “secret weapon” is the π array. <b>π[i]</b> is the length of the longest <b>proper prefix</b> (not the whole string) of <code>p[0..i]</code> that is at the same time its <b>suffix</b>. For example, for «abab», π[3] = 2, because «ab» is both at the beginning and at the end.</p>
   <ol class="steps">
-    <li><div class="st-title">k current fit length</div><p><code>k = π[i-1]</code>. If the <code>p[i] == p[k]</code> then the correspondence is extended by one: <code>k += 1</code>.</p></li>
-    <li><div class="st-title">If not matched Shorter match explanation</div><p><code>while k &gt; 0 and p[i] != p[k]: k = π[k-1]</code>This is the tricky part of the algorithm: we don't start a new comparison from scratch, but from the longest backward compatibility.</p></li>
-    <li><div class="st-title">Why O (m)?</div><p>k increases by at most 1 in each step and decreases only in the while, so the total number of reductions is never more than m.</p></li>
+    <li><div class="st-title">k is the length of the current match</div><p><code>k = π[i-1]</code>. If <code>p[i] == p[k]</code>, the match grows by one: <code>k += 1</code>.</p></li>
+    <li><div class="st-title">On a mismatch we “fall back” to a shorter match</div><p><code>while k &gt; 0 and p[i] != p[k]: k = π[k-1]</code>. This is the subtlest part of the algorithm: we do not restart the comparison from scratch but from the longest “backup” match.</p></li>
+    <li><div class="st-title">Why O(m)?</div><p>At each step k grows by at most 1, and inside while it only decreases — so the total number of decreases cannot exceed m either.</p></li>
   </ol>
   <div class="card" id="a19-pi">
     <style>
@@ -848,15 +848,15 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       #a19-pi .a19-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a19-pi .a19-wrap{overflow-x:auto}
     </style>
-    <p class="a19-h">This is the pi-table constructor .</p>
+    <p class="a19-h">π-TABLE BUILDER</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <input type="text" value="ababaca" aria-label="Template" spellcheck="false">
       <button class="btn sm primary a19-s" type="button">▶ Step</button>
-      <button class="btn sm a19-a" type="button">All of them</button>
+      <button class="btn sm a19-a" type="button">⏩ All</button>
       <button class="btn sm a19-r" type="button">↺ Again</button>
     </div>
     <div class="a19-wrap"><table></table></div>
-    <div class="a19-log">Yellow current i, blue p[k] (the end of the prefix being compared).</div>
+    <div class="a19-log">Yellow — the current i, blue — p[k] (the end of the prefix being compared).</div>
   </div>
   <script>
   (function(){
@@ -878,7 +878,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     w.querySelector('.a19-r').addEventListener('click',reset); inp.addEventListener('input',reset); reset();
   })();
   </script>
-  <div class="w-py" id="py-2" data-title="Example 2: prefix-function" data-stdin="ababaca" data-trace data-desc="Test it with aabaaab, abcabd, aaaa and compare the result to a visualization.">
+  <div class="w-py" id="py-2" data-title="Example 2: prefix function" data-stdin="ababaca" data-trace data-desc="Try it with «aabaaab», «abcabd» and «aaaa» and compare the result with the visualizer.">
   <script type="text/plain" class="kod">
 def prefiks(p):
     m = len(p)
@@ -895,9 +895,9 @@ def prefiks(p):
 print(*prefiks(input()))
   </script></div>
 
-  <h3>Model assignment 3 . Search for the KMP</h3>
-  <p>The search works the same way as constructing π , except that it's now matched to text instead of itself by default. <code>q</code> now how many characters match. <code>q == m</code> if entry is found , and <code>q = π[m-1]</code> We continue with (find the intersecting entries as well).</p>
-  <div class="w-py" id="py-3" data-title="Example 3: KMP" data-stdin="abracadabra bilan barabanchi\nabra" data-trace data-desc="The first row is text, the second one is default.">
+  <h3>Sample task 3. KMP search</h3>
+  <p>The search works just like building π — only now the pattern is compared with the text rather than with itself. <code>q</code> is the number of characters matched so far. If <code>q == m</code>, an occurrence has been found and we continue with <code>q = π[m-1]</code> (so overlapping occurrences are found too).</p>
+  <div class="w-py" id="py-3" data-title="Example 3: KMP" data-stdin="abracadabra bilan barabanchi\nabra" data-trace data-desc="The first line is the text, the second is the pattern. Compare the number of comparisons with that of the naive search.">
   <script type="text/plain" class="kod">
 def prefiks(p):
     pi, k = [0] * len(p), 0
@@ -939,25 +939,25 @@ print("Taqqoslashlar:", taqq)
   </script></div>
 </section>
 
-<section class="sec" data-toc="Search for words and phrases" data-sub="Topic 19.2">
-  <h2>Search for given words and phrases in text</h2>
-  <p class="lead-p">When a linguist searches for the word book , he doesn ' t need books in libraries he needs <b>the word</b> And sometimes, on the contrary, we need all forms: books, my book, to a book.</p>
-  <div class="table-wrap"><div class="cap">Table 19.2 One text three different search results</div>
-  <table><thead><tr><th>Text: Books, books and the reader.</th><th>Request</th><th>Finding</th></tr></thead><tbody>
-    <tr><td>Paragraph (regardless of the register)</td><td><code>kitob</code></td><td>Four of them: books, <b>book</b>and <b>book</b>the book</td></tr>
-    <tr><td>Full Word</td><td><code>kitob</code></td><td>2 of them: book, BOOK</td></tr>
-    <tr><td>Joker by default</td><td><code>kitob*</code></td><td>4 words: book, books, reader, and BOOK</td></tr>
-    <tr><td>Joker by default</td><td><code>kitob?ar</code></td><td>1 books</td></tr>
+<section class="sec" data-toc="Searching for words and phrases" data-sub="Topic 19.2">
+  <h2>Searching a text for given words and phrases</h2>
+  <p class="lead-p">When a linguist searches for the word «kitob», the «kitob» inside «kitobxon» is of no use — what is needed is the <b>word</b>. Sometimes it is the other way round and all forms are needed: kitoblar, kitobim, kitobga. We distinguish three kinds of search.</p>
+  <div class="table-wrap"><div class="cap">Table 19.2. One text — the results of three kinds of search</div>
+  <table><thead><tr><th>Text: «Kitob, kitoblar va kitobxon. KITOB!»</th><th>Request</th><th>Found</th></tr></thead><tbody>
+    <tr><td>Substring (case-insensitive)</td><td><code>kitob</code></td><td>4: Kitob, <b>kitob</b>lar, <b>kitob</b>xon, KITOB</td></tr>
+    <tr><td>Whole word</td><td><code>kitob</code></td><td>2: Kitob, KITOB</td></tr>
+    <tr><td>Wildcard pattern</td><td><code>kitob*</code></td><td>4 words: Kitob, kitoblar, kitobxon, KITOB</td></tr>
+    <tr><td>Wildcard pattern</td><td><code>kitob?ar</code></td><td>1: kitoblar</td></tr>
   </tbody></table></div>
-  <p><b>The idea:</b> search for whole words and compound <b>and tokens</b> So, we're going to do this on the KMP token in Lab 18, and then the punctuation marks and extra spaces will disappear automatically, and the compound is a sequence of tokens. <code>==</code> So they're going to use the <b>list of words</b> And that's exactly how it works with alifbo, not letters anymore, but words!</p>
+  <p><b>Idea:</b> we perform whole-word and phrase search over <b>tokens</b> (the tokenizer from Lab work 18). Then punctuation marks and extra spaces disappear by themselves, and a phrase is simply a sequence of tokens. A curious fact: both the naive search and KMP use only the <code>==</code> operation, so they work in exactly the same way on a <b>list of words</b> — the “alphabet” is now made of words, not letters!</p>
 
-  <h3>Sample task 4 Search for the unit on tokens</h3>
+  <h3>Sample task 4. Searching for a phrase over tokens</h3>
   <ol class="steps">
-    <li><div class="st-title">Token both</div><p>Both the text and the query are tokenized with the same function, which is capitalized.</p></li>
-    <li><div class="st-title">Simple search over lists</div><p><code>T[s:s+m] == Q</code> Comparing the cross-section of a list. The result is token numbers (starting with 1).</p></li>
-    <li><div class="st-title">Complexity</div><p>For a combination of N tokens and M words, O ((N·M)) is the number of words (about 67 times less) rather than N characters.</p></li>
+    <li><div class="st-title">Tokenize both</div><p>Both the text and the query are tokenized with the same function and converted to lowercase.</p></li>
+    <li><div class="st-title">Naive search over lists</div><p><code>T[s:s+m] == Q</code> compares a list slice. The result is token numbers (starting from 1).</p></li>
+    <li><div class="st-title">Complexity</div><p>For N tokens and an M-word phrase it is O(N·M) — but now N is the number of words, not characters (about 6–7 times fewer).</p></li>
   </ol>
-  <div class="w-py" id="py-4" data-title="Example 4: String search" data-stdin="Andijon davlat universiteti — viloyatdagi eng katta oliygoh. Men Andijon  davlat universitetida o‘qiyman, ADU talabasiman.\nandijon davlat universiteti" data-trace data-desc="Change the query to &quot;California state&quot;.">
+  <div class="w-py" id="py-4" data-title="Example 4: phrase search" data-stdin="Andijon davlat universiteti — viloyatdagi eng katta oliygoh. Men Andijon  davlat universitetida o‘qiyman, ADU talabasiman.\nandijon davlat universiteti" data-trace data-desc="Why was «universitetida» not found? Change the query to «andijon davlat».">
   <script type="text/plain" class="kod">
 JOIN = "'`‘’ʻʼ-"
 
@@ -982,9 +982,9 @@ print("Tokenlar soni:", len(T))
 print("Birikma topilgan token raqamlari:", topildi)
   </script></div>
 
-  <h3>Laboratory tool: joker default and DP table</h3>
-  <p>To find all words in the dictionary that begin with 书 <code>kitob*</code> the default is convenient: <code>*</code> any (blank) sequence of characters, <code>?</code> just any character. Check it out classic <b>dynamic programming</b> (similar to the Levenshtein table in lab 17).</p>
-  <div class="callout def"><b>dp[i][j] is</b> initial of the word <b>and</b> the initial value of the default <b>and j</b> Does it match the sign? <br>• <code>p[j-1] == '*'</code>: <code>dp[i][j] = dp[i][j-1]</code> (* is empty) <b>or</b> <code>dp[i-1][j]</code> (* misses one more character ). <br>• <code>p[j-1] == '?'</code> or <code>p[j-1] == w[i-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code>. <br>• otherwise False . Primary: <code>dp[0][0] = True</code>; <code>dp[0][j]</code> True if only the default header is asterisks. <code>dp[len(w)][len(p)]</code>.</div>
+  <h3>Lab tool: wildcard patterns and the DP table 🧩</h3>
+  <p>To find all the dictionary words that begin with «kitob», the pattern <code>kitob*</code> is handy: <code>*</code> is any sequence of characters (possibly empty), <code>?</code> is exactly one arbitrary character. Checking it is a classic <b>dynamic programming</b> problem (similar to the Levenshtein table in Lab work 17).</p>
+  <div class="callout def"><b>dp[i][j]</b>: do the first <b>i</b> characters of the word match the first <b>j</b> characters of the pattern? <br>• <code>p[j-1] == '*'</code>: <code>dp[i][j] = dp[i][j-1]</code> (* is empty) <b>or</b> <code>dp[i-1][j]</code> (* “swallows” one more character). <br>• <code>p[j-1] == '?'</code> or <code>p[j-1] == w[i-1]</code>: <code>dp[i][j] = dp[i-1][j-1]</code>. <br>• otherwise False. Initial values: <code>dp[0][0] = True</code>; <code>dp[0][j]</code> is True only if the beginning of the pattern consists of asterisks. The answer is <code>dp[len(w)][len(p)]</code>.</div>
   <div class="card" id="a19-dp">
     <style>
       #a19-dp .a19-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -1000,16 +1000,16 @@ print("Birikma topilgan token raqamlari:", topildi)
       #a19-dp .a19-log{padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a19-dp .a19-res{font:700 .8rem 'Press Start 2P',monospace;margin-top:10px;line-height:1.6}
     </style>
-    <p class="a19-h">This is the JOKER ANDOZA DP TABLE</p>
+    <p class="a19-h">WILDCARD PATTERN · DP TABLE</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
-      <span>by default</span><input class="a19-pp" type="text" value="k?tob*" spellcheck="false" aria-label="Template">
-      <span>the word</span><input class="a19-ww" type="text" value="kitoblar" spellcheck="false" aria-label="The Word">
-      <button class="btn sm primary a19-s" type="button">▶ Cells</button>
+      <span>pattern</span><input class="a19-pp" type="text" value="k?tob*" spellcheck="false" aria-label="Template">
+      <span>word</span><input class="a19-ww" type="text" value="kitoblar" spellcheck="false" aria-label="Word">
+      <button class="btn sm primary a19-s" type="button">▶ Cell</button>
       <button class="btn sm a19-a" type="button">⏩ Avto</button>
       <button class="btn sm a19-r" type="button">↺ Again</button>
     </div>
     <div class="a19-wrap"><table></table></div>
-    <div class="a19-log">Rows word signs (i), columns default characters (j). Green = True</div>
+    <div class="a19-log">Rows are the characters of the word (i), columns are the characters of the pattern (j). Green = True.</div>
     <div class="a19-res"></div>
   </div>
   <script>
@@ -1044,7 +1044,7 @@ print("Birikma topilgan token raqamlari:", topildi)
     w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
   })();
   </script>
-  <div class="w-py" id="py-5" data-title="Example 5: the joker default (DP)" data-stdin="kitob*\nkitob kitoblar kitobxon kitobat kitobiga daftar kitoblarim" data-trace data-desc="The first row is the default, and the second one is words. Test with ?ul*, *lar, k*b.">
+  <div class="w-py" id="py-5" data-title="Example 5: wildcard pattern (DP)" data-stdin="kitob*\nkitob kitoblar kitobxon kitobat kitobiga daftar kitoblarim" data-trace data-desc="The first line is the pattern, the second is the words. Try «?ul*», «*lar» and «k*b».">
   <script type="text/plain" class="kod">
 def mos(w, p):
     n, m = len(w), len(p)
@@ -1067,18 +1067,18 @@ for soz in input().split():
         print(soz)
   </script></div>
 
-  <h3>Concordance (KWIC) Microscopy of the linguist</h3>
-  <p>In corpus linguistics , to study the contexts in which a word is used <b>and Concordance</b> Each entry is in a separate row with its neighbors to the left and right. This shows you which verbs are used for book (read book, write book...) <b>colocation</b> In the next task, you write it down.</p>
-  <pre class="code"><span class="code-cap">KWIC: book, context ±2 words</span>                 [Kitob] bilim manbai
+  <h3>Concordance (KWIC) — the linguist's “microscope”</h3>
+  <p>In corpus linguistics, a <b>concordance</b> is built to study the contexts in which a word is used: each occurrence goes on a separate line together with its left and right neighbours. It shows you which verbs the word «kitob» often occurs with (kitob o‘qimoq, kitob yozmoq…) — this is called <b>collocation</b>. You will write one yourself in task 9 below.</p>
+  <pre class="code"><span class="code-cap">KWIC: «kitob», context ±2 words</span>                 [Kitob] bilim manbai
        manbai Men [kitob] o‘qishni yaxshi
 yaxshi ko‘raman [kitob] do‘stim</pre>
 </section>
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">9 tasks: first the algorithms themselves (15), then their linguistic application (69). <code>find</code>, <code>count</code>, <code>re</code> and <code>fnmatch</code> Write the algorithm yourself.</p>
+  <p class="lead-p">9 tasks: first the algorithms themselves (1–5), then their linguistic applications (6–9). Do not use <code>find</code>, <code>count</code>, <code>re</code> or <code>fnmatch</code> — write the algorithm yourself.</p>
 
-  <div class="w-py" id="py-6" data-title="1 . All entries (in the list)" data-desc="The first row is text, the second is default. Subtract all input positions (including intersection) of the default from 0 with a space. Otherwise Not found" data-stdin="ananas\nana">
+  <div class="w-py" id="py-6" data-title="1. All occurrences (naive)" data-desc="The first line is the text, the second is the pattern. Print all the positions (from 0) where the pattern occurs, including overlapping ones, separated by spaces. If there are none, print «Topilmadi»." data-stdin="ananas\nana">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1098,7 +1098,7 @@ for s in range(n - m + 1):
 print(" ".join(poz) if poz else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 . Comparison counters" data-desc="Perform a simple search and retrieve two rows: Found: k and Comparisons: c. Each t[s+j] and p[j] comparison is one comparison (even if it doesn't match)." data-stdin="aaaaaaaaaa\naab">
+  <div class="w-py" id="py-7" data-title="2. Comparison counter" data-desc="Perform the naive search and print two lines: «Topildi: k» and «Taqqoslashlar: c». Each comparison of t[s+j] with p[j] counts as one comparison (mismatches too)." data-stdin="aaaaaaaaaa\naab">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1121,7 +1121,7 @@ print("Topildi:", topildi)
 print("Taqqoslashlar:", taqq)
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 . Prefix-function is" data-desc="It's the default, so subtract its pi with a blank space." data-stdin="abcabd">
+  <div class="w-py" id="py-8" data-title="3. Prefix function" data-desc="The pattern is given as input. Print its π array, separated by spaces." data-stdin="abcabd">
   <script type="text/plain" class="kod">
 p = input()
   </script>
@@ -1139,7 +1139,7 @@ for i in range(1, len(p)):
 print(*pi)
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4 . KMP search" data-desc="The text and default are entered. Use the KMP algorithm to extract all entry positions (if not Not Found). Do not reverse the text pointer!" data-stdin="abababab\nabab">
+  <div class="w-py" id="py-9" data-title="4. KMP search" data-desc="The text and the pattern are given as input. Using the KMP algorithm, print all the occurrence positions (if there are none, «Topilmadi»). The text pointer must not move backwards!" data-stdin="abababab\nabab">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1167,7 +1167,7 @@ for i in range(len(t)):
 print(" ".join(poz) if poz else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5 . Schedule of horse-drawn carriages" data-desc="The default is entered (length m ). For every character except the last, shift = m − 1 − (the index of its last occurrence). Print characters in order of their first appearance on the standard as sign:shift, followed by other:m." data-stdin="kitob">
+  <div class="w-py" id="py-10" data-title="5. Horspool shift table" data-desc="The pattern is given as input (m is its length). For every character except the last one, shift = m − 1 − (index of its last occurrence). Print the characters in the order of their first appearance in the pattern in the form «belgi:siljish», and at the end «boshqa:m»." data-stdin="kitob">
   <script type="text/plain" class="kod">
 p = input()
   </script>
@@ -1183,7 +1183,7 @@ qismlar.append(f"boshqa:{m}")
 print(" ".join(qismlar))
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6 . Whole word and part-line" data-desc="Enter text and a word. Indifferently to the register, enter two numbers: Whole word: a (the exact same word amongst the tokens) and Substring: b (number of entries that intersect in the text). Tokenizer Lab rule 18." data-stdin="Kitob, kitoblar va kitobxon. KITOB!\nkitob">
+  <div class="w-py" id="py-11" data-title="6. Whole word and substring" data-desc="The text and a word are given as input. Ignoring case, print two numbers: «Butun so‘z: a» (exactly that word among the tokens) and «Qism-satr: b» (the number of overlapping occurrences in the text). The tokenizer follows the rule from Lab work 18." data-stdin="Kitob, kitoblar va kitobxon. KITOB!\nkitob">
   <script type="text/plain" class="kod">
 matn = input()
 soz = input()
@@ -1213,7 +1213,7 @@ print("Butun so‘z:", butun)
 print("Qism-satr:", qism)
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7 . Searching for a Deposit" data-desc="Enter text and a phrase. Token both (in lower case) and subtract the token number (1 out of 1) with a space from the beginning of the phrase. Otherwise, Not found" data-stdin="Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti">
+  <div class="w-py" id="py-12" data-title="7. Phrase search" data-desc="The text and a phrase are given as input. Tokenize both (in lowercase) and print, separated by spaces, the numbers (from 1) of the tokens at which the phrase begins. If there are none, print «Topilmadi»." data-stdin="Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti">
   <script type="text/plain" class="kod">
 matn = input()
 birikma = input()
@@ -1243,7 +1243,7 @@ poz = [str(s + 1) for s in range(len(T) - m + 1) if T[s:s + m] == Q]
 print(" ".join(poz) if poz else "Topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8 . The default filter of the Joker" data-desc="The first row is the default with a (* and ?), the second is the words. Remove any words that match the default in the order they were inserted; if there's no corresponding word, use the DP table." data-stdin="*lar\nkitoblar daftar bolalar olma lar qalamlari">
+  <div class="w-py" id="py-13" data-title="8. Wildcard pattern filter" data-desc="The first line is a pattern (with * and ?), the second is words. Print the words that match the pattern in input order, separated by spaces; if no word matches, print «Mos so‘z yo‘q». Use a DP table." data-stdin="*lar\nkitoblar daftar bolalar olma lar qalamlari">
   <script type="text/plain" class="kod">
 andoza = input()
 sozlar = input().split()
@@ -1271,7 +1271,7 @@ mos_sozlar = [s for s in sozlar if mos(s, andoza)]
 print(" ".join(mos_sozlar) if mos_sozlar else "Mos so‘z yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-14" data-title="9 . Concordance (KWIC) is" data-desc="Enter text and a word. Token the text; draw one line for each whole-word entry of the word (regardless of register): 2 tokens on the left, [entry in its original form], 2 tokens on the right with space. If context is not sufficient is available. Without an entry Not found" data-stdin="Kitob — bilim manbai. Men kitob o‘qishni yaxshi ko‘raman, kitob do‘stim.\nkitob">
+  <div class="w-py" id="py-14" data-title="9. Concordance (KWIC)" data-desc="The text and a word are given as input. Tokenize the text; for every whole-word occurrence of the word (case-insensitive), print one line: 2 tokens to the left, [the occurrence in its original form], 2 tokens to the right, separated by spaces. If there is not enough context, print as many as there are. If there are no occurrences, print «Topilmadi»." data-stdin="Kitob — bilim manbai. Men kitob o‘qishni yaxshi ko‘raman, kitob do‘stim.\nkitob">
   <script type="text/plain" class="kod">
 matn = input()
 soz = input().lower()
@@ -1305,14 +1305,14 @@ if not bor:
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>range(n - m)</code></td><td>last move not checked entry at the end of text will be lost</td><td><code>range(n - m + 1)</code></td></tr>
-    <tr><td>After it is found in KMP <code>q = 0</code></td><td>the cutting entries (abababab and abab) disappear</td><td><code>q = pi[q - 1]</code></td></tr>
-    <tr><td>in π <code>while</code> instead of <code>if</code></td><td>Not valid by default , such as aabaaab</td><td>Repeat until it matches: <code>while k &gt; 0 and …</code></td></tr>
-    <tr><td><code>s.count(p)</code> counting entries with</td><td>not counting intersections</td><td>check each move</td></tr>
-    <tr><td>the whole word <code>" " + soz + " "</code> search with</td><td>words at the beginning of a sentence, next to commas/dots are missing</td><td>tokenization and comparison of tokens</td></tr>
-    <tr><td>Do not normalize the register and apostrophe</td><td>Book / book, reading / reading not found</td><td>both sides <code>lower()</code> + normalization of the apostrophe</td></tr>
+    <tr><td><code>range(n - m)</code></td><td>the last shift is not checked — an occurrence at the end of the text is lost</td><td><code>range(n - m + 1)</code></td></tr>
+    <tr><td><code>q = 0</code> after a match in KMP</td><td>overlapping occurrences («abab» in «abababab») are lost</td><td><code>q = pi[q - 1]</code></td></tr>
+    <tr><td><code>if</code> instead of <code>while</code> in π</td><td>wrong π for patterns such as «aabaaab»</td><td>keep falling back until there is a match: <code>while k &gt; 0 and …</code></td></tr>
+    <tr><td>counting occurrences with <code>s.count(p)</code></td><td>overlapping ones are not counted</td><td>check every shift</td></tr>
+    <tr><td>searching for a whole word with <code>" " + soz + " "</code></td><td>words at the start of a sentence or next to a comma/period are not found</td><td>tokenize and compare tokens</td></tr>
+    <tr><td>not normalizing case and apostrophes</td><td>«Kitob» / «kitob», «o'qish» / «o‘qish» are not found</td><td><code>lower()</code> + apostrophe normalization on both sides</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-15" data-bug data-title="Bug hunt : KMP" data-desc="KMP search should find all inputs (including intercepts), but there are 3 bugs in the program." data-stdin="aabaabaab\naabaab">
+  <div class="w-py" id="py-15" data-bug data-title="Bug hunt 🐞: KMP" data-desc="The KMP search must find all occurrences (including overlapping ones), but the program has 3 errors. Check both π and the search." data-stdin="aabaabaab\naabaab">
   <script type="text/plain" class="kod">
 t = input()
 p = input()
@@ -1361,10 +1361,10 @@ print(*poz)
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: mini search engine</h3>
-    <p>Type search system for university library. number of documents in the first row <b>N</b>, the next N-row is documents (each a row), and the last row is queries (a word or phrase). <b>whole compound</b> The result is the number of times that you see a document in your database. <b>decrease</b> In the order, if it's equal to by document number, then 2-document: 3. <span class="xp">+ 70 XP</span></p>
-    <p><b>Suggestion:</b> search the list in task 7 with tokenizer + sort: <code>sorted(natija, key=lambda x: (-x[1], x[0]))</code>Expansion idea (optional): normalize the query apostrophes, and use KMP on your token list.</p>
-    <div class="w-py" id="py-16" data-title="Mini search engine" data-stdin="3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar" data-rows="16">
+    <h3>Boss level: a mini search system 🔎</h3>
+    <p>Write a “search system” for the university library. The first line holds the number of documents <b>N</b>, the next N lines hold the documents (one per line), and the last line is the query (a word or a phrase). For each document, count how many times the query occurs as a <b>whole phrase</b> (over tokens, case-insensitively, including overlapping occurrences). Output: the documents that contain it in <b>decreasing</b> order of count, ties broken by document number, in the form «2-hujjat: 3». If it occurs nowhere, print «Hech narsa topilmadi». <span class="xp">+70 XP</span></p>
+    <p><b>Tip:</b> the tokenizer + the search over a list from task 7. Sorting: <code>sorted(natija, key=lambda x: (-x[1], x[0]))</code>. An idea for extension (optional): normalize the apostrophes in the query and run KMP over the token list.</p>
+    <div class="w-py" id="py-16" data-title="Mini search system" data-stdin="3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar" data-rows="16">
     <script type="text/plain" class="kod">
 n = int(input())
 hujjatlar = [input() for _ in range(n)]
@@ -1409,12 +1409,12 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="Report format" data-sub="Submit">
   <h2>Lab report</h2>
   <ul class="checklist">
-    <li data-pts="10">Title, purpose of work and short theoretical part (simple, KMP, Horspool idea)</li>
-    <li data-pts="15">Race table: number of comparisons and conclusion of the three algorithms in at least 4 examples</li>
-    <li data-pts="15">A hand-drawn π table (with steps) for ababaca and aabaaab</li>
-    <li data-pts="30">Screenshot of 9 independent assignment codes and results</li>
-    <li data-pts="20">Boss level: results from 3 queries in at least 5 document sets that you have created</li>
-    <li data-pts="10">Conclusion: Which algorithm is preferable in which situation</li>
+    <li data-pts="10">Title page, aim of the work and a short theoretical part (the naive, KMP and Horspool ideas)</li>
+    <li data-pts="15">Race table: the number of comparisons of all three algorithms on at least 4 examples, and a conclusion</li>
+    <li data-pts="15">π-tables for «ababaca» and «aabaaab» built by hand (with the steps)</li>
+    <li data-pts="30">The code of 9 independent tasks and a screenshot of the 🧪 results</li>
+    <li data-pts="20">Boss level: results of 3 queries on your own collection of at least 5 documents</li>
+    <li data-pts="10">Conclusion: which algorithm is preferable in which situation</li>
   </ul>
 </section>
 
@@ -1432,21 +1432,21 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>How do I set the default search query?</summary><p>Given a text of length n and a default of length m, you need to find all the input positions (or first or number) in the default's text.</p></details>
-    <details class="qa"><summary>When is simple search the slowest?</summary><p>The default and the text have multiple repeating characters, with incompatibility only detected at the end of the default (t = aaaa...a, p = aa...ab): approximate (n − m + 1) ·m comparison.</p></details>
-    <details class="qa"><summary>What does the prefix-function mean?</summary><p>π[i] is the longest characteristic prefix-suffix length of p[0..i]. abb: 0 0 1 2.</p></details>
-    <details class="qa"><summary>Why doesn't KMP go backwards in text?</summary><p>In the case of a mismatch, π indicates which part of the pattern has already been matched; the pattern is shifted to π[q−1] and the comparison continues from that point in the text.</p></details>
-    <details class="qa"><summary>How do you create a compression schedule?</summary><p>The shift = m − 1 − (the last occurring index) for every character in the standard except the last; m for characters not in the standard.</p></details>
-    <details class="qa"><summary>How does a full-word search differ from a partial-line search?</summary><p>In practice, the text is tokenized and the tokens are matched.</p></details>
-    <details class="qa"><summary>How can I search for a phrase?</summary><p>The text and conjunction are tokenized and converted to lowercase; then a simple search or KMP is performed on the token list. Excess spaces and punctuation are automatically irrelevant.</p></details>
-    <details class="qa"><summary>What is KWIC and why is it important in linguistics?</summary><p>This is a list that shows each entry of the word with its left and right context. It's used to study word meanings, collocations, and usage patterns.</p></details>
-    <details class="qa"><summary>Why is it a dynamic programming problem to check the default Joker?</summary><p>The * sign can be applied to pieces of different lengths; testing all options is exponential. A DP table calculates the result for each (i, j) pair once and responds in O(n·m) time.</p></details>
+    <details class="qa"><summary>How is the pattern search problem stated?</summary><p>Given a text of length n and a pattern of length m, find all the positions where the pattern occurs in the text (or the first one, or their number).</p></details>
+    <details class="qa"><summary>When is the naive search slowest?</summary><p>When the pattern and the text contain many repeated characters and the mismatch is detected only at the end of the pattern (t = «aaaa…a», p = «aa…ab»): about (n − m + 1)·m comparisons.</p></details>
+    <details class="qa"><summary>What does the prefix function tell us? Calculate it for «abab».</summary><p>π[i] is the length of the longest proper prefix-suffix of p[0..i]. For «abab»: 0 0 1 2.</p></details>
+    <details class="qa"><summary>Why does KMP never go back in the text?</summary><p>On a mismatch, π tells us which part of the pattern has already matched; the pattern is shifted to π[q−1] and the comparison continues from the same character of the text.</p></details>
+    <details class="qa"><summary>How is the Horspool shift table built?</summary><p>For every character of the pattern except the last one, shift = m − 1 − (index of its last occurrence); for characters not in the pattern it is m.</p></details>
+    <details class="qa"><summary>How does whole-word search differ from substring search?</summary><p>There must be a word boundary on both sides of the place found. In practice the text is tokenized and the tokens are compared.</p></details>
+    <details class="qa"><summary>What is a convenient way to search for a phrase?</summary><p>The text and the phrase are tokenized and converted to lowercase; then the naive search or KMP is run over the token list. Extra spaces and punctuation marks automatically stop mattering.</p></details>
+    <details class="qa"><summary>What is a concordance (KWIC) and why is it needed in linguistics?</summary><p>A list showing every occurrence of a word with its left and right context. It is used to study word meanings, collocations and features of usage.</p></details>
+    <details class="qa"><summary>Why is checking a wildcard pattern a dynamic programming problem?</summary><p>The * character can match fragments of different lengths, and trying all the options may take exponential time. A DP table computes the result for each (i, j) pair once and answers in O(n·m) time.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Algorithms for plagiarism detection and text search in search engines</b> Write a program for your variant, compare the performance of at least 2 algorithms in terms of number (or time) of comparisons, and present the results as a table and brief summary.</p>
+  <p>Independent work topic from the course syllabus: <b>“Algorithms for plagiarism detection and text search in search engines”</b> (6 hours). Write a program for your variant, compare the efficiency of at least 2 algorithms by the number of comparisons (or by time), and present the results as a table and a short conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Find the total number of five-word phrases in two texts and calculate their plagiarism rate.",
    "Write down the Rabin-Carp algorithm and compare it to a simple search on 10,000 characters of text.",
@@ -1463,10 +1463,10 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The application fully meets the variant condition, passes tests</td><td>2</td></tr>
-    <tr><td>At least 2 algorithms have been compared, and the results are shown in the table.</td><td>1</td></tr>
-    <tr><td>Testing on authentic Uzbek texts (with references)</td><td>1</td></tr>
-    <tr><td>Algorithm description, complexity estimate and conclusion</td><td>1</td></tr>
+    <tr><td>The program fully meets the variant's requirements and passes the tests</td><td>2</td></tr>
+    <tr><td>At least 2 algorithms compared, with the results in a table</td><td>1</td></tr>
+    <tr><td>Testing on real Uzbek texts (with sources)</td><td>1</td></tr>
+    <tr><td>Description of the algorithm, complexity estimate and conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1474,12 +1474,12 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Naive search</b>Compares from the beginning at every shift; simple, but O(n·m) in the worst case.</div>
-    <div><b>π memory</b>The prefix-function remembers the iterations in the default itself and makes KMP O ((n + m).</div>
-    <div><b>Horseshoe Jump</b>The comparison and scroll table to the right gives you the least amount of comparisons in practice.</div>
-    <div><b>Compared Scale</b>Evaluate the algorithm with a calculator: time depends on the computer, number of comparisons depend on the algorithm.</div>
-    <div><b>The word token</b>Search for whole words and phrases on tokens; the algorithms don't change, alifbo does.</div>
-    <div><b>Joker = DP</b>* and ? defaults are checked in O(n·m) with a table .</div>
-    <div><b>KWIC</b>Concordance shows the word in context A basic tool of corpus linguistics.</div>
+    <div><b>π is memory</b>The prefix function remembers the repetitions within the pattern itself and makes KMP O(n + m).</div>
+    <div><b>Horspool jumps</b>Comparing from the right plus a shift table gives the fewest comparisons in practice.</div>
+    <div><b>Comparisons are the measure</b>Judge an algorithm with a counter: time depends on the computer, the number of comparisons on the algorithm.</div>
+    <div><b>A word is a token</b>Search for whole words and phrases over tokens; the algorithms stay the same, only the “alphabet” changes.</div>
+    <div><b>Wildcard = DP</b>Patterns with * and ? are checked with a table in O(n·m).</div>
+    <div><b>KWIC</b>A concordance shows a word in context — the main tool of corpus linguistics.</div>
   </div>
 </section>
 <section class="final" id="natija">

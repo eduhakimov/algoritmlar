@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "alg", "title": "使用正则表达式分析文本。提取词语、数字、日期和符号", "lead": "在第 14 讲中你学习了正则表达式和有限自动机的理论。今天我们<b>动手实践</b>：用一行模式从文本中“提取”单词、数字、日期、电话号码、邮箱和话题标签，编写一个解析银行短信的解析器，并逐步观察藏在 regex 里的<b>自动机</b>。", "duration": "2 个学时（80 分钟）", "goals": ["使用re模块的基本功能 （findall，finditer，search，fullmatch，sub，split） 进行文本分析", "您可以使用字符类，定量器，组和来创建一个默认值.", "您可以编写正则表达式来分离英语单词 （o， g， tutuq），数字，日期，电话和金额", "能够借助分组和 re.sub 把找到的数据统一为单一（规范）格式", "你可以画一个有边框的自动表达式，并逐步解释它是如何工作的."], "plan": ["使用正则表达式分析文本", "分离字，数字，日期和符号"], "file": "20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "alg", "title": "使用正则表达式分析文本。提取词语、数字、日期和符号", "lead": "在第 14 讲中你学习了正则表达式和有限自动机的理论。今天我们<b>动手实践</b>：用一行模式从文本中“提取”单词、数字、日期、电话号码、邮箱和话题标签，编写一个解析银行短信的解析器，并逐步观察藏在 regex 里的<b>自动机</b>。", "duration": "2 个学时（80 分钟）", "goals": ["用 re 模块的主要函数（findall、finditer、search、fullmatch、sub、split）分析文本", "利用字符类、量词、分组和锚点编写匹配模式", "编写正则表达式，提取乌兹别克语单词（含 o‘、g‘、隔音符号）、数字、日期、电话号码和金额", "借助分组和 re.sub 把找到的数据统一为单一（规范）格式", "画出与简单正则表达式对应的有限自动机，并逐步解释其运行过程"], "plan": ["利用正则表达式分析文本", "单词、数字、日期和符号的提取"], "file": "20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">20</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>使用re模块的基本功能 （findall，finditer，search，fullmatch，sub，split） 进行文本分析</li><li>您可以使用字符类，定量器，组和来创建一个默认值.</li><li>您可以编写正则表达式来分离英语单词 （o， g， tutuq），数字，日期，电话和金额</li><li>能够借助分组和 re.sub 把找到的数据统一为单一（规范）格式</li><li>你可以画一个有边框的自动表达式，并逐步解释它是如何工作的.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>使用正则表达式分析文本</li><li>分离字，数字，日期和符号</li></ol></div></div><div class="pyto"><p>写 Regex 的 3 步： <b>1)</b> 写下需要找到的34个例子; <b>2)</b> 写出23个不应该被发现的陷; <b>3)</b> 在每个步骤中使用 regex 字符串进行测试.</p></div></section>
-<div class="hook"><b class="q">如何在一秒钟内从1万个Telegram广告中找出所有电话号码？</b><p>广告的编写方式有很多种： +998 90 123 45 67， （91） 234-56-78， 93-555-44-33， 998971112233...如果你对每一个情况输入if-else，你会得到数百行代码.对于正则表达式 （regular expression， regex） 来说， 是一个字符串： <code>\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code>这不是"魔术"： Python是默认的 <b>有边的自动机</b>现在我们来看一下两种字符.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>用 re 模块的主要函数（findall、finditer、search、fullmatch、sub、split）分析文本</li><li>利用字符类、量词、分组和锚点编写匹配模式</li><li>编写正则表达式，提取乌兹别克语单词（含 o‘、g‘、隔音符号）、数字、日期、电话号码和金额</li><li>借助分组和 re.sub 把找到的数据统一为单一（规范）格式</li><li>画出与简单正则表达式对应的有限自动机，并逐步解释其运行过程</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>利用正则表达式分析文本</li><li>单词、数字、日期和符号的提取</li></ol></div></div><div class="pyto"><p>编写正则表达式的 3 个步骤：<b>1)</b> 写出 3–4 个应当匹配的例子；<b>2)</b> 写出 2–3 个不应匹配的“陷阱”；<b>3)</b> 逐段构造模式，每一步都在正则游戏厅中测试。</p></div></section>
+<div class="hook"><b class="q">如何在 1 秒内从 10 000 条 Telegram 广告中提取出所有电话号码？</b><p>这些广告的写法五花八门：“+998 90 123 45 67”“(91) 234-56-78”“93-555-44-33”“998971112233”……如果为每种情况写 if-else，代码会有几百行。而用正则表达式（regular expression，regex）只需一行：<code>\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code>。这并不是“魔法”：Python 把模式转换成<b>有限自动机</b>，逐个字符读取文本。今天我们两者都来看一看。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"正则表达式（regex）","d":"Satrlar to‘plamini tavsiflovchi andoza. <code>\\d{4}</code> — «ketma-ket 4 ta raqam»."},
    {"t":"Belgi sinfi","d":"Kvadrat qavsdagi to‘plam: <code>[aeiou]</code>, <code>[0-9]</code>, inkor: <code>[^0-9]</code>. Qisqa shakllar: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
@@ -671,19 +671,19 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="操作步骤" data-sub="实验室">
+<section class="sec" data-toc="操作步骤" data-sub="实验">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">🎯 实验目的</h4><p>在Python的 <code>re</code> 通过模块进行文本分析;开发和测试从乌兹别克语文中分辨单词，数字，日期，电话，金额和特殊符号的正则表达式;实践地看到正则表达式与边形自动机之间的关系.</p></div>
-    <div class="card"><h4 style="margin-top:0">🧰 设备与软件</h4><ul class="clean"><li>浏览器和此页面的 Python 编辑器 （<code>import re</code>)</li><li>在页面上使用 Regex 视觉卡和边框自动可视化器</li><li>可选： regex101.com （Python 模式）， VS Code</li><li>测试文本：公告，新闻，银行短信 （编造）</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">🎯 实验目的</h4><p>使用 Python 的 <code>re</code> 模块分析文本；编写并测试从乌兹别克语文本中提取单词、数字、日期、电话、金额和特殊符号的正则表达式；在实践中认识正则表达式与有限自动机的联系。</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 设备与软件</h4><ul class="clean"><li>浏览器和本页的 Python 编辑器（<code>import re</code>）</li><li>正则游戏厅和有限自动机可视化工具（在本页）</li><li>可选：regex101.com（Python 模式）、VS Code</li><li>测试文本：广告、新闻、银行短信（虚构）</li></ul></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">重复语法</div><p>查看表 20.1 并执行"连接"测试.</p></li>
-    <li><div class="st-title">在 Regex 架构中进行实验</div><p>运行每一个已有的字符 （单词，数字，日期，电话等） 并添加一个"陷"的例子来观察结果.</p></li>
-    <li><div class="st-title">自动监控</div><p>在数字识别机上，一步步地传递-12.5，2025，3.，12a.</p></li>
-    <li><div class="st-title">8个独立任务</div><p>在每一个测试中都通过了所有测试.</p></li>
-    <li><div class="st-title">Boss level 与报告</div><p>编写银行SMS解析器并以报告形式提交.</p></li>
+    <li><div class="st-title">复习语法</div><p>浏览表 20.1，完成“热身”测验。</p></li>
+    <li><div class="st-title">在正则游戏厅中做实验</div><p>运行每个现成的模式（单词、数字、日期、电话……），各加一个“陷阱”例子，观察结果。</p></li>
+    <li><div class="st-title">观察自动机</div><p>让数字识别自动机逐步处理字符串“-12,5”“2025”“3.”“12a”。</p></li>
+    <li><div class="st-title">8 道独立练习</div><p>每道题点 🧪 检查后都要通过全部测试。</p></li>
+    <li><div class="st-title">Boss level 与报告</div><p>编写一个银行短信解析器，并按报告格式提交。</p></li>
   </ol>
 </section>
 
@@ -692,28 +692,28 @@ code{color:var(--accent)}
   <div class="grid c2">
   <div class="table-wrap"><div class="cap">表 20.1 基本语法</div>
   <table><thead><tr><th>模板</th><th>含义</th></tr></thead><tbody>
-    <tr><td><code>.</code></td><td>除了新行之外的任何符号</td></tr>
-    <tr><td><code>\d</code> <code>\s</code> <code>\w</code></td><td>数字/空格 / 词符 （字母，数字， _）</td></tr>
-    <tr><td><code>[a-z‘’]</code> <code>[^,]</code></td><td>集合中的一个符号 / 不包含在集合中的任何符号</td></tr>
-    <tr><td><code>a* a+ a?</code></td><td>0+ / 1+ / 0 或1次</td></tr>
-    <tr><td><code>\d{2,4}</code></td><td>数字从 2 到 4</td></tr>
-    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;标题：&gt;…)</code></td><td>组 / 不保存的组 / 名为组</td></tr>
+    <tr><td><code>.</code></td><td>除换行符外的任意字符</td></tr>
+    <tr><td><code>\d</code> <code>\s</code> <code>\w</code></td><td>数字 / 空白字符 / 单词字符（字母、数字、_）</td></tr>
+    <tr><td><code>[a-z‘’]</code> <code>[^,]</code></td><td>集合中的一个字符 / 不在集合中的字符</td></tr>
+    <tr><td><code>a* a+ a?</code></td><td>0 次及以上 / 1 次及以上 / 0 或 1 次</td></tr>
+    <tr><td><code>\d{2,4}</code></td><td>2 到 4 个数字</td></tr>
+    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;标题：&gt;…)</code></td><td>分组 / 非捕获分组 / 命名分组</td></tr>
     <tr><td><code>a|b</code></td><td>a 或 b</td></tr>
-    <tr><td><code>^ $ \b</code></td><td>开始 / 结束 / 字边</td></tr>
-    <tr><td><code>\. \( \+</code></td><td>专用标记本身 （显示）</td></tr>
+    <tr><td><code>^ $ \b</code></td><td>开头 / 结尾 / 单词边界</td></tr>
+    <tr><td><code>\. \( \+</code></td><td>特殊字符本身（转义）</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">表 20.2 模块的函数</div>
+  <div class="table-wrap"><div class="cap">表 20.2 re 模块的函数</div>
   <table><thead><tr><th>函数</th><th>结果</th></tr></thead><tbody>
-    <tr><td><code>re.findall(p, s)</code></td><td>所有匹配的列表 （如果是组 ，则为  groups）</td></tr>
-    <tr><td><code>re.finditer(p, s)</code></td><td>匹配对象： <code>m.group()</code>, <code>m.start()</code></td></tr>
-    <tr><td><code>re.search(p, s)</code></td><td>第一个合适性或 <code>None</code></td></tr>
-    <tr><td><code>re.fullmatch(p, s)</code></td><td>整行是否符合默认值 （验证）</td></tr>
-    <tr><td><code>re.sub(p, r, s)</code></td><td>almashtirish; <code>r"\2.\1"</code> 在组中</td></tr>
-    <tr><td><code>re.split(p, s)</code></td><td>根据默认分类</td></tr>
-    <tr><td><code>re.compile(p, re.I)</code></td><td>一次编译标准; <code>re.I</code> 不关心注册表</td></tr>
+    <tr><td><code>re.findall(p, s)</code></td><td>所有匹配的列表（若有分组则返回分组）</td></tr>
+    <tr><td><code>re.finditer(p, s)</code></td><td>Match 对象：<code>m.group()</code>、<code>m.start()</code></td></tr>
+    <tr><td><code>re.search(p, s)</code></td><td>第一个匹配，或 <code>None</code></td></tr>
+    <tr><td><code>re.fullmatch(p, s)</code></td><td>整个字符串是否匹配模式（校验）</td></tr>
+    <tr><td><code>re.sub(p, r, s)</code></td><td>替换；<code>r"\2.\1"</code> 使用分组</td></tr>
+    <tr><td><code>re.split(p, s)</code></td><td>按模式分割</td></tr>
+    <tr><td><code>re.compile(p, re.I)</code></td><td>把模式“编译”一次；<code>re.I</code> 表示不区分大小写</td></tr>
   </tbody></table></div>
   </div>
-  <div class="callout warn"><b>总是要写一个"Raw String".</b> 在普通行中 <code>"\b"</code> 后方空间符号 <code>r"\b"</code> 在Raw字符串中，反向线是Python无法读取的，它会直接传输到regex.</div>
+  <div class="callout warn"><b>一定要写成 r"…"（原始字符串）！</b>在普通字符串中 <code>"\b"</code> 是“退格”字符，而 <code>r"\b"</code> 表示单词边界。在原始字符串中，反斜杠不会被 Python“吃掉”，而是原样传给正则表达式。</div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
   [{"s":"<code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> natijasi <code>['5', '12']</code>.","a":true,"e":"findall satrlar ro‘yxatini qaytaradi — sonlar emas! Kerak bo‘lsa, <code>int()</code> ga o‘giring."},
    {"s":"<code>.</code> belgisi andozada nuqtaning o‘zini bildiradi.","a":false,"e":"<code>.</code> — istalgan belgi. Nuqtaning o‘zi — <code>\\.</code>."},
@@ -723,12 +723,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="使用 Regex 进行分析" data-sub="主题 20.1">
-  <h2>使用正则表达式分析文本</h2>
-  <p class="lead-p">Regex 是一个文本查找语言. 我们先在游戏中尝试，然后将这些默认内容转移到Python.</p>
+<section class="sec" data-toc="用正则表达式分析文本" data-sub="主题 20.1">
+  <h2>利用正则表达式分析文本</h2>
+  <p class="lead-p">正则表达式是一种针对文本的“搜索语言”。我们先在游戏厅里动手试玩，然后把同样的模式搬到 Python 中。</p>
 
-  <h3>实验室工具： regex</h3>
-  <p>输入一个默认的模板. 匹配会在文本中立即显示为颜色，下面的图表将显示每个匹配的位置和组. 点击现有模板，然后尝试破它们.</p>
+  <h3>实验工具：正则游戏厅 🎯</h3>
+  <p>写下一个模式——匹配内容会立即在文本中以彩色高亮，下方表格显示每个匹配的位置和分组。先点一点现成的模式，然后把它们“改坏”做实验。</p>
   <div class="card" id="a20-rx">
     <style>
       #a20-rx .a20-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -746,27 +746,27 @@ code{color:var(--accent)}
       #a20-rx table{font:.82rem var(--f-mono)}
       #a20-rx .a20-note{font-size:.8rem;color:var(--muted);margin-top:6px}
     </style>
-    <p class="a20-h">雷杰克斯游戏机 · 高分</p>
-    <div class="a20-pat"><span>r"</span><input class="a20-p" type="text" spellcheck="false" aria-label="模板" value="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"><span>"</span><label style="white-space:nowrap;font-size:.85rem"><input class="a20-i" type="checkbox"> 时间：</label></div>
+    <p class="a20-h">正则游戏厅 · HIGH SCORE</p>
+    <div class="a20-pat"><span>r"</span><input class="a20-p" type="text" spellcheck="false" aria-label="模板" value="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"><span>"</span><label style="white-space:nowrap;font-size:.85rem"><input class="a20-i" type="checkbox"> re.I</label></div>
     <div class="a20-pr">
-      <button class="btn sm a20-b" type="button" data-p="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*">一个字 （乌兹别克语）</button>
-      <button class="btn sm a20-b" type="button" data-p="\w+">这是一个陷！</button>
+      <button class="btn sm a20-b" type="button" data-p="[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*">单词（乌兹别克语）</button>
+      <button class="btn sm a20-b" type="button" data-p="\w+">\w+（陷阱！）</button>
       <button class="btn sm a20-b" type="button" data-p="-?\d+(?:[.,]\d+)?">son</button>
       <button class="btn sm a20-b" type="button" data-p="\b(\d{2})\.(\d{2})\.(\d{4})\b">日期</button>
-      <button class="btn sm a20-b" type="button" data-p="(\d{4})-yil (\d{1,2})-(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)">文本日期</button>
+      <button class="btn sm a20-b" type="button" data-p="(\d{4})-yil (\d{1,2})-(yanvar|fevral|mart|aprel|may|iyun|iyul|avgust|sentabr|oktabr|noyabr|dekabr)">文字日期</button>
       <button class="btn sm a20-b" type="button" data-p="\b\d{1,2}:\d{2}\b">时间</button>
       <button class="btn sm a20-b" type="button" data-p="(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})">电话</button>
       <button class="btn sm a20-b" type="button" data-p="[\w.+-]+@[\w-]+(?:\.[\w-]+)+">email</button>
       <button class="btn sm a20-b" type="button" data-p="[#@][A-Za-z0-9_‘’]+">#hashtag / @mention</button>
       <button class="btn sm a20-b" type="button" data-p="(\d{1,3}(?: \d{3})+|\d+) ?so‘m">pul</button>
-      <button class="btn sm a20-b" type="button" data-p="<.+>">&lt;.+&gt; 贪的</button>
-      <button class="btn sm a20-b" type="button" data-p="<.+?>">&lt;.+?&gt; 一个</button>
+      <button class="btn sm a20-b" type="button" data-p="<.+>">&lt;.+&gt; 贪婪</button>
+      <button class="btn sm a20-b" type="button" data-p="<.+?>">&lt;.+?&gt; 惰性</button>
     </div>
     <textarea class="a20-t" spellcheck="false" aria-label="文本">O‘zbekiston kubogi finali 2025-yil 5-oktabrda Andijonda bo‘ladi. Chiptalar 25.09.2025 dan sotuvda, narxi 45 000 so‘m (VIP — 120 000 so‘m). Ma’lumot: +998 90 123 45 67, (74) 223-45-67, info@futbol.uz. Boshlanishi 18:30. Harorat -3,5 daraja. #FutbolUz @andijon_news <b>muhim</b> <i>e’lon</i></textarea>
     <div class="a20-view"></div>
     <div class="a20-st"></div>
-    <div class="a20-tw"><table><thead><tr><th>#</th><th>匹配</th><th>start</th><th>分组</th></tr></thead><tbody></tbody></table></div>
-    <p class="a20-note">注意： JavaScript 在浏览器中的 regex 引擎中运行. 这里几乎所有的默认内容都在 Python 中运行; 不同的是 JS <code>\w</code> 只有拉丁字母，而Python中的所有Unicode字符 （西里尔， ʻ...）;在JS中有一个名为 <code>(?&lt;标题：&gt;…)</code>在 Python 中 <code>(?P&lt;标题：&gt;…)</code> （后面可以接受两者）.</p>
+    <div class="a20-tw"><table><thead><tr><th>#</th><th>匹配</th><th>start</th><th>guruhlar</th></tr></thead><tbody></tbody></table></div>
+    <p class="a20-note">注意：游戏厅运行在浏览器的 JavaScript 正则引擎上。这里的模式几乎都能在 Python 中同样使用；区别在于：JS 中的 <code>\w</code> 只包括拉丁字母，而 Python 中包括所有 Unicode 字母（西里尔字母、ʻ……）；命名分组在 JS 中写作 <code>(?&lt;nom&gt;…)</code>，在 Python 中写作 <code>(?P&lt;nom&gt;…)</code>（游戏厅两种都接受）。</p>
   </div>
   <script>
   (function(){
@@ -790,16 +790,16 @@ code{color:var(--accent)}
     pI.addEventListener('input',run); tI.addEventListener('input',run); iI.addEventListener('change',run); run();
   })();
   </script>
-  <div class="callout tip"><b>在后台尝试：</b> 1） \w+ （陷！）  乌兹别克斯坦是如何分成的？ 2） 数从2025年的中取代了什么，为什么不是年呢？ 3）&lt;.+&gt;和&lt;.+?&gt;找出的区别. 4） 在默认字符中 <code>[A-Za-z]</code> 时间： <code>[A-Za-z0-9]</code> 是什么改变了？</div>
+  <div class="callout tip"><b>在游戏厅里试一试：</b>1)“\w+（陷阱！）”——“O‘zbekiston”是怎样被切分的？2)“数字”模式从“2025-yil”中取出了什么？为什么不包括“-yil”？3)找出“&lt;.+&gt;”和“&lt;.+?&gt;”的区别。4)把“单词”模式中的 <code>[A-Za-z]</code> 改成 <code>[A-Za-z0-9]</code>——有什么变化？</div>
 
-  <h3>标题： 一 ，乌兹别克语单词的格式</h3>
-  <p><b>条件：</b> 在文本中分辨出所有单词. 字是拉丁文字的序列;它可能包含一个副词 （o，g，tuq） 或缺陷，但只有在字母之间.</p>
+  <h3>示例任务 1：乌兹别克语单词模式</h3>
+  <p><b>要求：</b>提取文本中的所有单词。单词是由拉丁字母组成的序列；其中可以含撇号（o‘、g‘、分隔符号）或连字符，但只能位于字母之间。</p>
   <ol class="steps">
-    <li><div class="st-title">基础：字母块</div><p><code>[A-Za-z]+</code> 至少一个字母.</p></li>
-    <li><div class="st-title">更多的分片</div><p><code>(?:[-'‘’ʻʼ`][A-Za-z]+)*</code> 标签 + 字母块 0 或更多次. 因此， 男孩 = O + ʻg + ʻil， 蓝红 = blue + ʻk + -red.</p></li>
-    <li><div class="st-title">为什么是 （） ？</div><p>如果简单括号 <code>( )</code> 如果我们使用 findall <b>仅限于组</b> 它们会返回. <code>(?: )</code> 分组，但不要存储.</p></li>
+    <li><div class="st-title">基础：字母块</div><p><code>[A-Za-z]+</code>——至少一个字母。</p></li>
+    <li><div class="st-title">附加部分</div><p><code>(?:[-'‘’ʻʼ`][A-Za-z]+)*</code>——“分隔符 + 字母”块出现 0 次或多次。因此“O‘g‘il” = O + ‘g + ‘il，“ko‘k-qizil” = ko + ‘k + -qizil。</p></li>
+    <li><div class="st-title">为什么用 (?: …)？</div><p>如果用普通括号 <code>( )</code>，findall 会<b>只返回分组内容</b>。<code>(?: )</code> 表示只分组、不捕获。</p></li>
   </ol>
-  <div class="w-py" id="py-1" data-title="示例 1： 分离单词" data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!" data-trace data-desc="将默认更换为\w+并比较结果.">
+  <div class="w-py" id="py-1" data-title="示例 1：提取单词" data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!" data-trace data-desc="把模式换成 \w+，对比结果。">
   <script type="text/plain" class="kod">
 import re
 SOZ = r"[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*"
@@ -810,9 +810,9 @@ print("Soni:", len(sozlar))
 print("\\w+ bilan:", re.findall(r"\w+", matn))
   </script></div>
 
-  <h3>标范任务 2 号</h3>
-  <p>在实验室18中，我们用循环规范了这些字母. <b>一个组</b> 记住字母o/g， <code>\1</code> 我们可以将这些空格连接成一个.</p>
-  <div class="w-py" id="py-2" data-title="样本 2： 使用regex进行正常化" data-stdin="O'zbekiston   ma'naviyati,  g`alaba  va  oʻsish" data-trace data-desc="删除第3步 （框） 试看，结果会如何变化？">
+  <h3>示例任务 2：用 re.sub 做归一化</h3>
+  <p>在实验课 18 中，我们用循环对撇号做了归一化。用正则表达式只需两行：<b>分组</b>“记住”字母 o/g，<code>\1</code> 再把它放回去。另外，我们把连续的空格合并成一个。</p>
+  <div class="w-py" id="py-2" data-title="示例 2：用正则表达式归一化" data-stdin="O'zbekiston   ma'naviyati,  g`alaba  va  oʻsish" data-trace data-desc="试着去掉第三步（分隔符号）——结果会出什么问题？">
   <script type="text/plain" class="kod">
 import re
 s = input()
@@ -822,9 +822,9 @@ s = re.sub(r"\s+", " ", s).strip()              # bo‘sh joylar
 print(s)
   </script></div>
 
-  <h3>样本任务3 . 组和调查员</h3>
-  <p>群体是雷杰克斯的强项：默认不仅能找到，而且还可以显示被发现的片段. <b>面积为</b> 命名组可以使代码可读： <code>m["kun"]</code>.</p>
-  <div class="w-py" id="py-3" data-title="模式 3： 将日期划分为字段" data-stdin="Imtihonlar 12.01.2026 dan 25.01.2026 gacha, qayta topshirish 05.02.2026." data-trace data-desc="每个日期都有一个天，一个月，一年和位置.">
+  <h3>示例任务 3：分组与 finditer</h3>
+  <p>分组是正则表达式最强大的功能：模式不仅能“找到”内容，还能把找到的片段拆分成<b>字段</b>。命名分组让代码更易读：<code>m["kun"]</code>。</p>
+  <div class="w-py" id="py-3" data-title="示例 3：把日期拆分成字段" data-stdin="Imtihonlar 12.01.2026 dan 25.01.2026 gacha, qayta topshirish 05.02.2026." data-trace data-desc="对每个日期输出日、月、年和位置。">
   <script type="text/plain" class="kod">
 import re
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -835,8 +835,8 @@ for m in SANA.finditer(input()):
     print(f"{m.start():>3}: {int(m['kun'])}-{oy_nomi}, {m['yil']}-yil")
   </script></div>
 
-  <h3>机器人：雷杰克斯里面有什么？</h3>
-  <p>克莱因定理说，每一个正则表达式都会有一个有边缘的自动函数来识别它. <code>[-+]?\d+([.,]\d+)?</code> （标记，任意小数） 默认的自动化.输入行并按符号走：自动化将在每个符号上进行一次转换. 当行结束时 <b>接收人</b> 在双线状态下，是默认的.</p>
+  <h3>有限自动机：正则表达式“内部”是什么？</h3>
+  <p>根据 Kleene 定理，每个正则表达式都对应一个能识别它的有限自动机。下面是模式 <code>[-+]?\d+([.,]\d+)?</code>（可带符号、小数部分可选的数）对应的自动机。输入一个字符串并逐字符前进：自动机每读一个字符做一次状态转移。如果字符串读完时它处于<b>接受</b>状态（双线圈），则该字符串匹配模式。</p>
   <div class="card" id="a20-fa">
     <style>
       #a20-fa .a20-h{font-family:'Press Start 2P',monospace;font-size:.68rem;color:var(--accent);margin:0 0 12px;line-height:1.6}
@@ -856,10 +856,10 @@ for m in SANA.finditer(input()):
       #a20-fa .a20-log{margin-top:10px;padding:10px 12px;border-radius:6px;background:var(--surface-2);font:.86rem var(--f-mono);min-height:2.4em;white-space:pre-wrap}
       #a20-fa .a20-v{font:700 .78rem 'Press Start 2P',monospace;margin-top:8px;line-height:1.6;text-align:center}
     </style>
-    <p class="a20-h">有限制的AUTO · [-+]？\d+（[.，]\d+）？</p>
+    <p class="a20-h">有限自动机 · [-+]?\d+([.,]\d+)?</p>
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <input type="text" value="-12,5" spellcheck="false" aria-label="字符串">
-      <button class="btn sm primary a20-s" type="button">▶ 标记</button>
+      <button class="btn sm primary a20-s" type="button">▶ 字符</button>
       <button class="btn sm a20-a" type="button">⏩ Avto</button>
       <button class="btn sm a20-r" type="button">↺ 重来</button>
       <button class="btn sm a20-q" type="button" data-v="2025">2025</button>
@@ -868,7 +868,7 @@ for m in SANA.finditer(input()):
       <button class="btn sm a20-q" type="button" data-v="12a">12a 条款</button>
       <button class="btn sm a20-q" type="button" data-v="-">-</button>
     </div>
-    <svg viewBox="0 0 560 185" role="img" aria-label="有数识别边框的自动机">
+    <svg viewBox="0 0 560 185" role="img" aria-label="识别数字的有限自动机">
       <defs><marker id="a20-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--text-2)"></path></marker></defs>
       <path class="ed" id="a20-es" d="M8,110 L34,110" marker-end="url(#a20-ar)"></path>
       <path class="ed" id="a20-e01" d="M79,96 L144,59" marker-end="url(#a20-ar)"></path>
@@ -888,7 +888,7 @@ for m in SANA.finditer(input()):
     </svg>
     <div class="a20-tape"></div>
     <div class="a20-v"></div>
-    <div class="a20-log">q0 初始状态. q2 和 q4 接收状态.</div>
+    <div class="a20-log">q0 是初始状态。q2 和 q4 是接受状态。</div>
   </div>
   <script>
   (function(){
@@ -924,7 +924,7 @@ for m in SANA.finditer(input()):
     inp.addEventListener('input',reset); reset();
   })();
   </script>
-  <div class="w-py" id="py-4" data-title="在Python中自动编写" data-stdin="-12,5" data-trace data-desc="这就是上面的自动化器：一个转换字典 + 一个循环.请将结果与re.fullmatch进行比较.">
+  <div class="w-py" id="py-4" data-title="用 Python 编写自动机" data-stdin="-12,5" data-trace data-desc="这就是上面那个自动机：一个转移字典 + 一个循环。把结果与 re.fullmatch 对比。">
   <script type="text/plain" class="kod">
 import re
 
@@ -960,31 +960,31 @@ print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "M
   </script></div>
 </section>
 
-<section class="sec" data-toc="字，数字和日期" data-sub="第202课题">
-  <h2>分离字，数字，日期和符号</h2>
-  <p class="lead-p">从文本中分离"名义单位"是计算机语言学的经典问题 （英语 <i>named 实体识别</i> 下面的图表是您的"文件库".</p>
-  <div class="table-wrap"><div class="cap">表20.3 . 准备好的Ozbek文本标准</div>
-  <table><thead><tr><th>是什么</th><th>模板</th><th>找到</th><th>陷 （不应该被发现）</th></tr></thead><tbody>
-    <tr><td>一个字</td><td><code>[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*</code></td><td>乌兹别克语，意义上的蓝红色</td><td>边缘副词</td></tr>
+<section class="sec" data-toc="单词、数字、日期" data-sub="主题 20.2">
+  <h2>单词、数字、日期和符号的提取</h2>
+  <p class="lead-p">从文本中提取“命名实体”是计算语言学的经典任务（即英语所说的 <i>named entity recognition</i> 最简单的、基于规则的形式）。下表就是你的“模式库”。</p>
+  <div class="table-wrap"><div class="cap">表 20.3 适用于乌兹别克语文本的现成模式</div>
+  <table><thead><tr><th>内容</th><th>模板</th><th>可匹配</th><th>陷阱（不应匹配）</th></tr></thead><tbody>
+    <tr><td>单词</td><td><code>[A-Za-z]+(?:[-'‘’ʻʼ`][A-Za-z]+)*</code></td><td>o‘zbek、ma’no、ko‘k-qizil</td><td>位于边缘的引号 ‘</td></tr>
     <tr><td>整数</td><td><code>-?\d+</code></td><td>2025, -3</td><td>—</td></tr>
-    <tr><td>十位数</td><td><code>-?\d+(?:[.,]\d+)?</code></td><td>3.5, -12,5</td><td>1，2，3 （垂直+空格）</td></tr>
-    <tr><td>数以千分数为单位</td><td><code>\d{1,3}(?: \d{3})+</code></td><td>1 250 000</td><td>2个 350</td></tr>
-    <tr><td>日期 （数字）</td><td><code>\b\d{2}\.\d{2}\.\d{4}\b</code></td><td>25.09.2025</td><td>3.14159</td></tr>
-    <tr><td>日期 （文本）</td><td><code>(\d{4})-yil (\d{1,2})-(yanvar|…|dekabr)</code></td><td>2025年10月5日 通过</td><td>5年级</td></tr>
+    <tr><td>小数</td><td><code>-?\d+(?:[.,]\d+)?</code></td><td>3.5, -12,5</td><td>“1, 2, 3”（逗号 + 空格）</td></tr>
+    <tr><td>带千位分隔的数</td><td><code>\d{1,3}(?: \d{3})+</code></td><td>1 250 000</td><td>“2 ta 350”</td></tr>
+    <tr><td>日期（数字形式）</td><td><code>\b\d{2}\.\d{2}\.\d{4}\b</code></td><td>25.09.2025</td><td>3.14159</td></tr>
+    <tr><td>日期（文字形式）</td><td><code>(\d{4})-yil (\d{1,2})-(yanvar|…|dekabr)</code></td><td>2025-yil 5-oktabrda</td><td>“5-sinf”</td></tr>
     <tr><td>时间</td><td><code>\b([01]?\d|2[0-3]):[0-5]\d\b</code></td><td>18:30, 9:05</td><td>25:70</td></tr>
     <tr><td>电话</td><td><code>(?:\+?998[\s-]?)?\(?(\d{2})\)?[\s-]?(\d{3})[\s-]?(\d{2})[\s-]?(\d{2})</code></td><td>+998 90 123 45 67, (91) 234-56-78</td><td>—</td></tr>
-    <tr><td>电子邮件</td><td><code>[\w.+-]+@[\w-]+(?:\.[\w-]+)+</code></td><td>您可以在： info@adu.uz</td><td>@安迪乔恩</td></tr>
-    <tr><td>标签 / 提及</td><td><code>#\w+</code> / <code>@\w+</code></td><td>#FutbolUz, @adu_uz</td><td>在email中 @</td></tr>
+    <tr><td>电子邮件</td><td><code>[\w.+-]+@[\w-]+(?:\.[\w-]+)+</code></td><td>info@adu.uz</td><td>“@andijon”</td></tr>
+    <tr><td>话题标签 / 提及</td><td><code>#\w+</code> / <code>@\w+</code></td><td>#FutbolUz, @adu_uz</td><td>电子邮件地址中的 @</td></tr>
   </tbody></table></div>
-  <div class="callout note"><b>乌兹别克语的细节.</b> 1） 在数值中作为分母 <b>一个</b> 在编程中，一个点. 2） 大数被用空格分组 （1 ，250，000 索米）. 3） 数据通常是 <b>其他</b> 10月5日，到2025年 <code>\b</code> 4） 序列数以缺点表示：5年级，2课程这不是日期！</div>
+  <div class="callout note"><b>乌兹别克语的特殊之处。</b>1) 小数分隔符常写成<b>逗号</b>（3,5 kg），而编程中用小数点。2) 大数用空格分组（1 250 000 so‘m）。3) 日期常带<b>词缀</b>：“5-oktabrda”“2025-yilgacha”——因此模式中不要用 <code>\b</code> 硬性限定词尾。4) 序数词用连字符书写：“5-sinf”“2-kurs”——它们不是日期！</div>
 
-  <h3>范例任务 4. 小小的NER： 一个文本中的全部</h3>
+  <h3>示例任务 4：迷你“NER”——从一段文本中提取全部内容</h3>
   <ol class="steps">
-    <li><div class="st-title">标准字典</div><p>每种类型的名称和默认值： <code>{"SANA": r"…", "VAQT": r"…", …}</code>. 顺序是重要的：首先是大结构 （电话，日期），然后是小结构 （数字）.</p></li>
-    <li><div class="st-title">染找到的</div><p>查找位置以避免重复取出同一片段 <code>re.sub</code> 换成一个空格 （保存长度）.</p></li>
-    <li><div class="st-title">按位置进行排序</div><p>为了让结果按照文本的顺序 <code>(start, tur, qiymat)</code> 让我们来看一下它们的表格.</p></li>
+    <li><div class="st-title">模式字典</div><p>每种类型对应一个名称和模式：<code>{"SANA": r"…", "VAQT": r"…", …}</code>。顺序很重要：先处理“大”结构（电话、日期），再处理“小”结构（数字）。</p></li>
+    <li><div class="st-title">“涂掉”已找到的内容</div><p>为了避免同一片段被提取两次，用 <code>re.sub</code> 把找到的位置替换为空格（长度保持不变）。</p></li>
+    <li><div class="st-title">按位置排序</div><p>为了按在文本中出现的顺序输出结果，对 <code>(start, tur, qiymat)</code> 元组进行排序。</p></li>
   </ol>
-  <div class="w-py" id="py-5" data-title="样本 4： 名称单位" data-stdin="Final 25.09.2025 kuni 18:30 da. Chipta 45 000 so‘m, tel: +998 90 123 45 67, info@futbol.uz #FutbolUz" data-trace data-desc="添加新的单位并观察结果.">
+  <div class="w-py" id="py-5" data-title="示例 4：命名实体" data-stdin="Final 25.09.2025 kuni 18:30 da. Chipta 45 000 so‘m, tel: +998 90 123 45 67, info@futbol.uz #FutbolUz" data-trace data-desc="在文本中加入新的实体，观察结果。">
   <script type="text/plain" class="kod">
 import re
 ANDOZA = [
@@ -1010,9 +1010,9 @@ for start, tur, qiymat in sorted(topilgan):
 
 <section class="sec" data-toc="自主任务" data-sub="实践">
   <h2>自主任务</h2>
-  <p class="lead-p">总共有8个任务. <code>import re</code> 我建议你先在Arcade中测试每个组件，然后将其迁移到Python.</p>
+  <p class="lead-p">共 8 道题。全部使用 <code>import re</code>。建议先在游戏厅里测试每个模式，再搬到 Python 中。</p>
 
-  <div class="w-py" id="py-6" data-title="1. 数和总和" data-desc="求出文本中所有整数 （包括负数：-5）.两个行： 数字： ... （含空格;如果没有数字，则是空格） 和  结尾： C" data-stdin="2025-yilda 12 ta guruh, harorat -5 daraja">
+  <div class="w-py" id="py-6" data-title="1. 数字及其总和" data-desc="找出文本中的所有整数（包括负数，如“-5”）。输出两行：“Sonlar: …”（用空格分隔；没有数字则为空）和“Yig‘indi: S”。" data-stdin="2025-yilda 12 ta guruh, harorat -5 daraja">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1026,7 +1026,7 @@ print("Sonlar:", " ".join(str(x) for x in sonlar))
 print("Yig‘indi:", sum(sonlar))
   </script></div>
 
-  <div class="w-py" id="py-7" data-title="2 ， 将日期转换为ISO格式" data-desc="将文本中的所有 kk.oo.yyyy日期替换为 yy-oo-kk （ISO 8601） 格式，保持其余的文字不变. 使用 re.sub 和 groups" data-stdin="Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.">
+  <div class="w-py" id="py-7" data-title="2. 把日期转换为 ISO 格式" data-desc="把文本中所有“kk.oo.yyyy”日期替换为“yyyy-oo-kk”（ISO 8601）形式，其余文本保持不变。请使用 re.sub 和分组。" data-stdin="Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1038,7 +1038,7 @@ matn = input()
 print(re.sub(r"\b(\d{2})\.(\d{2})\.(\d{4})\b", r"\3-\2-\1", matn))
   </script></div>
 
-  <div class="w-py" id="py-8" data-title="3 ， 电话号码的规范化" data-desc="在文本中找到乌兹别克斯坦的电话号码 （带或不带998;空格，斜体，括号），并将每个数字单独排列成+998XXXXXXX. 如果没有数字，则  数字未找到" data-stdin="Murojaat: +998 90 123 45 67 yoki (91) 234-56-78.">
+  <div class="w-py" id="py-8" data-title="3. 电话号码归一化" data-desc="找出文本中的乌兹别克斯坦电话号码（带或不带 +998；可含空格、连字符、括号），每个号码单独一行，按“+998XXXXXXXXX”的形式输出。若没有号码，则输出“Raqam topilmadi”。" data-stdin="Murojaat: +998 90 123 45 67 yoki (91) 234-56-78.">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1052,7 +1052,7 @@ raqamlar = ["+998" + "".join(g) for g in re.findall(TEL, matn)]
 print("\n".join(raqamlar) if raqamlar else "Raqam topilmadi")
   </script></div>
 
-  <div class="w-py" id="py-9" data-title="4. 电子邮件和标签" data-desc="在文本之前，列出所有电子邮件地址 （Email： ...），然后在单独的行中列出所有标签 （Hashtag： ...）. 标签可以包含字母，数字或 _. 不是电子邮件中的 @ mention！" data-stdin="Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025">
+  <div class="w-py" id="py-9" data-title="4. 电子邮件与话题标签" data-desc="从文本中先输出所有电子邮件地址（“Email: …”），再输出所有话题标签（“Hashtag: …”），分行显示。话题标签中可以含字母、数字和 _。电子邮件地址里的 @ 不是提及！" data-stdin="Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1067,7 +1067,7 @@ for h in re.findall(r"#\w+", matn):
     print("Hashtag:", h)
   </script></div>
 
-  <div class="w-py" id="py-10" data-title="5. 乌兹别克语词汇：雷格斯代币" data-desc="只要把单词分开，两个行： 数： n和字. 数字不是一个词." data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!">
+  <div class="w-py" id="py-10" data-title="5. 乌兹别克语单词：正则分词器" data-desc="只提取单词（拉丁字母，内部可含撇号或连字符）。输出两行：“Soni: n”和用“ | ”连接的单词。数字不算单词。" data-stdin="O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1081,7 +1081,7 @@ print("Soni:", len(sozlar))
 print(" | ".join(sozlar))
   </script></div>
 
-  <div class="w-py" id="py-11" data-title="6 ， 货币额度" data-desc="求出文中所有...元的总和 （数字可能被空格分组：1 25万元;数字与元之间也可能没有空格）. 总数：S元." data-stdin="Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m">
+  <div class="w-py" id="py-11" data-title="6. 金额" data-desc="找出文本中所有“… so‘m”金额（数字可能用空格分组，如“1 250 000 so‘m”；数字和“so‘m”之间也可能没有空格）。输出“Jami: S so‘m”。" data-stdin="Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1094,7 +1094,7 @@ summalar = re.findall(r"(\d{1,3}(?: \d{3})+|\d+) ?so‘m", matn)
 print("Jami:", sum(int(s.replace(" ", "")) for s in summalar), "so‘m")
   </script></div>
 
-  <div class="w-py" id="py-12" data-title="7 ， 文本日期" data-desc="找到 2025 年 9 月 5 日的日期 （月份名后可以加上： 9 月 5 日） 并将每一天以 05.09.2025 的形式排在单独的一行中. 如果没有，则输出" data-stdin="Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.">
+  <div class="w-py" id="py-12" data-title="7. 文字日期" data-desc="找出形如“2025-yil 5-sentabr”的日期（月份名称后可能带词缀，如“5-sentabrda”），每个日期单独一行，按“05.09.2025”的形式输出。若没有找到，则输出“Sana yo‘q”。" data-stdin="Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.">
   <script type="text/plain" class="kod">
 import re
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -1115,7 +1115,7 @@ if not topildi:
     print("Sana yo‘q")
   </script></div>
 
-  <div class="w-py" id="py-13" data-title="8. 检查车辆号码" data-desc="输入国家号码. 01 A 123 BC （2位数，字母，3位数，2位数）  个人， 01 123 ABC （2位数，3位数，3位数）  法人，另一个是 不正确的. 字母仅使用大写拉丁字母. 使用re.fullmatch." data-stdin="60 A 777 AA">
+  <div class="w-py" id="py-13" data-title="8. 校验车牌号" data-desc="输入一个车牌号。“01 A 123 BC”格式（2 位数字、1 个字母、3 位数字、2 个字母）输出“Jismoniy shaxs”，“01 123 ABC”格式（2 位数字、3 位数字、3 个字母）输出“Yuridik shaxs”，其他情况输出“Noto‘g‘ri”。字母只能是大写拉丁字母。请使用 re.fullmatch。" data-stdin="60 A 777 AA">
   <script type="text/plain" class="kod">
 import re
 raqam = input()
@@ -1136,15 +1136,15 @@ else:
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>"\d+"</code> 没有字符串</td><td>这通常是有效的，但 <code>"\b"</code> 这会导致语音故障 （SyntaxWarning）</td><td>总是 <code>r"…"</code></td></tr>
-    <tr><td>不显示点： <code>\d{2}.\d{2}</code></td><td>12-05，12a05也会成为日期</td><td><code>\d{2}\.\d{2}</code></td></tr>
-    <tr><td>在findall中不需要组</td><td>仅返回组而不是整个匹配</td><td><code>(?:…)</code></td></tr>
-    <tr><td><code>re.search</code> 通过</td><td>abc12345也可以转换为5位数</td><td><code>re.fullmatch</code></td></tr>
-    <tr><td><code>m.group()</code> 在None上调用</td><td><code>AttributeError: 'NoneType'…</code></td><td>在此之前 <code>if m:</code></td></tr>
-    <tr><td><code>.+</code> 获取与内在的</td><td>贪会夺走第一界和最后一界之间的一切</td><td><code>.+?</code> 或根据 <code>[^&gt;]+</code></td></tr>
-    <tr><td><code>\w</code> 标签： 中共</td><td>在o，g中，是单词的分数</td><td>在默认中精确添加位</td></tr>
+    <tr><td>不用原始字符串写 <code>"\d+"</code></td><td>常常能用，但遇到 <code>"\b"</code> 会悄悄出错（SyntaxWarning）</td><td>始终使用 <code>r"…"</code></td></tr>
+    <tr><td>没有转义点号：<code>\d{2}.\d{2}</code></td><td>“12-05”“12a05”也会被当成日期</td><td><code>\d{2}\.\d{2}</code></td></tr>
+    <tr><td>findall 中多余的分组</td><td>返回的只是分组，而不是整个匹配</td><td><code>(?:…)</code></td></tr>
+    <tr><td>用 <code>re.search</code> 做校验</td><td>“abc12345”也会被当作“5 位数”通过</td><td><code>re.fullmatch</code></td></tr>
+    <tr><td>在 None 上调用 <code>m.group()</code></td><td><code>AttributeError: 'NoneType'…</code></td><td>先判断 <code>if m:</code></td></tr>
+    <tr><td>用 <code>.+</code> 提取“两者之间”的内容</td><td>由于贪婪匹配，会取走第一个和最后一个边界之间的全部内容</td><td><code>.+?</code> 或 <code>[^&gt;]+</code></td></tr>
+    <tr><td>用 <code>\w</code> 匹配乌兹别克语单词</td><td>单词会在 o‘、g‘ 的 ‘ 处断开</td><td>在模式中明确加入撇号</td></tr>
   </tbody></table></div>
-  <div class="w-py" id="py-14" data-bug data-title="时间和日期：" data-desc="程序应该在文本中分离时间 （SS：DD） 和日期 （yyyy.yyyy），并以&quot;时间： ...和&quot;日期： ...&quot;的顺序排列出来.找到4个错误." data-stdin="Uchrashuv 12.05.2025 kuni 14:30 da, 9:05 da emas.">
+  <div class="w-py" id="py-14" data-bug data-title="捉 Bug 🐞：时间与日期" data-desc="程序应从文本中提取时间（SS:DD）和日期（kk.oo.yyyy），并按找到的顺序输出“Vaqt: …”和“Sana: …”行。请找出 4 个错误。" data-stdin="Uchrashuv 12.05.2025 kuni 14:30 da, 9:05 da emas.">
   <script type="text/plain" class="kod">
 import re
 matn = input()
@@ -1172,10 +1172,10 @@ if m:
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 银行SMS解析器</h3>
-    <p>金融应用程序试图从用户的银行短信中创建自动支付表. 它会输入一系列短信 （格式是虚构的，但类似于真实的）：</p>
-    <pre class="code">卡 *4417：15.11.2025 14：32 购买 125 000.00 乌兹别克斯坦元， KORZINKA ANDIJON. 余额： 1 234 567.89 乌兹别克共和国元</pre>
-    <p>让程序输出 7 行： <span class="xp">+ 70 个XP</span></p>
+    <h3>Boss 关卡：银行短信解析器 💳</h3>
+    <p>一款理财应用想根据用户的银行短信自动生成支出表。输入一行短信（格式是虚构的，但与真实短信相似）：</p>
+    <pre class="code">Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS</pre>
+    <p>程序应输出 7 行：<span class="xp">+70 XP</span></p>
     <pre class="code">Karta: *4417
 Sana: 2025-11-15
 Vaqt: 14:32
@@ -1184,8 +1184,8 @@ Summa: 125000.00
 Joy: KORZINKA ANDIJON
 Balans: 1234567.89</pre>
     <p>规则：去掉金额和余额中的空格；地点是 «UZS, » 之后到句点之前的内容；如果没有地点（例如 «To‘ldirish» 操作），则输出 «Joy: —»。操作类型是时间与金额之间的单词。如果短信不符合格式，只输出 «Format noma’lum»。</p>
-    <p><b>建议：</b> 多个小字母 ，而不是一个大字母 <code>re.search</code> 首先，请检查是否存在"格式不明"：如果没有找到日期-时间-行为-总和的部分，则可以输出.</p>
-    <div class="w-py" id="py-15" data-title="银行SMS解析器" data-stdin="Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS" data-rows="16">
+    <p><b>提示：</b>不要写一个大模式，而是写几个小的 <code>re.search</code>，每个都使用命名分组。先检查“Format noma’lum”的情况：如果找不到日期-时间-操作-金额部分，就退出。</p>
+    <div class="w-py" id="py-15" data-title="银行短信解析器" data-stdin="Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS" data-rows="16">
     <script type="text/plain" class="kod">
 import re
 sms = input()
@@ -1215,18 +1215,18 @@ else:
 <section class="sec" data-toc="报告格式" data-sub="提交">
   <h2>实验报告</h2>
   <ul class="checklist">
-    <li data-pts="10">标题，工作目的，根据表 20.120.2 的简短理论部分</li>
-    <li data-pts="15">Regex 架构实验： 4 个问题的答案和截图</li>
-    <li data-pts="15">数字识别机： 5 个行 （q0 → ...） 的状态序列表</li>
-    <li data-pts="30">8个独立任务的代码和结果截图</li>
-    <li data-pts="20">Boss level：银行SMS解析器 + 另外2个你自己想的SMS格式</li>
-    <li data-pts="10">总结：当 regex 是方便的，而简单代码 （或代币） 更好时</li>
+    <li data-pts="10">封面、实验目的、基于表 20.1–20.2 的简短理论部分</li>
+    <li data-pts="15">正则游戏厅实验：4 个问题的答案及截图</li>
+    <li data-pts="15">数字识别自动机：5 个字符串的状态序列表（q0 → …）</li>
+    <li data-pts="30">8 道独立练习的代码及 🧪 结果截图</li>
+    <li data-pts="20">Boss 关卡：银行短信解析器 + 你自己设计的另外 2 种短信格式</li>
+    <li data-pts="10">结论：什么时候用正则表达式方便，什么时候普通代码（或分词器）更好</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"Qaysi andoza «25.09.2025» ga mos, lekin «25-09-2025» ga mos emas?","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"Ekranlangan nuqta faqat nuqtaga mos; ekranlanmagan . esa defisga ham mos keladi."},
    {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"如果只有一个组，findall将返回该组的列表值."},
    {"q":"哪个函数可以检查用户输入的邮箱编号是正确的6位数字？","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"返回True （1234567或170100a）， 即使搜索和匹配对应了该行的一部分."},
@@ -1238,20 +1238,20 @@ else:
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是正则表达式，它在文字处理中起到哪些作用？</summary><p>定义一组行的默认值. 它用于搜索，查找，分类，替换，分割和完整匹配.</p></details>
-    <details class="qa"><summary><code>*</code>, <code>+</code>, <code>?</code> 和第 <code>{n,m}</code> 它们的定量有什么不同？</summary><p>*  0 或以上， +  1 或以上， ？  0 或 1， {n，m}  n 到 m 次.</p></details>
-    <details class="qa"><summary>贪和惰的量化者有什么不同？</summary><p>贪的 （.+） 会得到尽可能多的符号，而惰的 （+.？） 会获得尽可能少的符号.&lt;b&gt;在&lt;/b 在&gt;在 &lt;.+&gt; 整个行， &lt;.+?&gt; 他把每一个颜色都拿出来.</p></details>
-    <details class="qa"><summary>为什么我们需要组？给一个有名称的组举个例子.</summary><p>在分离，重复使用 （\1） 和更换中对发现片段的部分进行序列调整. <code>(?P&lt;年 月 日&gt;\d{4})</code> → <code>m["yil"]</code>.</p></details>
-    <details class="qa"><summary>搜索，匹配和完整匹配有什么不同？</summary><p>search 从一行中的任何位置; match 仅从头开始; fullmatch 整个字符串必须符合默认.</p></details>
-    <details class="qa"><summary>为什么 <code>\w+</code> 如何纠正这个问题？</summary><p>u 和 g 的 ʻ （U+2018） 不是字符. 您需要明确添加默认的分词： <code>[A-Za-z]+(?:['‘’ʻʼ`][A-Za-z]+)*</code> 或将文本正常化为 （U+02BB）.</p></details>
-    <details class="qa"><summary>如何构建一个边框自动机，以及它是如何接受一行？</summary><p>一组状态，包括起始状态，接收状态和切换函数. 读取字符行，每一个字符执行一次切换;如果最后的接收状态是行，则会被接收.</p></details>
-    <details class="qa"><summary>如何从乌兹别克文中分辨数字和日期？</summary><p>记住分数是分母，以空格组合成千上万，在日期中加大 （十月五），序列数字用缺点写 （5年级）.</p></details>
+    <details class="qa"><summary>什么是正则表达式？它在文本处理中能完成哪些任务？</summary><p>它是描述一组字符串的模式，可用于查找（search、findall）、提取（分组）、替换（sub）、切分（split）和校验（fullmatch）。</p></details>
+    <details class="qa"><summary>量词 <code>*</code>、<code>+</code>、<code>?</code> 和 <code>{n,m}</code> 有什么区别？</summary><p>它们表示重复次数：* 是 0 次或多次，+ 是 1 次或多次，? 是 0 次或 1 次，{n,m} 是 n 到 m 次。</p></details>
+    <details class="qa"><summary>贪婪量词和惰性量词有什么区别？</summary><p>贪婪量词（.+）匹配尽可能多的字符，惰性量词（.+?）匹配尽可能少的字符。对“&lt;b&gt;x&lt;/b&gt;”，&lt;.+&gt; 匹配整个字符串，而 &lt;.+?&gt; 分别匹配每个标签。</p></details>
+    <details class="qa"><summary>分组有什么用？请举一个命名分组的例子。</summary><p>用于单独获取匹配片段的各个部分、重复引用它们（\1）以及在替换时调整顺序。<code>(?P&lt;yil&gt;\d{4})</code> → <code>m["yil"]</code>。</p></details>
+    <details class="qa"><summary>search、match 和 fullmatch 有什么区别？</summary><p>search 在字符串任意位置查找；match 只从开头匹配；fullmatch 要求整个字符串匹配模式。</p></details>
+    <details class="qa"><summary>为什么 <code>\w+</code> 会错误地切分乌兹别克语单词？如何解决？</summary><p>o‘ 和 g‘ 中的 ‘（U+2018）不是单词字符。需要在模式中明确加入各种撇号：<code>[A-Za-z]+(?:['‘’ʻʼ`][A-Za-z]+)*</code>，或者把文本归一化为 ʻ（U+02BB）。</p></details>
+    <details class="qa"><summary>有限自动机由什么组成？它是如何“接受”字符串的？</summary><p>它由状态集合、初始状态、接受状态和转移函数组成。字符串被逐字符读取，每个字符执行一次转移；如果结束时处于接受状态，该字符串就被接受。</p></details>
+    <details class="qa"><summary>从乌兹别克语文本中提取数字和日期时有哪些特殊之处？</summary><p>需要考虑：小数分隔符可能是逗号，千位用空格分组，日期后会加词缀（5-oktabrda），序数词用连字符书写（5-sinf）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>乌兹别克语文字处理算法的特点</b> （6小时）. 编写一个基于正则表达式的程序，根据你的选择，创建至少10个"必须找到"和5个"陷"示例的测试图表，并分析乌兹别克文字的难度.</p>
+  <p>课程大纲中的自主学习题目：<b>“乌兹别克语文本处理算法的特点”</b>（6 学时）。按你的变体编写基于正则表达式的程序，制作包含至少 10 个“应当匹配”和 5 个“陷阱”示例的测试表，并分析乌兹别克语书写特有的难点。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["标识区分拉丁字和西里尔文字的乌兹别克语单词，以及西里尔 → 拉丁字翻译器 （sh → sh， у → o， ғ → g...）.",
    "所有的文本日期形式： 9月5日， 2025年9月5日，2025年9月5日 ？？ ， 9月5日 → 一致格式.",
@@ -1267,24 +1267,24 @@ else:
    "Ob-havo matnidan harorat (+12°C, -3 daraja), vaqt oralig‘i (12:00–15:00) va hodisalar (yomg‘ir, qor) ni ajratish."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>默认会验证所有形式的变量</td><td>2</td></tr>
-    <tr><td>试验表： ≥ 10个正数和≥ 5个陷</td><td>1</td></tr>
-    <tr><td>分析乌兹别克文字的特殊问题 （正文，附加词，...）</td><td>1</td></tr>
-    <tr><td>代码质量，注释，至少一个标准的边框自动图</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>模式能正确找出变体要求的所有形式</td><td>2</td></tr>
+    <tr><td>测试表：≥ 10 个正例和 ≥ 5 个“陷阱”例子</td><td>1</td></tr>
+    <tr><td>乌兹别克语书写特有问题的分析（撇号、词缀、逗号等）</td><td>1</td></tr>
+    <tr><td>代码质量、注释，至少为一个模式画出有限自动机图</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>Regex 文本语言</b>符号可以用类，定量器，组和来表示任意的"形状".</div>
-    <div><b>总是需要"</b>Raw字符串保留了反向的行，即\b， \d， \. 直接到达regex.</div>
-    <div><b>正确的函数</b>查找所有，搜索第一位，完整匹配验证，子替换.</div>
-    <div><b>组  字段</b>（？ P） 在&lt;标题：&gt;...） 的自由文本变成了结构化数据.</div>
-    <div><b>乌兹别克文文字</b>别相信"w"：请注意分母，小数和千位空白.</div>
-    <div><b>Regex = 自动化</b>每个正则表达式背后，都有一个有边界的自动机.</div>
-    <div><b>用陷来试探</b>不仅要找到它需要的东西，还要避免找不到.</div>
+    <div><b>Regex 是描述文本的语言</b>用字符类、量词、分组和锚点可以描述任何“形状”。</div>
+    <div><b>始终用 r"…"</b>原始字符串保留反斜杠；\b、\d、\. 能原样传给正则表达式。</div>
+    <div><b>选对函数</b>findall 找全部，search 找第一个，fullmatch 做校验，sub 做替换。</div>
+    <div><b>分组即字段</b>借助 (?P&lt;nom&gt;…)，自由文本可以变成结构化数据。</div>
+    <div><b>乌兹别克语文本</b>别轻信 \w：要考虑撇号、逗号小数、空格分隔的千位和带词缀的日期。</div>
+    <div><b>Regex = 自动机</b>每个正则表达式背后都是一个由状态和转移构成的有限自动机。</div>
+    <div><b>用陷阱来测试</b>模式不仅要找到需要的内容，还不能匹配不需要的内容。</div>
   </div>
 </section>
 <section class="final" id="natija">
