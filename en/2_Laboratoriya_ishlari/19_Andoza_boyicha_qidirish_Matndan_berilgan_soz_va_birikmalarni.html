@@ -666,7 +666,7 @@ code{color:var(--accent)}
    {"t":"KMP (Knuth–Morris–Pratt)","d":"A search that, using π, never goes back in the text. Always O(n + m)."},
    {"t":"Horspool (Boyer–Moore–Horspool)","d":"The pattern is compared right to left; on a mismatch it jumps several positions based on the window's last character."},
    {"t":"Whole-word search","d":"Finds “kitob” but not the “kitob” inside “kitoblar”. The word boundary is checked."},
-   {"t":"Konkordans (KWIC)","d":"Key Word In Context — showing each occurrence of a word with its left and right context. Linguists' main tool."}
+   {"t":"Concordance (KWIC)","d":"Key Word In Context — showing each occurrence of a word with its left and right context. Linguists' main tool."}
   ]
   </script></div>
 </section>
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><b>And in Python?</b> Behind <code>"ana" in s</code>, <code>s.find()</code> and <code>s.count()</code> is an optimized search written in C and based on the Boyer–Moore and Horspool ideas. In practice, use those — but today we will open them up and look “inside”. Note: <code>s.count("ana")</code> counts non-overlapping occurrences: <code>"ananas".count("ana")</code> → 1, although «ana» occurs at both position 0 and position 2.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"If n = 10 and m = 3, naive search checks 8 shifts.","a":true,"e":"s = 0, 1, …, n − m: n − m + 1 = 8 shifts in total."},
-   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() returns the first occurrence — 0."},
+   {"s":"The result of <code>\"ananas\".find(\"ana\")</code> is 2.","a":false,"e":"find() returns the first occurrence — 0."},
    {"s":"In KMP the text pointer never goes back.","a":true,"e":"On a mismatch only the pattern pointer decreases according to π."},
    {"s":"The Horspool algorithm compares the pattern left to right.","a":false,"e":"Right to left: from the last character. The jump is also determined by the window's last character."}]
   </script></div>
@@ -768,7 +768,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     <div class="a19-row">
       <select class="a19-alg" aria-label="Algorithm" style="width:auto"><option value="naive">Naive</option><option value="kmp">KMP</option><option value="hors">Horspool</option></select>
       <button class="btn sm primary a19-step" type="button">▶ Step</button>
-      <button class="btn sm a19-auto" type="button">⏩ Avto</button>
+      <button class="btn sm a19-auto" type="button">⏩ Auto</button>
       <button class="btn sm a19-rst" type="button">↺ Again</button>
       <button class="btn sm a19-go" type="button">🏁 Race</button>
       <button class="btn sm a19-pr" type="button" data-t="aaaaaaaaaaaab" data-p="aaab">worst case</button>
@@ -790,7 +790,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       for(var i=0;i<n;i++){
         while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': pattern '+(q-pi[q-1])+' jumps to, '+pi[q-1]+' characters are not compared again'}); q=pi[q-1]; }
         if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'” → move to the next character of the text'});
-        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' and continue'; q=pi[m-1]; }
+        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-position! π['+(m-1)+'] = '+pi[m-1]+' and continue'; q=pi[m-1]; }
       } return ev; }
     function hors(t,p){ var n=t.length,m=p.length,sh={},ev=[]; for(var a=0;a<m-1;a++) sh[p[a]]=m-1-a; var s=0;
       while(s<=n-m){ var j=m-1; while(j>=0 && t[s+j]===p[j]){ ev.push({s:s,j:j,ok:true}); j--; }
@@ -809,11 +809,11 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       if(k>=0){ var e=EV[k]; s=e.s; for(var a2=k;a2>=0 && EV[a2].s===s;a2--){ var e2=EV[a2]; var cl=e2.ok?'ok':'bad'; if(a2!==k && !e2.ok) continue; pc[e2.j]=cl; tc[s+e2.j]=(tc[s+e2.j]?tc[s+e2.j]+' ':'')+cl; } }
       ix.innerHTML=T.map(function(c,i){ return '<div class="a19-c">'+i+'</div>'; }).join('');
       tx.innerHTML=cells(T,tc); pt.innerHTML=cells(P,pc); pt.style.paddingLeft=(s*CW)+'px';
-      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>shift s = '+s+'</span><span>comparisons: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
+      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>shift s = '+s+'</span><span>comparisons: '+(k+1)+' / '+EV.length+'</span><span>found: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
       if(k>=0){ var e3=EV[k]; log.textContent=e3.note || ('t['+(e3.s+e3.j)+'] = «'+T[e3.s+e3.j]+'» = p['+e3.j+'] ✓'); }
     }
     function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('🏆')<0) log.textContent+='\n🏆 Done. Total comparisons: '+EV.length+'.'; return; } k++; draw(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-auto').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-auto').textContent='⏩ Auto'; }
     w.querySelector('.a19-step').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,380); });
     w.querySelector('.a19-rst').addEventListener('click',reset);
@@ -864,7 +864,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     var inp=w.querySelector('input'), tb=w.querySelector('table'), log=w.querySelector('.a19-log'), P=[], EV=[], k=-1;
     function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — the proper prefix of a single character is empty.'});
       for(var i=1;i<m;i++){
-        while(q>0 && P[i]!==P[q]){ EV.push({i:i,k:q,pi:pi.slice(),note:'p['+i+'] = «'+P[i]+'» ≠ p['+q+'] = «'+P[q]+'» → k = π['+(q-1)+'] = '+pi[q-1]+' (qisqaroq moslikka tushamiz)'}); q=pi[q-1]; }
+        while(q>0 && P[i]!==P[q]){ EV.push({i:i,k:q,pi:pi.slice(),note:'p['+i+'] = «'+P[i]+'» ≠ p['+q+'] = «'+P[q]+'» → k = π['+(q-1)+'] = '+pi[q-1]+' (we fall back to a shorter match)'}); q=pi[q-1]; }
         var eq=P[i]===P[q], old=q; if(eq) q++; pi[i]=q;
         EV.push({i:i,k:old,pi:pi.slice(),note:eq?'p['+i+'] = «'+P[i]+'» = p['+old+'] → k = '+q+', π['+i+'] = '+q:'p['+i+'] = «'+P[i]+'» ≠ p[0] = «'+P[0]+'» → π['+i+'] = 0'});
       } }
@@ -1005,7 +1005,7 @@ print("Birikma topilgan token raqamlari:", topildi)
       <span>pattern</span><input class="a19-pp" type="text" value="k?tob*" spellcheck="false" aria-label="Template">
       <span>word</span><input class="a19-ww" type="text" value="kitoblar" spellcheck="false" aria-label="Word">
       <button class="btn sm primary a19-s" type="button">▶ Cell</button>
-      <button class="btn sm a19-a" type="button">⏩ Avto</button>
+      <button class="btn sm a19-a" type="button">⏩ Auto</button>
       <button class="btn sm a19-r" type="button">↺ Again</button>
     </div>
     <div class="a19-wrap"><table></table></div>
@@ -1037,8 +1037,8 @@ print("Birikma topilgan token raqamlari:", topildi)
         h+='</tr>'; }
       tb.innerHTML=h; }
     function step(){ if(k>=ord.length){ stop(); return; } var c=ord[k++], r=calc(c[0],c[1]); dp[c[0]][c[1]]=r[0]; draw(c[0],c[1],r[1]); log.textContent=r[2];
-      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ NO MATCH</span>'; } }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-a').textContent='⏩ Avto'; }
+      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» MATCHES THE PATTERN</span>':'<span style="color:#FB7185">✘ NO MATCH</span>'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-a').textContent='⏩ Auto'; }
     w.querySelector('.a19-s').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,160); });
     w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
@@ -1083,7 +1083,7 @@ yaxshi ko‘raman [kitob] do‘stim</pre>
 t = input()
 p = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"kesishuvchi"},{"in":"o‘qituvchi o‘quvchi\no‘","out":"0 11"},{"in":"salom\nom","out":"3","nom":"oxirida"},{"in":"kitob\nqalam","out":"Topilmadi"},{"in":"ab\nabc","out":"Topilmadi","nom":"andoza uzun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"overlapping"},{"in":"o‘qituvchi o‘quvchi\no‘","out":"0 11"},{"in":"salom\nom","out":"3","nom":"at the end"},{"in":"kitob\nqalam","out":"Topilmadi"},{"in":"ab\nabc","out":"Topilmadi","nom":"the pattern is long"}]</script>
   <script type="text/plain" class="yechim">
 t = input()
 p = input()
@@ -1103,7 +1103,7 @@ print(" ".join(poz) if poz else "Topilmadi")
 t = input()
 p = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"aaaaaaaaaa\naab","out":"Topildi: 0\nTaqqoslashlar: 24","nom":"yomon holat"},{"in":"ananas\nana","out":"Topildi: 2\nTaqqoslashlar: 8"},{"in":"kitob\nk","out":"Topildi: 1\nTaqqoslashlar: 5"},{"in":"abc\nabcd","out":"Topildi: 0\nTaqqoslashlar: 0","nom":"siljish yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aaaaaaaaaa\naab","out":"Topildi: 0\nTaqqoslashlar: 24","nom":"worst case"},{"in":"ananas\nana","out":"Topildi: 2\nTaqqoslashlar: 8"},{"in":"kitob\nk","out":"Topildi: 1\nTaqqoslashlar: 5"},{"in":"abc\nabcd","out":"Topildi: 0\nTaqqoslashlar: 0","nom":"no shift"}]</script>
   <script type="text/plain" class="yechim">
 t = input()
 p = input()
@@ -1125,7 +1125,7 @@ print("Taqqoslashlar:", taqq)
   <script type="text/plain" class="kod">
 p = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"abcabd","out":"0 0 0 1 2 0"},{"in":"ababaca","out":"0 0 1 2 3 0 1"},{"in":"aaaa","out":"0 1 2 3"},{"in":"aabaaab","out":"0 1 0 1 2 2 3","nom":"zaxira moslikka tushish"},{"in":"x","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"abcabd","out":"0 0 0 1 2 0"},{"in":"ababaca","out":"0 0 1 2 3 0 1"},{"in":"aaaa","out":"0 1 2 3"},{"in":"aabaaab","out":"0 1 0 1 2 2 3","nom":"falling back to the next match"},{"in":"x","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 p = input()
 pi = [0] * len(p)
@@ -1171,7 +1171,7 @@ print(" ".join(poz) if poz else "Topilmadi")
   <script type="text/plain" class="kod">
 p = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob","out":"k:4 i:3 t:2 o:1 boshqa:5"},{"in":"banana","out":"b:5 a:2 n:1 boshqa:6","nom":"takrorlanuvchi belgi — oxirgisi"},{"in":"lar","out":"l:2 a:1 boshqa:3"},{"in":"aaa","out":"a:1 boshqa:3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"k:4 i:3 t:2 o:1 boshqa:5"},{"in":"banana","out":"b:5 a:2 n:1 boshqa:6","nom":"repeated character — the last one"},{"in":"lar","out":"l:2 a:1 boshqa:3"},{"in":"aaa","out":"a:1 boshqa:3"}]</script>
   <script type="text/plain" class="yechim">
 p = input()
 m = len(p)
@@ -1189,7 +1189,7 @@ matn = input()
 soz = input()
 JOIN = "'`‘’ʻʼ-"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob, kitoblar va kitobxon. KITOB!\nkitob","out":"Butun so‘z: 2\nQism-satr: 4"},{"in":"Ona — ona tilim, onam!\nona","out":"Butun so‘z: 2\nQism-satr: 3"},{"in":"Ko‘k-qizil va ko‘k\nko‘k","out":"Butun so‘z: 1\nQism-satr: 2","nom":"defisli so‘z — bitta token"},{"in":"salom\nxayr","out":"Butun so‘z: 0\nQism-satr: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob, kitoblar va kitobxon. KITOB!\nkitob","out":"Butun so‘z: 2\nQism-satr: 4"},{"in":"Ona — ona tilim, onam!\nona","out":"Butun so‘z: 2\nQism-satr: 3"},{"in":"Ko‘k-qizil va ko‘k\nko‘k","out":"Butun so‘z: 1\nQism-satr: 2","nom":"a hyphenated word is one token"},{"in":"salom\nxayr","out":"Butun so‘z: 0\nQism-satr: 0"}]</script>
   <script type="text/plain" class="yechim">
 matn = input().lower()
 soz = input().lower()
@@ -1219,7 +1219,7 @@ matn = input()
 birikma = input()
 JOIN = "'`‘’ʻʼ-"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti","out":"1 4"},{"in":"Sun’iy intellekt va sun’iy  INTELLEKT, intellekt sun’iy emas.\nsun’iy intellekt","out":"1 4"},{"in":"Toshkent davlat texnika universiteti\ndavlat universiteti","out":"Topilmadi","nom":"oraliqda boshqa so‘z"},{"in":"ha ha ha\nha ha","out":"1 2","nom":"kesishuvchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Andijon davlat universiteti — Andijon   davlat  universiteti talabalari.\nandijon davlat universiteti","out":"1 4"},{"in":"Sun’iy intellekt va sun’iy  INTELLEKT, intellekt sun’iy emas.\nsun’iy intellekt","out":"1 4"},{"in":"Toshkent davlat texnika universiteti\ndavlat universiteti","out":"Topilmadi","nom":"another word in between"},{"in":"ha ha ha\nha ha","out":"1 2","nom":"overlapping"}]</script>
   <script type="text/plain" class="yechim">
 JOIN = "'`‘’ʻʼ-"
 
@@ -1248,7 +1248,7 @@ print(" ".join(poz) if poz else "Topilmadi")
 andoza = input()
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"*lar\nkitoblar daftar bolalar olma lar qalamlari","out":"kitoblar bolalar lar","nom":"* bo‘sh ham bo‘ladi"},{"in":"?ul\ngul kul pul gulla tul ul","out":"gul kul pul tul"},{"in":"k*b\nkitob kab kb kitobi kub","out":"kitob kab kb kub"},{"in":"*\nbir ikki","out":"bir ikki"},{"in":"a?\nolma nok","out":"Mos so‘z yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"*lar\nkitoblar daftar bolalar olma lar qalamlari","out":"kitoblar bolalar lar","nom":"* can also be empty"},{"in":"?ul\ngul kul pul gulla tul ul","out":"gul kul pul tul"},{"in":"k*b\nkitob kab kb kitobi kub","out":"kitob kab kb kub"},{"in":"*\nbir ikki","out":"bir ikki"},{"in":"a?\nolma nok","out":"Mos so‘z yo‘q"}]</script>
   <script type="text/plain" class="yechim">
 def mos(w, p):
     n, m = len(w), len(p)
@@ -1334,7 +1334,7 @@ for i in range(len(t)):
         q = 0
 print(*poz)
   </script>
-  <script type="application/json" class="testlar">[{"in":"aabaabaab\naabaab","out":"0 3","nom":"kesishuvchi"},{"in":"aabaaabaaab\naaab","out":"3 7"},{"in":"ananas\nana","out":"0 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aabaabaab\naabaab","out":"0 3","nom":"overlapping"},{"in":"aabaaabaaab\naaab","out":"3 7"},{"in":"ananas\nana","out":"0 2"}]</script>
   <script type="text/plain" class="yechim">
 t = input()
 p = input()
@@ -1371,7 +1371,7 @@ hujjatlar = [input() for _ in range(n)]
 sorov = input()
 JOIN = "'`‘’ʻʼ-"
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar","out":"3-hujjat: 3\n1-hujjat: 2\n2-hujjat: 1"},{"in":"4\nAndijon davlat universiteti.\nAndijon shahri.\nAndijon davlat universiteti va Andijon davlat universiteti!\nToshkent davlat universiteti\nandijon davlat universiteti","out":"3-hujjat: 2\n1-hujjat: 1","nom":"birikma"},{"in":"2\nSalom dunyo\nXayr dunyo\nkitob","out":"Hech narsa topilmadi"},{"in":"2\nha ha ha\nha ha\nha ha","out":"1-hujjat: 2\n2-hujjat: 1","nom":"kesishuvchi birikma"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nAlgoritmlar nazariyasi — algoritm va algoritmlar haqida fan.\nKompyuter lingvistikasi algoritmlar yordamida matnni tahlil qiladi.\nAlgoritmlar, algoritmlar va yana algoritmlar!\nalgoritmlar","out":"3-hujjat: 3\n1-hujjat: 2\n2-hujjat: 1"},{"in":"4\nAndijon davlat universiteti.\nAndijon shahri.\nAndijon davlat universiteti va Andijon davlat universiteti!\nToshkent davlat universiteti\nandijon davlat universiteti","out":"3-hujjat: 2\n1-hujjat: 1","nom":"phrase"},{"in":"2\nSalom dunyo\nXayr dunyo\nkitob","out":"Hech narsa topilmadi"},{"in":"2\nha ha ha\nha ha\nha ha","out":"1-hujjat: 2\n2-hujjat: 1","nom":"overlapping phrase"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 hujjatlar = [input() for _ in range(n)]
@@ -1421,11 +1421,11 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which is the π array for the pattern “abcab”?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
+  [{"q":"Which is the π array for the pattern “abcab”?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); the rest are 0."},
    {"q":"What is the worst-case time complexity of KMP?","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"Building π is O(m), searching O(n): the text pointer never goes back."},
    {"q":"In Horspool, if the window's last character is not in the pattern at all, how far does the pattern move?","o":["By m (its whole length)","1 ga","m − 1 ga","0 ga"],"a":0,"e":"No shift covering this character can match, so it jumps by the full m."},
    {"q":"When searching “kitob” as a whole word, which of these is found?","o":["«Kitob, daftar»","“kitoblar”","«kitobxon»","«kitobim»"],"a":0,"e":"In whole-word search the token must be exactly “kitob”; the comma is discarded by tokenisation."},
-   {"q":"In the wildcard DP, how is dp[i][j] computed if <code>p[j-1] == '*'</code>?","o":["dp[i][j-1] or dp[i-1]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","always True"],"a":0,"e":"* either denotes an empty sequence (the left cell) or consumes one more character (the cell above)."}]
+   {"q":"In the wildcard DP, how is dp[i][j] computed if <code>p[j-1] == '*'</code>?","o":["dp[i][j-1] or dp[i-1][j]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","always True"],"a":0,"e":"* either denotes an empty sequence (the left cell) or consumes one more character (the cell above)."}]
   </script></div>
 </section>
 
@@ -1679,7 +1679,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

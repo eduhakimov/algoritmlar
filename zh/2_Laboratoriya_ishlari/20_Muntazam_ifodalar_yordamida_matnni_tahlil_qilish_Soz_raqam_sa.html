@@ -660,13 +660,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"正则表达式（regex）","d":"描述字符串集合的模式。<code>\\d{4}</code> 表示“连续 4 个数字”。"},
-   {"t":"Belgi sinfi","d":"方括号中的字符集：<code>[aeiou]</code>、<code>[0-9]</code>，取反：<code>[^0-9]</code>。简写：<code>\\d</code>、<code>\\s</code>、<code>\\w</code>。"},
-   {"t":"Kvantifikator","d":"重复次数：<code>*</code>（0+）、<code>+</code>（1+）、<code>?</code>（0 或 1）、<code>{n}</code>、<code>{n,m}</code>。"},
-   {"t":"Guruh (group)","d":"圆括号内的部分：<code>(\\d{2})\\.(\\d{2})</code>。匹配到的片段可单独提取（<code>m.group(1)</code>），也可用 <code>\\1</code> 再次引用。"},
-   {"t":"Langar (anchor)","d":"表示位置而非字符：<code>^</code> 开头，<code>$</code> 结尾，<code>\\b</code> 单词边界。"},
+   {"t":"字符类","d":"方括号中的字符集：<code>[aeiou]</code>、<code>[0-9]</code>，取反：<code>[^0-9]</code>。简写：<code>\\d</code>、<code>\\s</code>、<code>\\w</code>。"},
+   {"t":"量词","d":"重复次数：<code>*</code>（0+）、<code>+</code>（1+）、<code>?</code>（0 或 1）、<code>{n}</code>、<code>{n,m}</code>。"},
+   {"t":"分组（group）","d":"圆括号内的部分：<code>(\\d{2})\\.(\\d{2})</code>。匹配到的片段可单独提取（<code>m.group(1)</code>），也可用 <code>\\1</code> 再次引用。"},
+   {"t":"锚点（anchor）","d":"表示位置而非字符：<code>^</code> 开头，<code>$</code> 结尾，<code>\\b</code> 单词边界。"},
    {"t":"贪婪 / 懒惰","d":"<code>.+</code> 匹配尽可能多的字符（贪婪），<code>.+?</code> 匹配尽可能少（懒惰）。"},
    {"t":"有限自动机（FA）","d":"由状态和转移组成的机器。任何正则表达式都有与之等价的有限自动机（Kleene 定理）。"},
-   {"t":"Parser","d":"从自由文本中提取结构化数据（字段）的程序：短信 → 日期、金额、余额。"}
+   {"t":"解析器（Parser）","d":"从自由文本中提取结构化数据（字段）的程序：短信 → 日期、金额、余额。"}
   ]
   </script></div>
 </section>
@@ -697,7 +697,7 @@ code{color:var(--accent)}
     <tr><td><code>[a-z‘’]</code> <code>[^,]</code></td><td>集合中的一个字符 / 不在集合中的字符</td></tr>
     <tr><td><code>a* a+ a?</code></td><td>0 次及以上 / 1 次及以上 / 0 或 1 次</td></tr>
     <tr><td><code>\d{2,4}</code></td><td>2 到 4 个数字</td></tr>
-    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;标题：&gt;…)</code></td><td>分组 / 非捕获分组 / 命名分组</td></tr>
+    <tr><td><code>(…)</code> <code>(?:…)</code> <code>(?P&lt;名称&gt;…)</code></td><td>分组 / 非捕获分组 / 命名分组</td></tr>
     <tr><td><code>a|b</code></td><td>a 或 b</td></tr>
     <tr><td><code>^ $ \b</code></td><td>开头 / 结尾 / 单词边界</td></tr>
     <tr><td><code>\. \( \+</code></td><td>特殊字符本身（转义）</td></tr>
@@ -719,7 +719,7 @@ code{color:var(--accent)}
    {"s":"模式中的 <code>.</code> 表示点号本身。","a":false,"e":"<code>.</code> 表示任意字符。点号本身写作 <code>\\.</code>。"},
    {"s":"<code>re.search</code> 找不到匹配时返回 <code>None</code>。","a":true,"e":"因此在 <code>m = re.search(...)</code> 之后必须做 <code>if m:</code> 检查。"},
    {"s":"模式 <code>\\d{2,4}</code> 在字符串“12345”中首先匹配到“12”。","a":false,"e":"量词是贪婪的：先尽可能多——会匹配“1234”。"},
-   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch 要求整个字符串匹配模式；“-yil”是多余部分。"}]
+   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> 的结果是 None。","a":true,"e":"fullmatch 要求整个字符串匹配模式；“-yil”是多余部分。"}]
   </script></div>
 </section>
 
@@ -860,12 +860,12 @@ for m in SANA.finditer(input()):
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <input type="text" value="-12,5" spellcheck="false" aria-label="字符串">
       <button class="btn sm primary a20-s" type="button">▶ 字符</button>
-      <button class="btn sm a20-a" type="button">⏩ Avto</button>
+      <button class="btn sm a20-a" type="button">⏩ 自动</button>
       <button class="btn sm a20-r" type="button">↺ 重来</button>
       <button class="btn sm a20-q" type="button" data-v="2025">2025</button>
       <button class="btn sm a20-q" type="button" data-v="3.">3.</button>
       <button class="btn sm a20-q" type="button" data-v="+0.75">+0.75</button>
-      <button class="btn sm a20-q" type="button" data-v="12a">12a 条款</button>
+      <button class="btn sm a20-q" type="button" data-v="12a">12a</button>
       <button class="btn sm a20-q" type="button" data-v="-">-</button>
     </div>
     <svg viewBox="0 0 560 185" role="img" aria-label="识别数字的有限自动机">
@@ -916,7 +916,7 @@ for m in SANA.finditer(input()):
       if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'”——该字符没有从状态 '+old+' 出发的转移 → 自动机进入“死”状态。字符串不匹配。'); q=null; return; }
       log.textContent=q+' —«'+c+'»→ '+r[0]+'   ('+IZOH[r[0]]+')'; q=r[0]; edge=r[1]; i++; draw();
     }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ 自动'; }
     w.querySelector('.a20-s').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,650); });
     w.querySelector('.a20-r').addEventListener('click',reset);
@@ -953,10 +953,10 @@ print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "M
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"贪婪量词","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"输出几个元素？","o":["1 个——整个字符串","4 个标签","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> 是贪婪的：从第一个 &lt; 开始尽可能延伸——直到最后一个 &gt;。","more":"懒惰写法 <code>&lt;.+?&gt;</code> 会分别找到 4 个标签。"},
-   {"t":"findall 与分组","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"若模式含分组，findall 返回的是各组组成的元组，而非整个匹配。","more":"若需要整个匹配，用 <code>(?:…)</code>，或 <code>finditer</code> 配合 <code>m.group(0)</code>。"},
-   {"t":"\\w 与乌兹别克语字母","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘（U+2018）不是单词字符——\\w 不匹配它。","more":"若文本使用 ʻ（U+02BB），Python 的 \\w 会把它当字母：“Bogʻbon”就是一个单词。"},
-   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[]——什么都没有","['on']","['on', 'on']","错误"],"a":0},"result":"<code>[]</code>","why":"在普通字符串中 <code>\"\\b\"</code> 是退格字符（码 8）。正则会查找“退格 + on + 退格”。","more":"若写成 <code>r\"\\bon\\b\"</code>，结果是 <code>['on']</code>。"},
-   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","错误"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"最后一个点之后也会切分——末尾留下一个空字符串。","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
+   {"t":"findall 与分组","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"结果是什么？","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"若模式含分组，findall 返回的是各组组成的元组，而非整个匹配。","more":"若需要整个匹配，用 <code>(?:…)</code>，或 <code>finditer</code> 配合 <code>m.group(0)</code>。"},
+   {"t":"\\w 与乌兹别克语字母","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"结果是什么？","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘（U+2018）不是单词字符——\\w 不匹配它。","more":"若文本使用 ʻ（U+02BB），Python 的 \\w 会把它当字母：“Bogʻbon”就是一个单词。"},
+   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"结果是什么？","o":["[]——什么都没有","['on']","['on', 'on']","错误"],"a":0},"result":"<code>[]</code>","why":"在普通字符串中 <code>\"\\b\"</code> 是退格字符（码 8）。正则会查找“退格 + on + 退格”。","more":"若写成 <code>r\"\\bon\\b\"</code>，结果是 <code>['on']</code>。"},
+   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"结果是什么？","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","错误"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"最后一个点之后也会切分——末尾留下一个空字符串。","more":"清理：<code>[g for g in … if g]</code>。要保留标点符号：<code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>。"}]
   </script></div>
 </section>
 
@@ -1017,7 +1017,7 @@ for start, tur, qiymat in sorted(topilgan):
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Do‘konda 12 ta olma va 7 ta nok bor","out":"Sonlar: 12 7\nYig‘indi: 19"},{"in":"Harorat -5 daraja, ertaga 3","out":"Sonlar: -5 3\nYig‘indi: -2","nom":"manfiy"},{"in":"Hech narsa yo‘q","out":"Sonlar:\nYig‘indi: 0","nom":"son yo‘q"},{"in":"100 dan 1 ayirsak 99","out":"Sonlar: 100 1 99\nYig‘indi: 200"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Do‘konda 12 ta olma va 7 ta nok bor","out":"Sonlar: 12 7\nYig‘indi: 19"},{"in":"Harorat -5 daraja, ertaga 3","out":"Sonlar: -5 3\nYig‘indi: -2","nom":"负数"},{"in":"Hech narsa yo‘q","out":"Sonlar:\nYig‘indi: 0","nom":"没有数字"},{"in":"100 dan 1 ayirsak 99","out":"Sonlar: 100 1 99\nYig‘indi: 200"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1031,7 +1031,7 @@ print("Yig‘indi:", sum(sonlar))
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.","out":"Ariza 2025-09-05 da berildi, javob 2025-09-12 gacha."},{"in":"Pi soni 3.14159 ga teng","out":"Pi soni 3.14159 ga teng","nom":"sana emas"},{"in":"Muddat: 31.12.2025.","out":"Muddat: 2025-12-31.","nom":"oxirida nuqta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.","out":"Ariza 2025-09-05 da berildi, javob 2025-09-12 gacha."},{"in":"Pi soni 3.14159 ga teng","out":"Pi soni 3.14159 ga teng","nom":"不是日期"},{"in":"Muddat: 31.12.2025.","out":"Muddat: 2025-12-31.","nom":"末尾有句号"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1057,7 +1057,7 @@ print("\n".join(raqamlar) if raqamlar else "Raqam topilmadi")
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025","out":"Email: info@adu.uz\nEmail: rektor.yordamchi@adu.uz\nHashtag: #ADU\nHashtag: #Andijon2025"},{"in":"#talaba_hayoti va #IT haqida","out":"Hashtag: #talaba_hayoti\nHashtag: #IT","nom":"faqat hashtag"},{"in":"Pochta: test.user+uz@mail.co.uz","out":"Email: test.user+uz@mail.co.uz","nom":"murakkab domen"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025","out":"Email: info@adu.uz\nEmail: rektor.yordamchi@adu.uz\nHashtag: #ADU\nHashtag: #Andijon2025"},{"in":"#talaba_hayoti va #IT haqida","out":"Hashtag: #talaba_hayoti\nHashtag: #IT","nom":"只有话题标签"},{"in":"Pochta: test.user+uz@mail.co.uz","out":"Email: test.user+uz@mail.co.uz","nom":"复杂域名"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1072,7 +1072,7 @@ for h in re.findall(r"#\w+", matn):
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!","out":"Soni: 6\nO‘g‘lim | ma’ruzani | yil | ko‘k-qizil | daftarga | yozdi"},{"in":"'Salom', — dedi u.","out":"Soni: 3\nSalom | dedi | u","nom":"chetdagi apostrof"},{"in":"Oʻzbekiston g'alabasi","out":"Soni: 2\nOʻzbekiston | g'alabasi","nom":"turli apostroflar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!","out":"Soni: 6\nO‘g‘lim | ma’ruzani | yil | ko‘k-qizil | daftarga | yozdi"},{"in":"'Salom', — dedi u.","out":"Soni: 3\nSalom | dedi | u","nom":"边缘处的撇号"},{"in":"Oʻzbekiston g'alabasi","out":"Soni: 2\nOʻzbekiston | g'alabasi","nom":"不同的撇号"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1086,7 +1086,7 @@ print(" | ".join(sozlar))
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m","out":"Jami: 1269500 so‘m"},{"in":"2 ta kitob 350 so‘mdan","out":"Jami: 350 so‘m","nom":"son so‘mga tegishli emas"},{"in":"Bepul","out":"Jami: 0 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m","out":"Jami: 1269500 so‘m"},{"in":"2 ta kitob 350 so‘mdan","out":"Jami: 350 so‘m","nom":"该数字与 so‘m 无关"},{"in":"Bepul","out":"Jami: 0 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1101,7 +1101,7 @@ OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
          "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.","out":"05.09.2025\n12.09.2025"},{"in":"Mustaqillik 1991-yil 31-avgustda e’lon qilingan.","out":"31.08.1991"},{"in":"U 5-sinfda o‘qiydi","out":"Sana yo‘q","nom":"tartib son — sana emas"},{"in":"Muddat: 2026-yil 1-may","out":"01.05.2026"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.","out":"05.09.2025\n12.09.2025"},{"in":"Mustaqillik 1991-yil 31-avgustda e’lon qilingan.","out":"31.08.1991"},{"in":"U 5-sinfda o‘qiydi","out":"Sana yo‘q","nom":"序数词——不是日期"},{"in":"Muddat: 2026-yil 1-may","out":"01.05.2026"}]</script>
   <script type="text/plain" class="yechim">
 import re
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -1120,7 +1120,7 @@ if not topildi:
 import re
 raqam = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"60 A 777 AA","out":"Jismoniy shaxs"},{"in":"01 123 ABC","out":"Yuridik shaxs"},{"in":"60 a 777 aa","out":"Noto‘g‘ri","nom":"kichik harflar"},{"in":"60 A 7777 AA","out":"Noto‘g‘ri","nom":"4 raqam"},{"in":"60 A 777 AA 1","out":"Noto‘g‘ri","nom":"ortiqcha qism (fullmatch!)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"60 A 777 AA","out":"Jismoniy shaxs"},{"in":"01 123 ABC","out":"Yuridik shaxs"},{"in":"60 a 777 aa","out":"Noto‘g‘ri","nom":"小写字母"},{"in":"60 A 7777 AA","out":"Noto‘g‘ri","nom":"4 位数字"},{"in":"60 A 777 AA 1","out":"Noto‘g‘ri","nom":"多余部分（fullmatch！）"}]</script>
   <script type="text/plain" class="yechim">
 import re
 raqam = input()
@@ -1190,7 +1190,7 @@ Balans: 1234567.89</pre>
 import re
 sms = input()
     </script>
-    <script type="application/json" class="testlar">[{"in":"Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS","out":"Karta: *4417\nSana: 2025-11-15\nVaqt: 14:32\nAmal: Xarid\nSumma: 125000.00\nJoy: KORZINKA ANDIJON\nBalans: 1234567.89"},{"in":"Karta *0921: 01.12.2025 09:05 To‘ldirish 500 000.00 UZS. Balans: 1 734 567.89 UZS","out":"Karta: *0921\nSana: 2025-12-01\nVaqt: 09:05\nAmal: To‘ldirish\nSumma: 500000.00\nJoy: —\nBalans: 1734567.89","nom":"joysiz"},{"in":"Karta *7788: 31.12.2025 23:59 Naqd yechish 1 000 000.00 UZS, BANKOMAT ADU. Balans: 85 000.50 UZS","out":"Karta: *7788\nSana: 2025-12-31\nVaqt: 23:59\nAmal: Naqd yechish\nSumma: 1000000.00\nJoy: BANKOMAT ADU\nBalans: 85000.50","nom":"ikki so‘zli amal"},{"in":"Salom! Ertaga uchrashamizmi?","out":"Format noma’lum"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS","out":"Karta: *4417\nSana: 2025-11-15\nVaqt: 14:32\nAmal: Xarid\nSumma: 125000.00\nJoy: KORZINKA ANDIJON\nBalans: 1234567.89"},{"in":"Karta *0921: 01.12.2025 09:05 To‘ldirish 500 000.00 UZS. Balans: 1 734 567.89 UZS","out":"Karta: *0921\nSana: 2025-12-01\nVaqt: 09:05\nAmal: To‘ldirish\nSumma: 500000.00\nJoy: —\nBalans: 1734567.89","nom":"没有地点"},{"in":"Karta *7788: 31.12.2025 23:59 Naqd yechish 1 000 000.00 UZS, BANKOMAT ADU. Balans: 85 000.50 UZS","out":"Karta: *7788\nSana: 2025-12-31\nVaqt: 23:59\nAmal: Naqd yechish\nSumma: 1000000.00\nJoy: BANKOMAT ADU\nBalans: 85000.50","nom":"两个词的操作"},{"in":"Salom! Ertaga uchrashamizmi?","out":"Format noma’lum"}]</script>
     <script type="text/plain" class="yechim">
 import re
 sms = input()
@@ -1228,10 +1228,10 @@ else:
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"哪个模式匹配“25.09.2025”但不匹配“25-09-2025”？","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"转义的点只匹配点；未转义的 . 还会匹配连字符。"},
-   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"只有一个分组时，findall 返回该组值的列表。"},
+   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> 的结果是什么？","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"只有一个分组时，findall 返回该组值的列表。"},
    {"q":"哪个函数能正确检查用户输入的邮政编码恰为 6 位数字？","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"search 和 match 在只匹配部分字符串时也返回 True（如“1234567”或“170100a”）。"},
-   {"q":"哪种装置能识别任意正则表达式？","o":["Chekli avtomat","栈","二叉树","Xesh-jadval"],"a":0,"e":"Kleene 定理：正则语言类恰好等于有限自动机识别的语言类。"},
-   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 和 \\2 引用第一、第二组；二者交换位置。"}]
+   {"q":"哪种装置能识别任意正则表达式？","o":["有限自动机","栈","二叉树","哈希表"],"a":0,"e":"Kleene 定理：正则语言类恰好等于有限自动机识别的语言类。"},
+   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> 的结果是什么？","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 和 \\2 引用第一、第二组；二者交换位置。"}]
   </script></div>
 </section>
 
@@ -1484,7 +1484,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

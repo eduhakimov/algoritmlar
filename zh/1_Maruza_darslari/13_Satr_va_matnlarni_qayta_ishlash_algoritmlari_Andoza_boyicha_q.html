@@ -663,11 +663,11 @@ code{color:var(--accent)}
    {"t":"字符串（string）","d":"字符的有序序列：<code>\"kitob\"</code>。每个字符都有自己的<b>下标</b>（从 0 开始）。"},
    {"t":"字符与码点（code point）","d":"每个字符在 Unicode 表中的编号。<code>ord(\"a\")</code> → 97，<code>ord(\"‘\")</code> → 8216（U+2018）。"},
    {"t":"规范化（normalization）","d":"把文本统一成一种形式：字母转小写、各种撇号替换为同一字符、去掉多余空格。"},
-   {"t":"Tokenizatsiya (tokenization)","d":"把文本切分成有意义的单位——<b>词元</b>（单词、数字、标点）。文本分析的第一步。"},
+   {"t":"分词（tokenization）","d":"把文本切分成有意义的单位——<b>词元</b>（单词、数字、标点）。文本分析的第一步。"},
    {"t":"文本串（text）与模式串（pattern）","d":"在查找问题中：长度为<i>n</i>的长字符串是文本 T，要查找的长度为<i>m</i>的字符串是模式 P。"},
    {"t":"朴素算法（brute force）","d":"把模式串依次对准文本的每个位置逐字符比较。最坏情况 O(n·m)。"},
    {"t":"前缀函数（π）","d":"KMP 用的表：π[i] 是模式串 0..i 部分中<b>既是前缀又是后缀</b>的最长真子串的长度。"},
-   {"t":"KMP algoritmi","d":"Knuth–Morris–Pratt（1977）。失配时文本指针不回退——借助 π 表“聪明地”移动模式串。复杂度 O(n + m)。"},
+   {"t":"KMP 算法","d":"Knuth–Morris–Pratt（1977）。失配时文本指针不回退——借助 π 表“聪明地”移动模式串。复杂度 O(n + m)。"},
    {"t":"Boyer–Moore–Horspool","d":"从右向左比较模式串；失配时根据“坏字符”表一次把模式串移动多个位置。实际应用中非常快。"},
    {"t":"Rabin–Karp","d":"比较模式串与文本片段的<b>哈希值</b>；只有哈希相同时才逐字符检查。适合同时查找多个模式串。"}
   ]
@@ -758,8 +758,8 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
         <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">原始文本</text><text x="65" y="76" fill="#80808F" font-size="10">"O'zbek  tili!"</text>
         <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">清洗</text><text x="205" y="76" fill="#80808F" font-size="10">字符、空白</text>
-        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
-        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
+        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">规范化</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
+        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">分词</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
         <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">分析</text><text x="640" y="76" fill="#80808F" font-size="10">搜索、计数</text>
         <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
         <text x="350" y="118" fill="#80808F" font-size="11">每个阶段都是一次 O(n) 的线性扫描</text>
@@ -771,13 +771,13 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
   <h3>Python 中的基本字符串操作及其代价</h3>
   <div class="table-wrap"><div class="cap">表 13.2　字符串操作与时间复杂度（n 为字符串长度）</div>
   <table><thead><tr><th>操作</th><th>示例</th><th>结果</th><th>复杂度</th></tr></thead><tbody>
-    <tr><td>长度</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>在 （） 1）</td></tr>
-    <tr><td>索引</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>在 （） 1）</td></tr>
-    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k)——复制 k 个字符</td></tr>
-    <tr><td>转小写</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>在 （n）</td></tr>
-    <tr><td>分割</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>在 （n）</td></tr>
+    <tr><td>长度</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>O(1)</td></tr>
+    <tr><td>索引</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>O(1)</td></tr>
+    <tr><td>切片</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k)——复制 k 个字符</td></tr>
+    <tr><td>转小写</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>O(n)</td></tr>
+    <tr><td>分割</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>O(n)</td></tr>
     <tr><td>连接</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O(总长度)</td></tr>
-    <tr><td>替换</td><td><code>s.replace("'", "‘")</code></td><td>换行</td><td>在 （n）</td></tr>
+    <tr><td>替换</td><td><code>s.replace("'", "‘")</code></td><td>换行</td><td>O(n)</td></tr>
     <tr><td>查找</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>索引 / True</td><td>最坏情况下 O(n·m)*</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">注意：字符串是不可变的</span><p>Python 中的字符串是<b>不可变</b>的（immutable）：<code>s[0] = "K"</code> 会报错。每次执行 <code>s = s + b</code> 都会创建一个<b>新字符串</b>，并把旧字符串完整复制一遍。在循环中拼接 n 次可能导致 O(n²)。正确的做法是先把各个片段收集到列表中，最后执行一次 <code>"".join(royxat)</code>（上面的归一化器正是这样做的）。</p></div>
@@ -861,8 +861,8 @@ print("Indeksdagi so‘zlar soni:", len(indeks))
   </tbody></table></div>
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
   [{"t":"重叠出现","task":"<p>请在下面的实验区输入：<code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"输出什么？","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"“ana”出现在位置 0 和 2，但两次出现相互重叠。<code>count</code>在找到的片段之后继续查找，所以只数到 1。","more":"要找出所有（含重叠的）出现，需要模式匹配算法——即下一个主题。"},
-   {"t":"find 与 start","task":"<p>请写出：<code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"查找从下标 1 开始，位置 0 的“kitob”被跳过。下一个在下标 9。"},
-   {"t":"大小写","task":"<p>请输入：<code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","错误"],"a":1},"result":"<code>-1</code>","why":"查找区分大小写。需先对两者都调用<code>lower()</code>。"}]
+   {"t":"find 与 start","task":"<p>请写出：<code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"结果是什么？","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"查找从下标 1 开始，位置 0 的“kitob”被跳过。下一个在下标 9。"},
+   {"t":"大小写","task":"<p>请输入：<code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"结果是什么？","o":["0","-1","True","错误"],"a":1},"result":"<code>-1</code>","why":"查找区分大小写。需先对两者都调用<code>lower()</code>。"}]
   </script></div>
   <div class="w-py" id="py-5" data-title="实验" data-rows="5" data-desc="请在这里做上面的实验。">
   <script type="text/plain" class="kod">
@@ -908,7 +908,7 @@ print(naiv("banan, ananas", "ana"))
   <div class="table-wrap"><div class="cap">表 13.4　模式“ananas”的 π 表</div>
   <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
     <tr><td>P[i]</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
-    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>一个</b>在<b>一个</b></td><td><b>时间</b><b>时间</b></td><td><b>其他</b>在<b>一个</b>…</td><td>ananas</td></tr>
+    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>a</b>n<b>a</b></td><td><b>an</b><b>an</b></td><td><b>ana</b>n<b>a</b>…</td><td>ananas</td></tr>
     <tr><td>π[i]</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
   </tbody></table></div>
   <p>例如 π[4] = 3：在字符串“anana”中，“ana”既出现在开头，也出现在结尾。如果文本中“anana”匹配成功，而第 6 个字符不是“s”而是别的字母，我们就移动模式，使前缀“ana”对齐文本中最后的那个“ana”——然后<b>从文本的同一位置</b>继续比较。文本指针从不后退，因此复杂度为 <b>O(n + m)</b>。</p>
@@ -994,7 +994,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
     <div class="m13-msg">准备就绪。请按 ▶ 单步按钮。</div>
     <div class="row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
       <button class="btn sm primary m13-step" type="button">▶ 单步</button>
-      <button class="btn sm m13-auto" type="button">⏩ Avto</button>
+      <button class="btn sm m13-auto" type="button">⏩ 自动</button>
       <button class="btn sm m13-end" type="button">⏭ 运行到结束</button>
       <button class="btn sm m13-reset" type="button">⟲ 重来</button>
       <button class="btn sm m13-racebtn" type="button">🏁 竞赛</button>
@@ -1046,11 +1046,11 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
       w.querySelector('.m13-cmp').textContent='CMP '+pad(cmp,3);
       w.querySelector('.m13-sh').textContent='SHIFT '+pad(shifts,2);
       w.querySelector('.m13-fd').textContent='FOUND '+(found.length?found.join(','):'-');
-      if(k>0){ if(cur.f) msg.textContent='🎯 Topildi! Pozitsiya '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'”和 P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'不匹配 ✕'); }
+      if(k>0){ if(cur.f) msg.textContent='🎯 找到了！位置 '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'”和 P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'不匹配 ✕'); }
       if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' 次比较，找到的位置： '+(found.length?found.join(', '):'否')+'.';
     }
     function step(){ if(k<steps.length){ k++; draw(); } else stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ 自动'; } }
     w.querySelector('.m13-step').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.m13-auto').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ 暂停'; timer=setInterval(step,380); });
     w.querySelector('.m13-end').addEventListener('click',function(){ stop(); k=steps.length; draw(); });
@@ -1071,7 +1071,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
 
   <div class="table-wrap"><div class="cap">表 13.6　模式查找算法比较</div>
   <table><thead><tr><th>算法</th><th>预处理</th><th>查找（最坏情况）</th><th>查找（通常情况）</th><th>何时选择</th></tr></thead><tbody>
-    <tr><td>朴素</td><td>否</td><td>O(n·m)</td><td>≈ O (n)</td><td>文本和模式都很短、需要快速写出代码</td></tr>
+    <tr><td>朴素</td><td>否</td><td>O(n·m)</td><td>≈ O(n)</td><td>文本和模式都很短、需要快速写出代码</td></tr>
     <tr><td>KMP</td><td>O(m)——π 表</td><td>O(n + m)</td><td>O(n + m)</td><td>需要保证速度、流式（stream）文本、含重复的模式</td></tr>
     <tr><td>Boyer–Moore–Horspool</td><td>O(m + |Σ|)——移动表</td><td>O(n·m)</td><td>≈ O(n/m)</td><td>长模式、大字母表（自然语言）</td></tr>
     <tr><td>Rabin–Karp</td><td>O(m)——哈希</td><td>O(n·m)</td><td>O(n + m)</td><td>同时查找多个模式、查重</td></tr>
@@ -1087,7 +1087,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
     <div><span class="e">🚫</span><b>内容审核</b>聊天机器人在消息中查找辱骂词表里的词语。</div>
   </div>
   <div class="w-match" data-title="算法及其思想"><script type="application/json">
-  [["Naiv","在每个位置从左到右比较模式串，然后右移 1 位"],["KMP","借助前缀函数使文本指针不回退"],["Horspool","从右向左比较，按末尾字符跳跃"],["Rabin–Karp","比较滚动哈希值"],["倒排索引","事先为每个单词建立文档列表"]]
+  [["朴素","在每个位置从左到右比较模式串，然后右移 1 位"],["KMP","借助前缀函数使文本指针不回退"],["Horspool","从右向左比较，按末尾字符跳跃"],["Rabin–Karp","比较滚动哈希值"],["倒排索引","事先为每个单词建立文档列表"]]
   </script></div>
 </section>
 
@@ -1111,7 +1111,7 @@ for s in range(len(T) - len(P)):
         topildi.append(s)
 print(*topildi if topildi else "yo‘q")
   </script>
-  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"ustma-ust"},{"in":"olma\nma","out":"2","nom":"oxirgi pozitsiya"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"重叠匹配"},{"in":"olma\nma","out":"2","nom":"最后一个位置"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
   <script type="text/plain" class="yechim">
 T = input()
 P = input()
@@ -1198,7 +1198,7 @@ print(*pi)
    {"s":"Horspool 算法从左向右比较模式串。","a":false,"e":"它从右向左比较，按末尾字符跳跃。"},
    {"s":"对模式串“dada”，π = [0, 0, 1, 2]。","a":true,"e":"“d”→0、“da”→0、“dad”→1（“d”）、“dada”→2（“da”）。"},
    {"s":"在 Rabin–Karp 中，只要哈希值相等就一定找到了模式串。","a":false,"e":"可能发生冲突——所以还要核对字符。"},
-   {"s":"朴素算法最坏情况的复杂度是 O(n·m)。","a":true,"e":"Masalan, T = «aaa…ab», P = «aa…ab»."}]
+   {"s":"朴素算法最坏情况的复杂度是 O(n·m)。","a":true,"e":"例如，T = “aaa…ab”，P = “aa…ab”。"}]
   </script></div>
 </section>
 
@@ -1206,15 +1206,15 @@ print(*pi)
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
   [{"q":"<code>len(\"g‘isht\")</code>的结果是多少？","o":["6","5","4","7"],"a":0,"e":"g、‘、i、s、h、t——共 6 个字符（而字母是 4 个：g‘、i、sh、t）。"},
-   {"q":"在文本处理流水线中，分词之前通常做什么？","o":["清洗与规范化","排序","Tarjima","Xeshlash"],"a":0,"e":"先把文本统一形式，再切分为词元。"},
-   {"q":"<code>\"kitobxon kitob\".count(\"kitob\")</code> natijasi?","o":["2","1","0","3"],"a":0,"e":"作为子串出现 2 次（包括 kitobxon 内部）。"},
+   {"q":"在文本处理流水线中，分词之前通常做什么？","o":["清洗与规范化","排序","翻译","哈希"],"a":0,"e":"先把文本统一形式，再切分为词元。"},
+   {"q":"<code>\"kitobxon kitob\".count(\"kitob\")</code> 的结果是什么？","o":["2","1","0","3"],"a":0,"e":"作为子串出现 2 次（包括 kitobxon 内部）。"},
    {"q":"朴素模式匹配算法最坏情况的复杂度：","o":["O(n·m)","O(n + m)","O(log n)","O(n/m)"],"a":0,"e":"在 n − m + 1 个位置上，每处最多比较 m 次。"},
    {"q":"“abab”的前缀函数：","o":["0 0 1 2","0 1 2 3","0 0 0 1","0 1 0 1"],"a":0,"e":"“aba” → “a”，“abab” → “ab”。"},
-   {"q":"KMP 算法的主要优点是什么？","o":["Matnda orqaga qaytmaydi, O(n + m) kafolatlangan","完全不使用内存","从右端比较模式串","能同时查找多个模式串"],"a":0,"e":"借助 π 表，每个文本字符均摊只被查看 O(1) 次。"},
+   {"q":"KMP 算法的主要优点是什么？","o":["在文本中从不回退，保证 O(n + m)","完全不使用内存","从右端比较模式串","能同时查找多个模式串"],"a":0,"e":"借助 π 表，每个文本字符均摊只被查看 O(1) 次。"},
    {"q":"在 Horspool 移动表中，模式串里没有出现的字符移动多少位？","o":["m（模式串长度）","1","0","m − 1"],"a":0,"e":"这样的字符不可能匹配——可以把整个模式串跳过去。"},
    {"q":"要在文本中同时查找 10 000 个短语，哪种思路最合适？","o":["Rabin–Karp（哈希值集合）","把朴素算法执行 10 000 次","冒泡排序","二分查找"],"a":0,"e":"每个窗口的哈希值在模式哈希集合中以 O(1) 查找。"},
    {"q":"什么是倒排索引？","o":["每个单词对应一个包含它的文档列表","倒着阅读文本","模式串的 π 表","对字符串做倒序排序"],"a":0,"e":"搜索引擎通过索引瞬间找到查询结果。"},
-   {"q":"为什么在循环里执行<code>s = s + b</code>很慢？","o":["字符串不可变——每次都要复制出新字符串","Python 不会做拼接","字符串长度上限为 255","Unicode 字符无法拼接"],"a":0,"e":"Jami O(n²) nusxalash; <code>\"\".join()</code> — O(n)."}]
+   {"q":"为什么在循环里执行<code>s = s + b</code>很慢？","o":["字符串不可变——每次都要复制出新字符串","Python 不会做拼接","字符串长度上限为 255","Unicode 字符无法拼接"],"a":0,"e":"总共复制 O(n²)；<code>\"\".join()</code> 为 O(n)。"}]
   </script></div>
 </section>
 
@@ -1474,7 +1474,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

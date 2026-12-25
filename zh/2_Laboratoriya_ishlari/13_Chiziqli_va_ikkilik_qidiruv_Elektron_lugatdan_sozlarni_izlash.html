@@ -755,7 +755,7 @@ code{color:var(--accent)}
     </div>
     <div class="a13-g">
       <div class="a13-p"><div class="a13-ph"><span style="color:#FF77A8">线性</span><span>比较 <b class="a13-k1">0</b></span></div><div class="a13-cells a13-L"></div></div>
-      <div class="a13-p"><div class="a13-ph"><span style="color:#00E436">IKKILIK</span><span>TAQQ <b class="a13-k2">0</b></span></div><div class="a13-cells a13-B"></div></div>
+      <div class="a13-p"><div class="a13-ph"><span style="color:#00E436">二分</span><span>比较 <b class="a13-k2">0</b></span></div><div class="a13-cells a13-B"></div></div>
     </div>
     <div class="a13-log">输入单词后按 ▶ 对决。</div>
   </div>
@@ -848,9 +848,9 @@ print("Natija:", ikkilik(lugat, "gul"))
   <h3>测试</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"未排序的列表","task":"<pre class=\"code\">a = [\"olma\", \"anor\", \"uzum\", \"behi\", \"nok\"]\nprint(ikkilik(a, \"anor\"))</pre>","predict":{"q":"输出什么？","o":["1","-1","0","错误"],"a":1},"result":"<code>-1</code>（尽管“anor”就在列表中！）","why":"mid = 2 → “uzum” &gt; “anor” → hi = 1；mid = 0 → “olma” &gt; “anor” → hi = −1；区间为空。算法“相信”了列表是有序的。","more":"二分查找前先执行 <code>a.sort()</code>。"},
-   {"t":"大写字母","task":"<pre class=\"code\">a = [\"Zafar\", \"anor\", \"bahor\"]   # sorted() natijasi\nprint(ikkilik(a, \"zafar\"))</pre>","predict":{"q":"Natija?","o":["0","-1","2","错误"],"a":1},"result":"<code>-1</code>","why":"“Zafar”≠“zafar”。而且大写字母编码小于小写字母——“Zafar”排在列表开头。","more":"词典和查询词要同样归一化：<code>lower()</code>。"},
-   {"t":"步数","task":"<p>在 100 个单词的有序列表中用二分查找一个不存在的单词。</p>","predict":{"q":"最多比较几次？","o":["100","50","7","10"],"a":2},"result":"<b>7</b>","why":"Soha: 100 → 50 → 25 → 12 → 6 → 3 → 1 → 0. ⌊log₂ 100⌋ + 1 = 7.","more":"线性查找对不存在的单词总要比较 100 次。"},
-   {"t":"lo = mid xatosi","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # +1 unutildi</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"会发生什么？","o":["找到 1","死循环","-1","IndexError"],"a":1},"result":"<b>死循环</b>——程序“卡死”","why":"lo = 0, hi = 1 → mid = 0；“anor” &lt; “bahor” → lo = mid = 0。区间没有变化，下一轮将完全重复。","more":"a[mid] 已检查过——不必保留在区间内：始终写 <code>lo = mid + 1</code>、<code>hi = mid − 1</code>。"}]
+   {"t":"大写字母","task":"<pre class=\"code\">a = [\"Zafar\", \"anor\", \"bahor\"]   # sorted() natijasi\nprint(ikkilik(a, \"zafar\"))</pre>","predict":{"q":"结果是什么？","o":["0","-1","2","错误"],"a":1},"result":"<code>-1</code>","why":"“Zafar”≠“zafar”。而且大写字母编码小于小写字母——“Zafar”排在列表开头。","more":"词典和查询词要同样归一化：<code>lower()</code>。"},
+   {"t":"步数","task":"<p>在 100 个单词的有序列表中用二分查找一个不存在的单词。</p>","predict":{"q":"最多比较几次？","o":["100","50","7","10"],"a":2},"result":"<b>7</b>","why":"查找范围：100 → 50 → 25 → 12 → 6 → 3 → 1 → 0。⌊log₂ 100⌋ + 1 = 7。","more":"线性查找对不存在的单词总要比较 100 次。"},
+   {"t":"lo = mid 错误","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # 漏掉了 +1</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"会发生什么？","o":["找到 1","死循环","-1","IndexError"],"a":1},"result":"<b>死循环</b>——程序“卡死”","why":"lo = 0, hi = 1 → mid = 0；“anor” &lt; “bahor” → lo = mid = 0。区间没有变化，下一轮将完全重复。","more":"a[mid] 已检查过——不必保留在区间内：始终写 <code>lo = mid + 1</code>、<code>hi = mid − 1</code>。"}]
   </script></div>
 
   <h3>自主任务（1–4）</h3>
@@ -860,7 +860,7 @@ print("Natija:", ikkilik(lugat, "gul"))
 sozlar = input().split()
 x = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi\nuzum","out":"2"},{"in":"olma anor uzum behi\nnok","out":"-1"},{"in":"til til gap\ntil","out":"0","nom":"birinchi uchrash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi\nuzum","out":"2"},{"in":"olma anor uzum behi\nnok","out":"-1"},{"in":"til til gap\ntil","out":"0","nom":"首次出现"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 x = input().strip()
@@ -978,7 +978,7 @@ print("kit →", toldir("kit"))
 print("kitobx →", toldir("kitobx"))
 print("zz →", toldir("zz"))
   </script></div>
-  <div class="callout info"><span class="ct">为什么不用哈希表？</span><p>我们在第十篇文章中看到： <code>dict</code> 在 O （（1） 中找到特定的单词，但无法找到以kit开始的单词. 将类似的单词散布到不同的篮子中. 而排序列表则会把它们分为 <b>在旁边</b> 这就是为什么真正的词典应用程序经常使用两者或一个特殊的前树.</p></div>
+  <div class="callout info"><span class="ct">为什么不用哈希表？</span><p>我们在第 10 讲中看到：<code>dict</code> 能以 O(1) 找到确切的单词，但找不到以 «kit» 开头的单词——哈希会把相似的单词分散到不同的桶里。而有序列表把它们<b>相邻</b>存放。因此真实的词典应用常常两者并用，或者使用专门的前缀树（trie）。</p></div>
 
   <h3>自主任务（5–7）</h3>
   <p class="lead-p">这些题目中可以（并且建议）使用 <code>bisect</code> 模块。</p>
@@ -1064,7 +1064,7 @@ while lo < hi:
         hi = mid - 1
 print(javob)
   </script>
-  <script type="application/json" class="testlar">[{"in":"anor bahor daryo ilm kitob\nkitob","out":"4","nom":"oxirgi so‘z"},{"in":"anor bahor daryo ilm kitob\nanor","out":"0","nom":"birinchi so‘z"},{"in":"anor bahor daryo ilm kitob\nbahor","out":"1"},{"in":"anor bahor daryo ilm kitob\ngul","out":"-1"},{"in":"til\ntil","out":"0","nom":"bitta so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"anor bahor daryo ilm kitob\nkitob","out":"4","nom":"最后一个单词"},{"in":"anor bahor daryo ilm kitob\nanor","out":"0","nom":"第一个单词"},{"in":"anor bahor daryo ilm kitob\nbahor","out":"1"},{"in":"anor bahor daryo ilm kitob\ngul","out":"-1"},{"in":"til\ntil","out":"0","nom":"其实是同一个单词"}]</script>
   <script type="text/plain" class="yechim">
 a = input().split()
 x = input().strip()
@@ -1131,7 +1131,7 @@ for _ in range(m):
    {"q":"在 64 个单词的词典中二分查找最多比较几次？","o":["7","6","32","64"],"a":0,"e":"⌊log₂ 64⌋ + 1 = 6 + 1 = 7."},
    {"q":"x 不在列表中时，<code>bisect_left(a, x)</code> 返回什么？","o":["x 应插入位置的索引","−1","None","ValueError"],"a":0,"e":"插入点是在不破坏顺序的前提下可放入 x 的索引。"},
    {"q":"如何求单词“til”在有序语料中出现的次数？","o":["bisect_right(a, \"til\") − bisect_left(a, \"til\")","bisect_left(a, \"til\")","len(a) // 2","a.index(\"til\")"],"a":0,"e":"相等元素块位于区间 [left, right) 内。"},
-   {"q":"按前缀查找用哪种结构更方便？","o":["有序列表","Xesh-jadval (dict)","未排序的列表","栈"],"a":0,"e":"前缀相同的单词在有序列表中相邻。"}]
+   {"q":"按前缀查找用哪种结构更方便？","o":["有序列表","哈希表（dict）","未排序的列表","栈"],"a":0,"e":"前缀相同的单词在有序列表中相邻。"}]
   </script></div>
 </section>
 
@@ -1384,7 +1384,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

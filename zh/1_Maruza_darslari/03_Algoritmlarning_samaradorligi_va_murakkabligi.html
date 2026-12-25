@@ -662,12 +662,12 @@ code{color:var(--accent)}
   [
    {"t":"效率（efficiency）","d":"算法为得到结果所耗费的资源（时间和内存）有多少。"},
    {"t":"输入规模（n）","d":"问题的大小：单词的字母数、文本的单词数、词典的词条数。"},
-   {"t":"Elementar amal","d":"执行时间与 n 无关的简单操作：比较、加法、赋值、按下标访问。"},
-   {"t":"Vaqt murakkabligi T(n)","d":"算法在规模为 n 的输入上执行的基本操作次数（作为函数）。"},
+   {"t":"基本操作","d":"执行时间与 n 无关的简单操作：比较、加法、赋值、按下标访问。"},
+   {"t":"时间复杂度 T(n)","d":"算法在规模为 n 的输入上执行的基本操作次数（作为函数）。"},
    {"t":"空间复杂度","d":"算法运行所需的额外内存量与 n 的关系。"},
    {"t":"最坏情况（worst case）","d":"在所有规模为 n 的输入中需要操作次数最多的情况。通常评估的就是这种情况。"},
-   {"t":"O-belgi (Big O)","d":"函数增长的上界：如果存在 c > 0 和 n₀，使得对所有 n ≥ n₀ 都有 f(n) ≤ c·g(n)，则 f(n) = O(g(n))。"},
-   {"t":"Asimptotik baho","d":"n 非常大时的增长速度：忽略常数和低次项。3n² + 5n + 7 → O(n²)。"},
+   {"t":"大O记号（Big O）","d":"函数增长的上界：如果存在 c > 0 和 n₀，使得对所有 n ≥ n₀ 都有 f(n) ≤ c·g(n)，则 f(n) = O(g(n))。"},
+   {"t":"渐近估计","d":"n 非常大时的增长速度：忽略常数和低次项。3n² + 5n + 7 → O(n²)。"},
    {"t":"对数复杂度 O(log n)","d":"每一步问题规模缩小一半。1 000 000 个元素大约需要 20 步。"},
    {"t":"平方复杂度 O(n²)","d":"通常是两层嵌套循环：每个元素与其他每个元素比较。"}
   ]
@@ -736,7 +736,7 @@ for n in [10, 100, 1000, 10000]:
   <h3>渐近估计与大 O 记号</h3>
   <p>精确计算 T(n) 很难，而且往往没有必要。例如，设 T(n) = 3n² + 5n + 7。当 n 很大时，哪一项起主要作用？</p>
   <div class="table-wrap"><div class="cap">表 3.2 T(n) = 3n² + 5n + 7 的构成</div>
-  <table><thead><tr><th>n</th><th>3n2 的值</th><th>5n 的值</th><th>7</th><th>3n² 所占比例</th></tr></thead><tbody>
+  <table><thead><tr><th>n</th><th>3n²</th><th>5n</th><th>7</th><th>3n² 所占比例</th></tr></thead><tbody>
     <tr><td>10</td><td>300</td><td>50</td><td>7</td><td>≈ 84%</td></tr>
     <tr><td>100</td><td>30 000</td><td>500</td><td>7</td><td>≈ 98,3%</td></tr>
     <tr><td>10 000</td><td>300 000 000</td><td>50 000</td><td>7</td><td>≈ 99,98%</td></tr>
@@ -746,12 +746,12 @@ for n in [10, 100, 1000, 10000]:
 
   <div class="table-wrap"><div class="cap">表 3.3 复杂度的计算规则</div>
   <table><thead><tr><th>规则</th><th>示例</th><th>结果</th></tr></thead><tbody>
-    <tr><td>去掉常数因子</td><td>T(n) = 5n</td><td>在 （n）</td></tr>
+    <tr><td>去掉常数因子</td><td>T(n) = 5n</td><td>O(n)</td></tr>
     <tr><td>去掉低阶项</td><td>T(n) = n² + 100n + 9</td><td>O(n²)</td></tr>
     <tr><td>顺序执行的部分——取最大者</td><td>先是 O(n) 的循环，再是 O(n²) 的循环</td><td>O(n) + O(n²) = O(n²)</td></tr>
     <tr><td>嵌套循环——相乘</td><td>n 次重复内部再重复 m 次</td><td>O(n · m)</td></tr>
     <tr><td>每一步问题规模缩小一半</td><td>n, n/2, n/4, …, 1</td><td>O(log n)</td></tr>
-    <tr><td>操作次数与 n 无关</td><td>取第一个字母</td><td>在 （） 1）</td></tr>
+    <tr><td>操作次数与 n 无关</td><td>取第一个字母</td><td>O(1)</td></tr>
   </tbody></table></div>
 
   <div class="w-trace" data-title="嵌套循环：操作次数如何相乘？">
@@ -780,10 +780,10 @@ print("n =", n, "| juftlar soni:", amallar, "=", n * (n - 1) // 2)
   <div class="table-wrap"><div class="cap">表 3.4 主要复杂度类别</div>
   <table><thead><tr><th>标志</th><th>名称</th><th>文本处理中的例子</th><th>n = 1000</th><th>n = 1,000,000</th></tr></thead><tbody>
     <tr><td><code>O(1)</code></td><td>konstant</td><td>取单词的第一个字母；按键从字典（dict）中取译文（平均情况）</td><td>1</td><td>1</td></tr>
-    <tr><td><code>O(log n)</code></td><td>logarifmik</td><td>在按字母顺序排列的词典中做二分查找</td><td>≈ 10</td><td>≈ 20</td></tr>
+    <tr><td><code>O(log n)</code></td><td>对数级</td><td>在按字母顺序排列的词典中做二分查找</td><td>≈ 10</td><td>≈ 20</td></tr>
     <tr><td><code>O(n)</code></td><td>线性</td><td>统计文本中的元音；在列表中顺序查找单词</td><td>1 000</td><td>1 000 000</td></tr>
     <tr><td><code>O(n log n)</code></td><td>线性对数</td><td>按字母顺序对单词做高效排序（归并排序、<code>sorted</code>）</td><td>≈ 10 000</td><td>≈ 20 000 000</td></tr>
-    <tr><td><code>O(n²)</code></td><td>kvadratik</td><td>把每个词与其他每个词比较；冒泡排序</td><td>1 000 000</td><td>10¹²（一万亿）</td></tr>
+    <tr><td><code>O(n²)</code></td><td>平方级</td><td>把每个词与其他每个词比较；冒泡排序</td><td>1 000 000</td><td>10¹²（一万亿）</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">粗略估算</span><p>假设现代计算机每秒大约执行 10⁸–10⁹ 个简单操作，那么当 n = 1,000,000 时，O(n log n) 算法不到一秒就能跑完，而 O(n²)——即 10¹² 个操作——要持续数小时。在 Python 这样的解释型语言中，差别更为明显。</p></div>
 
@@ -877,7 +877,7 @@ print("Juftlar:", juftlar)
       #m03-race td,#m03-race th{border:2px solid #1D2B53;padding:5px 7px;text-align:left}
       #m03-race th{color:#29ADFF}
     </style>
-    <div class="row3"><span class="px">n = 时间 <span class="nval">10</span></span><button type="button" class="m03-go">▶ START</button></div>
+    <div class="row3"><span class="px">n = <span class="nval">10</span></span><button type="button" class="m03-go">▶ START</button></div>
     <input type="range" min="0" max="60" value="10" aria-label="规模 n">
     <canvas width="480" height="200"></canvas>
     <table><thead><tr><th>赛车手</th><th>T(n) 操作数</th><th>按 10⁸ 次操作/秒</th><th>状态</th></tr></thead><tbody class="m03-tb"></tbody></table>
@@ -895,7 +895,7 @@ print("Juftlar:", juftlar)
     var prog=[0,0,0,0,0], fin=[-1,-1,-1,-1,-1], raf=null, fr=0;
     function N(){ var v=+sl.value; return Math.round(Math.pow(10,1+v/12)); } // 10 .. 10^6
     function fmt(x){ x=Math.round(x); return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
-    function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' soat'; return (s/86400).toFixed(1)+' kun'; }
+    function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' 小时'; return (s/86400).toFixed(1)+' kun'; }
     function table(){ var n=N(), h=''; R.forEach(function(r,i){ var st=fin[i]>=0?'🏁 '+(fin[i]+1)+'号帧':(raf||fr>0?Math.min(100,prog[i]*100).toFixed(prog[i]<0.01?3:1)+'%':'—');
       h+='<tr><td style="color:'+r.c+'">'+r.n+'</td><td>'+fmt(r.f(n))+'</td><td>'+tfmt(r.f(n))+'</td><td>'+st+'</td></tr>'; }); tb.innerHTML=h; }
     function car(x,y,c){ g.fillStyle=c; g.fillRect(x,y+6,26,10); g.fillRect(x+6,y,14,7); g.fillStyle='#000'; g.fillRect(x+3,y+14,6,6); g.fillRect(x+17,y+14,6,6); g.fillStyle='#FFF1E8'; g.fillRect(x+13,y+2,5,4); }
@@ -962,7 +962,7 @@ print("Juftlar:", juftlar)
       n++;
       if(x===sec){ done=true; ui(x); add('🎯 '+n+'次尝试： '+x+' — TOPILDI! «'+word+'» '+x+'号页面。 '+(n<=10?'太棒了，≤ 10 次尝试，符合 log₂1000！🏆':'尝试次数太多了。试试每次都选区间的中点。')); return; }
       if(x<sec){ add(n+'次尝试： '+x+' → 稍后 ▶'); if(x+1>lo) lo=x+1; }
-      else { add(n+'次尝试： '+x+' → ◀ oldinroq'); if(x-1<hi) hi=x-1; }
+      else { add(n+'次尝试： '+x+' → ◀ 更早'); if(x-1<hi) hi=x-1; }
       ui(x);
     }
     w.querySelector('.m03g-try').addEventListener('click',function(){ guess(+inp.value); });
@@ -1003,14 +1003,14 @@ print(f"Taxminan {round((t1 - t0) / max(t2 - t1, 1e-9))} marta farq")
    {"q":"<pre class=\"code\">print(sozlar[0], sozlar[-1])</pre>","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"按下标访问与 n 无关。"},
    {"q":"<pre class=\"code\">for a in sozlar:\n    for b in sozlar:\n        if a == b[::-1]:\n            print(a, b)</pre>","o":["O(n²)","O(n)","O(n log n)","O(2n)"],"a":0,"e":"两层嵌套循环，每层执行 n 次：n · n。"},
    {"q":"<pre class=\"code\">while n &gt; 1:\n    n = n // 2</pre>","o":["O(log n)","O(n)","O(1)","O(n/2)"],"a":0,"e":"每一步 n 减半。"},
-   {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"Ketma-ket ikki sikl: O(n) + O(n) = O(2n) = O(n)."},
-   {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Tartiblash O(n log n) + sikl O(n) → kattasi O(n log n)."}]
+   {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"两个顺序执行的循环：O(n) + O(n) = O(2n) = O(n)。"},
+   {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"排序 O(n log n) + 循环 O(n) → 取较大者 O(n log n)。"}]
   </script></div>
 
   <div class="w-trials" data-title="猜一猜：如果 n 翻倍……"><script type="application/json">
-  [{"t":"Chiziqli algoritm","task":"<p>一个 O(n) 算法处理 1000 个单词用了 2 毫秒。</p>","predict":{"q":"处理 2000 个单词大约需要多长时间？","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"线性：n 翻倍 → 时间翻倍。"},
-   {"t":"Kvadratik algoritm","task":"<p>一个 O(n²) 算法处理 1000 个单词用了 2 毫秒。</p>","predict":{"q":"那么 2000 个单词呢？","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²：时间增加到 4 倍。","more":"n 增大 10 倍——时间增大 100 倍！所以 O(n²) 不适合大型语料库。"},
-   {"t":"Logarifmik algoritm","task":"<p>在 1 000 000 个单词的词典中，二分查找最多走 20 步。</p>","predict":{"q":"在 2 000 000 个单词的词典中要走几步？","o":["40","21","20","400"],"a":1},"result":"21","why":"词典扩大一倍，只增加一步：log₂(2n) = log₂n + 1。"}]
+  [{"t":"顺序结构算法","task":"<p>一个 O(n) 算法处理 1000 个单词用了 2 毫秒。</p>","predict":{"q":"处理 2000 个单词大约需要多长时间？","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"线性：n 翻倍 → 时间翻倍。"},
+   {"t":"平方级算法","task":"<p>一个 O(n²) 算法处理 1000 个单词用了 2 毫秒。</p>","predict":{"q":"那么 2000 个单词呢？","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²：时间增加到 4 倍。","more":"n 增大 10 倍——时间增大 100 倍！所以 O(n²) 不适合大型语料库。"},
+   {"t":"对数级算法","task":"<p>在 1 000 000 个单词的词典中，二分查找最多走 20 步。</p>","predict":{"q":"在 2 000 000 个单词的词典中要走几步？","o":["40","21","20","400"],"a":1},"result":"21","why":"词典扩大一倍，只增加一步：log₂(2n) = log₂n + 1。"}]
   </script></div>
 </section>
 
@@ -1080,7 +1080,7 @@ print(" ".join(yangi))
    {"q":"哪个顺序是正确的（由快到慢）？","o":["O(1), O(log n), O(n), O(n log n), O(n²)","O(1), O(n), O(log n), O(n²), O(n log n)","O(log n), O(1), O(n), O(n²), O(n log n)","O(n), O(1), O(log n), O(n log n), O(n²)"],"a":0,"e":"O(1) 最快，O(n²) 是列表中最慢的。"},
    {"q":"线性查找什么时候是最坏情况？","o":["单词不在列表中或位于末尾","单词位于第一个位置","单词位于中间","列表为空"],"a":0,"e":"要检查全部 n 个元素。"},
    {"q":"嵌套循环：外层 n 次，内层 5 次。复杂度是多少？","o":["O(n)","O(n²)","O(5)","O(n⁵)"],"a":0,"e":"5n = O(n)，因为内层循环与 n 无关。"},
-   {"q":"一个 O(n²) 算法在 n = 1000 时运行 1 秒。n = 10 000 时大约需要多久？","o":["100 秒","10 soniya","1000 秒","2 秒"],"a":0,"e":"n 扩大 10 倍 → n² 扩大 100 倍。"},
+   {"q":"一个 O(n²) 算法在 n = 1000 时运行 1 秒。n = 10 000 时大约需要多久？","o":["100 秒","10 秒","1000 秒","2 秒"],"a":0,"e":"n 扩大 10 倍 → n² 扩大 100 倍。"},
    {"q":"用集合（set）查找重复单词有什么缺点？","o":["需要额外的 O(n) 内存","需要 O(n²) 时间","结果会出错","只能处理数字"],"a":0,"e":"它用内存换时间。"}]
   </script></div>
 </section>
@@ -1333,7 +1333,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

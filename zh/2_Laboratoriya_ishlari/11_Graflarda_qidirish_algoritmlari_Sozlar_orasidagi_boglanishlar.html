@@ -812,8 +812,8 @@ for k in komponentalar:
   <h3>测试</h3>
   <div class="w-trials" data-title="BFS/DFS 预测题"><script type="application/json">
   [{"t":"层","task":"<p>图：A–B、A–C、B–D、C–D、D–E。从 A 做 BFS。</p>","predict":{"q":"E 在第几层？","o":["2","3","4","1"],"a":1},"result":"第 <b>3</b> 层：A → B → D → E","why":"D 在第 2 层（经 B 或 C），E 是 D 的新邻居。","more":"有两条不同的最短路径：A-B-D-E 和 A-C-D-E。BFS 找到其中一条（取决于邻居顺序）。"},
-   {"t":"Komponentalar","task":"<p>7 个顶点和 4 条边：1–2、2–3、4–5、6–7。</p>","predict":{"q":"有多少个连通分量？","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"每个“孤岛”是一个独立的连通分量。","more":"如果顶点 8 不在任何边中，它也会是一个独立的（第 4 个）连通分量。"},
-   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"算法会变成什么样？","o":["还是用 BFS","类似 DFS（栈）","无法运行","死循环"],"a":1},"result":"<b>栈</b>——类似 DFS 的顺序","why":"从末尾取就是 LIFO。此时的距离可能不再是最短的。","more":"BFS 用 <code>deque.popleft()</code>。"}]
+   {"t":"连通分量","task":"<p>7 个顶点和 4 条边：1–2、2–3、4–5、6–7。</p>","predict":{"q":"有多少个连通分量？","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"每个“孤岛”是一个独立的连通分量。","more":"如果顶点 8 不在任何边中，它也会是一个独立的（第 4 个）连通分量。"},
+   {"t":"pop() 错误","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"算法会变成什么样？","o":["还是用 BFS","类似 DFS（栈）","无法运行","死循环"],"a":1},"result":"<b>栈</b>——类似 DFS 的顺序","why":"从末尾取就是 LIFO。此时的距离可能不再是最短的。","more":"BFS 用 <code>deque.popleft()</code>。"}]
   </script></div>
 
   <h3>自主任务（1–4）</h3>
@@ -828,7 +828,7 @@ for _ in range(n):
     a, b = input().split()
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"boshqa komponenta ko‘rinmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"看不到另一个连通分量"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 n = int(input())
@@ -858,7 +858,7 @@ for d in sorted(qatlam):
 n = int(input())
 graf = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"o‘zi o‘ziga"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"grafda yo‘q uch"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"自身到自身"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"图中不存在的顶点"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 graf = {}
@@ -1010,7 +1010,7 @@ else:
       w.querySelector('.a11-chain').innerHTML=sh.map(function(x){return '<b>'+x+'</b>';}).join('<i>→</i>');
       var m; var opt=R.d[t];
       if(mode==='bfs') m=opt===undefined?'BFS：“'+t+'”无路可达——它在另一个连通分量中。':'🌊 BFS：最短阶梯—— '+opt+' 步。各列是层（距离从 '+ss.value+' 起）。';
-      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ 您已到达！ ')+(chain.length-1)+' 步（最少： '+opt+').';
+      else if(cur===t) m=(chain.length-1===opt?'🏆 完美！ ':'✔ 您已到达！ ')+(chain.length-1)+' 步（最少： '+opt+').';
       else m='Siz «'+cur+'”。请点击一个绿色单词。目标：“'+t+'»'+(opt===undefined?' （注意：没有到它的路径！）':'')+'.';
       w.querySelector('.a11-msg').textContent=m;
       Array.prototype.forEach.call(w.querySelectorAll('.a11-w.nb'),function(el){ el.addEventListener('click',function(){ if(chain[chain.length-1]===t) return; chain.push(el.dataset.w); draw(); }); });
@@ -1100,7 +1100,7 @@ print("ko‘rkam:", oila("ko‘rkam"))
 
   <h3>测试</h3>
   <div class="w-trials" data-title="关于单词联系的预测题"><script type="application/json">
-  [{"t":"相差一个字母","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","错误"],"a":1},"result":"<code>False</code>","why":"长度不同——汉明距离无定义，函数直接返回 False。","more":"要考虑字母的插入/删除，需要用编辑距离（Levenshtein）。"},
+  [{"t":"相差一个字母","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"结果是什么？","o":["True","False","错误"],"a":1},"result":"<code>False</code>","why":"长度不同——汉明距离无定义，函数直接返回 False。","more":"要考虑字母的插入/删除，需要用编辑距离（Levenshtein）。"},
    {"t":"链的长度","task":"<p>词典：<code>tuz, muz, yuz, yoz, soz, son</code>。</p>","predict":{"q":"tuz → son 的最短阶梯要几步？","o":["3","4","5","没有路径"],"a":1},"result":"<b>4</b>：tuz → yuz → yoz → soz → son","why":"tuz–yuz（t→y）、yuz–yoz（u→o）、yoz–soz（y→s）、soz–son（z→n）。","more":"这条路径不需要 muz，但它也与 tuz、yuz 相邻。"},
    {"t":"语义漂移","task":"<p>词对：“issiq–qaynoq”“qaynoq–jo‘shqin”“jo‘shqin–g‘ayratli”。</p>","predict":{"q":"“issiq”和“g‘ayratli”在同一个连通分量中吗？","o":["Ha","否"],"a":0},"result":"<b>是</b>，距离 3 步","why":"它们在图中是连通的。但语义上并非同义词——词义沿链条“漂移”了。","more":"因此实践中会设置距离上限，或给边赋予可信度权值。"}]
   </script></div>
@@ -1111,7 +1111,7 @@ print("ko‘rkam:", oila("ko‘rkam"))
 a = input()
 b = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"bir xil so‘z"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 ta farq"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"uzunlik har xil"},{"in":"son\nsoz","out":"Ha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"相同的单词"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 处不同"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"长度各不相同"},{"in":"son\nsoz","out":"Ha"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -1127,7 +1127,7 @@ from collections import deque
 lugat = input().split()
 s, t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"faqat uzun yo‘l"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"只有长路径"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 lugat = input().split()
@@ -1306,7 +1306,7 @@ else:
   [{"q":"在无权图中，哪种算法能找到两个单词间步数最少的链？","o":["BFS","DFS","二分查找","冒泡排序"],"a":0,"e":"BFS 逐层扩展——最先到达的就是最短的。"},
    {"q":"为还原 BFS 找到的路径需要保存什么？","o":["每个顶点的父结点（从哪里到达的）","仅已访问集合","栈","边数"],"a":0,"e":"从目标沿父结点回溯，按逆序收集路径。"},
    {"q":"单词“son”和“soz”的汉明距离是？","o":["1","2","0","3"],"a":0,"e":"只有最后一个字母不同。"},
-   {"q":"同义词图中的“词义家族”对应图的哪个概念？","o":["连通分量","Barg","Sikl","根目录"],"a":0,"e":"两两之间有路径相连的一组单词。"},
+   {"q":"同义词图中的“词义家族”对应图的哪个概念？","o":["连通分量","叶节点","循环","根目录"],"a":0,"e":"两两之间有路径相连的一组单词。"},
    {"q":"图由 4 个连通分量组成。统计分量的算法中 DFS 会重新启动几次？","o":["4","1","顶点数那么多次","边数那么多次"],"a":0,"e":"每个尚未访问的分量启动一次。"}]
   </script></div>
 </section>
@@ -1555,7 +1555,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

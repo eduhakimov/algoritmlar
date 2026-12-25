@@ -662,10 +662,10 @@ code{color:var(--accent)}
    {"t":"邻接表","d":"每个顶点的邻居列表：<code>{\"non\": [\"choy\", \"osh\"]}</code>。最适合稀疏图。"},
    {"t":"邻接矩阵","d":"n × n 表格：若 i 与 j 相连，则 M[i][j] = 1（或权值）。"},
    {"t":"度（degree）","d":"与顶点相连的边数。有向图中分为入度（in-degree）和出度（out-degree）。"},
-   {"t":"Yakkalangan uch","d":"度为 0 的顶点——不与任何顶点相连。"},
+   {"t":"孤立顶点","d":"度为 0 的顶点——不与任何顶点相连。"},
    {"t":"共现图（co-occurrence）","d":"顶点是单词；若两个单词在句中相邻（或在 k 词窗口内），就用边连接它们。"},
-   {"t":"Bigramma","d":"文本中相邻的两个单词：“yangi kitob”“kitob o‘qidim”。二元组就是有向图的边。"},
-   {"t":"Qirra vazni","d":"连接强度：例如两个单词相邻出现的次数。"},
+   {"t":"二元组","d":"文本中相邻的两个单词：“yangi kitob”“kitob o‘qidim”。二元组就是有向图的边。"},
+   {"t":"边权","d":"连接强度：例如两个单词相邻出现的次数。"},
    {"t":"中心性（centrality）","d":"衡量顶点在图中“重要性”的指标。最简单的是度中心性：邻居数。"}
   ]
   </script></div>
@@ -803,7 +803,7 @@ for v in sorted(graf):
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nnon choy\nchoy shakar\nnon osh","out":"0 1 0 1\n1 0 1 0\n0 1 0 0\n1 0 0 0"},{"in":"1\nb a","out":"0 1\n1 0"},{"in":"2\na b\nb a","out":"0 1\n1 0","nom":"takroriy qirra"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nnon choy\nchoy shakar\nnon osh","out":"0 1 0 1\n1 0 1 0\n0 1 0 0\n1 0 0 0"},{"in":"1\nb a","out":"0 1\n1 0"},{"in":"2\na b\nb a","out":"0 1\n1 0","nom":"重复的边"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
@@ -842,7 +842,7 @@ print("Yakkalar:", " ".join(yakka) if yakka else "-")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur","out":"aziz: 1 2\nbobur: 1 1\ndilnoza: 0 1\nmalika: 3 1"},{"in":"2\na b\na b","out":"a: 0 1\nb: 1 0","nom":"takroriy yoy"},{"in":"3\nx y\ny z\nz x","out":"x: 1 1\ny: 1 1\nz: 1 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur","out":"aziz: 1 2\nbobur: 1 1\ndilnoza: 0 1\nmalika: 3 1"},{"in":"2\na b\na b","out":"a: 0 1\nb: 1 0","nom":"重复的弧"},{"in":"3\nx y\ny z\nz x","out":"x: 1 1\ny: 1 1\nz: 1 1"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yoylar = {tuple(input().split()) for _ in range(n)}
@@ -1039,7 +1039,7 @@ else:
   <div class="w-trials" data-title="关于文本图的预测题"><script type="application/json">
   [{"t":"句子边界","task":"<p>文本：“Men keldim. Sen ketding.”共现图只在句子内部构建。</p>","predict":{"q":"“keldim”和“sen”相连吗？","o":["Ha","否"],"a":1},"result":"<b>否</b>","why":"它们在不同句子中：句号切断了连接。","more":"如果把整个文本当作一个序列，就会出现“keldim — sen”这样的偶然连接。"},
    {"t":"边数","task":"<p>句子：“kitob o‘qish kitob sevish”。相邻（窗口 1）无向图，重复边只算一条。</p>","predict":{"q":"有多少条边？","o":["2","3","4","1"],"a":0},"result":"<b>2</b>：kitob–o‘qish 和 kitob–sevish","why":"词对：(kitob, o‘qish)、(o‘qish, kitob)、(kitob, sevish)。无向图中前两个是同一条边。","more":"而在有向（二元组）图中会有 3 条弧。"},
-   {"t":"Bashorat","task":"<p>文本：“men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.”</p>","predict":{"q":"“men”之后最可能的单词是？","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b>（2 次，67%）","why":"men → kitob 权值为 2，men → maktabga 权值为 1。","more":"请在 T9 组件中检验。"}]
+   {"t":"预测","task":"<p>文本：“men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.”</p>","predict":{"q":"“men”之后最可能的单词是？","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b>（2 次，67%）","why":"men → kitob 权值为 2，men → maktabga 权值为 1。","more":"请在 T9 组件中检验。"}]
   </script></div>
 
   <h3>自主任务（5–7）</h3>
@@ -1099,7 +1099,7 @@ def gaplarga(matn):
 gaplar = gaplarga(input())
 x = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor","out":"gullar iliq keldi shamoli"},{"in":"Salom dunyo.\nkitob","out":"Qo‘shni yo‘q"},{"in":"Yolg‘iz.\nyolg‘iz","out":"Qo‘shni yo‘q","nom":"bir so‘zli gap"},{"in":"a b c. c b a.\nB","out":"a c"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor","out":"gullar iliq keldi shamoli"},{"in":"Salom dunyo.\nkitob","out":"Qo‘shni yo‘q"},{"in":"Yolg‘iz.\nyolg‘iz","out":"Qo‘shni yo‘q","nom":"单词句"},{"in":"a b c. c b a.\nB","out":"a c"}]</script>
   <script type="text/plain" class="yechim">
 def gaplarga(matn):
     for b in "!?":
@@ -1139,7 +1139,7 @@ def gaplarga(matn):
 gaplar = gaplarga(input())
 x = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen","out":"kitob"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nkitob","out":"o‘qiyman","nom":"teng — alifbo bo‘yicha"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nboraman","out":"Bashorat yo‘q"},{"in":"a b. a c. a c. a b. a d.\nA","out":"b"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen","out":"kitob"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nkitob","out":"o‘qiyman","nom":"相等时按字母顺序"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nboraman","out":"Bashorat yo‘q"},{"in":"a b. a c. a c. a b. a d.\nA","out":"b"}]</script>
   <script type="text/plain" class="yechim">
 def gaplarga(matn):
     for b in "!?":
@@ -1239,7 +1239,7 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"哪个表达式能正确创建邻接矩阵？","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"每一行都必须是独立的列表。"},
-   {"q":"在有向图中，“粉丝数”对应哪种度？","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","边数"],"a":0,"e":"指向你的弧数。"},
+   {"q":"在有向图中，“粉丝数”对应哪种度？","o":["入度","出度","总度数","边数"],"a":0,"e":"指向你的弧数。"},
    {"q":"句子：“yangi kitob yangi daftar”。二元组（有向）图中有多少条不同的弧？","o":["3","2","4","1"],"a":0,"e":"yangi→kitob、kitob→yangi、yangi→daftar。"},
    {"q":"为什么由文本构图时要去掉停用词？","o":["它们几乎与所有单词相连，占据图的中心","它们是拼写错误","为了让图成为有向图","为了让矩阵对称"],"a":0,"e":"这样才能看到有意义的关键词。"},
    {"q":"预测“下一个单词”需要哪种图？","o":["有向带权图","无向无权图","树","完全图"],"a":0,"e":"顺序（方向）和频次（权值）都很重要。"}]
@@ -1490,7 +1490,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -684,7 +684,7 @@ code{color:var(--accent)}
         <polygon points="90,186 590,186 545,146 135,146" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="171" fill="#34D399">MORPHOLOGICAL: root + suffixes (Lecture 14, today)</text>
         <polygon points="135,142 545,142 500,102 180,102" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="127" fill="#FFEC27">SYNTACTIC: subject, predicate, tree</text>
         <polygon points="180,98 500,98 455,58 225,58" fill="#18181F" stroke="#FB7185" stroke-width="2"/><text x="340" y="83" fill="#FB7185">SEMANTIC: meaning</text>
-        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">PRAGMATIK</text>
+        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">PRAGMATIC</text>
       </g>
     </svg>
     <figcaption><b>Figure 15.1.</b> Levels of language analysis: from the bottom up — each level uses the results of the previous one</figcaption>
@@ -692,10 +692,10 @@ code{color:var(--accent)}
   <p>The table shows how the four main tasks look on the example of a single sentence:</p>
   <div class="table-wrap"><div class="cap">Table 15.1. Analysis of the sentence «Talabalar kutubxonadan kitoblarni oldi»</div>
   <table><thead><tr><th>Token</th><th>Morphological analysis</th><th>Category</th><th>Syntactic role</th></tr></thead><tbody>
-    <tr><td>Students</td><td>talaba + <b>lar</b> (plural)</td><td>OS</td><td>ega</td></tr>
-    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b> (ablative case)</td><td>OS</td><td>adverbial of place</td></tr>
-    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b> (accusative case)</td><td>OS</td><td>direct object</td></tr>
-    <tr><td>took</td><td>ol + <b>di</b> (past tense, 3rd person)</td><td>VERB</td><td>kesim</td></tr>
+    <tr><td>Students</td><td>talaba + <b>lar</b> (plural)</td><td>NOUN</td><td>ega</td></tr>
+    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b> (ablative case)</td><td>NOUN</td><td>adverbial of place</td></tr>
+    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b> (accusative case)</td><td>NOUN</td><td>direct object</td></tr>
+    <tr><td>took</td><td>ol + <b>di</b> (past tense, 3rd person)</td><td>VERB</td><td>predicate</td></tr>
   </tbody></table></div>
   <div class="grid c2">
     <div class="feature"><div class="ic">1</div><h4>Comparing words</h4><p>How similar are «kitob» and «kitop»? Spelling correction, fuzzy search, finding duplicates. <b>Algorithms:</b> Levenshtein (DP), n-gram Jaccard.</p></div>
@@ -760,7 +760,7 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
     <div><span class="e">🎙</span><b>Voice message → text</b>Speech recognition: finding the most probable sequence of words from sounds.</div>
   </div>
   <div class="w-match" data-title="Area ↔ algorithm"><script type="application/json">
-  [["Spelling correction","Levenshtein distance (dynamic programming)"],["Search engine","inverted index + TF-IDF ranking"],["Transliteratsiya","contextual replacement rules"],["Antiplagiat","n-gram hashes and the Jaccard coefficient"],["Chatbot conversation stages","a state machine"]]
+  [["Spelling correction","Levenshtein distance (dynamic programming)"],["Search engine","inverted index + TF-IDF ranking"],["Transliteration","contextual replacement rules"],["Plagiarism detection","n-gram hashes and the Jaccard coefficient"],["Chatbot conversation stages","a state machine"]]
   </script></div>
 </section>
 
@@ -771,9 +771,9 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
   <h3>1. Four levels: from equality to similarity</h3>
   <div class="table-wrap"><div class="cap">Table 15.3. Methods of comparing words</div>
   <table><thead><tr><th>Method</th><th>Idea</th><th>Example</th><th>Complexity</th></tr></thead><tbody>
-    <tr><td>Exact equality</td><td><code>a == b</code></td><td>kitob = kitob</td><td>O (n)</td></tr>
-    <tr><td>Normalized equality</td><td>by case, apostrophe, stem</td><td>KITOBLAR ≈ kitob</td><td>O (n)</td></tr>
-    <tr><td>Hamming distance</td><td>number of differing positions in words of equal length</td><td>kitob / kitop → 1</td><td>O (n)</td></tr>
+    <tr><td>Exact equality</td><td><code>a == b</code></td><td>kitob = kitob</td><td>O(n)</td></tr>
+    <tr><td>Normalized equality</td><td>by case, apostrophe, stem</td><td>KITOBLAR ≈ kitob</td><td>O(n)</td></tr>
+    <tr><td>Hamming distance</td><td>number of differing positions in words of equal length</td><td>kitob / kitop → 1</td><td>O(n)</td></tr>
     <tr><td>Levenshtein distance</td><td>minimum number of insertions, deletions and substitutions</td><td>kitob / kitoblar → 3</td><td>O(n·m) — DP</td></tr>
     <tr><td>Jaccard (n-grams)</td><td>|A ∩ B| / |A ∪ B|, where A and B are sets of bigrams</td><td>kitob / kitop → 0.6</td><td>O(n + m)</td></tr>
   </tbody></table></div>
@@ -862,9 +862,9 @@ print("IDF: va =", round(idf["va"], 3), "| stipendiya =", round(idf["stipendiya"
 print(qidir("talaba stipendiya"))
   </script></div>
   <div class="w-trials" data-title="Predict"><script type="application/json">
-  [{"t":"Hamming distance","task":"<p>What is the Hamming distance between “maktab” and “maktap”?</p>","predict":{"q":"Answer:","o":["0","1","2","aniqlanmagan"],"a":1},"result":"<code>1</code>","why":"They differ only in the last position: b ≠ p."},
-   {"t":"Hamming and length","task":"<p>Hamming distance between “kitob” and “kitoblar”?</p>","predict":{"q":"Answer:","o":["3","0","undefined (the lengths differ)","8"],"a":2},"result":"aniqlanmagan","why":"Hamming is only for strings of equal length. Here the Levenshtein distance is 3 (l, a, r are inserted)."},
-   {"t":"IDF","task":"<p>A word occurs in all N documents. What is its IDF value?</p>","predict":{"q":"Answer:","o":["0","1","N","cheksiz"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"A word that occurs everywhere does not distinguish documents — its weight is zero."}]
+  [{"t":"Hamming distance","task":"<p>What is the Hamming distance between “maktab” and “maktap”?</p>","predict":{"q":"Answer:","o":["0","1","2","undefined"],"a":1},"result":"<code>1</code>","why":"They differ only in the last position: b ≠ p."},
+   {"t":"Hamming and length","task":"<p>Hamming distance between “kitob” and “kitoblar”?</p>","predict":{"q":"Answer:","o":["3","0","undefined (the lengths differ)","8"],"a":2},"result":"undefined","why":"Hamming is only for strings of equal length. Here the Levenshtein distance is 3 (l, a, r are inserted)."},
+   {"t":"IDF","task":"<p>A word occurs in all N documents. What is its IDF value?</p>","predict":{"q":"Answer:","o":["0","1","N","infinite"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"A word that occurs everywhere does not distinguish documents — its weight is zero."}]
   </script></div>
 </section>
 
@@ -914,10 +914,10 @@ print(qidir("talaba stipendiya"))
     var LEX=['kitob','maktab','daftar','talaba','ona','ota','uy','ish','til','word','gap','shahar','qishloq','yurak','do‘st','bola','dars','xat','bilim','olim','kutubxona','universitet','o‘qituvchi','qalam','dala','olma','kun','yil','vatan','og‘iz','burun','o‘g‘il','ilm','bog‘','ko‘z','qo‘l','yo‘l','bosh'];
     var ALT={'shahr':'shahar','og‘z':'og‘iz','burn':'burun','o‘g‘l':'o‘g‘il'};
     var SLOTS=[
-      {n:'KELISHIK',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','ablative case'],['ni','tushum k.'],['ga','dative case'],['ka','dative case (after k)'],['qa','dative case (after q)'],['da','locative case']]},
-      {n:'EGALIK',c:'#FB7185',s:[['ingiz','2nd person plural',0],['imiz','1st person plural',0],['ngiz','2nd person plural',1],['miz','1st person plural',1],['ing','2nd person singular',0],['ng','2nd person singular',1],['im','1st person singular',0],['si','III shaxs',1],['m','1st person singular',1],['i','III shaxs',0]]},
+      {n:'CASE',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','ablative case'],['ni','accusative'],['ga','dative case'],['ka','dative case (after k)'],['qa','dative case (after q)'],['da','locative case']]},
+      {n:'POSSESSIVE',c:'#FB7185',s:[['ingiz','2nd person plural',0],['imiz','1st person plural',0],['ngiz','2nd person plural',1],['miz','1st person plural',1],['ing','2nd person singular',0],['ng','2nd person singular',1],['im','1st person singular',0],['si','III shaxs',1],['m','1st person singular',1],['i','III shaxs',0]]},
       {n:'PLURAL',c:'#FFEC27',s:[['lar','plural']]},
-      {n:'YASOVCHI',c:'#B8B8C8',s:[['chi','person of a profession'],['lik','abstract noun / place'],['dosh','sherik'],['siz','adjective: -siz'],['li','adjective: -li']]}
+      {n:'DERIVATIONAL',c:'#B8B8C8',s:[['chi','person of a profession'],['lik','abstract noun / place'],['dosh','sherik'],['siz','adjective: -siz'],['li','adjective: -li']]}
     ];
     var QUICK=['kitoblarimizdan','ishchilarimizga','onamga','do‘stlaringizning','bilim','shahrimizda','qishloqqa','yurakka','bilimsizlar','kitobm'];
     var inp=w.querySelector('.m15-in'), stage=w.querySelector('.m15-stage'), parts=w.querySelector('.m15-parts'), hud=w.querySelector('.m15-hud'), log=w.querySelector('.m15-log'), busy=false;
@@ -1115,7 +1115,7 @@ GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
             ["lar"]]
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"3 harfdan kam qolmasin"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"keep at least 3 letters"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
   <script type="text/plain" class="yechim">
 GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
             ["imiz", "ingiz", "im", "ing", "i"],
@@ -1132,7 +1132,7 @@ print(soz)
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"tenglik"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"equality"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hujjatlar = [input().split() for _ in range(n)]
@@ -1169,16 +1169,16 @@ print(baholar.index(eng) + 1 if eng > 0 else "Topilmadi")
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 15"><script type="application/json">
-  [{"q":"To which level of analysis does splitting a word into stem and affixes belong?","o":["Morfologik","Sintaktik","Semantik","Pragmatik"],"a":0,"e":"Morphology — the structure of words."},
+  [{"q":"To which level of analysis does splitting a word into stem and affixes belong?","o":["Morphological","Syntactic","Semantic","Pragmatic"],"a":0,"e":"Morphology — the structure of words."},
    {"q":"The Levenshtein distance between “kitob” and “kitoblar”:","o":["3","1","0","8"],"a":0,"e":"l, a, r — three insertions."},
    {"q":"The set of bigrams of “kitob”:","o":["{ki, it, to, ob}","{kit, ito, tob}","{k, i, t, o, b}","{ki, to, b}"],"a":0,"e":"Pieces of 2 consecutive characters."},
    {"q":"What does IDF measure in TF-IDF?","o":["How rare a word is across documents","The length of a word","The document length","The position of a word in a sentence"],"a":0,"e":"A rare word carries more information."},
    {"q":"How does a spelling corrector choose a candidate for a misspelled word?","o":["The dictionary word with the smallest Levenshtein distance","The first word in alphabetical order","The longest word","A random word"],"a":0,"e":"Frequency is often taken into account too."},
-   {"q":"The order of cutting suffixes off an Uzbek noun from the right:","o":["case → possessive → plural → derivational","plural → case → possessive","derivational → plural → possessive → case","ixtiyoriy"],"a":0,"e":"The reverse of the order of formation."},
+   {"q":"The order of cutting suffixes off an Uzbek noun from the right:","o":["case → possessive → plural → derivational","plural → case → possessive","derivational → plural → possessive → case","any"],"a":0,"e":"The reverse of the order of formation."},
    {"q":"Which word has taken the possessive suffix “-m” correctly?","o":["onam","kitobm","maktabm","dafterm"],"a":0,"e":"“-m” after a vowel, “-im” after a consonant."},
    {"q":"The basic word order in Uzbek:","o":["Subject – Object – Predicate (SOV)","Subject – Predicate – Object (SVO)","Predicate – Subject – Object","There is no fixed order"],"a":0,"e":"The predicate is usually at the end of the sentence."},
    {"q":"How is the Cyrillic word “ер” written in Latin script?","o":["yer","er","ier","jer"],"a":0,"e":"“е” at the start of a word is “ye”."},
-   {"q":"Which word is usually the root of a dependency tree?","o":["Kesim","Ega","First word","The longest word"],"a":0,"e":"The other words of the sentence are linked, directly or indirectly, to the predicate."}]
+   {"q":"Which word is usually the root of a dependency tree?","o":["Slice","Subject","First word","The longest word"],"a":0,"e":"The other words of the sentence are linked, directly or indirectly, to the predicate."}]
   </script></div>
 </section>
 
@@ -1434,7 +1434,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

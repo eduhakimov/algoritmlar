@@ -667,7 +667,7 @@ code{color:var(--accent)}
    {"t":"二分查找（binary search）","d":"检查有序列表的中间元素，每一步把查找范围缩小一半。O(log n)。"},
    {"t":"比较次数","d":"衡量查找效率的主要指标：键与元素比较了多少次。"},
    {"t":"最坏情况（worst case）","d":"使算法工作量最大的输入。对线性查找来说，即元素在末尾或根本不存在。"},
-   {"t":"Barer (sentinel)","d":"放在列表末尾的待查值副本：它使循环中不再需要“是否越界？”的检查。"},
+   {"t":"哨兵（sentinel）","d":"放在列表末尾的待查值副本：它使循环中不再需要“是否越界？”的检查。"},
    {"t":"mid, low, high","d":"二分查找中查找范围的中点、下界和上界的下标。"},
    {"t":"bisect","d":"Python 模块：用二分查找确定元素在有序列表中的插入位置（<code>bisect_left</code>、<code>bisect_right</code>）。"}
   ]
@@ -712,7 +712,7 @@ code{color:var(--accent)}
       if(msg) w.querySelector('.m09-big').textContent=msg; w.querySelector('.m09-hist').textContent=hist.join('  ·  '); }
     function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('我想好了一个 1 到 100 之间的数！'); }
     function guess(g){ if(over||isNaN(g)||g<1||g>100) return; tries++;
-      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'找到了，不过 '+tries+' urinishda'); return; }
+      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 找到了！ '+tries+' 次尝试':'找到了，不过 '+tries+' 次尝试'); return; }
       if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' ——小了。试试更大的数！'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' ——大了。试试更小的数！'); }
       if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' （7 次尝试已用完——请继续）'; } }
     w.querySelector('.m09-try').addEventListener('click',function(){ var inp=w.querySelector('.m09-in'); guess(parseInt(inp.value,10)); inp.value=''; inp.focus(); });
@@ -829,7 +829,7 @@ print("Jami:", topildi)
 
   <div class="w-quiz" data-title="线性查找问题"><script type="application/json">
   [{"q":"在 10 000 个元素的列表中线性查找不存在的元素，需要比较几次？","o":["10 000","5 000","14","1"],"a":0,"e":"要确认元素不存在，必须查看所有元素。"},
-   {"q":"Python 中的<code>x in royxat</code>执行哪种查找？","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"对 list，<code>in</code>从头逐个检查；对 set/dict 则使用哈希。"},
+   {"q":"Python 中的<code>x in royxat</code>执行哪种查找？","o":["线性渐变","二分","哈希","BFS"],"a":0,"e":"对 list，<code>in</code>从头逐个检查；对 set/dict 则使用哈希。"},
    {"q":"设置哨兵（sentinel）是为了什么？","o":["为了省去每一步“列表到头了吗？”的检查","为了给列表排序","为了节省内存","为了改用二分查找"],"a":0,"e":"因为 x 肯定位于末尾，循环只需检查“找到了吗？”这一个条件。"}]
   </script></div>
 </section>
@@ -996,7 +996,7 @@ print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
   [{"t":"未排序的列表","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# 用二分查找寻找 1</pre>","predict":{"q":"二分查找能找到 1 吗？","o":["是，索引 1","不能，返回 −1","会报错","死循环"],"a":1},"result":"<code>-1</code>——元素明明在列表中，却“没找到”！","why":"mid = 2：9 &gt; 1 → high = 1；mid = 0：5 &gt; 1 → high = −1；循环结束。在未排序的列表中，“较小就在左边”的结论是错误的。","more":"二分查找前先调用<code>sorted()</code>，或确认列表已排序。最危险之处在于不会出现任何错误提示。"},
    {"t":"需要几步？","task":"<p>在含 2048 个元素的有序列表中，用二分查找一个不存在的元素。</p>","predict":{"q":"最多比较几次？","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → … → 1——共对分 11 次，最后只剩 1 个元素的区间也要检查。"},
-   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"有什么风险？","o":["没有任何","可能出现死循环","只是变慢","IndexError"],"a":1},"result":"<b>死循环</b>（例如 low=3、high=4、x 很大：mid=3 → low=3……）","why":"区间不再缩小。每一步 low 或 high 都必须<b>越过</b> mid。","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
+   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"有什么风险？","o":["没有任何","可能出现死循环","只是变慢","IndexError"],"a":1},"result":"<b>死循环</b>（例如 low=3、high=4、x 很大：mid=3 → low=3……）","why":"区间不再缩小。每一步 low 或 high 都必须<b>越过</b> mid。","more":"规则：<code>low = mid + 1</code>，<code>high = mid − 1</code>。"}]
   </script></div>
 </section>
 
@@ -1028,7 +1028,7 @@ while low < high:
         high = mid - 1
 print(natija)
   </script>
-  <script type="application/json" class="testlar">[{"in":"2 5 8 12 16 23 38 56 72 91\n23","out":"5"},{"in":"2 5 8 12 16 23 38 56 72 91\n91","out":"9","nom":"oxirgi element"},{"in":"2 5 8 12 16 23 38 56 72 91\n2","out":"0","nom":"birinchi element"},{"in":"2 5 8 12 16 23 38 56 72 91\n50","out":"-1","nom":"yo‘q element"},{"in":"7\n7","out":"0","nom":"bitta element"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2 5 8 12 16 23 38 56 72 91\n23","out":"5"},{"in":"2 5 8 12 16 23 38 56 72 91\n91","out":"9","nom":"最后一个元素"},{"in":"2 5 8 12 16 23 38 56 72 91\n2","out":"0","nom":"第一个元素"},{"in":"2 5 8 12 16 23 38 56 72 91\n50","out":"-1","nom":"不存在的元素"},{"in":"7\n7","out":"0","nom":"单个元素"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(int, input().split()))
 x = int(input())
@@ -1137,7 +1137,7 @@ print(natija)
 n = int(input())
 x = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n50","out":"1"},{"in":"100\n1","out":"6"},{"in":"100\n100","out":"7"},{"in":"1000\n777","out":"8"},{"in":"100\n0","out":"6","nom":"yo‘q element"},{"in":"1000000\n1","out":"19"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n50","out":"1"},{"in":"100\n1","out":"6"},{"in":"100\n100","out":"7"},{"in":"1000\n777","out":"8"},{"in":"100\n0","out":"6","nom":"不存在的元素"},{"in":"1000000\n1","out":"19"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 x = int(input())
@@ -1184,7 +1184,7 @@ for _ in range(n):
 x = input()
 # tartiblang va ikkilik qidiruvni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob","out":"kitob → book"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nsalom","out":"salom → hello"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nmaqola","out":"Topilmadi. Ehtimol: non"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nzamin","out":"Topilmadi. Ehtimol: salom","nom":"hammasidan katta"},{"in":"3\nuy house\nanor pomegranate\ngul flower\nanor","out":"anor → pomegranate"},{"in":"3\nuy house\nanor pomegranate\ngul flower\naka","out":"Topilmadi. Ehtimol: anor","nom":"hammasidan kichik"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob","out":"kitob → book"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nsalom","out":"salom → hello"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nmaqola","out":"Topilmadi. Ehtimol: non"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nzamin","out":"Topilmadi. Ehtimol: salom","nom":"大于所有元素"},{"in":"3\nuy house\nanor pomegranate\ngul flower\nanor","out":"anor → pomegranate"},{"in":"3\nuy house\nanor pomegranate\ngul flower\naka","out":"Topilmadi. Ehtimol: anor","nom":"小于所有元素"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 juftlar = []
@@ -1219,12 +1219,12 @@ else:
   [{"q":"线性查找最坏情况的时间复杂度是多少？","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"要查看全部 n 个元素。"},
    {"q":"二分查找的主要前提条件是什么？","o":["列表必须有序","列表长度必须是偶数","元素不能重复","元素只能是数字"],"a":0,"e":"否则“舍弃一半”就是错误的。"},
    {"q":"在含 1 000 000 个元素的有序列表中，二分查找最多比较几次？","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
-   {"q":"a = [2, 4, 6, 8, 10, 12, 14], x = 12. Birinchi mid qiymati (indeks) qancha?","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
-   {"q":"同一个例子中，第二步的 mid 是多少？","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
+   {"q":"a = [2, 4, 6, 8, 10, 12, 14]，x = 12。第一个 mid 值（索引）是多少？","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
+   {"q":"同一个例子中，第二步的 mid 是多少？","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12——找到了。"},
    {"q":"线性查找相比二分查找有什么优势？","o":["在无序数据上也能工作","总是更快","代码更少且为 O(log n)","只能处理数字"],"a":0,"e":"它不需要任何前提条件。"},
    {"q":"如果二分查找写成<code>while low &lt; high</code>会怎样？","o":["最后只剩一个元素的区间可能没被检查","一定会发生死循环","什么都不会改变","会抛出 IndexError"],"a":0,"e":"low = high 的情况被跳过了。"},
    {"q":"Python 中哪个标准模块在有序列表上执行二分查找？","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left、bisect_right、insort。"},
-   {"q":"哨兵（sentinel）方法属于哪种查找？","o":["线性查找","二分查找","BFS","Xeshlash"],"a":0,"e":"把键放到列表末尾，循环中就不必检查边界了。"},
+   {"q":"哨兵（sentinel）方法属于哪种查找？","o":["线性查找","二分查找","BFS","哈希"],"a":0,"e":"把键放到列表末尾，循环中就不必检查边界了。"},
    {"q":"在 10 万词的词典中每天查词一百万次。最合理的做法是什么？","o":["排序一次，之后每次用二分查找（或哈希）","每次都用线性查找","每次查询前都排序","把词典倒过来"],"a":0,"e":"排序的代价只付一次，每次查询约比较 17 次。"}]
   </script></div>
 </section>
@@ -1475,7 +1475,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

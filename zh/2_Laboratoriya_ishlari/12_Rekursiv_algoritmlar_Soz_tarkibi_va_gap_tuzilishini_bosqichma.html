@@ -659,11 +659,11 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"函数调用自身（使用更小的数据）。"},
+   {"t":"递归（recursion）","d":"函数调用自身（使用更小的数据）。"},
    {"t":"基本情况（base case）","d":"递归停止、直接返回答案的条件：空串、单个字母、已找到词干。"},
    {"t":"递归情况","d":"缩小问题规模后再次调用函数：<code>teskari(s[1:]) + s[0]</code>。"},
    {"t":"调用栈（call stack）","d":"保存未完成调用的 LIFO 结构。每次调用是栈中的一个“帧”。"},
-   {"t":"Agglyutinatsiya","d":"构词和词形变化中词缀按固定顺序依次接到词干上。乌兹别克语、土耳其语、哈萨克语的特点。"},
+   {"t":"黏着","d":"构词和词形变化中词缀按固定顺序依次接到词干上。乌兹别克语、土耳其语、哈萨克语的特点。"},
    {"t":"词根（词干）","d":"单词中不可再分、承载基本词汇意义的部分：<i>kitob</i>、<i>maktab</i>、<i>ish</i>。"},
    {"t":"词缀","d":"加在词干上的部分：派生（-chi、-lik）、复数（-lar）、领属（-im、-imiz）、格（-ning、-ga、-da……）。"},
    {"t":"括号表示法","d":"把句子结构写成树：<code>(Gap (Ega Men) (Kesim o‘qidim))</code>。便于递归分析。"}
@@ -701,7 +701,7 @@ code{color:var(--accent)}
   <table><thead><tr><th>部分</th><th>问题</th><th>字符串问题的常见答案</th></tr></thead><tbody>
     <tr><td><b>基本情况</b></td><td>什么时候答案已经确定？</td><td><code>s == ""</code> 或 <code>len(s) &lt;= 1</code></td></tr>
     <tr><td><b>缩小问题</b></td><td>怎样把问题变小？</td><td><code>s[1:]</code>（去掉开头）、<code>s[:-1]</code>（去掉末尾）、<code>s[1:-1]</code>（去掉两端）</td></tr>
-    <tr><td><b>收集</b></td><td>怎样由小问题的答案得到大问题的答案？</td><td><code>+ s[0]</code>, <code>1 + …</code>, <code>[…] + [qism]</code></td></tr>
+    <tr><td><b>收集</b></td><td>怎样由小问题的答案得到大问题的答案？</td><td><code>+ s[0]</code>，<code>1 + …</code>，<code>[…] + [qism]</code></td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">模板</span><span class="tk">def</span> <span class="tf">f</span>(s):
     <span class="tk">if</span> <span class="tc"># asosiy holat</span> s == <span class="ts">""</span>:
@@ -760,9 +760,9 @@ for soz in ["kiyik", "Qiziq", "kitob", "non"]:
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"没有基本情况","task":"<pre class=\"code\">def sana(s):\n    return 1 + sana(s[1:])\nprint(sana(\"ona\"))</pre>","predict":{"q":"会发生什么？","o":["3","0","RecursionError","IndexError"],"a":2},"result":"<b>RecursionError</b>: maximum recursion depth exceeded","why":"<code>\"\"[1:]</code> 仍是 <code>\"\"</code>——不报错，因此函数会带着空串无限调用下去。","more":"修正：<code>if s == \"\": return 0</code>。"},
-   {"t":"拼接顺序","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"Natija?","o":["ato","ota","oat","错误"],"a":1},"result":"<code>ota</code>","why":"首字母仍放在前面——单词原样返回。要反转应写 <code>f(s[1:]) + s[0]</code>。","more":"拼接阶段的顺序会完全改变结果。"},
+   {"t":"拼接顺序","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"结果是什么？","o":["ato","ota","oat","错误"],"a":1},"result":"<code>ota</code>","why":"首字母仍放在前面——单词原样返回。要反转应写 <code>f(s[1:]) + s[0]</code>。","more":"拼接阶段的顺序会完全改变结果。"},
    {"t":"调用之后打印","task":"<pre class=\"code\">def chiqar(s):\n    if s:\n        chiqar(s[1:])\n        print(s[0], end=\"\")\nchiqar(\"gul\")</pre>","predict":{"q":"屏幕上会显示什么？","o":["gul","lug","g","什么都没有"],"a":1},"result":"<code>lug</code>","why":"每个帧先完成内层调用，再打印自己的字母。最内层帧（“l”）最先打印。","more":"如果 print 在调用之前，输出就是“gul”。"},
-   {"t":"长文本","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>(teskari — 1-namunadagi funksiya)</p>","predict":{"q":"会发生什么？","o":["5000","RecursionError","0","很慢，但能运行"],"a":1},"result":"<b>RecursionError</b>","why":"每个字母占一个帧。5000 个帧超过 Python 默认上限（≈1000）。","more":"长文本应用循环或 <code>s[::-1]</code>；递归适合结构本身递归的数据（树、嵌套括号）。"}]
+   {"t":"长文本","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>（teskari 是示例 1 中的函数）</p>","predict":{"q":"会发生什么？","o":["5000","RecursionError","0","很慢，但能运行"],"a":1},"result":"<b>RecursionError</b>","why":"每个字母占一个帧。5000 个帧超过 Python 默认上限（≈1000）。","more":"长文本应用循环或 <code>s[::-1]</code>；递归适合结构本身递归的数据（树、嵌套括号）。"}]
   </script></div>
 
   <h3>自主任务（1–3）</h3>
@@ -915,7 +915,7 @@ print(" ".join(teskari_gap(input().split())))
         var e=steps[n++], c=calls[e.i], fr=st.children;
         for(var k=0;k<fr.length;k++)fr[k].classList.remove('top');
         if(e.k==='push'){
-          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ 基本情况':'  ⟶ -'+c.suf+' topildi'); st.appendChild(d);
+          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ 基本情况':'  ⟶ -'+c.suf+' 已找到'); st.appendChild(d);
           q('.a12-note').textContent=c.base?('基本情况： '+c.base+'.\najrat("'+c.w+'") = ["'+c.w+'"]——递归停止，现在各帧按相反顺序结束。'):('«'+c.w+'» 末尾 -'+c.suf+' ('+c.t+') bor.\najrat("'+c.w+'") = ajrat("'+c.w.slice(0,-c.suf.length)+'") + ["'+c.suf+'"]——内层调用压入栈。');
         } else {
           if(c.base)parts=[{s:c.w,t:'词干'}]; else parts.push({s:c.suf,t:c.t});
@@ -958,11 +958,11 @@ for s in ["kitoblarimizda", "kishining", "ishchilarga"]:
     <svg viewBox="0 0 620 230" role="img" aria-label="句子“Men kitobni o‘qidim”的句法树">
       <g font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
         <path d="M310 46 L150 96 M310 46 L430 96 M150 126 L150 176 M430 126 L340 176 M430 126 L520 176" stroke="#5F574F" stroke-width="3"/>
-        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">时间段</text>
+        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">句子</text>
         <rect x="100" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="150" y="116" fill="#FFF1E8">在此</text>
         <rect x="380" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="430" y="116" fill="#FFF1E8">切片</text>
         <rect x="270" y="176" width="140" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="340" y="196" fill="#FFF1E8">宾语</text>
-        <text x="150" y="196" fill="#FFEC27">我没有</text>
+        <text x="150" y="196" fill="#FFEC27">我（Men）</text>
         <text x="340" y="226" fill="#FFEC27">kitobni</text>
         <text x="520" y="196" fill="#FFEC27">我读了</text>
       </g>
@@ -1029,7 +1029,7 @@ Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
 lugat = set(input().split())
 soz = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"lug‘at xatoni tuzatadi"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"词典纠正错误"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
   <script type="text/plain" class="yechim">
 Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
      "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
@@ -1466,7 +1466,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

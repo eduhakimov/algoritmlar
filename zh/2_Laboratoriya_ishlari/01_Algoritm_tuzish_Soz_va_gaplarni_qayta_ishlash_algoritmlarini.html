@@ -661,11 +661,11 @@ code{color:var(--accent)}
   [
    {"t":"字符串（string、str）","d":"字符序列：<code>\"kitob\"</code>。在 Python 中，单词、句子和整篇文本都是字符串。"},
    {"t":"索引","d":"字符在字符串中的序号，从 0 开始：<code>\"kitob\"[0]</code> → <code>k</code>，<code>[-1]</code> → 最后一个字符。"},
-   {"t":"Kesim (slice)","d":"字符串的一部分：<code>s[1:4]</code>——第 1 到第 3 个字符，<code>s[::-1]</code>——反转的字符串。"},
+   {"t":"切片（slice）","d":"字符串的一部分：<code>s[1:4]</code>——第 1 到第 3 个字符，<code>s[::-1]</code>——反转的字符串。"},
    {"t":"split()","d":"按空白把字符串拆成单词列表：<code>\"men sen\".split()</code> → <code>['men', 'sen']</code>。"},
    {"t":"join()","d":"把列表中的单词连接成一个字符串：<code>\" \".join(['men', 'sen'])</code> → <code>\"men sen\"</code>。"},
-   {"t":"Tokenizatsiya","d":"把文本切分为单位（词元：单词、数字、符号）——任何语言学程序的第一步。"},
-   {"t":"Palindrom","d":"正读反读都相同的词：kiyik、qozoq、non、tut。"},
+   {"t":"分词","d":"把文本切分为单位（词元：单词、数字、符号）——任何语言学程序的第一步。"},
+   {"t":"回文","d":"正读反读都相同的词：kiyik、qozoq、non、tut。"},
    {"t":"测试","d":"输入与预期输出组成的一对。程序通过全部测试即视为正确（至少对这些情况而言）。"}
   ]
   </script></div>
@@ -763,10 +763,10 @@ print(login)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Manfiy indeks","task":"<pre class=\"code\">soz = \"lingvistika\"\nprint(soz[-3])</pre>","predict":{"q":"输出什么？","o":["i","k","t","a"],"a":0},"result":"<code>i</code>","why":"负索引从末尾开始计数：[-1] 是 a，[-2] 是 k，[-3] 是 i（l-i-n-g-v-i-s-t-<b>i</b>-k-a）。","more":"负索引很容易让人弄混——如有疑问，用 👣 检查。"},
-   {"t":"Kesim","task":"<pre class=\"code\">soz = \"kompyuter\"\nprint(soz[3:6])</pre>","predict":{"q":"Natija?","o":["pyu","mpy","pyut","yut"],"a":0},"result":"<code>pyu</code>","why":"切片 [3:6] 取索引 3、4、5 处的字符：p、y、u。末尾索引（6）不包含在内。"},
-   {"t":"字母 O‘ 与反转字符串","task":"<pre class=\"code\">print(\"o‘t\"[::-1])</pre>","predict":{"q":"Natija?","o":["to‘","t‘o","o‘t","错误"],"a":1},"result":"<code>t‘o</code>","why":"该字符串由 3 个字符组成：o、‘、t。反转后：t、‘、o。撇号现在“粘”到了“t”上。","more":"要正确反转单词，必须先把它拆分成字母（把 o‘、g‘ 视为一个字母）。"},
-   {"t":"count()","task":"<pre class=\"code\">print(\"Andijon\".count(\"a\"))</pre>","predict":{"q":"Natija?","o":["2","1","0","错误"],"a":2},"result":"<code>0</code>","why":"count() 区分大小写：单词“Andijon”中只有大写“A”，没有小写“a”。","more":"正确写法：<code>\"Andijon\".lower().count(\"a\")</code> → 1。"}]
+  [{"t":"负索引","task":"<pre class=\"code\">soz = \"lingvistika\"\nprint(soz[-3])</pre>","predict":{"q":"输出什么？","o":["i","k","t","a"],"a":0},"result":"<code>i</code>","why":"负索引从末尾开始计数：[-1] 是 a，[-2] 是 k，[-3] 是 i（l-i-n-g-v-i-s-t-<b>i</b>-k-a）。","more":"负索引很容易让人弄混——如有疑问，用 👣 检查。"},
+   {"t":"切片","task":"<pre class=\"code\">soz = \"kompyuter\"\nprint(soz[3:6])</pre>","predict":{"q":"结果是什么？","o":["pyu","mpy","pyut","yut"],"a":0},"result":"<code>pyu</code>","why":"切片 [3:6] 取索引 3、4、5 处的字符：p、y、u。末尾索引（6）不包含在内。"},
+   {"t":"字母 O‘ 与反转字符串","task":"<pre class=\"code\">print(\"o‘t\"[::-1])</pre>","predict":{"q":"结果是什么？","o":["to‘","t‘o","o‘t","错误"],"a":1},"result":"<code>t‘o</code>","why":"该字符串由 3 个字符组成：o、‘、t。反转后：t、‘、o。撇号现在“粘”到了“t”上。","more":"要正确反转单词，必须先把它拆分成字母（把 o‘、g‘ 视为一个字母）。"},
+   {"t":"count()","task":"<pre class=\"code\">print(\"Andijon\".count(\"a\"))</pre>","predict":{"q":"结果是什么？","o":["2","1","0","错误"],"a":2},"result":"<code>0</code>","why":"count() 区分大小写：单词“Andijon”中只有大写“A”，没有小写“a”。","more":"正确写法：<code>\"Andijon\".lower().count(\"a\")</code> → 1。"}]
   </script></div>
   <div class="callout note"><span class="ct">注意</span><p>试运行的目的是养成<b>验证</b>而不是猜测的习惯：有疑问就运行代码。</p></div>
   <div class="w-py" id="py-3" data-title="实验区：在这里验证" data-rows="6">
@@ -784,7 +784,7 @@ print("Andijon".count("a"), "Andijon".lower().count("a"))
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob","out":"Uzunlik: 5\nBirinchi harf: k\nOxirgi harf: b"},{"in":"Andijon","out":"Uzunlik: 7\nBirinchi harf: A\nOxirgi harf: n"},{"in":"u","out":"Uzunlik: 1\nBirinchi harf: u\nOxirgi harf: u","nom":"bitta harf"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"Uzunlik: 5\nBirinchi harf: k\nOxirgi harf: b"},{"in":"Andijon","out":"Uzunlik: 7\nBirinchi harf: A\nOxirgi harf: n"},{"in":"u","out":"Uzunlik: 1\nBirinchi harf: u\nOxirgi harf: u","nom":"一个字母"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 print("Uzunlik:", len(soz))
@@ -796,7 +796,7 @@ print("Oxirgi harf:", soz[-1])
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kompyuter","out":"3"},{"in":"O‘zbekiston","out":"4","nom":"katta O va o‘"},{"in":"Algoritm","out":"3"},{"in":"brrr","out":"0","nom":"unlisiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kompyuter","out":"3"},{"in":"O‘zbekiston","out":"4","nom":"大写 O 与 o‘"},{"in":"Algoritm","out":"3"},{"in":"brrr","out":"0","nom":"unlisiz"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 k = 0
@@ -810,7 +810,7 @@ print(k)
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kiyik","out":"kiyik\nPalindrom"},{"in":"kitob","out":"botik\nPalindrom emas"},{"in":"Non","out":"noN\nPalindrom","nom":"katta harf"},{"in":"qozoq","out":"qozoq\nPalindrom"},{"in":"ab","out":"ba\nPalindrom emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kiyik","out":"kiyik\nPalindrom"},{"in":"kitob","out":"botik\nPalindrom emas"},{"in":"Non","out":"noN\nPalindrom","nom":"大写字母"},{"in":"qozoq","out":"qozoq\nPalindrom"},{"in":"ab","out":"ba\nPalindrom emas"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 teskari = soz[::-1]
@@ -904,9 +904,9 @@ print("Eng uzun so‘z:", eng)
   </script></div>
 
   <div class="w-trials" data-title="试一试：句子操作"><script type="application/json">
-  [{"t":"split() 与标点符号","task":"<pre class=\"code\">print(\"Salom, dunyo!\".split())</pre>","predict":{"q":"Natija?","o":["['Salom', 'dunyo']","['Salom,', 'dunyo!']","['Salom', ',', 'dunyo', '!']","错误"],"a":1},"result":"<code>['Salom,', 'dunyo!']</code>","why":"split() 只按空格拆分；逗号和感叹号会粘在单词上。","more":"清理方法：<code>s.strip(\".,!?\")</code> 会去掉单词开头和结尾的这些字符。"},
-   {"t":">= 和 >","task":"<pre class=\"code\">eng = \"\"\nfor s in [\"ona\", \"ota\", \"uka\"]:\n    if len(s) &gt;= len(eng):\n        eng = s\nprint(eng)</pre>","predict":{"q":"Natija?","o":["ona","uka","ota",""],"a":1},"result":"<code>uka</code>","why":"使用 <code>&gt;=</code> 时，后面每个等长的单词都会替换“冠军”——最后留下的是最后一个。"},
-   {"t":"join","task":"<pre class=\"code\">print(\"-\".join(\"men sen u\".split()))</pre>","predict":{"q":"Natija?","o":["men-sen-u","m-e-n- -s-e-n","men sen u","-men-sen-u-"],"a":0},"result":"<code>men-sen-u</code>","why":"split() 返回列表，join() 在单词之间插入“-”并连接起来。"}]
+  [{"t":"split() 与标点符号","task":"<pre class=\"code\">print(\"Salom, dunyo!\".split())</pre>","predict":{"q":"结果是什么？","o":["['Salom', 'dunyo']","['Salom,', 'dunyo!']","['Salom', ',', 'dunyo', '!']","错误"],"a":1},"result":"<code>['Salom,', 'dunyo!']</code>","why":"split() 只按空格拆分；逗号和感叹号会粘在单词上。","more":"清理方法：<code>s.strip(\".,!?\")</code> 会去掉单词开头和结尾的这些字符。"},
+   {"t":">= 和 >","task":"<pre class=\"code\">eng = \"\"\nfor s in [\"ona\", \"ota\", \"uka\"]:\n    if len(s) &gt;= len(eng):\n        eng = s\nprint(eng)</pre>","predict":{"q":"结果是什么？","o":["ona","uka","ota",""],"a":1},"result":"<code>uka</code>","why":"使用 <code>&gt;=</code> 时，后面每个等长的单词都会替换“冠军”——最后留下的是最后一个。"},
+   {"t":"join","task":"<pre class=\"code\">print(\"-\".join(\"men sen u\".split()))</pre>","predict":{"q":"结果是什么？","o":["men-sen-u","m-e-n- -s-e-n","men sen u","-men-sen-u-"],"a":0},"result":"<code>men-sen-u</code>","why":"split() 返回列表，join() 在单词之间插入“-”并连接起来。"}]
   </script></div>
 
   <h3>自主任务（4–7）</h3>
@@ -914,7 +914,7 @@ print("Eng uzun so‘z:", eng)
   <script type="text/plain" class="kod">
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Andijon   davlat universiteti","out":"3","nom":"ortiqcha bo‘sh joy"},{"in":"salom","out":"1"},{"in":"Men bugun algoritm fanidan laboratoriya ishini bajardim","out":"7"},{"in":"  boshida va oxirida bo‘shliq  ","out":"4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Andijon   davlat universiteti","out":"3","nom":"多余的空格"},{"in":"salom","out":"1"},{"in":"Men bugun algoritm fanidan laboratoriya ishini bajardim","out":"7"},{"in":"  boshida va oxirida bo‘shliq  ","out":"4"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 print(len(gap.split()))
@@ -924,7 +924,7 @@ print(len(gap.split()))
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"men algoritm fanini sevaman","out":"algoritm\nmen"},{"in":"ona ota uka","out":"ona\nona","nom":"hammasi teng"},{"in":"kompyuter lingvistikasi va algoritmlar","out":"lingvistikasi\nva"},{"in":"so‘z","out":"so‘z\nso‘z","nom":"bitta so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men algoritm fanini sevaman","out":"algoritm\nmen"},{"in":"ona ota uka","out":"ona\nona","nom":"全部相等"},{"in":"kompyuter lingvistikasi va algoritmlar","out":"lingvistikasi\nva"},{"in":"so‘z","out":"so‘z\nso‘z","nom":"其实是同一个单词"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 uzun = sozlar[0]
@@ -942,7 +942,7 @@ print(qisqa)
   <script type="text/plain" class="kod">
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o‘zbek tili va adabiyoti","out":"O‘zbek Tili Va Adabiyoti","nom":"o‘ bilan"},{"in":"andijon davlat universiteti","out":"Andijon Davlat Universiteti"},{"in":"g‘alaba","out":"G‘alaba","nom":"g‘ bilan"},{"in":"kompyuter LINGVISTIKASI","out":"Kompyuter LINGVISTIKASI","nom":"qolgan harflar o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o‘zbek tili va adabiyoti","out":"O‘zbek Tili Va Adabiyoti","nom":"含 o‘"},{"in":"andijon davlat universiteti","out":"Andijon Davlat Universiteti"},{"in":"g‘alaba","out":"G‘alaba","nom":"含 g‘"},{"in":"kompyuter LINGVISTIKASI","out":"Kompyuter LINGVISTIKASI","nom":"其他字母保持不变"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 natija = []
@@ -955,7 +955,7 @@ print(" ".join(natija))
   <script type="text/plain" class="kod">
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kiyik va qozoq non yedi","out":"Kiyik qozoq non"},{"in":"salom dunyo","out":"Yo‘q"},{"in":"u tut yedi","out":"tut","nom":"bitta harfli so‘z hisobga olinmaydi"},{"in":"Anna va Otto","out":"Anna Otto"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kiyik va qozoq non yedi","out":"Kiyik qozoq non"},{"in":"salom dunyo","out":"Yo‘q"},{"in":"u tut yedi","out":"tut","nom":"单字母单词不计入"},{"in":"Anna va Otto","out":"Anna Otto"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 topildi = []
@@ -987,7 +987,7 @@ sozlar = gap.split(" ")
 print("So‘zlar soni:", len(gap))
 print("Birinchi so‘z:", sozlar[1])
   </script>
-  <script type="application/json" class="testlar">[{"in":"salom  aziz do‘stim","out":"So‘zlar soni: 3\nBirinchi so‘z: salom","nom":"ikki bo‘shliq"},{"in":"men talabaman","out":"So‘zlar soni: 2\nBirinchi so‘z: men"},{"in":"Algoritm","out":"So‘zlar soni: 1\nBirinchi so‘z: Algoritm","nom":"bitta so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"salom  aziz do‘stim","out":"So‘zlar soni: 3\nBirinchi so‘z: salom","nom":"两个空格"},{"in":"men talabaman","out":"So‘zlar soni: 2\nBirinchi so‘z: men"},{"in":"Algoritm","out":"So‘zlar soni: 1\nBirinchi so‘z: Algoritm","nom":"其实是同一个单词"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 sozlar = gap.split()
@@ -1013,7 +1013,7 @@ gap = input()
 # 2) hisoblang
 # 3) chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"Bugun havo juda issiq, lekin dars qiziq!","out":"So‘zlar soni: 7\nEng uzun so‘z: Bugun\nUnlilar soni: 13\nO‘rtacha uzunlik: 4.6"},{"in":"Algoritm — bu aniq qadamlar.","out":"So‘zlar soni: 5\nEng uzun so‘z: Algoritm\nUnlilar soni: 9\nO‘rtacha uzunlik: 4.6","nom":"tire alohida token"},{"in":"Salom!","out":"So‘zlar soni: 1\nEng uzun so‘z: Salom\nUnlilar soni: 2\nO‘rtacha uzunlik: 5.0","nom":"bitta so‘z"},{"in":"Men, sen, u: biz.","out":"So‘zlar soni: 4\nEng uzun so‘z: Men\nUnlilar soni: 4\nO‘rtacha uzunlik: 2.5"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Bugun havo juda issiq, lekin dars qiziq!","out":"So‘zlar soni: 7\nEng uzun so‘z: Bugun\nUnlilar soni: 13\nO‘rtacha uzunlik: 4.6"},{"in":"Algoritm — bu aniq qadamlar.","out":"So‘zlar soni: 5\nEng uzun so‘z: Algoritm\nUnlilar soni: 9\nO‘rtacha uzunlik: 4.6","nom":"破折号是单独的词元"},{"in":"Salom!","out":"So‘zlar soni: 1\nEng uzun so‘z: Salom\nUnlilar soni: 2\nO‘rtacha uzunlik: 5.0","nom":"其实是同一个单词"},{"in":"Men, sen, u: biz.","out":"So‘zlar soni: 4\nEng uzun so‘z: Men\nUnlilar soni: 4\nO‘rtacha uzunlik: 2.5"}]</script>
     <script type="text/plain" class="yechim">
 gap = input()
 sozlar = []
@@ -1288,7 +1288,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

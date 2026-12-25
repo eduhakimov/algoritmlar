@@ -660,13 +660,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Циклический алгоритм (цикл)","d":"Алгоритм, в котором одна и та же последовательность действий повторяется до выполнения условия или заданное число раз."},
-   {"t":"Iteratsiya","d":"Однократное выполнение тела цикла. «5 итераций» — тело выполнилось 5 раз."},
+   {"t":"Итерация","d":"Однократное выполнение тела цикла. «5 итераций» — тело выполнилось 5 раз."},
    {"t":"Счётчик (counter)","d":"Переменная, увеличивающаяся на 1 при выполнении условия: <code>soni += 1</code>. Начальное значение 0."},
    {"t":"Накопитель (аккумулятор)","d":"Переменная, в которой на каждом шаге «накапливается» результат: сумма, новая строка, список."},
    {"t":"Сторожевое значение (sentinel)","d":"Особое значение, сообщающее об окончании ввода: например, слово «tamom» или пустая строка."},
-   {"t":"Bayroq (flag)","d":"Логическая переменная, запоминающая состояние: <code>soz_ichida = True</code>."},
-   {"t":"Digraf","d":"Два символа, обозначающие один звук: в узбекской латинице <b>sh, ch, ng, o‘, g‘</b>."},
-   {"t":"Transliteratsiya","d":"Побуквенный перевод текста из одной графики в другую: латиница ↔ кириллица."}
+   {"t":"Флаг (flag)","d":"Логическая переменная, запоминающая состояние: <code>soz_ichida = True</code>."},
+   {"t":"Диграф","d":"Два символа, обозначающие один звук: в узбекской латинице <b>sh, ch, ng, o‘, g‘</b>."},
+   {"t":"Транслитерация","d":"Побуквенный перевод текста из одной графики в другую: латиница ↔ кириллица."}
   ]
   </script></div>
 </section>
@@ -833,7 +833,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
     <div class="a04-g">
       <div><div class="a04-tape"></div><div class="a04-st">СОСТОЯНИЕ: ВНЕ СЛОВА · i = 0</div>
         <div class="a04-hud">
-          <div>СИМВОЛЫ<b class="a04-h0">0</b></div><div>БУКВЫ<b class="a04-h1">0</b></div><div>UNLILAR<b class="a04-h2">0</b></div>
+          <div>СИМВОЛЫ<b class="a04-h0">0</b></div><div>БУКВЫ<b class="a04-h1">0</b></div><div>ГЛАСНЫЕ<b class="a04-h2">0</b></div>
           <div>UNDOSHLAR<b class="a04-h3">0</b></div><div>СЛОВА<b class="a04-h4">0</b></div><div>ПРЕДЛОЖЕНИЯ<b class="a04-h5">0</b></div>
         </div></div>
       <pre class="a04-code"><span data-l="0">while i &lt; len(matn):</span><span data-l="1">  if digraf(matn, i):  i += 2</span><span data-l="2">  elif unli(h):        unlilar += 1</span><span data-l="3">  elif undosh(h):      undoshlar += 1</span><span data-l="4">  if harf and not ichida: sozlar += 1</span><span data-l="5">  if h in ".!?":       gaplar += 1</span><span data-l="6">  ichida = harf  # bayroq</span><span data-l="7">print(natija)</span></pre>
@@ -879,7 +879,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"range и len","task":"<pre class=\"code\">s = \"olma\"\nfor i in range(len(s) - 1):\n    print(s[i] + s[i+1], end=\" \")</pre>","predict":{"q":"Что выведет?","o":["ol lm ma ","o l m a ","ol lm ma a ","IndexError"],"a":0},"result":"<code>ol lm ma </code>","why":"range(3) → i = 0, 1, 2; на каждом шаге две соседние буквы — это <b>буквенные биграммы</b>.","more":"Если бы было range(len(s)), на последнем шаге s[4] → IndexError."},
-   {"t":"Строка-накопитель","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Natija?","o":["True","False","Ошибка","non"],"a":0},"result":"<code>True</code>","why":"Каждая буква добавляется в начало результата — слово переворачивается. «non» — палиндром.","more":""},
+   {"t":"Строка-накопитель","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Результат?","o":["True","False","Ошибка","non"],"a":0},"result":"<code>True</code>","why":"Каждая буква добавляется в начало результата — слово переворачивается. «non» — палиндром.","more":""},
    {"t":"break и else","task":"<pre class=\"code\">for h in \"kitob\":\n    if h == \"x\":\n        print(\"bor\")\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"Что выведет?","o":["нет","bor","Ничего","Ошибка"],"a":0},"result":"<code>нет</code>","why":"for…else: блок else выполняется, когда цикл завершается <b>без break</b>.","more":"Это краткая запись шаблона «искать, а если не найдено — сообщить»."},
    {"t":"continue","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘qish\":\n    if h == \"‘\":\n        continue\n    soni += 1\nprint(soni)</pre>","predict":{"q":"Что выведет?","o":["5","6","4","3"],"a":0},"result":"<code>5</code>","why":"Из 6 символов пропущен апостроф (continue). Но букв 4 (o‘-q-i-sh) — мы не учли «sh»!","more":""}]
   </script></div>
@@ -984,7 +984,7 @@ for n in range(1, len(eng) + 1):
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob","out":"Unlilar: 2\nUndoshlar: 3"},{"in":"o‘qituvchi","out":"Unlilar: 4\nUndoshlar: 5","nom":"o‘ va ch bilan"},{"in":"g‘isht","out":"Unlilar: 1\nUndoshlar: 4","nom":"g‘ va sh"},{"in":"a","out":"Unlilar: 1\nUndoshlar: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"Unlilar: 2\nUndoshlar: 3"},{"in":"o‘qituvchi","out":"Unlilar: 4\nUndoshlar: 5","nom":"с o‘ и ch"},{"in":"g‘isht","out":"Unlilar: 1\nUndoshlar: 4","nom":"g‘ va sh"},{"in":"a","out":"Unlilar: 1\nUndoshlar: 0"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 unli = undosh = 0
@@ -1019,7 +1019,7 @@ print("Jami:", jami)
   <script type="text/plain" class="kod">
 # while True va break dan foydalaning
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma\nanor\nuzum\nshaftoli\ntamom","out":"Soni: 4\nEng uzun: shaftoli"},{"in":"tamom","out":"So‘z kiritilmadi","nom":"darhol tamom"},{"in":"non\nsuv\ntamom","out":"Soni: 2\nEng uzun: non","nom":"teng uzunlik — birinchisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma\nanor\nuzum\nshaftoli\ntamom","out":"Soni: 4\nEng uzun: shaftoli"},{"in":"tamom","out":"So‘z kiritilmadi","nom":"сразу конец"},{"in":"non\nsuv\ntamom","out":"Soni: 2\nEng uzun: non","nom":"равная длина — берётся первое"}]</script>
   <script type="text/plain" class="yechim">
 soni = 0
 eng = ""
@@ -1065,7 +1065,7 @@ print("So‘zlar:", soni)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"bugun dars bor. o‘qituvchi keldimi? ha, keldi!","out":"Bugun dars bor. O‘qituvchi keldimi? Ha, keldi!\nGaplar: 3"},{"in":"kutdim... keldi.","out":"Kutdim... Keldi.\nGaplar: 2","nom":"ko‘p nuqta"},{"in":"2026-yil. yangi yil!","out":"2026-yil. Yangi yil!\nGaplar: 2","nom":"raqam bilan boshlanadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"bugun dars bor. o‘qituvchi keldimi? ha, keldi!","out":"Bugun dars bor. O‘qituvchi keldimi? Ha, keldi!\nGaplar: 3"},{"in":"kutdim... keldi.","out":"Kutdim... Keldi.\nGaplar: 2","nom":"многоточие"},{"in":"2026-yil. yangi yil!","out":"2026-yil. Yangi yil!\nGaplar: 2","nom":"начинается с цифры"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 natija = ""
@@ -1114,7 +1114,7 @@ matn = input()
 for harf in "abcdefghijklmnopqrstuvwxyz":
     pass  # shu harf matnda necha marta uchraydi?
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob kitob daftar","out":"t: 3"},{"in":"ona tili","out":"i: 2","nom":"tenglik — alifbo bo‘yicha"},{"in":"o‘zbekiston","out":"o: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob kitob daftar","out":"t: 3"},{"in":"ona tili","out":"i: 2","nom":"равенство — по алфавиту"},{"in":"o‘zbekiston","out":"o: 2"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 eng_harf = ""
@@ -1151,7 +1151,7 @@ for s in sozlar:
         eng = s
 print(eng + " (" + len(eng) + ")")
   </script>
-  <script type="application/json" class="testlar">[{"in":"men kitob o‘qishni yaxshi ko‘raman","out":"o‘qishni (8)"},{"in":"non suv","out":"non (3)","nom":"teng — birinchisi"},{"in":"a","out":"a (1)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qishni yaxshi ko‘raman","out":"o‘qishni (8)"},{"in":"non suv","out":"non (3)","nom":"равенство — берётся первый"},{"in":"a","out":"a (1)"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 eng = ""
@@ -1188,7 +1188,7 @@ i = 0
 # while siklini yozing
 print(natija)
     </script>
-    <script type="application/json" class="testlar">[{"in":"yangi yo‘l","out":"янги йўл","nom":"ya va yo‘"},{"in":"shahar choyxonasi","out":"шаҳар чойхонаси"},{"in":"ertalab g‘isht","out":"эрталаб ғишт","nom":"so‘z boshidagi e"},{"in":"ma’no yer yulduz yozuv","out":"маъно ер юлдуз ёзув"},{"in":"tong, o‘rtoq!","out":"тонг, ўртоқ!","nom":"tinish belgilari"},{"in":"mehmon keldi","out":"меҳмон келди","nom":"so‘z ichidagi e"}]</script>
+    <script type="application/json" class="testlar">[{"in":"yangi yo‘l","out":"янги йўл","nom":"ya va yo‘"},{"in":"shahar choyxonasi","out":"шаҳар чойхонаси"},{"in":"ertalab g‘isht","out":"эрталаб ғишт","nom":"e в начале слова"},{"in":"ma’no yer yulduz yozuv","out":"маъно ер юлдуз ёзув"},{"in":"tong, o‘rtoq!","out":"тонг, ўртоқ!","nom":"знаки препинания"},{"in":"mehmon keldi","out":"меҳмон келди","nom":"e внутри слова"}]</script>
     <script type="text/plain" class="yechim">
 BIR = {"a":"а","b":"б","d":"д","e":"е","f":"ф","g":"г","h":"ҳ","i":"и","j":"ж","k":"к",
        "l":"л","m":"м","n":"н","o":"о","p":"п","q":"қ","r":"р","s":"с","t":"т","u":"у",
@@ -1221,7 +1221,7 @@ print(natija)
   [{"q":"Какой цикл подходит, если число повторов заранее неизвестно (например, пока не введут «tamom»)?","o":["while (или while True + break)","for i in range(10)","for h in matn","Цикл не нужен"],"a":0,"e":"while повторяется, пока выполняется условие; при сторожевом значении — break."},
    {"q":"Где должна стоять строка <code>soni = 0</code>?","o":["Перед циклом","В цикле, в начале","После цикла","Нет разницы"],"a":0,"e":"Если она внутри цикла, значение обнуляется на каждой итерации."},
    {"q":"Как найти число слогов в узбекском слове?","o":["Подсчитав гласные (a, e, i, o, u, o‘)","Подсчитав согласные","len(soz) // 2","Подсчитав пробелы"],"a":0,"e":"В узбекском языке в каждом слоге одна гласная."},
-   {"q":"Сколько символов и сколько букв в слове «shaxmat»?","o":["7 belgi, 6 harf","7 belgi, 7 harf","6 belgi, 6 harf","6 belgi, 5 harf"],"a":0,"e":"s-h-a-x-m-a-t — 7 belgi; sh-a-x-m-a-t — 6 harf."},
+   {"q":"Сколько символов и сколько букв в слове «shaxmat»?","o":["7 символов, 6 букв","7 символов, 7 букв","6 символов, 6 букв","6 символов, 5 букв"],"a":0,"e":"s-h-a-x-m-a-t — 7 символов; sh-a-x-m-a-t — 6 букв."},
    {"q":"Когда в алгоритме с состоянием засчитывается новое слово?","o":["При переходе извне слова внутрь слова","На каждом пробеле","На каждой букве","В конце текста"],"a":0,"e":"Момент перехода флага False → True — начало нового слова."}]
   </script></div>
 </section>
@@ -1475,7 +1475,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

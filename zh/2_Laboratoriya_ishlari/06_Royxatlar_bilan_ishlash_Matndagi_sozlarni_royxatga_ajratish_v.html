@@ -659,13 +659,13 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Tokenizatsiya","d":"将文本分割为词元——单词、数字、标点符号。"},
-   {"t":"Normallashtirish","d":"将词元统一形式：转小写、统一撇号、去除标点。"},
+   {"t":"分词","d":"将文本分割为词元——单词、数字、标点符号。"},
+   {"t":"归一化","d":"将词元统一形式：转小写、统一撇号、去除标点。"},
    {"t":"列表推导式（list comprehension）","d":"一行构造新列表：<code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>。"},
    {"t":"enumerate()","d":"遍历列表时同时给出索引和值：<code>for i, s in enumerate(sozlar)</code>。"},
    {"t":"zip()","d":"像“拉链”一样把多个列表配对：<code>zip(sozlar, sozlar[1:])</code>——相邻单词。"},
    {"t":"N 元组（二元组、三元组）","d":"文本中连续 n 个单词的组合。“men kitob o‘qiyman”的二元组：“men kitob”“kitob o‘qiyman”。"},
-   {"t":"Konkordans (KWIC)","d":"Key Word In Context——展示关键词在文本中每次出现及其左右上下文的表格。"},
+   {"t":"语境索引（KWIC）","d":"Key Word In Context——展示关键词在文本中每次出现及其左右上下文的表格。"},
    {"t":"词干与词缀","d":"“kitoblarimiz” = kitob（词干）+ -lar + -imiz。分离词缀是最简单的形态分析。"}
   ]
   </script></div>
@@ -712,7 +712,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">乌兹别克语文本中的撇号“动物园”</span><p>同一个字母“o‘”在不同键盘上有不同的输入方式：<code>o'</code>（普通撇号）、<code>o`</code>（反引号）、<code>oʻ</code>（U+02BB，官方字符）、<code>o‘</code>（U+2018）。在计算机看来，它们会构成<b>四种不同的</b>单词：<code>"o'qish" == "o‘qish"</code> → False！因此，归一化的第一步是把撇号统一成一种形式。本教材中“o‘、g‘”使用 ‘（U+2018），声门分隔符（tutuq）使用 ’（U+2019）。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"<code>\"a  b\".split()</code> 和 <code>\"a  b\".split(\" \")</code> 的结果相同。","a":false,"e":"split() 把连续空格当作一个：['a','b']；而 split(\" \") 会留下空词元：['a','','b']。"},
-   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip 配对直到最短的列表用完。"},
+   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> 的长度是 2。","a":true,"e":"zip 配对直到最短的列表用完。"},
    {"s":"<code>\"o'qish\" == \"o‘qish\"</code> 的结果是 True。","a":false,"e":"' (U+0027) 和 ‘ (U+2018) 是不同的字符。"},
    {"s":"<code>[x for x in s if x]</code> 会去掉空字符串。","a":true,"e":"空字符串在布尔上下文中为 False。"}]
   </script></div>
@@ -791,9 +791,9 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="列表的陷阱"><script type="application/json">
   [{"t":"两个名字，一个列表","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"输出什么？","o":["3","2","错误","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> 不是复制——两个名字指向同一个列表。","more":"复制：<code>b = a.copy()</code> 或 <code>b = a[:]</code>。"},
-   {"t":"[[]] * 3 的陷阱","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","错误","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> 会创建指向同一个内层列表的 3 个引用。","more":"正确写法：<code>[[] for _ in range(3)]</code>——每个都是独立列表。"},
+   {"t":"[[]] * 3 的陷阱","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"结果是什么？","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","错误","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> 会创建指向同一个内层列表的 3 个引用。","more":"正确写法：<code>[[] for _ in range(3)]</code>——每个都是独立列表。"},
    {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"有多少个元素？","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"每个空格都是分隔符：两个连续空格之间会产生空字符串。","more":"处理文本时几乎总是需要不带参数的 <code>split()</code>。"},
-   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"输出什么？","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","错误"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() 原地排序并返回 None。","more":""}]
+   {"t":"sort() 的结果","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"输出什么？","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","错误"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() 原地排序并返回 None。","more":""}]
   </script></div>
 </section>
 
@@ -926,7 +926,7 @@ print("Ko‘plikdagi so‘zlar o‘zagi:", ozaklar)
 TINISH = ".,!?;:«»\"()—"
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom, Dunyo! Bugun — ajoyib kun.","out":"salom | dunyo | bugun | ajoyib | kun\nTokenlar: 5"},{"in":"«Kitob» (yangi) bor.","out":"kitob | yangi | bor\nTokenlar: 3"},{"in":"Ko‘p-ko‘p, rahmat!","out":"ko‘p-ko‘p | rahmat\nTokenlar: 2","nom":"o‘rtadagi tire saqlanadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom, Dunyo! Bugun — ajoyib kun.","out":"salom | dunyo | bugun | ajoyib | kun\nTokenlar: 5"},{"in":"«Kitob» (yangi) bor.","out":"kitob | yangi | bor\nTokenlar: 3"},{"in":"Ko‘p-ko‘p, rahmat!","out":"ko‘p-ko‘p | rahmat\nTokenlar: 2","nom":"中间的连字符保留"}]</script>
   <script type="text/plain" class="yechim">
 TINISH = ".,!?;:«»\"()—"
 matn = input()
@@ -940,7 +940,7 @@ print("Tokenlar:", len(tokenlar))
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o'zbek tili g`ozal, ma'no chuqur","out":"o‘zbek tili g‘ozal, ma’no chuqur"},{"in":"Oʻzbekiston sanʼati","out":"O‘zbekiston san’ati"},{"in":"bog‘ va qal’a","out":"bog‘ va qal’a","nom":"to‘g‘ri yozilgan — o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o'zbek tili g`ozal, ma'no chuqur","out":"o‘zbek tili g‘ozal, ma’no chuqur"},{"in":"Oʻzbekiston sanʼati","out":"O‘zbekiston san’ati"},{"in":"bog‘ va qal’a","out":"bog‘ va qal’a","nom":"拼写正确——保持不变"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 natija = ""
@@ -998,7 +998,7 @@ print("O‘rinlar: " + ", ".join(orin) if orin else "Topilmadi")
   <script type="text/plain" class="kod">
 t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblar va daftarlar stolda kitoblar","out":"O‘zaklar: kitob, daftar"},{"in":"lar olar men","out":"Ko‘plik shakli yo‘q","nom":"qisqa so‘zlar"},{"in":"o‘quvchilar keldi","out":"O‘zaklar: o‘quvchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar va daftarlar stolda kitoblar","out":"O‘zaklar: kitob, daftar"},{"in":"lar olar men","out":"Ko‘plik shakli yo‘q","nom":"短单词"},{"in":"o‘quvchilar keldi","out":"O‘zaklar: o‘quvchi"}]</script>
   <script type="text/plain" class="yechim">
 t = input().split()
 ozaklar = []
@@ -1054,7 +1054,7 @@ for t in tokenlar:
 eng = max(sanoq, key=sanoq.get)
 print(f"{eng}: {sanoq[eng]}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob, kitob va daftar. Kitob!","out":"kitob: 3"},{"in":"Non va suv, suv va non.","out":"non: 2","nom":"tenglik — alifbo"},{"in":"Salom!","out":"salom: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob, kitob va daftar. Kitob!","out":"kitob: 3"},{"in":"Non va suv, suv va non.","out":"non: 2","nom":"相等时按字母顺序"},{"in":"Salom!","out":"salom: 1"}]</script>
   <script type="text/plain" class="yechim">
 STOP = {"va", "bilan", "uchun"}
 tokenlar = [t.lower().strip(".,!?") for t in input().split()]
@@ -1085,7 +1085,7 @@ k = int(input())
 # 2) W = eng uzun chap kontekst uzunligi
 # 3) chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman sen kitob yozasan u kitob sotadi\nkitob\n2","out":"         men [kitob] o‘qiyman sen\no‘qiyman sen [kitob] yozasan u\n   yozasan u [kitob] sotadi"},{"in":"kitob bilim manbai kitob\nkitob\n1","out":"       [kitob] bilim\nmanbai [kitob]","nom":"matn boshida va oxirida"},{"in":"men non yedim\nsuv\n2","out":"Topilmadi"},{"in":"a b c d e f\nd\n5","out":"a b c [d] e f","nom":"k kontekstdan katta"}]</script>
+    <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman sen kitob yozasan u kitob sotadi\nkitob\n2","out":"         men [kitob] o‘qiyman sen\no‘qiyman sen [kitob] yozasan u\n   yozasan u [kitob] sotadi"},{"in":"kitob bilim manbai kitob\nkitob\n1","out":"       [kitob] bilim\nmanbai [kitob]","nom":"在文本开头和结尾"},{"in":"men non yedim\nsuv\n2","out":"Topilmadi"},{"in":"a b c d e f\nd\n5","out":"a b c [d] e f","nom":"k 大于上下文"}]</script>
     <script type="text/plain" class="yechim">
 t = input().split()
 kalit = input()
@@ -1366,7 +1366,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -666,7 +666,7 @@ code{color:var(--accent)}
    {"t":"Очередь (queue)","d":"Структура, в которой элементы добавляют с одного конца (в хвост), а извлекают с другого (из головы)."},
    {"t":"FIFO","d":"First In, First Out — «первым пришёл — первым вышел». Принцип очереди."},
    {"t":"enqueue / dequeue","d":"Добавить в конец очереди / взять из начала очереди."},
-   {"t":"deque","d":"Double-ended queue — двусторонняя очередь. В Python <code>collections.deque</code>: операции O(1) с обоих концов."},
+   {"t":"Дек (deque)","d":"Double-ended queue — двусторонняя очередь. В Python <code>collections.deque</code>: операции O(1) с обоих концов."},
    {"t":"Множество (set)","d":"Набор неповторяющихся элементов. Порядка нет, но на вопрос «есть ли?» отвечает очень быстро (в среднем O(1))."},
    {"t":"Стоп-слово","d":"Частое слово, мало влияющее на смысл текста: «va», «bilan», «uchun», «ham». Обычно хранится в множестве."},
    {"t":"Сходство Жаккара","d":"Сходство двух множеств: |A ∩ B| / |A ∪ B|. Самый простой способ измерить, насколько похожи тексты."}
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Сама программа тоже работает на стеке! Когда функция вызывает другую функцию, адрес возврата записывается в <b>стек вызовов</b> (call stack). Когда функция завершается, адрес берётся с вершины стека и программа возвращается туда. Именно этот стек — ключ к пониманию рекурсии (8-я лекция). Знаменитый сайт программистов «Stack Overflow» тоже назван в честь ошибки переполнения стека (overflow).</p></div>
 
   <div class="w-match" data-title="Ситуация → структура"><script type="application/json">
-  [["Кнопка «Назад» в браузере","Stek"],["Документы, отправленные на принтер","Navbat"],["Словарь слов программы проверки орфографии","Множество"],["Разворот текста по буквам задом наперёд","Stek"],["Звонки, поступающие в колл-центр","Navbat"],["Общие слова двух сочинений","Множество"]]
+  [["Кнопка «Назад» в браузере","Стек"],["Документы, отправленные на принтер","Очередь"],["Словарь слов программы проверки орфографии","Множество"],["Разворот текста по буквам задом наперёд","Стек"],["Звонки, поступающие в колл-центр","Очередь"],["Общие слова двух сочинений","Множество"]]
   </script></div>
 </section>
 
@@ -710,11 +710,11 @@ code{color:var(--accent)}
 
   <div class="table-wrap"><div class="cap">Таблица 5.2. Операции АТД «стек» и их запись в Python</div>
   <table><thead><tr><th>Операция</th><th>Значение</th><th>Python (<code>stek = []</code>)</th><th>Сложность</th></tr></thead><tbody>
-    <tr><td><b>push(x)</b></td><td>добавить на вершину</td><td><code>stek.append(x)</code></td><td>О(1)</td></tr>
-    <tr><td><b>pop()</b></td><td>взять с вершины (и удалить)</td><td><code>stek.pop()</code></td><td>О(1)</td></tr>
-    <tr><td><b>peek() / top()</b></td><td>посмотреть вершину (не удаляя)</td><td><code>stek[-1]</code></td><td>О(1)</td></tr>
-    <tr><td><b>is_empty()</b></td><td>пусто?</td><td><code>not stek</code> либо <code>len(stek) == 0</code></td><td>О(1)</td></tr>
-    <tr><td><b>size()</b></td><td>количество элементов</td><td><code>len(stek)</code></td><td>О(1)</td></tr>
+    <tr><td><b>push(x)</b></td><td>добавить на вершину</td><td><code>stek.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td><b>pop()</b></td><td>взять с вершины (и удалить)</td><td><code>stek.pop()</code></td><td>O(1)</td></tr>
+    <tr><td><b>peek() / top()</b></td><td>посмотреть вершину (не удаляя)</td><td><code>stek[-1]</code></td><td>O(1)</td></tr>
+    <tr><td><b>is_empty()</b></td><td>пусто?</td><td><code>not stek</code> либо <code>len(stek) == 0</code></td><td>O(1)</td></tr>
+    <tr><td><b>size()</b></td><td>количество элементов</td><td><code>len(stek)</code></td><td>O(1)</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Две опасные ситуации</span><p><b>Опустошение стека</b> (underflow) — это <code>pop()</code> из пустого стека: в Python будет <code>IndexError: pop from empty list</code>. <b>Переполнение стека</b> (overflow) — добавление, когда в ограниченном стеке не осталось места (например, <code>RecursionError</code> при бесконечной рекурсии). Поэтому перед <code>pop()</code> всегда проверяйте <code>if stek:</code>.</p></div>
 
@@ -820,8 +820,8 @@ while not s.bosh():
 
   <div class="w-trials" data-title="Предскажите: работа со стеком"><script type="application/json">
   [{"t":"Найдите порядок","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"Что выведет?","o":["KITOB","BOTIK","K","Ошибка"],"a":1},"result":"<code>BOTIK</code>","why":"Буквы входят в порядке K, I, T, O, B, а выходят в обратном (LIFO). Стек — самый естественный способ разворота.","more":"«BOTIK» — тоже узбекское слово, совпадение 🙂"},
-   {"t":"Разница между peek и pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> — только посмотреть (peek), список не меняется; <code>pop()</code> — взять и удалить.","more":""},
-   {"t":"Пустой стек","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"Что произойдёт?","o":["x","None","IndexError","Пустая строка"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"Второй pop() пытается взять из пустого стека — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
+   {"t":"Разница между peek и pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Результат?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> — только посмотреть (peek), список не меняется; <code>pop()</code> — взять и удалить.","more":""},
+   {"t":"Пустой стек","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"Что произойдёт?","o":["x","None","IndexError","Пустая строка"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"Второй pop() пытается взять из пустого стека — underflow.","more":"Защита: <code>if s: s.pop()</code>."}]
   </script></div>
 </section>
 
@@ -832,11 +832,11 @@ while not s.bosh():
   <p class="lead-p">Банковская касса, запросы на оплату через Payme, сообщения Telegram-боту — во всех этих случаях действует правило справедливости: <b>кто первым пришёл, того первым и обслуживают</b>.</p>
   <div class="callout def"><span class="ct">Определение</span><p><strong>Очередь</strong> (queue) — линейная структура, в которой элементы добавляются с одного конца (<b>хвост</b>, rear), а извлекаются с другого (<b>голова</b>, front). Она работает по принципу <b>FIFO</b> (First In, First Out — первым вошёл, первым вышел).</p></div>
   <div class="table-wrap"><div class="cap">Таблица 5.3. Операции очереди: обычный список и deque</div>
-  <table><thead><tr><th>Операция</th><th>С <code>list</code></th><th>murakkablik</th><th>С <code>deque</code></th><th>murakkablik</th></tr></thead><tbody>
-    <tr><td>enqueue (в конец)</td><td><code>q.append(x)</code></td><td>О(1)</td><td><code>q.append(x)</code></td><td>О(1)</td></tr>
-    <tr><td>dequeue (из начала)</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">О ((n)</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">О(1)</b></td></tr>
-    <tr><td>посмотреть начало</td><td><code>q[0]</code></td><td>О(1)</td><td><code>q[0]</code></td><td>О(1)</td></tr>
-    <tr><td>пусто?</td><td><code>not q</code></td><td>О(1)</td><td><code>not q</code></td><td>О(1)</td></tr>
+  <table><thead><tr><th>Операция</th><th>С <code>list</code></th><th>сложность</th><th>С <code>deque</code></th><th>сложность</th></tr></thead><tbody>
+    <tr><td>enqueue (в конец)</td><td><code>q.append(x)</code></td><td>O(1)</td><td><code>q.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td>dequeue (из начала)</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">O(n)</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">O(1)</b></td></tr>
+    <tr><td>посмотреть начало</td><td><code>q[0]</code></td><td>O(1)</td><td><code>q[0]</code></td><td>O(1)</td></tr>
+    <tr><td>пусто?</td><td><code>not q</code></td><td>O(1)</td><td><code>not q</code></td><td>O(1)</td></tr>
   </tbody></table></div>
   <p>Почему <code>list.pop(0)</code> медленный? Вспомните симулятор из 4-й лекции: если берут из начала, <b>все остальные</b> элементы сдвигаются влево. А <code>collections.deque</code> построен из двусвязных блоков — ни с одного конца сдвигов нет. Измерим разницу:</p>
   <div class="w-py" id="py-2" data-title="list.pop(0) и deque.popleft()" data-desc="Измените n на 20000 и 50000: время для list растёт быстро, а для deque — почти линейно.">
@@ -921,7 +921,7 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
         <text x="205" y="100" fill="#F2F2F7">men</text><text x="205" y="125" fill="#F2F2F7">o‘qiyman</text>
         <text x="320" y="100" fill="#FFEC27">kitob</text><text x="320" y="125" fill="#FFEC27">har kuni</text>
         <text x="435" y="100" fill="#F2F2F7">u</text><text x="435" y="125" fill="#F2F2F7">пишет</text>
-        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">А Б</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
+        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">A ∩ B</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
         <text x="320" y="214" fill="#B8B8C8" font-size="12">A ∪ B — всё из обоих кругов · A △ B — всё, кроме пересечения</text>
       </g>
     </svg>
@@ -930,7 +930,7 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
   <div class="table-wrap"><div class="cap">Таблица 5.4. Операции над множествами</div>
   <table><thead><tr><th>Операция</th><th>Python</th><th>Результат (в примере выше)</th></tr></thead><tbody>
     <tr><td>Добавление / удаление</td><td><code>A.add(x)</code>, <code>A.remove(x)</code>, <code>A.discard(x)</code></td><td><code>remove</code> при отсутствии элемента даёт ошибку, <code>discard</code> — нет</td></tr>
-    <tr><td>Есть ли?</td><td><code>x in A</code></td><td><code>"kitob" in A</code> → Верно</td></tr>
+    <tr><td>Есть ли?</td><td><code>x in A</code></td><td><code>"kitob" in A</code> → True</td></tr>
     <tr><td>Объединение</td><td><code>A | B</code></td><td>7 слов</td></tr>
     <tr><td>Пересечение</td><td><code>A &amp; B</code></td><td>{har, kuni, kitob}</td></tr>
     <tr><td>Разность</td><td><code>A - B</code></td><td>{men, o‘qiyman}</td></tr>
@@ -1113,7 +1113,7 @@ if xato:
 else:
     print("Muvozanatda")
   </script>
-  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"kesishgan qavslar"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"bo‘sh stekdan pop"},{"in":"((a)","out":"Xato","nom":"yopilmagan qavs"},{"in":"matn","out":"Muvozanatda","nom":"qavssiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"пересекающиеся скобки"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"pop из пустого стека"},{"in":"((a)","out":"Xato","nom":"незакрытая скобка"},{"in":"matn","out":"Muvozanatda","nom":"без скобок"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 juft = {")": "(", "]": "["}
@@ -1212,7 +1212,7 @@ for _ in range(n):
     buyruq = input().split()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"bo‘sh navbatdan javob"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"ответ из пустой очереди"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 q = deque()
@@ -1237,9 +1237,9 @@ print("Qoldi:", len(q))
    {"q":"В пустой стек сделали push 1, 2, 3, затем два раза pop. Что осталось на вершине?","o":["1","2","3","Стек пуст"],"a":0,"e":"pop → 3, pop → 2, на вершине остаётся 1."},
    {"q":"В пустую очередь добавили A, B, C, затем один dequeue. Кто в начале очереди?","o":["B","A","C","Очередь пуста"],"a":0,"e":"FIFO: A вышел, теперь впереди B."},
    {"q":"Какую структуру рекомендуют для эффективной очереди в Python?","o":["collections.deque","list (с pop(0))","set","tuple"],"a":0,"e":"deque выполняет операции O(1) с обоих концов."},
-   {"q":"На какой структуре основана «Отмена» (undo) в текстовом редакторе?","o":["Stek","Navbat","Множество","Словарь"],"a":0,"e":"Последнее действие отменяется первым — LIFO."},
+   {"q":"На какой структуре основана «Отмена» (undo) в текстовом редакторе?","o":["Стек","Очередь","Множество","Словарь"],"a":0,"e":"Последнее действие отменяется первым — LIFO."},
    {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"Уникальные слова: va, men, sen, u — всего 4."},
-   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Разность: элементы, которые есть в первом и отсутствуют во втором."},
+   {"q":"Каков результат <code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code>?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Разность: элементы, которые есть в первом и отсутствуют во втором."},
    {"q":"Как создать пустое множество?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} — это пустой словарь (dict)."},
    {"q":"На каком символе строки «(a[b)c]» судья скобок найдёт ошибку?","o":["на первой «)» — на вершине стоит «[»","«]» da","в конце — стек не пуст","ошибки нет"],"a":0,"e":"Когда приходит «)», на вершине стоит «[» — пара не подходит."},
    {"q":"Почему стоп-слова хранят не в списке, а в множестве?","o":["Проверка «in» в множестве в среднем O(1), в списке — O(n)","Множество занимает меньше памяти","Множество сортирует слова по алфавиту","В списке нельзя хранить слова"],"a":0,"e":"Для каждого токена спрашивают «это стоп-слово?» — множество отвечает быстро благодаря хешу."}]
@@ -1503,7 +1503,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

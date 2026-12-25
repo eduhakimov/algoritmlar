@@ -708,9 +708,9 @@ code{color:var(--accent)}
           <rect x="80" y="107" width="60" height="26" stroke="#FB7185"/><rect x="240" y="107" width="60" height="26" stroke="#34D399"/><rect x="420" y="107" width="60" height="26" stroke="#34D399"/><rect x="530" y="107" width="60" height="26" stroke="#80808F"/>
           <rect x="45" y="152" width="50" height="24" stroke="#34D399"/><rect x="125" y="152" width="50" height="24" stroke="#80808F"/><rect x="215" y="152" width="50" height="24" stroke="#80808F"/><rect x="275" y="152" width="50" height="24" stroke="#80808F"/><rect x="395" y="152" width="50" height="24" stroke="#80808F"/><rect x="455" y="152" width="50" height="24" stroke="#80808F"/>
         </g>
-        <text x="340" y="34" fill="#FFEC27">F(5)</text><text x="190" y="80" fill="#29ADFF">Ф(4)</text><text x="490" y="80" fill="#FB7185">F(3)</text>
+        <text x="340" y="34" fill="#FFEC27">F(5)</text><text x="190" y="80" fill="#29ADFF">F(4)</text><text x="490" y="80" fill="#FB7185">F(3)</text>
         <text x="110" y="125" fill="#FB7185">F(3)</text><text x="270" y="125" fill="#34D399">F(2)</text><text x="450" y="125" fill="#34D399">F(2)</text><text x="560" y="125" fill="#B8B8C8">F(1)</text>
-        <text x="70" y="169" fill="#34D399">F(2)</text><text x="150" y="169" fill="#B8B8C8">F(1)</text><text x="240" y="169" fill="#B8B8C8">F(1)</text><text x="300" y="169" fill="#B8B8C8">F ((0))</text><text x="420" y="169" fill="#B8B8C8">F(1)</text><text x="480" y="169" fill="#B8B8C8">F ((0))</text>
+        <text x="70" y="169" fill="#34D399">F(2)</text><text x="150" y="169" fill="#B8B8C8">F(1)</text><text x="240" y="169" fill="#B8B8C8">F(1)</text><text x="300" y="169" fill="#B8B8C8">F(0)</text><text x="420" y="169" fill="#B8B8C8">F(1)</text><text x="480" y="169" fill="#B8B8C8">F(0)</text>
         <text x="340" y="196" fill="#FB7185" font-size="11">F(3) — 2 раза, F(2) — 3 раза: одинаковые подзадачи перекрываются</text>
       </g>
     </svg>
@@ -727,7 +727,7 @@ code{color:var(--accent)}
   [{"s":"DP даёт выигрыш только при перекрывающихся подзадачах.","a":true,"e":"Иначе (как в merge sort) каждая подзадача встречается один раз — кеш бесполезен; это обычное «разделяй и властвуй»."},
    {"s":"Мемоизация — метод снизу вверх, табуляция — сверху вниз.","a":false,"e":"Наоборот: мемоизация — рекурсивная, сверху вниз; табуляция — таблица, снизу вверх."},
    {"s":"Таблица Левенштейна имеет размер (n+1)×(m+1).","a":true,"e":"Есть ещё 0-я строка и 0-й столбец для пустых префиксов."},
-   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Каждое F(k) вычисляется один раз, остальные обращения — из кеша."}]
+   {"s":"Фибоначчи с мемоизацией вычисляет F(n) за время O(n).","a":true,"e":"Каждое F(k) вычисляется один раз, остальные обращения — из кеша."}]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ print("LCS uzunligi:", L[-1][-1])
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Число вызовов","task":"<p>Сколько раз вызывает себя обычная рекурсивная <code>fib(5)</code> (вместе с первым вызовом)?</p>","predict":{"q":"Ответ:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"Посчитайте узлы на рис. 17.1: 1 + 2 + 4 + 6 + 2 = 15. С мемоизацией — 9 вызовов (каждое F(k) считается раз, остальное из кеша)."},
    {"t":"LCS","task":"<p>Длина LCS для «kitob» и «kitobxon»?</p>","predict":{"q":"Ответ:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"«kitob» целиком и по порядку содержится во втором слове."},
-   {"t":"Word break","task":"<p>Словарь: {«a», «aa»}. Сколькими способами можно разбить строку «aaa»?</p>","predict":{"q":"Ответ:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
+   {"t":"Word break","task":"<p>Словарь: {«a», «aa»}. Сколькими способами можно разбить строку «aaa»?</p>","predict":{"q":"Ответ:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — снова Фибоначчи!"}]
   </script></div>
 </section>
 
@@ -858,14 +858,14 @@ print("LCS uzunligi:", L[-1][-1])
     </style>
     <h4 style="margin-top:0">👾 EDIT DISTANCE ARCADE</h4>
     <div class="a17-ctl">
-      <label>А: <input type="text" class="a17-a" value="kitob" aria-label="Первое слово"></label>
-      <label>В: <input type="text" class="a17-b" value="ketop" aria-label="Второе слово"></label>
+      <label>A: <input type="text" class="a17-a" value="kitob" aria-label="Первое слово"></label>
+      <label>B: <input type="text" class="a17-b" value="ketop" aria-label="Второе слово"></label>
       <label><input type="checkbox" class="a17-uz" checked> o‘, g‘, sh, ch — одна буква</label>
     </div>
     <div class="a17-q"></div>
     <div class="a17-ctl" style="margin-top:8px">
       <button class="btn sm primary a17-st" type="button">▶ Шаг</button>
-      <button class="btn sm a17-au" type="button">⏩ Avto</button>
+      <button class="btn sm a17-au" type="button">⏩ Авто</button>
       <button class="btn sm a17-fill" type="button">⏭ Заполнить</button>
       <button class="btn sm a17-bt" type="button">🔙 Путь</button>
       <button class="btn sm a17-rs" type="button">⟲ Заново</button>
@@ -927,7 +927,7 @@ print("LCS uzunligi:", L[-1][-1])
       var cnt=list.filter(function(o){return o[0]!=='=';}).length;
       msg.textContent='Зелёный путь — обратный ход от D[n][m] до D[0][0]. Диагональ: совпадение или замена, вверх: удаление, влево: вставка. Всего операций: '+cnt+' .';
     }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Авто'; } }
     PAIRS.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]+' ↔ '+p[1]; b.onclick=function(){ ia.value=p[0]; ib.value=p[1]; reset(); }; w.querySelector('.a17-q').appendChild(b); });
     w.querySelector('.a17-st').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Пауза'; timer=setInterval(step,420); });
@@ -1067,7 +1067,7 @@ print(L[-1][-1])
 A = input()
 B = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"maktab\nmaktab","out":"0"},{"in":"\nsalom","out":"5","nom":"bo‘sh satr"},{"in":"sabzi\nsabzavot","out":"4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"maktab\nmaktab","out":"0"},{"in":"\nsalom","out":"5","nom":"пустая строка"},{"in":"sabzi\nsabzavot","out":"4"}]</script>
   <script type="text/plain" class="yechim">
 A = input()
 B = input()
@@ -1167,7 +1167,7 @@ print("Qo‘shish:", qosh)
 A = input()
 B = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nkitbo","out":"1"},{"in":"maktab\nmkatab","out":"1"},{"in":"kitob\nketop","out":"2"},{"in":"ca\nabc","out":"3","nom":"OSA cheklovi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitbo","out":"1"},{"in":"maktab\nmkatab","out":"1"},{"in":"kitob\nketop","out":"2"},{"in":"ca\nabc","out":"3","nom":"ограничение OSA"}]</script>
   <script type="text/plain" class="yechim">
 A = input()
 B = input()
@@ -1205,7 +1205,7 @@ for i in range(1, len(A) + 1):
         D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i] != B[j]))
 print(D[-1][-1])
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"salom\n","out":"5","nom":"bo‘sh ikkinchi so‘z"},{"in":"uy\nuy","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"salom\n","out":"5","nom":"второе слово пустое"},{"in":"uy\nuy","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 A = input()
 B = input()
@@ -1236,7 +1236,7 @@ lugat = dict((s, int(c)) for s, c in (j.split(":") for j in input().split()))
 gap = input().split()
 # OSA masofasi funksiyasini yozing va har bir so‘zni tuzating
     </script>
-    <script type="application/json" class="testlar">[{"in":"kitob:50 kitobxon:5 talaba:40 talabalar:30 kutubxona:20 bordi:25 bordim:10 men:60 bilan:45 do‘stim:15\nmen talbalar bilna kutubxnoa bordi xyz","out":"men talabalar bilan kutubxona bordi xyz?"},{"in":"talaba:40 talabalar:30\ntalabal","out":"talaba","nom":"eng kichik masofa"},{"in":"bor:5 bir:5\nbur","out":"bir","nom":"tenglikda alifbo"},{"in":"kitob:1\nkitob ktiob kitobchalar","out":"kitob kitob kitobchalar?"}]</script>
+    <script type="application/json" class="testlar">[{"in":"kitob:50 kitobxon:5 talaba:40 talabalar:30 kutubxona:20 bordi:25 bordim:10 men:60 bilan:45 do‘stim:15\nmen talbalar bilna kutubxnoa bordi xyz","out":"men talabalar bilan kutubxona bordi xyz?"},{"in":"talaba:40 talabalar:30\ntalabal","out":"talaba","nom":"наименьшее расстояние"},{"in":"bor:5 bir:5\nbur","out":"bir","nom":"при равенстве — алфавит"},{"in":"kitob:1\nkitob ktiob kitobchalar","out":"kitob kitob kitobchalar?"}]</script>
     <script type="text/plain" class="yechim">
 lugat = dict((s, int(c)) for s, c in (j.split(":") for j in input().split()))
 gap = input().split()
@@ -1268,7 +1268,7 @@ print(" ".join(natija))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какими двумя свойствами должна обладать задача для применения динамического программирования?","o":["Оптимальная подструктура и перекрывающиеся подзадачи","Отсортированные данные и рекурсия","Граф и дерево","Линейное время и память O(1)"],"a":0,"e":"Bellman tamoyili."},
+  [{"q":"Какими двумя свойствами должна обладать задача для применения динамического программирования?","o":["Оптимальная подструктура и перекрывающиеся подзадачи","Отсортированные данные и рекурсия","Граф и дерево","Линейное время и память O(1)"],"a":0,"e":"Принцип Беллмана."},
    {"q":"Расстояние Левенштейна «kitob» → «ketop»:","o":["2","1","3","5"],"a":0,"e":"i → e и b → p: две замены."},
    {"q":"Какую операцию означает для D[i][j] приход из клетки «сверху» (D[i−1][j] + 1) в таблице Левенштейна?","o":["Удаление буквы из A","Добавление буквы из B","Замена","Совпадение"],"a":0,"e":"Одна буква A «отбрасывается»."},
    {"q":"Расстояния Левенштейна и OSA для «kitob» и «kitbo»:","o":["2 и 1","1 и 1","2 и 2","1 и 2"],"a":0,"e":"Перестановка соседних букв в OSA — одна операция."},
@@ -1526,7 +1526,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

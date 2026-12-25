@@ -659,13 +659,13 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Tokenizatsiya","d":"Разбиение текста на токены — слова, числа, знаки препинания."},
-   {"t":"Normallashtirish","d":"Приведение токенов к единому виду: нижний регистр, унификация апострофов, удаление знаков препинания."},
+   {"t":"Токенизация","d":"Разбиение текста на токены — слова, числа, знаки препинания."},
+   {"t":"Нормализация","d":"Приведение токенов к единому виду: нижний регистр, унификация апострофов, удаление знаков препинания."},
    {"t":"Генератор списка (list comprehension)","d":"Создание нового списка в одну строку: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
    {"t":"enumerate()","d":"При обходе списка даёт сразу индекс и значение: <code>for i, s in enumerate(sozlar)</code>."},
    {"t":"zip()","d":"Соединяет несколько списков «молнией»: <code>zip(sozlar, sozlar[1:])</code> — соседние слова."},
    {"t":"N-грамма (биграмма, триграмма)","d":"Сочетание из n идущих подряд слов. Биграммы «men kitob o‘qiyman»: «men kitob», «kitob o‘qiyman»."},
-   {"t":"Konkordans (KWIC)","d":"Key Word In Context — таблица всех вхождений ключевого слова в тексте с левым и правым контекстом."},
+   {"t":"Конкорданс (KWIC)","d":"Key Word In Context — таблица всех вхождений ключевого слова в тексте с левым и правым контекстом."},
    {"t":"Основа и аффикс","d":"«kitoblarimiz» = kitob (основа) + -lar + -imiz. Отделение аффикса — простейший морфологический анализ."}
   ]
   </script></div>
@@ -712,7 +712,7 @@ code{color:var(--accent)}
   <div class="callout warn"><span class="ct">Апострофный «зоопарк» в узбекском тексте</span><p>Одна и та же буква «o‘» на разных клавиатурах набирается по-разному: <code>o'</code> (обычный апостроф), <code>o`</code> (обратный апостроф, гравис), <code>oʻ</code> (U+02BB — официальный знак), <code>o‘</code> (U+2018). Для компьютера это <b>четыре разных</b> слова: <code>"o'qish" == "o‘qish"</code> → False! Поэтому первый шаг нормализации — привести апострофы к единому виду. В этом учебнике для «o‘, g‘» используется ‘ (U+2018), а для знака тутук — ’ (U+2019).</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"<code>\"a  b\".split()</code> и <code>\"a  b\".split(\" \")</code> дают одинаковый результат.","a":false,"e":"split() считает пробелы подряд за один: ['a','b']; а split(\" \") оставляет пустой токен: ['a','','b']."},
-   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip соединяет пары, пока не закончится самый короткий список."},
+   {"s":"Длина <code>list(zip([1,2,3], [\"a\",\"b\"]))</code> равна 2.","a":true,"e":"zip соединяет пары, пока не закончится самый короткий список."},
    {"s":"Результат <code>\"o'qish\" == \"o‘qish\"</code> — True.","a":false,"e":"' (U+0027) и ‘ (U+2018) — разные символы."},
    {"s":"<code>[x for x in s if x]</code> удаляет пустые строки.","a":true,"e":"Пустая строка в логическом контексте — False."}]
   </script></div>
@@ -791,9 +791,9 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Ловушки списков"><script type="application/json">
   [{"t":"Два имени — один список","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"Что выведет?","o":["3","2","Ошибка","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> — не копия: оба имени указывают на один список.","more":"Копия: <code>b = a.copy()</code> или <code>b = a[:]</code>."},
-   {"t":"Ловушка [[]] * 3","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Ошибка","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> создаёт 3 ссылки на один вложенный список.","more":"Правильно так: <code>[[] for _ in range(3)]</code> — каждый список отдельный."},
+   {"t":"Ловушка [[]] * 3","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Результат?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Ошибка","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> создаёт 3 ссылки на один вложенный список.","more":"Правильно так: <code>[[] for _ in range(3)]</code> — каждый список отдельный."},
    {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"Сколько элементов?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"Каждый пробел — разделитель: между двумя подряд возникает пустая строка.","more":"Для текста почти всегда нужен <code>split()</code> без аргументов."},
-   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Что выведет?","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Ошибка"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() сортирует на месте и возвращает None.","more":""}]
+   {"t":"результат sort()","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Что выведет?","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Ошибка"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() сортирует на месте и возвращает None.","more":""}]
   </script></div>
 </section>
 
@@ -926,7 +926,7 @@ print("Ko‘plikdagi so‘zlar o‘zagi:", ozaklar)
 TINISH = ".,!?;:«»\"()—"
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom, Dunyo! Bugun — ajoyib kun.","out":"salom | dunyo | bugun | ajoyib | kun\nTokenlar: 5"},{"in":"«Kitob» (yangi) bor.","out":"kitob | yangi | bor\nTokenlar: 3"},{"in":"Ko‘p-ko‘p, rahmat!","out":"ko‘p-ko‘p | rahmat\nTokenlar: 2","nom":"o‘rtadagi tire saqlanadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom, Dunyo! Bugun — ajoyib kun.","out":"salom | dunyo | bugun | ajoyib | kun\nTokenlar: 5"},{"in":"«Kitob» (yangi) bor.","out":"kitob | yangi | bor\nTokenlar: 3"},{"in":"Ko‘p-ko‘p, rahmat!","out":"ko‘p-ko‘p | rahmat\nTokenlar: 2","nom":"тире в середине сохраняется"}]</script>
   <script type="text/plain" class="yechim">
 TINISH = ".,!?;:«»\"()—"
 matn = input()
@@ -940,7 +940,7 @@ print("Tokenlar:", len(tokenlar))
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o'zbek tili g`ozal, ma'no chuqur","out":"o‘zbek tili g‘ozal, ma’no chuqur"},{"in":"Oʻzbekiston sanʼati","out":"O‘zbekiston san’ati"},{"in":"bog‘ va qal’a","out":"bog‘ va qal’a","nom":"to‘g‘ri yozilgan — o‘zgarmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o'zbek tili g`ozal, ma'no chuqur","out":"o‘zbek tili g‘ozal, ma’no chuqur"},{"in":"Oʻzbekiston sanʼati","out":"O‘zbekiston san’ati"},{"in":"bog‘ va qal’a","out":"bog‘ va qal’a","nom":"написано верно — не меняется"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 natija = ""
@@ -998,7 +998,7 @@ print("O‘rinlar: " + ", ".join(orin) if orin else "Topilmadi")
   <script type="text/plain" class="kod">
 t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblar va daftarlar stolda kitoblar","out":"O‘zaklar: kitob, daftar"},{"in":"lar olar men","out":"Ko‘plik shakli yo‘q","nom":"qisqa so‘zlar"},{"in":"o‘quvchilar keldi","out":"O‘zaklar: o‘quvchi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar va daftarlar stolda kitoblar","out":"O‘zaklar: kitob, daftar"},{"in":"lar olar men","out":"Ko‘plik shakli yo‘q","nom":"короткие слова"},{"in":"o‘quvchilar keldi","out":"O‘zaklar: o‘quvchi"}]</script>
   <script type="text/plain" class="yechim">
 t = input().split()
 ozaklar = []
@@ -1054,7 +1054,7 @@ for t in tokenlar:
 eng = max(sanoq, key=sanoq.get)
 print(f"{eng}: {sanoq[eng]}")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob, kitob va daftar. Kitob!","out":"kitob: 3"},{"in":"Non va suv, suv va non.","out":"non: 2","nom":"tenglik — alifbo"},{"in":"Salom!","out":"salom: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob, kitob va daftar. Kitob!","out":"kitob: 3"},{"in":"Non va suv, suv va non.","out":"non: 2","nom":"равенство — по алфавиту"},{"in":"Salom!","out":"salom: 1"}]</script>
   <script type="text/plain" class="yechim">
 STOP = {"va", "bilan", "uchun"}
 tokenlar = [t.lower().strip(".,!?") for t in input().split()]
@@ -1085,7 +1085,7 @@ k = int(input())
 # 2) W = eng uzun chap kontekst uzunligi
 # 3) chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman sen kitob yozasan u kitob sotadi\nkitob\n2","out":"         men [kitob] o‘qiyman sen\no‘qiyman sen [kitob] yozasan u\n   yozasan u [kitob] sotadi"},{"in":"kitob bilim manbai kitob\nkitob\n1","out":"       [kitob] bilim\nmanbai [kitob]","nom":"matn boshida va oxirida"},{"in":"men non yedim\nsuv\n2","out":"Topilmadi"},{"in":"a b c d e f\nd\n5","out":"a b c [d] e f","nom":"k kontekstdan katta"}]</script>
+    <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman sen kitob yozasan u kitob sotadi\nkitob\n2","out":"         men [kitob] o‘qiyman sen\no‘qiyman sen [kitob] yozasan u\n   yozasan u [kitob] sotadi"},{"in":"kitob bilim manbai kitob\nkitob\n1","out":"       [kitob] bilim\nmanbai [kitob]","nom":"в начале и конце текста"},{"in":"men non yedim\nsuv\n2","out":"Topilmadi"},{"in":"a b c d e f\nd\n5","out":"a b c [d] e f","nom":"k больше контекста"}]</script>
     <script type="text/plain" class="yechim">
 t = input().split()
 kalit = input()
@@ -1366,7 +1366,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

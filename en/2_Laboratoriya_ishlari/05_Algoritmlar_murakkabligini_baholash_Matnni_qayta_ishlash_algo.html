@@ -659,13 +659,13 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Vaqt murakkabligi","d":"The dependence of the number of elementary operations an algorithm performs on the input size n."},
+   {"t":"Time complexity","d":"The dependence of the number of elementary operations an algorithm performs on the input size n."},
    {"t":"Space complexity","d":"The dependence of the extra memory an algorithm uses on n. It is often “traded” against time."},
    {"t":"Big-O notation","d":"An upper bound on growth: constant factors and lower-order terms are dropped. 3n² + 5n + 7 → O(n²)."},
-   {"t":"Elementar amal","d":"An operation whose time does not depend on n: comparison, addition, reading by index, dictionary lookup (on average)."},
+   {"t":"Elementary operation","d":"An operation whose time does not depend on n: comparison, addition, reading by index, dictionary lookup (on average)."},
    {"t":"Worst case","d":"The input of size n that requires the most operations among all of them. It gives a guarantee."},
    {"t":"Empirical analysis","d":"Estimating an algorithm by running it at various n and measuring the time."},
-   {"t":"Doubling experiment","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
+   {"t":"Doubling experiment","d":"Double n and look at the time ratio: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
    {"t":"Hapax (hapax legomenon)","d":"A word occurring only once in a text. In corpus linguistics, a measure of vocabulary richness."}
   ]
   </script></div>
@@ -699,11 +699,11 @@ code{color:var(--accent)}
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 5.1. Main complexity classes (from Lecture 3)</div>
   <table><thead><tr><th>Class</th><th>Name</th><th>if n ×2, the time</th><th>Code signature</th><th>Text example</th></tr></thead><tbody>
-    <tr><td>O ((1))</td><td>constant</td><td>does not change</td><td>siklsiz</td><td><code>sozlar[0]</code>, <code>"va" in stop_toplam</code></td></tr>
-    <tr><td>O(log n)</td><td>logarifmik</td><td>+1 step</td><td>n is halved at every step</td><td>binary search in a sorted dictionary</td></tr>
-    <tr><td>O (n)</td><td>linear</td><td>×2</td><td>a single loop</td><td>counting words, the longest word</td></tr>
+    <tr><td>O(1)</td><td>constant</td><td>does not change</td><td>no loops</td><td><code>sozlar[0]</code>, <code>"va" in stop_toplam</code></td></tr>
+    <tr><td>O(log n)</td><td>logarithmic</td><td>+1 step</td><td>n is halved at every step</td><td>binary search in a sorted dictionary</td></tr>
+    <tr><td>O(n)</td><td>linear</td><td>×2</td><td>a single loop</td><td>counting words, the longest word</td></tr>
     <tr><td>O(n log n)</td><td>linearithmic</td><td>slightly more than ×2</td><td><code>sorted()</code></td><td>sorting words alphabetically</td></tr>
-    <tr><td>O(n²)</td><td>kvadratik</td><td>×4</td><td>two nested loops</td><td>comparing every word with every other word</td></tr>
+    <tr><td>O(n²)</td><td>quadratic</td><td>×4</td><td>two nested loops</td><td>comparing every word with every other word</td></tr>
   </tbody></table></div>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">Grading rules</h4><ul class="clean">
@@ -713,8 +713,8 @@ code{color:var(--accent)}
       <li>Also count the cost of a function call inside a loop!</li>
     </ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--bad)">“Hidden” loops in Python</h4><ul class="clean">
-      <li><code>x in royxat</code>, <code>royxat.count(x)</code>, <code>royxat.index(x)</code> O (n)</li>
-      <li><code>royxat.insert(0, x)</code>, <code>royxat.pop(0)</code> O (n)</li>
+      <li><code>x in royxat</code>, <code>royxat.count(x)</code>, <code>royxat.index(x)</code> — O(n)</li>
+      <li><code>royxat.insert(0, x)</code>, <code>royxat.pop(0)</code> — O(n)</li>
       <li><code>sorted(s)</code> — O(n log n)</li>
       <li><code>x in toplam</code>, <code>lugat[x]</code> — O(1) on average ✅</li>
     </ul></div>
@@ -754,7 +754,7 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
       @media (max-width:560px){#a05-race .a05-lane{grid-template-columns:70px 1fr;}#a05-race .a05-t{grid-column:1/3}}
     </style>
     <h4 style="margin-top:0">🏁 Complexity race</h4>
-    <div class="a05-row"><span>n is</span><span class="a05-n">1000</span><input type="range" class="a05-sl" min="0" max="60" value="30" style="flex:1;min-width:180px" aria-label="n"><button class="btn sm primary a05-go" type="button">▶ START</button><label><input type="checkbox" class="a05-log"> log scale</label></div>
+    <div class="a05-row"><span>n =</span><span class="a05-n">1000</span><input type="range" class="a05-sl" min="0" max="60" value="30" style="flex:1;min-width:180px" aria-label="n"><button class="btn sm primary a05-go" type="button">▶ START</button><label><input type="checkbox" class="a05-log"> log scale</label></div>
     <div class="a05-lanes"></div>
     <canvas class="a05-cv" width="900" height="260"></canvas>
   </div>
@@ -765,9 +765,9 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
     var lanes=w.querySelector('.a05-lanes'), cv=w.querySelector('.a05-cv'), ctx=cv.getContext('2d'), raf=null;
     F.forEach(function(f,i){ var d=document.createElement('div'); d.className='a05-lane'; d.innerHTML='<b style="color:'+f[1]+'">'+f[0]+'</b><div class="a05-track"><div class="a05-fin"></div><div class="a05-car" style="background:'+f[1]+'"></div></div><span class="a05-t"></span>'; lanes.appendChild(d); });
     function nVal(){ var v=+w.querySelector('.a05-sl').value; return Math.round(Math.pow(10,v/10)); }
-    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'longer than the age of the universe 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
+    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'longer than the age of the universe 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' min'; if(s<86400) return (s/3600).toFixed(1)+' h'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
     function fmt(x){ return x>1e15?x.toExponential(1):Math.round(x).toLocaleString('ru-RU'); }
-    function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' amal · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
+    function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' ops · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
     function go(){ if(raf) cancelAnimationFrame(raf); var n=nVal(), T=F.map(function(f){ return f[2](n)/1e7; }), t0=performance.now(), cars=w.querySelectorAll('.a05-car'), VT=2;
       // haqiqiy 4 soniya = virtual VT soniya (logarifmik vaqt shkalasi)
       (function fr(){ var el=(performance.now()-t0)/4000, virt=Math.pow(10,-7+el*(7+Math.log10(VT)));
@@ -855,7 +855,7 @@ for n in [250, 500, 1000, 2000]:
   </script></div>
 
   <div class="w-trials" data-title="Make a prediction: the hidden cost"><script type="application/json">
-  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"What is the complexity?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> searches a list linearly — up to m comparisons for every word.","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
+  [{"t":"the in operator","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"What is the complexity?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> searches a list linearly — up to m comparisons for every word.","more":"If you turn <code>STOP</code> into a <code>set</code>, it is O(n)."},
    {"t":"Building in reverse","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"The complexity?","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"Each insert(0) shifts all existing elements: 0 + 1 + … + (n−1) ≈ n²/2.","more":"The right way: <code>append</code> + <code>reverse()</code> at the end — O(n)."},
    {"t":"Sort, then search","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"The overall complexity?","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n) — the larger term remains.","more":"In a sorted list identical words stand side by side — comparing neighbours is enough."}]
   </script></div>
@@ -866,9 +866,9 @@ for n in [250, 500, 1000, 2000]:
   <p class="lead-p">Now we solve one problem in three different ways and race them against each other. The problem comes from corpus linguistics: <b>finding repeated words in a text</b>.</p>
   <div class="table-wrap"><div class="cap">Table 5.2. Three algorithms for “repeated words”</div>
   <table><thead><tr><th>Algorithm</th><th>Idea</th><th>Time</th><th>Extra memory</th></tr></thead><tbody>
-    <tr><td>A. Nested loop</td><td>compare every word with all the following words</td><td>O(n²)</td><td>O ((1))</td></tr>
+    <tr><td>A. Nested loop</td><td>compare every word with all the following words</td><td>O(n²)</td><td>O(1)</td></tr>
     <tr><td>B. Sorting + neighbours</td><td>after sorting, identical words sit side by side</td><td>O(n log n)</td><td>O(n) (a copy)</td></tr>
-    <tr><td>C. Set</td><td>is it in the set of “already seen” words?</td><td>O (n)</td><td>O (n)</td></tr>
+    <tr><td>C. Set</td><td>is it in the set of “already seen” words?</td><td>O(n)</td><td>O(n)</td></tr>
   </tbody></table></div>
 
   <h3>Worked task 4. Writing and timing three algorithms</h3>
@@ -1003,7 +1003,7 @@ print("Eng ko‘p:", sorted(tez.items(), key=lambda p: -p[1])[:3])
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4","out":"Taqqoslashlar: 6"},{"in":"1","out":"Taqqoslashlar: 0"},{"in":"1000","out":"Taqqoslashlar: 499500"},{"in":"1000000","out":"Taqqoslashlar: 499999500000","nom":"n = 10⁶ — faqat formula ulguradi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4","out":"Taqqoslashlar: 6"},{"in":"1","out":"Taqqoslashlar: 0"},{"in":"1000","out":"Taqqoslashlar: 499500"},{"in":"1000000","out":"Taqqoslashlar: 499999500000","nom":"n = 10⁶ — only the formula is fast enough"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print("Taqqoslashlar:", n * (n - 1) // 2)
@@ -1042,7 +1042,7 @@ print("n =", n)
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob va men","out":"men kitob va"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"a b b a a","out":"a b","nom":"tartib — birinchi uchrash bo‘yicha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob va men","out":"men kitob va"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"a b b a a","out":"a b","nom":"order — by first occurrence"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 sanoq = {}
@@ -1077,7 +1077,7 @@ for s, k in top:
 a = input()
 b = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nbotik","out":"Anagramma"},{"in":"olma\nlola","out":"Anagramma emas"},{"in":"tol\ntola","out":"Anagramma emas","nom":"uzunlik har xil"},{"in":"kun\nnuk","out":"Anagramma"},{"in":"aab\nabb","out":"Anagramma emas","nom":"miqdor farqli"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nbotik","out":"Anagramma"},{"in":"olma\nlola","out":"Anagramma emas"},{"in":"tol\ntola","out":"Anagramma emas","nom":"lengths differ"},{"in":"kun\nnuk","out":"Anagramma"},{"in":"aab\nabb","out":"Anagramma emas","nom":"counts differ"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -1154,7 +1154,7 @@ n = int(input())
 sozlar = korpus(n)
 # statistikani hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in":"10","out":"Tokenlar: 10\nNoyob: 10\nTop-3: boqanu (1), daka (1), dali (1)\nHapaks: 10","nom":"hammasi teng — alifbo"},{"in":"1000","out":"Tokenlar: 1000\nNoyob: 428\nTop-3: ka (55), nu (36), bo (31)\nHapaks: 300"},{"in":"50000","out":"Tokenlar: 50000\nNoyob: 1881\nTop-3: nu (2091), ka (2081), bo (2071)\nHapaks: 11"},{"in":"200000","out":"Tokenlar: 200000\nNoyob: 1884\nTop-3: bo (8415), ka (8329), sa (8299)\nHapaks: 0","nom":"katta korpus — tezlik sinovi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10","out":"Tokenlar: 10\nNoyob: 10\nTop-3: boqanu (1), daka (1), dali (1)\nHapaks: 10","nom":"all equal — alphabetical order"},{"in":"1000","out":"Tokenlar: 1000\nNoyob: 428\nTop-3: ka (55), nu (36), bo (31)\nHapaks: 300"},{"in":"50000","out":"Tokenlar: 50000\nNoyob: 1881\nTop-3: nu (2091), ka (2081), bo (2071)\nHapaks: 11"},{"in":"200000","out":"Tokenlar: 200000\nNoyob: 1884\nTop-3: bo (8415), ka (8329), sa (8299)\nHapaks: 0","nom":"large corpus — speed test"}]</script>
     <script type="text/plain" class="yechim">
 def korpus(n):
     BOG = ["ka", "ki", "to", "bo", "ma", "li", "sa", "ro", "qa", "nu", "da", "te"]
@@ -1196,7 +1196,7 @@ print("Hapaks:", hapaks)
    {"q":"The complexity of <code>for s in sozlar: if s in stop_royxat: …</code> (n words, m stop words)?","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"in on a list is O(m), repeated n times."},
    {"q":"Which one finds the word frequencies of a text in O(n)?","o":["A dictionary: <code>d[s] = d.get(s, 0) + 1</code>","<code>count()</code> for each unique word","Comparing with a nested loop","Sorting the list every time"],"a":0,"e":"A single pass; dictionary operations are O(1) on average."},
    {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"In sequential blocks the largest one remains."},
-   {"q":"What is the “price” of finding repeated words in O(n) with a set?","o":["Extra O(n) memory","A risk of a wrong result","O(n²) vaqt","It works only on sorted text"],"a":0,"e":"Time is saved, but memory is spent on the set of “seen” words — a trade-off."}]
+   {"q":"What is the “price” of finding repeated words in O(n) with a set?","o":["Extra O(n) memory","A risk of a wrong result","O(n²) time","It works only on sorted text"],"a":0,"e":"Time is saved, but memory is spent on the set of “seen” words — a trade-off."}]
   </script></div>
 </section>
 
@@ -1449,7 +1449,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -659,11 +659,11 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"A function calling itself (with smaller data)."},
+   {"t":"Recursion","d":"A function calling itself (with smaller data)."},
    {"t":"Base case","d":"The condition where recursion stops and the answer is returned directly: empty string, single letter, stem found."},
    {"t":"Recursive case","d":"Calling the function again on a smaller problem: <code>teskari(s[1:]) + s[0]</code>."},
    {"t":"Call stack","d":"A LIFO structure storing unfinished calls. Each call is one “frame” on the stack."},
-   {"t":"Agglyutinatsiya","d":"The sequential, strictly ordered joining of suffixes to a stem in word formation and inflection. Typical of Uzbek, Turkish, Kazakh."},
+   {"t":"Agglutination","d":"The sequential, strictly ordered joining of suffixes to a stem in word formation and inflection. Typical of Uzbek, Turkish, Kazakh."},
    {"t":"Stem (root)","d":"The part of a word carrying its basic lexical meaning that cannot be split further: <i>kitob</i>, <i>maktab</i>, <i>ish</i>."},
    {"t":"Suffix (affix)","d":"The part added to a stem: derivational (-chi, -lik), plural (-lar), possessive (-im, -imiz), case (-ning, -ga, -da…)."},
    {"t":"Bracket notation","d":"Writing sentence structure as a tree: <code>(Gap (Ega Men) (Kesim o‘qidim))</code>. Convenient for recursive parsing."}
@@ -760,9 +760,9 @@ for soz in ["kiyik", "Qiziq", "kitob", "non"]:
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"No base case","task":"<pre class=\"code\">def sana(s):\n    return 1 + sana(s[1:])\nprint(sana(\"ona\"))</pre>","predict":{"q":"What happens?","o":["3","0","RecursionError","IndexError"],"a":2},"result":"<b>RecursionError</b>: maximum recursion depth exceeded","why":"<code>\"\"[1:]</code> is also <code>\"\"</code> — no error, so the function keeps calling itself with the empty string forever.","more":"Fix: <code>if s == \"\": return 0</code>."},
-   {"t":"Order of assembly","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"Natija?","o":["ato","ota","oat","Error"],"a":1},"result":"<code>ota</code>","why":"The first letter is put in front — the word comes back unchanged. To reverse it: <code>f(s[1:]) + s[0]</code>.","more":"The order in the assembly stage changes the result completely."},
+   {"t":"Order of assembly","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"Result?","o":["ato","ota","oat","Error"],"a":1},"result":"<code>ota</code>","why":"The first letter is put in front — the word comes back unchanged. To reverse it: <code>f(s[1:]) + s[0]</code>.","more":"The order in the assembly stage changes the result completely."},
    {"t":"Printing after the call","task":"<pre class=\"code\">def chiqar(s):\n    if s:\n        chiqar(s[1:])\n        print(s[0], end=\"\")\nchiqar(\"gul\")</pre>","predict":{"q":"What is shown on the screen?","o":["gul","lug","g","Nothing"],"a":1},"result":"<code>lug</code>","why":"Each frame first finishes the inner call, then prints its letter. The innermost frame (“l”) prints first.","more":"If print came before the call, it would output “gul”."},
-   {"t":"Long text","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>(teskari — 1-namunadagi funksiya)</p>","predict":{"q":"What happens?","o":["5000","RecursionError","0","Very slow, but it works"],"a":1},"result":"<b>RecursionError</b>","why":"Each letter is one frame. 5000 frames exceed Python's default limit (≈1000).","more":"For long texts use a loop or <code>s[::-1]</code>; recursion is for recursively structured data (trees, nested brackets)."}]
+   {"t":"Long text","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>(teskari is the function from example 1)</p>","predict":{"q":"What happens?","o":["5000","RecursionError","0","Very slow, but it works"],"a":1},"result":"<b>RecursionError</b>","why":"Each letter is one frame. 5000 frames exceed Python's default limit (≈1000).","more":"For long texts use a loop or <code>s[::-1]</code>; recursion is for recursively structured data (trees, nested brackets)."}]
   </script></div>
 
   <h3>Independent tasks (1–3)</h3>
@@ -915,7 +915,7 @@ print(" ".join(teskari_gap(input().split())))
         var e=steps[n++], c=calls[e.i], fr=st.children;
         for(var k=0;k<fr.length;k++)fr[k].classList.remove('top');
         if(e.k==='push'){
-          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ BASE CASE':'  ⟶ -'+c.suf+' topildi'); st.appendChild(d);
+          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ BASE CASE':'  ⟶ -'+c.suf+' found'); st.appendChild(d);
           q('.a12-note').textContent=c.base?('Base case: '+c.base+'.\najrat("'+c.w+'") = ["'+c.w+'"] — recursion stops, now the frames close in reverse order.'):('«'+c.w+'» at the end -'+c.suf+' ('+c.t+') bor.\najrat("'+c.w+'") = ajrat("'+c.w.slice(0,-c.suf.length)+'") + ["'+c.suf+'"] — an inner call is pushed onto the stack.');
         } else {
           if(c.base)parts=[{s:c.w,t:'stem'}]; else parts.push({s:c.suf,t:c.t});
@@ -958,11 +958,11 @@ for s in ["kitoblarimizda", "kishining", "ishchilarga"]:
     <svg viewBox="0 0 620 230" role="img" aria-label="The tree of the sentence «Men kitobni o‘qidim»">
       <g font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
         <path d="M310 46 L150 96 M310 46 L430 96 M150 126 L150 176 M430 126 L340 176 M430 126 L520 176" stroke="#5F574F" stroke-width="3"/>
-        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">Sentenced</text>
+        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">Sentence</text>
         <rect x="100" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="150" y="116" fill="#FFF1E8">Right</text>
         <rect x="380" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="430" y="116" fill="#FFF1E8">Slice</text>
         <rect x="270" y="176" width="140" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="340" y="196" fill="#FFF1E8">Object</text>
-        <text x="150" y="196" fill="#FFEC27">I have</text>
+        <text x="150" y="196" fill="#FFEC27">I (Men)</text>
         <text x="340" y="226" fill="#FFEC27">kitobni</text>
         <text x="520" y="196" fill="#FFEC27">I read</text>
       </g>
@@ -1029,7 +1029,7 @@ Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
 lugat = set(input().split())
 soz = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"lug‘at xatoni tuzatadi"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"the dictionary corrects the error"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
   <script type="text/plain" class="yechim">
 Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
      "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
@@ -1466,7 +1466,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -661,7 +661,7 @@ code{color:var(--accent)}
   [
    {"t":"Tree","d":"A connected hierarchical structure without cycles: one root, and every other node has exactly one parent."},
    {"t":"Root, parent, child","d":"The root is the node without a parent. A parent is one level above a node, a child one level below."},
-   {"t":"Barg (leaf)","d":"A node without children. In the tree of parts of speech: “noun”, “adjective”, “conjunction”…"},
+   {"t":"Leaf","d":"A node without children. In the tree of parts of speech: “noun”, “adjective”, “conjunction”…"},
    {"t":"Depth and height","d":"A node's depth is the number of edges from the root to it. A tree's height is the depth of the deepest leaf."},
    {"t":"Traversal","d":"Visiting all nodes in order: preorder, postorder, inorder, level by level (BFS)."},
    {"t":"Binary search tree (BST)","d":"Keys in each node's left subtree are smaller than it, those on the right are larger. Inorder traversal gives sorted order."},
@@ -854,7 +854,7 @@ print(" ".join(sorted(barglar)))
 n = int(input())
 bolalar = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"ildiz birinchi qatorda emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"the root is not on the first line"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 bolalar = {}
@@ -935,7 +935,7 @@ chiqar(ildiz, 0)
         var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → left':' → to the right');}).join(', ')+'.'; return;} n=n[d]; } }
     function find(word){ word=word.trim().toLowerCase(); path=[]; found=null; var n=root, c=0;
       while(n){ path.push(n); c++; if(word===n.k){found=n;break;} n=word<n.k?n.l:n.r; }
-      msg=found?'🔍 «'+word+'» topildi: '+c+' comparisons.':'🔍 «'+word+'” not found: '+c+' comparisons, then we reached an empty spot.'; }
+      msg=found?'🔍 «'+word+'” found: '+c+' comparisons.':'🔍 «'+word+'” not found: '+c+' comparisons, then we reached an empty spot.'; }
     function inorder(n,a){ if(n){inorder(n.l,a);a.push(n.k);inorder(n.r,a);} return a; }
     function h(n){ return n?1+Math.max(h(n.l),h(n.r)):0; }
     function draw(){ var ge=w.querySelector('.a09-e'), gn=w.querySelector('.a09-n'); ge.innerHTML=''; gn.innerHTML='';
@@ -1109,9 +1109,9 @@ chiz(daraxt)
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="BST and trie predictions"><script type="application/json">
-  [{"t":"BST ildizi","task":"<p>Added one after another to an empty BST: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Where does “gul” go?","o":["Left child of non","Right child of anor","Left child of uzum","it becomes the root"],"a":1},"result":"Right child of <b>anor</b>","why":"gul &lt; non → go left (anor); gul &gt; anor → to the right of anor.","more":"Check it in the visualizer."},
+  [{"t":"the BST root","task":"<p>Added one after another to an empty BST: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Where does “gul” go?","o":["Left child of non","Right child of anor","Left child of uzum","it becomes the root"],"a":1},"result":"Right child of <b>anor</b>","why":"gul &lt; non → go left (anor); gul &gt; anor → to the right of anor.","more":"Check it in the visualizer."},
    {"t":"Chain tree","task":"<p>7 words were added to a BST in alphabetical order: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"How many levels will the tree have?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> levels — each node has only a right child","why":"Each new word is larger than the previous ones — always to the right. The tree turns into a list and search becomes O(n).","more":"A balanced tree (AVL, red-black) solves this automatically; with a mixed insertion order 3 levels are enough."},
-   {"t":"Trie tugunlari","task":"<p>The words <code>non, nok, nom</code> were added to an empty trie.</p>","predict":{"q":"How many nodes are there besides the root?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"“n” and “o” are shared by all three words (2 nodes), then each word's last letter is separate (3 nodes).","more":"4 of the 9 letters were saved. Check it in the trie widget."}]
+   {"t":"Trie nodes","task":"<p>The words <code>non, nok, nom</code> were added to an empty trie.</p>","predict":{"q":"How many nodes are there besides the root?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"“n” and “o” are shared by all three words (2 nodes), then each word's last letter is separate (3 nodes).","more":"4 of the 9 letters were saved. Check it in the trie widget."}]
   </script></div>
 
   <h3>Independent tasks (4–7)</h3>
@@ -1125,7 +1125,7 @@ class Tugun:
 
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"zanjir"},{"in":"non non non","out":"non\n1","nom":"takrorlar"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"chain"},{"in":"non non non","out":"non\n1","nom":"duplicates"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, soz):
@@ -1232,7 +1232,7 @@ print(0 if t is None else sana(t))
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"bir so‘z boshqasining prefiksi"},{"in":"salom","out":"salom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"one word is a prefix of another"},{"in":"salom","out":"salom"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 trie = {}
@@ -1621,7 +1621,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

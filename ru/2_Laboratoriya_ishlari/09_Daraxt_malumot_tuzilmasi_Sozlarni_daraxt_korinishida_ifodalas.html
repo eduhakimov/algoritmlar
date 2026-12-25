@@ -661,7 +661,7 @@ code{color:var(--accent)}
   [
    {"t":"Дерево (tree)","d":"Связная иерархическая структура без циклов: один корень, у каждого другого узла ровно один родитель."},
    {"t":"Корень, родитель, потомок","d":"Корень (root) — узел без родителя. Родитель (parent) — узел на уровень выше, потомок (child) — на уровень ниже."},
-   {"t":"Barg (leaf)","d":"Узел без потомков. В дереве частей речи: «существительное», «прилагательное», «союз»…"},
+   {"t":"Лист (leaf)","d":"Узел без потомков. В дереве частей речи: «существительное», «прилагательное», «союз»…"},
    {"t":"Глубина и высота","d":"Глубина узла — число рёбер от корня до него. Высота дерева — глубина самого глубокого листа."},
    {"t":"Обход дерева (traversal)","d":"Обход всех узлов по порядку: прямой (preorder), обратный (postorder), симметричный (inorder), по уровням (BFS)."},
    {"t":"Бинарное дерево поиска (BST)","d":"Ключи левого поддерева каждого узла меньше него, правого — больше. Обход inorder даёт отсортированный порядок."},
@@ -854,7 +854,7 @@ print(" ".join(sorted(barglar)))
 n = int(input())
 bolalar = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"ildiz birinchi qatorda emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"корень не в первой строке"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 bolalar = {}
@@ -935,7 +935,7 @@ chiqar(ildiz, 0)
         var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → влево':' → вправо');}).join(', ')+'.'; return;} n=n[d]; } }
     function find(word){ word=word.trim().toLowerCase(); path=[]; found=null; var n=root, c=0;
       while(n){ path.push(n); c++; if(word===n.k){found=n;break;} n=word<n.k?n.l:n.r; }
-      msg=found?'🔍 «'+word+'» topildi: '+c+' сравн.':'🔍 «'+word+'» не найдено: '+c+' сравн. — и мы дошли до пустого места.'; }
+      msg=found?'🔍 «'+word+'» найдено: '+c+' сравн.':'🔍 «'+word+'» не найдено: '+c+' сравн. — и мы дошли до пустого места.'; }
     function inorder(n,a){ if(n){inorder(n.l,a);a.push(n.k);inorder(n.r,a);} return a; }
     function h(n){ return n?1+Math.max(h(n.l),h(n.r)):0; }
     function draw(){ var ge=w.querySelector('.a09-e'), gn=w.querySelector('.a09-n'); ge.innerHTML=''; gn.innerHTML='';
@@ -1109,9 +1109,9 @@ chiz(daraxt)
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Прогнозы по BST и trie"><script type="application/json">
-  [{"t":"BST ildizi","task":"<p>В пустое BST по очереди добавляют: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Куда попадёт «gul»?","o":["Левый потомок non","Правый потомок anor","Левый потомок uzum","станет корнем"],"a":1},"result":"Правый потомок <b>anor</b>","why":"gul &lt; non → влево (anor); gul &gt; anor → вправо от anor.","more":"Проверьте в визуализаторе."},
+  [{"t":"корень BST","task":"<p>В пустое BST по очереди добавляют: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Куда попадёт «gul»?","o":["Левый потомок non","Правый потомок anor","Левый потомок uzum","станет корнем"],"a":1},"result":"Правый потомок <b>anor</b>","why":"gul &lt; non → влево (anor); gul &gt; anor → вправо от anor.","more":"Проверьте в визуализаторе."},
    {"t":"Дерево-цепочка","task":"<p>В BST добавили 7 слов в алфавитном порядке: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"Сколько уровней будет в дереве?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> уровней — у каждого узла только правый потомок","why":"Каждое новое слово больше предыдущих — всегда вправо. Дерево превращается в список, и поиск становится O(n).","more":"Сбалансированное дерево (AVL, красно-чёрное) решает это автоматически; при вставке вперемешку хватает 3 уровней."},
-   {"t":"Trie tugunlari","task":"<p>В пустой trie добавили слова <code>non, nok, nom</code>.</p>","predict":{"q":"Сколько будет узлов, не считая корня?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"«n» и «o» общие для всех трёх слов (2 узла), дальше последняя буква каждого слова отдельно (3 узла).","more":"Из 9 букв сэкономлено 4. Проверьте в виджете trie."}]
+   {"t":"Узлы Trie","task":"<p>В пустой trie добавили слова <code>non, nok, nom</code>.</p>","predict":{"q":"Сколько будет узлов, не считая корня?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"«n» и «o» общие для всех трёх слов (2 узла), дальше последняя буква каждого слова отдельно (3 узла).","more":"Из 9 букв сэкономлено 4. Проверьте в виджете trie."}]
   </script></div>
 
   <h3>Самостоятельные задания (4–7)</h3>
@@ -1125,7 +1125,7 @@ class Tugun:
 
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"zanjir"},{"in":"non non non","out":"non\n1","nom":"takrorlar"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"цепочка"},{"in":"non non non","out":"non\n1","nom":"повторы"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, soz):
@@ -1232,7 +1232,7 @@ print(0 if t is None else sana(t))
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"bir so‘z boshqasining prefiksi"},{"in":"salom","out":"salom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"одно слово — префикс другого"},{"in":"salom","out":"salom"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 trie = {}
@@ -1621,7 +1621,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

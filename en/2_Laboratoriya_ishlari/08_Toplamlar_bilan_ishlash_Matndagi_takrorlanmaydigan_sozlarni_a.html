@@ -660,13 +660,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"Set","d":"An unordered collection of non-repeating elements. In Python: <code>{\"olma\", \"nok\"}</code> or <code>set(ro‘yxat)</code>."},
-   {"t":"Birlashma (union, A | B)","d":"Elements in A or B (or both). In English — union."},
-   {"t":"Kesishma (intersection, A &amp; B)","d":"Elements in both A and B — the “common” elements."},
-   {"t":"Ayirma (difference, A − B)","d":"Elements that are in A but not in B."},
-   {"t":"Simmetrik ayirma (A ^ B)","d":"Elements in only one of them: (A − B) ∪ (B − A)."},
+   {"t":"Union (A | B)","d":"Elements in A or B (or both). In English — union."},
+   {"t":"Intersection (A &amp; B)","d":"Elements in both A and B — the “common” elements."},
+   {"t":"Difference (A − B)","d":"Elements that are in A but not in B."},
+   {"t":"Symmetric difference (A ^ B)","d":"Elements in only one of them: (A − B) ∪ (B − A)."},
    {"t":"Token (word form)","d":"Every occurrence of a word in a text. “non va non” is 3 tokens but 2 distinct words (types)."},
    {"t":"Hapax (hapax legomenon)","d":"A word occurring only once in a text (corpus). Usually a large share of a text's distinct words are hapaxes."},
-   {"t":"Jakkar koeffitsiyenti","d":"Similarity of two sets: |A ∩ B| / |A ∪ B|. 0 — nothing in common, 1 — identical."}
+   {"t":"Jaccard coefficient","d":"Similarity of two sets: |A ∩ B| / |A ∪ B|. 0 — nothing in common, 1 — identical."}
   ]
   </script></div>
 </section>
@@ -689,10 +689,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Only “immutable” elements</span><p>A set element must be hashable: a number, a string, a tuple — allowed; a list, a dictionary, another set — not allowed (<code>TypeError: unhashable type: 'list'</code>). If you need a set of sets, use <code>frozenset</code>.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>len({\"a\", \"b\", \"a\"})</code> natijasi 3 ga teng.","a":false,"e":"The duplicate is removed: {\"a\", \"b\"} → 2."},
+  [{"s":"The result of <code>len({\"a\", \"b\", \"a\"})</code> is 3.","a":false,"e":"The duplicate is removed: {\"a\", \"b\"} → 2."},
    {"s":"<code>x = {}</code> creates an empty set.","a":false,"e":"This is an empty dictionary (dict). An empty set is <code>set()</code>."},
    {"s":"Set elements cannot be accessed by index: <code>A[0]</code> is an error.","a":true,"e":"A set is unordered — there is no notion of a “first element”."},
-   {"s":"<code>A ^ B</code> — elements in only one of A and B.","a":true,"e":"Simmetrik ayirma: (A − B) ∪ (B − A)."}]
+   {"s":"<code>A ^ B</code> — elements in only one of A and B.","a":true,"e":"Symmetric difference: (A − B) ∪ (B − A)."}]
   </script></div>
 </section>
 
@@ -748,7 +748,7 @@ code{color:var(--accent)}
     <svg viewBox="0 0 640 300" aria-label="Venn diagram"></svg>
     <div class="a08-ops">
       <button class="btn sm" type="button" data-op="u">A | B</button>
-      <button class="btn sm" type="button" data-op="i">The &amp; B. Other</button>
+      <button class="btn sm" type="button" data-op="i">A &amp; B</button>
       <button class="btn sm" type="button" data-op="d">A − B</button>
       <button class="btn sm" type="button" data-op="e">B − A</button>
       <button class="btn sm" type="button" data-op="s">A ^ B</button>
@@ -779,7 +779,7 @@ code{color:var(--accent)}
       var lb=mk('text',{x:505,y:30,fill:'#FF77A8','font-size':14,'font-family':'Press Start 2P, monospace'}); lb.textContent='B'; g.appendChild(lb);
       txt(g,180,95,onlyA,'#FFF1E8'); txt(g,320,95,both,on[1]?'#000':'#FFEC27'); txt(g,460,95,onlyB,'#FFF1E8');
       var res=[]; if(on[0]) res=res.concat(onlyA); if(on[1]) res=res.concat(both); if(on[2]) res=res.concat(onlyB); res.sort();
-      var nm={u:'A | B  (birlashma)',i:'A & B  (kesishma)',d:'A - B  (ayirma)',e:'B - A  (ayirma)',s:'A ^ B  (simmetrik ayirma)'}[op];
+      var nm={u:'A | B  (birlashma)',i:'A & B  (intersection)',d:'A - B  (difference)',e:'B - A  (difference)',s:'A ^ B  (symmetric difference)'}[op];
       w.querySelector('.a08-out').textContent='>>> '+nm+'\n'+(res.length?'{'+res.map(function(x){return '"'+x+'"';}).join(', ')+'}':'set()')+'\nlen = '+res.length+'   |A| = '+A.length+', |B| = '+B.length+', Jakkar = |A∩B| / |A∪B| = '+(A.length+onlyB.length?(both.length/(A.length+onlyB.length)).toFixed(2):'0');
       Array.prototype.forEach.call(w.querySelectorAll('.a08-ops button'),function(b){b.classList.toggle('on',b.dataset.op===op);});
     }
@@ -834,7 +834,7 @@ print(f"set : {b} ta topildi, {(t2 - t1) * 1000:.3f} ms")
   [{"t":"A set from a string","task":"<pre class=\"code\">print(len(set(\"kitobxon\")))</pre>","predict":{"q":"What will be output?","o":["8","7","6","1"],"a":1},"result":"<code>7</code>","why":"set(satr) is the set of the string's <b>letters</b>: k, i, t, o, b, x, n. “o” appears twice but is counted once.","more":"If you need a set of words, first <code>split()</code>: <code>set(matn.split())</code>."},
    {"t":"add and update","task":"<pre class=\"code\">A = {\"a\"}\nA.add(\"non\")\nA.update(\"osh\")\nprint(len(A))</pre>","predict":{"q":"len(A) = ?","o":["3","5","4","Error"],"a":1},"result":"<code>5</code> — {\"a\", \"non\", \"o\", \"s\", \"h\"}","why":"<code>update</code> adds <b>every element</b> of an iterable; a string is a sequence of letters.","more":"To add a whole word: <code>A.add(\"osh\")</code> or <code>A.update([\"osh\"])</code>."},
    {"t":"remove and discard","task":"<pre class=\"code\">A = {\"olma\", \"nok\"}\nA.discard(\"uzum\")\nA.remove(\"uzum\")\nprint(A)</pre>","predict":{"q":"What happens?","o":["{'olma', 'nok'}","An error on the first line","KeyError on the second line","Nothing is output"],"a":2},"result":"<b>KeyError</b>: 'uzum' — on the <code>remove</code> line","why":"<code>discard</code> stays silent for a missing element, while <code>remove</code> raises an error.","more":"If you are not sure the element exists, use discard."},
-   {"t":"A list as a set element?","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"Natija?","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","Empty set"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"A list is mutable — it cannot be hashed.","more":"Use a tuple: <code>A.add((\"men\", \"sen\"))</code> — this is how word pairs (bigrams) are stored."}]
+   {"t":"A list as a set element?","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"Result?","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","Empty set"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"A list is mutable — it cannot be hashed.","more":"Use a tuple: <code>A.add((\"men\", \"sen\"))</code> — this is how word pairs (bigrams) are stored."}]
   </script></div>
   <div class="w-py" id="py-3" data-title="Lab editor" data-desc="Check your trial work here." data-rows="6">
   <script type="text/plain" class="kod">
@@ -1015,8 +1015,8 @@ print(set(sozlar))                   # tartib kafolatlanmaydi!
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Text and sets"><script type="application/json">
-  [{"t":"Upper and lower case","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","3","2","Error"],"a":1},"result":"<code>3</code>","why":"Strings are case-sensitive: “Bahor”, “bahor”, “BAHOR” are three different elements.","more":"Solution: <code>set(x.lower() for x in s)</code> → 1."},
-   {"t":"Punctuation mark","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() splits only at spaces; commas and full stops stay attached to the word.","more":"Remove punctuation first — that is exactly why a tokeniser function is needed."},
+  [{"t":"Upper and lower case","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Result?","o":["1","3","2","Error"],"a":1},"result":"<code>3</code>","why":"Strings are case-sensitive: “Bahor”, “bahor”, “BAHOR” are three different elements.","more":"Solution: <code>set(x.lower() for x in s)</code> → 1."},
+   {"t":"Punctuation mark","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Result?","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() splits only at spaces; commas and full stops stay attached to the word.","more":"Remove punctuation first — that is exactly why a tokeniser function is needed."},
    {"t":"Hapaxes with count","task":"<pre class=\"code\">s = \"a b a c\".split()\nprint([x for x in set(s) if s.count(x) == 1])</pre>","predict":{"q":"Which words are printed (order aside)?","o":["b and c","a","a, b, c","an empty list"],"a":0},"result":"<code>['b', 'c']</code> (the order may differ)","why":"Correct, but <code>count</code> scans the whole list each time: distinct words × tokens ≈ O(n²).","more":"On a large text the two-set method or <code>collections.Counter</code> is much faster."}]
   </script></div>
 
@@ -1079,7 +1079,7 @@ def sozlarga_ajrat(matn):
 
 sozlar = sozlarga_ajrat(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a ham takrorlanadi, lekin keyinroq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a also repeats, but later"}]</script>
   <script type="text/plain" class="yechim">
 def sozlarga_ajrat(matn):
     for b in ".,!?;:«»\"()—":
@@ -1180,7 +1180,7 @@ m1 = input()
 m2 = input()
 # A va B to‘plamlarini quring, stop-so‘zlarni olib tashlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"faqat stop-so‘zlar"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"only stop words"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
     <script type="text/plain" class="yechim">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi"}
 
@@ -1209,7 +1209,7 @@ print(f"Jakkar: {j:.2f}")
    {"q":"The most correct way to find the number of distinct words in a text?","o":["<code>len(set(matn.lower().split()))</code>","<code>len(matn.split())</code>","<code>len(set(matn))</code>","<code>matn.count(\" \") + 1</code>"],"a":0,"e":"Lowercase + split into words + set. (Punctuation must be cleaned too.)"},
    {"q":"What is a hapax?","o":["A word occurring only once in a text","The most frequent word","Stop word","A word occurring twice"],"a":0,"e":"Hapax legomenon — “said once”."},
    {"q":"Which expression removes duplicates while keeping the word order?","o":["<code>list(dict.fromkeys(sozlar))</code>","<code>list(set(sozlar))</code>","<code>sorted(set(sozlar))</code>","<code>sozlar.sort()</code>"],"a":0,"e":"Dictionary keys keep insertion order; a set guarantees no order, and sorted switches to alphabetical order."},
-   {"q":"A = {a, b, c}, B = {b, c, d, e}. Jakkar koeffitsiyenti?","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
+   {"q":"A = {a, b, c}, B = {b, c, d, e}. The Jaccard coefficient?","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
   </script></div>
 </section>
 
@@ -1457,7 +1457,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

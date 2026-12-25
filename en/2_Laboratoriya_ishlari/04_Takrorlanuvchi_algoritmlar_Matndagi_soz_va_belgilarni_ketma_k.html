@@ -660,13 +660,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"Iterative algorithm (loop)","d":"An algorithm in which the same sequence of actions repeats until a condition is met or a given number of times."},
-   {"t":"Iteratsiya","d":"One execution of the loop body. “5 iterations” means the body ran 5 times."},
+   {"t":"Iteration","d":"One execution of the loop body. “5 iterations” means the body ran 5 times."},
    {"t":"Counter","d":"A variable that increases by 1 when a condition is met: <code>soni += 1</code>. Its initial value is 0."},
    {"t":"Accumulator","d":"A variable where the result “accumulates” at every step: a sum, a new string, a list."},
    {"t":"Sentinel value","d":"A special value signalling the end of input: e.g. the word “tamom” or an empty line."},
-   {"t":"Bayroq (flag)","d":"A boolean variable that remembers the state: <code>soz_ichida = True</code>."},
-   {"t":"Digraf","d":"Two characters representing one sound: in the Uzbek Latin script <b>sh, ch, ng, o‘, g‘</b>."},
-   {"t":"Transliteratsiya","d":"Converting text letter by letter from one script to another: Latin ↔ Cyrillic."}
+   {"t":"Flag","d":"A boolean variable that remembers the state: <code>soz_ichida = True</code>."},
+   {"t":"Digraph","d":"Two characters representing one sound: in the Uzbek Latin script <b>sh, ch, ng, o‘, g‘</b>."},
+   {"t":"Transliteration","d":"Converting text letter by letter from one script to another: Latin ↔ Cyrillic."}
   ]
   </script></div>
 </section>
@@ -833,7 +833,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
     <div class="a04-g">
       <div><div class="a04-tape"></div><div class="a04-st">STATE: OUTSIDE A WORD · i = 0</div>
         <div class="a04-hud">
-          <div>CHARACTERS<b class="a04-h0">0</b></div><div>LETTERS<b class="a04-h1">0</b></div><div>UNLILAR<b class="a04-h2">0</b></div>
+          <div>CHARACTERS<b class="a04-h0">0</b></div><div>LETTERS<b class="a04-h1">0</b></div><div>VOWELS<b class="a04-h2">0</b></div>
           <div>UNDOSHLAR<b class="a04-h3">0</b></div><div>WORDS<b class="a04-h4">0</b></div><div>SENTENCES<b class="a04-h5">0</b></div>
         </div></div>
       <pre class="a04-code"><span data-l="0">while i &lt; len(matn):</span><span data-l="1">  if digraf(matn, i):  i += 2</span><span data-l="2">  elif unli(h):        unlilar += 1</span><span data-l="3">  elif undosh(h):      undoshlar += 1</span><span data-l="4">  if harf and not ichida: sozlar += 1</span><span data-l="5">  if h in ".!?":       gaplar += 1</span><span data-l="6">  ichida = harf  # bayroq</span><span data-l="7">print(natija)</span></pre>
@@ -879,7 +879,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"range and len","task":"<pre class=\"code\">s = \"olma\"\nfor i in range(len(s) - 1):\n    print(s[i] + s[i+1], end=\" \")</pre>","predict":{"q":"What will be output?","o":["ol lm ma ","o l m a ","ol lm ma a ","IndexError"],"a":0},"result":"<code>ol lm ma </code>","why":"range(3) → i = 0, 1, 2; at each step two adjacent letters — these are <b>letter bigrams</b>.","more":"With range(len(s)), the last step would hit s[4] → IndexError."},
-   {"t":"Accumulator string","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Natija?","o":["True","False","Error","non"],"a":0},"result":"<code>True</code>","why":"Each letter is added to the front of the result — the word gets reversed. “non” is a palindrome.","more":""},
+   {"t":"Accumulator string","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Result?","o":["True","False","Error","non"],"a":0},"result":"<code>True</code>","why":"Each letter is added to the front of the result — the word gets reversed. “non” is a palindrome.","more":""},
    {"t":"break and else","task":"<pre class=\"code\">for h in \"kitob\":\n    if h == \"x\":\n        print(\"bor\")\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"What will be output?","o":["no","bor","Nothing","Error"],"a":0},"result":"<code>no</code>","why":"for…else: the else block runs when the loop ends <b>without break</b>.","more":"This is a short way to write the “search, and report if not found” pattern."},
    {"t":"continue","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘qish\":\n    if h == \"‘\":\n        continue\n    soni += 1\nprint(soni)</pre>","predict":{"q":"What will be output?","o":["5","6","4","3"],"a":0},"result":"<code>5</code>","why":"Of the 6 characters, the apostrophe was skipped (continue). But there are 4 letters (o‘-q-i-sh) — we ignored “sh”!","more":""}]
   </script></div>
@@ -984,7 +984,7 @@ for n in range(1, len(eng) + 1):
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob","out":"Unlilar: 2\nUndoshlar: 3"},{"in":"o‘qituvchi","out":"Unlilar: 4\nUndoshlar: 5","nom":"o‘ va ch bilan"},{"in":"g‘isht","out":"Unlilar: 1\nUndoshlar: 4","nom":"g‘ va sh"},{"in":"a","out":"Unlilar: 1\nUndoshlar: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob","out":"Unlilar: 2\nUndoshlar: 3"},{"in":"o‘qituvchi","out":"Unlilar: 4\nUndoshlar: 5","nom":"with o‘ and ch"},{"in":"g‘isht","out":"Unlilar: 1\nUndoshlar: 4","nom":"g‘ va sh"},{"in":"a","out":"Unlilar: 1\nUndoshlar: 0"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 unli = undosh = 0
@@ -1019,7 +1019,7 @@ print("Jami:", jami)
   <script type="text/plain" class="kod">
 # while True va break dan foydalaning
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma\nanor\nuzum\nshaftoli\ntamom","out":"Soni: 4\nEng uzun: shaftoli"},{"in":"tamom","out":"So‘z kiritilmadi","nom":"darhol tamom"},{"in":"non\nsuv\ntamom","out":"Soni: 2\nEng uzun: non","nom":"teng uzunlik — birinchisi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma\nanor\nuzum\nshaftoli\ntamom","out":"Soni: 4\nEng uzun: shaftoli"},{"in":"tamom","out":"So‘z kiritilmadi","nom":"ends immediately"},{"in":"non\nsuv\ntamom","out":"Soni: 2\nEng uzun: non","nom":"equal length — the first one"}]</script>
   <script type="text/plain" class="yechim">
 soni = 0
 eng = ""
@@ -1065,7 +1065,7 @@ print("So‘zlar:", soni)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"bugun dars bor. o‘qituvchi keldimi? ha, keldi!","out":"Bugun dars bor. O‘qituvchi keldimi? Ha, keldi!\nGaplar: 3"},{"in":"kutdim... keldi.","out":"Kutdim... Keldi.\nGaplar: 2","nom":"ko‘p nuqta"},{"in":"2026-yil. yangi yil!","out":"2026-yil. Yangi yil!\nGaplar: 2","nom":"raqam bilan boshlanadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"bugun dars bor. o‘qituvchi keldimi? ha, keldi!","out":"Bugun dars bor. O‘qituvchi keldimi? Ha, keldi!\nGaplar: 3"},{"in":"kutdim... keldi.","out":"Kutdim... Keldi.\nGaplar: 2","nom":"ellipsis"},{"in":"2026-yil. yangi yil!","out":"2026-yil. Yangi yil!\nGaplar: 2","nom":"starts with a digit"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 natija = ""
@@ -1114,7 +1114,7 @@ matn = input()
 for harf in "abcdefghijklmnopqrstuvwxyz":
     pass  # shu harf matnda necha marta uchraydi?
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob kitob daftar","out":"t: 3"},{"in":"ona tili","out":"i: 2","nom":"tenglik — alifbo bo‘yicha"},{"in":"o‘zbekiston","out":"o: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob kitob daftar","out":"t: 3"},{"in":"ona tili","out":"i: 2","nom":"tie — alphabetical order"},{"in":"o‘zbekiston","out":"o: 2"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 eng_harf = ""
@@ -1151,7 +1151,7 @@ for s in sozlar:
         eng = s
 print(eng + " (" + len(eng) + ")")
   </script>
-  <script type="application/json" class="testlar">[{"in":"men kitob o‘qishni yaxshi ko‘raman","out":"o‘qishni (8)"},{"in":"non suv","out":"non (3)","nom":"teng — birinchisi"},{"in":"a","out":"a (1)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qishni yaxshi ko‘raman","out":"o‘qishni (8)"},{"in":"non suv","out":"non (3)","nom":"tie — the first one"},{"in":"a","out":"a (1)"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 eng = ""
@@ -1188,7 +1188,7 @@ i = 0
 # while siklini yozing
 print(natija)
     </script>
-    <script type="application/json" class="testlar">[{"in":"yangi yo‘l","out":"янги йўл","nom":"ya va yo‘"},{"in":"shahar choyxonasi","out":"шаҳар чойхонаси"},{"in":"ertalab g‘isht","out":"эрталаб ғишт","nom":"so‘z boshidagi e"},{"in":"ma’no yer yulduz yozuv","out":"маъно ер юлдуз ёзув"},{"in":"tong, o‘rtoq!","out":"тонг, ўртоқ!","nom":"tinish belgilari"},{"in":"mehmon keldi","out":"меҳмон келди","nom":"so‘z ichidagi e"}]</script>
+    <script type="application/json" class="testlar">[{"in":"yangi yo‘l","out":"янги йўл","nom":"ya va yo‘"},{"in":"shahar choyxonasi","out":"шаҳар чойхонаси"},{"in":"ertalab g‘isht","out":"эрталаб ғишт","nom":"e at the start of a word"},{"in":"ma’no yer yulduz yozuv","out":"маъно ер юлдуз ёзув"},{"in":"tong, o‘rtoq!","out":"тонг, ўртоқ!","nom":"punctuation marks"},{"in":"mehmon keldi","out":"меҳмон келди","nom":"e inside a word"}]</script>
     <script type="text/plain" class="yechim">
 BIR = {"a":"а","b":"б","d":"д","e":"е","f":"ф","g":"г","h":"ҳ","i":"и","j":"ж","k":"к",
        "l":"л","m":"м","n":"н","o":"о","p":"п","q":"қ","r":"р","s":"с","t":"т","u":"у",
@@ -1221,7 +1221,7 @@ print(natija)
   [{"q":"Which loop suits the case where the number of repetitions is unknown (e.g. until “tamom” is entered)?","o":["while (or while True + break)","for i in range(10)","for h in matn","No loop is needed"],"a":0,"e":"It repeats while the condition holds; break when the sentinel arrives."},
    {"q":"Where should the line <code>soni = 0</code> be placed?","o":["Before the loop","Inside the loop, at the start","After the loop","It makes no difference"],"a":0,"e":"If it is inside the loop, it is reset to zero on every iteration."},
    {"q":"How can the number of syllables in an Uzbek word be found?","o":["By counting the vowels (a, e, i, o, u, o‘)","By counting consonants","len(soz) // 2","By counting the spaces"],"a":0,"e":"In Uzbek, each syllable has one vowel."},
-   {"q":"How many characters and how many letters are there in the word “shaxmat”?","o":["7 belgi, 6 harf","7 belgi, 7 harf","6 belgi, 6 harf","6 belgi, 5 harf"],"a":0,"e":"s-h-a-x-m-a-t — 7 belgi; sh-a-x-m-a-t — 6 harf."},
+   {"q":"How many characters and how many letters are there in the word “shaxmat”?","o":["7 characters, 6 letters","7 characters, 7 letters","6 characters, 6 letters","6 characters, 5 letters"],"a":0,"e":"s-h-a-x-m-a-t — 7 characters; sh-a-x-m-a-t — 6 letters."},
    {"q":"When is a new word counted in a state-based algorithm?","o":["When moving from outside a word to inside it","At every space","At every letter","At the end of the text"],"a":0,"e":"The moment the flag changes False → True is the start of a new word."}]
   </script></div>
 </section>
@@ -1475,7 +1475,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

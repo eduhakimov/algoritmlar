@@ -660,10 +660,10 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"Regular expression (regex)","d":"A pattern describing a set of strings. <code>\\d{4}</code> is “4 digits in a row”."},
-   {"t":"Belgi sinfi","d":"A set in square brackets: <code>[aeiou]</code>, <code>[0-9]</code>, negation: <code>[^0-9]</code>. Shorthands: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
-   {"t":"Kvantifikator","d":"Number of repetitions: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 or 1), <code>{n}</code>, <code>{n,m}</code>."},
-   {"t":"Guruh (group)","d":"A part in parentheses: <code>(\\d{2})\\.(\\d{2})</code>. The found piece can be taken separately (<code>m.group(1)</code>) and reused with <code>\\1</code>."},
-   {"t":"Langar (anchor)","d":"Denotes a position, not a character: <code>^</code> — start, <code>$</code> — end, <code>\\b</code> — word boundary."},
+   {"t":"Character class","d":"A set in square brackets: <code>[aeiou]</code>, <code>[0-9]</code>, negation: <code>[^0-9]</code>. Shorthands: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
+   {"t":"Quantifier","d":"Number of repetitions: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 or 1), <code>{n}</code>, <code>{n,m}</code>."},
+   {"t":"Group","d":"A part in parentheses: <code>(\\d{2})\\.(\\d{2})</code>. The found piece can be taken separately (<code>m.group(1)</code>) and reused with <code>\\1</code>."},
+   {"t":"Anchor","d":"Denotes a position, not a character: <code>^</code> — start, <code>$</code> — end, <code>\\b</code> — word boundary."},
    {"t":"Greedy / lazy","d":"<code>.+</code> takes as many characters as possible (greedy), <code>.+?</code> as few as possible (lazy)."},
    {"t":"Finite automaton (FA)","d":"A machine of states and transitions. For every regular expression there is an equivalent finite automaton (Kleene's theorem)."},
    {"t":"Parser","d":"A program extracting structured data (fields) from free text: SMS → date, amount, balance."}
@@ -719,7 +719,7 @@ code{color:var(--accent)}
    {"s":"In a pattern the <code>.</code> character means the dot itself.","a":false,"e":"<code>.</code> is any character. The dot itself is <code>\\.</code>."},
    {"s":"<code>re.search</code> returns <code>None</code> if there is no match.","a":true,"e":"So after <code>m = re.search(...)</code> an <code>if m:</code> check is mandatory."},
    {"s":"The pattern <code>\\d{2,4}</code> first finds “12” in the string “12345”.","a":false,"e":"Quantifiers are greedy: as many as possible first — it takes “1234”."},
-   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch requires the whole string to match the pattern; “-yil” is extra."}]
+   {"s":"The result of <code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> is None.","a":true,"e":"fullmatch requires the whole string to match the pattern; “-yil” is extra."}]
   </script></div>
 </section>
 
@@ -860,12 +860,12 @@ for m in SANA.finditer(input()):
     <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
       <input type="text" value="-12,5" spellcheck="false" aria-label="String">
       <button class="btn sm primary a20-s" type="button">▶ Character</button>
-      <button class="btn sm a20-a" type="button">⏩ Avto</button>
+      <button class="btn sm a20-a" type="button">⏩ Auto</button>
       <button class="btn sm a20-r" type="button">↺ Again</button>
       <button class="btn sm a20-q" type="button" data-v="2025">2025</button>
       <button class="btn sm a20-q" type="button" data-v="3.">3.</button>
       <button class="btn sm a20-q" type="button" data-v="+0.75">+0.75</button>
-      <button class="btn sm a20-q" type="button" data-v="12a">and 12a</button>
+      <button class="btn sm a20-q" type="button" data-v="12a">12a</button>
       <button class="btn sm a20-q" type="button" data-v="-">-</button>
     </div>
     <svg viewBox="0 0 560 185" role="img" aria-label="A finite automaton that recognizes numbers">
@@ -916,7 +916,7 @@ for m in SANA.finditer(input()):
       if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'” — no transition for this character from state '+old+' → the automaton fell into a “dead” state. The string does NOT match.'); q=null; return; }
       log.textContent=q+' —«'+c+'»→ '+r[0]+'   ('+IZOH[r[0]]+')'; q=r[0]; edge=r[1]; i++; draw();
     }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ Auto'; }
     w.querySelector('.a20-s').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,650); });
     w.querySelector('.a20-r').addEventListener('click',reset);
@@ -953,10 +953,10 @@ print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "M
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Greedy quantifier","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"How many elements are printed?","o":["1 — the whole string","4 tags","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> is greedy: from the first &lt; it goes as far as it can — to the last &gt;.","more":"The lazy variant <code>&lt;.+?&gt;</code> finds the 4 tags separately."},
-   {"t":"findall and groups","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"If a pattern has groups, findall returns tuples of the groups, not the whole match.","more":"If you need the whole match, use <code>(?:…)</code> or <code>finditer</code> with <code>m.group(0)</code>."},
-   {"t":"\\w and the Uzbek letter","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘ (U+2018) is not a word character — \\w does not match it.","more":"If the text uses ʻ (U+02BB), Python's \\w treats it as a letter: “Bogʻbon” is one word."},
-   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[] — nothing","['on']","['on', 'on']","Error"],"a":0},"result":"<code>[]</code>","why":"In a normal string <code>\"\\b\"</code> is the backspace character (code 8). The regex looks for “backspace + on + backspace”.","more":"If written as <code>r\"\\bon\\b\"</code>, the result is <code>['on']</code>."},
-   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","Error"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"A split also happens after the last dot — an empty string remains at the end.","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
+   {"t":"findall and groups","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Result?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"If a pattern has groups, findall returns tuples of the groups, not the whole match.","more":"If you need the whole match, use <code>(?:…)</code> or <code>finditer</code> with <code>m.group(0)</code>."},
+   {"t":"\\w and the Uzbek letter","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Result?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘ (U+2018) is not a word character — \\w does not match it.","more":"If the text uses ʻ (U+02BB), Python's \\w treats it as a letter: “Bogʻbon” is one word."},
+   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Result?","o":["[] — nothing","['on']","['on', 'on']","Error"],"a":0},"result":"<code>[]</code>","why":"In a normal string <code>\"\\b\"</code> is the backspace character (code 8). The regex looks for “backspace + on + backspace”.","more":"If written as <code>r\"\\bon\\b\"</code>, the result is <code>['on']</code>."},
+   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Result?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","Error"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"A split also happens after the last dot — an empty string remains at the end.","more":"Cleanup: <code>[g for g in … if g]</code>. To keep the punctuation mark: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
   </script></div>
 </section>
 
@@ -1017,7 +1017,7 @@ for start, tur, qiymat in sorted(topilgan):
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Do‘konda 12 ta olma va 7 ta nok bor","out":"Sonlar: 12 7\nYig‘indi: 19"},{"in":"Harorat -5 daraja, ertaga 3","out":"Sonlar: -5 3\nYig‘indi: -2","nom":"manfiy"},{"in":"Hech narsa yo‘q","out":"Sonlar:\nYig‘indi: 0","nom":"son yo‘q"},{"in":"100 dan 1 ayirsak 99","out":"Sonlar: 100 1 99\nYig‘indi: 200"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Do‘konda 12 ta olma va 7 ta nok bor","out":"Sonlar: 12 7\nYig‘indi: 19"},{"in":"Harorat -5 daraja, ertaga 3","out":"Sonlar: -5 3\nYig‘indi: -2","nom":"negative"},{"in":"Hech narsa yo‘q","out":"Sonlar:\nYig‘indi: 0","nom":"no number"},{"in":"100 dan 1 ayirsak 99","out":"Sonlar: 100 1 99\nYig‘indi: 200"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1031,7 +1031,7 @@ print("Yig‘indi:", sum(sonlar))
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.","out":"Ariza 2025-09-05 da berildi, javob 2025-09-12 gacha."},{"in":"Pi soni 3.14159 ga teng","out":"Pi soni 3.14159 ga teng","nom":"sana emas"},{"in":"Muddat: 31.12.2025.","out":"Muddat: 2025-12-31.","nom":"oxirida nuqta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ariza 05.09.2025 da berildi, javob 12.09.2025 gacha.","out":"Ariza 2025-09-05 da berildi, javob 2025-09-12 gacha."},{"in":"Pi soni 3.14159 ga teng","out":"Pi soni 3.14159 ga teng","nom":"not a date"},{"in":"Muddat: 31.12.2025.","out":"Muddat: 2025-12-31.","nom":"period at the end"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1057,7 +1057,7 @@ print("\n".join(raqamlar) if raqamlar else "Raqam topilmadi")
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025","out":"Email: info@adu.uz\nEmail: rektor.yordamchi@adu.uz\nHashtag: #ADU\nHashtag: #Andijon2025"},{"in":"#talaba_hayoti va #IT haqida","out":"Hashtag: #talaba_hayoti\nHashtag: #IT","nom":"faqat hashtag"},{"in":"Pochta: test.user+uz@mail.co.uz","out":"Email: test.user+uz@mail.co.uz","nom":"murakkab domen"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Yozing: info@adu.uz yoki rektor.yordamchi@adu.uz #ADU #Andijon2025","out":"Email: info@adu.uz\nEmail: rektor.yordamchi@adu.uz\nHashtag: #ADU\nHashtag: #Andijon2025"},{"in":"#talaba_hayoti va #IT haqida","out":"Hashtag: #talaba_hayoti\nHashtag: #IT","nom":"hashtag only"},{"in":"Pochta: test.user+uz@mail.co.uz","out":"Email: test.user+uz@mail.co.uz","nom":"complex domain"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1072,7 +1072,7 @@ for h in re.findall(r"#\w+", matn):
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!","out":"Soni: 6\nO‘g‘lim | ma’ruzani | yil | ko‘k-qizil | daftarga | yozdi"},{"in":"'Salom', — dedi u.","out":"Soni: 3\nSalom | dedi | u","nom":"chetdagi apostrof"},{"in":"Oʻzbekiston g'alabasi","out":"Soni: 2\nOʻzbekiston | g'alabasi","nom":"turli apostroflar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O‘g‘lim ma’ruzani 2025-yil ko‘k-qizil daftarga yozdi!","out":"Soni: 6\nO‘g‘lim | ma’ruzani | yil | ko‘k-qizil | daftarga | yozdi"},{"in":"'Salom', — dedi u.","out":"Soni: 3\nSalom | dedi | u","nom":"apostrophe at the edge"},{"in":"Oʻzbekiston g'alabasi","out":"Soni: 2\nOʻzbekiston | g'alabasi","nom":"different apostrophes"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1086,7 +1086,7 @@ print(" | ".join(sozlar))
 import re
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m","out":"Jami: 1269500 so‘m"},{"in":"2 ta kitob 350 so‘mdan","out":"Jami: 350 so‘m","nom":"son so‘mga tegishli emas"},{"in":"Bepul","out":"Jami: 0 so‘m"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Non 4 000 so‘m, sut 12 500 so‘m, go‘sht 1 250 000 so‘m, suv 3000so‘m","out":"Jami: 1269500 so‘m"},{"in":"2 ta kitob 350 so‘mdan","out":"Jami: 350 so‘m","nom":"the number does not refer to so‘m"},{"in":"Bepul","out":"Jami: 0 so‘m"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1101,7 +1101,7 @@ OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
          "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"]
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.","out":"05.09.2025\n12.09.2025"},{"in":"Mustaqillik 1991-yil 31-avgustda e’lon qilingan.","out":"31.08.1991"},{"in":"U 5-sinfda o‘qiydi","out":"Sana yo‘q","nom":"tartib son — sana emas"},{"in":"Muddat: 2026-yil 1-may","out":"01.05.2026"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Konferensiya 2025-yil 5-sentabrda boshlanib, 2025-yil 12-sentabrgacha davom etadi.","out":"05.09.2025\n12.09.2025"},{"in":"Mustaqillik 1991-yil 31-avgustda e’lon qilingan.","out":"31.08.1991"},{"in":"U 5-sinfda o‘qiydi","out":"Sana yo‘q","nom":"ordinal number — not a date"},{"in":"Muddat: 2026-yil 1-may","out":"01.05.2026"}]</script>
   <script type="text/plain" class="yechim">
 import re
 OYLAR = ["yanvar", "fevral", "mart", "aprel", "may", "iyun",
@@ -1120,7 +1120,7 @@ if not topildi:
 import re
 raqam = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"60 A 777 AA","out":"Jismoniy shaxs"},{"in":"01 123 ABC","out":"Yuridik shaxs"},{"in":"60 a 777 aa","out":"Noto‘g‘ri","nom":"kichik harflar"},{"in":"60 A 7777 AA","out":"Noto‘g‘ri","nom":"4 raqam"},{"in":"60 A 777 AA 1","out":"Noto‘g‘ri","nom":"ortiqcha qism (fullmatch!)"}]</script>
+  <script type="application/json" class="testlar">[{"in":"60 A 777 AA","out":"Jismoniy shaxs"},{"in":"01 123 ABC","out":"Yuridik shaxs"},{"in":"60 a 777 aa","out":"Noto‘g‘ri","nom":"lowercase letters"},{"in":"60 A 7777 AA","out":"Noto‘g‘ri","nom":"4 digits"},{"in":"60 A 777 AA 1","out":"Noto‘g‘ri","nom":"extra part (fullmatch!)"}]</script>
   <script type="text/plain" class="yechim">
 import re
 raqam = input()
@@ -1190,7 +1190,7 @@ Balans: 1234567.89</pre>
 import re
 sms = input()
     </script>
-    <script type="application/json" class="testlar">[{"in":"Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS","out":"Karta: *4417\nSana: 2025-11-15\nVaqt: 14:32\nAmal: Xarid\nSumma: 125000.00\nJoy: KORZINKA ANDIJON\nBalans: 1234567.89"},{"in":"Karta *0921: 01.12.2025 09:05 To‘ldirish 500 000.00 UZS. Balans: 1 734 567.89 UZS","out":"Karta: *0921\nSana: 2025-12-01\nVaqt: 09:05\nAmal: To‘ldirish\nSumma: 500000.00\nJoy: —\nBalans: 1734567.89","nom":"joysiz"},{"in":"Karta *7788: 31.12.2025 23:59 Naqd yechish 1 000 000.00 UZS, BANKOMAT ADU. Balans: 85 000.50 UZS","out":"Karta: *7788\nSana: 2025-12-31\nVaqt: 23:59\nAmal: Naqd yechish\nSumma: 1000000.00\nJoy: BANKOMAT ADU\nBalans: 85000.50","nom":"ikki so‘zli amal"},{"in":"Salom! Ertaga uchrashamizmi?","out":"Format noma’lum"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Karta *4417: 15.11.2025 14:32 Xarid 125 000.00 UZS, KORZINKA ANDIJON. Balans: 1 234 567.89 UZS","out":"Karta: *4417\nSana: 2025-11-15\nVaqt: 14:32\nAmal: Xarid\nSumma: 125000.00\nJoy: KORZINKA ANDIJON\nBalans: 1234567.89"},{"in":"Karta *0921: 01.12.2025 09:05 To‘ldirish 500 000.00 UZS. Balans: 1 734 567.89 UZS","out":"Karta: *0921\nSana: 2025-12-01\nVaqt: 09:05\nAmal: To‘ldirish\nSumma: 500000.00\nJoy: —\nBalans: 1734567.89","nom":"no place"},{"in":"Karta *7788: 31.12.2025 23:59 Naqd yechish 1 000 000.00 UZS, BANKOMAT ADU. Balans: 85 000.50 UZS","out":"Karta: *7788\nSana: 2025-12-31\nVaqt: 23:59\nAmal: Naqd yechish\nSumma: 1000000.00\nJoy: BANKOMAT ADU\nBalans: 85000.50","nom":"two-word action"},{"in":"Salom! Ertaga uchrashamizmi?","out":"Format noma’lum"}]</script>
     <script type="text/plain" class="yechim">
 import re
 sms = input()
@@ -1228,10 +1228,10 @@ else:
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"Which pattern matches “25.09.2025” but not “25-09-2025”?","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"An escaped dot matches only a dot; an unescaped . also matches a hyphen."},
-   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"With a single group, findall returns a list of that group's values."},
+   {"q":"What is the result of <code>re.findall(r\"a(b)\", \"ab ab\")</code>?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"With a single group, findall returns a list of that group's values."},
    {"q":"Which function correctly checks that a user-entered postal code is exactly 6 digits?","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"search and match return True even when only part of the string matches (“1234567” or “170100a”)."},
-   {"q":"Which device recognises any regular expression?","o":["Chekli avtomat","Stack","Binary tree","Xesh-jadval"],"a":0,"e":"Kleene's theorem: the class of regular languages is exactly the class recognised by finite automata."},
-   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 and \\2 refer to the first and second groups; they swap places."}]
+   {"q":"Which device recognises any regular expression?","o":["Finite automaton","Stack","Binary tree","Hash table"],"a":0,"e":"Kleene's theorem: the class of regular languages is exactly the class recognised by finite automata."},
+   {"q":"What is the result of <code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code>?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 and \\2 refer to the first and second groups; they swap places."}]
   </script></div>
 </section>
 
@@ -1484,7 +1484,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -812,8 +812,8 @@ for k in komponentalar:
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Прогнозы по BFS/DFS"><script type="application/json">
   [{"t":"Слой","task":"<p>Граф: A–B, A–C, B–D, C–D, D–E. BFS из A.</p>","predict":{"q":"В каком слое находится E?","o":["2","3","4","1"],"a":1},"result":"Слой <b>3</b>: A → B → D → E","why":"D во 2-м слое (через B или C), E — новый сосед D.","more":"Есть два разных кратчайших пути: A-B-D-E и A-C-D-E. BFS найдёт один из них (зависит от порядка соседей)."},
-   {"t":"Komponentalar","task":"<p>7 вершин и 4 ребра: 1–2, 2–3, 4–5, 6–7.</p>","predict":{"q":"Сколько компонент?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Каждый «остров» — отдельная компонента.","more":"Если бы вершина 8 не входила ни в одно ребро, она тоже была бы отдельной (4-й) компонентой."},
-   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"Во что превращается алгоритм?","o":["Всё равно BFS","Похож на DFS (стек)","Не работает","Бесконечный цикл"],"a":1},"result":"<b>Стек</b> — порядок, похожий на DFS","why":"Брать с конца — это LIFO. Расстояния могут быть уже не кратчайшими.","more":"Для BFS — <code>deque.popleft()</code>."}]
+   {"t":"Компоненты","task":"<p>7 вершин и 4 ребра: 1–2, 2–3, 4–5, 6–7.</p>","predict":{"q":"Сколько компонент?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Каждый «остров» — отдельная компонента.","more":"Если бы вершина 8 не входила ни в одно ребро, она тоже была бы отдельной (4-й) компонентой."},
+   {"t":"ошибка pop()","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"Во что превращается алгоритм?","o":["Всё равно BFS","Похож на DFS (стек)","Не работает","Бесконечный цикл"],"a":1},"result":"<b>Стек</b> — порядок, похожий на DFS","why":"Брать с конца — это LIFO. Расстояния могут быть уже не кратчайшими.","more":"Для BFS — <code>deque.popleft()</code>."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–4)</h3>
@@ -828,7 +828,7 @@ for _ in range(n):
     a, b = input().split()
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"boshqa komponenta ko‘rinmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"другая компонента не видна"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 n = int(input())
@@ -858,7 +858,7 @@ for d in sorted(qatlam):
 n = int(input())
 graf = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"o‘zi o‘ziga"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"grafda yo‘q uch"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"из вершины в саму себя"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"вершины нет в графе"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 graf = {}
@@ -1010,7 +1010,7 @@ else:
       w.querySelector('.a11-chain').innerHTML=sh.map(function(x){return '<b>'+x+'</b>';}).join('<i>→</i>');
       var m; var opt=R.d[t];
       if(mode==='bfs') m=opt===undefined?'BFS: «'+t+'»: пути нет — это слово в другой компоненте.':'🌊 BFS: кратчайшая лестница — '+opt+' шаг(ов). Столбцы — слои (расстояние от '+ss.value+' ).';
-      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ Вы на месте! ')+(chain.length-1)+' шаг. (минимум: '+opt+').';
+      else if(cur===t) m=(chain.length-1===opt?'🏆 ИДЕАЛЬНО! ':'✔ Вы на месте! ')+(chain.length-1)+' шаг. (минимум: '+opt+').';
       else m='Siz «'+cur+'». Нажмите одно из зелёных слов. Цель: «'+t+'»'+(opt===undefined?' (внимание: пути к нему нет!)':'')+'.';
       w.querySelector('.a11-msg').textContent=m;
       Array.prototype.forEach.call(w.querySelectorAll('.a11-w.nb'),function(el){ el.addEventListener('click',function(){ if(chain[chain.length-1]===t) return; chain.push(el.dataset.w); draw(); }); });
@@ -1100,7 +1100,7 @@ print("ko‘rkam:", oila("ko‘rkam"))
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Прогнозы по связям слов"><script type="application/json">
-  [{"t":"Отличие в одну букву","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","Ошибка"],"a":1},"result":"<code>False</code>","why":"Длины разные — расстояние Хэмминга не определено, функция сразу возвращает False.","more":"Чтобы учесть вставку и удаление букв, нужно расстояние Левенштейна."},
+  [{"t":"Отличие в одну букву","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Результат?","o":["True","False","Ошибка"],"a":1},"result":"<code>False</code>","why":"Длины разные — расстояние Хэмминга не определено, функция сразу возвращает False.","more":"Чтобы учесть вставку и удаление букв, нужно расстояние Левенштейна."},
    {"t":"Длина цепочки","task":"<p>Словарь: <code>tuz, muz, yuz, yoz, soz, son</code>.</p>","predict":{"q":"За сколько шагов строится кратчайшая лестница tuz → son?","o":["3","4","5","Пути нет"],"a":1},"result":"<b>4</b>: tuz → yuz → yoz → soz → son","why":"tuz–yuz (t→y), yuz–yoz (u→o), yoz–soz (y→s), soz–son (z→n).","more":"muz на этом пути не нужно, но оно тоже соседствует с tuz и yuz."},
    {"t":"Сдвиг значения","task":"<p>Пары: «issiq–qaynoq», «qaynoq–jo‘shqin», «jo‘shqin–g‘ayratli».</p>","predict":{"q":"Находятся ли «issiq» и «g‘ayratli» в одной компоненте?","o":["Ha","Нет"],"a":0},"result":"<b>Да</b>, на расстоянии 3 шагов","why":"По графу они связаны. Но по смыслу они не синонимы — значение «сместилось» вдоль цепочки.","more":"Поэтому на практике ограничивают расстояние или задают рёбрам веса надёжности."}]
   </script></div>
@@ -1111,7 +1111,7 @@ print("ko‘rkam:", oila("ko‘rkam"))
 a = input()
 b = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"bir xil so‘z"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 ta farq"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"uzunlik har xil"},{"in":"son\nsoz","out":"Ha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"одно и то же слово"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 различия"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"длины разные"},{"in":"son\nsoz","out":"Ha"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -1127,7 +1127,7 @@ from collections import deque
 lugat = input().split()
 s, t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"faqat uzun yo‘l"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"только длинный путь"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 lugat = input().split()
@@ -1306,7 +1306,7 @@ else:
   [{"q":"Какой алгоритм находит цепочку с минимумом шагов между двумя словами в невзвешенном графе?","o":["BFS","DFS","Бинарный поиск","Сортировка пузырьком"],"a":0,"e":"BFS расширяется слой за слоем — первое достижение самое короткое."},
    {"q":"Что хранят, чтобы восстановить найденный BFS путь?","o":["Родителя каждой вершины (откуда в неё пришли)","Только множество посещённых","Стек","Число рёбер"],"a":0,"e":"Идя от цели назад по родителям, путь собирают в обратном порядке."},
    {"q":"Расстояние Хэмминга между словами «son» и «soz»?","o":["1","2","0","3"],"a":0,"e":"Различается только последняя буква."},
-   {"q":"Какому понятию теории графов соответствует «семейство значения» в графе синонимов?","o":["Компонента связности","Barg","Sikl","Корень"],"a":0,"e":"Группа слов, взаимно связанных путями."},
+   {"q":"Какому понятию теории графов соответствует «семейство значения» в графе синонимов?","o":["Компонента связности","Лист","Цикл","Корень"],"a":0,"e":"Группа слов, взаимно связанных путями."},
    {"q":"Граф состоит из 4 компонент. Сколько раз DFS запускается заново в алгоритме подсчёта компонент?","o":["4","1","Столько раз, сколько вершин","Столько раз, сколько рёбер"],"a":0,"e":"Один раз из каждой ещё не посещённой компоненты."}]
   </script></div>
 </section>
@@ -1555,7 +1555,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

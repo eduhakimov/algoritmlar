@@ -660,12 +660,12 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Xeshlash (hashing)","d":"Способ <b>вычислить</b> по ключу (например, по слову) номер места его хранения. Вычисление вместо поиска."},
+   {"t":"Хеширование (hashing)","d":"Способ <b>вычислить</b> по ключу (например, по слову) номер места его хранения. Вычисление вместо поиска."},
    {"t":"Хеш-функция (hash function)","d":"Функция, превращающая ключ в целое число от 0 до m−1: <code>h(\"kitob\") = 5</code>."},
    {"t":"Хеш-значение (hash code)","d":"Число, возвращаемое хеш-функцией. В хеш-таблице служит индексом корзины (ячейки)."},
    {"t":"Хеш-таблица (hash table)","d":"Массив из m корзин; каждый ключ помещается в корзину <code>h(kalit)</code>."},
    {"t":"Корзина (bucket, slot)","d":"Одна ячейка хеш-таблицы. При методе цепочек в ней может быть несколько элементов (список)."},
-   {"t":"Kolliziya (collision)","d":"Совпадение хеш-значений двух разных ключей: <code>h(\"sut\") = h(\"tus\")</code>. Полностью избежать этого нельзя — это нужно <b>разрешать</b>."},
+   {"t":"Коллизия (collision)","d":"Совпадение хеш-значений двух разных ключей: <code>h(\"sut\") = h(\"tus\")</code>. Полностью избежать этого нельзя — это нужно <b>разрешать</b>."},
    {"t":"Метод цепочек (separate chaining)","d":"Способ разрешения коллизий: каждая корзина — список, и ключи с одинаковым хешем добавляются в него."},
    {"t":"Открытая адресация (open addressing)","d":"Поиск следующей свободной корзины при коллизии: при линейном зондировании <code>h, h+1, h+2, …</code> (mod m)."},
    {"t":"Коэффициент заполнения (load factor) α","d":"<code>α = n / m</code> — число элементов / число корзин. Чем больше α, тем больше коллизий."},
@@ -688,7 +688,7 @@ code{color:var(--accent)}
         <rect x="10" y="156" width="120" height="34" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="70" y="178" fill="#FFF1E8" text-anchor="middle">"suv"</text>
         <rect x="230" y="60" width="150" height="90" fill="#7E2553" stroke="#FF77A8" stroke-width="3"/>
         <text x="305" y="98" fill="#FFEC27" text-anchor="middle" font-family="Press Start 2P, monospace" font-size="12">h(k)</text>
-        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">xesh-mashina</text>
+        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">хеш-машина</text>
         <path d="M130 37 L230 85 M130 105 L230 105 M130 173 L230 125" stroke="#C2C3C7" stroke-width="2" fill="none"/>
         <g>
           <rect x="480" y="10" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="28" fill="#29ADFF">0</text>
@@ -727,7 +727,7 @@ code{color:var(--accent)}
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>Первая буква</h4><p><code>h = ord(s[0]) mod m</code>. «kitob», «kino», «kalit» — все в одну корзину. <b>Плохо.</b></p></div>
     <div class="feature"><div class="ic">2</div><h4>Сумма кодов</h4><p><code>h = (Σ ord(c)) mod m</code>. Учитываются все буквы, но <b>не их порядок</b>: «sut» и «tus», «ilm» и «mil» сталкиваются. <b>Средне.</b></p></div>
-    <div class="feature"><div class="ic">3</div><h4>Polinomial xesh</h4><p><code>h = (h·31 + ord(c)) mod m</code> — для каждой буквы. Позиция буквы тоже влияет. <code>String.hashCode()</code> в Java работает именно с 31. <b>Хорошо.</b></p></div>
+    <div class="feature"><div class="ic">3</div><h4>Полиномиальный хеш</h4><p><code>h = (h·31 + ord(c)) mod m</code> — для каждой буквы. Позиция буквы тоже влияет. <code>String.hashCode()</code> в Java работает именно с 31. <b>Хорошо.</b></p></div>
   </div>
   <div class="w-py" id="py-1" data-title="Гонка трёх хеш-функций" data-desc="Запустите и сравните столбцы: у какой функции больше одинаковых чисел (коллизий)? Попробуйте изменить m с 7 на 11.">
   <script type="text/plain" class="kod">
@@ -788,11 +788,11 @@ except TypeError as e:
 
 <section class="sec" data-toc="Сохранение, поиск, удаление" data-sub="Тема 10.2">
   <h2>Хранение, поиск и удаление данных в хеш-таблице</h2>
-  <p class="lead-p">Хеш-таблица — это <b>массив из m корзин</b> и связанная с ним хеш-функция. Все три основные операции начинаются одинаково: вычисляется <code>i = h(kalit)</code> и просматривается только корзина <code>i</code>.</p>
+  <p class="lead-p">Хеш-таблица — это <b>массив из m корзин</b> и связанная с ним хеш-функция. Все три основные операции начинаются одинаково: вычисляется <code>i = h(ключ)</code> и просматривается только корзина <code>i</code>.</p>
 
   <div class="table-wrap"><div class="cap">Таблица 10.2. Три основные операции (метод цепочек)</div>
   <table><thead><tr><th>Операция</th><th>Алгоритм</th><th>Среднее время</th></tr></thead><tbody>
-    <tr><td><b>Сохранение</b> (insert)</td><td><code>i = h(k)</code>; если k есть в корзине i — обновить значение, иначе добавить в конец</td><td>О(1)</td></tr>
+    <tr><td><b>Сохранение</b> (insert)</td><td><code>i = h(k)</code>; если k есть в корзине i — обновить значение, иначе добавить в конец</td><td>O(1)</td></tr>
     <tr><td><b>Поиск</b> (search)</td><td><code>i = h(k)</code>; просмотреть только список в корзине i</td><td>O(1 + α)</td></tr>
     <tr><td><b>Удаление</b> (delete)</td><td><code>i = h(k)</code>; найти k в корзине i и убрать</td><td>O(1 + α)</td></tr>
   </tbody></table></div>
@@ -836,7 +836,7 @@ except TypeError as e:
     </style>
     <p class="m10-h">▶ ХЕШ-АРКАДА · РАЗЛОЖИТЕ СЛОВА ПО КОРЗИНАМ</p>
     <div class="m10-ctl">
-      <label>Метод: <select class="m10-u"><option value="chain">zanjirlash</option><option value="probe">линейное зондирование</option></select></label>
+      <label>Метод: <select class="m10-u"><option value="chain">метод цепочек</option><option value="probe">линейное зондирование</option></select></label>
       <label>Хеш: <select class="m10-hf"><option value="poly">полиномиальный (31)</option><option value="sum">сумма кодов</option><option value="harf">первая буква</option></select></label>
       <label>m = <select class="m10-m"><option>7</option><option>10</option><option selected>11</option><option>13</option></select></label>
     </div>
@@ -908,7 +908,7 @@ except TypeError as e:
         var b=T[r.h]; path=[r.h];
         if(b.indexOf(s)>=0){ msg='«'+s+'» уже есть ('+r.h+'-я корзина). Повторно не добавляется.'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' сравн.'}; }
         var cmp=b.length; b.push(s); n++; lastNew=r.h;
-        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'-я корзина: уже есть '+(b.length-1)+' сл. — цепочка удлиняется.';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
+        if(b.length>1){kol++; msg='💥 КОЛЛИЗИЯ! '+r.h+'-я корзина: уже есть '+(b.length-1)+' сл. — цепочка удлиняется.';} else msg='✅ «'+s+'» '+r.h+'-ю корзину помещено.';
         return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' сравн.'};
       }
       var firstDel=-1, j=-1, found=-1, stop=-1;
@@ -917,13 +917,13 @@ except TypeError as e:
       var t=firstDel>=0?firstDel:stop;
       if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ Таблица заполнена! При открытой адресации должно быть α ≤ 1. Выберите m побольше.',q:path.length+' zond'};
       T[t]=s; n++; lastNew=t;
-      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'-я ячейка была занята, линейное зондирование поместило в ячейку '+t+'-я ячейка: вставлено.';} else msg='✅ «'+s+'» '+t+'-я ячейка: вставлено.';
+      if(t!==r.h){kol++; msg='💥 КОЛЛИЗИЯ! '+r.h+'-я ячейка была занята, линейное зондирование поместило в ячейку '+t+'-я ячейка: вставлено.';} else msg='✅ «'+s+'» '+t+'-я ячейка: вставлено.';
       var cut=path.indexOf(t); return {path:path.slice(0,cut+1),ok:'ok',msg:r.f+'\n'+msg,q:(cut+1)+' zond'};
     }
     function find(s){
       var r=H(s),i,path=[];
       if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h];
-        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'.',q:(p+1)+' сравн.'}:{path:path,ok:'no',msg:r.f+'\n❌ Не найдено. Мы посмотрели только '+r.h+'-savatchani ('+b.length+' сл.) — остальные не смотрели!',q:b.length+' сравн.'}; }
+        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-я корзина, в цепочке '+(p+1)+'.',q:(p+1)+' сравн.'}:{path:path,ok:'no',msg:r.f+'\n❌ Не найдено. Мы посмотрели только '+r.h+'-ю корзину ('+b.length+' сл.) — остальные не смотрели!',q:b.length+' сравн.'}; }
       for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ Не найдено: '+j+'-я ячейка пуста — зондирование здесь останавливается.',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'-я ячейка ('+(i?i+' шаг. сдвига,':'на своём месте')+').',q:path.length+' zond'}; }
       return {path:path,ok:'no',msg:r.f+'\n❌ Просмотрена вся таблица — нет.',q:path.length+' zond'};
     }
@@ -1042,15 +1042,15 @@ print("tus topildi:", izlash("tus"))
   <p>Скорость хеш-таблицы зависит от одного числа: <b>α = n / m</b>. При методе цепочек α — это средняя длина цепочки. Если держать α небольшим (например, ≤ 0.75), каждая операция в среднем <b>O(1)</b>. По мере заполнения таблицу <b>увеличивают</b> (обычно вдвое), и все ключи <b>перехешируются</b> (rehashing) с новым m. Перехеширование дорого — O(n), но так как оно случается редко, в среднем каждое добавление всё равно остаётся O(1).</p>
   <div class="table-wrap"><div class="cap">Таблица 10.3. Сложность операций хеш-таблицы</div>
   <table><thead><tr><th>Статус</th><th>Добавление</th><th>Поиск</th><th>Удаление</th><th>Когда?</th></tr></thead><tbody>
-    <tr><td>Средне</td><td>О(1)</td><td>О(1)</td><td>О(1)</td><td>хороший хеш, малое α</td></tr>
-    <tr><td>Худший</td><td>О ((n)</td><td>О ((n)</td><td>О ((n)</td><td>все ключи в одной корзине (например, хеш «первая буква» + слова на одну букву)</td></tr>
+    <tr><td>Средне</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>хороший хеш, малое α</td></tr>
+    <tr><td>Худший</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>все ключи в одной корзине (например, хеш «первая буква» + слова на одну букву)</td></tr>
   </tbody></table></div>
   <div class="callout tip"><span class="ct">Цифры на практике</span><p><code>HashMap</code> в Java по умолчанию увеличивается при достижении α = 0.75. А <code>dict</code> в Python расширяется, когда таблица заполнена примерно на 2/3. В обоих случаях цель одна: чтобы цепочки и последовательности проб оставались короткими.</p></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
   [{"t":"Повторный ключ","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"Что выведет?","o":["2 language","1 tongue","2 tongue","Ошибка"],"a":1},"result":"<code>1 tongue</code>","why":"Ключ в хеш-таблице уникален. Присвоение нового значения существующему ключу — это <b>обновление</b>, а не добавление элемента.","more":"Чтобы хранить несколько значений одного слова, используйте список как значение: <code>{\"til\": [\"language\", \"tongue\"]}</code>."},
-   {"t":"Отсутствующий ключ","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","Пустая строка","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> выдаёт ошибку, если ключа нет.","more":"Безопасный способ: <code>d.get(\"nok\", \"topilmadi\")</code> или сначала <code>if \"nok\" in d:</code>."},
-   {"t":"Список в качестве ключа","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"Что произойдёт?","o":["Работает","TypeError: unhashable type","KeyError","Ключ превратится в строку"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Ключ должен быть хешируемым (неизменяемым). Если бы список менялся, менялся бы и хеш, и ключ «потерялся» бы.","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
+   {"t":"Отсутствующий ключ","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Результат?","o":["None","KeyError","Пустая строка","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> выдаёт ошибку, если ключа нет.","more":"Безопасный способ: <code>d.get(\"nok\", \"topilmadi\")</code> или сначала <code>if \"nok\" in d:</code>."},
+   {"t":"Список в качестве ключа","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"Что произойдёт?","o":["Работает","TypeError: unhashable type","KeyError","Ключ превратится в строку"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Ключ должен быть хешируемым (неизменяемым). Если бы список менялся, менялся бы и хеш, и ключ «потерялся» бы.","more":"Используйте кортеж: <code>d[(\"ona\", \"tili\")] = 1</code>."},
    {"t":"Скорость оператора in","task":"<p>Есть список <code>L</code> из 1 000 000 слов и множество <code>S</code> из тех же слов. Сравним <code>\"zebra\" in L</code> и <code>\"zebra\" in S</code>.</p>","predict":{"q":"Что быстрее?","o":["Такой же","L быстрее","S намного быстрее","Узнать невозможно"],"a":2},"result":"<code>in S</code> — в среднем O(1), <code>in L</code> — O(n)","why":"set — тоже хеш-таблица: вычисляется хеш слова и проверяется одно место. В списке же элементы сравниваются по одному.","more":"В лингвистических задачах вроде поиска повторов или удаления стоп-слов всегда используйте set."}]
   </script></div>
 </section>
@@ -1061,9 +1061,9 @@ print("tus topildi:", izlash("tus"))
 
   <div class="table-wrap"><div class="cap">Таблица 10.4. В какой структуре хранить словарь?</div>
   <table><thead><tr><th>Структура</th><th>Поиск слова</th><th>Добавление</th><th>Вывод в алфавитном порядке</th><th>Слова, начинающиеся с «kit…»</th></tr></thead><tbody>
-    <tr><td>Обычный список</td><td>О ((n)</td><td>О(1)</td><td>нужна сортировка</td><td>О ((n)</td></tr>
-    <tr><td>Отсортированный список + бинарный поиск</td><td>O(log n)</td><td>О ((n)</td><td>✅ готово</td><td>✅ O(log n + k)</td></tr>
-    <tr><td><b>Хеш-таблица (dict)</b></td><td><b>О(1)</b></td><td><b>О(1)</b></td><td>нужна сортировка</td><td>❌ хеш здесь не помогает</td></tr>
+    <tr><td>Обычный список</td><td>O(n)</td><td>O(1)</td><td>нужна сортировка</td><td>O(n)</td></tr>
+    <tr><td>Отсортированный список + бинарный поиск</td><td>O(log n)</td><td>O(n)</td><td>✅ готово</td><td>✅ O(log n + k)</td></tr>
+    <tr><td><b>Хеш-таблица (dict)</b></td><td><b>O(1)</b></td><td><b>O(1)</b></td><td>нужна сортировка</td><td>❌ хеш здесь не помогает</td></tr>
   </tbody></table></div>
   <p>Вывод: для «поиска конкретного слова» хеш-таблице нет равных. Но хеш «разрушает» порядок: «kitob» и «kitobxon» оказываются в совсем разных корзинах. Поэтому настоящие словарные программы часто используют <b>обе</b> структуры вместе: dict — для быстрого поиска, отсортированный список (или префиксное дерево) — для автодополнения.</p>
 
@@ -1135,7 +1135,7 @@ n = int(input())
 lugat = {}
 # juftliklarni o‘qing, so‘ng so‘rovni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"katta harfli so‘rov"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"yo‘q so‘z"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"запрос с заглавными буквами"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"слова нет"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 lugat = {}
@@ -1167,7 +1167,7 @@ for s in matn:
 for s in ch:
     print(s + ": " + ch[s])
   </script>
-  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"katta-kichik harf"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"регистр букв"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
   <script type="text/plain" class="yechim">
 matn = input().lower().split()
 ch = {}
@@ -1181,7 +1181,7 @@ for s in ch:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Хеширование — это не поиск, а <b>вычисление</b>: <code>i = h(kalit)</code>, затем только корзина i.</li>
+    <li>Хеширование — это не поиск, а <b>вычисление</b>: <code>i = h(ключ)</code>, затем только корзина i.</li>
     <li>Хороший хеш: детерминированный, быстрый, равномерный; учитывает все буквы и их позиции (полиномиальный, 31).</li>
     <li>Коллизия неизбежна → метод цепочек (список) или открытая адресация (следующая ячейка + надгробие).</li>
     <li>Если α = n/m мало — O(1); всё в одной корзине — O(n). При заполнении — увеличение и рехеширование.</li>
@@ -1193,7 +1193,7 @@ for s in ch:
     <div><span class="e">📖</span><b>Проверка орфографии</b>Word или клавиатура телефона за O(1) проверяет, есть ли слово в словарном множестве (set), — если нет, появляется красная черта.</div>
   </div>
   <div class="w-match" data-title="Понятие и пример"><script type="application/json">
-  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","список [\"sut\", \"tus\"] в корзине"],["Линейное зондирование","если занято — в ячейку (h+1) mod m"],["Qabr toshi","специальная метка в удалённой ячейке"],["Коэффициент заполнения","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
+  [["Коллизия","h(\"sut\") = h(\"tus\")"],["Метод цепочек","список [\"sut\", \"tus\"] в корзине"],["Линейное зондирование","если занято — в ячейку (h+1) mod m"],["Надгробие","специальная метка в удалённой ячейке"],["Коэффициент заполнения","α = 8 / 11 ≈ 0.73"],["Нормализация","\"O'qimoq\" → \"o‘qimoq\""]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"Поиск в хеш-таблице — O(1) даже в худшем случае.","a":false,"e":"Если все ключи попадут в одну корзину — O(n). O(1) — средний случай."},
@@ -1283,7 +1283,7 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
   <div class="w-quiz" data-title="Итоговый тест по лекции 10"><script type="application/json">
   [{"q":"В чём основная идея хеширования?","o":["Вычислить место хранения по ключу","Отсортировать данные и искать с середины","Сравнивать элементы по одному","Сжимать данные"],"a":0,"e":"Вычисление вместо поиска: i = h(ключ)."},
    {"q":"Что такое коллизия?","o":["Совпадение хеш-значений двух разных ключей","Переполнение таблицы","Ошибка, возвращаемая хеш-функцией","Двойное добавление ключа"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
-   {"q":"Какая хеш-функция сможет развести «sut» и «tus» по разным корзинам?","o":["Polinomial xesh","Сумма кодов","Код первой буквы","Длина слова"],"a":0,"e":"Только полиномиальный хеш учитывает позиции букв."},
+   {"q":"Какая хеш-функция сможет развести «sut» и «tus» по разным корзинам?","o":["Полиномиальный хеш","Сумма кодов","Код первой буквы","Длина слова"],"a":0,"e":"Только полиномиальный хеш учитывает позиции букв."},
    {"q":"В таблице из m = 10 корзин 8 слов. Чему равен коэффициент заполнения α?","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
    {"q":"Из чего состоит корзина при методе цепочек?","o":["Из списка ключей с этим хешем","Только из одного ключа","Из номера следующей свободной ячейки","Из двоичного дерева"],"a":0,"e":"Каждая корзина — список (цепочка)."},
    {"q":"Зачем при линейном зондировании в удалённую ячейку ставят «надгробие»?","o":["Чтобы поиск не потерял ключи, расположенные после неё","Чтобы сэкономить память","Чтобы ячейку нельзя было использовать повторно","Чтобы ускорить хеш-функцию"],"a":0,"e":"Пустая ячейка останавливает поиск, а надгробие — знак «продолжай»."},
@@ -1546,7 +1546,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

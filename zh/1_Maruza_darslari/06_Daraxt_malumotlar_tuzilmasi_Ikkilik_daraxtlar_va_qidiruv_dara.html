@@ -662,7 +662,7 @@ code{color:var(--accent)}
   [
    {"t":"树（tree）","d":"由结点和连接结点的边组成、不形成环的层次结构。它有一个根。"},
    {"t":"根（root）","d":"树中最顶端、唯一没有父结点的结点。"},
-   {"t":"Barg (leaf)","d":"没有子结点的结点——树的“末端”结点。"},
+   {"t":"叶子（leaf）","d":"没有子结点的结点——树的“末端”结点。"},
    {"t":"父结点与子结点（parent、child）","d":"由边相连的两个结点中，上面的是父结点，下面的是子结点。同一父结点的子结点互为兄弟（siblings）。"},
    {"t":"深度（depth）","d":"从根到该结点的边数。根的深度为 0。"},
    {"t":"高度（height）","d":"从结点到最远叶结点的边数。树的高度即根的高度。"},
@@ -715,9 +715,9 @@ code{color:var(--accent)}
     </svg>
     <div class="m06-info">
       <div><b>结点</b><span class="m06-i1">——请点击一个结点——</span></div>
-      <div><b>OTASI</b><span class="m06-i2">—</span></div>
-      <div><b>BOLALARI</b><span class="m06-i3">—</span></div>
-      <div><b>CHUQURLIK</b><span class="m06-i4">—</span></div>
+      <div><b>父节点</b><span class="m06-i2">—</span></div>
+      <div><b>子节点</b><span class="m06-i3">—</span></div>
+      <div><b>深度</b><span class="m06-i4">—</span></div>
       <div><b>高度</b><span class="m06-i5">—</span></div>
       <div><b>类型</b><span class="m06-i6">—</span></div>
     </div>
@@ -825,7 +825,7 @@ print("Balandlik:", balandlik(soz))
   <div class="table-wrap"><div class="cap">表 6.2 二叉树的遍历方式</div>
   <table><thead><tr><th>方法</th><th>操作步骤</th><th>何时需要？</th></tr></thead><tbody>
     <tr><td>前序（preorder）</td><td>A → L → R</td><td>复制树、打印层级结构（目录）</td></tr>
-    <tr><td>Simmetrik (inorder)</td><td>L → A → R</td><td>按<b>有序</b>顺序取出 BST 中的键</td></tr>
+    <tr><td>中序（inorder）</td><td>L → A → R</td><td>按<b>有序</b>顺序取出 BST 中的键</td></tr>
     <tr><td>后序（postorder）</td><td>L → R → A</td><td>删除树、计算表达式（先算操作数，再做运算）</td></tr>
     <tr><td>层序（level-order）</td><td>按层，从左到右</td><td>查找离根最近的节点；用<b>队列</b>实现（第 5 讲！）</td></tr>
   </tbody></table></div>
@@ -988,20 +988,20 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
       if(op==='lvl'){ if(root){ var q=[root]; while(q.length){ var x=q.shift(); r.push(x); if(x.l) q.push(x.l); if(x.r) q.push(x.r);} } }
       else (function go(t){ if(!t) return; if(op==='pre') r.push(t); go(t.l); if(op==='in') r.push(t); go(t.r); if(op==='post') r.push(t); })(root);
       return r; }
-    var NOM={pre:'前序（A L R）',in:'Simmetrik (L A R)',post:'后序（L R A）',lvl:'层序（用队列）'};
+    var NOM={pre:'前序（A L R）',in:'中序（L A R）',post:'后序（L R A）',lvl:'层序（用队列）'};
     w.addEventListener('click',function(e){
       var b=e.target.closest('button[data-op]'); if(!b||busy) return;
       var op=b.getAttribute('data-op'), k=(w.querySelector('.m06b-w').value||'').trim().toLowerCase().slice(0,12);
       if(op==='demo'||op==='sorted'){ root=null; var arr=op==='demo'?DEMO.slice():DEMO.slice().sort(); arr.slice(0,op==='sorted'?8:12).forEach(function(x){ ins(x); }); draw(); seq.textContent='';
-        log.textContent=op==='demo'?'按打乱的顺序添加了 12 个单词。高度 '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'按字母顺序添加了 8 个单词：每个新词都比前一个大 → 总是向右。树变成了“链”！高度 '+h(root)+' = n − 1。现在查找和列表一样是 O(n)。解决办法是自平衡树（AVL、红黑树）。'; return; }
+        log.textContent=op==='demo'?'按打乱的顺序添加了 12 个单词。高度 '+h(root)+' ——接近 log₂(13) ≈ 3.7：树很“茂密”，查找很快。':'按字母顺序添加了 8 个单词：每个新词都比前一个大 → 总是向右。树变成了“链”！高度 '+h(root)+' = n − 1。现在查找和列表一样是 O(n)。解决办法是自平衡树（AVL、红黑树）。'; return; }
       if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='树已清空。'; return; }
-      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='树为空。'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'注意：中序遍历按字母顺序给出了单词——这是 BST 性质的结果！':'遍历结束： '+r.length+' 个结点。'; }); return; }
+      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='树为空。'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'号节点“'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'注意：中序遍历按字母顺序给出了单词——这是 BST 性质的结果！':'遍历结束： '+r.length+' 个结点。'; }); return; }
       if(!k){ log.textContent='请先输入单词。'; return; }
       if(op==='ins'){ if(cnt(root)>=15){ log.textContent='屏幕上限为 15 个结点。请先删除或清空。'; return; }
         var f=find(k); var p=f.p; w.querySelector('.m06b-c').textContent=p.length;
         anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'”的 '+(k<p[p.length-1].k?'CHAP':'右')+' 的子节点':'作为根节点')+' 已添加（'+p.length+' 次比较）。新结点总是叶结点。':'«'+k+'”已在树中——不重复添加。'; });
       } else if(op==='find'){ var f2=find(k); w.querySelector('.m06b-c').textContent=f2.p.length;
-        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' 次比较，深度 '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'”不存在： '+f2.p.length+' 次比较后到达了空位（None）。'; } });
+        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'”已找到： '+f2.p.length+' 次比较，深度 '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'”不存在： '+f2.p.length+' 次比较后到达了空位（None）。'; } });
       } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'”不在树中——无法删除。'; return; }
         anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'”已删除。 '+delInfo; });
       }
@@ -1013,10 +1013,10 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
 
   <div class="table-wrap"><div class="cap">表 6.3 BST 操作的复杂度</div>
   <table><thead><tr><th>操作</th><th>平衡（h ≈ log n）</th><th>最坏（链状，h = n − 1）</th><th>与有序列表比较</th></tr></thead><tbody>
-    <tr><td>查找</td><td>O(log n)</td><td>在 （n）</td><td>O(log n)——二分查找</td></tr>
-    <tr><td>添加</td><td>O(log n)</td><td>在 （n）</td><td>O(n)——需要移动元素</td></tr>
-    <tr><td>删除</td><td>O(log n)</td><td>在 （n）</td><td>O(n)——需要移动元素</td></tr>
-    <tr><td>按序输出</td><td>O(n)——中序遍历</td><td>在 （n）</td><td>在 （n）</td></tr>
+    <tr><td>查找</td><td>O(log n)</td><td>O(n)</td><td>O(log n)——二分查找</td></tr>
+    <tr><td>添加</td><td>O(log n)</td><td>O(n)</td><td>O(n)——需要移动元素</td></tr>
+    <tr><td>删除</td><td>O(log n)</td><td>O(n)</td><td>O(n)——需要移动元素</td></tr>
+    <tr><td>按序输出</td><td>O(n)——中序遍历</td><td>O(n)</td><td>O(n)</td></tr>
   </tbody></table></div>
 
   <p>现在用 Python 把它们全部写出来。代码中 <code>qosh</code> 和 <code>ochir</code> 是递归的，而 <code>izla</code> 用循环编写——比较一下两种风格：</p>
@@ -1126,7 +1126,7 @@ for s in input().split():
     ildiz = qosh(ildiz, s)
 print("Topildi" if izla(ildiz, input()) else "Topilmadi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"yo‘q so‘z"},{"in":"olma\nolma","out":"Topildi","nom":"yagona tugun"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"不存在的单词"},{"in":"olma\nolma","out":"Topildi","nom":"唯一的节点"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1254,7 +1254,7 @@ for s in input().split():
     ildiz = qosh(ildiz, s)
 k = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"ildizda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"在根节点"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1307,7 +1307,7 @@ ildiz = None
 for s in input().split():
     ildiz = qosh(ildiz, s)
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"zanjir"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"bitta tugun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"链状"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"单个节点"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1344,14 +1344,14 @@ print("Barglar:", barglar(ildiz))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 6 结业测试"><script type="application/json">
-  [{"q":"树中唯一没有父结点的结点叫什么？","o":["根目录","Barg","内部节点","子树"],"a":0,"e":"根节点（root）。"},
+  [{"q":"树中唯一没有父结点的结点叫什么？","o":["根目录","叶节点","内部节点","子树"],"a":0,"e":"根节点（root）。"},
    {"q":"有 15 个结点的树有多少条边？","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
-   {"q":"二叉树的每个结点最多有几个子结点？","o":["2","1","3","Cheklanmagan"],"a":0,"e":"左和右——最多两个。"},
-   {"q":"要按有序顺序取出 BST 的键，需用哪种遍历？","o":["Simmetrik (inorder)","前序（preorder）","后序（postorder）","Sathma-sath"],"a":0,"e":"L → A → R：先访问较小的，再访问结点，最后访问较大的。"},
+   {"q":"二叉树的每个结点最多有几个子结点？","o":["2","1","3","无限制"],"a":0,"e":"左和右——最多两个。"},
+   {"q":"要按有序顺序取出 BST 的键，需用哪种遍历？","o":["中序（inorder）","前序（preorder）","后序（postorder）","层序"],"a":0,"e":"L → A → R：先访问较小的，再访问结点，最后访问较大的。"},
    {"q":"对表达式树做后序（postorder）遍历得到什么？","o":["逆波兰表示法（2 3 + 4 *）","普通写法 ((2 + 3) * 4)","只有数字","只有运算符"],"a":0,"e":"先操作数、后运算符——后缀表示法。"},
    {"q":"向空 BST 添加了“m”“c”“x”“a”。“a”是谁的子结点？","o":["“c”的左子结点","“m”的左子结点","“x”的左子结点","“c”的右子结点"],"a":0,"e":"a &lt; m → 向左（c）；a &lt; c → 向左——为空。"},
    {"q":"从 BST 中删除有两个子结点的结点时，通常用什么代替它？","o":["右子树中最小的键","根目录","总是左子结点","最深的叶结点"],"a":0,"e":"中序后继——右子树的最小值（或左子树的最大值）。"},
-   {"q":"把 1000 个有序单词依次插入 BST，高度会是多少？","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
+   {"q":"把 1000 个有序单词依次插入 BST，高度会是多少？","o":["999","≈ 10","500","1"],"a":0,"e":"链状树：h = n − 1。"},
    {"q":"在平衡 BST 中查找的复杂度是多少？","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"高度 ≈ log₂n，每层比较一次。"},
    {"q":"在用数组存储的完全二叉树中，下标为 3 的结点的左子结点在哪个下标？","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
   </script></div>
@@ -1614,7 +1614,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

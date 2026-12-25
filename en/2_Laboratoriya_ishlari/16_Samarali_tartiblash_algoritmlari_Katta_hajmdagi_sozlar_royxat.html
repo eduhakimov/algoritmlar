@@ -702,10 +702,10 @@ code{color:var(--accent)}
   <p>The bubble, selection and insertion methods from Lecture 11 compare every pair by way of “neighbours” and make <b>O(n²)</b> comparisons in the worst case. The efficient algorithms of Lecture 12 rely on the <b>divide and conquer</b> principle: split the problem into equal parts and solve each one recursively. There are log₂n levels of splitting with O(n) work on each level → <b>O(n log n)</b>.</p>
   <div class="table-wrap"><div class="cap">Table 16.1. Summary of sorting algorithms</div>
   <table><thead><tr><th>Algorithm</th><th>Best</th><th>Moderately often</th><th>Worst</th><th>Extra memory</th><th>Stable?</th></tr></thead><tbody>
-    <tr><td>Insertion sort</td><td>O (n)</td><td>O(n²)</td><td>O(n²)</td><td>O ((1))</td><td>ha</td></tr>
-    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O (n)</td><td>ha</td></tr>
+    <tr><td>Insertion sort</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>ha</td></tr>
+    <tr><td>Merge sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>ha</td></tr>
     <tr><td>Quick sort</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n): stack</td><td>no</td></tr>
-    <tr><td>Timsort (Python sorted)</td><td>O (n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O (n)</td><td>ha</td></tr>
+    <tr><td>Timsort (Python sorted)</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>ha</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">FUNKSIYA</span> MergeSort(A):                    <span class="tk">FUNKSIYA</span> QuickSort(A, lo, hi):
   <span class="tk">AGAR</span> |A| ≤ 1: <span class="tk">QAYTAR</span> A                     <span class="tk">AGAR</span> lo &lt; hi:
@@ -715,9 +715,9 @@ code{color:var(--accent)}
   <span class="tk">QAYTAR</span> Merge(L, R)</pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Merge sort runs in O(n log n) even on a sorted list.","a":true,"e":"It always halves and merges regardless of the data order."},
-   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"If the pivot is the smallest or largest every time (e.g. sorted list + last element), it is O(n²)."},
+   {"s":"Quick sort never degrades to O(n²).","a":false,"e":"If the pivot is the smallest or largest every time (e.g. sorted list + last element), it is O(n²)."},
    {"s":"Python's sorted() function is stable.","a":true,"e":"Timsort is stable — that is why multi-level sorting is possible."},
-   {"s":"Sorting 1,000,000 words with an O(n²) algorithm needs about 10¹² comparisons.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
+   {"s":"Sorting 1,000,000 words with an O(n²) algorithm needs about 10¹² comparisons.","a":true,"e":"n² = 10¹², while n log₂n ≈ 2·10⁷ — 50,000 times less."}]
   </script></div>
 </section>
 
@@ -845,8 +845,8 @@ print(sozlar, "| taqqoslashlar:", taqqos)
     </style>
     <h4 style="margin-top:0">👾 SORT RACE</h4>
     <div class="a16-ctl">
-      <label>n is <select class="a16-n"><option>16</option><option selected>32</option><option>64</option></select></label>
-      <label>Data: <select class="a16-k"><option value="r">random</option><option value="s">tartiblangan</option><option value="v">reverse</option><option value="d">many duplicates</option></select></label>
+      <label>n = <select class="a16-n"><option>16</option><option selected>32</option><option>64</option></select></label>
+      <label>Data: <select class="a16-k"><option value="r">random</option><option value="s">sorted</option><option value="v">reverse</option><option value="d">many duplicates</option></select></label>
       <button class="btn sm primary a16-go" type="button">▶ START</button>
       <button class="btn sm a16-new" type="button">🎲 New list</button>
     </div>
@@ -911,8 +911,8 @@ print(sozlar, "| taqqoslashlar:", taqqos)
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Quick sort on a sorted list","task":"<p>Lomuto quick sort (last element as pivot) was applied to 8 already sorted words.</p>","predict":{"q":"How many comparisons?","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Each time the pivot is the largest element — partitioning only “splits off” 1 element. That is n(n−1)/2 — O(n²).","more":"Solution: choose a random pivot or the “median of three”."},
-   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"What is the result?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Error"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() is stable: elements with equal keys (1 and 1) keep their original order."},
-   {"t":"Merge xotirasi","task":"<p>A list of 1,000,000 words is being sorted with merge sort.</p>","predict":{"q":"About how much extra memory?","o":["another ~1,000,000 elements","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Merging creates a new list for the result. Quick sort works in place — only an O(log n) recursion stack."}]
+   {"t":"Stability","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"What is the result?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Error"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() is stable: elements with equal keys (1 and 1) keep their original order."},
+   {"t":"Merge memory","task":"<p>A list of 1,000,000 words is being sorted with merge sort.</p>","predict":{"q":"About how much extra memory?","o":["another ~1,000,000 elements","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Merging creates a new list for the result. Quick sort works in place — only an O(log n) recursion stack."}]
   </script></div>
 </section>
 
@@ -1030,7 +1030,7 @@ print("k-tomonlama birlashtirish:", list(heapq.merge(*bolaklar)))
 A = input().split()
 B = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"anor kitob talaba\nbola daftar kitob qalam","out":"anor bola daftar kitob kitob qalam talaba"},{"in":"a b c\nd e","out":"a b c d e","nom":"biri tugaydi"},{"in":"uy\nanor bola","out":"anor bola uy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"anor kitob talaba\nbola daftar kitob qalam","out":"anor bola daftar kitob kitob qalam talaba"},{"in":"a b c\nd e","out":"a b c d e","nom":"one runs out"},{"in":"uy\nanor bola","out":"anor bola uy"}]</script>
   <script type="text/plain" class="yechim">
 A = input().split()
 B = input().split()
@@ -1052,7 +1052,7 @@ def merge_sort(A):
 
 print(*merge_sort(input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"til ona bola anor uy dars ish","out":"anor bola dars ish ona til uy"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob"},{"in":"z y x w v u t","out":"t u v w x y z","nom":"teskari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"til ona bola anor uy dars ish","out":"anor bola dars ish ona til uy"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob"},{"in":"z y x w v u t","out":"t u v w x y z","nom":"reversed"}]</script>
   <script type="text/plain" class="yechim">
 def merge_sort(A):
     if len(A) <= 1:
@@ -1074,7 +1074,7 @@ print(*merge_sort(input().split()))
   <script type="text/plain" class="kod">
 A = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"qalam anor uy kitob dars","out":"anor dars kitob qalam uy\nTaqqoslashlar: 6"},{"in":"a b c d e","out":"a b c d e\nTaqqoslashlar: 10","nom":"tartiblangan — eng yomon holat"},{"in":"uy","out":"uy\nTaqqoslashlar: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"qalam anor uy kitob dars","out":"anor dars kitob qalam uy\nTaqqoslashlar: 6"},{"in":"a b c d e","out":"a b c d e\nTaqqoslashlar: 10","nom":"sorted — worst case"},{"in":"uy","out":"uy\nTaqqoslashlar: 0"}]</script>
   <script type="text/plain" class="yechim">
 A = input().split()
 k = 0
@@ -1110,7 +1110,7 @@ print(*sorted(set(sozlar), key=lambda s: (len(s), s)))
   <script type="text/plain" class="kod">
 matn = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob bilim kitob talaba bilim kitob dars","out":"kitob: 3\nbilim: 2\ndars: 1"},{"in":"b a b a c","out":"a: 2\nb: 2\nc: 1","nom":"tenglikda alifbo"},{"in":"salom","out":"salom: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob bilim kitob talaba bilim kitob dars","out":"kitob: 3\nbilim: 2\ndars: 1"},{"in":"b a b a c","out":"a: 2\nb: 2\nc: 1","nom":"alphabetical order on ties"},{"in":"salom","out":"salom: 1"}]</script>
   <script type="text/plain" class="yechim">
 from collections import Counter
 c = Counter(input().split())
@@ -1124,7 +1124,7 @@ ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq","out":"bodom gul olma sut yong‘oq Zira o‘rik g‘isht shakar choy"},{"in":"Shahlo Sardor Sevara Chinor","out":"Sardor Sevara Shahlo Chinor"},{"in":"bog‘ bor bola","out":"bola bor bog‘","nom":"g‘ r dan keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq","out":"bodom gul olma sut yong‘oq Zira o‘rik g‘isht shakar choy"},{"in":"Shahlo Sardor Sevara Chinor","out":"Sardor Sevara Shahlo Chinor"},{"in":"bog‘ bor bola","out":"bola bor bog‘","nom":"g‘ comes after r"}]</script>
   <script type="text/plain" class="yechim">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -1144,7 +1144,7 @@ print(*sorted(input().split(), key=kalit))
   <script type="text/plain" class="kod">
 a = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 1 2 5 4","out":"3"},{"in":"1 2 3 4","out":"0"},{"in":"5 4 3 2 1","out":"10"},{"in":"2 2 1","out":"2","nom":"teng elementlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 1 2 5 4","out":"3"},{"in":"1 2 3 4","out":"0"},{"in":"5 4 3 2 1","out":"10"},{"in":"2 2 1","out":"2","nom":"equal elements"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(int, input().split()))
 def sanash(A):
@@ -1540,7 +1540,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

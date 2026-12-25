@@ -663,11 +663,11 @@ code{color:var(--accent)}
    {"t":"String","d":"An ordered sequence of characters: <code>\"kitob\"</code>. Each character has its own <b>index</b> (starting from 0)."},
    {"t":"Character and code point","d":"The number of each character in the Unicode table. <code>ord(\"a\")</code> → 97, <code>ord(\"‘\")</code> → 8216 (U+2018)."},
    {"t":"Normalisation","d":"Bringing text to a single form: lower-casing letters, replacing apostrophe variants with one character, removing extra spaces."},
-   {"t":"Tokenizatsiya (tokenization)","d":"Splitting text into meaningful pieces — <b>tokens</b> (word, number, punctuation mark). The first step of text analysis."},
+   {"t":"Tokenization","d":"Splitting text into meaningful pieces — <b>tokens</b> (word, number, punctuation mark). The first step of text analysis."},
    {"t":"Text and pattern","d":"In a search problem: the large string of length <i>n</i> is the text T, and the string of length <i>m</i> to be found is the pattern P."},
    {"t":"Naive algorithm (brute force)","d":"Put the pattern at every position of the text and compare character by character. O(n·m) in the worst case."},
    {"t":"Prefix function (π)","d":"The table for KMP: π[i] is the length of the longest proper string that is <b>both a prefix and a suffix</b> of the 0..i part of the pattern."},
-   {"t":"KMP algoritmi","d":"Knuth–Morris–Pratt (1977). On a mismatch it does not go back in the text — it shifts the pattern “smartly” using the π table. Complexity O(n + m)."},
+   {"t":"KMP algorithm","d":"Knuth–Morris–Pratt (1977). On a mismatch it does not go back in the text — it shifts the pattern “smartly” using the π table. Complexity O(n + m)."},
    {"t":"Boyer–Moore–Horspool","d":"Compares the pattern from right to left; on a mismatch it shifts the pattern several positions at once using the “bad character” table. Very fast in practice."},
    {"t":"Rabin–Karp","d":"Compares the <b>hashes</b> of the pattern and text fragments, checking characters only when the hashes match. Convenient for searching many patterns at once."}
   ]
@@ -758,8 +758,8 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
         <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">RAW TEXT</text><text x="65" y="76" fill="#80808F" font-size="10">"O'zbek  tili!"</text>
         <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">CLEANING</text><text x="205" y="76" fill="#80808F" font-size="10">characters, whitespace</text>
-        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
-        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
+        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALIZATION</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
+        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENIZATION</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
         <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">ANALYSIS</text><text x="640" y="76" fill="#80808F" font-size="10">search, counting</text>
         <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
         <text x="350" y="118" fill="#80808F" font-size="11">each stage is a linear O(n) pass</text>
@@ -771,13 +771,13 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
   <h3>Basic string operations in Python and their cost</h3>
   <div class="table-wrap"><div class="cap">Table 13.2. String operations and time complexity (n is the string length)</div>
   <table><thead><tr><th>Operation</th><th>Example</th><th>Result</th><th>Complexity</th></tr></thead><tbody>
-    <tr><td>length</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>O ((1))</td></tr>
-    <tr><td>index</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>O ((1))</td></tr>
-    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k) — k characters are copied</td></tr>
-    <tr><td>lowercase</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>O (n)</td></tr>
-    <tr><td>splitting</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>O (n)</td></tr>
+    <tr><td>length</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>O(1)</td></tr>
+    <tr><td>index</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>O(1)</td></tr>
+    <tr><td>slice</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k) — k characters are copied</td></tr>
+    <tr><td>lowercase</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>O(n)</td></tr>
+    <tr><td>splitting</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>O(n)</td></tr>
     <tr><td>joining</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O(total length)</td></tr>
-    <tr><td>replacing</td><td><code>s.replace("'", "‘")</code></td><td>newline</td><td>O (n)</td></tr>
+    <tr><td>replacing</td><td><code>s.replace("'", "‘")</code></td><td>newline</td><td>O(n)</td></tr>
     <tr><td>searching</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>index / True</td><td>O(n·m) in the worst case*</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Note: strings are immutable</span><p>In Python a string is <b>immutable</b>: <code>s[0] = "K"</code> raises an error. Every <code>s = s + b</code> operation creates a <b>new string</b> and copies the old one in full. Appending n times inside a loop can lead to O(n²). The right way is to collect the pieces in a list and call <code>"".join(royxat)</code> once at the end (that is exactly what we did in the normalizer above).</p></div>
@@ -861,8 +861,8 @@ print("Indeksdagi so‘zlar soni:", len(indeks))
   </tbody></table></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
   [{"t":"Overlapping occurrences","task":"<p>Type in the lab below: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"What will be output?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"“ana” occurs at positions 0 and 2, but the occurrences overlap. <code>count</code> continues the search after the found piece, so it counts only 1.","more":"To find all (overlapping) occurrences you need a pattern-search algorithm — the next topic."},
-   {"t":"find and start","task":"<p>Write: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"The search starts from index 1, so the “kitob” at position 0 is skipped. The next one is at index 9."},
-   {"t":"Upper and lower case","task":"<p>Type: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","Error"],"a":1},"result":"<code>-1</code>","why":"Search is case-sensitive. First apply <code>lower()</code> to both."}]
+   {"t":"find and start","task":"<p>Write: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Result?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"The search starts from index 1, so the “kitob” at position 0 is skipped. The next one is at index 9."},
+   {"t":"Upper and lower case","task":"<p>Type: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Result?","o":["0","-1","True","Error"],"a":1},"result":"<code>-1</code>","why":"Search is case-sensitive. First apply <code>lower()</code> to both."}]
   </script></div>
   <div class="w-py" id="py-5" data-title="Lab" data-rows="5" data-desc="Run the experiments above right here.">
   <script type="text/plain" class="kod">
@@ -908,7 +908,7 @@ print(naiv("banan, ananas", "ana"))
   <div class="table-wrap"><div class="cap">Table 13.4. The π table for the pattern «ananas»</div>
   <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
     <tr><td>P[i]</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
-    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>and</b>and n<b>and</b></td><td><b>second</b><b>second</b></td><td><b>mother</b>and n<b>and</b>…</td><td>ananas</td></tr>
+    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>a</b>n<b>a</b></td><td><b>an</b><b>an</b></td><td><b>ana</b>n<b>a</b>…</td><td>ananas</td></tr>
     <tr><td>π[i]</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
   </tbody></table></div>
   <p>For example, π[4] = 3: in the string «anana», «ana» stands both at the beginning and at the end. If «anana» has matched in the text and the 6th character turns out to be some other letter instead of «s», we shift the pattern so that the prefix «ana» lands on the last «ana» of the text — and continue comparing <b>from that same place in the text</b>. The text pointer never moves back, so the complexity is <b>O(n + m)</b>.</p>
@@ -994,7 +994,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
     <div class="m13-msg">Ready. Press the ▶ Step button.</div>
     <div class="row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
       <button class="btn sm primary m13-step" type="button">▶ Step</button>
-      <button class="btn sm m13-auto" type="button">⏩ Avto</button>
+      <button class="btn sm m13-auto" type="button">⏩ Auto</button>
       <button class="btn sm m13-end" type="button">⏭ To the end</button>
       <button class="btn sm m13-reset" type="button">⟲ Again</button>
       <button class="btn sm m13-racebtn" type="button">🏁 Race</button>
@@ -1046,11 +1046,11 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
       w.querySelector('.m13-cmp').textContent='CMP '+pad(cmp,3);
       w.querySelector('.m13-sh').textContent='SHIFT '+pad(shifts,2);
       w.querySelector('.m13-fd').textContent='FOUND '+(found.length?found.join(','):'-');
-      if(k>0){ if(cur.f) msg.textContent='🎯 Topildi! Pozitsiya '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'” and P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'mismatch ✕'); }
+      if(k>0){ if(cur.f) msg.textContent='🎯 Found! Position '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'” and P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'mismatch ✕'); }
       if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' comparison(s), positions found: '+(found.length?found.join(', '):'no')+'.';
     }
     function step(){ if(k<steps.length){ k++; draw(); } else stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Auto'; } }
     w.querySelector('.m13-step').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.m13-auto').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pause'; timer=setInterval(step,380); });
     w.querySelector('.m13-end').addEventListener('click',function(){ stop(); k=steps.length; draw(); });
@@ -1071,7 +1071,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
 
   <div class="table-wrap"><div class="cap">Table 13.6. Comparison of pattern search algorithms</div>
   <table><thead><tr><th>Algorithm</th><th>Preprocessing</th><th>Search (worst case)</th><th>Search (typical)</th><th>When to choose it</th></tr></thead><tbody>
-    <tr><td>Naive</td><td>no</td><td>O(n·m)</td><td>≈ O (n)</td><td>short text and pattern, code needed quickly</td></tr>
+    <tr><td>Naive</td><td>no</td><td>O(n·m)</td><td>≈ O(n)</td><td>short text and pattern, code needed quickly</td></tr>
     <tr><td>KMP</td><td>O(m) — π table</td><td>O(n + m)</td><td>O(n + m)</td><td>guaranteed speed, stream text, repetitive patterns</td></tr>
     <tr><td>Boyer–Moore–Horspool</td><td>O(m + |Σ|) — shift table</td><td>O(n·m)</td><td>≈ O(n/m)</td><td>long pattern, large alphabet (natural language)</td></tr>
     <tr><td>Rabin–Karp</td><td>O(m) — hash</td><td>O(n·m)</td><td>O(n + m)</td><td>many patterns at once, plagiarism detection</td></tr>
@@ -1087,7 +1087,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
     <div><span class="e">🚫</span><b>Moderation</b>Chat bots search messages for words from a list of insults.</div>
   </div>
   <div class="w-match" data-title="The algorithm and its idea"><script type="application/json">
-  [["Naiv","comparing the pattern left to right at every position and shifting by 1"],["KMP","not going back in the text, using the prefix function"],["Horspool","comparing from the right and jumping according to the last character"],["Rabin–Karp","comparing rolling hashes"],["Inverted index","building a list of documents for every word in advance"]]
+  [["Naive","comparing the pattern left to right at every position and shifting by 1"],["KMP","not going back in the text, using the prefix function"],["Horspool","comparing from the right and jumping according to the last character"],["Rabin–Karp","comparing rolling hashes"],["Inverted index","building a list of documents for every word in advance"]]
   </script></div>
 </section>
 
@@ -1111,7 +1111,7 @@ for s in range(len(T) - len(P)):
         topildi.append(s)
 print(*topildi if topildi else "yo‘q")
   </script>
-  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"ustma-ust"},{"in":"olma\nma","out":"2","nom":"oxirgi pozitsiya"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"overlapping"},{"in":"olma\nma","out":"2","nom":"last position"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
   <script type="text/plain" class="yechim">
 T = input()
 P = input()
@@ -1198,7 +1198,7 @@ print(*pi)
    {"s":"The Horspool algorithm compares the pattern from left to right.","a":false,"e":"It compares from right to left and jumps according to the last character."},
    {"s":"For the pattern “dada”, π = [0, 0, 1, 2].","a":true,"e":"“d”→0, “da”→0, “dad”→1 (“d”), “dada”→2 (“da”)."},
    {"s":"In Rabin–Karp, if the hashes are equal, the pattern has certainly been found.","a":false,"e":"A collision is possible — so the characters are checked as well."},
-   {"s":"The worst-case complexity of the naive algorithm is O(n·m).","a":true,"e":"Masalan, T = «aaa…ab», P = «aa…ab»."}]
+   {"s":"The worst-case complexity of the naive algorithm is O(n·m).","a":true,"e":"For example, T = «aaa…ab», P = «aa…ab»."}]
   </script></div>
 </section>
 
@@ -1206,15 +1206,15 @@ print(*pi)
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
   [{"q":"What does <code>len(\"g‘isht\")</code> equal?","o":["6","5","4","7"],"a":0,"e":"g, ‘, i, s, h, t — 6 characters (but 4 letters: g‘, i, sh, t)."},
-   {"q":"What is usually done before tokenisation in a text processing pipeline?","o":["Cleaning and normalisation","Sorting","Tarjima","Xeshlash"],"a":0,"e":"First the text is brought to a single form, then split into tokens."},
-   {"q":"<code>\"kitobxon kitob\".count(\"kitob\")</code> natijasi?","o":["2","1","0","3"],"a":0,"e":"As a substring it occurs 2 times (also inside kitobxon)."},
+   {"q":"What is usually done before tokenisation in a text processing pipeline?","o":["Cleaning and normalisation","Sorting","Translation","Hashing"],"a":0,"e":"First the text is brought to a single form, then split into tokens."},
+   {"q":"What is the result of <code>\"kitobxon kitob\".count(\"kitob\")</code>?","o":["2","1","0","3"],"a":0,"e":"As a substring it occurs 2 times (also inside kitobxon)."},
    {"q":"The worst-case complexity of the naive pattern search algorithm:","o":["O(n·m)","O(n + m)","O(log n)","O(n/m)"],"a":0,"e":"Up to m comparisons at each of the n − m + 1 positions."},
    {"q":"The prefix function for “abab”:","o":["0 0 1 2","0 1 2 3","0 0 0 1","0 1 0 1"],"a":0,"e":"“aba” → “a”, “abab” → “ab”."},
-   {"q":"What is the main advantage of the KMP algorithm?","o":["Matnda orqaga qaytmaydi, O(n + m) kafolatlangan","It uses no memory at all","It compares the pattern from the right","It searches for many patterns at once"],"a":0,"e":"Thanks to the π table, each text character is examined an amortised O(1) times."},
+   {"q":"What is the main advantage of the KMP algorithm?","o":["Never moves back in the text, O(n + m) is guaranteed","It uses no memory at all","It compares the pattern from the right","It searches for many patterns at once"],"a":0,"e":"Thanks to the π table, each text character is examined an amortised O(1) times."},
    {"q":"In the Horspool shift table, what is the shift for a character that does not occur in the pattern?","o":["m (pattern length)","1","0","m − 1"],"a":0,"e":"No match is possible with such a character — the whole pattern can be skipped past it."},
    {"q":"Which idea is most convenient for searching a text for 10 000 phrases at once?","o":["Rabin–Karp (a set of hashes)","The naive algorithm 10 000 times","Bubble sort","Binary search"],"a":0,"e":"The hash of each window is looked up in the set of pattern hashes in O(1)."},
    {"q":"What is an inverted index?","o":["For every word, a list of the documents in which it occurs","Reading a text backwards","The π table of a pattern","Sorting a string in reverse order"],"a":0,"e":"Search engines find the answer to a query in the index instantly."},
-   {"q":"Why is <code>s = s + b</code> inside a loop slow?","o":["A string is immutable — a new string is copied every time","Python cannot concatenate","String length is limited to 255","Unicode characters cannot be added"],"a":0,"e":"Jami O(n²) nusxalash; <code>\"\".join()</code> — O(n)."}]
+   {"q":"Why is <code>s = s + b</code> inside a loop slow?","o":["A string is immutable — a new string is copied every time","Python cannot concatenate","String length is limited to 255","Unicode characters cannot be added"],"a":0,"e":"O(n²) copying in total; <code>\"\".join()</code> is O(n)."}]
   </script></div>
 </section>
 
@@ -1474,7 +1474,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

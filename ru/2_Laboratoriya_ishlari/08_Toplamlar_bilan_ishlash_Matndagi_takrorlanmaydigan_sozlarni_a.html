@@ -660,13 +660,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Множество (set)","d":"Неупорядоченная совокупность неповторяющихся элементов. В Python: <code>{\"olma\", \"nok\"}</code> или <code>set(ro‘yxat)</code>."},
-   {"t":"Birlashma (union, A | B)","d":"Элементы, входящие в A или в B (или в оба). По-русски — объединение."},
-   {"t":"Kesishma (intersection, A &amp; B)","d":"Элементы, входящие и в A, и в B, — «общие»."},
-   {"t":"Ayirma (difference, A − B)","d":"Элементы, которые есть в A, но нет в B."},
-   {"t":"Simmetrik ayirma (A ^ B)","d":"Элементы, входящие только в одно из них: (A − B) ∪ (B − A)."},
+   {"t":"Объединение (union, A | B)","d":"Элементы, входящие в A или в B (или в оба). По-русски — объединение."},
+   {"t":"Пересечение (intersection, A &amp; B)","d":"Элементы, входящие и в A, и в B, — «общие»."},
+   {"t":"Разность (difference, A − B)","d":"Элементы, которые есть в A, но нет в B."},
+   {"t":"Симметрическая разность (A ^ B)","d":"Элементы, входящие только в одно из них: (A − B) ∪ (B − A)."},
    {"t":"Токен (словоформа)","d":"Каждое вхождение слова в тексте. «non va non» — 3 токена, но 2 разных слова (type)."},
    {"t":"Гапакс (hapax legomenon)","d":"Слово, встретившееся в тексте (корпусе) только раз. Обычно большую часть разных слов текста составляют гапаксы."},
-   {"t":"Jakkar koeffitsiyenti","d":"Сходство двух множеств: |A ∩ B| / |A ∪ B|. 0 — совсем не похожи, 1 — одинаковы."}
+   {"t":"Коэффициент Жаккара","d":"Сходство двух множеств: |A ∩ B| / |A ∪ B|. 0 — совсем не похожи, 1 — одинаковы."}
   ]
   </script></div>
 </section>
@@ -689,10 +689,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Только «неизменяемые» элементы</span><p>Элемент множества должен быть хешируемым (hashable): число, строка, кортеж (tuple) — можно; список, словарь, другой set — нельзя (<code>TypeError: unhashable type: 'list'</code>). Если нужно множество множеств — <code>frozenset</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>len({\"a\", \"b\", \"a\"})</code> natijasi 3 ga teng.","a":false,"e":"Повтор удаляется: {\"a\", \"b\"} → 2."},
+  [{"s":"Результат <code>len({\"a\", \"b\", \"a\"})</code> равен 3.","a":false,"e":"Повтор удаляется: {\"a\", \"b\"} → 2."},
    {"s":"<code>x = {}</code> создаёт пустое множество.","a":false,"e":"Это пустой словарь (dict). Пустое множество — <code>set()</code>."},
    {"s":"К элементам множества нельзя обращаться по индексу: <code>A[0]</code> — ошибка.","a":true,"e":"Множество неупорядочено — понятия «первый элемент» нет."},
-   {"s":"<code>A ^ B</code> — элементы, входящие только в одно из A и B.","a":true,"e":"Simmetrik ayirma: (A − B) ∪ (B − A)."}]
+   {"s":"<code>A ^ B</code> — элементы, входящие только в одно из A и B.","a":true,"e":"Симметрическая разность: (A − B) ∪ (B − A)."}]
   </script></div>
 </section>
 
@@ -748,7 +748,7 @@ code{color:var(--accent)}
     <svg viewBox="0 0 640 300" aria-label="Диаграмма Венна"></svg>
     <div class="a08-ops">
       <button class="btn sm" type="button" data-op="u">A | B</button>
-      <button class="btn sm" type="button" data-op="i">А . В &amp; Б . В</button>
+      <button class="btn sm" type="button" data-op="i">A &amp; B</button>
       <button class="btn sm" type="button" data-op="d">A − B</button>
       <button class="btn sm" type="button" data-op="e">B − A</button>
       <button class="btn sm" type="button" data-op="s">A ^ B</button>
@@ -779,7 +779,7 @@ code{color:var(--accent)}
       var lb=mk('text',{x:505,y:30,fill:'#FF77A8','font-size':14,'font-family':'Press Start 2P, monospace'}); lb.textContent='B'; g.appendChild(lb);
       txt(g,180,95,onlyA,'#FFF1E8'); txt(g,320,95,both,on[1]?'#000':'#FFEC27'); txt(g,460,95,onlyB,'#FFF1E8');
       var res=[]; if(on[0]) res=res.concat(onlyA); if(on[1]) res=res.concat(both); if(on[2]) res=res.concat(onlyB); res.sort();
-      var nm={u:'A | B  (birlashma)',i:'A & B  (kesishma)',d:'A - B  (ayirma)',e:'B - A  (ayirma)',s:'A ^ B  (simmetrik ayirma)'}[op];
+      var nm={u:'A | B  (birlashma)',i:'A & B  (пересечение)',d:'A - B  (разность)',e:'B - A  (разность)',s:'A ^ B  (симметрическая разность)'}[op];
       w.querySelector('.a08-out').textContent='>>> '+nm+'\n'+(res.length?'{'+res.map(function(x){return '"'+x+'"';}).join(', ')+'}':'set()')+'\nlen = '+res.length+'   |A| = '+A.length+', |B| = '+B.length+', Jakkar = |A∩B| / |A∪B| = '+(A.length+onlyB.length?(both.length/(A.length+onlyB.length)).toFixed(2):'0');
       Array.prototype.forEach.call(w.querySelectorAll('.a08-ops button'),function(b){b.classList.toggle('on',b.dataset.op===op);});
     }
@@ -834,7 +834,7 @@ print(f"set : {b} ta topildi, {(t2 - t1) * 1000:.3f} ms")
   [{"t":"Множество из строки","task":"<pre class=\"code\">print(len(set(\"kitobxon\")))</pre>","predict":{"q":"Что выведет?","o":["8","7","6","1"],"a":1},"result":"<code>7</code>","why":"set(satr) — множество <b>букв</b> строки: k, i, t, o, b, x, n. «o» встречается дважды, но считается один раз.","more":"Если нужно множество слов — сначала <code>split()</code>: <code>set(matn.split())</code>."},
    {"t":"add и update","task":"<pre class=\"code\">A = {\"a\"}\nA.add(\"non\")\nA.update(\"osh\")\nprint(len(A))</pre>","predict":{"q":"len(A) = ?","o":["3","5","4","Ошибка"],"a":1},"result":"<code>5</code> — {\"a\", \"non\", \"o\", \"s\", \"h\"}","why":"<code>update</code> добавляет <b>каждый элемент</b> итерируемого объекта; строка — это последовательность букв.","more":"Чтобы добавить слово целиком: <code>A.add(\"osh\")</code> или <code>A.update([\"osh\"])</code>."},
    {"t":"remove и discard","task":"<pre class=\"code\">A = {\"olma\", \"nok\"}\nA.discard(\"uzum\")\nA.remove(\"uzum\")\nprint(A)</pre>","predict":{"q":"Что произойдёт?","o":["{'olma', 'nok'}","Ошибка в первой строке","KeyError во второй строке","Ничего не выводится"],"a":2},"result":"<b>KeyError</b>: 'uzum' — в строке с <code>remove</code>","why":"<code>discard</code> молчит, если элемента нет, а <code>remove</code> выдаёт ошибку.","more":"Если не уверены, что элемент есть, — discard."},
-   {"t":"Список — элемент множества?","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"Natija?","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","Пустое множество"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Список изменяемый — его нельзя хешировать.","more":"Используйте кортеж: <code>A.add((\"men\", \"sen\"))</code> — так хранят пары слов (биграммы)."}]
+   {"t":"Список — элемент множества?","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"Результат?","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","Пустое множество"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Список изменяемый — его нельзя хешировать.","more":"Используйте кортеж: <code>A.add((\"men\", \"sen\"))</code> — так хранят пары слов (биграммы)."}]
   </script></div>
   <div class="w-py" id="py-3" data-title="Редактор лабораторной" data-desc="Проверяйте пробные решения здесь." data-rows="6">
   <script type="text/plain" class="kod">
@@ -1015,8 +1015,8 @@ print(set(sozlar))                   # tartib kafolatlanmaydi!
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Текст и множества"><script type="application/json">
-  [{"t":"Регистр букв","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","3","2","Ошибка"],"a":1},"result":"<code>3</code>","why":"Строки чувствительны к регистру: «Bahor», «bahor», «BAHOR» — три разных элемента.","more":"Решение: <code>set(x.lower() for x in s)</code> → 1."},
-   {"t":"Знак препинания","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() делит только по пробелам; запятая и точка остаются прилипшими к слову.","more":"Сначала уберите знаки препинания — именно для этого нужна функция-токенизатор."},
+  [{"t":"Регистр букв","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Результат?","o":["1","3","2","Ошибка"],"a":1},"result":"<code>3</code>","why":"Строки чувствительны к регистру: «Bahor», «bahor», «BAHOR» — три разных элемента.","more":"Решение: <code>set(x.lower() for x in s)</code> → 1."},
+   {"t":"Знак препинания","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Результат?","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() делит только по пробелам; запятая и точка остаются прилипшими к слову.","more":"Сначала уберите знаки препинания — именно для этого нужна функция-токенизатор."},
    {"t":"Гапаксы через count","task":"<pre class=\"code\">s = \"a b a c\".split()\nprint([x for x in set(s) if s.count(x) == 1])</pre>","predict":{"q":"Какие слова выведутся (независимо от порядка)?","o":["b и c","a","a, b, c","пустой список"],"a":0},"result":"<code>['b', 'c']</code> (порядок может быть другим)","why":"Верно, но <code>count</code> каждый раз просматривает весь список: разные слова × токены ≈ O(n²).","more":"На большом тексте метод двух множеств или <code>collections.Counter</code> намного быстрее."}]
   </script></div>
 
@@ -1079,7 +1079,7 @@ def sozlarga_ajrat(matn):
 
 sozlar = sozlarga_ajrat(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a ham takrorlanadi, lekin keyinroq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a тоже повторяется, но позже"}]</script>
   <script type="text/plain" class="yechim">
 def sozlarga_ajrat(matn):
     for b in ".,!?;:«»\"()—":
@@ -1180,7 +1180,7 @@ m1 = input()
 m2 = input()
 # A va B to‘plamlarini quring, stop-so‘zlarni olib tashlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"faqat stop-so‘zlar"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"только стоп-слова"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
     <script type="text/plain" class="yechim">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi"}
 
@@ -1209,7 +1209,7 @@ print(f"Jakkar: {j:.2f}")
    {"q":"Самый правильный способ найти число разных слов в тексте?","o":["<code>len(set(matn.lower().split()))</code>","<code>len(matn.split())</code>","<code>len(set(matn))</code>","<code>matn.count(\" \") + 1</code>"],"a":0,"e":"Нижний регистр + разбиение на слова + множество. (Знаки препинания тоже нужно убрать.)"},
    {"q":"Что такое гапакс?","o":["Слово, встречающееся в тексте один раз","Самое частое слово","Стоп-слово","Слово, встречающееся два раза"],"a":0,"e":"Hapax legomenon — «сказанное один раз»."},
    {"q":"Какое выражение удаляет повторы, сохраняя порядок слов?","o":["<code>list(dict.fromkeys(sozlar))</code>","<code>list(set(sozlar))</code>","<code>sorted(set(sozlar))</code>","<code>sozlar.sort()</code>"],"a":0,"e":"Ключи словаря сохраняют порядок вставки; set порядок не гарантирует, а sorted переводит в алфавитный."},
-   {"q":"A = {a, b, c}, B = {b, c, d, e}. Jakkar koeffitsiyenti?","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
+   {"q":"A = {a, b, c}, B = {b, c, d, e}. Коэффициент Жаккара?","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
   </script></div>
 </section>
 
@@ -1457,7 +1457,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

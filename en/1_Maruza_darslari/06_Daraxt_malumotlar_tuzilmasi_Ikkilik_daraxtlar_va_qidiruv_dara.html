@@ -662,7 +662,7 @@ code{color:var(--accent)}
   [
    {"t":"Tree","d":"A hierarchical structure of nodes and the edges connecting them that forms no cycles. It has one root."},
    {"t":"Root","d":"The single topmost node of a tree, which has no parent."},
-   {"t":"Barg (leaf)","d":"A node with no children — the “last” nodes of a tree."},
+   {"t":"Leaf","d":"A node with no children — the “last” nodes of a tree."},
    {"t":"Parent and child","d":"Of two nodes joined by an edge, the upper is the parent and the lower the child. Children of one parent are siblings."},
    {"t":"Depth","d":"The number of edges from the root to the node. The depth of the root is 0."},
    {"t":"Height","d":"The number of edges from a node to its farthest leaf. The height of a tree is the height of its root."},
@@ -715,9 +715,9 @@ code{color:var(--accent)}
     </svg>
     <div class="m06-info">
       <div><b>NODE</b><span class="m06-i1">— click a node —</span></div>
-      <div><b>OTASI</b><span class="m06-i2">—</span></div>
-      <div><b>BOLALARI</b><span class="m06-i3">—</span></div>
-      <div><b>CHUQURLIK</b><span class="m06-i4">—</span></div>
+      <div><b>PARENT</b><span class="m06-i2">—</span></div>
+      <div><b>CHILDREN</b><span class="m06-i3">—</span></div>
+      <div><b>DEPTH</b><span class="m06-i4">—</span></div>
       <div><b>HEIGHT</b><span class="m06-i5">—</span></div>
       <div><b>TYPE</b><span class="m06-i6">—</span></div>
     </div>
@@ -825,7 +825,7 @@ print("Balandlik:", balandlik(soz))
   <div class="table-wrap"><div class="cap">Table 6.2. Ways of traversing a binary tree</div>
   <table><thead><tr><th>Method</th><th>Procedure</th><th>When do you need it?</th></tr></thead><tbody>
     <tr><td>Forward (preorder)</td><td>A → L → R</td><td>copying a tree, printing a hierarchy (a table of contents)</td></tr>
-    <tr><td>Simmetrik (inorder)</td><td>L → A → R</td><td>getting the keys of a BST in <b>sorted</b> order</td></tr>
+    <tr><td>Inorder</td><td>L → A → R</td><td>getting the keys of a BST in <b>sorted</b> order</td></tr>
     <tr><td>Reverse (postorder)</td><td>L → R → A</td><td>deleting a tree, evaluating an expression (operands first, then the operation)</td></tr>
     <tr><td>Level by level (level-order)</td><td>by level, from left to right</td><td>finding the nodes closest to the root; done with a <b>queue</b> (Lecture 5!)</td></tr>
   </tbody></table></div>
@@ -988,20 +988,20 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
       if(op==='lvl'){ if(root){ var q=[root]; while(q.length){ var x=q.shift(); r.push(x); if(x.l) q.push(x.l); if(x.r) q.push(x.r);} } }
       else (function go(t){ if(!t) return; if(op==='pre') r.push(t); go(t.l); if(op==='in') r.push(t); go(t.r); if(op==='post') r.push(t); })(root);
       return r; }
-    var NOM={pre:'Preorder (A L R)',in:'Simmetrik (L A R)',post:'Postorder (L R A)',lvl:'Level order (with a queue)'};
+    var NOM={pre:'Preorder (A L R)',in:'Inorder (L A R)',post:'Postorder (L R A)',lvl:'Level order (with a queue)'};
     w.addEventListener('click',function(e){
       var b=e.target.closest('button[data-op]'); if(!b||busy) return;
       var op=b.getAttribute('data-op'), k=(w.querySelector('.m06b-w').value||'').trim().toLowerCase().slice(0,12);
       if(op==='demo'||op==='sorted'){ root=null; var arr=op==='demo'?DEMO.slice():DEMO.slice().sort(); arr.slice(0,op==='sorted'?8:12).forEach(function(x){ ins(x); }); draw(); seq.textContent='';
-        log.textContent=op==='demo'?'12 words were added in random order. Height '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'8 words were added in alphabetical order: each new word is greater than the previous one → always RIGHT. The tree has turned into a “chain”! Height '+h(root)+' = n − 1. Now searching is O(n), as in a list. The solution is self-balancing trees (AVL, red-black).'; return; }
+        log.textContent=op==='demo'?'12 words were added in random order. Height '+h(root)+' — close to log₂(13) ≈ 3.7: the tree is “bushy”, so the search is fast.':'8 words were added in alphabetical order: each new word is greater than the previous one → always RIGHT. The tree has turned into a “chain”! Height '+h(root)+' = n − 1. Now searching is O(n), as in a list. The solution is self-balancing trees (AVL, red-black).'; return; }
       if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Tree cleared.'; return; }
-      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='The tree is empty.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Note: the inorder traversal gave the words in ALPHABETICAL order — a result of the BST property!':'Traversal finished: '+r.length+' node(s).'; }); return; }
+      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='The tree is empty.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-node “'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Note: the inorder traversal gave the words in ALPHABETICAL order — a result of the BST property!':'Traversal finished: '+r.length+' node(s).'; }); return; }
       if(!k){ log.textContent='Type a word first.'; return; }
       if(op==='ins'){ if(cnt(root)>=15){ log.textContent='The screen limit is 15 nodes. Delete or clear first.'; return; }
         var f=find(k); var p=f.p; w.querySelector('.m06b-c').textContent=p.length;
         anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'”’s '+(k<p[p.length-1].k?'CHAP':'RIGHT')+' (as its child)':'as the ROOT')+' added ('+p.length+' comparison(s)). A new node is always a leaf.':'«'+k+'” was already in the tree — it is not added again.'; });
       } else if(op==='find'){ var f2=find(k); w.querySelector('.m06b-c').textContent=f2.p.length;
-        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' comparison(s), depth '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'” not found: '+f2.p.length+' comparison(s) later we reached an empty spot (None).'; } });
+        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'” found: '+f2.p.length+' comparison(s), depth '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'” not found: '+f2.p.length+' comparison(s) later we reached an empty spot (None).'; } });
       } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'” is not in the tree — it cannot be deleted.'; return; }
         anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'” has been deleted. '+delInfo; });
       }
@@ -1013,10 +1013,10 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
 
   <div class="table-wrap"><div class="cap">Table 6.3. Complexity of BST operations</div>
   <table><thead><tr><th>Operation</th><th>Balanced (h ≈ log n)</th><th>Worst (a chain, h = n − 1)</th><th>Compare with a sorted list</th></tr></thead><tbody>
-    <tr><td>Searching</td><td>O(log n)</td><td>O (n)</td><td>O(log n) — binary search</td></tr>
-    <tr><td>Adding</td><td>O(log n)</td><td>O (n)</td><td>O(n) — shifting needed</td></tr>
-    <tr><td>Turn off</td><td>O(log n)</td><td>O (n)</td><td>O(n) — shifting needed</td></tr>
-    <tr><td>Sorted output</td><td>O(n) — inorder traversal</td><td>O (n)</td><td>O (n)</td></tr>
+    <tr><td>Searching</td><td>O(log n)</td><td>O(n)</td><td>O(log n) — binary search</td></tr>
+    <tr><td>Adding</td><td>O(log n)</td><td>O(n)</td><td>O(n) — shifting needed</td></tr>
+    <tr><td>Turn off</td><td>O(log n)</td><td>O(n)</td><td>O(n) — shifting needed</td></tr>
+    <tr><td>Sorted output</td><td>O(n) — inorder traversal</td><td>O(n)</td><td>O(n)</td></tr>
   </tbody></table></div>
 
   <p>Now let's write it all in Python. In the code <code>qosh</code> and <code>ochir</code> are recursive, while <code>izla</code> is written with a loop — compare the two styles:</p>
@@ -1126,7 +1126,7 @@ for s in input().split():
     ildiz = qosh(ildiz, s)
 print("Topildi" if izla(ildiz, input()) else "Topilmadi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"yo‘q so‘z"},{"in":"olma\nolma","out":"Topildi","nom":"yagona tugun"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"missing word"},{"in":"olma\nolma","out":"Topildi","nom":"a single node"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1254,7 +1254,7 @@ for s in input().split():
     ildiz = qosh(ildiz, s)
 k = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"ildizda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"at the root"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1307,7 +1307,7 @@ ildiz = None
 for s in input().split():
     ildiz = qosh(ildiz, s)
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"zanjir"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"bitta tugun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"chain"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"one node"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1344,14 +1344,14 @@ print("Barglar:", barglar(ildiz))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
-  [{"q":"What is the only node without a parent in a tree called?","o":["Root","Barg","Internal node","Subtree"],"a":0,"e":"Root."},
+  [{"q":"What is the only node without a parent in a tree called?","o":["Root","Leaf","Internal node","Subtree"],"a":0,"e":"Root."},
    {"q":"How many edges does a tree with 15 nodes have?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
-   {"q":"At most how many children can each node of a binary tree have?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Left and right — at most two."},
-   {"q":"Which traversal gets the keys of a BST in sorted order?","o":["Simmetrik (inorder)","Forward (preorder)","Reverse (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: first the smaller ones, then the node, then the larger ones."},
+   {"q":"At most how many children can each node of a binary tree have?","o":["2","1","3","Unlimited"],"a":0,"e":"Left and right — at most two."},
+   {"q":"Which traversal gets the keys of a BST in sorted order?","o":["Inorder","Forward (preorder)","Reverse (postorder)","Level by level"],"a":0,"e":"L → A → R: first the smaller ones, then the node, then the larger ones."},
    {"q":"What does a postorder traversal of an expression tree give?","o":["Reverse Polish notation (2 3 + 4 *)","Ordinary notation ((2 + 3) * 4)","Only the numbers","Only the operations"],"a":0,"e":"First the operands, then the operator — postfix notation."},
    {"q":"“m”, “c”, “x”, “a” were added to an empty BST. Whose child is “a”?","o":["left child of “c”","left child of “m”","left child of “x”","right child of “c”"],"a":0,"e":"a &lt; m → left (c); a &lt; c → left — empty."},
    {"q":"When a node with two children is deleted from a BST, what usually takes its place?","o":["The smallest key in the right subtree","Root","Always the left child","The deepest leaf"],"a":0,"e":"The inorder successor — the minimum of the right subtree (or the maximum of the left)."},
-   {"q":"If 1000 sorted words are added to a BST one after another, what will the height be?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
+   {"q":"If 1000 sorted words are added to a BST one after another, what will the height be?","o":["999","≈ 10","500","1"],"a":0,"e":"Chain: h = n − 1."},
    {"q":"The complexity of search in a balanced BST?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Height ≈ log₂n, one comparison per level."},
    {"q":"In a complete binary tree stored in an array, at which index is the left child of the node with index 3?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
   </script></div>
@@ -1614,7 +1614,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

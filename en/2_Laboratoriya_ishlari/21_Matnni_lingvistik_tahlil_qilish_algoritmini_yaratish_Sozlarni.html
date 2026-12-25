@@ -665,7 +665,7 @@ code{color:var(--accent)}
    {"t":"Lexical diversity (TTR)","d":"Type-Token Ratio = unique word forms / total tokens. Close to 1 — words are rarely repeated."},
    {"t":"Agglutinative language","d":"A language where words are formed by adding suffixes to a stem one after another: Uzbek, Turkish, Kazakh, Finnish, Korean."},
    {"t":"Stem/root","d":"The main part of a word without suffixes: kitob-lar-imiz-da → <b>kitob</b>."},
-   {"t":"Morfema / affiks","d":"The smallest meaningful part. Plural (-lar), possessive (-im, -ing, -i…), case (-ning, -ni, -ga, -da, -dan) suffixes."},
+   {"t":"Morpheme / affix","d":"The smallest meaningful part. Plural (-lar), possessive (-im, -ing, -i…), case (-ning, -ni, -ga, -da, -dan) suffixes."},
    {"t":"Stemming and lemmatisation","d":"Stemming is “cutting off” suffixes by rules. Lemmatisation finds the dictionary form with a dictionary (more accurate)."},
    {"t":"Alphabetical order (collation)","d":"The rule for comparing strings in a language-specific order. In Uzbek o‘, g‘, sh, ch are separate letters and come after z."}
   ]
@@ -712,15 +712,15 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Table 21.1. Suffixes our analyzer recognizes (on nouns)</div>
   <table><thead><tr><th>Group</th><th>Extra</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
     <tr><td>Plural</td><td>-lar</td><td>plural</td><td>kitob<b>lar</b></td></tr>
-    <tr><td rowspan="5">Possessive</td><td>and</td><td>1st person singular (my)</td><td>kitob<b>im</b></td></tr>
+    <tr><td rowspan="5">Possessive</td><td>-im</td><td>1st person singular (my)</td><td>kitob<b>im</b></td></tr>
     <tr><td>-ing</td><td>2nd person singular (your)</td><td>kitob<b>ing</b></td></tr>
     <tr><td>-i / -si</td><td>3rd person (his/her, their)</td><td>kitob<b>i</b>, bola<b>si</b></td></tr>
     <tr><td>-imiz</td><td>1st person plural (our)</td><td>kitob<b>imiz</b></td></tr>
     <tr><td>-ingiz</td><td>2nd person plural (your)</td><td>kitob<b>ingiz</b></td></tr>
     <tr><td rowspan="5">Case</td><td>-ning</td><td>genitive (whose?)</td><td>kitob<b>ning</b></td></tr>
-    <tr><td>- of</td><td>accusative (whom? what?)</td><td>kitob<b>ni</b></td></tr>
+    <tr><td>-ni</td><td>accusative (whom? what?)</td><td>kitob<b>ni</b></td></tr>
     <tr><td>-ga (-ka, -qa)</td><td>dative-directional (to whom? where to?)</td><td>maktab<b>ga</b>, tilak<b>ka</b>, qishloq<b>qa</b></td></tr>
-    <tr><td>and</td><td>locative-temporal (where?)</td><td>maktab<b>da</b></td></tr>
+    <tr><td>-da</td><td>locative-temporal (where?)</td><td>maktab<b>da</b></td></tr>
     <tr><td>-dan</td><td>ablative (from where?)</td><td>maktab<b>dan</b></td></tr>
   </tbody></table></div>
   <div class="callout note"><b>Simplifications.</b> This lab work covers only these noun suffixes. The short forms on stems ending in a vowel (bola<b>m</b>, bola<b>ng</b>, bola<b>miz</b>), word-forming suffixes (-chi, -lik, -dagi), verb forms (keldi, o‘qiyman) and sound changes (shahar → shah<b>ri</b>, og‘iz → og‘<b>zi</b>) are not taken into account — they appear in the independent work variants.</div>
@@ -836,7 +836,7 @@ code{color:var(--accent)}
 8. HISOBOT(g, tokenlar, top, lug‘at)</pre>
   <div class="table-wrap"><div class="cap">Table 21.2. Pipeline stages and their complexity (n — characters, N — number of tokens)</div>
   <table><thead><tr><th>Stage</th><th>Data structure</th><th>Complexity</th><th>Where we studied it</th></tr></thead><tbody>
-    <tr><td>Normalization, tokenization, sentences</td><td>string, list</td><td>O (n)</td><td>Labs 18, 20</td></tr>
+    <tr><td>Normalization, tokenization, sentences</td><td>string, list</td><td>O(n)</td><td>Labs 18, 20</td></tr>
     <tr><td>Stop words</td><td>set</td><td>O(N)</td><td>Lab 8</td></tr>
     <tr><td>Morphological analysis</td><td>lists + set (dictionary)</td><td>O(N · A), A — number of suffixes</td><td>today</td></tr>
     <tr><td>Frequency</td><td>dictionary (dict, hash table)</td><td>O(N)</td><td>Lab 14</td></tr>
@@ -882,8 +882,8 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"sorted() and the Uzbek alphabet","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"What will be output?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() compares Unicode codes. olma and o‘rik: same first letter, second «l» (108) &lt; «‘» (8216) — olma first. o‘rik and pista: the first letter decides — «o» &lt; «p».","more":"In the Uzbek alphabet O‘ is after Z: the correct order is olma, pista, zira, o‘rik."},
-   {"t":"Sorting with a tuple","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"First by −count: bilim (−3) is first; dars and kitob (−2) tie — they go alphabetically.","more":"The minus sign turns a numeric key into reverse (descending) order."},
-   {"t":"A rule-stemmer error","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"The result by the rule?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> — wrong!","why":"“bilim” is a stem (historically bil+im, but now one word). The rule does not know that and cuts too much (over-stemming).","more":"The solution is a dictionary: if the word itself is in the dictionary, it is not cut."},
+   {"t":"Sorting with a tuple","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Result?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"First by −count: bilim (−3) is first; dars and kitob (−2) tie — they go alphabetically.","more":"The minus sign turns a numeric key into reverse (descending) order."},
+   {"t":"A rule-stemmer error","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"The result by the rule?","o":["bil + im","bilim","bi + lim","error"],"a":0},"result":"<code>bil + im</code> — wrong!","why":"“bilim” is a stem (historically bil+im, but now one word). The rule does not know that and cuts too much (over-stemming).","more":"The solution is a dictionary: if the word itself is in the dictionary, it is not cut."},
    {"t":"Set vs list speed","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Which is faster?","o":["t in STOP_SET","t in STOP_LIST","the same","no dependence"],"a":0},"result":"<code>t in STOP_SET</code> is O(1) on average","why":"in on a list is a linear search (up to 200 comparisons), on a set it is one hash lookup.","more":"For a million tokens the difference can be hundreds of times."}]
   </script></div>
 </section>
@@ -951,7 +951,7 @@ print("«choy» kaliti:  ", kalit("choy"))
       <button class="btn sm a21-md" type="button" data-m="lugat">📖 Dictionary</button>
       <span style="flex:1"></span>
       <button class="btn sm primary a21-s" type="button">▶ Step</button>
-      <button class="btn sm a21-a" type="button">⏩ Avto</button>
+      <button class="btn sm a21-a" type="button">⏩ Auto</button>
       <button class="btn sm a21-r" type="button">↺ Again</button>
     </div>
     <div class="a21-row">
@@ -992,7 +992,7 @@ print("«choy» kaliti:  ", kalit("choy"))
           else { if(!(ends(s,q)&&L(s)>L(q))) continue; }
           s=s.slice(0,-q.length); parts.unshift([q,g]);
           var lug=mode==='lugat'?(LS.has(s)?' «'+s+'” is in the dictionary ✓':' «'+s+'” is not in the dictionary — we continue.'):'';
-          EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' topildi ('+GL[q]+') → kesildi.'+lug});
+          EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' found ('+GL[q]+') → cut off.'+lug});
           if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'The stem was found in the dictionary — analysis finished.',fin:'ok'}); return; }
           break; }
       }
@@ -1008,9 +1008,9 @@ print("«choy» kaliti:  ", kalit("choy"))
       if(k>=0) log.textContent=e.note;
       res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? UNKNOWN WORD</span>':'');
     }
-    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Dictionary')+'. Press “Step”.'; }
+    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Mode: '+(mode==='qoida'?'Qoida':'Dictionary')+'. Press “Step”.'; }
     function step(){ if(k+1>=EV.length){ stop(); return; } k++; draw(); if(k+1>=EV.length) stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Auto'; }
     w.querySelector('.a21-s').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,700); });
     w.querySelector('.a21-r').addEventListener('click',reset);
@@ -1102,7 +1102,7 @@ for soz in input().split():
 matn = input()
 JOIN = "'`‘’ʻʼ-"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"kitob: 3\no‘qing: 2\nbilim: 1"},{"in":"Men sen u. Men sen. Men","out":"men: 3\nsen: 2\nu: 1"},{"in":"d c b a","out":"a: 1\nb: 1\nc: 1","nom":"hammasi teng — alifbo"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"kitob: 3\no‘qing: 2\nbilim: 1"},{"in":"Men sen u. Men sen. Men","out":"men: 3\nsen: 2\nu: 1"},{"in":"d c b a","out":"a: 1\nb: 1\nc: 1","nom":"all equal — alphabetical order"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1130,7 +1130,7 @@ JOIN = "'`‘’ʻʼ-"
 STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "lekin", "yoki",
         "deb", "juda", "eng", "har", "shu", "men", "biz", "siz", "ular"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali","out":"Qoldi: 3/6\nkitob qiziqarli foydali"},{"in":"Men va sen, u va biz","out":"Qoldi: 1/6\nsen"},{"in":"Algoritmlar nazariyasi fani","out":"Qoldi: 3/3\nalgoritmlar nazariyasi fani","nom":"stop-so‘z yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali","out":"Qoldi: 3/6\nkitob qiziqarli foydali"},{"in":"Men va sen, u va biz","out":"Qoldi: 1/6\nsen"},{"in":"Algoritmlar nazariyasi fani","out":"Qoldi: 3/3\nalgoritmlar nazariyasi fani","nom":"no stop words"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1157,7 +1157,7 @@ ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma o‘rik zebra shaftoli gilos g‘oz choy","out":"gilos olma zebra o‘rik g‘oz shaftoli choy"},{"in":"sabzi shahar sut chiroq","out":"sabzi sut shahar chiroq","nom":"s va sh"},{"in":"o‘zbek oila ota o‘g‘il","out":"oila ota o‘zbek o‘g‘il"},{"in":"ta’lim tarix tabiat","out":"tabiat ta’lim tarix","nom":"tutuq e’tiborsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma o‘rik zebra shaftoli gilos g‘oz choy","out":"gilos olma zebra o‘rik g‘oz shaftoli choy"},{"in":"sabzi shahar sut chiroq","out":"sabzi sut shahar chiroq","nom":"s va sh"},{"in":"o‘zbek oila ota o‘g‘il","out":"oila ota o‘zbek o‘g‘il"},{"in":"ta’lim tarix tabiat","out":"tabiat ta’lim tarix","nom":"the tutuq sign is ignored"}]</script>
   <script type="text/plain" class="yechim">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -1184,7 +1184,7 @@ print(" ".join(sorted(sozlar, key=kalit)))
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"sho‘rva","out":"Harflar: 5\nBelgilar: 7"},{"in":"choyxona","out":"Harflar: 7\nBelgilar: 8"},{"in":"ta’lim","out":"Harflar: 5\nBelgilar: 6","nom":"tutuq"},{"in":"g‘isht","out":"Harflar: 4\nBelgilar: 6"},{"in":"Shoshilinch","out":"Harflar: 8\nBelgilar: 11","nom":"bosh harf Sh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"sho‘rva","out":"Harflar: 5\nBelgilar: 7"},{"in":"choyxona","out":"Harflar: 7\nBelgilar: 8"},{"in":"ta’lim","out":"Harflar: 5\nBelgilar: 6","nom":"tutuq"},{"in":"g‘isht","out":"Harflar: 4\nBelgilar: 6"},{"in":"Shoshilinch","out":"Harflar: 8\nBelgilar: 11","nom":"capital letter Sh"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 s = soz.lower()
@@ -1208,7 +1208,7 @@ KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
 EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
 KOPLIK = ["lar"]
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabga qishloqqa","out":"kitoblarimizda → kitob + lar + imiz + da\nmaktabga → maktab + ga\nqishloqqa → qishloq + qa"},{"in":"bolalarning daftarini tilakka","out":"bolalarning → bola + lar + ning\ndaftarini → daftar + i + ni\ntilakka → tilak + ka"},{"in":"o‘quvchilari o‘quvchi uyda","out":"o‘quvchilari → o‘quvchi + lar + i\no‘quvchi → o‘quvchi\nuyda → uyda","nom":"-chi va qisqa o‘zak"},{"in":"Andijondan katta","out":"Andijondan → andijon + dan\nkatta → katta","nom":"katta ≠ kat + ta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabga qishloqqa","out":"kitoblarimizda → kitob + lar + imiz + da\nmaktabga → maktab + ga\nqishloqqa → qishloq + qa"},{"in":"bolalarning daftarini tilakka","out":"bolalarning → bola + lar + ning\ndaftarini → daftar + i + ni\ntilakka → tilak + ka"},{"in":"o‘quvchilari o‘quvchi uyda","out":"o‘quvchilari → o‘quvchi + lar + i\no‘quvchi → o‘quvchi\nuyda → uyda","nom":"-chi and a short root"},{"in":"Andijondan katta","out":"Andijondan → andijon + dan\nkatta → katta","nom":"katta ≠ kat + ta"}]</script>
   <script type="text/plain" class="yechim">
 KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
 EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
@@ -1240,7 +1240,7 @@ for soz in input().split():
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Andijondan Toshkentga kitobni do‘stimning uyida","out":"Andijondan: chiqish\nToshkentga: jo‘nalish\nkitobni: tushum\ndo‘stimning: qaratqich\nuyida: o‘rin-payt"},{"in":"tilakka qishloqqa maktab","out":"tilakka: jo‘nalish\nqishloqqa: jo‘nalish\nmaktab: bosh"},{"in":"darsdan darsda dars","out":"darsdan: chiqish\ndarsda: o‘rin-payt\ndars: bosh","nom":"-dan / -da tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Andijondan Toshkentga kitobni do‘stimning uyida","out":"Andijondan: chiqish\nToshkentga: jo‘nalish\nkitobni: tushum\ndo‘stimning: qaratqich\nuyida: o‘rin-payt"},{"in":"tilakka qishloqqa maktab","out":"tilakka: jo‘nalish\nqishloqqa: jo‘nalish\nmaktab: bosh"},{"in":"darsdan darsda dars","out":"darsdan: chiqish\ndarsda: o‘rin-payt\ndars: bosh","nom":"order of -dan / -da"}]</script>
   <script type="text/plain" class="yechim">
 for soz in input().split():
     s = soz.lower()
@@ -1270,7 +1270,7 @@ LUGAT = {"kitob", "maktab", "o‘quvchi", "o‘qituvchi", "dars", "bola", "til",
          "olma", "tilak", "sinf", "xona", "kompyuter", "dastur", "andijon", "o‘zbek",
          "tarix", "kelajak", "fan", "algoritm"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabingizga uyida","out":"kitoblarimizda → kitob [lar, imiz, da]\nmaktabingizga → maktab [ingiz, ga]\nuyida → uy [i, da]"},{"in":"bilimni ta’limda keldi","out":"bilimni → bilim [ni]\nta’limda → ta’lim [da]\nkeldi → ?","nom":"ortiqcha kesish yo‘q, fe’l — noma’lum"},{"in":"o‘quvchilarning qishloqqa tilakka","out":"o‘quvchilarning → o‘quvchi [lar, ning]\nqishloqqa → qishloq [qa]\ntilakka → tilak [ka]"},{"in":"shahri Andijon","out":"shahri → ?\nAndijon → andijon []","nom":"tovush tushishi — cheklov"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabingizga uyida","out":"kitoblarimizda → kitob [lar, imiz, da]\nmaktabingizga → maktab [ingiz, ga]\nuyida → uy [i, da]"},{"in":"bilimni ta’limda keldi","out":"bilimni → bilim [ni]\nta’limda → ta’lim [da]\nkeldi → ?","nom":"no extra cutting, the verb is unknown"},{"in":"o‘quvchilarning qishloqqa tilakka","out":"o‘quvchilarning → o‘quvchi [lar, ning]\nqishloqqa → qishloq [qa]\ntilakka → tilak [ka]"},{"in":"shahri Andijon","out":"shahri → ?\nAndijon → andijon []","nom":"sound dropping — a limitation"}]</script>
   <script type="text/plain" class="yechim">
 KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
 EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
@@ -1379,7 +1379,7 @@ for s in sorted(sanoq, key=kalit):
     <tr><td>a short suffix before a long one: <code>["i", "si"]</code></td><td>«bolasi» → «bolas» + «i» (the stem is broken)</td><td>from longest to shortest: <code>["si", "i"]</code></td></tr>
     <tr><td>no <code>break</code> after a find at a level</td><td>several suffixes of one group may be cut off and the stem “eaten away” (a word cannot have two cases)</td><td>at most one at each level</td></tr>
     <tr><td>starting the analysis from the left</td><td>suffixes are not found or the stem is broken</td><td>from right to left: case → possessive → plural</td></tr>
-    <tr><td>stop words in a <code>list</code></td><td>slow on a large text — each check is O(k)</td><td><code>set</code> O ((1))</td></tr>
+    <tr><td>stop words in a <code>list</code></td><td>slow on a large text — each check is O(k)</td><td><code>set</code> — O(1)</td></tr>
     <tr><td><code>sorted(sozlar)</code> for Uzbek words</td><td>o‘, g‘, sh, ch end up in the wrong place</td><td><code>sorted(sozlar, key=kalit)</code></td></tr>
     <tr><td>not applying <code>lower()</code> before the analysis</td><td>«Kitoblar» is not found in the dictionary</td><td>convert the tokens to lowercase</td></tr>
     <tr><td>dictionary lookup without normalization</td><td>«o'quvchi» (') does not match «o‘quvchi» (‘) in the dictionary</td><td>apostrophe normalization first (Lab 18)</td></tr>
@@ -1399,7 +1399,7 @@ for soz in input().split():
                 qism.insert(0, q)
     print(soz, "→", " + ".join([s] + qism))
   </script>
-  <script type="application/json" class="testlar">[{"in":"maktabdan kitoblarini","out":"maktabdan → maktab + dan\nkitoblarini → kitob + lar + i + ni"},{"in":"daftarimizning","out":"daftarimizning → daftar + imiz + ning"},{"in":"bolasining","out":"bolasining → bola + si + ning","nom":"si va i tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maktabdan kitoblarini","out":"maktabdan → maktab + dan\nkitoblarini → kitob + lar + i + ni"},{"in":"daftarimizning","out":"daftarimizning → daftar + imiz + ning"},{"in":"bolasining","out":"bolasining → bola + si + ning","nom":"order of si and i"}]</script>
   <script type="text/plain" class="yechim">
 KELISHIK = ["ning", "dan", "ni", "ga", "da"]
 EGALIK = ["imiz", "ing", "im", "si", "i"]
@@ -1465,7 +1465,7 @@ def kalit(soz): ...       # o‘zbek alifbosi kaliti
 
 # hisobotni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 5/8\nTop o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)\nO‘zaklar (alifbo): ona, til, xalq"},{"in":"Andijon — qadimiy shahar. Andijonda ko‘p maktab va universitet bor. Maktablarda o‘quvchilar kitob o‘qiydi, universitetda esa talabalar bilim oladi. Kitoblar — bilim manbai!","out":"Gaplar: 4\nTokenlar: 21\nNoyob so‘zshakllar: 20\nLeksik xilma-xillik: 0.95\nMazmunli so‘zlar: 19\nTanilgan: 13/19\nTop o‘zaklar: andijon (2), bilim (2), kitob (2), maktab (2), universitet (2)\nO‘zaklar (alifbo): andijon, bilim, kitob, maktab, talaba, universitet, o‘quvchi, shahar","nom":"o‘ va sh — z dan keyin"},{"in":"Algoritm va dastur. Dasturlar algoritmlardan iborat. Algoritmni o‘qituvchi tushuntirdi.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 6/8\nTop o‘zaklar: algoritm (3), dastur (2), iborat (1), tushuntirdi (1), o‘qituvchi (1)\nO‘zaklar (alifbo): algoritm, dastur, o‘qituvchi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 5/8\nTop o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)\nO‘zaklar (alifbo): ona, til, xalq"},{"in":"Andijon — qadimiy shahar. Andijonda ko‘p maktab va universitet bor. Maktablarda o‘quvchilar kitob o‘qiydi, universitetda esa talabalar bilim oladi. Kitoblar — bilim manbai!","out":"Gaplar: 4\nTokenlar: 21\nNoyob so‘zshakllar: 20\nLeksik xilma-xillik: 0.95\nMazmunli so‘zlar: 19\nTanilgan: 13/19\nTop o‘zaklar: andijon (2), bilim (2), kitob (2), maktab (2), universitet (2)\nO‘zaklar (alifbo): andijon, bilim, kitob, maktab, talaba, universitet, o‘quvchi, shahar","nom":"o‘ and sh come after z"},{"in":"Algoritm va dastur. Dasturlar algoritmlardan iborat. Algoritmni o‘qituvchi tushuntirdi.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 6/8\nTop o‘zaklar: algoritm (3), dastur (2), iborat (1), tushuntirdi (1), o‘qituvchi (1)\nO‘zaklar (alifbo): algoritm, dastur, o‘qituvchi"}]</script>
     <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1583,7 +1583,7 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"In what order are suffixes cut off in morphological analysis?","o":["case → possessive → plural","plural → possessive → case","possessive → case → plural","the order does not matter"],"a":0,"e":"From the end of the word: kitob-lar-imiz-<b>da</b> — the last suffix (case) is cut first."},
-   {"q":"Why must “si” come before “i” in the POSSESSIVE list?","o":["So that “bolasi” becomes “bola + si” (otherwise “bolas + i”)","For alphabetical order","«i» is less frequent","Python talabi"],"a":0,"e":"“i” is the end of “si”. The list stops at the first match, so the longer suffix must be checked first."},
+   {"q":"Why must “si” come before “i” in the POSSESSIVE list?","o":["So that “bolasi” becomes “bola + si” (otherwise “bolas + i”)","For alphabetical order","«i» is less frequent","Python requirement"],"a":0,"e":"“i” is the end of “si”. The list stops at the first match, so the longer suffix must be checked first."},
    {"q":"A rule stemmer split “bilim” as “bil + im”. What kind of error is this?","o":["Over-stemming","Under-stemming","Tokenization error","Sorting error"],"a":0,"e":"Part of the stem was cut off as a suffix. Dictionary-based analysis fixes this error."},
    {"q":"Which order is correct by the Uzbek alphabet?","o":["zebra, o‘rik, g‘oz, shaftoli, choy","choy, g‘oz, o‘rik, shaftoli, zebra","o‘rik, zebra, g‘oz, choy, shaftoli","g‘oz, o‘rik, choy, shaftoli, zebra"],"a":0,"e":"The end of the alphabet: … X Y Z O‘ G‘ Sh Ch Ng."},
    {"q":"A text has 200 tokens and 150 unique word forms. What is the lexical diversity (TTR)?","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
@@ -1840,7 +1840,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

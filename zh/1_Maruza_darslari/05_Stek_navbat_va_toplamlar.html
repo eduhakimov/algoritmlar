@@ -666,7 +666,7 @@ code{color:var(--accent)}
    {"t":"队列（queue）","d":"元素从一端（队尾）加入、从另一端（队头）取出的结构。"},
    {"t":"FIFO","d":"First In, First Out——“先进先出”。队列的原理。"},
    {"t":"enqueue / dequeue","d":"加到队尾 / 从队头取出。"},
-   {"t":"deque","d":"Double-ended queue——双端队列。Python 中的<code>collections.deque</code>：两端操作都是 O(1)。"},
+   {"t":"双端队列（deque）","d":"Double-ended queue——双端队列。Python 中的<code>collections.deque</code>：两端操作都是 O(1)。"},
    {"t":"集合（set）","d":"由不重复元素组成的集合。没有顺序，但回答“有没有？”非常快（平均 O(1)）。"},
    {"t":"停用词","d":"对文本含义影响很小的高频词：“va”“bilan”“uchun”“ham”。通常存放在集合中。"},
    {"t":"杰卡德相似度","d":"两个集合的相似度：|A ∩ B| / |A ∪ B|。衡量文本相似程度最简单的方法。"}
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">你知道吗？</span><p>程序本身也是靠栈运行的！当一个函数调用另一个函数时，返回地址会写入<b>调用栈</b>（call stack）。函数结束时，从栈顶取出地址，程序回到那里。这个栈正是理解递归（第8讲）的关键。著名的程序员网站“Stack Overflow”也是以栈溢出（overflow）错误命名的。</p></div>
 
   <div class="w-match" data-title="场景 → 结构"><script type="application/json">
-  [["浏览器中的“后退”按钮","Stek"],["发送到打印机的文档","Navbat"],["拼写检查器的词表","集合"],["把文本逐字母反转","Stek"],["打进呼叫中心的电话","Navbat"],["两篇作文的公共单词","集合"]]
+  [["浏览器中的“后退”按钮","栈"],["发送到打印机的文档","队列"],["拼写检查器的词表","集合"],["把文本逐字母反转","栈"],["打进呼叫中心的电话","队列"],["两篇作文的公共单词","集合"]]
   </script></div>
 </section>
 
@@ -709,12 +709,12 @@ code{color:var(--accent)}
   <div class="callout def"><span class="ct">定义</span><p><strong>栈</strong>（stack）是一种线性数据结构，元素只能从一端即<b>栈顶</b>（top）添加和取出。它按照 <b>LIFO</b>（Last In, First Out——后进先出）原则工作。</p></div>
 
   <div class="table-wrap"><div class="cap">表 5.2 栈 ADT 的操作及其 Python 写法</div>
-  <table><thead><tr><th>操作</th><th>含义</th><th>Python （使用<code>stek = []</code>)</th><th>复杂度</th></tr></thead><tbody>
-    <tr><td><b>push(x)</b></td><td>压入栈顶</td><td><code>stek.append(x)</code></td><td>在 （） 1）</td></tr>
-    <tr><td><b>pop()</b></td><td>从栈顶取出（并删除）</td><td><code>stek.pop()</code></td><td>在 （） 1）</td></tr>
-    <tr><td><b>peek() / top()</b></td><td>查看栈顶（不删除）</td><td><code>stek[-1]</code></td><td>在 （） 1）</td></tr>
-    <tr><td><b>is_empty()</b></td><td>是否为空？</td><td><code>not stek</code> 或根据 <code>len(stek) == 0</code></td><td>在 （） 1）</td></tr>
-    <tr><td><b>size()</b></td><td>元素个数</td><td><code>len(stek)</code></td><td>在 （） 1）</td></tr>
+  <table><thead><tr><th>操作</th><th>含义</th><th>Python (<code>stek = []</code>)</th><th>复杂度</th></tr></thead><tbody>
+    <tr><td><b>push(x)</b></td><td>压入栈顶</td><td><code>stek.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td><b>pop()</b></td><td>从栈顶取出（并删除）</td><td><code>stek.pop()</code></td><td>O(1)</td></tr>
+    <tr><td><b>peek() / top()</b></td><td>查看栈顶（不删除）</td><td><code>stek[-1]</code></td><td>O(1)</td></tr>
+    <tr><td><b>is_empty()</b></td><td>是否为空？</td><td><code>not stek</code> 或根据 <code>len(stek) == 0</code></td><td>O(1)</td></tr>
+    <tr><td><b>size()</b></td><td>元素个数</td><td><code>len(stek)</code></td><td>O(1)</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">两种危险情况</span><p><b>栈下溢</b>（underflow）是对空栈执行 <code>pop()</code>：在 Python 中会报 <code>IndexError: pop from empty list</code>。<b>栈上溢</b>（overflow）是容量有限的栈已满时仍继续添加（例如无限递归时的 <code>RecursionError</code>）。因此在 <code>pop()</code> 之前一定要先检查 <code>if stek:</code>。</p></div>
 
@@ -820,8 +820,8 @@ while not s.bosh():
 
   <div class="w-trials" data-title="猜一猜：栈的操作"><script type="application/json">
   [{"t":"找出顺序","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"输出什么？","o":["KITOB","BOTIK","K","错误"],"a":1},"result":"<code>BOTIK</code>","why":"字母按 K、I、T、O、B 的顺序进入，按相反顺序出来（LIFO）。栈是实现反转最自然的方式。","more":"“BOTIK”也是一个乌兹别克语单词——纯属巧合 🙂"},
-   {"t":"peek 与 pop 的区别","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code>只是查看（peek），列表不变；<code>pop()</code>是取出并删除。","more":""},
-   {"t":"空栈","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"会发生什么？","o":["x","None","IndexError","空字符串"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"第二个 pop() 试图从空栈中取元素——下溢（underflow）。","more":"Himoya: <code>if s: s.pop()</code>."}]
+   {"t":"peek 与 pop 的区别","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"结果是什么？","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code>只是查看（peek），列表不变；<code>pop()</code>是取出并删除。","more":""},
+   {"t":"空栈","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"会发生什么？","o":["x","None","IndexError","空字符串"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"第二个 pop() 试图从空栈中取元素——下溢（underflow）。","more":"保护：<code>if s: s.pop()</code>。"}]
   </script></div>
 </section>
 
@@ -832,11 +832,11 @@ while not s.bosh():
   <p class="lead-p">银行柜台、通过 Payme 发起的支付请求、发给 Telegram 机器人的消息——它们都遵循公平规则：<b>先来者先得到服务</b>。</p>
   <div class="callout def"><span class="ct">定义</span><p><strong>队列</strong>（queue）是一种线性结构，元素从一端（<b>队尾</b>，rear）添加，从另一端（<b>队头</b>，front）取出。它按照 <b>FIFO</b>（First In, First Out——先进先出）原则工作。</p></div>
   <div class="table-wrap"><div class="cap">表 5.3 队列操作：普通列表与 deque</div>
-  <table><thead><tr><th>操作</th><th><code>list</code> 根据</th><th>murakkablik</th><th><code>deque</code> 根据</th><th>murakkablik</th></tr></thead><tbody>
-    <tr><td>enqueue（入队尾）</td><td><code>q.append(x)</code></td><td>在 （） 1）</td><td><code>q.append(x)</code></td><td>在 （） 1）</td></tr>
-    <tr><td>dequeue（从队头出队）</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">在 （n）</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">在 （） 1）</b></td></tr>
-    <tr><td>查看队头</td><td><code>q[0]</code></td><td>在 （） 1）</td><td><code>q[0]</code></td><td>在 （） 1）</td></tr>
-    <tr><td>是否为空？</td><td><code>not q</code></td><td>在 （） 1）</td><td><code>not q</code></td><td>在 （） 1）</td></tr>
+  <table><thead><tr><th>操作</th><th>使用 <code>list</code></th><th>复杂度</th><th>使用 <code>deque</code></th><th>复杂度</th></tr></thead><tbody>
+    <tr><td>enqueue（入队尾）</td><td><code>q.append(x)</code></td><td>O(1)</td><td><code>q.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td>dequeue（从队头出队）</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">O(n)</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">O(1)</b></td></tr>
+    <tr><td>查看队头</td><td><code>q[0]</code></td><td>O(1)</td><td><code>q[0]</code></td><td>O(1)</td></tr>
+    <tr><td>是否为空？</td><td><code>not q</code></td><td>O(1)</td><td><code>not q</code></td><td>O(1)</td></tr>
   </tbody></table></div>
   <p>为什么 <code>list.pop(0)</code> 很慢？回想第4讲的模拟器：从头部取走元素时，<b>其余所有</b>元素都要左移。而 <code>collections.deque</code> 是由双向链接的数据块构成的——两端操作都不需要移动。我们来测一测差距：</p>
   <div class="w-py" id="py-2" data-title="list.pop(0) 对比 deque.popleft()" data-desc="把 n 改成 20000、50000 试试：list 的用时增长很快，而 deque 几乎是线性的。">
@@ -921,7 +921,7 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
         <text x="205" y="100" fill="#F2F2F7">men</text><text x="205" y="125" fill="#F2F2F7">o‘qiyman</text>
         <text x="320" y="100" fill="#FFEC27">kitob</text><text x="320" y="125" fill="#FFEC27">har kuni</text>
         <text x="435" y="100" fill="#F2F2F7">u</text><text x="435" y="125" fill="#F2F2F7">书写</text>
-        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">A  B</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
+        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">A ∩ B</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
         <text x="320" y="214" fill="#B8B8C8" font-size="12">A ∪ B——两个圆中的全部 · A △ B——交集以外的全部</text>
       </g>
     </svg>
@@ -930,7 +930,7 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
   <div class="table-wrap"><div class="cap">表 5.4 集合运算</div>
   <table><thead><tr><th>操作</th><th>Python</th><th>结果（以上例为准）</th></tr></thead><tbody>
     <tr><td>添加/删除</td><td><code>A.add(x)</code>、<code>A.remove(x)</code>、<code>A.discard(x)</code></td><td>元素不存在时，<code>remove</code> 会报错，<code>discard</code> 不会</td></tr>
-    <tr><td>存在吗？</td><td><code>x in A</code></td><td><code>"kitob" in A</code> → 是的</td></tr>
+    <tr><td>存在吗？</td><td><code>x in A</code></td><td><code>"kitob" in A</code> → True</td></tr>
     <tr><td>并集</td><td><code>A | B</code></td><td>7 个词</td></tr>
     <tr><td>交</td><td><code>A &amp; B</code></td><td>{har, kuni, kitob}</td></tr>
     <tr><td>差集</td><td><code>A - B</code></td><td>{men, o‘qiyman}</td></tr>
@@ -1113,7 +1113,7 @@ if xato:
 else:
     print("Muvozanatda")
   </script>
-  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"kesishgan qavslar"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"bo‘sh stekdan pop"},{"in":"((a)","out":"Xato","nom":"yopilmagan qavs"},{"in":"matn","out":"Muvozanatda","nom":"qavssiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"交叉的括号"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"从空栈执行 pop"},{"in":"((a)","out":"Xato","nom":"未闭合的括号"},{"in":"matn","out":"Muvozanatda","nom":"没有括号"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 juft = {")": "(", "]": "["}
@@ -1212,7 +1212,7 @@ for _ in range(n):
     buyruq = input().split()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"bo‘sh navbatdan javob"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"空队列的响应"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 q = deque()
@@ -1237,9 +1237,9 @@ print("Qoldi:", len(q))
    {"q":"向空栈 push 了 1、2、3，然后 pop 两次。栈顶剩下什么？","o":["1","2","3","栈为空"],"a":0,"e":"pop → 3，pop → 2，栈顶剩下 1。"},
    {"q":"向空队列加入 A、B、C，然后 dequeue 一次。队头是谁？","o":["B","A","C","队列为空"],"a":0,"e":"FIFO：A 已出队，现在队头是 B。"},
    {"q":"在 Python 中实现高效队列推荐用哪种结构？","o":["collections.deque","list（配合 pop(0)）","set","tuple"],"a":0,"e":"deque 两端的操作都是 O(1)。"},
-   {"q":"文本编辑器中的“撤销”（undo）基于哪种结构？","o":["Stek","Navbat","集合","字典"],"a":0,"e":"最后一步操作最先撤销——LIFO。"},
+   {"q":"文本编辑器中的“撤销”（undo）基于哪种结构？","o":["栈","队列","集合","字典"],"a":0,"e":"最后一步操作最先撤销——LIFO。"},
    {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ？","o":["4","6","3","7"],"a":0,"e":"不同的单词：va、men、sen、u——共 4 个。"},
-   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"差集：第一个集合中有而第二个中没有的元素。"},
+   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> 的结果是什么？","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"差集：第一个集合中有而第二个中没有的元素。"},
    {"q":"如何创建空集合？","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} 是空字典（dict）。"},
    {"q":"对字符串“(a[b)c]”，括号裁判在哪个字符处发现错误？","o":["在第一个“)”处——栈顶是“[”","«]» da","在末尾——栈不为空","没有错误"],"a":0,"e":"遇到“)”时栈顶是“[”——不配对。"},
    {"q":"为什么停用词存放在集合而不是列表中？","o":["“in”检查在集合中平均 O(1)，在列表中 O(n)","集合占用内存更少","集合会按字母顺序排列单词","列表中不能存放单词"],"a":0,"e":"对每个词元都要问“是停用词吗？”——集合借助哈希能很快回答。"}]
@@ -1503,7 +1503,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

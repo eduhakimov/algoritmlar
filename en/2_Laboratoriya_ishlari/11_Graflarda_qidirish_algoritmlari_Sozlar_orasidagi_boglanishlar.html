@@ -812,8 +812,8 @@ for k in komponentalar:
   <h3>Test cases</h3>
   <div class="w-trials" data-title="BFS/DFS predictions"><script type="application/json">
   [{"t":"Level","task":"<p>Graph: A–B, A–C, B–D, C–D, D–E. BFS from A.</p>","predict":{"q":"Which level is E on?","o":["2","3","4","1"],"a":1},"result":"Level <b>3</b>: A → B → D → E","why":"D is in layer 2 (via B or C), E is D's new neighbour.","more":"There are two different shortest paths: A-B-D-E and A-C-D-E. BFS finds one of them (depending on neighbour order)."},
-   {"t":"Komponentalar","task":"<p>7 vertices and 4 edges: 1–2, 2–3, 4–5, 6–7.</p>","predict":{"q":"How many components?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Each “island” is a separate component.","more":"If vertex 8 were in no edge, it would be a separate (4th) component too."},
-   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"What does the algorithm turn into?","o":["BFS either way","Something like DFS (a stack)","Does not work","Infinite loop"],"a":1},"result":"<b>A stack</b> — a DFS-like order","why":"Taking from the end is LIFO. The distances may no longer be shortest.","more":"For BFS — <code>deque.popleft()</code>."}]
+   {"t":"Components","task":"<p>7 vertices and 4 edges: 1–2, 2–3, 4–5, 6–7.</p>","predict":{"q":"How many components?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Each “island” is a separate component.","more":"If vertex 8 were in no edge, it would be a separate (4th) component too."},
+   {"t":"pop() error","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"What does the algorithm turn into?","o":["BFS either way","Something like DFS (a stack)","Does not work","Infinite loop"],"a":1},"result":"<b>A stack</b> — a DFS-like order","why":"Taking from the end is LIFO. The distances may no longer be shortest.","more":"For BFS — <code>deque.popleft()</code>."}]
   </script></div>
 
   <h3>Independent tasks (1–4)</h3>
@@ -828,7 +828,7 @@ for _ in range(n):
     a, b = input().split()
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"boshqa komponenta ko‘rinmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nA B\nA C\nB D\nC D\nD E\nA","out":"0: A\n1: B C\n2: D\n3: E"},{"in":"5\nA B\nA C\nB D\nC D\nD E\nD","out":"0: D\n1: B C E\n2: A"},{"in":"2\nx y\nz w\nx","out":"0: x\n1: y","nom":"the other component is not visible"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 n = int(input())
@@ -858,7 +858,7 @@ for d in sorted(qatlam):
 n = int(input())
 graf = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"o‘zi o‘ziga"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"grafda yo‘q uch"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma uzum","out":"Ha"},{"in":"4\nolma nok\nnok uzum\nmashina avtobus\nqalam daftar\nolma qalam","out":"Yo‘q"},{"in":"1\na b\na a","out":"Ha","nom":"to itself"},{"in":"1\na b\nb c","out":"Yo‘q","nom":"a vertex not in the graph"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 graf = {}
@@ -1010,7 +1010,7 @@ else:
       w.querySelector('.a11-chain').innerHTML=sh.map(function(x){return '<b>'+x+'</b>';}).join('<i>→</i>');
       var m; var opt=R.d[t];
       if(mode==='bfs') m=opt===undefined?'BFS: “'+t+'” cannot be reached — it is in another component.':'🌊 BFS: the shortest ladder — '+opt+' steps. The columns are layers (distance from '+ss.value+' ).';
-      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ You have arrived! ')+(chain.length-1)+' steps (minimum: '+opt+').';
+      else if(cur===t) m=(chain.length-1===opt?'🏆 PERFECT! ':'✔ You have arrived! ')+(chain.length-1)+' steps (minimum: '+opt+').';
       else m='Siz «'+cur+'”. Click one of the green words. Goal: “'+t+'»'+(opt===undefined?' (note: there is no path to it!)':'')+'.';
       w.querySelector('.a11-msg').textContent=m;
       Array.prototype.forEach.call(w.querySelectorAll('.a11-w.nb'),function(el){ el.addEventListener('click',function(){ if(chain[chain.length-1]===t) return; chain.push(el.dataset.w); draw(); }); });
@@ -1100,7 +1100,7 @@ print("ko‘rkam:", oila("ko‘rkam"))
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Predictions about word links"><script type="application/json">
-  [{"t":"A one-letter difference","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","Error"],"a":1},"result":"<code>False</code>","why":"The lengths differ — Hamming distance is undefined, so the function returns False at once.","more":"To account for inserting/deleting letters you need the Levenshtein distance."},
+  [{"t":"A one-letter difference","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Result?","o":["True","False","Error"],"a":1},"result":"<code>False</code>","why":"The lengths differ — Hamming distance is undefined, so the function returns False at once.","more":"To account for inserting/deleting letters you need the Levenshtein distance."},
    {"t":"Chain length","task":"<p>Dictionary: <code>tuz, muz, yuz, yoz, soz, son</code>.</p>","predict":{"q":"How many steps is the shortest ladder tuz → son?","o":["3","4","5","No path"],"a":1},"result":"<b>4</b>: tuz → yuz → yoz → soz → son","why":"tuz–yuz (t→y), yuz–yoz (u→o), yoz–soz (y→s), soz–son (z→n).","more":"muz is not needed on this path, but it is also adjacent to tuz and yuz."},
    {"t":"Meaning drift","task":"<p>Pairs: “issiq–qaynoq”, “qaynoq–jo‘shqin”, “jo‘shqin–g‘ayratli”.</p>","predict":{"q":"Are “issiq” and “g‘ayratli” in the same component?","o":["Ha","No"],"a":0},"result":"<b>Yes</b>, at a distance of 3 steps","why":"They are connected in the graph. But in meaning they are not synonyms — the meaning “drifted” along the chain.","more":"So in practice a distance limit is set, or edges are given reliability weights."}]
   </script></div>
@@ -1111,7 +1111,7 @@ print("ko‘rkam:", oila("ko‘rkam"))
 a = input()
 b = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"bir xil so‘z"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 ta farq"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"uzunlik har xil"},{"in":"son\nsoz","out":"Ha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitop","out":"Ha"},{"in":"kun\nkun","out":"Yo‘q","nom":"the same word"},{"in":"kun\nnon","out":"Yo‘q","nom":"2 differences"},{"in":"kun\nkunlar","out":"Yo‘q","nom":"lengths differ"},{"in":"son\nsoz","out":"Ha"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -1127,7 +1127,7 @@ from collections import deque
 lugat = input().split()
 s, t = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"faqat uzun yo‘l"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kun kon son non nom kul gul gol sol\nkun non","out":"2"},{"in":"kun kul gul gol sol son non\nkun non","out":"6","nom":"only the long path"},{"in":"kun kon son non qiz\nkun qiz","out":"-1"},{"in":"tuz muz yuz yoz soz son\ntuz son","out":"4"},{"in":"kun kon\nkun kun","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 lugat = input().split()
@@ -1306,7 +1306,7 @@ else:
   [{"q":"Which algorithm finds the chain with the fewest steps between two words in an unweighted graph?","o":["BFS","DFS","Binary search","Bubble sort"],"a":0,"e":"BFS expands layer by layer — the first arrival is the shortest."},
    {"q":"What is stored to restore the path found by BFS?","o":["The parent of every vertex (where it was reached from)","Only the visited set","Stack","Number of edges"],"a":0,"e":"Walking back from the target by parents, the path is collected in reverse order."},
    {"q":"The Hamming distance between the words “son” and “soz”?","o":["1","2","0","3"],"a":0,"e":"Only the last letter differs."},
-   {"q":"Which graph concept corresponds to a “family of meaning” in a synonym graph?","o":["Connected component","Barg","Sikl","Root"],"a":0,"e":"A group of words connected to each other by paths."},
+   {"q":"Which graph concept corresponds to a “family of meaning” in a synonym graph?","o":["Connected component","Leaf","Loop","Root"],"a":0,"e":"A group of words connected to each other by paths."},
    {"q":"A graph has 4 components. How many times does DFS start anew in the component-counting algorithm?","o":["4","1","As many times as there are vertices","As many times as there are edges"],"a":0,"e":"Once from each component not yet seen."}]
   </script></div>
 </section>
@@ -1555,7 +1555,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

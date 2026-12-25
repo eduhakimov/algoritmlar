@@ -660,7 +660,7 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想一下这个术语的含义，然后点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"用对象或过程自身来定义它。在编程中指函数调用自身。俄语称 рекурсия。"},
+   {"t":"递归（recursion）","d":"用对象或过程自身来定义它。在编程中指函数调用自身。俄语称 рекурсия。"},
    {"t":"递归函数","d":"函数体中含有对自身调用的函数：<code>def f(n): ... f(n - 1) ...</code>"},
    {"t":"基本情况（base case）","d":"递归停止、答案可直接得知的最简单情况：<code>if n == 0: return 1</code>。"},
    {"t":"递归情况（recursive case）","d":"把问题归结为规模更小的同类问题的部分：<code>return n * f(n - 1)</code>。"},
@@ -668,7 +668,7 @@ code{color:var(--accent)}
    {"t":"递归深度","d":"同时位于栈中的嵌套调用数量。Python 的默认上限约为 1000。"},
    {"t":"RecursionError","d":"递归深度超过上限时 Python 抛出的错误（通常是忘了基本情况）。"},
    {"t":"递归树","d":"每次调用是一个结点，它发起的调用是它的子结点。有助于估计递归算法的复杂度。"},
-   {"t":"Memoizatsiya","d":"把算过一次的结果存入字典，再次调用时直接返回现成答案。<code>@lru_cache</code>。"},
+   {"t":"记忆化","d":"把算过一次的结果存入字典，再次调用时直接返回现成答案。<code>@lru_cache</code>。"},
    {"t":"“分而治之”","d":"Divide and conquer：把问题分成若干部分，递归求解各部分，再合并结果（如归并排序）。"}
   ]
   </script></div>
@@ -754,12 +754,12 @@ print(fakt(4))
       else {var m=Math.abs(parseInt(a,10)||0); yig(Math.min(m,999999999));}
       i=0;}
     function draw(){var st=[],log=[];
-      for(var k=0;k<i;k++){var e=ev[k]; if(e.t==='c'){st.push({l:e.l});log.push('→ CHAQIRUV '+e.l);} else {st.pop();log.push('← QAYTDI '+e.l+' = '+e.v+'   ('+e.why+')');}}
+      for(var k=0;k<i;k++){var e=ev[k]; if(e.t==='c'){st.push({l:e.l});log.push('→ 调用 '+e.l);} else {st.pop();log.push('← 返回 '+e.l+' = '+e.v+'   ('+e.why+')');}}
       var last=i>0?ev[i-1]:null, box=w.querySelector('.m08-stack'); box.innerHTML='';
       st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>等待中……</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
       if(last&&last.t==='r'){var d=document.createElement('div');d.className='m08-fr ret';d.innerHTML='<span>'+last.l+'</span><span>= '+last.v+'</span>';box.appendChild(d);}
       w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'请点击“▶ 开始”。';
-      w.querySelector('.m08-dep').textContent='深度： '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ 完成':'');}
+      w.querySelector('.m08-dep').textContent='深度： '+st.length+' / 最大： '+maxd+(i>=ev.length&&ev.length?'  ✔ 完成':'');}
     function go(){if(timer){clearInterval(timer);timer=null;} var f=w.querySelector('.m08-f').value; w.querySelector('.m08-code').textContent=CODE[f]; run(f,w.querySelector('.m08-a').value); draw();}
     w.querySelector('.m08-f').addEventListener('change',function(){w.querySelector('.m08-a').value=DEF[this.value];go();});
     w.querySelector('.m08-go').addEventListener('click',go);
@@ -856,7 +856,7 @@ except RecursionError as e:
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
   [{"t":"栈帧的顺序","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"输出什么？","o":["3 2 1","1 2 3","3 2 1 0","错误"],"a":0},"result":"<code>3 2 1</code>","why":"print 在递归调用<b>之前</b>执行——在“向下递推”阶段。","more":"在实验区试一试：如果把<code>print</code>移到<code>f(n - 1)</code>之后，会有什么变化？"},
    {"t":"print 在调用之后","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"输出什么？","o":["3 2 1","1 2 3","0 1 2 3","什么都没有"],"a":1},"result":"<code>1 2 3</code>","why":"现在 print 在“向上回归”阶段执行：最内层的 g(1) 最先结束。","more":"利用这个技巧可以倒序输出列表。"},
-   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) 什么也不返回（None）。于是在 yig(2) 中要计算 2 + None——出错。","more":"给递归那一行加上<code>return</code>：<code>return n + yig(n - 1)</code>。"},
+   {"t":"漏写了 return","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"结果是什么？","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) 什么也不返回（None）。于是在 yig(2) 中要计算 2 + None——出错。","more":"给递归那一行加上<code>return</code>：<code>return n + yig(n - 1)</code>。"},
    {"t":"跳过了基本情况","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"会发生什么？","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3……n 永远不会等于 0。","more":"把基本情况改为<code>if n &lt;= 0</code>——这样 h(5) = 3。"}]
   </script></div>
   <div class="w-py" id="py-3" data-title="实验课：请在此处完成测试" data-rows="8">
@@ -888,7 +888,7 @@ f(3)
     </style>
     <p class="m08-h">▶ 递归树 · fib(n)</p>
     <div class="m08-bar">
-      <label>n = 时间 <select class="m08-n"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
+      <label>n = <select class="m08-n"><option>3</option><option>4</option><option selected>5</option><option>6</option></select></label>
       <label><input type="checkbox" class="m08-memo"> Memo（字典）</label>
       <button class="btn sm primary m08-play" type="button">⏯ 播放</button>
       <button class="btn sm m08-all" type="button">⏭ 全部</button>
@@ -986,7 +986,7 @@ print(fib_tez.cache_info())
     function msg(t){w.querySelector('.m08-msg').textContent=t;}
     function draw(){ for(var i=0;i<3;i++){ var el=pegs[i]; el.innerHTML=''; el.className='m08-peg'+(i===sel?' sel':''); P[i].forEach(function(d){ var b=document.createElement('div'); b.className='m08-d'; b.style.width=(18+d*13)+'%'; b.style.background=C[d-1]; el.appendChild(b); }); }
       w.querySelector('.m08-mv').textContent=mv;
-      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' 步——正好是 2^'+k+' − 1.':'✔ 解出来了！不过用了 '+mv+' 步，而最少是 '+mn+'。再试一次。'); } }
+      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 完美！ '+mv+' 步——正好是 2^'+k+' − 1.':'✔ 解出来了！不过用了 '+mv+' 步，而最少是 '+mn+'。再试一次。'); } }
     function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('✕ 不能把大圆盘放在小圆盘上面！'); return false;} P[b].push(P[a].pop()); mv++; return true; }
     for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('已选中圆盘。移到哪根柱子？');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
     w.querySelector('.m08-k').addEventListener('change',reset);
@@ -1074,7 +1074,7 @@ print(len(almashtirishlar("kitob")), "ta o‘rin almashtirish (5! = 120)")
   </script></div>
 
   <div class="w-match" data-title="问题及其基本情况"><script type="application/json">
-  [["递归计算字符串长度","空字符串 → 0"],["回文判断","长度为 0 或 1 → True"],["各位数字之和","一位数 → 它本身"],["Xanoy minorasi","0 个圆盘 → 什么也不做"],["切分词缀","没有匹配的词缀 → 单词本身（词干）"]]
+  [["递归计算字符串长度","空字符串 → 0"],["回文判断","长度为 0 或 1 → True"],["各位数字之和","一位数 → 它本身"],["汉诺塔","0 个圆盘 → 什么也不做"],["切分词缀","没有匹配的词缀 → 单词本身（词干）"]]
   </script></div>
 </section>
 
@@ -1098,7 +1098,7 @@ def unli(s):
 
 print(unli(input()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"Olma","out":"2"},{"in":"maktab","out":"2"},{"in":"UZUM","out":"2"},{"in":"","out":"0","nom":"bo‘sh satr"},{"in":"bsht","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Olma","out":"2"},{"in":"maktab","out":"2"},{"in":"UZUM","out":"2"},{"in":"","out":"0","nom":"空字符串"},{"in":"bsht","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 def unli(s):
     if s == "":
@@ -1227,7 +1227,7 @@ def ajrat(soz):
 
 print("+".join(ajrat(input())))
     </script>
-    <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob+lar+imiz+dan"},{"in":"maktabga","out":"maktab+ga"},{"in":"daftarlarni","out":"daftar+lar+ni"},{"in":"bolalarning","out":"bola+lar+ning"},{"in":"ona","out":"ona","nom":"qo‘shimchasiz"},{"in":"uyda","out":"uyda","nom":"o‘zak 3 harfdan qisqa bo‘lib qoladi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob+lar+imiz+dan"},{"in":"maktabga","out":"maktab+ga"},{"in":"daftarlarni","out":"daftar+lar+ni"},{"in":"bolalarning","out":"bola+lar+ning"},{"in":"ona","out":"ona","nom":"qo‘shimchasiz"},{"in":"uyda","out":"uyda","nom":"词干将少于 3 个字母"}]</script>
     <script type="text/plain" class="yechim">
 Q = ["ning", "dan", "lar", "imiz", "ingiz", "ni", "ga", "da", "im"]
 
@@ -1248,7 +1248,7 @@ print("+".join(ajrat(input())))
   [{"q":"什么样的函数称为递归函数？","o":["调用自身的函数","含有循环的函数","不返回任何值的函数","导入其他模块的函数"],"a":0,"e":"递归就是函数在自己的函数体内调用自身。"},
    {"q":"基本情况有什么用？","o":["用来停止递归","为了提高速度","用来清理内存","用来增大参数"],"a":0,"e":"没有它，调用会无限进行下去。"},
    {"q":"<code>def f(n): return 1 if n == 0 else n * f(n - 1)</code>. <code>f(5)</code> = ?","o":["120","24","5","720"],"a":0,"e":"5! = 120."},
-   {"q":"递归调用保存在内存中的哪种结构里？","o":["在调用栈中","排队中","Xesh-jadvalda","Grafda"],"a":0,"e":"每次调用是一个栈帧；LIFO。"},
+   {"q":"递归调用保存在内存中的哪种结构里？","o":["在调用栈中","排队中","在哈希表中","在图中"],"a":0,"e":"每次调用是一个栈帧；LIFO。"},
    {"q":"在 Python 中忘写基本情况时，通常出现什么错误？","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded。"},
    {"q":"<code>teskari(\"non\")</code>首先进行哪个调用（teskari(s) = teskari(s[1:]) + s[0]）？","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] 是第一个字母之后的部分。"},
    {"q":"朴素的递归斐波那契为什么慢？","o":["同样的值被反复计算","Python 禁止使用递归","它没有基本情况","整数太大"],"a":0,"e":"在递归树中 fib(n-2)、fib(n-3)……多次出现；记忆化能消除这些重复。"},
@@ -1504,7 +1504,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

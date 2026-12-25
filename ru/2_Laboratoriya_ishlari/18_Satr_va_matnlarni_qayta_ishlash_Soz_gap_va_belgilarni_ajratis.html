@@ -660,11 +660,11 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"Строка (string)","d":"Упорядоченная неизменяемая (immutable) последовательность символов. В Python <code>str</code>. <code>s[0]</code> — первый символ, <code>s[-1]</code> — последний."},
-   {"t":"Belgi (character)","d":"Один элемент строки: буква, цифра, пробел, знак препинания. У каждого символа есть кодовая точка Unicode: <code>ord('a') = 97</code>."},
+   {"t":"Символ (character)","d":"Один элемент строки: буква, цифра, пробел, знак препинания. У каждого символа есть кодовая точка Unicode: <code>ord('a') = 97</code>."},
    {"t":"Кодовая точка Unicode","d":"Номер символа в мировой таблице: ‘ — U+2018, ʻ — U+02BB, ' — U+0027. Для глаза одинаковы, для компьютера — совсем разные."},
-   {"t":"Normalizatsiya","d":"Приведение текста к единому виду: унификация апострофов, удаление лишних пробелов, перевод в нижний регистр."},
-   {"t":"Tokenizatsiya (tokenization)","d":"Разбиение текста на значимые единицы — токены (слово, число, знак препинания). Первый шаг любой NLP-системы."},
-   {"t":"Token","d":"Одна часть результата токенизации: «O‘zbekiston», «2025-yil», «!»."},
+   {"t":"Нормализация","d":"Приведение текста к единому виду: унификация апострофов, удаление лишних пробелов, перевод в нижний регистр."},
+   {"t":"Токенизация (tokenization)","d":"Разбиение текста на значимые единицы — токены (слово, число, знак препинания). Первый шаг любой NLP-системы."},
+   {"t":"Токен (Token)","d":"Одна часть результата токенизации: «O‘zbekiston», «2025-yil», «!»."},
    {"t":"Граница предложения (sentence boundary)","d":"Место, где кончается одно предложение и начинается следующее. Обычно после . ! ?, но не в «prof.» или «3.5»."},
    {"t":"Знак tutuq belgisi","d":"Знак ’ в узбекском письме (ma’no, san’at, ta’lim). В отличие от ‘ в o‘ и g‘ он обозначает отдельную паузу (смычку)."}
   ]
@@ -755,7 +755,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a18-xr'); if(!w) return;
     var ta=w.querySelector('textarea'), tl=w.querySelector('.a18-tl'), st=w.querySelector('.a18-st'), inf=w.querySelector('.a18-inf');
     var APO="'`‘’ʻʼ";
-    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
+    var NOM={"'":"APOSTROPHE (на клавиатуре)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
     function tur(c){ if(APO.indexOf(c)>=0) return 'A'; if(/\p{L}/u.test(c)) return 'L'; if(/\p{N}/u.test(c)) return 'D'; if(/\s/.test(c)) return 'S'; return 'P'; }
     function hex(c){ var h=c.codePointAt(0).toString(16).toUpperCase(); while(h.length<4) h='0'+h; return 'U+'+h; }
     function alpha(c){ return /\p{L}/u.test(c); }
@@ -763,7 +763,7 @@ code{color:var(--accent)}
       var s=Array.from(ta.value), cnt={L:0,D:0,S:0,P:0,A:0}, h='';
       s.forEach(function(c,i){ var t=tur(c); cnt[t]++; h+='<div class="a18-t '+t+'" data-i="'+i+'"><b>'+(c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+hex(c)+'</small></div>'; });
       tl.innerHTML=h;
-      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>пробел: '+cnt.S+'</span><span style="color:#FB7185">знак: '+cnt.P+'</span><span style="color:#34D399">апостроф: '+cnt.A+'</span>';
+      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">буква: '+cnt.L+'</span><span style="color:#E5C100">цифра: '+cnt.D+'</span><span>пробел: '+cnt.S+'</span><span style="color:#FB7185">знак: '+cnt.P+'</span><span style="color:#34D399">апостроф: '+cnt.A+'</span>';
       var v={}; s.forEach(function(c){ if(APO.indexOf(c)>=0) v[c]=1; });
       var k=Object.keys(v).length;
       inf.textContent = k>1 ? '⚠ В тексте '+k+' вид(а) апострофов: '+Object.keys(v).join(' ')+'\nДля компьютера «o\'zbek» и «o‘zbek» — два разных слова. Нужна нормализация!' : 'Нажмите на плитку — увидите свойства символа в Python.';
@@ -772,7 +772,7 @@ code{color:var(--accent)}
       var t=e.target.closest('.a18-t'); if(!t) return;
       tl.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');}); t.classList.add('sel');
       var c=Array.from(ta.value)[+t.dataset.i];
-      inf.textContent='belgi: '+(c===' '?'(пробел)':c)+'   индекс: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
+      inf.textContent='символ: '+(c===' '?'(пробел)':c)+'   индекс: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
     });
     w.querySelector('.a18-norm').addEventListener('click',function(){
       var s=Array.from(ta.value), r='';
@@ -889,7 +889,7 @@ print(normallash(matn))
       <button class="btn sm a18-mode" type="button" data-m="gap">📜 Предложения</button>
       <span style="flex:1"></span>
       <button class="btn sm primary a18-step" type="button">▶ Шаг</button>
-      <button class="btn sm a18-auto" type="button">⏩ Avto</button>
+      <button class="btn sm a18-auto" type="button">⏩ Авто</button>
       <button class="btn sm a18-rst" type="button">↺ Заново</button>
     </div>
     <div class="a18-tape"></div>
@@ -918,14 +918,14 @@ print(normallash(matn))
     }
     function flushWord(){ if(buf){ toks.push(buf); for(var k=i-buf.length;k<i;k++) owner[k]=toks.length-1; buf=''; } }
     function stepSoz(){
-      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'Текст закончился → содержимое буфера «'+had+'» стало токеном. ':'Текст закончился. ')+'Jami '+toks.length+' ток. 🏆'; return; }
+      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'Текст закончился → содержимое буфера «'+had+'» стало токеном. ':'Текст закончился. ')+'Всего '+toks.length+' ток. 🏆'; return; }
       var c=s[i], ok=an(c) || (JOIN.indexOf(c)>=0 && an(s[i-1]) && an(s[i+1]));
       if(ok){ buf+=c; log.textContent='«'+c+'» — символ слова'+(JOIN.indexOf(c)>=0?' (с обеих сторон буква/цифра, поэтому остаётся внутри слова)':'')+' → добавлен в буфер.'; i++; }
       else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'пробел':c)+'» — разделитель. '+(had?'Буфер «'+had+'» → новый токен!':'Буфер пуст — ничего не делается.'); i++; }
     }
     function stepGap(){
       var n=s.length;
-      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Текст закончился. '+(q?'Qoldiq «'+q+'» тоже сохранено как предложение. ':'')+'Jami '+toks.length+' предл. 🏆'; return; }
+      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Текст закончился. '+(q?'Остаток «'+q+'» тоже сохранено как предложение. ':'')+'Всего '+toks.length+' предл. 🏆'; return; }
       var c=s[i];
       if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'пробел':c)+'» — предложение продолжается.'; return; }
       var j=i; while(j+1<n && '.!?'.indexOf(s[j+1])>=0) j++;
@@ -939,10 +939,10 @@ print(normallash(matn))
       else sabab='следующее слово с маленькой буквы — предложение не закончено.';
       if(tugadi){ toks.push(gap.trim()); for(var k=bosh;k<=j;k++) owner[k]=toks.length-1; bosh=j+1; buf=''; }
       else buf=gap.trim();
-      log.textContent='«'+s.slice(i,j+1).join('')+'» topildi → '+sabab; i=j+1;
+      log.textContent='«'+s.slice(i,j+1).join('')+'» найдено → '+sabab; i=j+1;
     }
     function step(){ if(done) return; if(mode==='soz') stepSoz(); else stepGap(); draw(); if(done) stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Авто'; }
     w.querySelector('.a18-step').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Пауза'; timer=setInterval(step, mode==='soz'?170:120); });
     w.querySelector('.a18-rst').addEventListener('click',reset);
@@ -1036,7 +1036,7 @@ for k, g in enumerate(gaplar(input()), 1):
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bugun   havo  juda   yaxshi","out":"So‘zlar: 4","nom":"ko‘p bo‘sh joy"},{"in":"   Salom   ","out":"So‘zlar: 1","nom":"chetda bo‘sh joy"},{"in":"Men Andijonda o‘qiyman","out":"So‘zlar: 3"},{"in":"    ","out":"So‘zlar: 0","nom":"faqat bo‘sh joylar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bugun   havo  juda   yaxshi","out":"So‘zlar: 4","nom":"много пробелов"},{"in":"   Salom   ","out":"So‘zlar: 1","nom":"пробелы по краям"},{"in":"Men Andijonda o‘qiyman","out":"So‘zlar: 3"},{"in":"    ","out":"So‘zlar: 0","nom":"только пробелы"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 print("So‘zlar:", len(matn.split()))
@@ -1046,7 +1046,7 @@ print("So‘zlar:", len(matn.split()))
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o'zbek tili va san'at","out":"o‘zbek tili va san’at"},{"in":"Oʻgʻil bola","out":"O‘g‘il bola","nom":"ʻ (U+02BB)"},{"in":"G`alaba ta'limda","out":"G‘alaba ta’limda","nom":"` belgisi"},{"in":"ma’no bo‘ldi","out":"ma’no bo‘ldi","nom":"allaqachon to‘g‘ri"},{"in":"'Salom'","out":"’Salom’","nom":"chetdagi apostrof"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o'zbek tili va san'at","out":"o‘zbek tili va san’at"},{"in":"Oʻgʻil bola","out":"O‘g‘il bola","nom":"ʻ (U+02BB)"},{"in":"G`alaba ta'limda","out":"G‘alaba ta’limda","nom":"символ `"},{"in":"ma’no bo‘ldi","out":"ma’no bo‘ldi","nom":"уже правильно"},{"in":"'Salom'","out":"’Salom’","nom":"апостроф по краю"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 APOS = "'`‘’ʻʼ"
@@ -1066,7 +1066,7 @@ print(natija)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom! Qalaysiz? Yaxshi.","out":"Gaplar: 3"},{"in":"Kutdim... Keldi","out":"Gaplar: 2","nom":"... va oxirida nuqtasiz"},{"in":"Nima?! Rostdanmi","out":"Gaplar: 2","nom":"?!"},{"in":"Bir gap","out":"Gaplar: 1"},{"in":"Ha.  ","out":"Gaplar: 1","nom":"oxirida bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom! Qalaysiz? Yaxshi.","out":"Gaplar: 3"},{"in":"Kutdim... Keldi","out":"Gaplar: 2","nom":"... и без точки в конце"},{"in":"Nima?! Rostdanmi","out":"Gaplar: 2","nom":"?!"},{"in":"Bir gap","out":"Gaplar: 1"},{"in":"Ha.  ","out":"Gaplar: 1","nom":"пробел в конце"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 gaplar = 0
@@ -1108,7 +1108,7 @@ print(" ".join(f"{k}:{v}" for k, v in sanoq.items()))
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Assalomu alaykum, O‘zbekistonning yoshlari!","out":"O‘zbekistonning (15)"},{"in":"Kitob, qalam, daftar.","out":"daftar (6)","nom":"tinish belgisi hisoblanmaydi"},{"in":"olma nok uzum","out":"olma (4)","nom":"teng — birinchisi"},{"in":"«Mustaqillik»","out":"Mustaqillik (11)","nom":"qo‘shtirnoq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Assalomu alaykum, O‘zbekistonning yoshlari!","out":"O‘zbekistonning (15)"},{"in":"Kitob, qalam, daftar.","out":"daftar (6)","nom":"не считается знаком препинания"},{"in":"olma nok uzum","out":"olma (4)","nom":"равенство — берётся первый"},{"in":"«Mustaqillik»","out":"Mustaqillik (11)","nom":"кавычки"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 eng = ""
@@ -1123,7 +1123,7 @@ print(f"{eng} ({len(eng)})")
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o‘zbekiston respublikasi","out":"O‘zbekiston Respublikasi"},{"in":"ANDIJON   davlat UNIVERSITETI","out":"Andijon Davlat Universiteti","nom":"aralash registr, ko‘p bo‘sh joy"},{"in":"g‘alaba kuni","out":"G‘alaba Kuni"},{"in":"a","out":"A","nom":"bitta harf"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o‘zbekiston respublikasi","out":"O‘zbekiston Respublikasi"},{"in":"ANDIJON   davlat UNIVERSITETI","out":"Andijon Davlat Universiteti","nom":"смешанный регистр, много пробелов"},{"in":"g‘alaba kuni","out":"G‘alaba Kuni"},{"in":"a","out":"A","nom":"одна буква"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 sozlar = []
@@ -1137,7 +1137,7 @@ print(" ".join(sozlar))
 matn = input()
 JOIN = "'`‘’ʻʼ-"
   </script>
-  <script type="application/json" class="testlar">[{"in":"O‘zbekiston — go‘zal yurt!","out":"O‘zbekiston | go‘zal | yurt"},{"in":"Ko‘k-qizil bayroq, 2025-yil.","out":"Ko‘k-qizil | bayroq | 2025-yil","nom":"defis"},{"in":"'Salom' — dedi u.","out":"Salom | dedi | u","nom":"chetdagi apostroflar"},{"in":"ma’no-mazmun","out":"ma’no-mazmun"},{"in":"... !!! ---","out":"Token yo‘q","nom":"faqat belgilar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston — go‘zal yurt!","out":"O‘zbekiston | go‘zal | yurt"},{"in":"Ko‘k-qizil bayroq, 2025-yil.","out":"Ko‘k-qizil | bayroq | 2025-yil","nom":"дефис"},{"in":"'Salom' — dedi u.","out":"Salom | dedi | u","nom":"апострофы по краям"},{"in":"ma’no-mazmun","out":"ma’no-mazmun"},{"in":"... !!! ---","out":"Token yo‘q","nom":"только знаки"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1163,7 +1163,7 @@ else:
 matn = input()
 QISQ = {"prof.", "dots.", "akad.", "mas."}
   </script>
-  <script type="application/json" class="testlar">[{"in":"Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?","out":"1) Dots. Aliyeva keldi.\n2) Dars 2.5 soat davom etdi!\n3) Zo‘r?"},{"in":"Mevalar, mas. olma va nok, arzonladi. Ha...","out":"1) Mevalar, mas. olma va nok, arzonladi.\n2) Ha...","nom":"mas. va ..."},{"in":"Salom! qalaysiz? Men yaxshi","out":"1) Salom! qalaysiz?\n2) Men yaxshi","nom":"kichik harf — gap davomi"},{"in":"Akad. Prof. Usmonov.","out":"1) Akad. Prof. Usmonov.","nom":"ikki qisqartma ketma-ket"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?","out":"1) Dots. Aliyeva keldi.\n2) Dars 2.5 soat davom etdi!\n3) Zo‘r?"},{"in":"Mevalar, mas. olma va nok, arzonladi. Ha...","out":"1) Mevalar, mas. olma va nok, arzonladi.\n2) Ha...","nom":"mas. va ..."},{"in":"Salom! qalaysiz? Men yaxshi","out":"1) Salom! qalaysiz?\n2) Men yaxshi","nom":"строчная буква — продолжение предложения"},{"in":"Akad. Prof. Usmonov.","out":"1) Akad. Prof. Usmonov.","nom":"два сокращения подряд"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 QISQ = {"prof.", "dots.", "akad.", "mas."}
@@ -1212,7 +1212,7 @@ eng = max(sanoq, key=sanoq.get)
 print("So‘zlar:", len(sozlar))
 print("Eng ko‘p:", eng, sanoq[eng])
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob!","out":"So‘zlar: 6\nEng ko‘p: kitob 3","nom":"tire so‘z emas"},{"in":"Olma  olma nok","out":"So‘zlar: 3\nEng ko‘p: olma 2","nom":"ikki bo‘sh joy"},{"in":"Bir ikki","out":"So‘zlar: 2\nEng ko‘p: bir 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob!","out":"So‘zlar: 6\nEng ko‘p: kitob 3","nom":"тире — не слово"},{"in":"Olma  olma nok","out":"So‘zlar: 3\nEng ko‘p: olma 2","nom":"два пробела"},{"in":"Bir ikki","out":"So‘zlar: 2\nEng ko‘p: bir 1"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 sozlar = []
@@ -1255,7 +1255,7 @@ def gaplar_soni(s):
 
 # pasportni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.","out":"Belgilar: 62\nSo‘zlar: 8\nGaplar: 3\nO‘rtacha uzunlik: 6.5\nEng uzun: Andijonda\nEng ko‘p: bayram (2)"},{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"Belgilar: 49\nSo‘zlar: 7\nGaplar: 2\nO‘rtacha uzunlik: 5.4\nEng uzun: manbai\nEng ko‘p: kitob (3)","nom":"tire — token emas"},{"in":"Ko‘k-qizil bayroq 2025-yil hilpiradi","out":"Belgilar: 36\nSo‘zlar: 4\nGaplar: 1\nO‘rtacha uzunlik: 8.2\nEng uzun: Ko‘k-qizil\nEng ko‘p: 2025-yil (1)","nom":"hamma teng — alifbo bo‘yicha"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.","out":"Belgilar: 62\nSo‘zlar: 8\nGaplar: 3\nO‘rtacha uzunlik: 6.5\nEng uzun: Andijonda\nEng ko‘p: bayram (2)"},{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"Belgilar: 49\nSo‘zlar: 7\nGaplar: 2\nO‘rtacha uzunlik: 5.4\nEng uzun: manbai\nEng ko‘p: kitob (3)","nom":"тире — не токен"},{"in":"Ko‘k-qizil bayroq 2025-yil hilpiradi","out":"Belgilar: 36\nSo‘zlar: 4\nGaplar: 1\nO‘rtacha uzunlik: 8.2\nEng uzun: Ko‘k-qizil\nEng ko‘p: 2025-yil (1)","nom":"все равны — по алфавиту"}]</script>
     <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1581,7 +1581,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -667,7 +667,7 @@ code{color:var(--accent)}
    {"t":"Binary search","d":"Checking the middle of a sorted list and halving the search range at every step. O(log n)."},
    {"t":"Number of comparisons","d":"The main measure of search efficiency: how many times the key was compared with an element."},
    {"t":"Worst case","d":"The input on which the algorithm does the most work. In linear search the element is at the end or absent altogether."},
-   {"t":"Barer (sentinel)","d":"A copy of the sought value placed at the end of the list: it removes the “have we gone past the end?” check from the loop."},
+   {"t":"Sentinel","d":"A copy of the sought value placed at the end of the list: it removes the “have we gone past the end?” check from the loop."},
    {"t":"mid, low, high","d":"In binary search: the indexes of the middle, lower bound and upper bound of the search range."},
    {"t":"bisect","d":"A Python module: finds by binary search where to insert an element into a sorted list (<code>bisect_left</code>, <code>bisect_right</code>)."}
   ]
@@ -712,7 +712,7 @@ code{color:var(--accent)}
       if(msg) w.querySelector('.m09-big').textContent=msg; w.querySelector('.m09-hist').textContent=hist.join('  ·  '); }
     function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('I have thought of a number from 1 to 100!'); }
     function guess(g){ if(over||isNaN(g)||g<1||g>100) return; tries++;
-      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'Found, but '+tries+' urinishda'); return; }
+      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 YOU FOUND IT! '+tries+' attempt(s)':'Found, but '+tries+' attempt(s)'); return; }
       if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' is too small. Try a larger number!'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' is too big. Try a smaller number!'); }
       if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' (7 attempts are used up — keep going)'; } }
     w.querySelector('.m09-try').addEventListener('click',function(){ var inp=w.querySelector('.m09-in'); guess(parseInt(inp.value,10)); inp.value=''; inp.focus(); });
@@ -829,7 +829,7 @@ print("Jami:", topildi)
 
   <div class="w-quiz" data-title="Questions on linear search"><script type="application/json">
   [{"q":"How many comparisons does linear search need for an element absent from a list of 10 000?","o":["10 000","5 000","14","1"],"a":0,"e":"To confirm an element is absent, all elements are examined."},
-   {"q":"Which search does Python's <code>x in royxat</code> perform?","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"For a list, <code>in</code> checks one by one from the start. For set/dict, hashing is used."},
+   {"q":"Which search does Python's <code>x in royxat</code> perform?","o":["Linear","Binary","Hash","BFS"],"a":0,"e":"For a list, <code>in</code> checks one by one from the start. For set/dict, hashing is used."},
    {"q":"What is a sentinel used for?","o":["To remove the “has the list ended?” check at every step","To sort the list","To save memory","To switch to binary search"],"a":0,"e":"Because x is certainly present at the end, the loop checks only the “found it?” condition."}]
   </script></div>
 </section>
@@ -996,7 +996,7 @@ print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
   [{"t":"Unsorted list","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# we search for 1 with binary search</pre>","predict":{"q":"Does binary search find 1?","o":["Yes, index 1","No, it returns −1","It raises an error","Infinite loop"],"a":1},"result":"<code>-1</code> — the element is in the list, but “not found”!","why":"mid = 2: 9 &gt; 1 → high = 1; mid = 0: 5 &gt; 1 → high = −1; the loop ends. In an unsorted list the conclusion “smaller means on the left” is wrong.","more":"Call <code>sorted()</code> before binary search or make sure the list is sorted. The most dangerous part is that no error message appears."},
    {"t":"How many steps?","task":"<p>We use binary search to look for an element absent from a sorted list of 2048 elements.</p>","predict":{"q":"At most how many comparisons?","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → … → 1 — it halves 11 times, and the last 1-element range is checked too."},
-   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"What is the risk?","o":["None","There may be an infinite loop","It only gets slower","IndexError"],"a":1},"result":"<b>An infinite loop</b> (for example, low=3, high=4, x large: mid=3 → low=3 …)","why":"The range stops shrinking. At every step low or high must move <b>past</b> mid.","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
+   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"What is the risk?","o":["None","There may be an infinite loop","It only gets slower","IndexError"],"a":1},"result":"<b>An infinite loop</b> (for example, low=3, high=4, x large: mid=3 → low=3 …)","why":"The range stops shrinking. At every step low or high must move <b>past</b> mid.","more":"Rule: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
   </script></div>
 </section>
 
@@ -1028,7 +1028,7 @@ while low < high:
         high = mid - 1
 print(natija)
   </script>
-  <script type="application/json" class="testlar">[{"in":"2 5 8 12 16 23 38 56 72 91\n23","out":"5"},{"in":"2 5 8 12 16 23 38 56 72 91\n91","out":"9","nom":"oxirgi element"},{"in":"2 5 8 12 16 23 38 56 72 91\n2","out":"0","nom":"birinchi element"},{"in":"2 5 8 12 16 23 38 56 72 91\n50","out":"-1","nom":"yo‘q element"},{"in":"7\n7","out":"0","nom":"bitta element"}]</script>
+  <script type="application/json" class="testlar">[{"in":"2 5 8 12 16 23 38 56 72 91\n23","out":"5"},{"in":"2 5 8 12 16 23 38 56 72 91\n91","out":"9","nom":"last element"},{"in":"2 5 8 12 16 23 38 56 72 91\n2","out":"0","nom":"first element"},{"in":"2 5 8 12 16 23 38 56 72 91\n50","out":"-1","nom":"missing element"},{"in":"7\n7","out":"0","nom":"a single element"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(int, input().split()))
 x = int(input())
@@ -1137,7 +1137,7 @@ print(natija)
 n = int(input())
 x = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"100\n50","out":"1"},{"in":"100\n1","out":"6"},{"in":"100\n100","out":"7"},{"in":"1000\n777","out":"8"},{"in":"100\n0","out":"6","nom":"yo‘q element"},{"in":"1000000\n1","out":"19"}]</script>
+  <script type="application/json" class="testlar">[{"in":"100\n50","out":"1"},{"in":"100\n1","out":"6"},{"in":"100\n100","out":"7"},{"in":"1000\n777","out":"8"},{"in":"100\n0","out":"6","nom":"missing element"},{"in":"1000000\n1","out":"19"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 x = int(input())
@@ -1184,7 +1184,7 @@ for _ in range(n):
 x = input()
 # tartiblang va ikkilik qidiruvni yozing
     </script>
-    <script type="application/json" class="testlar">[{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob","out":"kitob → book"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nsalom","out":"salom → hello"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nmaqola","out":"Topilmadi. Ehtimol: non"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nzamin","out":"Topilmadi. Ehtimol: salom","nom":"hammasidan katta"},{"in":"3\nuy house\nanor pomegranate\ngul flower\nanor","out":"anor → pomegranate"},{"in":"3\nuy house\nanor pomegranate\ngul flower\naka","out":"Topilmadi. Ehtimol: anor","nom":"hammasidan kichik"}]</script>
+    <script type="application/json" class="testlar">[{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nkitob","out":"kitob → book"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nsalom","out":"salom → hello"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nmaqola","out":"Topilmadi. Ehtimol: non"},{"in":"5\nmaktab school\nkitob book\nolma apple\nsalom hello\nnon bread\nzamin","out":"Topilmadi. Ehtimol: salom","nom":"greater than all"},{"in":"3\nuy house\nanor pomegranate\ngul flower\nanor","out":"anor → pomegranate"},{"in":"3\nuy house\nanor pomegranate\ngul flower\naka","out":"Topilmadi. Ehtimol: anor","nom":"smaller than all"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 juftlar = []
@@ -1219,12 +1219,12 @@ else:
   [{"q":"The worst-case time complexity of linear search?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"All n elements are examined."},
    {"q":"The main precondition of binary search?","o":["The list must be sorted","The list length must be even","The elements must not repeat","The elements must be numbers only"],"a":0,"e":"Otherwise “discarding a half” would be wrong."},
    {"q":"At most how many comparisons does binary search make in a sorted list of 1 000 000 elements?","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
-   {"q":"a = [2, 4, 6, 8, 10, 12, 14], x = 12. Birinchi mid qiymati (indeks) qancha?","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
-   {"q":"What is mid at the second step in the same example?","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
+   {"q":"a = [2, 4, 6, 8, 10, 12, 14], x = 12. What is the first mid value (index)?","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
+   {"q":"What is mid at the second step in the same example?","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — found."},
    {"q":"What is the advantage of linear search over binary search?","o":["It works on unsorted data too","It is always faster","It needs less code and is O(log n)","It works only with numbers"],"a":0,"e":"It requires no preconditions."},
    {"q":"What happens if binary search is written with <code>while low &lt; high</code>?","o":["The last one-element range may be left unchecked","An infinite loop will certainly occur","Nothing changes","An IndexError is raised"],"a":0,"e":"The case low = high is skipped."},
    {"q":"Which standard Python module performs binary search in a sorted list?","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left, bisect_right, insort."},
-   {"q":"To which search does the sentinel method belong?","o":["Linear search","Binary search","BFS","Xeshlash"],"a":0,"e":"Putting the key at the end of the list removes the bounds check from the loop."},
+   {"q":"To which search does the sentinel method belong?","o":["Linear search","Binary search","BFS","Hashing"],"a":0,"e":"Putting the key at the end of the list removes the bounds check from the loop."},
    {"q":"Words are looked up a million times a day in a 100 000-word dictionary. What is the best approach?","o":["Sort once, then use binary search (or hashing) every time","Linear search every time","Sorting before every query","Reversing the dictionary"],"a":0,"e":"The sorting is paid for once; each query takes about 17 comparisons."}]
   </script></div>
 </section>
@@ -1475,7 +1475,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

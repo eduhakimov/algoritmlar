@@ -668,7 +668,7 @@ code{color:var(--accent)}
    {"t":"语法分析（parsing）","d":"确定句中词与词的关系：哪个是主语、哪个是谓语、哪个是宾语。结果是句法树。"},
    {"t":"词性标签（POS tag）","d":"给每个词元标上词性：名词、动词、形容词、代词……词性标注（POS tagging）是句法分析的第一步。"},
    {"t":"莱文斯坦距离","d":"把一个词变成另一个词所需的插入、删除和替换的最少次数。kitob → kitop：1。"},
-   {"t":"N-gram","d":"连续 n 个元素（字符或单词）组成的序列。“kitob”的字符二元组：ki、it、to、ob。用于相似度、语言模型和查重。"},
+   {"t":"N 元语法（N-gram）","d":"连续 n 个元素（字符或单词）组成的序列。“kitob”的字符二元组：ki、it、to、ob。用于相似度、语言模型和查重。"},
    {"t":"TF-IDF","d":"单词对某文档的“权重”：在该文档中出现多（TF）而在其他文档中少（IDF），即为关键词。用于搜索结果排名。"}
   ]
   </script></div>
@@ -684,7 +684,7 @@ code{color:var(--accent)}
         <polygon points="90,186 590,186 545,146 135,146" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="171" fill="#34D399">形态层：词根 + 词缀（第14讲、本讲）</text>
         <polygon points="135,142 545,142 500,102 180,102" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="127" fill="#FFEC27">句法层：主语、谓语、树</text>
         <polygon points="180,98 500,98 455,58 225,58" fill="#18181F" stroke="#FB7185" stroke-width="2"/><text x="340" y="83" fill="#FB7185">语义层：意义</text>
-        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">PRAGMATIK</text>
+        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">语用</text>
       </g>
     </svg>
     <figcaption><b>图 15.1。</b> 语言分析层次：自下而上——每一层都使用上一层的结果</figcaption>
@@ -692,10 +692,10 @@ code{color:var(--accent)}
   <p>在下表中看看四项主要任务在一个句子上的表现：</p>
   <div class="table-wrap"><div class="cap">表 15.1　句子“Talabalar kutubxonadan kitoblarni oldi”的分析</div>
   <table><thead><tr><th>Token</th><th>词法分析</th><th>类别</th><th>句法功能</th></tr></thead><tbody>
-    <tr><td>学生</td><td>talaba + <b>lar</b>（复数）</td><td>操作系统</td><td>ega</td></tr>
-    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b>（从格）</td><td>操作系统</td><td>地点状语</td></tr>
-    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b>（宾格）</td><td>操作系统</td><td>直接宾语</td></tr>
-    <tr><td>拿了</td><td>ol + <b>di</b>（过去时，第三人称）</td><td>动词</td><td>kesim</td></tr>
+    <tr><td>学生</td><td>talaba + <b>lar</b>（复数）</td><td>名词</td><td>ega</td></tr>
+    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b>（从格）</td><td>名词</td><td>地点状语</td></tr>
+    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b>（宾格）</td><td>名词</td><td>直接宾语</td></tr>
+    <tr><td>拿了</td><td>ol + <b>di</b>（过去时，第三人称）</td><td>动词</td><td>谓语</td></tr>
   </tbody></table></div>
   <div class="grid c2">
     <div class="feature"><div class="ic">1</div><h4>单词比较</h4><p>“kitob”和“kitop”有多相似？用于拼写纠错、模糊查找、查找重复项。<b>算法：</b>Levenshtein（DP）、n-gram Jaccard。</p></div>
@@ -760,7 +760,7 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
     <div><span class="e">🎙</span><b>语音消息 → 文字</b>语音识别：根据声音搜索最可能的词序列。</div>
   </div>
   <div class="w-match" data-title="应用方向 ↔ 算法"><script type="application/json">
-  [["拼写纠错","Levenshtein 距离（动态规划）"],["搜索引擎","倒排索引 + TF-IDF 排名"],["Transliteratsiya","上下文替换规则"],["Antiplagiat","n-gram 哈希与 Jaccard 系数"],["聊天机器人的对话阶段","状态机"]]
+  [["拼写纠错","Levenshtein 距离（动态规划）"],["搜索引擎","倒排索引 + TF-IDF 排名"],["文字转写","上下文替换规则"],["论文查重","n-gram 哈希与 Jaccard 系数"],["聊天机器人的对话阶段","状态机"]]
   </script></div>
 </section>
 
@@ -771,9 +771,9 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
   <h3>1. 四个层次：从相等到相似</h3>
   <div class="table-wrap"><div class="cap">表 15.3　单词比较方法</div>
   <table><thead><tr><th>方法</th><th>思路</th><th>示例</th><th>复杂度</th></tr></thead><tbody>
-    <tr><td>精确相等</td><td><code>a == b</code></td><td>kitob = kitob</td><td>在 （n）</td></tr>
-    <tr><td>归一化相等</td><td>按大小写、撇号、词干归一</td><td>KITOBLAR ≈ kitob</td><td>在 （n）</td></tr>
-    <tr><td>汉明距离</td><td>等长单词中不同位置的个数</td><td>kitob / kitop → 1</td><td>在 （n）</td></tr>
+    <tr><td>精确相等</td><td><code>a == b</code></td><td>kitob = kitob</td><td>O(n)</td></tr>
+    <tr><td>归一化相等</td><td>按大小写、撇号、词干归一</td><td>KITOBLAR ≈ kitob</td><td>O(n)</td></tr>
+    <tr><td>汉明距离</td><td>等长单词中不同位置的个数</td><td>kitob / kitop → 1</td><td>O(n)</td></tr>
     <tr><td>莱文斯坦距离</td><td>插入、删除、替换的最少次数</td><td>kitob / kitoblar → 3</td><td>O(n·m)——DP</td></tr>
     <tr><td>Jaccard（n-gram）</td><td>|A ∩ B| / |A ∪ B|，其中 A、B 是二元组集合</td><td>kitob / kitop → 0.6</td><td>O(n + m)</td></tr>
   </tbody></table></div>
@@ -862,9 +862,9 @@ print("IDF: va =", round(idf["va"], 3), "| stipendiya =", round(idf["stipendiya"
 print(qidir("talaba stipendiya"))
   </script></div>
   <div class="w-trials" data-title="请预测"><script type="application/json">
-  [{"t":"汉明距离","task":"<p>“maktab”与“maktap”的汉明距离是多少？</p>","predict":{"q":"答案：","o":["0","1","2","aniqlanmagan"],"a":1},"result":"<code>1</code>","why":"只有最后一位不同：b ≠ p。"},
-   {"t":"汉明距离与长度","task":"<p>“kitob”与“kitoblar”的汉明距离？</p>","predict":{"q":"答案：","o":["3","0","无定义（长度不同）","8"],"a":2},"result":"aniqlanmagan","why":"汉明距离只适用于等长字符串。此处 Levenshtein 距离 = 3（插入 l、a、r）。"},
-   {"t":"IDF","task":"<p>某词在全部 N 篇文档中都出现。它的 IDF 值是多少？</p>","predict":{"q":"答案：","o":["0","1","N","cheksiz"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"到处都出现的词无法区分文档——权重为零。"}]
+  [{"t":"汉明距离","task":"<p>“maktab”与“maktap”的汉明距离是多少？</p>","predict":{"q":"答案：","o":["0","1","2","未定义"],"a":1},"result":"<code>1</code>","why":"只有最后一位不同：b ≠ p。"},
+   {"t":"汉明距离与长度","task":"<p>“kitob”与“kitoblar”的汉明距离？</p>","predict":{"q":"答案：","o":["3","0","无定义（长度不同）","8"],"a":2},"result":"未定义","why":"汉明距离只适用于等长字符串。此处 Levenshtein 距离 = 3（插入 l、a、r）。"},
+   {"t":"IDF","task":"<p>某词在全部 N 篇文档中都出现。它的 IDF 值是多少？</p>","predict":{"q":"答案：","o":["0","1","N","无限"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"到处都出现的词无法区分文档——权重为零。"}]
   </script></div>
 </section>
 
@@ -914,10 +914,10 @@ print(qidir("talaba stipendiya"))
     var LEX=['kitob','maktab','daftar','talaba','ona','ota','uy','ish','til','单词','gap','shahar','qishloq','yurak','do‘st','bola','dars','xat','bilim','olim','kutubxona','universitet','o‘qituvchi','qalam','dala','olma','kun','yil','vatan','og‘iz','burun','o‘g‘il','ilm','bog‘','ko‘z','qo‘l','yo‘l','bosh'];
     var ALT={'shahr':'shahar','og‘z':'og‘iz','burn':'burun','o‘g‘l':'o‘g‘il'};
     var SLOTS=[
-      {n:'KELISHIK',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','从格'],['ni','tushum k.'],['ga','向格'],['ka','向格（k 之后）'],['qa','向格（q 之后）'],['da','位格']]},
-      {n:'EGALIK',c:'#FB7185',s:[['ingiz','第二人称复数',0],['imiz','第一人称复数',0],['ngiz','第二人称复数',1],['miz','第一人称复数',1],['ing','第二人称单数',0],['ng','第二人称单数',1],['im','第一人称单数',0],['si','III shaxs',1],['m','第一人称单数',1],['i','III shaxs',0]]},
+      {n:'格',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','从格'],['ni','宾格'],['ga','向格'],['ka','向格（k 之后）'],['qa','向格（q 之后）'],['da','位格']]},
+      {n:'领属',c:'#FB7185',s:[['ingiz','第二人称复数',0],['imiz','第一人称复数',0],['ngiz','第二人称复数',1],['miz','第一人称复数',1],['ing','第二人称单数',0],['ng','第二人称单数',1],['im','第一人称单数',0],['si','III shaxs',1],['m','第一人称单数',1],['i','III shaxs',0]]},
       {n:'复数',c:'#FFEC27',s:[['lar','复数']]},
-      {n:'YASOVCHI',c:'#B8B8C8',s:[['chi','从事某职业的人'],['lik','抽象名词 / 地点'],['dosh','sherik'],['siz','形容词：-siz'],['li','形容词：-li']]}
+      {n:'构词',c:'#B8B8C8',s:[['chi','从事某职业的人'],['lik','抽象名词 / 地点'],['dosh','sherik'],['siz','形容词：-siz'],['li','形容词：-li']]}
     ];
     var QUICK=['kitoblarimizdan','ishchilarimizga','onamga','do‘stlaringizning','bilim','shahrimizda','qishloqqa','yurakka','bilimsizlar','kitobm'];
     var inp=w.querySelector('.m15-in'), stage=w.querySelector('.m15-stage'), parts=w.querySelector('.m15-parts'), hud=w.querySelector('.m15-hud'), log=w.querySelector('.m15-log'), busy=false;
@@ -1115,7 +1115,7 @@ GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
             ["lar"]]
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"3 harfdan kam qolmasin"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"至少保留 3 个字母"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
   <script type="text/plain" class="yechim">
 GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
             ["imiz", "ingiz", "im", "ing", "i"],
@@ -1132,7 +1132,7 @@ print(soz)
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"tenglik"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"相等"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hujjatlar = [input().split() for _ in range(n)]
@@ -1169,16 +1169,16 @@ print(baholar.index(eng) + 1 if eng > 0 else "Topilmadi")
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 15 结业测试"><script type="application/json">
-  [{"q":"把单词分为词干和词缀属于哪个分析层次？","o":["Morfologik","Sintaktik","Semantik","Pragmatik"],"a":0,"e":"形态学——单词的结构。"},
+  [{"q":"把单词分为词干和词缀属于哪个分析层次？","o":["词法","句法","语义","语用"],"a":0,"e":"形态学——单词的结构。"},
    {"q":"“kitob”与“kitoblar”的 Levenshtein 距离：","o":["3","1","0","8"],"a":0,"e":"l、a、r——三次插入。"},
    {"q":"“kitob”的二元组集合：","o":["{ki, it, to, ob}","{kit, ito, tob}","{k, i, t, o, b}","{ki, to, b}"],"a":0,"e":"由连续 2 个字符组成的片段。"},
    {"q":"TF-IDF 中的 IDF 衡量什么？","o":["单词在各文档中有多罕见","单词的长度","文档长度","单词在句中的位置"],"a":0,"e":"罕见的词携带的信息更多。"},
    {"q":"拼写纠错器如何为错词选择候选词？","o":["词典中 Levenshtein 距离最小的词","按字母顺序排在第一的词","最长的词","随机的词"],"a":0,"e":"通常还会考虑词频。"},
-   {"q":"从右向左切除乌兹别克语名词词缀的顺序：","o":["格 → 领属 → 复数 → 构词","复数 → 格 → 领属","构词 → 复数 → 领属 → 格","ixtiyoriy"],"a":0,"e":"与构成顺序相反。"},
+   {"q":"从右向左切除乌兹别克语名词词缀的顺序：","o":["格 → 领属 → 复数 → 构词","复数 → 格 → 领属","构词 → 复数 → 领属 → 格","任意"],"a":0,"e":"与构成顺序相反。"},
    {"q":"哪个单词正确地添加了领属词缀“-m”？","o":["onam","kitobm","maktabm","dafterm"],"a":0,"e":"元音后用“-m”，辅音后用“-im”。"},
    {"q":"乌兹别克语的基本语序：","o":["主语 – 宾语 – 谓语（SOV）","主语 – 谓语 – 宾语（SVO）","谓语 – 主语 – 宾语","没有固定语序"],"a":0,"e":"谓语通常位于句末。"},
    {"q":"西里尔字母单词“ер”用拉丁字母怎么写？","o":["yer","er","ier","jer"],"a":0,"e":"词首的“е”写作“ye”。"},
-   {"q":"依存树的根通常是哪个词？","o":["Kesim","Ega","第一个单词","最长的单词"],"a":0,"e":"句中其他词都直接或间接地依存于谓语。"}]
+   {"q":"依存树的根通常是哪个词？","o":["切片","主语","第一个单词","最长的单词"],"a":0,"e":"句中其他词都直接或间接地依存于谓语。"}]
   </script></div>
 </section>
 
@@ -1434,7 +1434,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

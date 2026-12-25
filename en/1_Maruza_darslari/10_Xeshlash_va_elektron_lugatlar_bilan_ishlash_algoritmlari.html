@@ -660,12 +660,12 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Xeshlash (hashing)","d":"A way of <b>computing</b> the number of the storage place from a key (such as a word). Computing instead of searching."},
+   {"t":"Hashing","d":"A way of <b>computing</b> the number of the storage place from a key (such as a word). Computing instead of searching."},
    {"t":"Hash function","d":"A function that turns a key into an integer from 0 to m−1: <code>h(\"kitob\") = 5</code>."},
    {"t":"Hash value (hash code)","d":"The number returned by a hash function. In a hash table it serves as the bucket (cell) index."},
    {"t":"Hash table","d":"An array of m buckets; each key is placed in bucket <code>h(kalit)</code>."},
    {"t":"Bucket (slot)","d":"One cell of a hash table. With chaining it can hold several elements (a list)."},
-   {"t":"Kolliziya (collision)","d":"Two different keys getting the same hash value: <code>h(\"sut\") = h(\"tus\")</code>. It cannot be avoided completely — it has to be <b>resolved</b>."},
+   {"t":"Collision","d":"Two different keys getting the same hash value: <code>h(\"sut\") = h(\"tus\")</code>. It cannot be avoided completely — it has to be <b>resolved</b>."},
    {"t":"Chaining (separate chaining)","d":"A collision resolution method: each bucket is a list, and keys with the same hash are added to that list."},
    {"t":"Open addressing","d":"Looking for the next free bucket on a collision: with linear probing <code>h, h+1, h+2, …</code> (mod m)."},
    {"t":"Load factor α","d":"<code>α = n / m</code> — number of elements / number of buckets. The larger α, the more collisions."},
@@ -688,7 +688,7 @@ code{color:var(--accent)}
         <rect x="10" y="156" width="120" height="34" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="70" y="178" fill="#FFF1E8" text-anchor="middle">"suv"</text>
         <rect x="230" y="60" width="150" height="90" fill="#7E2553" stroke="#FF77A8" stroke-width="3"/>
         <text x="305" y="98" fill="#FFEC27" text-anchor="middle" font-family="Press Start 2P, monospace" font-size="12">h(k)</text>
-        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">xesh-mashina</text>
+        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">hash machine</text>
         <path d="M130 37 L230 85 M130 105 L230 105 M130 173 L230 125" stroke="#C2C3C7" stroke-width="2" fill="none"/>
         <g>
           <rect x="480" y="10" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="28" fill="#29ADFF">0</text>
@@ -727,7 +727,7 @@ code{color:var(--accent)}
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>First letter</h4><p><code>h = ord(s[0]) mod m</code>. «kitob», «kino», «kalit» all go into one bucket. <b>Bad.</b></p></div>
     <div class="feature"><div class="ic">2</div><h4>Sum of codes</h4><p><code>h = (Σ ord(c)) mod m</code>. All letters are taken into account, but <b>not their order</b>: «sut» and «tus», «ilm» and «mil» collide. <b>Average.</b></p></div>
-    <div class="feature"><div class="ic">3</div><h4>Polinomial xesh</h4><p><code>h = (h·31 + ord(c)) mod m</code> for each letter. The position of a letter also matters. Java's <code>String.hashCode()</code> works with exactly 31. <b>Good.</b></p></div>
+    <div class="feature"><div class="ic">3</div><h4>Polynomial hash</h4><p><code>h = (h·31 + ord(c)) mod m</code> for each letter. The position of a letter also matters. Java's <code>String.hashCode()</code> works with exactly 31. <b>Good.</b></p></div>
   </div>
   <div class="w-py" id="py-1" data-title="A race of three hash functions" data-desc="Run it and compare the columns: which function has more identical numbers (collisions)? Try changing m from 7 to 11.">
   <script type="text/plain" class="kod">
@@ -788,11 +788,11 @@ except TypeError as e:
 
 <section class="sec" data-toc="Storing, searching, deleting" data-sub="Topic 10.2">
   <h2>Storing, searching and deleting data in a hash table</h2>
-  <p class="lead-p">A hash table is an <b>array of m buckets</b> with a hash function attached to it. All three basic operations begin the same way: <code>i = h(kalit)</code> is computed and only bucket <code>i</code> is examined.</p>
+  <p class="lead-p">A hash table is an <b>array of m buckets</b> with a hash function attached to it. All three basic operations begin the same way: <code>i = h(key)</code> is computed and only bucket <code>i</code> is examined.</p>
 
   <div class="table-wrap"><div class="cap">Table 10.2. The three basic operations (with chaining)</div>
   <table><thead><tr><th>Operation</th><th>Algorithm</th><th>Average time</th></tr></thead><tbody>
-    <tr><td><b>Store</b> (insert)</td><td><code>i = h(k)</code>; if k is in bucket i, update its value, otherwise append it to the end</td><td>O ((1))</td></tr>
+    <tr><td><b>Store</b> (insert)</td><td><code>i = h(k)</code>; if k is in bucket i, update its value, otherwise append it to the end</td><td>O(1)</td></tr>
     <tr><td><b>Search</b> (search)</td><td><code>i = h(k)</code>; look through only the list in bucket i</td><td>O(1 + α)</td></tr>
     <tr><td><b>Delete</b> (delete)</td><td><code>i = h(k)</code>; find k in bucket i and remove it</td><td>O(1 + α)</td></tr>
   </tbody></table></div>
@@ -836,7 +836,7 @@ except TypeError as e:
     </style>
     <p class="m10-h">▶ HASH ARCADE · PUT THE WORDS INTO BUCKETS</p>
     <div class="m10-ctl">
-      <label>Method: <select class="m10-u"><option value="chain">zanjirlash</option><option value="probe">linear probing</option></select></label>
+      <label>Method: <select class="m10-u"><option value="chain">chaining</option><option value="probe">linear probing</option></select></label>
       <label>Hash: <select class="m10-hf"><option value="poly">polynomial (31)</option><option value="sum">sum of codes</option><option value="harf">first letter</option></select></label>
       <label>m = <select class="m10-m"><option>7</option><option>10</option><option selected>11</option><option>13</option></select></label>
     </div>
@@ -908,7 +908,7 @@ except TypeError as e:
         var b=T[r.h]; path=[r.h];
         if(b.indexOf(s)>=0){ msg='«'+s+'» is already there ('+r.h+'= bucket no.). It is not added again.'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' comparisons'}; }
         var cmp=b.length; b.push(s); n++; lastNew=r.h;
-        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'(bucket) already has '+(b.length-1)+' word(s) there — the chain gets longer.';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
+        if(b.length>1){kol++; msg='💥 COLLISION! '+r.h+'(bucket) already has '+(b.length-1)+' word(s) there — the chain gets longer.';} else msg='✅ «'+s+'» '+r.h+'-bucket: stored.';
         return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' comparisons'};
       }
       var firstDel=-1, j=-1, found=-1, stop=-1;
@@ -917,13 +917,13 @@ except TypeError as e:
       var t=firstDel>=0?firstDel:stop;
       if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ The table is full! With open addressing α ≤ 1 is required. Choose a larger m.',q:path.length+' zond'};
       T[t]=s; n++; lastNew=t;
-      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'— that cell was occupied; linear probing put it in cell '+t+'(slot): inserted.';} else msg='✅ «'+s+'» '+t+'(slot): inserted.';
+      if(t!==r.h){kol++; msg='💥 COLLISION! '+r.h+'— that cell was occupied; linear probing put it in cell '+t+'(slot): inserted.';} else msg='✅ «'+s+'» '+t+'(slot): inserted.';
       var cut=path.indexOf(t); return {path:path.slice(0,cut+1),ok:'ok',msg:r.f+'\n'+msg,q:(cut+1)+' zond'};
     }
     function find(s){
       var r=H(s),i,path=[];
       if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h];
-        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'.',q:(p+1)+' comparisons'}:{path:path,ok:'no',msg:r.f+'\n❌ Not found. We only looked at '+r.h+'-savatchani ('+b.length+' word(s)) — we did not look at the others!',q:b.length+' comparisons'}; }
+        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-bucket, in the chain '+(p+1)+'.',q:(p+1)+' comparisons'}:{path:path,ok:'no',msg:r.f+'\n❌ Not found. We only looked at '+r.h+'-bucket ('+b.length+' word(s)) — we did not look at the others!',q:b.length+' comparisons'}; }
       for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ Not found: '+j+'— this cell is empty, so probing stops here.',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'slot ('+(i?i+' step(s) further':'in its own place')+').',q:path.length+' zond'}; }
       return {path:path,ok:'no',msg:r.f+'\n❌ The whole table has been checked — not there.',q:path.length+' zond'};
     }
@@ -1042,15 +1042,15 @@ print("tus topildi:", izlash("tus"))
   <p>The speed of a hash table depends on one number: <b>α = n / m</b>. With chaining, α is the average chain length. If α is kept small (for example, ≤ 0.75), every operation is <b>O(1)</b> on average. As the table fills up, it is <b>enlarged</b> (usually doubled) and all keys are <b>rehashed</b> (rehashing) with the new m. Rehashing is expensive, O(n), but because it happens rarely, each insertion is still O(1) on average.</p>
   <div class="table-wrap"><div class="cap">Table 10.3. Complexity of hash table operations</div>
   <table><thead><tr><th>Status</th><th>Adding</th><th>Search</th><th>Turn off</th><th>When?</th></tr></thead><tbody>
-    <tr><td>Moderately often</td><td>O ((1))</td><td>O ((1))</td><td>O ((1))</td><td>good hash, small α</td></tr>
-    <tr><td>Worst</td><td>O (n)</td><td>O (n)</td><td>O (n)</td><td>all keys in one bucket (for example, a “first letter” hash + words with the same letter)</td></tr>
+    <tr><td>Moderately often</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>good hash, small α</td></tr>
+    <tr><td>Worst</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>all keys in one bucket (for example, a “first letter” hash + words with the same letter)</td></tr>
   </tbody></table></div>
   <div class="callout tip"><span class="ct">Practical numbers</span><p>Java's <code>HashMap</code> by default grows when it reaches α = 0.75. Python's <code>dict</code> expands when about 2/3 of the table is filled. In both cases the goal is the same: to keep chains and probe sequences short.</p></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
   [{"t":"Duplicate key","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"What will be output?","o":["2 language","1 tongue","2 tongue","Error"],"a":1},"result":"<code>1 tongue</code>","why":"A key is unique in a hash table. Giving a new value to an existing key is an <b>update</b>, not adding a new element.","more":"To store several meanings of one word, use a list as the value: <code>{\"til\": [\"language\", \"tongue\"]}</code>."},
-   {"t":"A missing key","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","An empty string","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> raises an error if the key is absent.","more":"The safe way: <code>d.get(\"nok\", \"topilmadi\")</code> or first <code>if \"nok\" in d:</code>."},
-   {"t":"A list as a key","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"What happens?","o":["Works","TypeError: unhashable type","KeyError","The key turns into a string"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"A key must be hashable (immutable). If a list changed, its hash would change and the key would be “lost”.","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
+   {"t":"A missing key","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Result?","o":["None","KeyError","An empty string","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> raises an error if the key is absent.","more":"The safe way: <code>d.get(\"nok\", \"topilmadi\")</code> or first <code>if \"nok\" in d:</code>."},
+   {"t":"A list as a key","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"What happens?","o":["Works","TypeError: unhashable type","KeyError","The key turns into a string"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"A key must be hashable (immutable). If a list changed, its hash would change and the key would be “lost”.","more":"Use a tuple: <code>d[(\"ona\", \"tili\")] = 1</code>."},
    {"t":"The speed of the in operator","task":"<p>There is a list <code>L</code> of 1 000 000 words and a set <code>S</code> of the same words. Let us compare <code>\"zebra\" in L</code> and <code>\"zebra\" in S</code>.</p>","predict":{"q":"Which is faster?","o":["The same","L is faster","S is much faster","It cannot be known"],"a":2},"result":"<code>in S</code> is O(1) on average, <code>in L</code> is O(n)","why":"A set is also a hash table: the word's hash is computed and one place is checked. In a list the elements are compared one by one.","more":"In linguistic tasks such as finding repeated words or removing stop words, always use a set."}]
   </script></div>
 </section>
@@ -1061,9 +1061,9 @@ print("tus topildi:", izlash("tus"))
 
   <div class="table-wrap"><div class="cap">Table 10.4. Which structure should a dictionary be stored in?</div>
   <table><thead><tr><th>Structure</th><th>Finding a word</th><th>Adding</th><th>Output in alphabetical order</th><th>Words starting with “kit…”</th></tr></thead><tbody>
-    <tr><td>Plain list</td><td>O (n)</td><td>O ((1))</td><td>sorting needed</td><td>O (n)</td></tr>
-    <tr><td>Sorted list + binary search</td><td>O(log n)</td><td>O (n)</td><td>✅ ready</td><td>✅ O(log n + k)</td></tr>
-    <tr><td><b>Hash table (dict)</b></td><td><b>O ((1))</b></td><td><b>O ((1))</b></td><td>sorting needed</td><td>❌ hashing does not help here</td></tr>
+    <tr><td>Plain list</td><td>O(n)</td><td>O(1)</td><td>sorting needed</td><td>O(n)</td></tr>
+    <tr><td>Sorted list + binary search</td><td>O(log n)</td><td>O(n)</td><td>✅ ready</td><td>✅ O(log n + k)</td></tr>
+    <tr><td><b>Hash table (dict)</b></td><td><b>O(1)</b></td><td><b>O(1)</b></td><td>sorting needed</td><td>❌ hashing does not help here</td></tr>
   </tbody></table></div>
   <p>Conclusion: for “finding an exact word”, the hash table has no equal. But hashing “destroys” order: «kitob» and «kitobxon» are in completely different buckets. That is why real dictionary programs often use <b>both</b> structures together: a dict for fast lookup and a sorted list (or a prefix tree) for autocomplete.</p>
 
@@ -1135,7 +1135,7 @@ n = int(input())
 lugat = {}
 # juftliklarni o‘qing, so‘ng so‘rovni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"katta harfli so‘rov"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"yo‘q so‘z"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"query in capital letters"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"missing word"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 lugat = {}
@@ -1167,7 +1167,7 @@ for s in matn:
 for s in ch:
     print(s + ": " + ch[s])
   </script>
-  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"katta-kichik harf"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"uppercase and lowercase"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
   <script type="text/plain" class="yechim">
 matn = input().lower().split()
 ch = {}
@@ -1181,7 +1181,7 @@ for s in ch:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>Hashing means not searching but <b>computing</b>: <code>i = h(kalit)</code>, then only bucket i.</li>
+    <li>Hashing means not searching but <b>computing</b>: <code>i = h(key)</code>, then only bucket i.</li>
     <li>A good hash is deterministic, fast and uniform; it takes all letters and their positions into account (polynomial, 31).</li>
     <li>Collisions are inevitable → chaining (a list) or open addressing (next cell + tombstone).</li>
     <li>If α = n/m is small — O(1); everything in one bucket — O(n). When full — enlarge and rehash.</li>
@@ -1193,7 +1193,7 @@ for s in ch:
     <div><span class="e">📖</span><b>Spell checker</b>Word or a phone keyboard checks in O(1) whether a word is in the dictionary set (set); if not, you get a red underline.</div>
   </div>
   <div class="w-match" data-title="Concept and example"><script type="application/json">
-  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","the list [\"sut\", \"tus\"] in a bucket"],["Linear probing","if occupied, go to cell (h+1) mod m"],["Qabr toshi","the special mark in a deleted cell"],["Load factor","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
+  [["Collision","h(\"sut\") = h(\"tus\")"],["Chaining","the list [\"sut\", \"tus\"] in a bucket"],["Linear probing","if occupied, go to cell (h+1) mod m"],["Tombstone","the special mark in a deleted cell"],["Load factor","α = 8 / 11 ≈ 0.73"],["Normalization","\"O'qimoq\" → \"o‘qimoq\""]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"Search in a hash table is O(1) even in the worst case.","a":false,"e":"If all keys fall into one bucket, it is O(n). O(1) is the average case."},
@@ -1283,7 +1283,7 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
   <div class="w-quiz" data-title="Final test for Lecture 10"><script type="application/json">
   [{"q":"What is the main idea of hashing?","o":["Computing the storage place from the key","Sorting the data and searching from the middle","Comparing elements one by one","Compressing the data"],"a":0,"e":"Computing instead of searching: i = h(key)."},
    {"q":"What is a collision?","o":["Two different keys getting the same hash value","The table filling up","The hash function returning an error","A key being added twice"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
-   {"q":"Which hash function can put “sut” and “tus” into different buckets?","o":["Polinomial xesh","Sum of codes","The code of the first letter","Word length"],"a":0,"e":"Only a polynomial hash takes letter positions into account."},
+   {"q":"Which hash function can put “sut” and “tus” into different buckets?","o":["Polynomial hash","Sum of codes","The code of the first letter","Word length"],"a":0,"e":"Only a polynomial hash takes letter positions into account."},
    {"q":"A table with m = 10 buckets holds 8 words. The load factor α = ?","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
    {"q":"What does a bucket consist of with chaining?","o":["A list of keys with that hash","Only one key","The number of the next free cell","A binary tree"],"a":0,"e":"Each bucket is a list (chain)."},
    {"q":"Why is a “tombstone” placed in a deleted cell with linear probing?","o":["So that search does not lose the keys located after it","To save memory","So that the cell cannot be reused","To speed up the hash function"],"a":0,"e":"An empty cell stops the search; a tombstone means “keep going”."},
@@ -1546,7 +1546,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

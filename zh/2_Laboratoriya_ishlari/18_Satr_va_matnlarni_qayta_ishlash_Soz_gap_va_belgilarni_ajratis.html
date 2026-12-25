@@ -660,11 +660,11 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"字符串（string）","d":"有序且不可变（immutable）的字符序列。Python 中为 <code>str</code>。<code>s[0]</code> 是第一个字符，<code>s[-1]</code> 是最后一个。"},
-   {"t":"Belgi (character)","d":"字符串的单个元素：字母、数字、空格、标点。每个字符都有 Unicode 码点：<code>ord('a') = 97</code>。"},
+   {"t":"字符（character）","d":"字符串的单个元素：字母、数字、空格、标点。每个字符都有 Unicode 码点：<code>ord('a') = 97</code>。"},
    {"t":"Unicode 码点","d":"字符在世界编码表中的编号：‘ 是 U+2018，ʻ 是 U+02BB，' 是 U+0027。肉眼看似相同，对计算机却完全不同。"},
-   {"t":"Normalizatsiya","d":"把文本统一形式：统一撇号、删除多余空格、转为小写。"},
-   {"t":"Tokenizatsiya (tokenization)","d":"把文本切分为有意义的单位——词元（单词、数字、标点）。任何 NLP 系统的第一步。"},
-   {"t":"Token","d":"分词结果中的一个片段：“O‘zbekiston”“2025-yil”“!”。"},
+   {"t":"规范化","d":"把文本统一形式：统一撇号、删除多余空格、转为小写。"},
+   {"t":"分词（tokenization）","d":"把文本切分为有意义的单位——词元（单词、数字、标点）。任何 NLP 系统的第一步。"},
+   {"t":"记号（Token）","d":"分词结果中的一个片段：“O‘zbekiston”“2025-yil”“!”。"},
    {"t":"句子边界（sentence boundary）","d":"一句结束、下一句开始的位置。通常在 . ! ? 之后，但“prof.”或“3.5”中不是。"},
    {"t":"隔音符号","d":"乌兹别克语书写中的 ’ 号（ma’no、san’at、ta’lim）。与 o‘、g‘ 中的 ‘ 不同，它表示单独的喉塞停顿。"}
   ]
@@ -755,7 +755,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a18-xr'); if(!w) return;
     var ta=w.querySelector('textarea'), tl=w.querySelector('.a18-tl'), st=w.querySelector('.a18-st'), inf=w.querySelector('.a18-inf');
     var APO="'`‘’ʻʼ";
-    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
+    var NOM={"'":"APOSTROPHE（键盘上的）","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
     function tur(c){ if(APO.indexOf(c)>=0) return 'A'; if(/\p{L}/u.test(c)) return 'L'; if(/\p{N}/u.test(c)) return 'D'; if(/\s/.test(c)) return 'S'; return 'P'; }
     function hex(c){ var h=c.codePointAt(0).toString(16).toUpperCase(); while(h.length<4) h='0'+h; return 'U+'+h; }
     function alpha(c){ return /\p{L}/u.test(c); }
@@ -763,7 +763,7 @@ code{color:var(--accent)}
       var s=Array.from(ta.value), cnt={L:0,D:0,S:0,P:0,A:0}, h='';
       s.forEach(function(c,i){ var t=tur(c); cnt[t]++; h+='<div class="a18-t '+t+'" data-i="'+i+'"><b>'+(c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+hex(c)+'</small></div>'; });
       tl.innerHTML=h;
-      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>空格： '+cnt.S+'</span><span style="color:#FB7185">标点： '+cnt.P+'</span><span style="color:#34D399">撇号： '+cnt.A+'</span>';
+      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">字母： '+cnt.L+'</span><span style="color:#E5C100">数字： '+cnt.D+'</span><span>空格： '+cnt.S+'</span><span style="color:#FB7185">标点： '+cnt.P+'</span><span style="color:#34D399">撇号： '+cnt.A+'</span>';
       var v={}; s.forEach(function(c){ if(APO.indexOf(c)>=0) v[c]=1; });
       var k=Object.keys(v).length;
       inf.textContent = k>1 ? '⚠ 文本中 '+k+' 种撇号： '+Object.keys(v).join(' ')+'\n对计算机来说“o\'zbek”和“o‘zbek”是两个不同的单词。需要归一化！' : '点击方块可查看该字符在 Python 中的属性。';
@@ -772,7 +772,7 @@ code{color:var(--accent)}
       var t=e.target.closest('.a18-t'); if(!t) return;
       tl.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');}); t.classList.add('sel');
       var c=Array.from(ta.value)[+t.dataset.i];
-      inf.textContent='belgi: '+(c===' '?'（空格）':c)+'   索引： '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
+      inf.textContent='字符： '+(c===' '?'（空格）':c)+'   索引： '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
     });
     w.querySelector('.a18-norm').addEventListener('click',function(){
       var s=Array.from(ta.value), r='';
@@ -889,7 +889,7 @@ print(normallash(matn))
       <button class="btn sm a18-mode" type="button" data-m="gap">📜 句子</button>
       <span style="flex:1"></span>
       <button class="btn sm primary a18-step" type="button">▶ 单步</button>
-      <button class="btn sm a18-auto" type="button">⏩ Avto</button>
+      <button class="btn sm a18-auto" type="button">⏩ 自动</button>
       <button class="btn sm a18-rst" type="button">↺ 重来</button>
     </div>
     <div class="a18-tape"></div>
@@ -918,14 +918,14 @@ print(normallash(matn))
     }
     function flushWord(){ if(buf){ toks.push(buf); for(var k=i-buf.length;k<i;k++) owner[k]=toks.length-1; buf=''; } }
     function stepSoz(){
-      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'文本结束 → 缓冲区中的“'+had+'”成为一个词元。 ':'文本结束。 ')+'Jami '+toks.length+' 个词元。🏆'; return; }
+      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'文本结束 → 缓冲区中的“'+had+'”成为一个词元。 ':'文本结束。 ')+'总计 '+toks.length+' 个词元。🏆'; return; }
       var c=s[i], ok=an(c) || (JOIN.indexOf(c)>=0 && an(s[i-1]) && an(s[i+1]));
       if(ok){ buf+=c; log.textContent='«'+c+'”是单词字符'+(JOIN.indexOf(c)>=0?' （两侧都是字母/数字，因此保留在单词内部）':'')+' → 已加入缓冲区。'; i++; }
       else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'空格':c)+'» — 分隔符。 '+(had?'缓冲区 «'+had+'” → 新词元！':'缓冲区为空——不做任何操作。'); i++; }
     }
     function stepGap(){
       var n=s.length;
-      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='文本结束。 '+(q?'Qoldiq «'+q+'”也作为句子保存。 ':'')+'Jami '+toks.length+' 个句子。🏆'; return; }
+      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='文本结束。 '+(q?'余下部分“'+q+'”也作为句子保存。 ':'')+'总计 '+toks.length+' 个句子。🏆'; return; }
       var c=s[i];
       if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'空格':c)+'”——句子继续。'; return; }
       var j=i; while(j+1<n && '.!?'.indexOf(s[j+1])>=0) j++;
@@ -939,10 +939,10 @@ print(normallash(matn))
       else sabab='下一个单词以小写字母开头——句子未结束。';
       if(tugadi){ toks.push(gap.trim()); for(var k=bosh;k<=j;k++) owner[k]=toks.length-1; bosh=j+1; buf=''; }
       else buf=gap.trim();
-      log.textContent='«'+s.slice(i,j+1).join('')+'» topildi → '+sabab; i=j+1;
+      log.textContent='«'+s.slice(i,j+1).join('')+'”已找到 → '+sabab; i=j+1;
     }
     function step(){ if(done) return; if(mode==='soz') stepSoz(); else stepGap(); draw(); if(done) stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ 自动'; }
     w.querySelector('.a18-step').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step, mode==='soz'?170:120); });
     w.querySelector('.a18-rst').addEventListener('click',reset);
@@ -1036,7 +1036,7 @@ for k, g in enumerate(gaplar(input()), 1):
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bugun   havo  juda   yaxshi","out":"So‘zlar: 4","nom":"ko‘p bo‘sh joy"},{"in":"   Salom   ","out":"So‘zlar: 1","nom":"chetda bo‘sh joy"},{"in":"Men Andijonda o‘qiyman","out":"So‘zlar: 3"},{"in":"    ","out":"So‘zlar: 0","nom":"faqat bo‘sh joylar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bugun   havo  juda   yaxshi","out":"So‘zlar: 4","nom":"多个空格"},{"in":"   Salom   ","out":"So‘zlar: 1","nom":"两端有空格"},{"in":"Men Andijonda o‘qiyman","out":"So‘zlar: 3"},{"in":"    ","out":"So‘zlar: 0","nom":"只有空格"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 print("So‘zlar:", len(matn.split()))
@@ -1046,7 +1046,7 @@ print("So‘zlar:", len(matn.split()))
   <script type="text/plain" class="kod">
 s = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o'zbek tili va san'at","out":"o‘zbek tili va san’at"},{"in":"Oʻgʻil bola","out":"O‘g‘il bola","nom":"ʻ (U+02BB)"},{"in":"G`alaba ta'limda","out":"G‘alaba ta’limda","nom":"` belgisi"},{"in":"ma’no bo‘ldi","out":"ma’no bo‘ldi","nom":"allaqachon to‘g‘ri"},{"in":"'Salom'","out":"’Salom’","nom":"chetdagi apostrof"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o'zbek tili va san'at","out":"o‘zbek tili va san’at"},{"in":"Oʻgʻil bola","out":"O‘g‘il bola","nom":"ʻ (U+02BB)"},{"in":"G`alaba ta'limda","out":"G‘alaba ta’limda","nom":"` 字符"},{"in":"ma’no bo‘ldi","out":"ma’no bo‘ldi","nom":"本来就正确"},{"in":"'Salom'","out":"’Salom’","nom":"边缘处的撇号"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 APOS = "'`‘’ʻʼ"
@@ -1066,7 +1066,7 @@ print(natija)
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom! Qalaysiz? Yaxshi.","out":"Gaplar: 3"},{"in":"Kutdim... Keldi","out":"Gaplar: 2","nom":"... va oxirida nuqtasiz"},{"in":"Nima?! Rostdanmi","out":"Gaplar: 2","nom":"?!"},{"in":"Bir gap","out":"Gaplar: 1"},{"in":"Ha.  ","out":"Gaplar: 1","nom":"oxirida bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom! Qalaysiz? Yaxshi.","out":"Gaplar: 3"},{"in":"Kutdim... Keldi","out":"Gaplar: 2","nom":"...，且末尾没有句号"},{"in":"Nima?! Rostdanmi","out":"Gaplar: 2","nom":"?!"},{"in":"Bir gap","out":"Gaplar: 1"},{"in":"Ha.  ","out":"Gaplar: 1","nom":"末尾有空格"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 gaplar = 0
@@ -1108,7 +1108,7 @@ print(" ".join(f"{k}:{v}" for k, v in sanoq.items()))
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Assalomu alaykum, O‘zbekistonning yoshlari!","out":"O‘zbekistonning (15)"},{"in":"Kitob, qalam, daftar.","out":"daftar (6)","nom":"tinish belgisi hisoblanmaydi"},{"in":"olma nok uzum","out":"olma (4)","nom":"teng — birinchisi"},{"in":"«Mustaqillik»","out":"Mustaqillik (11)","nom":"qo‘shtirnoq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Assalomu alaykum, O‘zbekistonning yoshlari!","out":"O‘zbekistonning (15)"},{"in":"Kitob, qalam, daftar.","out":"daftar (6)","nom":"不算标点符号"},{"in":"olma nok uzum","out":"olma (4)","nom":"相等时取第一个"},{"in":"«Mustaqillik»","out":"Mustaqillik (11)","nom":"引号"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 eng = ""
@@ -1123,7 +1123,7 @@ print(f"{eng} ({len(eng)})")
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o‘zbekiston respublikasi","out":"O‘zbekiston Respublikasi"},{"in":"ANDIJON   davlat UNIVERSITETI","out":"Andijon Davlat Universiteti","nom":"aralash registr, ko‘p bo‘sh joy"},{"in":"g‘alaba kuni","out":"G‘alaba Kuni"},{"in":"a","out":"A","nom":"bitta harf"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o‘zbekiston respublikasi","out":"O‘zbekiston Respublikasi"},{"in":"ANDIJON   davlat UNIVERSITETI","out":"Andijon Davlat Universiteti","nom":"大小写混合，多个空格"},{"in":"g‘alaba kuni","out":"G‘alaba Kuni"},{"in":"a","out":"A","nom":"一个字母"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 sozlar = []
@@ -1137,7 +1137,7 @@ print(" ".join(sozlar))
 matn = input()
 JOIN = "'`‘’ʻʼ-"
   </script>
-  <script type="application/json" class="testlar">[{"in":"O‘zbekiston — go‘zal yurt!","out":"O‘zbekiston | go‘zal | yurt"},{"in":"Ko‘k-qizil bayroq, 2025-yil.","out":"Ko‘k-qizil | bayroq | 2025-yil","nom":"defis"},{"in":"'Salom' — dedi u.","out":"Salom | dedi | u","nom":"chetdagi apostroflar"},{"in":"ma’no-mazmun","out":"ma’no-mazmun"},{"in":"... !!! ---","out":"Token yo‘q","nom":"faqat belgilar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O‘zbekiston — go‘zal yurt!","out":"O‘zbekiston | go‘zal | yurt"},{"in":"Ko‘k-qizil bayroq, 2025-yil.","out":"Ko‘k-qizil | bayroq | 2025-yil","nom":"连字符"},{"in":"'Salom' — dedi u.","out":"Salom | dedi | u","nom":"边缘处的撇号"},{"in":"ma’no-mazmun","out":"ma’no-mazmun"},{"in":"... !!! ---","out":"Token yo‘q","nom":"只有符号"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1163,7 +1163,7 @@ else:
 matn = input()
 QISQ = {"prof.", "dots.", "akad.", "mas."}
   </script>
-  <script type="application/json" class="testlar">[{"in":"Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?","out":"1) Dots. Aliyeva keldi.\n2) Dars 2.5 soat davom etdi!\n3) Zo‘r?"},{"in":"Mevalar, mas. olma va nok, arzonladi. Ha...","out":"1) Mevalar, mas. olma va nok, arzonladi.\n2) Ha...","nom":"mas. va ..."},{"in":"Salom! qalaysiz? Men yaxshi","out":"1) Salom! qalaysiz?\n2) Men yaxshi","nom":"kichik harf — gap davomi"},{"in":"Akad. Prof. Usmonov.","out":"1) Akad. Prof. Usmonov.","nom":"ikki qisqartma ketma-ket"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Dots. Aliyeva keldi. Dars 2.5 soat davom etdi! Zo‘r?","out":"1) Dots. Aliyeva keldi.\n2) Dars 2.5 soat davom etdi!\n3) Zo‘r?"},{"in":"Mevalar, mas. olma va nok, arzonladi. Ha...","out":"1) Mevalar, mas. olma va nok, arzonladi.\n2) Ha...","nom":"mas. va ..."},{"in":"Salom! qalaysiz? Men yaxshi","out":"1) Salom! qalaysiz?\n2) Men yaxshi","nom":"小写字母——句子继续"},{"in":"Akad. Prof. Usmonov.","out":"1) Akad. Prof. Usmonov.","nom":"连续两个缩写"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 QISQ = {"prof.", "dots.", "akad.", "mas."}
@@ -1212,7 +1212,7 @@ eng = max(sanoq, key=sanoq.get)
 print("So‘zlar:", len(sozlar))
 print("Eng ko‘p:", eng, sanoq[eng])
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob!","out":"So‘zlar: 6\nEng ko‘p: kitob 3","nom":"tire so‘z emas"},{"in":"Olma  olma nok","out":"So‘zlar: 3\nEng ko‘p: olma 2","nom":"ikki bo‘sh joy"},{"in":"Bir ikki","out":"So‘zlar: 2\nEng ko‘p: bir 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob!","out":"So‘zlar: 6\nEng ko‘p: kitob 3","nom":"破折号不是单词"},{"in":"Olma  olma nok","out":"So‘zlar: 3\nEng ko‘p: olma 2","nom":"两个空格"},{"in":"Bir ikki","out":"So‘zlar: 2\nEng ko‘p: bir 1"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 sozlar = []
@@ -1255,7 +1255,7 @@ def gaplar_soni(s):
 
 # pasportni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.","out":"Belgilar: 62\nSo‘zlar: 8\nGaplar: 3\nO‘rtacha uzunlik: 6.5\nEng uzun: Andijonda\nEng ko‘p: bayram (2)"},{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"Belgilar: 49\nSo‘zlar: 7\nGaplar: 2\nO‘rtacha uzunlik: 5.4\nEng uzun: manbai\nEng ko‘p: kitob (3)","nom":"tire — token emas"},{"in":"Ko‘k-qizil bayroq 2025-yil hilpiradi","out":"Belgilar: 36\nSo‘zlar: 4\nGaplar: 1\nO‘rtacha uzunlik: 8.2\nEng uzun: Ko‘k-qizil\nEng ko‘p: 2025-yil (1)","nom":"hamma teng — alifbo bo‘yicha"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Bugun Andijonda bayram. Bayram tantanali o‘tdi! Hamma xursand.","out":"Belgilar: 62\nSo‘zlar: 8\nGaplar: 3\nO‘rtacha uzunlik: 6.5\nEng uzun: Andijonda\nEng ko‘p: bayram (2)"},{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"Belgilar: 49\nSo‘zlar: 7\nGaplar: 2\nO‘rtacha uzunlik: 5.4\nEng uzun: manbai\nEng ko‘p: kitob (3)","nom":"破折号不是词元"},{"in":"Ko‘k-qizil bayroq 2025-yil hilpiradi","out":"Belgilar: 36\nSo‘zlar: 4\nGaplar: 1\nO‘rtacha uzunlik: 8.2\nEng uzun: Ko‘k-qizil\nEng ko‘p: 2025-yil (1)","nom":"全部相等时按字母顺序"}]</script>
     <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1581,7 +1581,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -669,7 +669,7 @@ code{color:var(--accent)}
    {"t":"O(n log n)","d":"“Linearithmic” complexity. About 20 000 000 operations at n = 1 000 000 (whereas n² gives 10¹²)."},
    {"t":"Recursion depth","d":"The number of nested calls. About log₂ n in merge sort; up to n in the worst case of quicksort."},
    {"t":"Extra memory","d":"Merge sort needs an O(n) auxiliary array for merging; quicksort works in place (only the recursion stack)."},
-   {"t":"Gibrid algoritm","d":"An algorithm combining the strengths of several algorithms: Timsort (Python), Introsort (C++ std::sort)."}
+   {"t":"Hybrid algorithm","d":"An algorithm combining the strengths of several algorithms: Timsort (Python), Introsort (C++ std::sort)."}
   ]
   </script></div>
 </section>
@@ -883,7 +883,7 @@ print(quick(["olma", "anor", "uzum", "behi", "nok", "gilos"]))
       if(fin){msg('Partitioning is finished. Get a new array with 🎲.');return false;}
       var p=a[hi];
       if(j<hi){ cmp++;
-        if(a[j]<p){ var s=''; if(i!==j){var t=a[i];a[i]=a[j];a[j]=t;sw++;s=' → a['+i+'] ⇄ a['+j+'] almashtirildi';} else s=' → it is already at the zone boundary'; i++; j++; draw(); msg('a['+(j-1)+'] < '+p+': into the zone of smaller ones'+s+'. Endi i = '+i+'.'); }
+        if(a[j]<p){ var s=''; if(i!==j){var t=a[i];a[i]=a[j];a[j]=t;sw++;s=' → a['+i+'] ⇄ a['+j+'] swapped';} else s=' → it is already at the zone boundary'; i++; j++; draw(); msg('a['+(j-1)+'] < '+p+': into the zone of smaller ones'+s+'. Endi i = '+i+'.'); }
         else { j++; draw(); msg('a['+(j-1)+'] = '+a[j-1]+' ≥ '+p+': stays where it is (pink zone). i is unchanged = '+i+'.'); }
         return true; }
       if(i!==hi){var t2=a[i];a[i]=a[hi];a[hi]=t2;sw++;}
@@ -931,8 +931,8 @@ print(a)
   </tbody></table></div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
   [{"t":"A sorted array and a last-element pivot","task":"<p>The array [1, 2, 3, 4, 5, 6, 7, 8] is sorted with Lomuto quicksort (pivot: the last element).</p>","predict":{"q":"About how deep is the recursion?","o":["3 (log₂ 8)","Close to 8","1","16"],"a":1},"result":"depth ≈ n, comparisons 7+6+…+1 = 28","why":"Each time the pivot is the largest element: the right part is empty and the left part shrinks by only one.","more":"In Python with n = 2000 such a quicksort may stop with “RecursionError: maximum recursion depth exceeded”!"},
-   {"t":"After one partition","task":"<p>We partition [7, 2, 9, 4, 5] by Lomuto with pivot = 5.</p>","predict":{"q":"At which index does 5 end up?","o":["0","2","4","1"],"a":1},"result":"[2, 4, <b>5</b>, 7, 9] — indeks 2","why":"There are two elements smaller than 5 (2 and 4), so the pivot stands at index 2 — its final place.","more":"After partitioning the pivot never moves anywhere else."},
-   {"t":"Barqarorlik","task":"<p>The pairs [(5,\"a\"), (3,\"b\"), (5,\"c\"), (1,\"d\")] are sorted by the first element with in-place quicksort.</p>","predict":{"q":"Is the order of (5,\"a\") and (5,\"c\") guaranteed to be kept?","o":["Yes, always","No, there is no guarantee","Only with a random pivot","Only on a reversed array"],"a":1},"result":"No guarantee — in-place quicksort is not stable","why":"Long-distance swaps during partitioning can break the order of equal elements.","more":"If stability is needed, use merge sort or Python's sorted() (Timsort)."}]
+   {"t":"After one partition","task":"<p>We partition [7, 2, 9, 4, 5] by Lomuto with pivot = 5.</p>","predict":{"q":"At which index does 5 end up?","o":["0","2","4","1"],"a":1},"result":"[2, 4, <b>5</b>, 7, 9] — index 2","why":"There are two elements smaller than 5 (2 and 4), so the pivot stands at index 2 — its final place.","more":"After partitioning the pivot never moves anywhere else."},
+   {"t":"Stability","task":"<p>The pairs [(5,\"a\"), (3,\"b\"), (5,\"c\"), (1,\"d\")] are sorted by the first element with in-place quicksort.</p>","predict":{"q":"Is the order of (5,\"a\") and (5,\"c\") guaranteed to be kept?","o":["Yes, always","No, there is no guarantee","Only with a random pivot","Only on a reversed array"],"a":1},"result":"No guarantee — in-place quicksort is not stable","why":"Long-distance swaps during partitioning can break the order of equal elements.","more":"If stability is needed, use merge sort or Python's sorted() (Timsort)."}]
   </script></div>
 </section>
 
@@ -954,9 +954,9 @@ print(a)
     </style>
     <p class="m12-h">▶ O(N LOG N) RACE · MERGE vs QUICK vs INSERTION</p>
     <div class="m12-ctl">
-      <label>Data: <select class="m12-d"><option value="r">random</option><option value="s">tartiblangan</option><option value="v">reverse order</option><option value="f">many duplicates</option></select></label>
+      <label>Data: <select class="m12-d"><option value="r">random</option><option value="s">sorted</option><option value="v">reverse order</option><option value="f">many duplicates</option></select></label>
       <label>Quick pivot: <select class="m12-p"><option value="last">last</option><option value="mid">middle</option><option value="rnd">random</option></select></label>
-      <label>n is <select class="m12-n"><option>30</option><option selected>60</option><option>100</option></select></label>
+      <label>n = <select class="m12-n"><option>30</option><option selected>60</option><option>100</option></select></label>
     </div>
     <div class="m12-ctl">
       <button class="btn sm primary m12-go" type="button">▶ Start</button>
@@ -1012,7 +1012,7 @@ print(a)
       L.forEach(function(l){if(l.done)return;var r=l.it.next();
         if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇':place===2?'🥈':'🥉')+' '+(tick-1)+' tik';}
         else{l.ev=r.value;alive=true;}draw(l);});
-      if(!alive){stop();var s='🏁 Result ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'many duplicates'})[q('.m12-d').value]+', n = '+base.length+', quick tayanchi: '+({last:'oxirgi',mid:'middle',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
+      if(!alive){stop();var s='🏁 Result ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'many duplicates'})[q('.m12-d').value]+', n = '+base.length+', quicksort pivot: '+({last:'oxirgi',mid:'middle',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
         L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' comparisons + '+l.st.s+' '+l.g.s+(l.g.id==='qui'?' · recursion depth '+l.st.md:'')+'\n';});
         q('.m12-res').textContent=s;}
       return alive;}
@@ -1111,7 +1111,7 @@ def ms(a):
 
 print(*ms(input().split())
   </script>
-  <script type="application/json" class="testlar">[{"in":"tong anor sabr ilm","out":"anor ilm sabr tong"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob","nom":"bitta so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"tong anor sabr ilm","out":"anor ilm sabr tong"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob","nom":"one and the same word"}]</script>
   <script type="text/plain" class="yechim">
 def ms(a):
     if len(a) <= 1:
@@ -1146,14 +1146,14 @@ print(*ms(input().split()))
     <div><span class="e">📚</span><b>Combining dictionaries</b>Turning two ready alphabetical dictionaries into one is a single merge operation; no re-sorting is needed.</div>
   </div>
   <div class="w-match" data-title="Concept and explanation"><script type="application/json">
-  [["Merging (merge)","Producing one sorted list from two in O(n)"],["Partitioning (partition)","Placing elements smaller than the pivot on the left and larger on the right"],["Tayanch (pivot)","The element chosen for partitioning"],["log₂ n","The number of levels in the merge sort tree"],["O(n²)","Quicksort on a sorted array with a last-element pivot"],["O(n) xotira","The price of merge sort"]]
+  [["Merging (merge)","Producing one sorted list from two in O(n)"],["Partitioning (partition)","Placing elements smaller than the pivot on the left and larger on the right"],["Pivot","The element chosen for partitioning"],["log₂ n","The number of levels in the merge sort tree"],["O(n²)","Quicksort on a sorted array with a last-element pivot"],["O(n) memory","The price of merge sort"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"In quicksort the pivot stands in its final place after partitioning.","a":true,"e":"Only smaller elements are on the left and greater-or-equal on the right, so it will not move."},
    {"s":"Merge sort is always faster than quicksort.","a":false,"e":"On average quicksort is often faster (in place, cache-friendly); merge sort's strengths are its guarantee and stability."},
    {"s":"A random pivot eliminates quicksort's worst case completely.","a":false,"e":"It makes it very unlikely, but O(n²) is still theoretically possible."},
    {"s":"The most efficient way to merge two sorted dictionaries is to concatenate and re-sort them.","a":false,"e":"Merging is O(n), re-sorting is O(n log n)."},
-   {"s":"Python sorted() barqaror tartiblaydi.","a":true,"e":"Timsort is a stable merge-based algorithm."}]
+   {"s":"Python sorted() sorts stably.","a":true,"e":"Timsort is a stable merge-based algorithm."}]
   </script></div>
 </section>
 
@@ -1165,7 +1165,7 @@ print(*ms(input().split()))
 a = input().split()
 b = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"anor non uzum\nbehi olma","out":"anor behi non olma uzum"},{"in":"a b c\nd e","out":"a b c d e","nom":"birinchisi tugaydi"},{"in":"kitob\nanor daftar qalam","out":"anor daftar kitob qalam"}]</script>
+  <script type="application/json" class="testlar">[{"in":"anor non uzum\nbehi olma","out":"anor behi non olma uzum"},{"in":"a b c\nd e","out":"a b c d e","nom":"the first one runs out"},{"in":"kitob\nanor daftar qalam","out":"anor daftar kitob qalam"}]</script>
   <script type="text/plain" class="yechim">
 a = input().split()
 b = input().split()
@@ -1225,7 +1225,7 @@ print(f"{chap} | {p} | {ong}")
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi nok gilos","out":"anor behi gilos nok olma uzum"},{"in":"til til gap","out":"gap til til","nom":"takroriy so‘z"},{"in":"a","out":"a"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi nok gilos","out":"anor behi gilos nok olma uzum"},{"in":"til til gap","out":"gap til til","nom":"duplicate word"},{"in":"a","out":"a"}]</script>
   <script type="text/plain" class="yechim">
 def quick(a):
     if len(a) <= 1:
@@ -1243,7 +1243,7 @@ print(*quick(input().split()))
 k = int(input())
 lugatlar = [input().split() for _ in range(k)]
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nanor kitob olma\nbehi kitob til\nanor daftar","out":"anor behi daftar kitob olma til"},{"in":"1\nbir ikki","out":"bir ikki"},{"in":"2\na a b\nb c","out":"a b c","nom":"lug‘at ichida ham takror"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nanor kitob olma\nbehi kitob til\nanor daftar","out":"anor behi daftar kitob olma til"},{"in":"1\nbir ikki","out":"bir ikki"},{"in":"2\na a b\nb c","out":"a b c","nom":"duplicates inside the dictionary too"}]</script>
     <script type="text/plain" class="yechim">
 def birlashtir(a, b):
     r, i, j = [], 0, 0
@@ -1274,11 +1274,11 @@ print(*yakun)
   [{"q":"What is the correct order in the “divide and conquer” strategy?","o":["Divide → solve the parts → combine","Combine → divide → solve","Sort → search → divide","Solve → divide → check"],"a":0,"e":"Divide → conquer → combine."},
    {"q":"At most how many comparisons are needed to merge two sorted lists of lengths 4 and 6?","o":["9","10","24","4"],"a":0,"e":"Each comparison adds one element to the result; the last element needs none: 4 + 6 − 1 = 9."},
    {"q":"The worst-case complexity of merge sort:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"The split is always even — log n levels × n work."},
-   {"q":"The main drawback of merge sort:","o":["O(n) extra memory","That it is unstable","Eng yomon holatda O(n²)","It works only with numbers"],"a":0,"e":"The merge is written into an auxiliary array."},
-   {"q":"The author of quicksort and the year:","o":["Toni Xoar, 1959","John von Neumann, 1945","Tim Peters, 2002","Donald Knut, 1968"],"a":0,"e":"Hoare invented it while working on machine translation."},
+   {"q":"The main drawback of merge sort:","o":["O(n) extra memory","That it is unstable","O(n²) in the worst case","It works only with numbers"],"a":0,"e":"The merge is written into an auxiliary array."},
+   {"q":"The author of quicksort and the year:","o":["Tony Hoare, 1959","John von Neumann, 1945","Tim Peters, 2002","Donald Knuth, 1968"],"a":0,"e":"Hoare invented it while working on machine translation."},
    {"q":"What is true about the pivot after Lomuto partitioning?","o":["It is in its final place","It is at the start of the array","It is in the middle","Its place is unknown"],"a":0,"e":"Smaller on the left, greater-or-equal on the right."},
    {"q":"What is the worst input for quicksort with a last-element pivot?","o":["An already sorted array","Random array","An array with all distinct elements","An array of even length"],"a":0,"e":"Each time the pivot is the largest — the split is n−1 and 0."},
-   {"q":"The average extra memory of quicksort:","o":["O(log n) — rekursiya steki","O(n)","O(n²)","Always O(1)"],"a":0,"e":"It works in place; only a stack for the recursive calls."},
+   {"q":"The average extra memory of quicksort:","o":["O(log n) — recursion stack","O(n)","O(n²)","Always O(1)"],"a":0,"e":"It works in place; only a stack for the recursive calls."},
    {"q":"In which case is merge sort clearly preferable?","o":["When stability and guaranteed O(n log n) are needed","When memory is very scarce","When the array has 5 elements","When there are only integers"],"a":0,"e":"Stability + guarantee is merge sort's strong point."},
    {"q":"About what is n·log₂n when n = 1 000 000?","o":["20 000 000","1 000 000 000 000","1 000 000","20 000"],"a":0,"e":"log₂ 1 000 000 ≈ 20."}]
   </script></div>
@@ -1536,7 +1536,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

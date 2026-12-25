@@ -663,11 +663,11 @@ code{color:var(--accent)}
    {"t":"Строка (string)","d":"Упорядоченная последовательность символов: <code>\"kitob\"</code>. У каждого символа свой <b>индекс</b> (начиная с 0)."},
    {"t":"Символ и кодовая точка (code point)","d":"Номер каждого символа в таблице Unicode. <code>ord(\"a\")</code> → 97, <code>ord(\"‘\")</code> → 8216 (U+2018)."},
    {"t":"Нормализация (normalization)","d":"Приведение текста к единому виду: перевод букв в нижний регистр, замена вариантов апострофа одним символом, удаление лишних пробелов."},
-   {"t":"Tokenizatsiya (tokenization)","d":"Разбиение текста на значимые части — <b>токены</b> (слово, число, знак препинания). Первый шаг анализа текста."},
+   {"t":"Токенизация (tokenization)","d":"Разбиение текста на значимые части — <b>токены</b> (слово, число, знак препинания). Первый шаг анализа текста."},
    {"t":"Текст (text) и шаблон (pattern)","d":"В задаче поиска: большая строка длины <i>n</i> — текст T, а искомая строка длины <i>m</i> — шаблон P."},
    {"t":"Наивный алгоритм (brute force)","d":"Прикладывать шаблон к каждой позиции текста и сравнивать посимвольно. В худшем случае O(n·m)."},
    {"t":"Префикс-функция (π)","d":"Таблица для KMP: π[i] — длина самой длинной (короче самой части) строки, являющейся <b>и префиксом, и суффиксом</b> части 0..i шаблона."},
-   {"t":"KMP algoritmi","d":"Кнут–Моррис–Пратт (1977). При несовпадении не возвращается назад по тексту — «умно» сдвигает шаблон по π-таблице. Сложность O(n + m)."},
+   {"t":"Алгоритм КМП","d":"Кнут–Моррис–Пратт (1977). При несовпадении не возвращается назад по тексту — «умно» сдвигает шаблон по π-таблице. Сложность O(n + m)."},
    {"t":"Boyer–Moore–Horspool","d":"Сравнивает шаблон справа налево; при несовпадении по таблице «плохого символа» сдвигает шаблон сразу на несколько позиций. На практике очень быстр."},
    {"t":"Рабин–Карп","d":"Сравнивает <b>хеши</b> шаблона и фрагментов текста и проверяет символы только при совпадении хешей. Удобен для поиска многих шаблонов сразу."}
   ]
@@ -758,8 +758,8 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
       <g font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="middle">
         <rect x="10" y="30" width="110" height="60" fill="#18181F" stroke="#29ADFF" stroke-width="2"/><text x="65" y="56" fill="#29ADFF">ИСХОДНЫЙ ТЕКСТ</text><text x="65" y="76" fill="#80808F" font-size="10">"O'zbek  tili!"</text>
         <rect x="150" y="30" width="110" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="205" y="56" fill="#FFEC27">ОЧИСТКА</text><text x="205" y="76" fill="#80808F" font-size="10">символы, пробелы</text>
-        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">NORMALLASH</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
-        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">TOKENLASH</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
+        <rect x="290" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="350" y="56" fill="#FFEC27">НОРМАЛИЗАЦИЯ</text><text x="350" y="76" fill="#80808F" font-size="10">"o‘zbek tili"</text>
+        <rect x="440" y="30" width="120" height="60" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="500" y="56" fill="#FFEC27">ТОКЕНИЗАЦИЯ</text><text x="500" y="76" fill="#80808F" font-size="10">["o‘zbek","tili"]</text>
         <rect x="590" y="30" width="100" height="60" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="640" y="56" fill="#34D399">АНАЛИЗ</text><text x="640" y="76" fill="#80808F" font-size="10">поиск, подсчёт</text>
         <path d="M120 60H148M260 60H288M410 60H438M560 60H588" stroke="#FFEC27" stroke-width="2" marker-end="url(#m13ar)"/>
         <text x="350" y="118" fill="#80808F" font-size="11">каждая ступень — линейный проход за O(n)</text>
@@ -771,13 +771,13 @@ print(normallashtir("  O'zbekiston   G`ALABASI —  ma'no  "))
   <h3>Основные операции со строками в Python и их стоимость</h3>
   <div class="table-wrap"><div class="cap">Таблица 13.2. Операции со строками и временная сложность (n — длина строки)</div>
   <table><thead><tr><th>Операция</th><th>Пример</th><th>Результат</th><th>Сложность</th></tr></thead><tbody>
-    <tr><td>длина</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>О(1)</td></tr>
-    <tr><td>индекс</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>О(1)</td></tr>
-    <tr><td>kesma</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k) — копируется k символов</td></tr>
-    <tr><td>нижний регистр</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>О ((n)</td></tr>
-    <tr><td>разделение</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>О ((n)</td></tr>
+    <tr><td>длина</td><td><code>len("kitob")</code></td><td><code>5</code></td><td>O(1)</td></tr>
+    <tr><td>индекс</td><td><code>"kitob"[2]</code></td><td><code>"t"</code></td><td>O(1)</td></tr>
+    <tr><td>срез</td><td><code>"kitoblar"[:5]</code></td><td><code>"kitob"</code></td><td>O(k) — копируется k символов</td></tr>
+    <tr><td>нижний регистр</td><td><code>"ANDIJON".lower()</code></td><td><code>"andijon"</code></td><td>O(n)</td></tr>
+    <tr><td>разделение</td><td><code>"men talaba".split()</code></td><td><code>["men", "talaba"]</code></td><td>O(n)</td></tr>
     <tr><td>объединение</td><td><code>"-".join(["a","b"])</code></td><td><code>"a-b"</code></td><td>O(общая длина)</td></tr>
-    <tr><td>замена</td><td><code>s.replace("'", "‘")</code></td><td>новая строка</td><td>О ((n)</td></tr>
+    <tr><td>замена</td><td><code>s.replace("'", "‘")</code></td><td>новая строка</td><td>O(n)</td></tr>
     <tr><td>поиск</td><td><code>s.find("lar")</code>, <code>"lar" in s</code></td><td>индекс / True</td><td>O(n·m) в худшем случае*</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Внимание: строки неизменяемы</span><p>В Python строка <b>неизменяема</b> (immutable): <code>s[0] = "K"</code> вызовет ошибку. Каждая операция <code>s = s + b</code> создаёт <b>новую строку</b> и полностью копирует старую. n добавлений в цикле могут привести к O(n²). Правильный путь — собирать фрагменты в список и один раз в конце выполнить <code>"".join(royxat)</code> (именно так мы сделали в нормализаторе выше).</p></div>
@@ -861,8 +861,8 @@ print("Indeksdagi so‘zlar soni:", len(indeks))
   </tbody></table></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
   [{"t":"Пересекающиеся вхождения","task":"<p>Введите в лаборатории ниже: <code>print(\"ananas\".count(\"ana\"))</code></p>","predict":{"q":"Что выведет?","o":["2","1","0","3"],"a":1},"result":"<code>1</code>","why":"«ana» встречается в позициях 0 и 2, но вхождения пересекаются. <code>count</code> продолжает поиск после найденного куска, поэтому насчитывает только 1.","more":"Чтобы найти все (пересекающиеся) вхождения, нужен алгоритм поиска по шаблону — следующая тема."},
-   {"t":"find и start","task":"<p>Напишите: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Natija?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"Поиск начинается с индекса 1, «kitob» в позиции 0 пропускается. Следующее — на индексе 9."},
-   {"t":"Регистр букв","task":"<p>Введите: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Natija?","o":["0","-1","True","Ошибка"],"a":1},"result":"<code>-1</code>","why":"Поиск чувствителен к регистру. Сначала примените к обеим строкам <code>lower()</code>."}]
+   {"t":"find и start","task":"<p>Напишите: <code>print(\"kitoblar kitobi\".find(\"kitob\", 1))</code></p>","predict":{"q":"Результат?","o":["0","9","-1","1"],"a":1},"result":"<code>9</code>","why":"Поиск начинается с индекса 1, «kitob» в позиции 0 пропускается. Следующее — на индексе 9."},
+   {"t":"Регистр букв","task":"<p>Введите: <code>print(\"Andijon\".find(\"andijon\"))</code></p>","predict":{"q":"Результат?","o":["0","-1","True","Ошибка"],"a":1},"result":"<code>-1</code>","why":"Поиск чувствителен к регистру. Сначала примените к обеим строкам <code>lower()</code>."}]
   </script></div>
   <div class="w-py" id="py-5" data-title="Лабораторная" data-rows="5" data-desc="Выполните приведённые выше опыты прямо здесь.">
   <script type="text/plain" class="kod">
@@ -908,7 +908,7 @@ print(naiv("banan, ananas", "ana"))
   <div class="table-wrap"><div class="cap">Таблица 13.4. π-таблица для образца «ananas»</div>
   <table><thead><tr><th>i</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
     <tr><td>P[i]</td><td>a</td><td>n</td><td>a</td><td>n</td><td>a</td><td>s</td></tr>
-    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>(абзац первый</b>n<b>(абзац первый</b></td><td><b>м / с</b><b>м / с</b></td><td><b>материнская</b>n<b>(абзац первый</b>…</td><td>ananas</td></tr>
+    <tr><td>P[0..i]</td><td>a</td><td>an</td><td><b>a</b>n<b>a</b></td><td><b>an</b><b>an</b></td><td><b>ana</b>n<b>a</b>…</td><td>ananas</td></tr>
     <tr><td>π[i]</td><td>0</td><td>0</td><td>1</td><td>2</td><td>3</td><td>0</td></tr>
   </tbody></table></div>
   <p>Например, π[4] = 3: в строке «anana» «ana» стоит и в начале, и в конце. Если в тексте совпало «anana», а на 6-м месте вместо «s» оказалась другая буква, сдвигаем образец так, чтобы префикс «ana» лёг на последнее «ana» в тексте, — и продолжаем сравнение <b>с того же места текста</b>. Указатель по тексту никогда не возвращается назад, поэтому сложность — <b>O(n + m)</b>.</p>
@@ -994,7 +994,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
     <div class="m13-msg">Готово. Нажмите кнопку ▶ Шаг.</div>
     <div class="row" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
       <button class="btn sm primary m13-step" type="button">▶ Шаг</button>
-      <button class="btn sm m13-auto" type="button">⏩ Avto</button>
+      <button class="btn sm m13-auto" type="button">⏩ Авто</button>
       <button class="btn sm m13-end" type="button">⏭ До конца</button>
       <button class="btn sm m13-reset" type="button">⟲ Заново</button>
       <button class="btn sm m13-racebtn" type="button">🏁 Гонка</button>
@@ -1046,11 +1046,11 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
       w.querySelector('.m13-cmp').textContent='CMP '+pad(cmp,3);
       w.querySelector('.m13-sh').textContent='SHIFT '+pad(shifts,2);
       w.querySelector('.m13-fd').textContent='FOUND '+(found.length?found.join(','):'-');
-      if(k>0){ if(cur.f) msg.textContent='🎯 Topildi! Pozitsiya '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'» и P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'не совпадает ✕'); }
+      if(k>0){ if(cur.f) msg.textContent='🎯 Найдено! Позиция '+cur.s+'.'; else if(cur.info) msg.textContent=cur.info; else msg.textContent='T['+(cur.s+cur.j)+'] = «'+T[cur.s+cur.j]+'» и P['+cur.j+'] = «'+P[cur.j]+'» → '+(cur.ok?'mos ✓':'не совпадает ✕'); }
       if(k>=steps.length&&steps.length) msg.textContent='🏆 GAME OVER: '+cmp+' сравн., найденные позиции: '+(found.length?found.join(', '):'нет')+'.';
     }
     function step(){ if(k<steps.length){ k++; draw(); } else stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m13-auto').textContent='⏩ Авто'; } }
     w.querySelector('.m13-step').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.m13-auto').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Пауза'; timer=setInterval(step,380); });
     w.querySelector('.m13-end').addEventListener('click',function(){ stop(); k=steps.length; draw(); });
@@ -1071,7 +1071,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
 
   <div class="table-wrap"><div class="cap">Таблица 13.6. Сравнение алгоритмов поиска образца</div>
   <table><thead><tr><th>Алгоритм</th><th>Предобработка</th><th>Поиск (худший случай)</th><th>Поиск (обычно)</th><th>Когда выбирается</th></tr></thead><tbody>
-    <tr><td>Наивный</td><td>нет</td><td>O(n·m)</td><td>≈ О (n)</td><td>короткие текст и образец, нужно быстро написать код</td></tr>
+    <tr><td>Наивный</td><td>нет</td><td>O(n·m)</td><td>≈ O(n)</td><td>короткие текст и образец, нужно быстро написать код</td></tr>
     <tr><td>KMP</td><td>O(m) — π-таблица</td><td>O(n + m)</td><td>O(n + m)</td><td>гарантированная скорость, потоковый (stream) текст, образцы с повторами</td></tr>
     <tr><td>Boyer–Moore–Horspool</td><td>O(m + |Σ|) — таблица сдвигов</td><td>O(n·m)</td><td>≈ O(n/m)</td><td>длинный образец, большой алфавит (естественный язык)</td></tr>
     <tr><td>Рабин–Карп</td><td>O(m) — хеш</td><td>O(n·m)</td><td>O(n + m)</td><td>много образцов сразу, поиск плагиата</td></tr>
@@ -1087,7 +1087,7 @@ print("Topildi:", kmp("banan, ananas va anananas", P))
     <div><span class="e">🚫</span><b>Модерация</b>Чат-боты ищут в сообщениях слова из списка оскорблений.</div>
   </div>
   <div class="w-match" data-title="Алгоритм и его идея"><script type="application/json">
-  [["Naiv","сравнивать шаблон слева направо в каждой позиции и сдвигать на 1"],["KMP","не возвращаться назад по тексту благодаря префикс-функции"],["Horspool","сравнивать справа и прыгать по последнему символу"],["Рабин–Карп","сравнивать скользящие хеши"],["Инвертированный индекс","заранее составить для каждого слова список документов"]]
+  [["Наивный","сравнивать шаблон слева направо в каждой позиции и сдвигать на 1"],["KMP","не возвращаться назад по тексту благодаря префикс-функции"],["Horspool","сравнивать справа и прыгать по последнему символу"],["Рабин–Карп","сравнивать скользящие хеши"],["Инвертированный индекс","заранее составить для каждого слова список документов"]]
   </script></div>
 </section>
 
@@ -1111,7 +1111,7 @@ for s in range(len(T) - len(P)):
         topildi.append(s)
 print(*topildi if topildi else "yo‘q")
   </script>
-  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"ustma-ust"},{"in":"olma\nma","out":"2","nom":"oxirgi pozitsiya"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
+  <script type="application/json" class="testlar">[{"in":"ananas\nana","out":"0 2","nom":"внахлёст"},{"in":"olma\nma","out":"2","nom":"последняя позиция"},{"in":"kitob\nqalam","out":"yo‘q"},{"in":"lolalar lola\nlola","out":"0 8"}]</script>
   <script type="text/plain" class="yechim">
 T = input()
 P = input()
@@ -1198,7 +1198,7 @@ print(*pi)
    {"s":"Алгоритм Хорспула сравнивает шаблон слева направо.","a":false,"e":"Он сравнивает справа налево и прыгает по последнему символу."},
    {"s":"Для шаблона «dada» π = [0, 0, 1, 2].","a":true,"e":"«d»→0, «da»→0, «dad»→1 («d»), «dada»→2 («da»)."},
    {"s":"Если в алгоритме Рабина–Карпа хеши равны, шаблон точно найден.","a":false,"e":"Возможна коллизия — поэтому дополнительно проверяют символы."},
-   {"s":"Сложность наивного алгоритма в худшем случае — O(n·m).","a":true,"e":"Masalan, T = «aaa…ab», P = «aa…ab»."}]
+   {"s":"Сложность наивного алгоритма в худшем случае — O(n·m).","a":true,"e":"Например, T = «aaa…ab», P = «aa…ab»."}]
   </script></div>
 </section>
 
@@ -1206,15 +1206,15 @@ print(*pi)
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 13"><script type="application/json">
   [{"q":"Чему равно <code>len(\"g‘isht\")</code>?","o":["6","5","4","7"],"a":0,"e":"g, ‘, i, s, h, t — 6 символов (а букв 4: g‘, i, sh, t)."},
-   {"q":"Что обычно делают перед токенизацией в конвейере обработки текста?","o":["Очистка и нормализация","Сортировка","Tarjima","Xeshlash"],"a":0,"e":"Сначала текст приводят к единому виду, затем делят на токены."},
-   {"q":"<code>\"kitobxon kitob\".count(\"kitob\")</code> natijasi?","o":["2","1","0","3"],"a":0,"e":"Как подстрока встречается 2 раза (в том числе внутри kitobxon)."},
+   {"q":"Что обычно делают перед токенизацией в конвейере обработки текста?","o":["Очистка и нормализация","Сортировка","Перевод","Хеширование"],"a":0,"e":"Сначала текст приводят к единому виду, затем делят на токены."},
+   {"q":"Каков результат <code>\"kitobxon kitob\".count(\"kitob\")</code>?","o":["2","1","0","3"],"a":0,"e":"Как подстрока встречается 2 раза (в том числе внутри kitobxon)."},
    {"q":"Сложность наивного алгоритма поиска по шаблону в худшем случае:","o":["O(n·m)","O(n + m)","O(log n)","O(n/m)"],"a":0,"e":"В каждой из n − m + 1 позиций до m сравнений."},
    {"q":"Префикс-функция для «abab»:","o":["0 0 1 2","0 1 2 3","0 0 0 1","0 1 0 1"],"a":0,"e":"«aba» → «a», «abab» → «ab»."},
-   {"q":"В чём главное преимущество алгоритма KMP?","o":["Matnda orqaga qaytmaydi, O(n + m) kafolatlangan","Совсем не использует память","Сравнивает шаблон справа","Ищет много шаблонов одновременно"],"a":0,"e":"Благодаря π-таблице каждый символ текста просматривается амортизированно O(1) раз."},
+   {"q":"В чём главное преимущество алгоритма KMP?","o":["Не возвращается назад по тексту, гарантировано O(n + m)","Совсем не использует память","Сравнивает шаблон справа","Ищет много шаблонов одновременно"],"a":0,"e":"Благодаря π-таблице каждый символ текста просматривается амортизированно O(1) раз."},
    {"q":"Чему равен сдвиг в таблице Хорспула для символа, которого нет в шаблоне?","o":["m (длина образца)","1","0","m − 1"],"a":0,"e":"С таким символом совпадения быть не может — можно перескочить весь шаблон целиком."},
    {"q":"Какая идея удобнее всего для одновременного поиска 10 000 выражений в тексте?","o":["Рабин–Карп (множество хешей)","Наивный алгоритм 10 000 раз","Сортировка пузырьком","Бинарный поиск"],"a":0,"e":"Хеш каждого окна ищется во множестве хешей шаблонов за O(1)."},
    {"q":"Что такое инвертированный индекс?","o":["Для каждого слова — список документов, где оно встречается","Чтение текста задом наперёд","π-таблица шаблона","Сортировка строки в обратном порядке"],"a":0,"e":"Поисковые системы мгновенно находят ответ на запрос по индексу."},
-   {"q":"Почему <code>s = s + b</code> внутри цикла работает медленно?","o":["Строка неизменяема — каждый раз копируется новая строка","Python не умеет склеивать строки","Длина строки ограничена числом 255","Символы Unicode не склеиваются"],"a":0,"e":"Jami O(n²) nusxalash; <code>\"\".join()</code> — O(n)."}]
+   {"q":"Почему <code>s = s + b</code> внутри цикла работает медленно?","o":["Строка неизменяема — каждый раз копируется новая строка","Python не умеет склеивать строки","Длина строки ограничена числом 255","Символы Unicode не склеиваются"],"a":0,"e":"Всего копирований O(n²); <code>\"\".join()</code> — O(n)."}]
   </script></div>
 </section>
 
@@ -1474,7 +1474,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

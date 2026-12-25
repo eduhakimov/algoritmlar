@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "alg", "title": "哈希。创建哈希表以快速查找词语", "lead": "在 Instagram 输入新用户名时，“该名称已被占用”的提示瞬间就出现；拼写检查器在你还没打完时就用红线标出错词。两者背后都是<b>哈希表</b>。本实验中你将亲手编写哈希函数，用<b>直方图</b>衡量它们的质量，并为乌兹别克语单词构建自己的哈希表——支持插入、查找、删除和自动扩容。", "duration": "2课时（80分钟）", "goals": ["针对给定的 p 和 m 计算多项式哈希函数", "根据桶的负载和冲突次数评估哈希函数的质量", "用链地址法和线性探测法将单词存入哈希表", "编写带插入、查找和删除操作的自定义哈希表", "借助哈希表（set、dict）快速找出重复单词和关键词", "在装填因子增大时扩容并重新哈希"], "plan": ["Xeshlash", "构建用于快速查找单词的哈希表"], "file": "14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "alg", "title": "哈希。创建哈希表以快速查找词语", "lead": "在 Instagram 输入新用户名时，“该名称已被占用”的提示瞬间就出现；拼写检查器在你还没打完时就用红线标出错词。两者背后都是<b>哈希表</b>。本实验中你将亲手编写哈希函数，用<b>直方图</b>衡量它们的质量，并为乌兹别克语单词构建自己的哈希表——支持插入、查找、删除和自动扩容。", "duration": "2课时（80分钟）", "goals": ["针对给定的 p 和 m 计算多项式哈希函数", "根据桶的负载和冲突次数评估哈希函数的质量", "用链地址法和线性探测法将单词存入哈希表", "编写带插入、查找和删除操作的自定义哈希表", "借助哈希表（set、dict）快速找出重复单词和关键词", "在装填因子增大时扩容并重新哈希"], "plan": ["哈希", "构建用于快速查找单词的哈希表"], "file": "14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,11 +659,11 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Xesh-funksiya","d":"把键转换为 0 … m−1 范围内整数的函数。应当确定、快速且分布均匀。"},
-   {"t":"Polinomial xesh","d":"<code>h = (h·p + ord(c)) mod m</code>——对每个字母计算。p 为基数（31、37、131……），m 为表长。"},
-   {"t":"Savatcha yuklamasi","d":"落入同一个桶的键数。理想情况下每个桶约 n/m 个。"},
-   {"t":"冲突次数","d":"落入已占用桶的键数：<code>n − (bo‘sh bo‘lmagan savatchalar soni)</code>。"},
-   {"t":"Zanjirlash","d":"每个桶是一个列表；哈希值相同的键追加到其中。"},
+   {"t":"哈希函数","d":"把键转换为 0 … m−1 范围内整数的函数。应当确定、快速且分布均匀。"},
+   {"t":"多项式哈希","d":"<code>h = (h·p + ord(c)) mod m</code>——对每个字母计算。p 为基数（31、37、131……），m 为表长。"},
+   {"t":"桶负载","d":"落入同一个桶的键数。理想情况下每个桶约 n/m 个。"},
+   {"t":"冲突次数","d":"落入已占用桶的键数：<code>n − (非空桶的数量)</code>。"},
+   {"t":"链地址法","d":"每个桶是一个列表；哈希值相同的键追加到其中。"},
    {"t":"线性探测","d":"开放寻址的一种：若位置已占，依次查看 <code>(h + 1) mod m</code>、<code>(h + 2) mod m</code>……"},
    {"t":"装填因子 α","d":"<code>α = n / m</code>。超过一定阈值（如 0.75）时扩展哈希表。"},
    {"t":"再哈希（rehashing）","d":"表长改变时按新的 m 重新放置所有键。"}
@@ -722,7 +722,7 @@ code{color:var(--accent)}
     <li><div class="st-title">字母编码</div><p><code>ord("n") = 110</code>, <code>ord("o") = 111</code>.</p></li>
     <li><div class="st-title">第 1 个字母“n”</div><p><code>h = (0·31 + 110) mod 13 = 110 mod 13 = 6</code> (13·8 = 104).</p></li>
     <li><div class="st-title">第 2 个字母“o”</div><p><code>h = (6·31 + 111) mod 13 = 297 mod 13 = 11</code> (13·22 = 286).</p></li>
-    <li><div class="st-title">第 3 个字母“n”</div><p><code>h = (11·31 + 110) mod 13 = 451 mod 13 = 9</code> (13·34 = 442). <b>答案是： （不） = 9.</b></p></li>
+    <li><div class="st-title">第 3 个字母“n”</div><p><code>h = (11·31 + 110) mod 13 = 451 mod 13 = 9</code> (13·34 = 442). <b>答案：h("non") = 9。</b></p></li>
     <li><div class="st-title">检查</div><p>运行下面的代码，逐步对照。为什么每一步都要做 <code>mod</code>？否则长单词会让数值变得非常大，而结果反正是一样的（模运算的性质）。</p></li>
   </ol>
   <div class="w-py" id="py-1" data-trace data-title="多项式哈希：逐步计算">
@@ -756,9 +756,9 @@ print("h(tus) =", polinom("tus"))
     </style>
     <p class="a14-h">▶ 哈希直方图 · 60 个单词，m 个桶</p>
     <div class="a14-ctl">
-      <label>哈希： <select class="a14-f"><option value="len">长度</option><option value="first">首字母</option><option value="sum">编码求和</option><option value="poly" selected>polinomial</option></select></label>
-      <label>p = 时间 <input type="number" class="a14-p" value="31" min="1" max="1000"></label>
-      <label>m = 时间 <input type="range" class="a14-m" min="5" max="61" value="13" aria-label="m"> <b class="a14-mv">13</b></label>
+      <label>哈希： <select class="a14-f"><option value="len">长度</option><option value="first">首字母</option><option value="sum">编码求和</option><option value="poly" selected>多项式</option></select></label>
+      <label>p = <input type="number" class="a14-p" value="31" min="1" max="1000"></label>
+      <label>m = <input type="range" class="a14-m" min="5" max="61" value="13" aria-label="m"> <b class="a14-mv">13</b></label>
     </div>
     <canvas width="720" height="200"></canvas>
     <div class="a14-st">
@@ -795,7 +795,7 @@ print("h(tus) =", polinom("tus"))
       q('.a14-b').textContent='蓝色虚线为理想（均匀）负载 n/m = '+(W.length/M).toFixed(1)+'。点击柱形可查看其中的单词。';
     }
     cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*M);if(i<0||i>=M)return;
-      q('.a14-b').textContent=i+'-savatcha ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'空');});
+      q('.a14-b').textContent=i+'号桶（'+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'空');});
     ['.a14-f','.a14-p','.a14-m'].forEach(function(s){q(s).addEventListener('input',upd);q(s).addEventListener('change',upd);});
     upd();
   })();
@@ -804,8 +804,8 @@ print("h(tus) =", polinom("tus"))
 
   <h3>测试</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Anagrammalar","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Natija?","o":["True","False","错误","相关"],"a":0},"result":"<code>True</code>","why":"求和与字母顺序无关——变位词总会冲突。","more":"多项式哈希中这种情况很少发生。"},
-   {"t":"大小写","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code>（几乎总是）","why":"“K”（75）和“k”（107）编码不同。哈希值不同，单词就“找不到”了。","more":"计算哈希前先将键归一化：<code>lower()</code>。"},
+  [{"t":"变位词","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"结果是什么？","o":["True","False","错误","相关"],"a":0},"result":"<code>True</code>","why":"求和与字母顺序无关——变位词总会冲突。","more":"多项式哈希中这种情况很少发生。"},
+   {"t":"大小写","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"结果是什么？","o":["True","False"],"a":1},"result":"<code>False</code>（几乎总是）","why":"“K”（75）和“k”（107）编码不同。哈希值不同，单词就“找不到”了。","more":"计算哈希前先将键归一化：<code>lower()</code>。"},
    {"t":"用 set 识别重复项","task":"<pre class=\"code\">matn = \"bola bola bola\".split()\nprint(len(matn), len(set(matn)))</pre>","predict":{"q":"输出什么？","o":["3 3","3 1","1 1","1 3"],"a":1},"result":"<code>3 1</code>","why":"set 是只含键的哈希表：相同单词落入同一个桶，只存一次。","more":"文本中不同单词的数量是衡量词汇丰富度的简单指标。"}]
   </script></div>
 
@@ -991,7 +991,7 @@ for s in sozlar:
   <script type="text/plain" class="kod">
 sozlar = [s.strip(".,!?").lower() for s in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bola maktabga bordi. Maktabga kech qoldi, bola xafa.","out":"maktabga","nom":"maktabga bola dan oldin takrorlanadi"},{"in":"Men kitob o‘qidim","out":"Takror yo‘q"},{"in":"Til, til, til!","out":"til"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bola maktabga bordi. Maktabga kech qoldi, bola xafa.","out":"maktabga","nom":"maktabga 比 bola 更早重复"},{"in":"Men kitob o‘qidim","out":"Takror yo‘q"},{"in":"Til, til, til!","out":"til"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = [s.strip(".,!?").lower() for s in input().split()]
 korilgan = set()
@@ -1152,7 +1152,7 @@ print(f"n={n} m={m} kengayishlar={kengayish} eng_uzun={max(len(b) for b in t)}")
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"12 个单词放入 13 个桶，4 个桶为空。冲突次数是多少？","o":["3","4","9","1"],"a":0,"e":"非空桶 13 − 4 = 9 个；冲突 12 − 9 = 3 次。"},
-   {"q":"哪个哈希函数总是把“ilm”和“mil”放进同一个桶？","o":["编码之和","Polinomial (p = 31)","Hech biri","仅 m = 31 时的多项式哈希"],"a":0,"e":"求和不考虑字母顺序。"},
+   {"q":"哪个哈希函数总是把“ilm”和“mil”放进同一个桶？","o":["编码之和","Polinomial (p = 31)","以上都不是","仅 m = 31 时的多项式哈希"],"a":0,"e":"求和不考虑字母顺序。"},
    {"q":"为什么用 <code>[[]] * m</code> 构造哈希表是错误的？","o":["所有桶都指向同一个列表对象","Python 会报错","桶数变为 m+1","列表会变成不可变的"],"a":0,"e":"乘法不会复制内层列表——只是同一对象的 m 个引用。"},
    {"q":"扩展哈希表（m 翻倍）时必须做什么？","o":["按新的 m 对所有键重新哈希","只把新键放到新位置","保留旧表不删除","不改哈希函数并保留索引"],"a":0,"e":"h(k) = … mod m——m 改变，索引也随之改变。"},
    {"q":"要快速找出文本中的重复单词，哪种结构最合适？","o":["set","list","tuple","str"],"a":0,"e":"在 set 中检查“是否见过”平均为 O(1)。"}]
@@ -1408,7 +1408,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

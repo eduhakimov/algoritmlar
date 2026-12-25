@@ -663,9 +663,9 @@ code{color:var(--accent)}
    {"t":"Code order (Unicode)","d":"Python compares strings by the Unicode codes of letters: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
    {"t":"Sort key (key)","d":"A function producing the value to compare from each element: <code>sorted(sozlar, key=kalit)</code>."},
    {"t":"Letter combination (digraph)","d":"A single letter written with two characters: <b>sh</b>, <b>ch</b>, <b>ng</b>. In dictionary order sh and ch count as separate letters."},
-   {"t":"O and G","d":"The 25th and 26th letters of the Uzbek alphabet. Written as letter + mark (o‘, g‘). They come after Z."},
+   {"t":"O‘ and G‘","d":"The 25th and 26th letters of the Uzbek alphabet. Written as letter + mark (o‘, g‘). They come after Z."},
    {"t":"Tutuq belgisi (’)","d":"Not a letter but a separating mark: <i>ma’no</i>, <i>she’r</i>, <i>is’hoq</i>. The s and h around it are not “sh”!"},
-   {"t":"Normallashtirish","d":"Bringing different spellings (o', oʻ, o`, o’) to one form (o‘) — a mandatory step before comparing."},
+   {"t":"Normalization","d":"Bringing different spellings (o', oʻ, o`, o’) to one form (o‘) — a mandatory step before comparing."},
    {"t":"Stable sorting","d":"Elements with equal keys keep their original order. Needed for multi-level sorting."}
   ]
   </script></div>
@@ -746,8 +746,8 @@ print(orniga_qoy(sozlar, key=lambda s: s[::-1]))   # qofiya lug‘ati
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"A capitalised word","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Error"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"This time it came out right, but by chance: “A” (65) is lower than all lowercase letters. With “Zafar” it would also come first.","more":"Ishonchli usul: <code>key=str.lower</code>."},
-   {"t":"Stability by length","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"In what order do the words of length 3 come out?","o":["til, ona, gap (original order)","gap, ona, til (alphabetical)","tasodifiy","ona, gap, til"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() is stable: words with equal key (3) keep their original order. “so‘z” has 4 characters (‘ is a character too!).","more":"If you need length, then alphabet: <code>key=lambda s: (len(s), s)</code>."},
+  [{"t":"A capitalised word","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Result?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Error"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"This time it came out right, but by chance: “A” (65) is lower than all lowercase letters. With “Zafar” it would also come first.","more":"The reliable way: <code>key=str.lower</code>."},
+   {"t":"Stability by length","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"In what order do the words of length 3 come out?","o":["til, ona, gap (original order)","gap, ona, til (alphabetical)","random","ona, gap, til"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() is stable: words with equal key (3) keep their original order. “so‘z” has 4 characters (‘ is a character too!).","more":"If you need length, then alphabet: <code>key=lambda s: (len(s), s)</code>."},
    {"t":"Number of characters and number of letters","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"What will be output?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python counts characters: o, ‘, q, i, t, u, v, c, h, i. By the Uzbek alphabet there are 8 letters: o‘-q-i-t-u-v-ch-i.","more":"So we need a function that first splits a word into alphabet letters — we write it in 15.2."}]
   </script></div>
 
@@ -757,7 +757,7 @@ print(orniga_qoy(sozlar, key=lambda s: s[::-1]))   # qofiya lug‘ati
   <script type="text/plain" class="kod">
 a = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"uzum anor olma behi","out":"anor behi olma uzum\nO‘tishlar: 3"},{"in":"anor behi olma","out":"anor behi olma\nO‘tishlar: 1","nom":"tartibli — 1 o‘tish"},{"in":"til gap","out":"gap til\nO‘tishlar: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"uzum anor olma behi","out":"anor behi olma uzum\nO‘tishlar: 3"},{"in":"anor behi olma","out":"anor behi olma\nO‘tishlar: 1","nom":"sorted — 1 pass"},{"in":"til gap","out":"gap til\nO‘tishlar: 1"}]</script>
   <script type="text/plain" class="yechim">
 a = input().split()
 n = len(a)
@@ -826,10 +826,10 @@ print(*a)
         </g>
         <rect x="54" y="106" width="44" height="34" fill="#0B1020" stroke="#5F574F" stroke-width="2"/>
         <g fill="#FFF1E8">
-          <text x="28" y="32">The</text><text x="76" y="32">B. Other</text><text x="124" y="32">D. Other</text><text x="172" y="32">E and</text><text x="220" y="32">and F</text><text x="268" y="32">G by</text><text x="316" y="32">and H</text><text x="364" y="32">I to</text><text x="412" y="32">J is</text><text x="460" y="32">K is</text><text x="508" y="32">L is</text><text x="556" y="32">and M</text><text x="604" y="32">and N</text><text x="652" y="32">It</text>
-          <text x="28" y="80">P is</text><text x="76" y="80">and Q</text><text x="124" y="80">R is</text><text x="172" y="80">S is</text><text x="220" y="80">T by</text><text x="268" y="80">It is</text><text x="316" y="80">and V</text><text x="364" y="80">X is</text><text x="412" y="80">Y is</text><text x="460" y="80">Z is</text>
+          <text x="28" y="32">A</text><text x="76" y="32">B</text><text x="124" y="32">D</text><text x="172" y="32">E</text><text x="220" y="32">F</text><text x="268" y="32">G</text><text x="316" y="32">H</text><text x="364" y="32">I</text><text x="412" y="32">J</text><text x="460" y="32">K</text><text x="508" y="32">L</text><text x="556" y="32">M</text><text x="604" y="32">N</text><text x="652" y="32">O</text>
+          <text x="28" y="80">P</text><text x="76" y="80">Q</text><text x="124" y="80">R</text><text x="172" y="80">S</text><text x="220" y="80">T</text><text x="268" y="80">U</text><text x="316" y="80">V</text><text x="364" y="80">X</text><text x="412" y="80">Y</text><text x="460" y="80">Z</text>
         </g>
-        <g fill="#FFEC27"><text x="508" y="80">The</text><text x="556" y="80">G of</text><text x="604" y="80">Sh</text><text x="652" y="80">Wed</text><text x="28" y="128">Ng is</text></g>
+        <g fill="#FFEC27"><text x="508" y="80">O‘</text><text x="556" y="80">G‘</text><text x="604" y="80">Sh</text><text x="652" y="80">Ch</text><text x="28" y="128">Ng</text></g>
         <text x="76" y="128" fill="#C2C3C7">’</text>
         <text x="390" y="128" fill="#C2C3C7" font-size="13">pink marks the “special” letters of the Latin script, at the end of the alphabet</text>
       </g>
@@ -843,7 +843,7 @@ print(*a)
     <tr><td>sh</td><td>shaftoli &lt; tarvuz</td><td>tarvuz &lt; shaftoli</td><td>Python sees “s”; Sh comes after Z</td></tr>
     <tr><td>o‘</td><td>o‘rik &lt; qovun</td><td>qovun &lt; o‘rik</td><td>Python looks at “o” first; O‘ is a separate letter</td></tr>
     <tr><td>g‘</td><td>g‘isht &lt; olma</td><td>olma &lt; g‘isht</td><td>likewise, G‘ is a separate letter</td></tr>
-    <tr><td>apostroflar</td><td>o'rik ≠ o‘rik ≠ oʻrik</td><td>one and the same word</td><td>different character codes: 39, 8216, 699</td></tr>
+    <tr><td>apostrophes</td><td>o'rik ≠ o‘rik ≠ oʻrik</td><td>one and the same word</td><td>different character codes: 39, 8216, 699</td></tr>
     <tr><td>capital letter</td><td>Zafar &lt; anor</td><td>anor &lt; Zafar</td><td>capital letters have smaller codes</td></tr>
   </tbody></table></div>
 
@@ -885,7 +885,7 @@ print(*a)
     function harflar(s){ s=normal(s); var res=[],i=0; while(i<s.length){ var d=s.substr(i,2); if(d==='sh'||d==='ch'||d==='o‘'||d==='g‘'){res.push(d);i+=2;} else {res.push(s.charAt(i));i++;} } return res; }
     function kalit(s){ return harflar(s).filter(function(h){return h!=='’';}).map(function(h){var k=ALF.indexOf(h);return k>=0?k:100+h.charCodeAt(0);}); }
     function cmp(a,b){ var x=kalit(a),y=kalit(b); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return x[i]-y[i]; } return x.length-y.length; }
-    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') and “'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'one is the start of the other — the shorter comes first'; }
+    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-letter: “'+x[i]+'» ('+ALF.indexOf(x[i])+') and “'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'one is the start of the other — the shorter comes first'; }
     function words(){ return q('.a15-in').value.split(/[\s,;]+/).filter(Boolean).map(function(s){return normal(s);}); }
     function row(s,i,cls){ return '<div class="a15-w'+(cls?' '+cls:'')+'" data-s="'+s+'"><i>'+(i+1)+'</i>'+s+'</div>'; }
     function bind(){ w.querySelectorAll('.a15-w').forEach(function(d){d.addEventListener('click',function(){var s=d.getAttribute('data-s');
@@ -968,7 +968,7 @@ print("O‘zbek:", sorted(sozlar, key=kalit))
 APOS = "'`ʻ’‘ʼ"
 soz = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"o'qituvchi","out":"o‘-q-i-t-u-v-ch-i\nHarflar soni: 8"},{"in":"Shahar","out":"sh-a-h-a-r\nHarflar soni: 5"},{"in":"she’r","out":"sh-e-’-r\nHarflar soni: 3"},{"in":"gʻisht","out":"g‘-i-sh-t\nHarflar soni: 4"},{"in":"is'hoq","out":"i-s-’-h-o-q\nHarflar soni: 5","nom":"tutuq: s va h ajralgan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"o'qituvchi","out":"o‘-q-i-t-u-v-ch-i\nHarflar soni: 8"},{"in":"Shahar","out":"sh-a-h-a-r\nHarflar soni: 5"},{"in":"she’r","out":"sh-e-’-r\nHarflar soni: 3"},{"in":"gʻisht","out":"g‘-i-sh-t\nHarflar soni: 4"},{"in":"is'hoq","out":"i-s-’-h-o-q\nHarflar soni: 5","nom":"tutuq: s and h are separated"}]</script>
   <script type="text/plain" class="yechim">
 APOS = "'`ʻ’‘ʼ"
 soz = input().strip()
@@ -1069,7 +1069,7 @@ ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
 APOS = "'`ʻ’‘ʼ"
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"O'rik oʻrik olma O`rik G'isht she'r Olma","out":"olma o‘rik g‘isht she’r"},{"in":"ma'no ma’no mano","out":"mano ma’no","nom":"tutuq kalitda hisobga olinmaydi, lekin so‘z boshqa"},{"in":"Choy choy CHOY","out":"choy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"O'rik oʻrik olma O`rik G'isht she'r Olma","out":"olma o‘rik g‘isht she’r"},{"in":"ma'no ma’no mano","out":"mano ma’no","nom":"the tutuq sign is ignored in the key, but the word is different"},{"in":"Choy choy CHOY","out":"choy"}]</script>
   <script type="text/plain" class="yechim">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -1199,7 +1199,7 @@ for bosh, ro in guruh.items():
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which is the correct order by the Uzbek alphabet?","o":["tarvuz, zebra, o‘rik, shaftoli, choy","choy, o‘rik, shaftoli, tarvuz, zebra","o‘rik, choy, shaftoli, tarvuz, zebra","shaftoli, choy, tarvuz, o‘rik, zebra"],"a":0,"e":"... T, ... Z, O, G, S, and Ch."},
+  [{"q":"Which is the correct order by the Uzbek alphabet?","o":["tarvuz, zebra, o‘rik, shaftoli, choy","choy, o‘rik, shaftoli, tarvuz, zebra","o‘rik, choy, shaftoli, tarvuz, zebra","shaftoli, choy, tarvuz, o‘rik, zebra"],"a":0,"e":"… T, … Z, O‘, G‘, Sh, Ch."},
    {"q":"How many letters does the word “o‘qituvchi” have by the Uzbek alphabet?","o":["8","10","9","7"],"a":0,"e":"o‘-q-i-t-u-v-ch-i: o‘ and ch are one letter each."},
    {"q":"What is it enough to change to adapt a sorting algorithm to the Uzbek alphabet?","o":["Do the comparison through a key","Rewrite the whole algorithm","Just add reverse=True","Convert the words to uppercase"],"a":0,"e":"The algorithm does not change — only the key saying what comes first."},
    {"q":"How is the apostrophe in “she'r” normalised?","o":["’ (tutuq belgisi)","‘ (the o‘/g‘ mark)","it is removed","It does not change"],"a":0,"e":"Before the apostrophe there is e, not o or g — so it is the apostrophe mark."},
@@ -1456,7 +1456,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -662,12 +662,12 @@ code{color:var(--accent)}
   [
    {"t":"Эффективность (efficiency)","d":"Насколько малы ресурсы — время и память, — которые алгоритм тратит на получение результата."},
    {"t":"Размер входных данных (n)","d":"Размер задачи: число букв в слове, слов в тексте, записей в словаре."},
-   {"t":"Elementar amal","d":"Простое действие, время которого не зависит от n: сравнение, сложение, присваивание, обращение по индексу."},
-   {"t":"Vaqt murakkabligi T(n)","d":"Число элементарных операций, выполняемых алгоритмом на входе размера n (как функция)."},
+   {"t":"Элементарная операция","d":"Простое действие, время которого не зависит от n: сравнение, сложение, присваивание, обращение по индексу."},
+   {"t":"Временная сложность T(n)","d":"Число элементарных операций, выполняемых алгоритмом на входе размера n (как функция)."},
    {"t":"Сложность по памяти","d":"Зависимость объёма дополнительной памяти, нужной алгоритму, от n."},
    {"t":"Худший случай (worst case)","d":"Случай, требующий больше всего операций среди всех входов размера n. Обычно оценивают именно его."},
-   {"t":"O-belgi (Big O)","d":"Верхняя граница роста функции: f(n) = O(g(n)), если найдутся такие c > 0 и n₀, что для всех n ≥ n₀ выполняется f(n) ≤ c·g(n)."},
-   {"t":"Asimptotik baho","d":"Скорость роста при очень больших n: константы и младшие члены отбрасываются. 3n² + 5n + 7 → O(n²)."},
+   {"t":"O-большое (Big O)","d":"Верхняя граница роста функции: f(n) = O(g(n)), если найдутся такие c > 0 и n₀, что для всех n ≥ n₀ выполняется f(n) ≤ c·g(n)."},
+   {"t":"Асимптотическая оценка","d":"Скорость роста при очень больших n: константы и младшие члены отбрасываются. 3n² + 5n + 7 → O(n²)."},
    {"t":"Логарифмическая сложность O(log n)","d":"На каждом шаге задача уменьшается вдвое. На 1 000 000 элементов — около 20 шагов."},
    {"t":"Квадратичная сложность O(n²)","d":"Обычно два вложенных цикла: каждый элемент сравнивается с каждым другим."}
   ]
@@ -736,7 +736,7 @@ for n in [10, 100, 1000, 10000]:
   <h3>Асимптотическая оценка и O-нотация</h3>
   <p>Точно вычислить T(n) трудно и чаще всего не нужно. Пусть, например, T(n) = 3n² + 5n + 7. Какое слагаемое играет главную роль при больших n?</p>
   <div class="table-wrap"><div class="cap">Таблица 3.2. Из чего состоит T(n) = 3n² + 5n + 7</div>
-  <table><thead><tr><th>n</th><th>3n2</th><th>5н</th><th>7</th><th>доля 3n²</th></tr></thead><tbody>
+  <table><thead><tr><th>n</th><th>3n²</th><th>5n</th><th>7</th><th>доля 3n²</th></tr></thead><tbody>
     <tr><td>10</td><td>300</td><td>50</td><td>7</td><td>≈ 84%</td></tr>
     <tr><td>100</td><td>30 000</td><td>500</td><td>7</td><td>≈ 98,3%</td></tr>
     <tr><td>10 000</td><td>300 000 000</td><td>50 000</td><td>7</td><td>≈ 99,98%</td></tr>
@@ -746,12 +746,12 @@ for n in [10, 100, 1000, 10000]:
 
   <div class="table-wrap"><div class="cap">Таблица 3.3. Правила вычисления сложности</div>
   <table><thead><tr><th>Правило</th><th>Пример</th><th>Результат</th></tr></thead><tbody>
-    <tr><td>Постоянный множитель отбрасывается</td><td>T(n) = 5n</td><td>О ((n)</td></tr>
+    <tr><td>Постоянный множитель отбрасывается</td><td>T(n) = 5n</td><td>O(n)</td></tr>
     <tr><td>Младшие слагаемые отбрасываются</td><td>T(n) = n² + 100n + 9</td><td>O(n²)</td></tr>
     <tr><td>Последовательные части — берётся наибольшая</td><td>цикл O(n), затем цикл O(n²)</td><td>O(n) + O(n²) = O(n²)</td></tr>
     <tr><td>Вложенные циклы — произведение</td><td>m повторений внутри n повторений</td><td>O(n · m)</td></tr>
     <tr><td>На каждом шаге задача уменьшается вдвое</td><td>n, n/2, n/4, …, 1</td><td>O(log n)</td></tr>
-    <tr><td>число операций не зависит от n</td><td>взять первую букву</td><td>О(1)</td></tr>
+    <tr><td>число операций не зависит от n</td><td>взять первую букву</td><td>O(1)</td></tr>
   </tbody></table></div>
 
   <div class="w-trace" data-title="Вложенный цикл: как умножаются операции?">
@@ -780,10 +780,10 @@ print("n =", n, "| juftlar soni:", amallar, "=", n * (n - 1) // 2)
   <div class="table-wrap"><div class="cap">Таблица 3.4. Основные классы сложности</div>
   <table><thead><tr><th>Признак</th><th>Название</th><th>Пример из работы с текстом</th><th>n = 1000</th><th>n = 1 000 000</th></tr></thead><tbody>
     <tr><td><code>O(1)</code></td><td>konstant</td><td>получить первую букву слова; получить перевод из словаря (dict) по ключу (в среднем)</td><td>1</td><td>1</td></tr>
-    <tr><td><code>O(log n)</code></td><td>logarifmik</td><td>двоичный поиск в словаре, отсортированном по алфавиту</td><td>≈ 10</td><td>≈ 20</td></tr>
+    <tr><td><code>O(log n)</code></td><td>логарифмическая</td><td>двоичный поиск в словаре, отсортированном по алфавиту</td><td>≈ 10</td><td>≈ 20</td></tr>
     <tr><td><code>O(n)</code></td><td>линейный</td><td>подсчёт гласных в тексте; последовательный поиск слова в списке</td><td>1 000</td><td>1 000 000</td></tr>
     <tr><td><code>O(n log n)</code></td><td>линейно-логарифмическая</td><td>эффективная сортировка слов по алфавиту (слиянием, <code>sorted</code>)</td><td>≈ 10 000</td><td>≈ 20 000 000</td></tr>
-    <tr><td><code>O(n²)</code></td><td>kvadratik</td><td>сравнение каждого слова с каждым; сортировка пузырьком</td><td>1 000 000</td><td>10¹² (триллион)</td></tr>
+    <tr><td><code>O(n²)</code></td><td>квадратичная</td><td>сравнение каждого слова с каждым; сортировка пузырьком</td><td>1 000 000</td><td>10¹² (триллион)</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">Приблизительная оценка</span><p>Если считать, что современный компьютер выполняет примерно 10⁸–10⁹ простых операций в секунду, то при n = 1 000 000 алгоритм O(n log n) отработает за доли секунды, а O(n²) — это 10¹² операций — будет работать часами. В интерпретируемых языках вроде Python эта разница ещё заметнее.</p></div>
 
@@ -895,7 +895,7 @@ print("Juftlar:", juftlar)
     var prog=[0,0,0,0,0], fin=[-1,-1,-1,-1,-1], raf=null, fr=0;
     function N(){ var v=+sl.value; return Math.round(Math.pow(10,1+v/12)); } // 10 .. 10^6
     function fmt(x){ x=Math.round(x); return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
-    function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' soat'; return (s/86400).toFixed(1)+' kun'; }
+    function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' ч'; return (s/86400).toFixed(1)+' kun'; }
     function table(){ var n=N(), h=''; R.forEach(function(r,i){ var st=fin[i]>=0?'🏁 '+(fin[i]+1)+'-й кадр':(raf||fr>0?Math.min(100,prog[i]*100).toFixed(prog[i]<0.01?3:1)+'%':'—');
       h+='<tr><td style="color:'+r.c+'">'+r.n+'</td><td>'+fmt(r.f(n))+'</td><td>'+tfmt(r.f(n))+'</td><td>'+st+'</td></tr>'; }); tb.innerHTML=h; }
     function car(x,y,c){ g.fillStyle=c; g.fillRect(x,y+6,26,10); g.fillRect(x+6,y,14,7); g.fillStyle='#000'; g.fillRect(x+3,y+14,6,6); g.fillRect(x+17,y+14,6,6); g.fillStyle='#FFF1E8'; g.fillRect(x+13,y+2,5,4); }
@@ -962,7 +962,7 @@ print("Juftlar:", juftlar)
       n++;
       if(x===sec){ done=true; ui(x); add('🎯 '+n+'-я попытка: '+x+' — TOPILDI! «'+word+'» '+x+'-й странице. '+(n<=10?'Отлично, ≤ 10 попыток — это соответствует log₂1000! 🏆':'Попыток ушло много. Попробуйте каждый раз выбирать середину интервала.')); return; }
       if(x<sec){ add(n+'-я попытка: '+x+' → позже ▶'); if(x+1>lo) lo=x+1; }
-      else { add(n+'-я попытка: '+x+' → ◀ oldinroq'); if(x-1<hi) hi=x-1; }
+      else { add(n+'-я попытка: '+x+' → ◀ раньше'); if(x-1<hi) hi=x-1; }
       ui(x);
     }
     w.querySelector('.m03g-try').addEventListener('click',function(){ guess(+inp.value); });
@@ -1003,14 +1003,14 @@ print(f"Taxminan {round((t1 - t0) / max(t2 - t1, 1e-9))} marta farq")
    {"q":"<pre class=\"code\">print(sozlar[0], sozlar[-1])</pre>","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"Обращение по индексу не зависит от n."},
    {"q":"<pre class=\"code\">for a in sozlar:\n    for b in sozlar:\n        if a == b[::-1]:\n            print(a, b)</pre>","o":["O(n²)","O(n)","O(n log n)","O(2n)"],"a":0,"e":"Два вложенных цикла, каждый по n раз: n · n."},
    {"q":"<pre class=\"code\">while n &gt; 1:\n    n = n // 2</pre>","o":["O(log n)","O(n)","O(1)","O(n/2)"],"a":0,"e":"На каждом шаге n уменьшается вдвое."},
-   {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"Ketma-ket ikki sikl: O(n) + O(n) = O(2n) = O(n)."},
-   {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Tartiblash O(n log n) + sikl O(n) → kattasi O(n log n)."}]
+   {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"Два цикла подряд: O(n) + O(n) = O(2n) = O(n)."},
+   {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Сортировка O(n log n) + цикл O(n) → наибольшее O(n log n)."}]
   </script></div>
 
   <div class="w-trials" data-title="Предскажите: если n увеличить вдвое…"><script type="application/json">
-  [{"t":"Chiziqli algoritm","task":"<p>Алгоритм O(n) обработал 1000 слов за 2 мс.</p>","predict":{"q":"Примерно за какое время он обработает 2000 слов?","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"Линейная: n вдвое → время вдвое."},
-   {"t":"Kvadratik algoritm","task":"<p>Алгоритм O(n²) обработал 1000 слов за 2 мс.</p>","predict":{"q":"А для 2000 слов?","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²: время растёт в 4 раза.","more":"Если n растёт в 10 раз — время в 100 раз! Поэтому O(n²) не годится для больших корпусов."},
-   {"t":"Logarifmik algoritm","task":"<p>Бинарный поиск в словаре из 1 000 000 слов делает не более 20 шагов.</p>","predict":{"q":"Сколько шагов в словаре из 2 000 000 слов?","o":["40","21","20","400"],"a":1},"result":"21","why":"Если словарь увеличить вдвое, добавится только один шаг: log₂(2n) = log₂n + 1."}]
+  [{"t":"Линейный алгоритм","task":"<p>Алгоритм O(n) обработал 1000 слов за 2 мс.</p>","predict":{"q":"Примерно за какое время он обработает 2000 слов?","o":["2 ms","4 ms","8 мс","4000 ms"],"a":1},"result":"≈ 4 ms","why":"Линейная: n вдвое → время вдвое."},
+   {"t":"Квадратичный алгоритм","task":"<p>Алгоритм O(n²) обработал 1000 слов за 2 мс.</p>","predict":{"q":"А для 2000 слов?","o":["4 ms","8 мс","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²: время растёт в 4 раза.","more":"Если n растёт в 10 раз — время в 100 раз! Поэтому O(n²) не годится для больших корпусов."},
+   {"t":"Логарифмический алгоритм","task":"<p>Бинарный поиск в словаре из 1 000 000 слов делает не более 20 шагов.</p>","predict":{"q":"Сколько шагов в словаре из 2 000 000 слов?","o":["40","21","20","400"],"a":1},"result":"21","why":"Если словарь увеличить вдвое, добавится только один шаг: log₂(2n) = log₂n + 1."}]
   </script></div>
 </section>
 
@@ -1080,7 +1080,7 @@ print(" ".join(yangi))
    {"q":"Какой порядок верен (по мере замедления)?","o":["O(1), O(log n), O(n), O(n log n), O(n²)","O(1), O(n), O(log n), O(n²), O(n log n)","O(log n), O(1), O(n), O(n²), O(n log n)","O(n), O(1), O(log n), O(n log n), O(n²)"],"a":0,"e":"O(1) самая быстрая, O(n²) — самая медленная в списке."},
    {"q":"Когда наступает худший случай линейного поиска?","o":["Слова нет в списке или оно в конце","Слово стоит на первом месте","Слово находится в середине","Список пуст"],"a":0,"e":"Проверяются все n элементов."},
    {"q":"Вложенный цикл: внешний n раз, внутренний 5 раз. Сложность?","o":["O(n)","O(n²)","O(5)","O(n⁵)"],"a":0,"e":"5n = O(n), так как внутренний цикл не зависит от n."},
-   {"q":"Алгоритм O(n²) при n = 1000 работал 1 секунду. Примерно сколько при n = 10 000?","o":["100 секунд","10 soniya","1000 секунд","2 секунды"],"a":0,"e":"n в 10 раз → n² в 100 раз."},
+   {"q":"Алгоритм O(n²) при n = 1000 работал 1 секунду. Примерно сколько при n = 10 000?","o":["100 секунд","10 секунд","1000 секунд","2 секунды"],"a":0,"e":"n в 10 раз → n² в 100 раз."},
    {"q":"В чём недостаток поиска повторяющегося слова с помощью множества (set)?","o":["Требуется дополнительная память O(n)","Он занимает O(n²) времени","Результат получается неверным","Он работает только с числами"],"a":0,"e":"Он экономит время за счёт памяти."}]
   </script></div>
 </section>
@@ -1333,7 +1333,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

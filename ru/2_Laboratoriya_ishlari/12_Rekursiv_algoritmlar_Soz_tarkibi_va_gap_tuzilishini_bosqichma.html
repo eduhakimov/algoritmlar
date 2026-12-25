@@ -659,11 +659,11 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"Вызов функцией самой себя (с меньшими данными)."},
+   {"t":"Рекурсия (recursion)","d":"Вызов функцией самой себя (с меньшими данными)."},
    {"t":"Базовый случай (base case)","d":"Условие остановки рекурсии с прямым возвратом ответа: пустая строка, одна буква, найдена основа."},
    {"t":"Рекурсивный случай","d":"Уменьшить задачу и снова вызвать функцию: <code>teskari(s[1:]) + s[0]</code>."},
    {"t":"Стек вызовов (call stack)","d":"LIFO-структура, где хранятся незавершённые вызовы. Каждый вызов — один «кадр» стека."},
-   {"t":"Agglyutinatsiya","d":"Последовательное присоединение аффиксов к основе в строгом порядке при словообразовании и словоизменении. Свойственно узбекскому, турецкому, казахскому."},
+   {"t":"Агглютинация","d":"Последовательное присоединение аффиксов к основе в строгом порядке при словообразовании и словоизменении. Свойственно узбекскому, турецкому, казахскому."},
    {"t":"Основа (корень)","d":"Неделимая часть слова с основным лексическим значением: <i>kitob</i>, <i>maktab</i>, <i>ish</i>."},
    {"t":"Аффикс","d":"Часть, добавляемая к основе: словообразовательные (-chi, -lik), множественное число (-lar), принадлежность (-im, -imiz), падежи (-ning, -ga, -da…)."},
    {"t":"Скобочная запись","d":"Запись структуры предложения в виде дерева: <code>(Gap (Ega Men) (Kesim o‘qidim))</code>. Удобна для рекурсивного разбора."}
@@ -760,9 +760,9 @@ for soz in ["kiyik", "Qiziq", "kitob", "non"]:
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Нет базового случая","task":"<pre class=\"code\">def sana(s):\n    return 1 + sana(s[1:])\nprint(sana(\"ona\"))</pre>","predict":{"q":"Что произойдёт?","o":["3","0","RecursionError","IndexError"],"a":2},"result":"<b>RecursionError</b>: maximum recursion depth exceeded","why":"<code>\"\"[1:]</code> тоже <code>\"\"</code> — ошибки нет, поэтому функция бесконечно вызывается с пустой строкой.","more":"Исправление: <code>if s == \"\": return 0</code>."},
-   {"t":"Порядок сборки","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"Natija?","o":["ato","ota","oat","Ошибка"],"a":1},"result":"<code>ota</code>","why":"Первая буква ставится вперёд — слово возвращается без изменений. Чтобы перевернуть: <code>f(s[1:]) + s[0]</code>.","more":"Порядок на этапе сборки полностью меняет результат."},
+   {"t":"Порядок сборки","task":"<pre class=\"code\">def f(s):\n    if s == \"\":\n        return \"\"\n    return s[0] + f(s[1:])\nprint(f(\"ota\"))</pre>","predict":{"q":"Результат?","o":["ato","ota","oat","Ошибка"],"a":1},"result":"<code>ota</code>","why":"Первая буква ставится вперёд — слово возвращается без изменений. Чтобы перевернуть: <code>f(s[1:]) + s[0]</code>.","more":"Порядок на этапе сборки полностью меняет результат."},
    {"t":"Печать после вызова","task":"<pre class=\"code\">def chiqar(s):\n    if s:\n        chiqar(s[1:])\n        print(s[0], end=\"\")\nchiqar(\"gul\")</pre>","predict":{"q":"Что отобразится на экране?","o":["gul","lug","g","Ничего"],"a":1},"result":"<code>lug</code>","why":"Каждый кадр сначала завершает внутренний вызов, потом выводит свою букву. Самый внутренний («l») печатает первым.","more":"Если бы print стоял до вызова, вышло бы «gul»."},
-   {"t":"Длинный текст","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>(teskari — 1-namunadagi funksiya)</p>","predict":{"q":"Что произойдёт?","o":["5000","RecursionError","0","Очень медленно, но работает"],"a":1},"result":"<b>RecursionError</b>","why":"Каждая буква — один кадр. 5000 кадров превышают предел Python по умолчанию (≈1000).","more":"Для длинных текстов — цикл или <code>s[::-1]</code>; рекурсия — для данных с рекурсивной структурой (дерево, вложенные скобки)."}]
+   {"t":"Длинный текст","task":"<pre class=\"code\">matn = \"a\" * 5000\nprint(len(teskari(matn)))</pre><p>(teskari — функция из примера 1)</p>","predict":{"q":"Что произойдёт?","o":["5000","RecursionError","0","Очень медленно, но работает"],"a":1},"result":"<b>RecursionError</b>","why":"Каждая буква — один кадр. 5000 кадров превышают предел Python по умолчанию (≈1000).","more":"Для длинных текстов — цикл или <code>s[::-1]</code>; рекурсия — для данных с рекурсивной структурой (дерево, вложенные скобки)."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–3)</h3>
@@ -915,7 +915,7 @@ print(" ".join(teskari_gap(input().split())))
         var e=steps[n++], c=calls[e.i], fr=st.children;
         for(var k=0;k<fr.length;k++)fr[k].classList.remove('top');
         if(e.k==='push'){
-          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ БАЗОВЫЙ СЛУЧАЙ':'  ⟶ -'+c.suf+' topildi'); st.appendChild(d);
+          var d=document.createElement('div'); d.className='a12-fr top'+(c.base?' base':''); d.textContent='ajrat("'+c.w+'")'+(c.base?'  ⟶ БАЗОВЫЙ СЛУЧАЙ':'  ⟶ -'+c.suf+' найдено'); st.appendChild(d);
           q('.a12-note').textContent=c.base?('Базовый случай: '+c.base+'.\najrat("'+c.w+'") = ["'+c.w+'"] — рекурсия останавливается, теперь кадры закрываются в обратном порядке.'):('«'+c.w+'» в конце -'+c.suf+' ('+c.t+') bor.\najrat("'+c.w+'") = ajrat("'+c.w.slice(0,-c.suf.length)+'") + ["'+c.suf+'"] — внутренний вызов добавляется в стек.');
         } else {
           if(c.base)parts=[{s:c.w,t:'основа'}]; else parts.push({s:c.suf,t:c.t});
@@ -958,11 +958,11 @@ for s in ["kitoblarimizda", "kishining", "ishchilarga"]:
     <svg viewBox="0 0 620 230" role="img" aria-label="Дерево предложения «Men kitobni o‘qidim»">
       <g font-family="IBM Plex Mono, monospace" font-size="14" text-anchor="middle">
         <path d="M310 46 L150 96 M310 46 L430 96 M150 126 L150 176 M430 126 L340 176 M430 126 L520 176" stroke="#5F574F" stroke-width="3"/>
-        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">Ссылка</text>
+        <rect x="260" y="16" width="100" height="30" fill="#7E2553" stroke="#FF77A8" stroke-width="2"/><text x="310" y="36" fill="#FFF1E8">Предложение</text>
         <rect x="100" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="150" y="116" fill="#FFF1E8">Вперед</text>
         <rect x="380" y="96" width="100" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="430" y="116" fill="#FFF1E8">Срез</text>
         <rect x="270" y="176" width="140" height="30" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="340" y="196" fill="#FFF1E8">Дополнение</text>
-        <text x="150" y="196" fill="#FFEC27">Я</text>
+        <text x="150" y="196" fill="#FFEC27">Я (Men)</text>
         <text x="340" y="226" fill="#FFEC27">kitobni</text>
         <text x="520" y="196" fill="#FFEC27">я прочитал</text>
       </g>
@@ -1029,7 +1029,7 @@ Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
 lugat = set(input().split())
 soz = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"lug‘at xatoni tuzatadi"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kishi kitob\nkishining","out":"O‘zak: kishi","nom":"словарь исправляет ошибку"},{"in":"kishi kitob\nkitoblarimiz","out":"O‘zak: kitob"},{"in":"kitob\nqalamlar","out":"Noma’lum: qalam"},{"in":"ona\nona","out":"O‘zak: ona"}]</script>
   <script type="text/plain" class="yechim">
 Q = ["ingiz", "imiz", "ngiz", "ning", "dosh", "lar", "dan", "lik", "chi", "siz",
      "miz", "ing", "im", "si", "ni", "ga", "ka", "qa", "da", "gi", "li", "i"]
@@ -1466,7 +1466,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

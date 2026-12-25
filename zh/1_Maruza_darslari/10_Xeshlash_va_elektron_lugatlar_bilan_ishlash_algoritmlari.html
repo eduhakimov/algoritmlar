@@ -660,12 +660,12 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Xeshlash (hashing)","d":"根据键（如单词）<b>计算</b>出其存放位置编号的方法。用计算代替查找。"},
+   {"t":"哈希（hashing）","d":"根据键（如单词）<b>计算</b>出其存放位置编号的方法。用计算代替查找。"},
    {"t":"哈希函数（hash function）","d":"把键转换为 0 … m−1 范围内整数的函数：<code>h(\"kitob\") = 5</code>。"},
    {"t":"哈希值（hash code）","d":"哈希函数返回的数。在哈希表中它用作桶（单元）的下标。"},
    {"t":"哈希表（hash table）","d":"由 m 个桶组成的数组；每个键放入第<code>h(kalit)</code>号桶。"},
    {"t":"桶（bucket、slot）","d":"哈希表中的一个单元。采用链地址法时，其中可以存放多个元素（列表）。"},
-   {"t":"Kolliziya (collision)","d":"两个不同的键得到相同的哈希值：<code>h(\"sut\") = h(\"tus\")</code>。这无法完全避免——必须设法<b>解决</b>。"},
+   {"t":"冲突（collision）","d":"两个不同的键得到相同的哈希值：<code>h(\"sut\") = h(\"tus\")</code>。这无法完全避免——必须设法<b>解决</b>。"},
    {"t":"链地址法（separate chaining）","d":"一种冲突解决方法：每个桶是一个列表，哈希值相同的键都加入该列表。"},
    {"t":"开放寻址法（open addressing）","d":"发生冲突时寻找下一个空桶：线性探测依次查 <code>h, h+1, h+2, …</code>（mod m）。"},
    {"t":"装载因子（load factor）α","d":"<code>α = n / m</code>——元素数 / 桶数。α 越大，冲突越多。"},
@@ -688,7 +688,7 @@ code{color:var(--accent)}
         <rect x="10" y="156" width="120" height="34" fill="#1D2B53" stroke="#29ADFF" stroke-width="2"/><text x="70" y="178" fill="#FFF1E8" text-anchor="middle">"suv"</text>
         <rect x="230" y="60" width="150" height="90" fill="#7E2553" stroke="#FF77A8" stroke-width="3"/>
         <text x="305" y="98" fill="#FFEC27" text-anchor="middle" font-family="Press Start 2P, monospace" font-size="12">h(k)</text>
-        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">xesh-mashina</text>
+        <text x="305" y="124" fill="#FFF1E8" text-anchor="middle" font-size="12">哈希机</text>
         <path d="M130 37 L230 85 M130 105 L230 105 M130 173 L230 125" stroke="#C2C3C7" stroke-width="2" fill="none"/>
         <g>
           <rect x="480" y="10" width="190" height="26" fill="#0B1020" stroke="#5F574F"/><text x="492" y="28" fill="#29ADFF">0</text>
@@ -727,7 +727,7 @@ code{color:var(--accent)}
   <div class="grid c3">
     <div class="feature"><div class="ic">1</div><h4>首字母</h4><p><code>h = ord(s[0]) mod m</code>。“kitob”、“kino”、“kalit” 全都进了同一个桶。<b>差。</b></p></div>
     <div class="feature"><div class="ic">2</div><h4>编码之和</h4><p><code>h = (Σ ord(c)) mod m</code>。考虑了所有字母，但<b>没考虑顺序</b>：“sut” 与 “tus”、“ilm” 与 “mil” 会冲突。<b>一般。</b></p></div>
-    <div class="feature"><div class="ic">3</div><h4>Polinomial xesh</h4><p>对每个字母计算 <code>h = (h·31 + ord(c)) mod m</code>。字母的位置也起作用。Java 的 <code>String.hashCode()</code> 用的正是 31。<b>好。</b></p></div>
+    <div class="feature"><div class="ic">3</div><h4>多项式哈希</h4><p>对每个字母计算 <code>h = (h·31 + ord(c)) mod m</code>。字母的位置也起作用。Java 的 <code>String.hashCode()</code> 用的正是 31。<b>好。</b></p></div>
   </div>
   <div class="w-py" id="py-1" data-title="三种哈希函数赛跑" data-desc="运行后比较各列：哪个函数的相同数字（冲突）更多？试着把 m 从 7 改为 11。">
   <script type="text/plain" class="kod">
@@ -788,11 +788,11 @@ except TypeError as e:
 
 <section class="sec" data-toc="存储、查找、删除" data-sub="主题 10.2">
   <h2>哈希表中数据的存储、查找和删除</h2>
-  <p class="lead-p">哈希表是一个<b>由 m 个桶组成的数组</b>外加一个哈希函数。三种基本操作的开头都一样：先计算 <code>i = h(kalit)</code>，然后只查看第 <code>i</code> 号桶。</p>
+  <p class="lead-p">哈希表是一个<b>由 m 个桶组成的数组</b>外加一个哈希函数。三种基本操作的开头都一样：先计算 <code>i = h(关键字)</code>，然后只查看第 <code>i</code> 号桶。</p>
 
   <div class="table-wrap"><div class="cap">表 10.2 三种基本操作（链地址法）</div>
   <table><thead><tr><th>操作</th><th>算法</th><th>平均时间</th></tr></thead><tbody>
-    <tr><td><b>存储</b>（insert）</td><td><code>i = h(k)</code>；若第 i 号桶中已有 k 则更新其值，否则追加到末尾</td><td>在 （） 1）</td></tr>
+    <tr><td><b>存储</b>（insert）</td><td><code>i = h(k)</code>；若第 i 号桶中已有 k 则更新其值，否则追加到末尾</td><td>O(1)</td></tr>
     <tr><td><b>查找</b>（search）</td><td><code>i = h(k)</code>；只遍历第 i 号桶中的列表</td><td>O(1 + α)</td></tr>
     <tr><td><b>删除</b>（delete）</td><td><code>i = h(k)</code>；在第 i 号桶中找到 k 并移除</td><td>O(1 + α)</td></tr>
   </tbody></table></div>
@@ -836,9 +836,9 @@ except TypeError as e:
     </style>
     <p class="m10-h">▶ 哈希游戏厅 · 把单词放进桶里</p>
     <div class="m10-ctl">
-      <label>方法： <select class="m10-u"><option value="chain">zanjirlash</option><option value="probe">线性探测</option></select></label>
+      <label>方法： <select class="m10-u"><option value="chain">链地址法</option><option value="probe">线性探测</option></select></label>
       <label>哈希： <select class="m10-hf"><option value="poly">多项式（31）</option><option value="sum">编码求和</option><option value="harf">首字母</option></select></label>
-      <label>m = 时间 <select class="m10-m"><option>7</option><option>10</option><option selected>11</option><option>13</option></select></label>
+      <label>m = <select class="m10-m"><option>7</option><option>10</option><option selected>11</option><option>13</option></select></label>
     </div>
     <div class="m10-ctl">
       <input type="text" class="m10-in" value="kitob" aria-label="单词" maxlength="16">
@@ -908,7 +908,7 @@ except TypeError as e:
         var b=T[r.h]; path=[r.h];
         if(b.indexOf(s)>=0){ msg='«'+s+'» 已经存在 ('+r.h+'号桶）。不重复添加。'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' 次比较'}; }
         var cmp=b.length; b.push(s); n++; lastNew=r.h;
-        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'号桶中已有 '+(b.length-1)+' 个单词——链变长了。';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
+        if(b.length>1){kol++; msg='💥 冲突！ '+r.h+'号桶中已有 '+(b.length-1)+' 个单词——链变长了。';} else msg='✅ «'+s+'» '+r.h+'号桶，已放入。';
         return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' 次比较'};
       }
       var firstDel=-1, j=-1, found=-1, stop=-1;
@@ -917,13 +917,13 @@ except TypeError as e:
       var t=firstDel>=0?firstDel:stop;
       if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ 表已满！开放寻址法要求 α ≤ 1。请选择更大的 m。',q:path.length+' zond'};
       T[t]=s; n++; lastNew=t;
-      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'号单元已被占用，经线性探测放到了 '+t+'号单元格：已放入。';} else msg='✅ «'+s+'» '+t+'号单元格：已放入。';
+      if(t!==r.h){kol++; msg='💥 冲突！ '+r.h+'号单元已被占用，经线性探测放到了 '+t+'号单元格：已放入。';} else msg='✅ «'+s+'» '+t+'号单元格：已放入。';
       var cut=path.indexOf(t); return {path:path.slice(0,cut+1),ok:'ok',msg:r.f+'\n'+msg,q:(cut+1)+' zond'};
     }
     function find(s){
       var r=H(s),i,path=[];
       if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h];
-        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'号位置。',q:(p+1)+' 次比较'}:{path:path,ok:'no',msg:r.f+'\n❌ 未找到。只查看了 '+r.h+'-savatchani ('+b.length+' 个单词）——其他的都没看！',q:b.length+' 次比较'}; }
+        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'号桶，链中 '+(p+1)+'号位置。',q:(p+1)+' 次比较'}:{path:path,ok:'no',msg:r.f+'\n❌ 未找到。只查看了 '+r.h+'号桶（'+b.length+' 个单词）——其他的都没看！',q:b.length+' 次比较'}; }
       for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ 未找到： '+j+'号单元为空——探测到此停止。',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'号单元格 ('+(i?i+' 步偏移后':'在原位')+').',q:path.length+' zond'}; }
       return {path:path,ok:'no',msg:r.f+'\n❌ 整个表都查过了——没有。',q:path.length+' zond'};
     }
@@ -1042,15 +1042,15 @@ print("tus topildi:", izlash("tus"))
   <p>哈希表的速度取决于一个数：<b>α = n / m</b>。在链地址法中，α 就是链的平均长度。如果让 α 保持较小（例如 ≤ 0.75），每个操作平均为 <b>O(1)</b>。当表逐渐装满时，就把它<b>扩容</b>（通常扩为两倍），所有关键字按新的 m <b>重新哈希</b>（rehashing）。重新哈希代价高，为 O(n)，但因为很少发生，平均下来每次插入仍是 O(1)。</p>
   <div class="table-wrap"><div class="cap">表 10.3 哈希表操作的复杂度</div>
   <table><thead><tr><th>状态</th><th>添加</th><th>查找</th><th>删除</th><th>何时使用？</th></tr></thead><tbody>
-    <tr><td>中等</td><td>在 （） 1）</td><td>在 （） 1）</td><td>在 （） 1）</td><td>哈希函数好、α 小</td></tr>
-    <tr><td>最坏</td><td>在 （n）</td><td>在 （n）</td><td>在 （n）</td><td>所有关键字都在一个桶里（例如“首字母”哈希 + 首字母相同的单词）</td></tr>
+    <tr><td>中等</td><td>O(1)</td><td>O(1)</td><td>O(1)</td><td>哈希函数好、α 小</td></tr>
+    <tr><td>最坏</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>所有关键字都在一个桶里（例如“首字母”哈希 + 首字母相同的单词）</td></tr>
   </tbody></table></div>
   <div class="callout tip"><span class="ct">实际数据</span><p>Java 的 <code>HashMap</code> 默认在 α 达到 0.75 时扩容。Python 的 <code>dict</code> 则在表大约装满 2/3 时扩展。两者目的相同：让链和探测序列保持简短。</p></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
   [{"t":"重复的键","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"输出什么？","o":["2 language","1 tongue","2 tongue","错误"],"a":1},"result":"<code>1 tongue</code>","why":"键在哈希表中是唯一的。给已有的键赋新值是<b>更新</b>，不是添加新元素。","more":"要保存一个单词的多个义项，就用列表作值：<code>{\"til\": [\"language\", \"tongue\"]}</code>。"},
-   {"t":"不存在的键","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","空字符串","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"键不存在时<code>d[k]</code>会报错。","more":"安全的做法：<code>d.get(\"nok\", \"topilmadi\")</code>，或先判断<code>if \"nok\" in d:</code>。"},
-   {"t":"用列表作键","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"会发生什么？","o":["可以运行","TypeError: unhashable type","KeyError","键会变成字符串"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"键必须可哈希（不可变）。如果列表改变，哈希值也会变，键就“找不到”了。","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
+   {"t":"不存在的键","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"结果是什么？","o":["None","KeyError","空字符串","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"键不存在时<code>d[k]</code>会报错。","more":"安全的做法：<code>d.get(\"nok\", \"topilmadi\")</code>，或先判断<code>if \"nok\" in d:</code>。"},
+   {"t":"用列表作键","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"会发生什么？","o":["可以运行","TypeError: unhashable type","KeyError","键会变成字符串"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"键必须可哈希（不可变）。如果列表改变，哈希值也会变，键就“找不到”了。","more":"请使用元组：<code>d[(\"ona\", \"tili\")] = 1</code>。"},
    {"t":"in 运算符的速度","task":"<p>有一个含 1 000 000 个单词的列表<code>L</code>和由相同单词组成的集合<code>S</code>。比较<code>\"zebra\" in L</code>和<code>\"zebra\" in S</code>。</p>","predict":{"q":"哪个更快？","o":["两者相同","L 更快","S 快得多","无法得知"],"a":2},"result":"<code>in S</code>平均 O(1)，<code>in L</code>为 O(n)","why":"set 也是哈希表：算出单词的哈希后只看一个位置。列表中则要逐个比较。","more":"在查找重复单词、去除停用词等语言学任务中，一律使用 set。"}]
   </script></div>
 </section>
@@ -1061,9 +1061,9 @@ print("tus topildi:", izlash("tus"))
 
   <div class="table-wrap"><div class="cap">表 10.4 词典应当用哪种结构存储？</div>
   <table><thead><tr><th>结构</th><th>查找单词</th><th>添加</th><th>按字母顺序输出</th><th>以 “kit…” 开头的单词</th></tr></thead><tbody>
-    <tr><td>普通列表</td><td>在 （n）</td><td>在 （） 1）</td><td>需要排序</td><td>在 （n）</td></tr>
-    <tr><td>有序列表 + 二分查找</td><td>O(log n)</td><td>在 （n）</td><td>✅ 现成</td><td>✅ O(log n + k)</td></tr>
-    <tr><td><b>哈希表（dict）</b></td><td><b>在 （） 1）</b></td><td><b>在 （） 1）</b></td><td>需要排序</td><td>❌ 哈希对此无能为力</td></tr>
+    <tr><td>普通列表</td><td>O(n)</td><td>O(1)</td><td>需要排序</td><td>O(n)</td></tr>
+    <tr><td>有序列表 + 二分查找</td><td>O(log n)</td><td>O(n)</td><td>✅ 现成</td><td>✅ O(log n + k)</td></tr>
+    <tr><td><b>哈希表（dict）</b></td><td><b>O(1)</b></td><td><b>O(1)</b></td><td>需要排序</td><td>❌ 哈希对此无能为力</td></tr>
   </tbody></table></div>
   <p>结论：就“查找确切的单词”而言，哈希表无可匹敌。但哈希会“打乱”顺序：“kitob” 和 “kitobxon” 落在完全不同的桶里。因此真正的词典程序常常把<b>两种</b>结构结合使用：dict 用于快速查找，有序列表（或前缀树）用于自动补全。</p>
 
@@ -1135,7 +1135,7 @@ n = int(input())
 lugat = {}
 # juftliklarni o‘qing, so‘ng so‘rovni qayta ishlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"katta harfli so‘rov"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"yo‘q so‘z"}]</script>
+    <script type="application/json" class="testlar">[{"in":"3\nolma apple\nsuv water\nnon bread\nSUV","out":"water","nom":"大写字母的查询"},{"in":"2\nkitob book\nqalam pen\nkitob","out":"book"},{"in":"2\nkitob book\nqalam pen\nchoy","out":"Lug‘atda yo‘q","nom":"不存在的单词"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 lugat = {}
@@ -1167,7 +1167,7 @@ for s in matn:
 for s in ch:
     print(s + ": " + ch[s])
   </script>
-  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"katta-kichik harf"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Til va Tarix til","out":"til: 2\nva: 1\ntarix: 1","nom":"字母大小写"},{"in":"bola bola bola","out":"bola: 3"},{"in":"men kitob o‘qidim","out":"men: 1\nkitob: 1\no‘qidim: 1"}]</script>
   <script type="text/plain" class="yechim">
 matn = input().lower().split()
 ch = {}
@@ -1181,7 +1181,7 @@ for s in ch:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>哈希不是查找，而是<b>计算</b>：<code>i = h(kalit)</code>，然后只看第 i 号桶。</li>
+    <li>哈希不是查找，而是<b>计算</b>：<code>i = h(关键字)</code>，然后只看第 i 号桶。</li>
     <li>好的哈希：确定、快速、分布均匀；考虑所有字母及其位置（多项式哈希，31）。</li>
     <li>冲突不可避免 → 链地址法（列表）或开放寻址法（下一单元 + 墓碑）。</li>
     <li>α = n/m 较小时为 O(1)；全部落在一个桶里则为 O(n)。装满时扩容并重新哈希。</li>
@@ -1193,7 +1193,7 @@ for s in ch:
     <div><span class="e">📖</span><b>拼写检查器</b>Word 或手机键盘以 O(1) 时间检查单词是否在词典集合（set）中，如果不在，就画红色下划线。</div>
   </div>
   <div class="w-match" data-title="概念与示例"><script type="application/json">
-  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","桶中的列表 [\"sut\", \"tus\"]"],["线性探测","若已占用，转到单元 (h+1) mod m"],["Qabr toshi","被删除单元中的特殊标记"],["装载因子","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
+  [["冲突","h(\"sut\") = h(\"tus\")"],["链地址法","桶中的列表 [\"sut\", \"tus\"]"],["线性探测","若已占用，转到单元 (h+1) mod m"],["墓碑标记","被删除单元中的特殊标记"],["装载因子","α = 8 / 11 ≈ 0.73"],["归一化","\"O'qimoq\" → \"o‘qimoq\""]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"哈希表查找即使在最坏情况下也是 O(1)。","a":false,"e":"如果所有键都落入同一个桶，则是 O(n)。O(1) 是平均情况。"},
@@ -1283,7 +1283,7 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
   [{"q":"哈希的基本思想是什么？","o":["根据键计算出存放位置","把数据排序后从中间查找","逐个比较元素","压缩数据"],"a":0,"e":"用计算代替查找：i = h(键)。"},
    {"q":"什么是冲突？","o":["两个不同的键得到相同的哈希值","表被填满","哈希函数返回错误","键被添加两次"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
-   {"q":"哪个哈希函数能把“sut”和“tus”分到不同的桶？","o":["Polinomial xesh","编码之和","首字母的编码","单词长度"],"a":0,"e":"只有多项式哈希考虑字母的位置。"},
+   {"q":"哪个哈希函数能把“sut”和“tus”分到不同的桶？","o":["多项式哈希","编码之和","首字母的编码","单词长度"],"a":0,"e":"只有多项式哈希考虑字母的位置。"},
    {"q":"有 m = 10 个桶的表中存了 8 个单词。装载因子 α = ？","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
    {"q":"在链地址法中，桶由什么组成？","o":["该哈希值对应的键的列表","只有一个键","下一个空单元的编号","一棵二叉树"],"a":0,"e":"每个桶是一个列表（链）。"},
    {"q":"线性探测中为什么要在被删除的单元放置“墓碑”？","o":["为了使查找不会丢失位于其后的键","为了节省内存","为了使该单元不能被再次使用","为了加快哈希函数"],"a":0,"e":"空单元会终止查找；墓碑则表示“继续”。"},
@@ -1546,7 +1546,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

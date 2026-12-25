@@ -668,7 +668,7 @@ code{color:var(--accent)}
    {"t":"Синтаксический анализ (parsing)","d":"Определение связей между словами предложения: какое слово — подлежащее, какое — сказуемое, какое — дополнение. Результат — синтаксическое дерево."},
    {"t":"Тег части речи (POS tag)","d":"Метка части речи для каждого токена: СУЩ, ГЛАГ, ПРИЛ, МЕСТ… Разметка (POS tagging) — первый шаг синтаксического анализа."},
    {"t":"Расстояние Левенштейна","d":"Наименьшее число вставок, удалений и замен, нужное для превращения одного слова в другое. kitob → kitop: 1."},
-   {"t":"N-gram","d":"Последовательность из n элементов подряд (символов или слов). Символьные биграммы «kitob»: ki, it, to, ob. Применяется для оценки сходства, в языковых моделях и антиплагиате."},
+   {"t":"N-грамма (N-gram)","d":"Последовательность из n элементов подряд (символов или слов). Символьные биграммы «kitob»: ki, it, to, ob. Применяется для оценки сходства, в языковых моделях и антиплагиате."},
    {"t":"TF-IDF","d":"«Вес» слова для документа: если оно часто в этом документе (TF), но редко в других (IDF) — это ключевое слово. Применяется при ранжировании результатов поиска."}
   ]
   </script></div>
@@ -684,7 +684,7 @@ code{color:var(--accent)}
         <polygon points="90,186 590,186 545,146 135,146" fill="#18181F" stroke="#34D399" stroke-width="2"/><text x="340" y="171" fill="#34D399">МОРФОЛОГИЧЕСКИЙ: корень + аффиксы (14-я лекция, сегодня)</text>
         <polygon points="135,142 545,142 500,102 180,102" fill="#18181F" stroke="#FFEC27" stroke-width="2"/><text x="340" y="127" fill="#FFEC27">СИНТАКСИЧЕСКИЙ: подлежащее, сказуемое, дерево</text>
         <polygon points="180,98 500,98 455,58 225,58" fill="#18181F" stroke="#FB7185" stroke-width="2"/><text x="340" y="83" fill="#FB7185">СЕМАНТИЧЕСКИЙ: смысл</text>
-        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">PRAGMATIK</text>
+        <polygon points="225,54 455,54 400,16 280,16" fill="#18181F" stroke="#B8B8C8" stroke-width="2"/><text x="340" y="40" fill="#B8B8C8">ПРАГМАТИЧЕСКИЙ</text>
       </g>
     </svg>
     <figcaption><b>Рис. 15.1.</b> Уровни анализа языка: снизу вверх — каждый уровень использует результат предыдущего</figcaption>
@@ -692,10 +692,10 @@ code{color:var(--accent)}
   <p>Посмотрите в таблице, как выглядят четыре основные задачи на примере одного предложения:</p>
   <div class="table-wrap"><div class="cap">Таблица 15.1. Разбор предложения «Talabalar kutubxonadan kitoblarni oldi»</div>
   <table><thead><tr><th>Token</th><th>Морфологический анализ</th><th>Категория</th><th>Синтаксическая функция</th></tr></thead><tbody>
-    <tr><td>Студенты</td><td>talaba + <b>lar</b> (мн. число)</td><td>ОС</td><td>ega</td></tr>
-    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b> (исходный п.)</td><td>ОС</td><td>обстоятельство места</td></tr>
-    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b> (винительный п.)</td><td>ОС</td><td>прямое дополнение</td></tr>
-    <tr><td>взял</td><td>ol + <b>di</b> (прошедшее время, 3-е лицо)</td><td>ГЛАГОЛ</td><td>kesim</td></tr>
+    <tr><td>Студенты</td><td>talaba + <b>lar</b> (мн. число)</td><td>СУЩ.</td><td>ega</td></tr>
+    <tr><td>kutubxonadan</td><td>kutubxona + <b>dan</b> (исходный п.)</td><td>СУЩ.</td><td>обстоятельство места</td></tr>
+    <tr><td>kitoblarni</td><td>kitob + <b>lar</b> + <b>ni</b> (винительный п.)</td><td>СУЩ.</td><td>прямое дополнение</td></tr>
+    <tr><td>взял</td><td>ol + <b>di</b> (прошедшее время, 3-е лицо)</td><td>ГЛАГОЛ</td><td>сказуемое</td></tr>
   </tbody></table></div>
   <div class="grid c2">
     <div class="feature"><div class="ic">1</div><h4>Сравнение слов</h4><p>Насколько похожи «kitob» и «kitop»? Исправление орфографии, нечёткий поиск, поиск дубликатов. <b>Алгоритмы:</b> Левенштейн (DP), Жаккар по n-граммам.</p></div>
@@ -760,7 +760,7 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
     <div><span class="e">🎙</span><b>Голосовое сообщение → текст</b>Распознавание речи: поиск по звукам самой вероятной последовательности слов.</div>
   </div>
   <div class="w-match" data-title="Направление ↔ алгоритм"><script type="application/json">
-  [["Исправление орфографии","расстояние Левенштейна (динамическое программирование)"],["Поисковая система","инвертированный индекс + ранжирование TF-IDF"],["Transliteratsiya","правила контекстной замены"],["Antiplagiat","хеши n-грамм и коэффициент Жаккара"],["Этапы диалога чат-бота","автомат состояний"]]
+  [["Исправление орфографии","расстояние Левенштейна (динамическое программирование)"],["Поисковая система","инвертированный индекс + ранжирование TF-IDF"],["Транслитерация","правила контекстной замены"],["Антиплагиат","хеши n-грамм и коэффициент Жаккара"],["Этапы диалога чат-бота","автомат состояний"]]
   </script></div>
 </section>
 
@@ -771,9 +771,9 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
   <h3>1. Четыре уровня: от равенства к сходству</h3>
   <div class="table-wrap"><div class="cap">Таблица 15.3. Способы сравнения слов</div>
   <table><thead><tr><th>Метод</th><th>Идея</th><th>Пример</th><th>Сложность</th></tr></thead><tbody>
-    <tr><td>Точное равенство</td><td><code>a == b</code></td><td>kitob = kitob</td><td>О ((n)</td></tr>
-    <tr><td>Равенство после нормализации</td><td>по регистру, апострофу, основе</td><td>KITOBLAR ≈ kitob</td><td>О ((n)</td></tr>
-    <tr><td>Расстояние Хэмминга</td><td>число различающихся позиций в словах одинаковой длины</td><td>kitob / kitop → 1</td><td>О ((n)</td></tr>
+    <tr><td>Точное равенство</td><td><code>a == b</code></td><td>kitob = kitob</td><td>O(n)</td></tr>
+    <tr><td>Равенство после нормализации</td><td>по регистру, апострофу, основе</td><td>KITOBLAR ≈ kitob</td><td>O(n)</td></tr>
+    <tr><td>Расстояние Хэмминга</td><td>число различающихся позиций в словах одинаковой длины</td><td>kitob / kitop → 1</td><td>O(n)</td></tr>
     <tr><td>Расстояние Левенштейна</td><td>минимальное число вставок, удалений и замен</td><td>kitob / kitoblar → 3</td><td>O(n·m) — DP</td></tr>
     <tr><td>Жаккар (n-граммы)</td><td>|A ∩ B| / |A ∪ B|, где A, B — множества биграмм</td><td>kitob / kitop → 0.6</td><td>O(n + m)</td></tr>
   </tbody></table></div>
@@ -862,9 +862,9 @@ print("IDF: va =", round(idf["va"], 3), "| stipendiya =", round(idf["stipendiya"
 print(qidir("talaba stipendiya"))
   </script></div>
   <div class="w-trials" data-title="Сделайте прогноз"><script type="application/json">
-  [{"t":"Расстояние Хэмминга","task":"<p>Чему равно расстояние Хэмминга между «maktab» и «maktap»?</p>","predict":{"q":"Ответ:","o":["0","1","2","aniqlanmagan"],"a":1},"result":"<code>1</code>","why":"Различие только в последней позиции: b ≠ p."},
-   {"t":"Хэмминг и длина","task":"<p>Расстояние Хэмминга между «kitob» и «kitoblar»?</p>","predict":{"q":"Ответ:","o":["3","0","не определено (длины разные)","8"],"a":2},"result":"aniqlanmagan","why":"Расстояние Хэмминга — только для строк равной длины. Здесь расстояние Левенштейна = 3 (добавляются l, a, r)."},
-   {"t":"IDF","task":"<p>Слово встречается во всех N документах. Чему равен его IDF?</p>","predict":{"q":"Ответ:","o":["0","1","N","cheksiz"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"Слово, встречающееся везде, не различает документы — его вес равен нулю."}]
+  [{"t":"Расстояние Хэмминга","task":"<p>Чему равно расстояние Хэмминга между «maktab» и «maktap»?</p>","predict":{"q":"Ответ:","o":["0","1","2","не определён"],"a":1},"result":"<code>1</code>","why":"Различие только в последней позиции: b ≠ p."},
+   {"t":"Хэмминг и длина","task":"<p>Расстояние Хэмминга между «kitob» и «kitoblar»?</p>","predict":{"q":"Ответ:","o":["3","0","не определено (длины разные)","8"],"a":2},"result":"не определён","why":"Расстояние Хэмминга — только для строк равной длины. Здесь расстояние Левенштейна = 3 (добавляются l, a, r)."},
+   {"t":"IDF","task":"<p>Слово встречается во всех N документах. Чему равен его IDF?</p>","predict":{"q":"Ответ:","o":["0","1","N","бесконечно"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"Слово, встречающееся везде, не различает документы — его вес равен нулю."}]
   </script></div>
 </section>
 
@@ -914,10 +914,10 @@ print(qidir("talaba stipendiya"))
     var LEX=['kitob','maktab','daftar','talaba','ona','ota','uy','ish','til','слово','gap','shahar','qishloq','yurak','do‘st','bola','dars','xat','bilim','olim','kutubxona','universitet','o‘qituvchi','qalam','dala','olma','kun','yil','vatan','og‘iz','burun','o‘g‘il','ilm','bog‘','ko‘z','qo‘l','yo‘l','bosh'];
     var ALT={'shahr':'shahar','og‘z':'og‘iz','burn':'burun','o‘g‘l':'o‘g‘il'};
     var SLOTS=[
-      {n:'KELISHIK',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','исходный п.'],['ni','tushum k.'],['ga','направит. п.'],['ka','направит. п. (после k)'],['qa','направит. п. (после q)'],['da','местно-врем. п.']]},
-      {n:'EGALIK',c:'#FB7185',s:[['ingiz','2 л. мн. ч.',0],['imiz','1 л. мн. ч.',0],['ngiz','2 л. мн. ч.',1],['miz','1 л. мн. ч.',1],['ing','2 л. ед. ч.',0],['ng','2 л. ед. ч.',1],['im','1 л. ед. ч.',0],['si','III shaxs',1],['m','1 л. ед. ч.',1],['i','III shaxs',0]]},
+      {n:'ПАДЕЖ',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','исходный п.'],['ni','вин. падеж'],['ga','направит. п.'],['ka','направит. п. (после k)'],['qa','направит. п. (после q)'],['da','местно-врем. п.']]},
+      {n:'ПРИНАДЛЕЖНОСТЬ',c:'#FB7185',s:[['ingiz','2 л. мн. ч.',0],['imiz','1 л. мн. ч.',0],['ngiz','2 л. мн. ч.',1],['miz','1 л. мн. ч.',1],['ing','2 л. ед. ч.',0],['ng','2 л. ед. ч.',1],['im','1 л. ед. ч.',0],['si','III shaxs',1],['m','1 л. ед. ч.',1],['i','III shaxs',0]]},
       {n:'МН. ЧИСЛО',c:'#FFEC27',s:[['lar','мн. число']]},
-      {n:'YASOVCHI',c:'#B8B8C8',s:[['chi','представитель профессии'],['lik','абстр. сущ. / место'],['dosh','sherik'],['siz','прилагательное: -siz'],['li','прилагательное: -li']]}
+      {n:'СЛОВООБР.',c:'#B8B8C8',s:[['chi','представитель профессии'],['lik','абстр. сущ. / место'],['dosh','sherik'],['siz','прилагательное: -siz'],['li','прилагательное: -li']]}
     ];
     var QUICK=['kitoblarimizdan','ishchilarimizga','onamga','do‘stlaringizning','bilim','shahrimizda','qishloqqa','yurakka','bilimsizlar','kitobm'];
     var inp=w.querySelector('.m15-in'), stage=w.querySelector('.m15-stage'), parts=w.querySelector('.m15-parts'), hud=w.querySelector('.m15-hud'), log=w.querySelector('.m15-log'), busy=false;
@@ -1115,7 +1115,7 @@ GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
             ["lar"]]
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"3 harfdan kam qolmasin"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizdan","out":"kitob"},{"in":"talabalarning","out":"talaba"},{"in":"maktabga","out":"maktab"},{"in":"uyda","out":"uyda","nom":"должно оставаться не менее 3 букв"},{"in":"daftaringiz","out":"daftar"},{"in":"kitob","out":"kitob"}]</script>
   <script type="text/plain" class="yechim">
 GURUHLAR = [["ning", "dan", "ni", "ga", "da"],
             ["imiz", "ingiz", "im", "ing", "i"],
@@ -1132,7 +1132,7 @@ print(soz)
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"tenglik"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\ntalaba kitob oladi\nkitob kitob kutubxona\nimtihon jadvali\nkitob","out":"2"},{"in":"2\na b\nb a\na b","out":"1","nom":"равенство"},{"in":"2\nsalom dunyo\nxayr\nstipendiya","out":"Topilmadi"},{"in":"3\nimtihon talaba\ntalaba talaba\nimtihon imtihon jadval\nimtihon jadval","out":"3"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 hujjatlar = [input().split() for _ in range(n)]
@@ -1169,16 +1169,16 @@ print(baholar.index(eng) + 1 if eng > 0 else "Topilmadi")
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 15"><script type="application/json">
-  [{"q":"К какому уровню анализа относится разбиение слова на основу и аффиксы?","o":["Morfologik","Sintaktik","Semantik","Pragmatik"],"a":0,"e":"Морфология — строение слова."},
+  [{"q":"К какому уровню анализа относится разбиение слова на основу и аффиксы?","o":["Морфологический","Синтаксический","Семантический","Прагматический"],"a":0,"e":"Морфология — строение слова."},
    {"q":"Расстояние Левенштейна между «kitob» и «kitoblar»:","o":["3","1","0","8"],"a":0,"e":"l, a, r — три вставки."},
    {"q":"Множество биграмм слова «kitob»:","o":["{ki, it, to, ob}","{kit, ito, tob}","{k, i, t, o, b}","{ki, to, b}"],"a":0,"e":"Куски из 2 идущих подряд символов."},
    {"q":"Что измеряет IDF в TF-IDF?","o":["Насколько редко слово встречается среди документов","Длину слова","Длину документа","Место слова в предложении"],"a":0,"e":"Редкое слово несёт больше информации."},
    {"q":"Как корректор орфографии выбирает кандидата для слова с ошибкой?","o":["Слово из словаря с наименьшим расстоянием Левенштейна","Первое слово по алфавиту","Самое длинное слово","Случайное слово"],"a":0,"e":"Часто учитывают и частоту."},
-   {"q":"Порядок отсечения аффиксов узбекского существительного справа:","o":["падеж → принадлежность → мн. число → словообразующий","мн. число → падеж → принадлежность","словообразующий → мн. число → принадлежность → падеж","ixtiyoriy"],"a":0,"e":"Обратный порядку образования."},
+   {"q":"Порядок отсечения аффиксов узбекского существительного справа:","o":["падеж → принадлежность → мн. число → словообразующий","мн. число → падеж → принадлежность","словообразующий → мн. число → принадлежность → падеж","любой"],"a":0,"e":"Обратный порядку образования."},
    {"q":"Какое слово правильно получило аффикс принадлежности «-m»?","o":["onam","kitobm","maktabm","dafterm"],"a":0,"e":"«-m» после гласной, после согласной «-im»."},
    {"q":"Основной порядок слов в узбекском языке:","o":["Подлежащее – Дополнение – Сказуемое (SOV)","Подлежащее – Сказуемое – Дополнение (SVO)","Сказуемое – Подлежащее – Дополнение","Строгого порядка нет"],"a":0,"e":"Сказуемое обычно стоит в конце предложения."},
    {"q":"Как пишется латиницей кириллическое слово «ер»?","o":["yer","er","ier","jer"],"a":0,"e":"«е» в начале слова — «ye»."},
-   {"q":"Какое слово обычно является корнем дерева зависимостей?","o":["Kesim","Ega","Первое слово","Самое длинное слово"],"a":0,"e":"Остальные слова предложения прямо или косвенно связаны со сказуемым."}]
+   {"q":"Какое слово обычно является корнем дерева зависимостей?","o":["Срез","Подлежащее","Первое слово","Самое длинное слово"],"a":0,"e":"Остальные слова предложения прямо или косвенно связаны со сказуемым."}]
   </script></div>
 </section>
 
@@ -1434,7 +1434,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

@@ -662,10 +662,10 @@ code{color:var(--accent)}
    {"t":"Список смежности","d":"Список соседей каждой вершины: <code>{\"non\": [\"choy\", \"osh\"]}</code>. Самое удобное для разреженных графов."},
    {"t":"Матрица смежности","d":"Таблица n × n: M[i][j] = 1 (или вес), если i и j соединены."},
    {"t":"Степень (degree)","d":"Число рёбер, примыкающих к вершине. В орграфе: входящая (in-degree) и исходящая (out-degree)."},
-   {"t":"Yakkalangan uch","d":"Вершина степени 0 — ни с кем не связана."},
+   {"t":"Изолированная вершина","d":"Вершина степени 0 — ни с кем не связана."},
    {"t":"Граф совместной встречаемости (co-occurrence)","d":"Вершины — слова; если два слова стоят в предложении рядом (или в окне из k слов), их соединяет ребро."},
-   {"t":"Bigramma","d":"Два подряд идущих слова: «yangi kitob», «kitob o‘qidim». Биграммы — дуги ориентированного графа."},
-   {"t":"Qirra vazni","d":"Сила связи: например, сколько раз два слова стояли рядом."},
+   {"t":"Биграмма","d":"Два подряд идущих слова: «yangi kitob», «kitob o‘qidim». Биграммы — дуги ориентированного графа."},
+   {"t":"Вес ребра","d":"Сила связи: например, сколько раз два слова стояли рядом."},
    {"t":"Центральность (centrality)","d":"Мера «важности» вершины в графе. Простейшая — степенная центральность: число соседей."}
   ]
   </script></div>
@@ -803,7 +803,7 @@ for v in sorted(graf):
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nnon choy\nchoy shakar\nnon osh","out":"0 1 0 1\n1 0 1 0\n0 1 0 0\n1 0 0 0"},{"in":"1\nb a","out":"0 1\n1 0"},{"in":"2\na b\nb a","out":"0 1\n1 0","nom":"takroriy qirra"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nnon choy\nchoy shakar\nnon osh","out":"0 1 0 1\n1 0 1 0\n0 1 0 0\n1 0 0 0"},{"in":"1\nb a","out":"0 1\n1 0"},{"in":"2\na b\nb a","out":"0 1\n1 0","nom":"повторяющееся ребро"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
@@ -842,7 +842,7 @@ print("Yakkalar:", " ".join(yakka) if yakka else "-")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur","out":"aziz: 1 2\nbobur: 1 1\ndilnoza: 0 1\nmalika: 3 1"},{"in":"2\na b\na b","out":"a: 0 1\nb: 1 0","nom":"takroriy yoy"},{"in":"3\nx y\ny z\nz x","out":"x: 1 1\ny: 1 1\nz: 1 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur","out":"aziz: 1 2\nbobur: 1 1\ndilnoza: 0 1\nmalika: 3 1"},{"in":"2\na b\na b","out":"a: 0 1\nb: 1 0","nom":"повторяющаяся дуга"},{"in":"3\nx y\ny z\nz x","out":"x: 1 1\ny: 1 1\nz: 1 1"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yoylar = {tuple(input().split()) for _ in range(n)}
@@ -1039,7 +1039,7 @@ else:
   <div class="w-trials" data-title="Прогнозы по графам текста"><script type="application/json">
   [{"t":"Граница предложения","task":"<p>Текст: «Men keldim. Sen ketding.» Граф совместной встречаемости строится только внутри предложения.</p>","predict":{"q":"Связаны ли «keldim» и «sen»?","o":["Ha","Нет"],"a":1},"result":"<b>Нет</b>","why":"Они в разных предложениях: точка разрывает связь.","more":"Если считать весь текст одной последовательностью, появятся случайные связи вроде «keldim — sen»."},
    {"t":"Число рёбер","task":"<p>Предложение: «kitob o‘qish kitob sevish». Неориентированный граф соседства (окно 1), повторные рёбра — одно.</p>","predict":{"q":"Сколько рёбер?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: kitob–o‘qish и kitob–sevish","why":"Пары: (kitob, o‘qish), (o‘qish, kitob), (kitob, sevish). В неориентированном графе первые две — одно ребро.","more":"А в ориентированном (биграммном) графе было бы 3 дуги."},
-   {"t":"Bashorat","task":"<p>Текст: «men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.»</p>","predict":{"q":"Самое вероятное слово после «men»?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 раза, 67%)","why":"Вес men → kitob равен 2, men → maktabga — 1.","more":"Проверьте в виджете T9."}]
+   {"t":"Предсказание","task":"<p>Текст: «men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.»</p>","predict":{"q":"Самое вероятное слово после «men»?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 раза, 67%)","why":"Вес men → kitob равен 2, men → maktabga — 1.","more":"Проверьте в виджете T9."}]
   </script></div>
 
   <h3>Самостоятельные задания (5–7)</h3>
@@ -1099,7 +1099,7 @@ def gaplarga(matn):
 gaplar = gaplarga(input())
 x = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor","out":"gullar iliq keldi shamoli"},{"in":"Salom dunyo.\nkitob","out":"Qo‘shni yo‘q"},{"in":"Yolg‘iz.\nyolg‘iz","out":"Qo‘shni yo‘q","nom":"bir so‘zli gap"},{"in":"a b c. c b a.\nB","out":"a c"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor","out":"gullar iliq keldi shamoli"},{"in":"Salom dunyo.\nkitob","out":"Qo‘shni yo‘q"},{"in":"Yolg‘iz.\nyolg‘iz","out":"Qo‘shni yo‘q","nom":"предложение из одного слова"},{"in":"a b c. c b a.\nB","out":"a c"}]</script>
   <script type="text/plain" class="yechim">
 def gaplarga(matn):
     for b in "!?":
@@ -1139,7 +1139,7 @@ def gaplarga(matn):
 gaplar = gaplarga(input())
 x = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen","out":"kitob"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nkitob","out":"o‘qiyman","nom":"teng — alifbo bo‘yicha"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nboraman","out":"Bashorat yo‘q"},{"in":"a b. a c. a c. a b. a d.\nA","out":"b"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen","out":"kitob"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nkitob","out":"o‘qiyman","nom":"равенство — по алфавиту"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nboraman","out":"Bashorat yo‘q"},{"in":"a b. a c. a c. a b. a d.\nA","out":"b"}]</script>
   <script type="text/plain" class="yechim">
 def gaplarga(matn):
     for b in "!?":
@@ -1239,7 +1239,7 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
   [{"q":"Какое выражение правильно создаёт матрицу смежности?","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"Каждая строка должна быть отдельным списком."},
-   {"q":"Какой степени в орграфе соответствует «число подписчиков»?","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","Число рёбер"],"a":0,"e":"Число дуг, направленных к вам."},
+   {"q":"Какой степени в орграфе соответствует «число подписчиков»?","o":["Степень захода","Степень исхода","Общая степень","Число рёбер"],"a":0,"e":"Число дуг, направленных к вам."},
    {"q":"Предложение: «yangi kitob yangi daftar». Сколько разных дуг в биграммном (ориентированном) графе?","o":["3","2","4","1"],"a":0,"e":"yangi→kitob, kitob→yangi, yangi→daftar."},
    {"q":"Зачем при построении графа по тексту убирают стоп-слова?","o":["Они связываются почти со всеми словами и занимают центр графа","Они — орфографические ошибки","Чтобы граф был ориентированным","Чтобы матрица была симметричной"],"a":0,"e":"Чтобы были видны содержательные ключевые слова."},
    {"q":"Какой тип графа нужен для предсказания «следующего слова»?","o":["Ориентированный взвешенный","Неориентированный невзвешенный","Дерево","Полный граф"],"a":0,"e":"Важны и порядок (направление), и частота (вес)."}]
@@ -1490,7 +1490,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

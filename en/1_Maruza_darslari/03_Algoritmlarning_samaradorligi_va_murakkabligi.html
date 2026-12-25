@@ -662,12 +662,12 @@ code{color:var(--accent)}
   [
    {"t":"Efficiency","d":"How small the resources — time and memory — are that an algorithm spends to reach the result."},
    {"t":"Input size (n)","d":"The size of a problem: the number of letters in a word, words in a text, entries in a dictionary."},
-   {"t":"Elementar amal","d":"A simple operation whose execution time does not depend on n: comparison, addition, assignment, access by index."},
-   {"t":"Vaqt murakkabligi T(n)","d":"The number of elementary operations an algorithm performs on input of size n (as a function)."},
+   {"t":"Elementary operation","d":"A simple operation whose execution time does not depend on n: comparison, addition, assignment, access by index."},
+   {"t":"Time complexity T(n)","d":"The number of elementary operations an algorithm performs on input of size n (as a function)."},
    {"t":"Space complexity","d":"How the amount of extra memory needed by the algorithm depends on n."},
    {"t":"Worst case","d":"The case requiring the most operations among all inputs of size n. This is the case usually analysed."},
-   {"t":"O-belgi (Big O)","d":"An upper bound on a function's growth: f(n) = O(g(n)) if there exist c > 0 and n₀ such that f(n) ≤ c·g(n) for all n ≥ n₀."},
-   {"t":"Asimptotik baho","d":"The growth rate when n is very large: constants and lower-order terms are dropped. 3n² + 5n + 7 → O(n²)."},
+   {"t":"Big O notation","d":"An upper bound on a function's growth: f(n) = O(g(n)) if there exist c > 0 and n₀ such that f(n) ≤ c·g(n) for all n ≥ n₀."},
+   {"t":"Asymptotic estimate","d":"The growth rate when n is very large: constants and lower-order terms are dropped. 3n² + 5n + 7 → O(n²)."},
    {"t":"Logarithmic complexity O(log n)","d":"The problem is halved at every step. About 20 steps for 1 000 000 elements."},
    {"t":"Quadratic complexity O(n²)","d":"Usually two nested loops: each element is compared with every other element."}
   ]
@@ -736,7 +736,7 @@ for n in [10, 100, 1000, 10000]:
   <h3>Asymptotic estimation and Big O notation</h3>
   <p>Calculating T(n) exactly is difficult and often unnecessary. For example, let T(n) = 3n² + 5n + 7. Which term plays the main role when n is large?</p>
   <div class="table-wrap"><div class="cap">Table 3.2. The components of T(n) = 3n² + 5n + 7</div>
-  <table><thead><tr><th>n</th><th>3n2 is</th><th>5n is</th><th>7</th><th>share of 3n²</th></tr></thead><tbody>
+  <table><thead><tr><th>n</th><th>3n²</th><th>5n</th><th>7</th><th>share of 3n²</th></tr></thead><tbody>
     <tr><td>10</td><td>300</td><td>50</td><td>7</td><td>≈ 84%</td></tr>
     <tr><td>100</td><td>30 000</td><td>500</td><td>7</td><td>≈ 98,3%</td></tr>
     <tr><td>10 000</td><td>300 000 000</td><td>50 000</td><td>7</td><td>≈ 99,98%</td></tr>
@@ -746,12 +746,12 @@ for n in [10, 100, 1000, 10000]:
 
   <div class="table-wrap"><div class="cap">Table 3.3. Rules for calculating complexity</div>
   <table><thead><tr><th>Rule</th><th>Example</th><th>Result</th></tr></thead><tbody>
-    <tr><td>A constant factor is dropped</td><td>T(n) = 5n</td><td>O (n)</td></tr>
+    <tr><td>A constant factor is dropped</td><td>T(n) = 5n</td><td>O(n)</td></tr>
     <tr><td>Lower-order terms are dropped</td><td>T(n) = n² + 100n + 9</td><td>O(n²)</td></tr>
     <tr><td>Consecutive parts: take the largest</td><td>a loop O(n), then a loop O(n²)</td><td>O(n) + O(n²) = O(n²)</td></tr>
     <tr><td>Nested loops: multiply</td><td>m repetitions inside n repetitions</td><td>O(n · m)</td></tr>
     <tr><td>The problem halves at every step</td><td>n, n/2, n/4, …, 1</td><td>O(log n)</td></tr>
-    <tr><td>a number of operations that does not depend on n</td><td>taking the first letter</td><td>O ((1))</td></tr>
+    <tr><td>a number of operations that does not depend on n</td><td>taking the first letter</td><td>O(1)</td></tr>
   </tbody></table></div>
 
   <div class="w-trace" data-title="Nested loop: how do the operations multiply?">
@@ -780,10 +780,10 @@ print("n =", n, "| juftlar soni:", amallar, "=", n * (n - 1) // 2)
   <div class="table-wrap"><div class="cap">Table 3.4. The main complexity classes</div>
   <table><thead><tr><th>Symptom</th><th>Name</th><th>Example from text processing</th><th>n = 1000</th><th>n = 1,000,000</th></tr></thead><tbody>
     <tr><td><code>O(1)</code></td><td>konstant</td><td>taking the first letter of a word; getting a translation from a dictionary (dict) by key (on average)</td><td>1</td><td>1</td></tr>
-    <tr><td><code>O(log n)</code></td><td>logarifmik</td><td>binary search in a dictionary sorted alphabetically</td><td>≈ 10</td><td>≈ 20</td></tr>
+    <tr><td><code>O(log n)</code></td><td>logarithmic</td><td>binary search in a dictionary sorted alphabetically</td><td>≈ 10</td><td>≈ 20</td></tr>
     <tr><td><code>O(n)</code></td><td>linear</td><td>counting the vowels in a text; searching a list for a word one item at a time</td><td>1 000</td><td>1 000 000</td></tr>
     <tr><td><code>O(n log n)</code></td><td>linearithmic</td><td>efficient alphabetical sorting of words (merge sort, <code>sorted</code>)</td><td>≈ 10 000</td><td>≈ 20 000 000</td></tr>
-    <tr><td><code>O(n²)</code></td><td>kvadratik</td><td>comparing every word with every other; bubble sort</td><td>1 000 000</td><td>10¹² (a trillion)</td></tr>
+    <tr><td><code>O(n²)</code></td><td>quadratic</td><td>comparing every word with every other; bubble sort</td><td>1 000 000</td><td>10¹² (a trillion)</td></tr>
   </tbody></table></div>
   <div class="callout info"><span class="ct">Rough estimate</span><p>If we assume a modern computer performs about 10⁸–10⁹ simple operations per second, then at n = 1,000,000 an O(n log n) algorithm runs in a fraction of a second, while O(n²), that is 10¹² operations, takes hours. In interpreted languages such as Python the difference is even more noticeable.</p></div>
 
@@ -877,7 +877,7 @@ print("Juftlar:", juftlar)
       #m03-race td,#m03-race th{border:2px solid #1D2B53;padding:5px 7px;text-align:left}
       #m03-race th{color:#29ADFF}
     </style>
-    <div class="row3"><span class="px">n is <span class="nval">10</span></span><button type="button" class="m03-go">▶ START</button></div>
+    <div class="row3"><span class="px">n = <span class="nval">10</span></span><button type="button" class="m03-go">▶ START</button></div>
     <input type="range" min="0" max="60" value="10" aria-label="size n">
     <canvas width="480" height="200"></canvas>
     <table><thead><tr><th>Racer</th><th>T(n) operations</th><th>at 10⁸ ops/s</th><th>Status</th></tr></thead><tbody class="m03-tb"></tbody></table>
@@ -895,7 +895,7 @@ print("Juftlar:", juftlar)
     var prog=[0,0,0,0,0], fin=[-1,-1,-1,-1,-1], raf=null, fr=0;
     function N(){ var v=+sl.value; return Math.round(Math.pow(10,1+v/12)); } // 10 .. 10^6
     function fmt(x){ x=Math.round(x); return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
-    function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' soat'; return (s/86400).toFixed(1)+' kun'; }
+    function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' h'; return (s/86400).toFixed(1)+' kun'; }
     function table(){ var n=N(), h=''; R.forEach(function(r,i){ var st=fin[i]>=0?'🏁 '+(fin[i]+1)+'(frame)':(raf||fr>0?Math.min(100,prog[i]*100).toFixed(prog[i]<0.01?3:1)+'%':'—');
       h+='<tr><td style="color:'+r.c+'">'+r.n+'</td><td>'+fmt(r.f(n))+'</td><td>'+tfmt(r.f(n))+'</td><td>'+st+'</td></tr>'; }); tb.innerHTML=h; }
     function car(x,y,c){ g.fillStyle=c; g.fillRect(x,y+6,26,10); g.fillRect(x+6,y,14,7); g.fillStyle='#000'; g.fillRect(x+3,y+14,6,6); g.fillRect(x+17,y+14,6,6); g.fillStyle='#FFF1E8'; g.fillRect(x+13,y+2,5,4); }
@@ -962,7 +962,7 @@ print("Juftlar:", juftlar)
       n++;
       if(x===sec){ done=true; ui(x); add('🎯 '+n+'. guess: '+x+' — TOPILDI! «'+word+'» '+x+'(page). '+(n<=10?'Great, ≤ 10 attempts matches log₂1000! 🏆':'That took many attempts. Try always picking the middle of the range.')); return; }
       if(x<sec){ add(n+'. guess: '+x+' → later ▶'); if(x+1>lo) lo=x+1; }
-      else { add(n+'. guess: '+x+' → ◀ oldinroq'); if(x-1<hi) hi=x-1; }
+      else { add(n+'. guess: '+x+' → ◀ earlier'); if(x-1<hi) hi=x-1; }
       ui(x);
     }
     w.querySelector('.m03g-try').addEventListener('click',function(){ guess(+inp.value); });
@@ -1003,14 +1003,14 @@ print(f"Taxminan {round((t1 - t0) / max(t2 - t1, 1e-9))} marta farq")
    {"q":"<pre class=\"code\">print(sozlar[0], sozlar[-1])</pre>","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"Access by index does not depend on n."},
    {"q":"<pre class=\"code\">for a in sozlar:\n    for b in sozlar:\n        if a == b[::-1]:\n            print(a, b)</pre>","o":["O(n²)","O(n)","O(n log n)","O(2n)"],"a":0,"e":"Two nested loops, each running n times: n · n."},
    {"q":"<pre class=\"code\">while n &gt; 1:\n    n = n // 2</pre>","o":["O(log n)","O(n)","O(1)","O(n/2)"],"a":0,"e":"n is halved at every step."},
-   {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"Ketma-ket ikki sikl: O(n) + O(n) = O(2n) = O(n)."},
-   {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Tartiblash O(n log n) + sikl O(n) → kattasi O(n log n)."}]
+   {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"Two loops in a row: O(n) + O(n) = O(2n) = O(n)."},
+   {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Sorting O(n log n) + loop O(n) → the larger one is O(n log n)."}]
   </script></div>
 
   <div class="w-trials" data-title="Predict: if n doubles…"><script type="application/json">
-  [{"t":"Chiziqli algoritm","task":"<p>An O(n) algorithm processed 1000 words in 2 ms.</p>","predict":{"q":"About how long will it take for 2000 words?","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"Linear: n doubles → time doubles."},
-   {"t":"Kvadratik algoritm","task":"<p>An O(n²) algorithm processed 1000 words in 2 ms.</p>","predict":{"q":"And for 2000 words?","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²: the time grows 4 times.","more":"If n grows 10 times — it grows 100 times! That is why O(n²) is unsuitable for large corpora."},
-   {"t":"Logarifmik algoritm","task":"<p>Binary search in a 1 000 000-word dictionary takes at most 20 steps.</p>","predict":{"q":"How many steps in a 2 000 000-word dictionary?","o":["40","21","20","400"],"a":1},"result":"21","why":"If the dictionary doubles, only one step is added: log₂(2n) = log₂n + 1."}]
+  [{"t":"Linear algorithm","task":"<p>An O(n) algorithm processed 1000 words in 2 ms.</p>","predict":{"q":"About how long will it take for 2000 words?","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"Linear: n doubles → time doubles."},
+   {"t":"Quadratic algorithm","task":"<p>An O(n²) algorithm processed 1000 words in 2 ms.</p>","predict":{"q":"And for 2000 words?","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²: the time grows 4 times.","more":"If n grows 10 times — it grows 100 times! That is why O(n²) is unsuitable for large corpora."},
+   {"t":"Logarithmic algorithm","task":"<p>Binary search in a 1 000 000-word dictionary takes at most 20 steps.</p>","predict":{"q":"How many steps in a 2 000 000-word dictionary?","o":["40","21","20","400"],"a":1},"result":"21","why":"If the dictionary doubles, only one step is added: log₂(2n) = log₂n + 1."}]
   </script></div>
 </section>
 
@@ -1080,7 +1080,7 @@ print(" ".join(yangi))
    {"q":"Which order is correct (from fastest to slowest)?","o":["O(1), O(log n), O(n), O(n log n), O(n²)","O(1), O(n), O(log n), O(n²), O(n log n)","O(log n), O(1), O(n), O(n²), O(n log n)","O(n), O(1), O(log n), O(n log n), O(n²)"],"a":0,"e":"O(1) is the fastest, O(n²) the slowest in the list."},
    {"q":"When is the worst case of linear search?","o":["The word is not in the list or is at the end","The word is in the first position","The word is in the middle","The list is empty"],"a":0,"e":"All n elements are checked."},
    {"q":"Nested loops: the outer runs n times, the inner 5 times. Complexity?","o":["O(n)","O(n²)","O(5)","O(n⁵)"],"a":0,"e":"5n = O(n), because the inner loop does not depend on n."},
-   {"q":"An O(n²) algorithm ran for 1 second at n = 1000. About how long at n = 10 000?","o":["100 seconds","10 soniya","1000 seconds","2 seconds"],"a":0,"e":"n ×10 → n² ×100."},
+   {"q":"An O(n²) algorithm ran for 1 second at n = 1000. About how long at n = 10 000?","o":["100 seconds","10 seconds","1000 seconds","2 seconds"],"a":0,"e":"n ×10 → n² ×100."},
    {"q":"What is the drawback of finding a repeated word with a set?","o":["It needs extra O(n) memory","It takes O(n²) time","The result is wrong","It works only with numbers"],"a":0,"e":"It saves time at the cost of memory."}]
   </script></div>
 </section>
@@ -1333,7 +1333,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

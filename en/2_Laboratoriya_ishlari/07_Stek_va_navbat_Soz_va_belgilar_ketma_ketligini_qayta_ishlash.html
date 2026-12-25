@@ -664,7 +664,7 @@ code{color:var(--accent)}
    {"t":"Infix notation","d":"The operator stands between two operands: <code>3 + 4</code>. Convenient for people, but needs parentheses and precedence."},
    {"t":"Postfix (reverse Polish) notation","d":"The operator follows the operands: <code>3 4 +</code>. No parentheses or precedence needed — evaluated in one pass with a stack."},
    {"t":"Shunting-yard","d":"Dijkstra's algorithm: converts an infix expression to postfix using an operator stack."},
-   {"t":"Teg (tag)","d":"An HTML/XML mark: opening <code>&lt;b&gt;</code> and closing <code>&lt;/b&gt;</code>. Nested tags must be closed by the stack principle."},
+   {"t":"Tag","d":"An HTML/XML mark: opening <code>&lt;b&gt;</code> and closing <code>&lt;/b&gt;</code>. Nested tags must be closed by the stack principle."},
    {"t":"deque(maxlen=k)","d":"A queue limited to length k: adding a new element automatically pushes out the oldest — a “sliding window”."},
    {"t":"rotate()","d":"<code>deque.rotate(-1)</code> moves the front element to the end. Used for round-robin rotation."}
   ]
@@ -769,7 +769,7 @@ code{color:var(--accent)}
           if(S.length<2){ log.textContent='❌ «'+x+'” needs 2 numbers on the stack, but there are not enough — the expression is wrong!'; return; }
           var b=S.pop(), a=S.pop(), r=x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:(b===0?NaN:Math.trunc(a/b));
           if(isNaN(r)){ log.textContent='❌ Division by zero!'; draw(); return; }
-          S.push(r); draw(); log.textContent='«'+x+'» — amal: POP '+b+', POP '+a+' → '+a+' '+x+' '+b+' = '+r+' → PUSH';
+          S.push(r); draw(); log.textContent='«'+x+'” — operation: POP '+b+', POP '+a+' → '+a+' '+x+' '+b+' = '+r+' → PUSH';
         } else { log.textContent='❌ «'+x+'” — unknown token.'; return; }
         k++; tm=setTimeout(nx,800);
       })(); }
@@ -885,8 +885,8 @@ print(q.ol(), q.ol(), q.ol(), q.ol())
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Stack and queue: state the result"><script type="application/json">
   [{"t":"Mixed operations","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"What will be output?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"C (the top) was taken off and D was put in its place.","more":""},
-   {"t":"A queue and maxlen","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","Error"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"When maxlen is full and a new element is added, the oldest (front) one leaves.","more":"This is a “last k words” window over a stream of words."},
-   {"t":"Ring index","task":"<p>In a circular queue of capacity 5, <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"At which index is the next element written?","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
+   {"t":"A queue and maxlen","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Result?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","Error"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"When maxlen is full and a new element is added, the oldest (front) one leaves.","more":"This is a “last k words” window over a stream of words."},
+   {"t":"Ring index","task":"<p>In a circular queue of capacity 5, <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"At which index is the next element written?","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Tail index = (bosh + soni) % sigim.","more":""},
    {"t":"Nested layers","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"What will be output?","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"When “]” arrives, the part back to “[” is collected from the stack and repeated the given number of times.","more":"A nested case (“2[a3[b]]”) works with the very same algorithm — the stack remembers the layers."}]
   </script></div>
 </section>
@@ -1000,7 +1000,7 @@ print(" ".join(natija))
 s = input()
 stek = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"aabccbd","out":"d"},{"in":"abba","out":"Bo‘sh","nom":"zanjirli portlash"},{"in":"kitob","out":"kitob"},{"in":"assalom","out":"lom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"aabccbd","out":"d"},{"in":"abba","out":"Bo‘sh","nom":"chain explosion"},{"in":"kitob","out":"kitob"},{"in":"assalom","out":"lom"}]</script>
   <script type="text/plain" class="yechim">
 s = input()
 stek = []
@@ -1016,7 +1016,7 @@ print("".join(stek) if stek else "Bo‘sh")
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"<b>Salom <i>dunyo</i></b>","out":"To‘g‘ri"},{"in":"<b><i>matn</b></i>","out":"Xato","nom":"kesishgan teglar"},{"in":"<p>abc","out":"Xato","nom":"yopilmagan"},{"in":"oddiy matn","out":"To‘g‘ri","nom":"tegsiz"},{"in":"</b>","out":"Xato","nom":"ochilmagan"}]</script>
+  <script type="application/json" class="testlar">[{"in":"<b>Salom <i>dunyo</i></b>","out":"To‘g‘ri"},{"in":"<b><i>matn</b></i>","out":"Xato","nom":"crossed tags"},{"in":"<p>abc","out":"Xato","nom":"not closed"},{"in":"oddiy matn","out":"To‘g‘ri","nom":"no tags"},{"in":"</b>","out":"Xato","nom":"not opened"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 stek = []
@@ -1043,7 +1043,7 @@ print("To‘g‘ri" if ok and not stek else "Xato")
 tokenlar = input().split()
 stek = []
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 4 + 2 *","out":"14"},{"in":"5 1 2 + 4 * + 3 -","out":"14"},{"in":"10 2 - 3 *","out":"24","nom":"ayirish tartibi"},{"in":"2 3","out":"Xato","nom":"amal yetishmaydi"},{"in":"1 +","out":"Xato","nom":"son yetishmaydi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 4 + 2 *","out":"14"},{"in":"5 1 2 + 4 * + 3 -","out":"14"},{"in":"10 2 - 3 *","out":"24","nom":"order of subtraction"},{"in":"2 3","out":"Xato","nom":"missing operator"},{"in":"1 +","out":"Xato","nom":"missing number"}]</script>
   <script type="text/plain" class="yechim">
 tokenlar = input().split()
 stek = []
@@ -1158,7 +1158,7 @@ for i in range(k):
     print("Javob:", q.pop())
 print("Kutmoqda:", len(q) - k)
   </script>
-  <script type="application/json" class="testlar">[{"in":"salom qalaysan dars\n2","out":"Javob: salom\nJavob: qalaysan\nKutmoqda: 1"},{"in":"a b\n5","out":"Javob: a\nJavob: b\nKutmoqda: 0","nom":"k katta"},{"in":"x\n0","out":"Kutmoqda: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"salom qalaysan dars\n2","out":"Javob: salom\nJavob: qalaysan\nKutmoqda: 1"},{"in":"a b\n5","out":"Javob: a\nJavob: b\nKutmoqda: 0","nom":"k is large"},{"in":"x\n0","out":"Kutmoqda: 1"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 q = deque(input().split())
@@ -1191,7 +1191,7 @@ amallar = []
 # 1) infiks → postfiks
 # 2) postfiksni hisoblash
     </script>
-    <script type="application/json" class="testlar">[{"in":"( 3 + 4 ) * 2 - 5","out":"Postfiks: 3 4 + 2 * 5 -\nNatija: 9"},{"in":"2 + 3 * 4","out":"Postfiks: 2 3 4 * +\nNatija: 14","nom":"ustuvorlik"},{"in":"( 1 + 2 ) * ( 3 + 4 )","out":"Postfiks: 1 2 + 3 4 + *\nNatija: 21"},{"in":"10 - 4 - 3","out":"Postfiks: 10 4 - 3 -\nNatija: 3","nom":"chapdan o‘ngga"},{"in":"7","out":"Postfiks: 7\nNatija: 7"},{"in":"2 * ( 3 + 4 * ( 5 - 1 ) )","out":"Postfiks: 2 3 4 5 1 - * + *\nNatija: 38","nom":"ichma-ich qavslar"}]</script>
+    <script type="application/json" class="testlar">[{"in":"( 3 + 4 ) * 2 - 5","out":"Postfiks: 3 4 + 2 * 5 -\nNatija: 9"},{"in":"2 + 3 * 4","out":"Postfiks: 2 3 4 * +\nNatija: 14","nom":"operator precedence"},{"in":"( 1 + 2 ) * ( 3 + 4 )","out":"Postfiks: 1 2 + 3 4 + *\nNatija: 21"},{"in":"10 - 4 - 3","out":"Postfiks: 10 4 - 3 -\nNatija: 3","nom":"from left to right"},{"in":"7","out":"Postfiks: 7\nNatija: 7"},{"in":"2 * ( 3 + 4 * ( 5 - 1 ) )","out":"Postfiks: 2 3 4 5 1 - * + *\nNatija: 38","nom":"nested brackets"}]</script>
     <script type="text/plain" class="yechim">
 USTUVOR = {"+": 1, "-": 1, "*": 2}
 tokenlar = input().split()
@@ -1233,7 +1233,7 @@ print("Natija:", stek[0])
   [{"q":"The value of the postfix expression “4 2 3 * -”?","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
    {"q":"The postfix form of “( 1 + 2 ) * 3”?","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"The sum in parentheses first, then the multiplication."},
    {"q":"In a circular queue of capacity 4, <code>bosh = 2</code>, <code>soni = 2</code>. After one element is taken, <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
-   {"q":"Which structure is used to check that HTML tags are balanced?","o":["Stek","Queue","Set","Dictionary"],"a":0,"e":"The tag opened last must be closed first — LIFO."},
+   {"q":"Which structure is used to check that HTML tags are balanced?","o":["Stack","Queue","Set","Dictionary"],"a":0,"e":"The tag opened last must be closed first — LIFO."},
    {"q":"The handiest tool for always keeping the last 5 words of a text stream?","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"When maxlen is full, the oldest element leaves by itself."}]
   </script></div>
 </section>
@@ -1487,7 +1487,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

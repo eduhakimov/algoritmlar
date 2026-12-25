@@ -659,10 +659,10 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Shart (condition)","d":"An expression that gives a true (True) or false (False) value: <code>len(soz) &gt; 5</code>."},
-   {"t":"Tarmoq (branch)","d":"One of the paths executed depending on the result of a condition."},
+   {"t":"Condition","d":"An expression that gives a true (True) or false (False) value: <code>len(soz) &gt; 5</code>."},
+   {"t":"Branch","d":"One of the paths executed depending on the result of a condition."},
    {"t":"if…elif…else","d":"Three or more branches: conditions are checked from top to bottom, and the block of the first true one runs."},
-   {"t":"Predikat","d":"A function or method returning true/false: <code>s.isdigit()</code>, <code>s.endswith(\"lar\")</code>."},
+   {"t":"Predicate","d":"A function or method returning true/false: <code>s.isdigit()</code>, <code>s.endswith(\"lar\")</code>."},
    {"t":"Logical operators","d":"<code>and</code> (and), <code>or</code> (or), <code>not</code> (not). Precedence: not → and → or."},
    {"t":"Filtering","d":"Selecting from a set only the elements that satisfy a condition."},
    {"t":"Boundary value","d":"The point where the result of a condition changes. For <code>len &lt;= 3</code>: 3 and 4."},
@@ -774,9 +774,9 @@ else:
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"The order of elif","task":"<pre class=\"code\">n = 9\nif n &gt; 3:\n    print(\"O‘rta\")\nelif n &gt; 7:\n    print(\"Uzun\")</pre>","predict":{"q":"What will be output?","o":["Medium","Uzun","Both","Nothing"],"a":0},"result":"<code>O‘rta</code>","why":"The first true condition (9 &gt; 3) fired, and the remaining elifs are not checked.","more":"Write conditions from largest to smallest (or smallest to largest, but with bounds): first <code>n &gt; 7</code>."},
-   {"t":"isalpha and the apostrophe","task":"<pre class=\"code\">print(\"o‘qituvchi\".isalpha())</pre>","predict":{"q":"Natija?","o":["True","False","Error","None"],"a":1},"result":"<code>False</code>","why":"“‘” is not a letter, so the word does not consist “of letters only”.","more":"When checking an Uzbek word, remove the apostrophe first: <code>s.replace(\"‘\", \"\").isalpha()</code>."},
-   {"t":"The or trap","task":"<pre class=\"code\">h = \"b\"\nif h == \"a\" or \"e\":\n    print(\"unli\")\nelse:\n    print(\"undosh\")</pre>","predict":{"q":"What will be output?","o":["unli","undosh","Error","Nothing"],"a":0},"result":"<code>unli</code>","why":"<code>h == \"a\" or \"e\"</code> is <code>(h == \"a\") or \"e\"</code>. The non-empty string “e” is always true!","more":"The correct way: <code>h == \"a\" or h == \"e\"</code> or <code>h in \"ae\"</code>."},
-   {"t":"endswith and capital letters","task":"<pre class=\"code\">print(\"BOLALAR\".endswith(\"lar\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code>","why":"The comparison is case-sensitive: “LAR” ≠ “lar”.","more":"<code>s.lower().endswith(\"lar\")</code>."}]
+   {"t":"isalpha and the apostrophe","task":"<pre class=\"code\">print(\"o‘qituvchi\".isalpha())</pre>","predict":{"q":"Result?","o":["True","False","Error","None"],"a":1},"result":"<code>False</code>","why":"“‘” is not a letter, so the word does not consist “of letters only”.","more":"When checking an Uzbek word, remove the apostrophe first: <code>s.replace(\"‘\", \"\").isalpha()</code>."},
+   {"t":"The or trap","task":"<pre class=\"code\">h = \"b\"\nif h == \"a\" or \"e\":\n    print(\"unli\")\nelse:\n    print(\"undosh\")</pre>","predict":{"q":"What will be output?","o":["unli","undosh","Error","Nothing"],"a":0},"result":"<code>vowel</code>","why":"<code>h == \"a\" or \"e\"</code> is <code>(h == \"a\") or \"e\"</code>. The non-empty string “e” is always true!","more":"The correct way: <code>h == \"a\" or h == \"e\"</code> or <code>h in \"ae\"</code>."},
+   {"t":"endswith and capital letters","task":"<pre class=\"code\">print(\"BOLALAR\".endswith(\"lar\"))</pre>","predict":{"q":"Result?","o":["True","False"],"a":1},"result":"<code>False</code>","why":"The comparison is case-sensitive: “LAR” ≠ “lar”.","more":"<code>s.lower().endswith(\"lar\")</code>."}]
   </script></div>
 
   <h3>Independent tasks (1–3)</h3>
@@ -784,7 +784,7 @@ else:
   <script type="text/plain" class="kod">
 h = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"a","out":"Unli"},{"in":"E","out":"Unli","nom":"katta unli"},{"in":"q","out":"Undosh"},{"in":"7","out":"Raqam"},{"in":"?","out":"Belgi"},{"in":"‘","out":"Belgi","nom":"tutuq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"a","out":"Unli"},{"in":"E","out":"Unli","nom":"capital vowel"},{"in":"q","out":"Undosh"},{"in":"7","out":"Raqam"},{"in":"?","out":"Belgi"},{"in":"‘","out":"Belgi","nom":"tutuq"}]</script>
   <script type="text/plain" class="yechim">
 h = input()
 if h.isalpha():
@@ -804,7 +804,7 @@ else:
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"men","out":"Qisqa","nom":"3 — chegara"},{"in":"kitob","out":"O‘rta"},{"in":"ona","out":"Qisqa"},{"in":"daftar","out":"O‘rta"},{"in":"maktabim","out":"Uzun","nom":"8 — chegara"},{"in":"talabam","out":"O‘rta","nom":"7 — chegara"},{"in":"lingvistika","out":"Uzun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men","out":"Qisqa","nom":"3 — boundary"},{"in":"kitob","out":"O‘rta"},{"in":"ona","out":"Qisqa"},{"in":"daftar","out":"O‘rta"},{"in":"maktabim","out":"Uzun","nom":"8 — boundary"},{"in":"talabam","out":"O‘rta","nom":"7 — boundary"},{"in":"lingvistika","out":"Uzun"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 n = len(soz)
@@ -820,7 +820,7 @@ else:
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"non","out":"Bir bo‘g‘inli"},{"in":"kitob","out":"Ikki bo‘g‘inli"},{"in":"Andijon","out":"Ko‘p bo‘g‘inli","nom":"katta A"},{"in":"sht","out":"Unli yo‘q"},{"in":"o‘rik","out":"Ikki bo‘g‘inli","nom":"o‘ unli"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non","out":"Bir bo‘g‘inli"},{"in":"kitob","out":"Ikki bo‘g‘inli"},{"in":"Andijon","out":"Ko‘p bo‘g‘inli","nom":"capital A"},{"in":"sht","out":"Unli yo‘q"},{"in":"o‘rik","out":"Ikki bo‘g‘inli","nom":"o‘ is a vowel"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 k = 0
@@ -875,7 +875,7 @@ else:
         <option value="dig">contains a digit</option>
         <option value="and">length is greater than N AND ends with «lar»</option>
       </select>
-      <span class="px">N = number</span><input type="number" min="1" max="15" value="6" aria-label="and N">
+      <span class="px">N =</span><input type="number" min="1" max="15" value="6" aria-label="N">
       <button type="button" class="a03-go">▶ RUN</button>
     </div>
     <div class="track"><div class="sensor"></div></div>
@@ -943,7 +943,7 @@ print("Birlik:", " ".join(bir) if bir else "-")
 n = int(input())
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"6\nTalabalar kutubxonada kitob o‘qishdi","out":"Talabalar kutubxonada o‘qishdi"},{"in":"5\nmen sen u","out":"Yo‘q"},{"in":"5\nkitob daftar","out":"daftar","nom":"5 — chegara"},{"in":"0\na b","out":"a b"}]</script>
+  <script type="application/json" class="testlar">[{"in":"6\nTalabalar kutubxonada kitob o‘qishdi","out":"Talabalar kutubxonada o‘qishdi"},{"in":"5\nmen sen u","out":"Yo‘q"},{"in":"5\nkitob daftar","out":"daftar","nom":"5 — boundary"},{"in":"0\na b","out":"a b"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 gap = input()
@@ -961,7 +961,7 @@ else:
   <script type="text/plain" class="kod">
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kecha Aziz va Malika Andijon teatriga borishdi.","out":"Aziz Malika Andijon"},{"in":"Bugun havo issiq.","out":"Yo‘q","nom":"faqat birinchi so‘z katta"},{"in":"Men Toshkent, Samarqand va Buxoroni ko‘rdim.","out":"Toshkent Samarqand Buxoroni"},{"in":"O‘zbekiston","out":"Yo‘q","nom":"bitta so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kecha Aziz va Malika Andijon teatriga borishdi.","out":"Aziz Malika Andijon"},{"in":"Bugun havo issiq.","out":"Yo‘q","nom":"only the first word is capitalized"},{"in":"Men Toshkent, Samarqand va Buxoroni ko‘rdim.","out":"Toshkent Samarqand Buxoroni"},{"in":"O‘zbekiston","out":"Yo‘q","nom":"one and the same word"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 sozlar = gap.split()
@@ -1000,7 +1000,7 @@ for h in matn:
   <script type="text/plain" class="kod">
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men 2026-yilda 18 yoshda o‘qishga kirdim","out":"Men — so‘z\n2026-yilda — aralash\n18 — son\nyoshda — so‘z\no‘qishga — so‘z\nkirdim — so‘z"},{"in":"ma’no 7 a1","out":"ma’no — so‘z\n7 — son\na1 — aralash","nom":"tutuq ’"},{"in":"qora-qura","out":"qora-qura — so‘z","nom":"chiziqcha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men 2026-yilda 18 yoshda o‘qishga kirdim","out":"Men — so‘z\n2026-yilda — aralash\n18 — son\nyoshda — so‘z\no‘qishga — so‘z\nkirdim — so‘z"},{"in":"ma’no 7 a1","out":"ma’no — so‘z\n7 — son\na1 — aralash","nom":"tutuq ’"},{"in":"qora-qura","out":"qora-qura — so‘z","nom":"hyphen"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 for t in gap.split():
@@ -1036,7 +1036,7 @@ if oxirgi == "!":
 else:
     print("Darak gap")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Qayerdasiz?","out":"So‘roq gap"},{"in":"Ajoyib!   ","out":"Undov gap","nom":"oxirida bo‘sh joy"},{"in":"Men keldim.","out":"Darak gap"},{"in":"Nima? ","out":"So‘roq gap","nom":"? va bo‘sh joy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Qayerdasiz?","out":"So‘roq gap"},{"in":"Ajoyib!   ","out":"Undov gap","nom":"space at the end"},{"in":"Men keldim.","out":"Darak gap"},{"in":"Nima? ","out":"So‘roq gap","nom":"? and a space"}]</script>
   <script type="text/plain" class="yechim">
 gap = input().strip()
 oxirgi = gap[-1]
@@ -1061,7 +1061,7 @@ else:
     </ul>
     <p>Decision: (<b>keyword and link</b>) or <b>exclamation</b> — <code>SPAM</code>; otherwise, if there is either a keyword or a link — <code>Shubhali</code>; if neither — <code>Oddiy</code>. For each comment print it in the form «1: SPAM».</p>
     <div class="table-wrap"><div class="cap">Decision table (fill it in and include it in the report)</div>
-    <table><thead><tr><th>key</th><th>link</th><th>undov</th><th>Result</th></tr></thead><tbody>
+    <table><thead><tr><th>key</th><th>link</th><th>exclamation</th><th>Result</th></tr></thead><tbody>
       <tr><td>ha</td><td>ha</td><td>—</td><td>SPAM</td></tr>
       <tr><td>—</td><td>—</td><td>ha</td><td>SPAM</td></tr>
       <tr><td>ha</td><td>no</td><td>no</td><td>?</td></tr>
@@ -1075,7 +1075,7 @@ for i in range(1, n + 1):
     izoh = input().lower()
     # kalit, havola, undov ni aniqlang va qaror qiling
     </script>
-    <script type="application/json" class="testlar">[{"in":"4\nAssalomu alaykum, dars soat nechada?\nBEPUL kurs! Ro‘yxatdan o‘ting: t.me/kurs_bot\nYutuqli o‘yin, tezroq qo‘shiling\nVoy!!! Ajoyib!!!","out":"1: Oddiy\n2: SPAM\n3: Shubhali\n4: SPAM"},{"in":"3\nMaqola havolasi: https://kun.uz\nAKSIYA! Sovg‘a! http://x.uz\nRahmat, ustoz","out":"1: Shubhali\n2: SPAM\n3: Oddiy"},{"in":"2\nZo‘r!! Rahmat.\nBugun aksiya bormi?","out":"1: Oddiy\n2: Shubhali","nom":"2 ta ! — chegara"}]</script>
+    <script type="application/json" class="testlar">[{"in":"4\nAssalomu alaykum, dars soat nechada?\nBEPUL kurs! Ro‘yxatdan o‘ting: t.me/kurs_bot\nYutuqli o‘yin, tezroq qo‘shiling\nVoy!!! Ajoyib!!!","out":"1: Oddiy\n2: SPAM\n3: Shubhali\n4: SPAM"},{"in":"3\nMaqola havolasi: https://kun.uz\nAKSIYA! Sovg‘a! http://x.uz\nRahmat, ustoz","out":"1: Shubhali\n2: SPAM\n3: Oddiy"},{"in":"2\nZo‘r!! Rahmat.\nBugun aksiya bormi?","out":"1: Oddiy\n2: Shubhali","nom":"2 × ! — boundary"}]</script>
     <script type="text/plain" class="yechim">
 n = int(input())
 for i in range(1, n + 1):
@@ -1100,7 +1100,7 @@ for i in range(1, n + 1):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How is an if…elif…else chain built for a problem with 4 possible results?","o":["if + 2 elif + else","if + 4 elif","4 separate ifs","if + 3 elif + else"],"a":0,"e":"1 + 2 + 1 = 4 tarmoq."},
+  [{"q":"How is an if…elif…else chain built for a problem with 4 possible results?","o":["if + 2 elif + else","if + 4 elif","4 separate ifs","if + 3 elif + else"],"a":0,"e":"1 + 2 + 1 = 4 branches."},
    {"q":"Which expression correctly checks that a word ends with “lar” (ignoring case)?","o":["<code>s.lower().endswith(\"lar\")</code>","<code>\"lar\" in s</code>","<code>s.endswith(\"LAR\")</code>","<code>s[-3] == \"lar\"</code>"],"a":0,"e":"in searches anywhere; s[-3] is a single character."},
    {"q":"The most important test values for the condition “length 1–3 — Short”?","o":["Words of 3 and 4 letters","Words of 1 and 10 letters","Words of 5 and 6 letters","Only words of 2 letters"],"a":0,"e":"Both sides of the boundary."},
    {"q":"For which word is <code>not s.isdigit() and len(s) &gt; 2</code> true?","o":["kitob","12345","ab","7"],"a":0,"e":"“kitob” is not a number and its length is 5 &gt; 2."},
@@ -1346,7 +1346,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

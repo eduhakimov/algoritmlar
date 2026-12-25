@@ -755,7 +755,7 @@ code{color:var(--accent)}
     </div>
     <div class="a13-g">
       <div class="a13-p"><div class="a13-ph"><span style="color:#FF77A8">ЛИНЕЙНЫЙ</span><span>СРАВН <b class="a13-k1">0</b></span></div><div class="a13-cells a13-L"></div></div>
-      <div class="a13-p"><div class="a13-ph"><span style="color:#00E436">IKKILIK</span><span>TAQQ <b class="a13-k2">0</b></span></div><div class="a13-cells a13-B"></div></div>
+      <div class="a13-p"><div class="a13-ph"><span style="color:#00E436">БИНАРНЫЙ</span><span>СРАВН. <b class="a13-k2">0</b></span></div><div class="a13-cells a13-B"></div></div>
     </div>
     <div class="a13-log">Введите слово и нажмите ▶ Дуэль.</div>
   </div>
@@ -848,9 +848,9 @@ print("Natija:", ikkilik(lugat, "gul"))
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
   [{"t":"Неотсортированный список","task":"<pre class=\"code\">a = [\"olma\", \"anor\", \"uzum\", \"behi\", \"nok\"]\nprint(ikkilik(a, \"anor\"))</pre>","predict":{"q":"Что выведет?","o":["1","-1","0","Ошибка"],"a":1},"result":"<code>-1</code> (хотя «anor» есть в списке!)","why":"mid = 2 → «uzum» &gt; «anor» → hi = 1; mid = 0 → «olma» &gt; «anor» → hi = −1; область пуста. Алгоритм «доверял» порядку.","more":"Перед бинарным поиском — <code>a.sort()</code>."},
-   {"t":"Заглавная буква","task":"<pre class=\"code\">a = [\"Zafar\", \"anor\", \"bahor\"]   # sorted() natijasi\nprint(ikkilik(a, \"zafar\"))</pre>","predict":{"q":"Natija?","o":["0","-1","2","Ошибка"],"a":1},"result":"<code>-1</code>","why":"«Zafar» ≠ «zafar». К тому же коды заглавных меньше кодов строчных — «Zafar» стоит в начале списка.","more":"Нормализуйте и словарь, и запрос одинаково: <code>lower()</code>."},
-   {"t":"Число шагов","task":"<p>В отсортированном списке из 100 слов бинарным поиском ищут отсутствующее слово.</p>","predict":{"q":"Не более скольких сравнений?","o":["100","50","7","10"],"a":2},"result":"<b>7</b>","why":"Soha: 100 → 50 → 25 → 12 → 6 → 3 → 1 → 0. ⌊log₂ 100⌋ + 1 = 7.","more":"Линейный поиск для отсутствующего слова всегда делает 100 сравнений."},
-   {"t":"lo = mid xatosi","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # +1 unutildi</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"Что произойдёт?","o":["Находится 1","Бесконечный цикл","-1","IndexError"],"a":1},"result":"<b>Бесконечный цикл</b> — программа «зависает»","why":"lo = 0, hi = 1 → mid = 0; «anor» &lt; «bahor» → lo = mid = 0. Область не изменилась, следующий проход повторит всё в точности.","more":"a[mid] уже проверен — не нужно оставлять его в области: всегда <code>lo = mid + 1</code>, <code>hi = mid − 1</code>."}]
+   {"t":"Заглавная буква","task":"<pre class=\"code\">a = [\"Zafar\", \"anor\", \"bahor\"]   # sorted() natijasi\nprint(ikkilik(a, \"zafar\"))</pre>","predict":{"q":"Результат?","o":["0","-1","2","Ошибка"],"a":1},"result":"<code>-1</code>","why":"«Zafar» ≠ «zafar». К тому же коды заглавных меньше кодов строчных — «Zafar» стоит в начале списка.","more":"Нормализуйте и словарь, и запрос одинаково: <code>lower()</code>."},
+   {"t":"Число шагов","task":"<p>В отсортированном списке из 100 слов бинарным поиском ищут отсутствующее слово.</p>","predict":{"q":"Не более скольких сравнений?","o":["100","50","7","10"],"a":2},"result":"<b>7</b>","why":"Область: 100 → 50 → 25 → 12 → 6 → 3 → 1 → 0. ⌊log₂ 100⌋ + 1 = 7.","more":"Линейный поиск для отсутствующего слова всегда делает 100 сравнений."},
+   {"t":"Ошибка lo = mid","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # +1 забыто</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"Что произойдёт?","o":["Находится 1","Бесконечный цикл","-1","IndexError"],"a":1},"result":"<b>Бесконечный цикл</b> — программа «зависает»","why":"lo = 0, hi = 1 → mid = 0; «anor» &lt; «bahor» → lo = mid = 0. Область не изменилась, следующий проход повторит всё в точности.","more":"a[mid] уже проверен — не нужно оставлять его в области: всегда <code>lo = mid + 1</code>, <code>hi = mid − 1</code>."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–4)</h3>
@@ -860,7 +860,7 @@ print("Natija:", ikkilik(lugat, "gul"))
 sozlar = input().split()
 x = input().strip()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi\nuzum","out":"2"},{"in":"olma anor uzum behi\nnok","out":"-1"},{"in":"til til gap\ntil","out":"0","nom":"birinchi uchrash"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma anor uzum behi\nuzum","out":"2"},{"in":"olma anor uzum behi\nnok","out":"-1"},{"in":"til til gap\ntil","out":"0","nom":"первое появление"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 x = input().strip()
@@ -1064,7 +1064,7 @@ while lo < hi:
         hi = mid - 1
 print(javob)
   </script>
-  <script type="application/json" class="testlar">[{"in":"anor bahor daryo ilm kitob\nkitob","out":"4","nom":"oxirgi so‘z"},{"in":"anor bahor daryo ilm kitob\nanor","out":"0","nom":"birinchi so‘z"},{"in":"anor bahor daryo ilm kitob\nbahor","out":"1"},{"in":"anor bahor daryo ilm kitob\ngul","out":"-1"},{"in":"til\ntil","out":"0","nom":"bitta so‘z"}]</script>
+  <script type="application/json" class="testlar">[{"in":"anor bahor daryo ilm kitob\nkitob","out":"4","nom":"последнее слово"},{"in":"anor bahor daryo ilm kitob\nanor","out":"0","nom":"первое слово"},{"in":"anor bahor daryo ilm kitob\nbahor","out":"1"},{"in":"anor bahor daryo ilm kitob\ngul","out":"-1"},{"in":"til\ntil","out":"0","nom":"одно и то же слово"}]</script>
   <script type="text/plain" class="yechim">
 a = input().split()
 x = input().strip()
@@ -1131,7 +1131,7 @@ for _ in range(m):
    {"q":"Сколько сравнений максимум делает бинарный поиск в словаре из 64 слов?","o":["7","6","32","64"],"a":0,"e":"⌊log₂ 64⌋ + 1 = 6 + 1 = 7."},
    {"q":"Что вернёт <code>bisect_left(a, x)</code>, если x нет в списке?","o":["Индекс, куда следует вставить x","−1","None","ValueError"],"a":0,"e":"Точка вставки — индекс, куда можно вставить x, не нарушив порядок."},
    {"q":"Как найти, сколько раз слово «til» встречается в отсортированном корпусе?","o":["bisect_right(a, \"til\") − bisect_left(a, \"til\")","bisect_left(a, \"til\")","len(a) // 2","a.index(\"til\")"],"a":0,"e":"Блок равных элементов лежит в диапазоне [left, right)."},
-   {"q":"Какая структура удобнее для поиска по префиксу?","o":["Отсортированный список","Xesh-jadval (dict)","Неотсортированный список","Стек"],"a":0,"e":"Слова с одним префиксом стоят в отсортированном списке рядом."}]
+   {"q":"Какая структура удобнее для поиска по префиксу?","o":["Отсортированный список","Хеш-таблица (dict)","Неотсортированный список","Стек"],"a":0,"e":"Слова с одним префиксом стоят в отсортированном списке рядом."}]
   </script></div>
 </section>
 
@@ -1384,7 +1384,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

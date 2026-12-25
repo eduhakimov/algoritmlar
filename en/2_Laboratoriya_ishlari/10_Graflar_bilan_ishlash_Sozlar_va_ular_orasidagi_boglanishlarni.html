@@ -662,10 +662,10 @@ code{color:var(--accent)}
    {"t":"Adjacency list","d":"A list of neighbours for each vertex: <code>{\"non\": [\"choy\", \"osh\"]}</code>. Best for sparse graphs."},
    {"t":"Adjacency matrix","d":"An n × n table: M[i][j] = 1 (or a weight) if i and j are connected."},
    {"t":"Degree","d":"The number of edges touching a vertex. In a directed graph: in-degree and out-degree."},
-   {"t":"Yakkalangan uch","d":"A vertex of degree 0 — connected to no one."},
+   {"t":"Isolated vertex","d":"A vertex of degree 0 — connected to no one."},
    {"t":"Co-occurrence graph","d":"Vertices are words; if two words appear side by side in a sentence (or within a window of k words), an edge joins them."},
-   {"t":"Bigramma","d":"Two consecutive words in a text: “yangi kitob”, “kitob o‘qidim”. Bigrams are the edges of a directed graph."},
-   {"t":"Qirra vazni","d":"Strength of a link: e.g. how many times two words appeared side by side."},
+   {"t":"Bigram","d":"Two consecutive words in a text: “yangi kitob”, “kitob o‘qidim”. Bigrams are the edges of a directed graph."},
+   {"t":"Edge weight","d":"Strength of a link: e.g. how many times two words appeared side by side."},
    {"t":"Centrality","d":"A measure of a vertex's “importance” in a graph. The simplest is degree centrality: the number of neighbours."}
   ]
   </script></div>
@@ -803,7 +803,7 @@ for v in sorted(graf):
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
   </script>
-  <script type="application/json" class="testlar">[{"in":"3\nnon choy\nchoy shakar\nnon osh","out":"0 1 0 1\n1 0 1 0\n0 1 0 0\n1 0 0 0"},{"in":"1\nb a","out":"0 1\n1 0"},{"in":"2\na b\nb a","out":"0 1\n1 0","nom":"takroriy qirra"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3\nnon choy\nchoy shakar\nnon osh","out":"0 1 0 1\n1 0 1 0\n0 1 0 0\n1 0 0 0"},{"in":"1\nb a","out":"0 1\n1 0"},{"in":"2\na b\nb a","out":"0 1\n1 0","nom":"duplicate edge"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 qirralar = [input().split() for _ in range(n)]
@@ -842,7 +842,7 @@ print("Yakkalar:", " ".join(yakka) if yakka else "-")
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur","out":"aziz: 1 2\nbobur: 1 1\ndilnoza: 0 1\nmalika: 3 1"},{"in":"2\na b\na b","out":"a: 0 1\nb: 1 0","nom":"takroriy yoy"},{"in":"3\nx y\ny z\nz x","out":"x: 1 1\ny: 1 1\nz: 1 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\naziz malika\nmalika aziz\nbobur malika\ndilnoza malika\naziz bobur","out":"aziz: 1 2\nbobur: 1 1\ndilnoza: 0 1\nmalika: 3 1"},{"in":"2\na b\na b","out":"a: 0 1\nb: 1 0","nom":"duplicate arc"},{"in":"3\nx y\ny z\nz x","out":"x: 1 1\ny: 1 1\nz: 1 1"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 yoylar = {tuple(input().split()) for _ in range(n)}
@@ -1039,7 +1039,7 @@ else:
   <div class="w-trials" data-title="Predictions about text graphs"><script type="application/json">
   [{"t":"Sentence boundary","task":"<p>Text: “Men keldim. Sen ketding.” The co-occurrence graph is built only within a sentence.</p>","predict":{"q":"Are “keldim” and “sen” connected?","o":["Ha","No"],"a":1},"result":"<b>No</b>","why":"They are in different sentences: the full stop breaks the link.","more":"If we treat the whole text as one sequence, accidental links like “keldim — sen” appear."},
    {"t":"Number of edges","task":"<p>Sentence: “kitob o‘qish kitob sevish”. Adjacency (window 1) undirected graph, repeated edges count once.</p>","predict":{"q":"How many edges?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: kitob–o‘qish and kitob–sevish","why":"The pairs: (kitob, o‘qish), (o‘qish, kitob), (kitob, sevish). In an undirected graph the first two are one edge.","more":"A directed (bigram) graph would have 3 arcs."},
-   {"t":"Bashorat","task":"<p>Text: “men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.”</p>","predict":{"q":"The most likely word after “men”?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 times, 67%)","why":"men → kitob has weight 2, men → maktabga has weight 1.","more":"Check it in the T9 widget."}]
+   {"t":"Prediction","task":"<p>Text: “men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.”</p>","predict":{"q":"The most likely word after “men”?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 times, 67%)","why":"men → kitob has weight 2, men → maktabga has weight 1.","more":"Check it in the T9 widget."}]
   </script></div>
 
   <h3>Independent tasks (5–7)</h3>
@@ -1099,7 +1099,7 @@ def gaplarga(matn):
 gaplar = gaplarga(input())
 x = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor","out":"gullar iliq keldi shamoli"},{"in":"Salom dunyo.\nkitob","out":"Qo‘shni yo‘q"},{"in":"Yolg‘iz.\nyolg‘iz","out":"Qo‘shni yo‘q","nom":"bir so‘zli gap"},{"in":"a b c. c b a.\nB","out":"a c"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bahor keldi. Iliq bahor shamoli esdi. Bahor — gullar fasli.\nbahor","out":"gullar iliq keldi shamoli"},{"in":"Salom dunyo.\nkitob","out":"Qo‘shni yo‘q"},{"in":"Yolg‘iz.\nyolg‘iz","out":"Qo‘shni yo‘q","nom":"one-word sentence"},{"in":"a b c. c b a.\nB","out":"a c"}]</script>
   <script type="text/plain" class="yechim">
 def gaplarga(matn):
     for b in "!?":
@@ -1139,7 +1139,7 @@ def gaplarga(matn):
 gaplar = gaplarga(input())
 x = input().lower()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen","out":"kitob"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nkitob","out":"o‘qiyman","nom":"teng — alifbo bo‘yicha"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nboraman","out":"Bashorat yo‘q"},{"in":"a b. a c. a c. a b. a d.\nA","out":"b"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nmen","out":"kitob"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nkitob","out":"o‘qiyman","nom":"equal — alphabetical order"},{"in":"Men kitob o‘qiyman. Men kitob yozaman. Men maktabga boraman.\nboraman","out":"Bashorat yo‘q"},{"in":"a b. a c. a c. a b. a d.\nA","out":"b"}]</script>
   <script type="text/plain" class="yechim">
 def gaplarga(matn):
     for b in "!?":
@@ -1239,7 +1239,7 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"Which expression correctly creates an adjacency matrix?","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"Each row must be a separate list."},
-   {"q":"In a directed graph, which degree corresponds to the “number of followers”?","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","Number of edges"],"a":0,"e":"The number of arcs pointing to you."},
+   {"q":"In a directed graph, which degree corresponds to the “number of followers”?","o":["In-degree","Out-degree","Total degree","Number of edges"],"a":0,"e":"The number of arcs pointing to you."},
    {"q":"Sentence: “yangi kitob yangi daftar”. How many distinct arcs in the bigram (directed) graph?","o":["3","2","4","1"],"a":0,"e":"yangi→kitob, kitob→yangi, yangi→daftar."},
    {"q":"Why are stop words removed when building a graph from text?","o":["They link to almost every word and take over the centre of the graph","They are spelling errors","So that the graph is directed","So that the matrix is symmetric"],"a":0,"e":"So that the meaningful keywords become visible."},
    {"q":"Which graph type is needed to predict the “next word”?","o":["Directed weighted","Undirected unweighted","Tree","Complete graph"],"a":0,"e":"Both order (direction) and frequency (weight) matter."}]
@@ -1490,7 +1490,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

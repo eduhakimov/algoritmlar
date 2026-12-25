@@ -661,15 +661,15 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"正则表达式（regular expression、regex）","d":"描述字符串集合（语言）的模式语言。例如<code>\\d+</code>表示“一个或多个数字”。"},
-   {"t":"Metabelgi","d":"Maxsus ma’noli belgi: <code>. * + ? ^ $ [ ] ( ) { } | \\</code>. Oddiy belgi sifatida ishlatish uchun oldiga <code>\\</code> qo‘yiladi: <code>\\.</code>."},
+   {"t":"元字符","d":"具有特殊含义的字符：<code>. * + ? ^ $ [ ] ( ) { } | \\</code>。要把它们当作普通字符使用，需在前面加 <code>\\</code>：<code>\\.</code>。"},
    {"t":"字符类","d":"某一位置上允许的字符：<code>[aeiou]</code>——元音，<code>[^0-9]</code>——非数字，<code>\\d</code>、<code>\\w</code>、<code>\\s</code>。"},
-   {"t":"Kvantifikator","d":"重复次数：<code>*</code>（0 次以上）、<code>+</code>（1 次以上）、<code>?</code>（0 或 1 次）、<code>{n,m}</code>（n 到 m 次）。"},
-   {"t":"Langar (anchor)","d":"表示位置，不“吃掉”字符：<code>^</code>——开头，<code>$</code>——结尾，<code>\\b</code>——单词边界。"},
+   {"t":"量词","d":"重复次数：<code>*</code>（0 次以上）、<code>+</code>（1 次以上）、<code>?</code>（0 或 1 次）、<code>{n,m}</code>（n 到 m 次）。"},
+   {"t":"锚点（anchor）","d":"表示位置，不“吃掉”字符：<code>^</code>——开头，<code>$</code>——结尾，<code>\\b</code>——单词边界。"},
    {"t":"类别","d":"<code>( )</code>内的部分：用于对整个分组应用量词，并单独提取匹配到的片段。命名分组：<code>(?P&lt;yil&gt;\\d{4})</code>。"},
    {"t":"有限自动机（finite automaton）","d":"状态数有限的机器：读入一个字符，按转移规则进入新状态。若读完单词时处于接受状态，则该词被接受。"},
    {"t":"DFA 与 NFA","d":"确定性自动机对每个（状态，字符）对恰有一个转移。非确定性自动机可以有多个转移或 ε 转移。两者识别的语言相同。"},
-   {"t":"Klini teoremasi","d":"正则表达式描述的语言集合与有限自动机识别的语言集合完全相同（S. Kleene，1956）。"},
-   {"t":"Morfotaktika","d":"规定单词中语素（词干、词缀）排列顺序的规则。乌兹别克语名词：词干 → 复数 → 领属 → 格。"}
+   {"t":"克莱尼定理","d":"正则表达式描述的语言集合与有限自动机识别的语言集合完全相同（S. Kleene，1956）。"},
+   {"t":"形态组合规则","d":"规定单词中语素（词干、词缀）排列顺序的规则。乌兹别克语名词：词干 → 复数 → 领属 → 格。"}
   ]
   </script></div>
 </section>
@@ -847,7 +847,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
       <select class="m14-sel" aria-label="自动机"><option value="lar">以“-lar”结尾</option><option value="son">数（整数或小数）</option><option value="cv">CV 音节词</option></select>
       <input class="m14-w" value="kitoblar" aria-label="输入单词">
       <button class="btn sm primary m14-st" type="button">▶ 单步</button>
-      <button class="btn sm m14-au" type="button">⏩ Avto</button>
+      <button class="btn sm m14-au" type="button">⏩ 自动</button>
       <button class="btn sm m14-rs" type="button">⟲ 重来</button>
     </div>
     <div class="m14-quick"></div>
@@ -915,8 +915,8 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     }
     function drawTape(){ tape.innerHTML=''; Array.from(word).forEach(function(c,i){ var s=document.createElement('span'); s.textContent=c; s.className=i<pos?'done':(i===pos?'cur':''); tape.appendChild(s); }); }
     function verdict(){
-      if(dead){ v.className='m14-v no'; v.textContent='拒绝 ✕  δ('+state+', «'+word[pos-1]+'») aniqlanmagan'; return; }
-      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'QABUL ✓':'拒绝 ✕')+'  终止状态： '+state+(acc?' ∈ F':' ∉ F'); }
+      if(dead){ v.className='m14-v no'; v.textContent='拒绝 ✕  δ('+state+', «'+word[pos-1]+'”）未定义'; return; }
+      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'接受 ✓':'拒绝 ✕')+'  终止状态： '+state+(acc?' ∈ F':' ∉ F'); }
       else { v.className='m14-v'; v.textContent='HOLAT: '+state+'  |  已读入： '+pos+'/'+word.length; }
     }
     function all(){ drawSvg(); drawTab(); drawTape(); verdict(); }
@@ -925,7 +925,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
       cur.quick.forEach(function(q){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=q; b.onclick=function(){ inp.value=q; reset(); }; quick.appendChild(b); });
       all(); }
     function step(){ if(dead||pos>=word.length){ stop(); return; } var c=word[pos], col=cur.cl(c), nx=(cur.d[state]||{})[col]; used=[state,col]; pos++; if(!nx) dead=true; else state=nx; all(); if(dead||pos>=word.length) stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m14-au').textContent='⏩ Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m14-au').textContent='⏩ 自动'; } }
     w.querySelector('.m14-st').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.m14-au').addEventListener('click',function(){ if(timer){ stop(); return; } if(dead||pos>=word.length) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,550); });
     w.querySelector('.m14-rs').addEventListener('click',reset);
@@ -997,15 +997,15 @@ for m in TOKEN.finditer(matn):
         <circle cx="85" cy="110" r="34" fill="#18181F" stroke="#F2F2F7" stroke-width="2.5"/><text x="85" y="114" fill="#F2F2F7">开始</text>
         <circle cx="245" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="245" cy="110" r="28" fill="none" stroke="#34D399"/><text x="245" y="114" fill="#34D399">词根</text>
         <circle cx="395" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="395" cy="110" r="28" fill="none" stroke="#34D399"/><text x="395" y="114" fill="#34D399">复数</text>
-        <circle cx="530" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="530" cy="110" r="28" fill="none" stroke="#34D399"/><text x="530" y="114" fill="#34D399">EGALIK</text>
+        <circle cx="530" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="530" cy="110" r="28" fill="none" stroke="#34D399"/><text x="530" y="114" fill="#34D399">领属</text>
         <circle cx="650" cy="110" r="34" fill="#18181F" stroke="#34D399" stroke-width="2.5"/><circle cx="650" cy="110" r="28" fill="none" stroke="#34D399"/><text x="650" y="114" fill="#34D399">格</text>
         <path d="M119 110H209" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="164" y="102" fill="#29ADFF">kitob</text>
         <path d="M279 110H359" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="319" y="102" fill="#29ADFF">lar</text>
         <path d="M429 110H494" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="462" y="102" fill="#29ADFF">imiz</text>
         <path d="M564 110H614" stroke="#FFEC27" stroke-width="2" marker-end="url(#m14a2)"/><text x="589" y="102" fill="#29ADFF">从</text>
-        <path d="M266 82Q388 10 506 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="388" y="40" fill="#29ADFF">egalik</text>
-        <path d="M266 138Q450 210 630 140" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="450" y="188" fill="#29ADFF">kelishik</text>
-        <path d="M418 84Q530 30 632 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="560" y="50" fill="#29ADFF">kelishik</text>
+        <path d="M266 82Q388 10 506 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="388" y="40" fill="#29ADFF">领属</text>
+        <path d="M266 138Q450 210 630 140" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="450" y="188" fill="#29ADFF">格</text>
+        <path d="M418 84Q530 30 632 84" fill="none" stroke="#FFEC27" stroke-width="1.5" marker-end="url(#m14a2)"/><text x="560" y="50" fill="#29ADFF">格</text>
       </g>
     </svg>
     <figcaption><b>图 14.2。</b> 名词的形态配列自动机：每个词缀对应一个转移，除 START 外所有状态都是接受状态</figcaption>
@@ -1080,7 +1080,7 @@ for kun, oy, yil in sanalar:
 if sanalar:
     print("Sana yo‘q")
   </script>
-  <script type="application/json" class="testlar">[{"in":"Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567","out":"2027-01-21\n2027-02-04","nom":"ikkita sana + tuzoq"},{"in":"Sana: 01.09.1991","out":"1991-09-01"},{"in":"Bugun dars yo‘q","out":"Sana yo‘q"},{"in":"Kod 12a34b5678 va 31.12.2026","out":"2026-12-31","nom":"nuqta o‘rnida harf"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Imtihon 21.01.2027 da, qayta 04.02.2027 da. Telefon 90.123.4567","out":"2027-01-21\n2027-02-04","nom":"两个日期 + 陷阱"},{"in":"Sana: 01.09.1991","out":"1991-09-01"},{"in":"Bugun dars yo‘q","out":"Sana yo‘q"},{"in":"Kod 12a34b5678 va 31.12.2026","out":"2026-12-31","nom":"点号位置出现字母"}]</script>
   <script type="text/plain" class="yechim">
 import re
 matn = input()
@@ -1133,7 +1133,7 @@ def tugaydimi(soz):
 
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"talabalarning kitobi universitetning kutubxonasida","out":"2"},{"in":"ning ninning nin","out":"2","nom":"ninning — takrorli andoza"},{"in":"kitob daftar","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"talabalarning kitobi universitetning kutubxonasida","out":"2"},{"in":"ning ninning nin","out":"2","nom":"ninning——带重复的模式"},{"in":"kitob daftar","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 DELTA = {
     "q0": {"n": "q1"},
@@ -1172,7 +1172,7 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
   [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","dd.mm.yyyy 格式的日期"],["<code>^[A-Z]</code>","以大写字母开头的字符串"],["<code>(lar)?</code>","可有可无的复数词缀"],["<code>\\s+</code>","一个或多个空白字符"],["<code>ga|ka|qa</code>","向格词缀的各种变体"]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"任何正则表达式都存在与之等价的有限自动机。","a":true,"e":"Klini teoremasi."},
+  [{"s":"任何正则表达式都存在与之等价的有限自动机。","a":true,"e":"克莱尼定理。"},
    {"s":"在 DFA 中，一个状态读同一字符可以转到两个不同状态。","a":false,"e":"那是 NFA 的性质。DFA 中的转移是唯一的。"},
    {"s":"模式<code>a*</code>也能匹配空字符串。","a":true,"e":"*——零次或多次。"},
    {"s":"有限自动机可以检查任意嵌套深度的括号是否正确。","a":false,"e":"这需要无限的存储（栈）；有限自动机只能记住有限个状态。"}]
@@ -1447,7 +1447,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

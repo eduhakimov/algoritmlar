@@ -660,13 +660,13 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"集合（set）","d":"元素互不重复的无序汇集。在 Python 中：<code>{\"olma\", \"nok\"}</code> 或 <code>set(ro‘yxat)</code>。"},
-   {"t":"Birlashma (union, A | B)","d":"属于 A 或 B（或两者）的元素。中文称并集。"},
-   {"t":"Kesishma (intersection, A &amp; B)","d":"同时属于 A 和 B 的元素——“公共”元素。"},
-   {"t":"Ayirma (difference, A − B)","d":"在 A 中但不在 B 中的元素。"},
-   {"t":"Simmetrik ayirma (A ^ B)","d":"只属于其中一个的元素：(A − B) ∪ (B − A)。"},
+   {"t":"并集（union，A | B）","d":"属于 A 或 B（或两者）的元素。中文称并集。"},
+   {"t":"交集（intersection，A &amp; B）","d":"同时属于 A 和 B 的元素——“公共”元素。"},
+   {"t":"差集（difference，A − B）","d":"在 A 中但不在 B 中的元素。"},
+   {"t":"对称差（A ^ B）","d":"只属于其中一个的元素：(A − B) ∪ (B − A)。"},
    {"t":"词元（词形）","d":"文本中单词的每一次出现。“non va non”有 3 个词元，但只有 2 个不同单词（类型）。"},
    {"t":"孤现词（hapax legomenon）","d":"在文本（语料库）中只出现一次的单词。通常文本中很大一部分不同单词都是孤现词。"},
-   {"t":"Jakkar koeffitsiyenti","d":"两个集合的相似度：|A ∩ B| / |A ∪ B|。0 表示完全不同，1 表示相同。"}
+   {"t":"杰卡德系数","d":"两个集合的相似度：|A ∩ B| / |A ∪ B|。0 表示完全不同，1 表示相同。"}
   ]
   </script></div>
 </section>
@@ -689,10 +689,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">只能放“不可变”元素</span><p>集合的元素必须是可哈希的（hashable）：数字、字符串、元组（tuple）可以；列表、字典、另一个 set 不可以（<code>TypeError: unhashable type: 'list'</code>）。如果需要“集合的集合”，请用 <code>frozenset</code>。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>len({\"a\", \"b\", \"a\"})</code> natijasi 3 ga teng.","a":false,"e":"重复项被去掉：{\"a\", \"b\"} → 2。"},
+  [{"s":"<code>len({\"a\", \"b\", \"a\"})</code> 的结果是 3。","a":false,"e":"重复项被去掉：{\"a\", \"b\"} → 2。"},
    {"s":"<code>x = {}</code> 会创建一个空集合。","a":false,"e":"这是空字典（dict）。空集合是 <code>set()</code>。"},
    {"s":"集合元素不能按索引访问：<code>A[0]</code> 会出错。","a":true,"e":"集合是无序的——没有“第一个元素”的概念。"},
-   {"s":"<code>A ^ B</code>——只属于 A、B 其中之一的元素。","a":true,"e":"Simmetrik ayirma: (A − B) ∪ (B − A)."}]
+   {"s":"<code>A ^ B</code>——只属于 A、B 其中之一的元素。","a":true,"e":"对称差：(A − B) ∪ (B − A)。"}]
   </script></div>
 </section>
 
@@ -748,7 +748,7 @@ code{color:var(--accent)}
     <svg viewBox="0 0 640 300" aria-label="Venn 图"></svg>
     <div class="a08-ops">
       <button class="btn sm" type="button" data-op="u">A | B</button>
-      <button class="btn sm" type="button" data-op="i">一个 &amp; B 时间</button>
+      <button class="btn sm" type="button" data-op="i">A &amp; B</button>
       <button class="btn sm" type="button" data-op="d">A − B</button>
       <button class="btn sm" type="button" data-op="e">B − A</button>
       <button class="btn sm" type="button" data-op="s">A ^ B</button>
@@ -779,7 +779,7 @@ code{color:var(--accent)}
       var lb=mk('text',{x:505,y:30,fill:'#FF77A8','font-size':14,'font-family':'Press Start 2P, monospace'}); lb.textContent='B'; g.appendChild(lb);
       txt(g,180,95,onlyA,'#FFF1E8'); txt(g,320,95,both,on[1]?'#000':'#FFEC27'); txt(g,460,95,onlyB,'#FFF1E8');
       var res=[]; if(on[0]) res=res.concat(onlyA); if(on[1]) res=res.concat(both); if(on[2]) res=res.concat(onlyB); res.sort();
-      var nm={u:'A | B  (birlashma)',i:'A & B  (kesishma)',d:'A - B  (ayirma)',e:'B - A  (ayirma)',s:'A ^ B  (simmetrik ayirma)'}[op];
+      var nm={u:'A | B  (birlashma)',i:'A & B  （交集）',d:'A - B  （差集）',e:'B - A  （差集）',s:'A ^ B  （对称差）'}[op];
       w.querySelector('.a08-out').textContent='>>> '+nm+'\n'+(res.length?'{'+res.map(function(x){return '"'+x+'"';}).join(', ')+'}':'set()')+'\nlen = '+res.length+'   |A| = '+A.length+', |B| = '+B.length+', Jakkar = |A∩B| / |A∪B| = '+(A.length+onlyB.length?(both.length/(A.length+onlyB.length)).toFixed(2):'0');
       Array.prototype.forEach.call(w.querySelectorAll('.a08-ops button'),function(b){b.classList.toggle('on',b.dataset.op===op);});
     }
@@ -834,7 +834,7 @@ print(f"set : {b} ta topildi, {(t2 - t1) * 1000:.3f} ms")
   [{"t":"由字符串构造集合","task":"<pre class=\"code\">print(len(set(\"kitobxon\")))</pre>","predict":{"q":"输出什么？","o":["8","7","6","1"],"a":1},"result":"<code>7</code>","why":"set(satr) 是字符串的<b>字母</b>集合：k、i、t、o、b、x、n。“o”出现两次，但只算一次。","more":"如果需要单词集合，先 <code>split()</code>：<code>set(matn.split())</code>。"},
    {"t":"add 与 update","task":"<pre class=\"code\">A = {\"a\"}\nA.add(\"non\")\nA.update(\"osh\")\nprint(len(A))</pre>","predict":{"q":"len(A) = ?","o":["3","5","4","错误"],"a":1},"result":"<code>5</code> — {\"a\", \"non\", \"o\", \"s\", \"h\"}","why":"<code>update</code> 添加可迭代对象的<b>每个元素</b>；字符串就是字母序列。","more":"要整体添加一个单词：<code>A.add(\"osh\")</code> 或 <code>A.update([\"osh\"])</code>。"},
    {"t":"remove 与 discard","task":"<pre class=\"code\">A = {\"olma\", \"nok\"}\nA.discard(\"uzum\")\nA.remove(\"uzum\")\nprint(A)</pre>","predict":{"q":"会发生什么？","o":["{'olma', 'nok'}","第一行出错","第二行出现 KeyError","什么都不会输出"],"a":2},"result":"<b>KeyError</b>: 'uzum'——出现在 <code>remove</code> 行","why":"元素不存在时 <code>discard</code> 不报错，而 <code>remove</code> 会报错。","more":"如果不确定元素是否存在，就用 discard。"},
-   {"t":"列表能作为集合元素吗？","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"Natija?","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","空集合"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"列表是可变的——无法哈希。","more":"使用元组：<code>A.add((\"men\", \"sen\"))</code>——存储词对（二元组）就是这样做的。"}]
+   {"t":"列表能作为集合元素吗？","task":"<pre class=\"code\">A = set()\nA.add([\"men\", \"sen\"])</pre>","predict":{"q":"结果是什么？","o":["{['men', 'sen']}","{'men', 'sen'}","TypeError: unhashable type: 'list'","空集合"],"a":2},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"列表是可变的——无法哈希。","more":"使用元组：<code>A.add((\"men\", \"sen\"))</code>——存储词对（二元组）就是这样做的。"}]
   </script></div>
   <div class="w-py" id="py-3" data-title="实验编辑器" data-desc="在这里检验你的练习代码。" data-rows="6">
   <script type="text/plain" class="kod">
@@ -1015,8 +1015,8 @@ print(set(sozlar))                   # tartib kafolatlanmaydi!
 
   <h3>测试</h3>
   <div class="w-trials" data-title="文本与集合"><script type="application/json">
-  [{"t":"大小写","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","3","2","错误"],"a":1},"result":"<code>3</code>","why":"字符串区分大小写：“Bahor”“bahor”“BAHOR”是三个不同的元素。","more":"解决办法：<code>set(x.lower() for x in s)</code> → 1。"},
-   {"t":"标点符号","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"Natija?","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() 只按空格拆分；逗号和句号会粘在单词上。","more":"先去掉标点——分词函数正是为此而需要。"},
+  [{"t":"大小写","task":"<pre class=\"code\">s = \"Bahor bahor BAHOR\".split()\nprint(len(set(s)))</pre>","predict":{"q":"结果是什么？","o":["1","3","2","错误"],"a":1},"result":"<code>3</code>","why":"字符串区分大小写：“Bahor”“bahor”“BAHOR”是三个不同的元素。","more":"解决办法：<code>set(x.lower() for x in s)</code> → 1。"},
+   {"t":"标点符号","task":"<pre class=\"code\">s = \"non, non. non\".split()\nprint(len(set(s)))</pre>","predict":{"q":"结果是什么？","o":["1","2","3","0"],"a":2},"result":"<code>3</code> — {\"non,\", \"non.\", \"non\"}","why":"split() 只按空格拆分；逗号和句号会粘在单词上。","more":"先去掉标点——分词函数正是为此而需要。"},
    {"t":"用 count 找孤现词","task":"<pre class=\"code\">s = \"a b a c\".split()\nprint([x for x in set(s) if s.count(x) == 1])</pre>","predict":{"q":"会输出哪些单词（不考虑顺序）？","o":["b 和 c","a","a, b, c","空列表"],"a":0},"result":"<code>['b', 'c']</code>（顺序可能不同）","why":"正确，但 <code>count</code> 每次都扫描整个列表：不同单词数 × 词元数 ≈ O(n²)。","more":"对大文本，双集合法或 <code>collections.Counter</code> 快得多。"}]
   </script></div>
 
@@ -1079,7 +1079,7 @@ def sozlarga_ajrat(matn):
 
 sozlar = sozlarga_ajrat(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a ham takrorlanadi, lekin keyinroq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Men kitob o‘qidim, sen ham kitob o‘qiding, men xursandman","out":"kitob"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"Salom, salom!","out":"salom"},{"in":"a b c b a","out":"b","nom":"a 也会重复，但更晚"}]</script>
   <script type="text/plain" class="yechim">
 def sozlarga_ajrat(matn):
     for b in ".,!?;:«»\"()—":
@@ -1180,7 +1180,7 @@ m1 = input()
 m2 = input()
 # A va B to‘plamlarini quring, stop-so‘zlarni olib tashlang
     </script>
-    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"faqat stop-so‘zlar"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali.\nU kitob ham foydali, lekin zerikarli.","out":"Umumiy: foydali kitob\nJakkar: 0.40"},{"in":"Men maktabga bordim.\nSen bozorga bording.","out":"Umumiy: -\nJakkar: 0.00"},{"in":"Bahor keldi!\nbahor KELDI.","out":"Umumiy: bahor keldi\nJakkar: 1.00"},{"in":"va bilan ham\nbu u esa","out":"Umumiy: -\nJakkar: 0.00","nom":"只有停用词"},{"in":"olma nok uzum anor\nolma gilos","out":"Umumiy: olma\nJakkar: 0.20"}]</script>
     <script type="text/plain" class="yechim">
 STOP = {"va", "bilan", "ham", "bu", "u", "uchun", "juda", "esa", "bir", "edi"}
 
@@ -1209,7 +1209,7 @@ print(f"Jakkar: {j:.2f}")
    {"q":"求文本中不同单词数的最正确方法是？","o":["<code>len(set(matn.lower().split()))</code>","<code>len(matn.split())</code>","<code>len(set(matn))</code>","<code>matn.count(\" \") + 1</code>"],"a":0,"e":"转小写 + 分词 + 集合。（还需清除标点。）"},
    {"q":"什么是孤现词？","o":["在文本中只出现一次的单词","出现最多的单词","停用词","出现两次的单词"],"a":0,"e":"Hapax legomenon——“只说过一次”。"},
    {"q":"哪个表达式能在保留单词顺序的同时去重？","o":["<code>list(dict.fromkeys(sozlar))</code>","<code>list(set(sozlar))</code>","<code>sorted(set(sozlar))</code>","<code>sozlar.sort()</code>"],"a":0,"e":"字典的键保留插入顺序；set 不保证顺序，sorted 则改为字母顺序。"},
-   {"q":"A = {a, b, c}, B = {b, c, d, e}. Jakkar koeffitsiyenti?","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
+   {"q":"A = {a, b, c}，B = {b, c, d, e}。Jaccard 系数是多少？","o":["0.40","0.50","0.67","0.75"],"a":0,"e":"|A ∩ B| = 2 ({b, c}), |A ∪ B| = 5 → 2/5 = 0.40."}]
   </script></div>
 </section>
 
@@ -1457,7 +1457,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

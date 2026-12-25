@@ -665,7 +665,7 @@ code{color:var(--accent)}
    {"t":"词汇多样性（TTR）","d":"型例比（TTR）= 不同词形数 / 词元总数。接近 1 表示单词很少重复。"},
    {"t":"黏着语","d":"通过在词干后依次添加词缀构词的语言：乌兹别克语、土耳其语、哈萨克语、芬兰语、韩语。"},
    {"t":"词干（stem/root）","d":"单词去掉词缀后的主体部分：kitob-lar-imiz-da → <b>kitob</b>。"},
-   {"t":"Morfema / affiks","d":"最小的意义单位。复数（-lar）、领属（-im、-ing、-i……）、格（-ning、-ni、-ga、-da、-dan）词缀。"},
+   {"t":"语素 / 词缀","d":"最小的意义单位。复数（-lar）、领属（-im、-ing、-i……）、格（-ning、-ni、-ga、-da、-dan）词缀。"},
    {"t":"词干提取与词形还原","d":"词干提取（stemming）按规则“切掉”词缀。词形还原（lemmatization）借助词典找原形（更准确）。"},
    {"t":"字母排序规则（collation）","d":"按语言特有顺序比较字符串的规则。乌兹别克语中 o‘、g‘、sh、ch 是独立字母，排在 z 之后。"}
   ]
@@ -712,15 +712,15 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 21.1 我们的分析器能识别的词缀（名词）</div>
   <table><thead><tr><th>类别</th><th>附加</th><th>含义</th><th>示例</th></tr></thead><tbody>
     <tr><td>复数</td><td>-lar</td><td>复数</td><td>kitob<b>lar</b></td></tr>
-    <tr><td rowspan="5">领属</td><td>这里</td><td>第一人称单数（我的）</td><td>kitob<b>im</b></td></tr>
-    <tr><td>在</td><td>第二人称单数（你的）</td><td>kitob<b>ing</b></td></tr>
+    <tr><td rowspan="5">领属</td><td>-im</td><td>第一人称单数（我的）</td><td>kitob<b>im</b></td></tr>
+    <tr><td>-ing</td><td>第二人称单数（你的）</td><td>kitob<b>ing</b></td></tr>
     <tr><td>-i / -si</td><td>第三人称（他/她的、他们的）</td><td>kitob<b>i</b>、bola<b>si</b></td></tr>
     <tr><td>-imiz</td><td>第一人称复数（我们的）</td><td>kitob<b>imiz</b></td></tr>
     <tr><td>-ingiz</td><td>第二人称复数（你们的）</td><td>kitob<b>ingiz</b></td></tr>
     <tr><td rowspan="5">格</td><td>-ning</td><td>属格（谁的？）</td><td>kitob<b>ning</b></td></tr>
-    <tr><td>这里</td><td>宾格（谁？什么？——作宾语）</td><td>kitob<b>ni</b></td></tr>
+    <tr><td>-ni</td><td>宾格（谁？什么？——作宾语）</td><td>kitob<b>ni</b></td></tr>
     <tr><td>-ga (-ka, -qa)</td><td>向格（给谁？到哪里？）</td><td>maktab<b>ga</b>、tilak<b>ka</b>、qishloq<b>qa</b></td></tr>
-    <tr><td>在</td><td>位时格（在哪里？）</td><td>maktab<b>da</b></td></tr>
+    <tr><td>-da</td><td>位时格（在哪里？）</td><td>maktab<b>da</b></td></tr>
     <tr><td>-dan</td><td>从格（从哪里？）</td><td>maktab<b>dan</b></td></tr>
   </tbody></table></div>
   <div class="callout note"><b>简化说明。</b>本实验只处理名词的这些词缀。以元音结尾的词干后的缩略形式（bola<b>m</b>、bola<b>ng</b>、bola<b>miz</b>）、构词词缀（-chi、-lik、-dagi）、动词形式（keldi、o‘qiyman）以及语音变化（shahar → shah<b>ri</b>、og‘iz → og‘<b>zi</b>）均不考虑——它们出现在自主学习的变体题中。</div>
@@ -836,7 +836,7 @@ code{color:var(--accent)}
 8. HISOBOT(g, tokenlar, top, lug‘at)</pre>
   <div class="table-wrap"><div class="cap">表 21.2 流水线各阶段及其复杂度（n 为字符数，N 为词元数）</div>
   <table><thead><tr><th>阶段</th><th>数据结构</th><th>复杂度</th><th>在哪一课学过</th></tr></thead><tbody>
-    <tr><td>归一化、分词、分句</td><td>字符串、列表</td><td>在 （n）</td><td>实验课 18、20</td></tr>
+    <tr><td>归一化、分词、分句</td><td>字符串、列表</td><td>O(n)</td><td>实验课 18、20</td></tr>
     <tr><td>停用词</td><td>集合（set）</td><td>O(N)</td><td>实验课 8</td></tr>
     <tr><td>词法分析</td><td>列表 + 集合（词典）</td><td>O(N · A)，A 为词缀数量</td><td>今天</td></tr>
     <tr><td>词频</td><td>字典（dict，哈希表）</td><td>O(N)</td><td>实验课 14</td></tr>
@@ -882,8 +882,8 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"sorted() 与乌兹别克语字母表","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"输出什么？","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() 比较字符的 Unicode 编码。olma 与 o‘rik：首字母相同，第二位“l”（108）&lt;“‘”（8216）——olma 在前。o‘rik 与 pista：首字母即决定——“o”&lt;“p”。","more":"而在乌兹别克语字母表中 O‘ 在 Z 之后：正确顺序是 olma、pista、zira、o‘rik。"},
-   {"t":"用元组排序","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"先按 −次数：bilim（−3）排第一；dars 和 kitob（−2）相同——按字母排序。","more":"负号使数值键按相反（降序）排列。"},
-   {"t":"规则词干提取器的错误","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"按规则得到什么结果？","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code>——错误！","why":"“bilim”是词干（历史上由 bil+im 构成，现在已是一个词）。规则不知道这一点，切多了（过度切分）。","more":"解决办法是词典：单词本身在词典中就不切分。"},
+   {"t":"用元组排序","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"结果是什么？","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"先按 −次数：bilim（−3）排第一；dars 和 kitob（−2）相同——按字母排序。","more":"负号使数值键按相反（降序）排列。"},
+   {"t":"规则词干提取器的错误","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"按规则得到什么结果？","o":["bil + im","bilim","bi + lim","错误"],"a":0},"result":"<code>bil + im</code>——错误！","why":"“bilim”是词干（历史上由 bil+im 构成，现在已是一个词）。规则不知道这一点，切多了（过度切分）。","more":"解决办法是词典：单词本身在词典中就不切分。"},
    {"t":"set 与 list 的速度","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"哪个更快？","o":["t in STOP_SET","t in STOP_LIST","一样","与之无关"],"a":0},"result":"<code>t in STOP_SET</code> 平均为 O(1)","why":"列表上的 in 是线性查找（最多 200 次比较），集合上是一次哈希访问。","more":"对一百万个词元，差距可达数百倍。"}]
   </script></div>
 </section>
@@ -951,7 +951,7 @@ print("«choy» kaliti:  ", kalit("choy"))
       <button class="btn sm a21-md" type="button" data-m="lugat">📖 词典</button>
       <span style="flex:1"></span>
       <button class="btn sm primary a21-s" type="button">▶ 单步</button>
-      <button class="btn sm a21-a" type="button">⏩ Avto</button>
+      <button class="btn sm a21-a" type="button">⏩ 自动</button>
       <button class="btn sm a21-r" type="button">↺ 重来</button>
     </div>
     <div class="a21-row">
@@ -992,7 +992,7 @@ print("«choy» kaliti:  ", kalit("choy"))
           else { if(!(ends(s,q)&&L(s)>L(q))) continue; }
           s=s.slice(0,-q.length); parts.unshift([q,g]);
           var lug=mode==='lugat'?(LS.has(s)?' «'+s+'”在词典中 ✓':' «'+s+'”不在词典中——继续。'):'';
-          EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' topildi ('+GL[q]+') → kesildi.'+lug});
+          EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' 已找到（'+GL[q]+'）→ 已切除。'+lug});
           if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'在词典中找到词干——分析结束。',fin:'ok'}); return; }
           break; }
       }
@@ -1008,9 +1008,9 @@ print("«choy» kaliti:  ", kalit("choy"))
       if(k>=0) log.textContent=e.note;
       res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? 未知单词</span>':'');
     }
-    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'字典')+'。请按“单步”。'; }
+    function reset(){ stop(); build(); k=-1; draw(); log.textContent='模式： '+(mode==='qoida'?'Qoida':'字典')+'。请按“单步”。'; }
     function step(){ if(k+1>=EV.length){ stop(); return; } k++; draw(); if(k+1>=EV.length) stop(); }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Avto'; }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ 自动'; }
     w.querySelector('.a21-s').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,700); });
     w.querySelector('.a21-r').addEventListener('click',reset);
@@ -1102,7 +1102,7 @@ for soz in input().split():
 matn = input()
 JOIN = "'`‘’ʻʼ-"
   </script>
-  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"kitob: 3\no‘qing: 2\nbilim: 1"},{"in":"Men sen u. Men sen. Men","out":"men: 3\nsen: 2\nu: 1"},{"in":"d c b a","out":"a: 1\nb: 1\nc: 1","nom":"hammasi teng — alifbo"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Kitob — bilim manbai. Kitob o‘qing, kitob o‘qing!","out":"kitob: 3\no‘qing: 2\nbilim: 1"},{"in":"Men sen u. Men sen. Men","out":"men: 3\nsen: 2\nu: 1"},{"in":"d c b a","out":"a: 1\nb: 1\nc: 1","nom":"全部相等时按字母顺序"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1130,7 +1130,7 @@ JOIN = "'`‘’ʻʼ-"
 STOP = {"va", "bilan", "uchun", "ham", "bu", "u", "bir", "esa", "lekin", "yoki",
         "deb", "juda", "eng", "har", "shu", "men", "biz", "siz", "ular"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali","out":"Qoldi: 3/6\nkitob qiziqarli foydali"},{"in":"Men va sen, u va biz","out":"Qoldi: 1/6\nsen"},{"in":"Algoritmlar nazariyasi fani","out":"Qoldi: 3/3\nalgoritmlar nazariyasi fani","nom":"stop-so‘z yo‘q"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bu kitob juda qiziqarli va foydali","out":"Qoldi: 3/6\nkitob qiziqarli foydali"},{"in":"Men va sen, u va biz","out":"Qoldi: 1/6\nsen"},{"in":"Algoritmlar nazariyasi fani","out":"Qoldi: 3/3\nalgoritmlar nazariyasi fani","nom":"没有停用词"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1157,7 +1157,7 @@ ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"olma o‘rik zebra shaftoli gilos g‘oz choy","out":"gilos olma zebra o‘rik g‘oz shaftoli choy"},{"in":"sabzi shahar sut chiroq","out":"sabzi sut shahar chiroq","nom":"s va sh"},{"in":"o‘zbek oila ota o‘g‘il","out":"oila ota o‘zbek o‘g‘il"},{"in":"ta’lim tarix tabiat","out":"tabiat ta’lim tarix","nom":"tutuq e’tiborsiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"olma o‘rik zebra shaftoli gilos g‘oz choy","out":"gilos olma zebra o‘rik g‘oz shaftoli choy"},{"in":"sabzi shahar sut chiroq","out":"sabzi sut shahar chiroq","nom":"s va sh"},{"in":"o‘zbek oila ota o‘g‘il","out":"oila ota o‘zbek o‘g‘il"},{"in":"ta’lim tarix tabiat","out":"tabiat ta’lim tarix","nom":"忽略 tutuq 符号"}]</script>
   <script type="text/plain" class="yechim">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -1184,7 +1184,7 @@ print(" ".join(sorted(sozlar, key=kalit)))
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"sho‘rva","out":"Harflar: 5\nBelgilar: 7"},{"in":"choyxona","out":"Harflar: 7\nBelgilar: 8"},{"in":"ta’lim","out":"Harflar: 5\nBelgilar: 6","nom":"tutuq"},{"in":"g‘isht","out":"Harflar: 4\nBelgilar: 6"},{"in":"Shoshilinch","out":"Harflar: 8\nBelgilar: 11","nom":"bosh harf Sh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"sho‘rva","out":"Harflar: 5\nBelgilar: 7"},{"in":"choyxona","out":"Harflar: 7\nBelgilar: 8"},{"in":"ta’lim","out":"Harflar: 5\nBelgilar: 6","nom":"tutuq"},{"in":"g‘isht","out":"Harflar: 4\nBelgilar: 6"},{"in":"Shoshilinch","out":"Harflar: 8\nBelgilar: 11","nom":"大写字母 Sh"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 s = soz.lower()
@@ -1208,7 +1208,7 @@ KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
 EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
 KOPLIK = ["lar"]
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabga qishloqqa","out":"kitoblarimizda → kitob + lar + imiz + da\nmaktabga → maktab + ga\nqishloqqa → qishloq + qa"},{"in":"bolalarning daftarini tilakka","out":"bolalarning → bola + lar + ning\ndaftarini → daftar + i + ni\ntilakka → tilak + ka"},{"in":"o‘quvchilari o‘quvchi uyda","out":"o‘quvchilari → o‘quvchi + lar + i\no‘quvchi → o‘quvchi\nuyda → uyda","nom":"-chi va qisqa o‘zak"},{"in":"Andijondan katta","out":"Andijondan → andijon + dan\nkatta → katta","nom":"katta ≠ kat + ta"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabga qishloqqa","out":"kitoblarimizda → kitob + lar + imiz + da\nmaktabga → maktab + ga\nqishloqqa → qishloq + qa"},{"in":"bolalarning daftarini tilakka","out":"bolalarning → bola + lar + ning\ndaftarini → daftar + i + ni\ntilakka → tilak + ka"},{"in":"o‘quvchilari o‘quvchi uyda","out":"o‘quvchilari → o‘quvchi + lar + i\no‘quvchi → o‘quvchi\nuyda → uyda","nom":"-chi 与短词根"},{"in":"Andijondan katta","out":"Andijondan → andijon + dan\nkatta → katta","nom":"katta ≠ kat + ta"}]</script>
   <script type="text/plain" class="yechim">
 KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
 EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
@@ -1240,7 +1240,7 @@ for soz in input().split():
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Andijondan Toshkentga kitobni do‘stimning uyida","out":"Andijondan: chiqish\nToshkentga: jo‘nalish\nkitobni: tushum\ndo‘stimning: qaratqich\nuyida: o‘rin-payt"},{"in":"tilakka qishloqqa maktab","out":"tilakka: jo‘nalish\nqishloqqa: jo‘nalish\nmaktab: bosh"},{"in":"darsdan darsda dars","out":"darsdan: chiqish\ndarsda: o‘rin-payt\ndars: bosh","nom":"-dan / -da tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Andijondan Toshkentga kitobni do‘stimning uyida","out":"Andijondan: chiqish\nToshkentga: jo‘nalish\nkitobni: tushum\ndo‘stimning: qaratqich\nuyida: o‘rin-payt"},{"in":"tilakka qishloqqa maktab","out":"tilakka: jo‘nalish\nqishloqqa: jo‘nalish\nmaktab: bosh"},{"in":"darsdan darsda dars","out":"darsdan: chiqish\ndarsda: o‘rin-payt\ndars: bosh","nom":"-dan / -da 的顺序"}]</script>
   <script type="text/plain" class="yechim">
 for soz in input().split():
     s = soz.lower()
@@ -1270,7 +1270,7 @@ LUGAT = {"kitob", "maktab", "o‘quvchi", "o‘qituvchi", "dars", "bola", "til",
          "olma", "tilak", "sinf", "xona", "kompyuter", "dastur", "andijon", "o‘zbek",
          "tarix", "kelajak", "fan", "algoritm"}
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabingizga uyida","out":"kitoblarimizda → kitob [lar, imiz, da]\nmaktabingizga → maktab [ingiz, ga]\nuyida → uy [i, da]"},{"in":"bilimni ta’limda keldi","out":"bilimni → bilim [ni]\nta’limda → ta’lim [da]\nkeldi → ?","nom":"ortiqcha kesish yo‘q, fe’l — noma’lum"},{"in":"o‘quvchilarning qishloqqa tilakka","out":"o‘quvchilarning → o‘quvchi [lar, ning]\nqishloqqa → qishloq [qa]\ntilakka → tilak [ka]"},{"in":"shahri Andijon","out":"shahri → ?\nAndijon → andijon []","nom":"tovush tushishi — cheklov"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblarimizda maktabingizga uyida","out":"kitoblarimizda → kitob [lar, imiz, da]\nmaktabingizga → maktab [ingiz, ga]\nuyida → uy [i, da]"},{"in":"bilimni ta’limda keldi","out":"bilimni → bilim [ni]\nta’limda → ta’lim [da]\nkeldi → ?","nom":"不做多余切分，动词未知"},{"in":"o‘quvchilarning qishloqqa tilakka","out":"o‘quvchilarning → o‘quvchi [lar, ning]\nqishloqqa → qishloq [qa]\ntilakka → tilak [ka]"},{"in":"shahri Andijon","out":"shahri → ?\nAndijon → andijon []","nom":"语音脱落——局限性"}]</script>
   <script type="text/plain" class="yechim">
 KELISHIK = ["ning", "dan", "ga", "ka", "qa", "ni", "da"]
 EGALIK = ["ingiz", "imiz", "ing", "im", "si", "i"]
@@ -1379,7 +1379,7 @@ for s in sorted(sanoq, key=kalit):
     <tr><td>短词缀排在长词缀前面：<code>["i", "si"]</code></td><td>“bolasi”→“bolas”+“i”（词干被破坏）</td><td>按从长到短排列：<code>["si", "i"]</code></td></tr>
     <tr><td>在某一关找到后没有 <code>break</code></td><td>同一组的多个词缀可能被接连切掉，词干被“吃掉”（一个单词不会有两个格）</td><td>每一关最多一个</td></tr>
     <tr><td>从左边开始分析</td><td>找不到词缀或词干被破坏</td><td>从右到左：格 → 领属 → 复数</td></tr>
-    <tr><td>停用词存放在列表（<code>list</code>）中</td><td>大文本上很慢——每次检查都是 O(k)</td><td><code>set</code> O(1)</td></tr>
+    <tr><td>停用词存放在列表（<code>list</code>）中</td><td>大文本上很慢——每次检查都是 O(k)</td><td><code>set</code> — O(1)</td></tr>
     <tr><td>对乌兹别克语单词用 <code>sorted(sozlar)</code></td><td>o‘、g‘、sh、ch 的位置错误</td><td><code>sorted(sozlar, key=kalit)</code></td></tr>
     <tr><td>分析前不执行 <code>lower()</code></td><td>在词典中找不到“Kitoblar”</td><td>把词元转为小写</td></tr>
     <tr><td>未做归一化就查词典</td><td>“o'quvchi”（'）与词典中的“o‘quvchi”（‘）不匹配</td><td>先做撇号归一化（实验课 18）</td></tr>
@@ -1399,7 +1399,7 @@ for soz in input().split():
                 qism.insert(0, q)
     print(soz, "→", " + ".join([s] + qism))
   </script>
-  <script type="application/json" class="testlar">[{"in":"maktabdan kitoblarini","out":"maktabdan → maktab + dan\nkitoblarini → kitob + lar + i + ni"},{"in":"daftarimizning","out":"daftarimizning → daftar + imiz + ning"},{"in":"bolasining","out":"bolasining → bola + si + ning","nom":"si va i tartibi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maktabdan kitoblarini","out":"maktabdan → maktab + dan\nkitoblarini → kitob + lar + i + ni"},{"in":"daftarimizning","out":"daftarimizning → daftar + imiz + ning"},{"in":"bolasining","out":"bolasining → bola + si + ning","nom":"si 与 i 的顺序"}]</script>
   <script type="text/plain" class="yechim">
 KELISHIK = ["ning", "dan", "ni", "ga", "da"]
 EGALIK = ["imiz", "ing", "im", "si", "i"]
@@ -1465,7 +1465,7 @@ def kalit(soz): ...       # o‘zbek alifbosi kaliti
 
 # hisobotni chiqaring
     </script>
-    <script type="application/json" class="testlar">[{"in":"Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 5/8\nTop o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)\nO‘zaklar (alifbo): ona, til, xalq"},{"in":"Andijon — qadimiy shahar. Andijonda ko‘p maktab va universitet bor. Maktablarda o‘quvchilar kitob o‘qiydi, universitetda esa talabalar bilim oladi. Kitoblar — bilim manbai!","out":"Gaplar: 4\nTokenlar: 21\nNoyob so‘zshakllar: 20\nLeksik xilma-xillik: 0.95\nMazmunli so‘zlar: 19\nTanilgan: 13/19\nTop o‘zaklar: andijon (2), bilim (2), kitob (2), maktab (2), universitet (2)\nO‘zaklar (alifbo): andijon, bilim, kitob, maktab, talaba, universitet, o‘quvchi, shahar","nom":"o‘ va sh — z dan keyin"},{"in":"Algoritm va dastur. Dasturlar algoritmlardan iborat. Algoritmni o‘qituvchi tushuntirdi.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 6/8\nTop o‘zaklar: algoritm (3), dastur (2), iborat (1), tushuntirdi (1), o‘qituvchi (1)\nO‘zaklar (alifbo): algoritm, dastur, o‘qituvchi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"Til — xalq boyligi. Ona tilimizni asrang! Tilimiz bilan faxrlanamiz.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 5/8\nTop o‘zaklar: til (3), asrang (1), boyligi (1), faxrlanamiz (1), ona (1)\nO‘zaklar (alifbo): ona, til, xalq"},{"in":"Andijon — qadimiy shahar. Andijonda ko‘p maktab va universitet bor. Maktablarda o‘quvchilar kitob o‘qiydi, universitetda esa talabalar bilim oladi. Kitoblar — bilim manbai!","out":"Gaplar: 4\nTokenlar: 21\nNoyob so‘zshakllar: 20\nLeksik xilma-xillik: 0.95\nMazmunli so‘zlar: 19\nTanilgan: 13/19\nTop o‘zaklar: andijon (2), bilim (2), kitob (2), maktab (2), universitet (2)\nO‘zaklar (alifbo): andijon, bilim, kitob, maktab, talaba, universitet, o‘quvchi, shahar","nom":"o‘ 和 sh 排在 z 之后"},{"in":"Algoritm va dastur. Dasturlar algoritmlardan iborat. Algoritmni o‘qituvchi tushuntirdi.","out":"Gaplar: 3\nTokenlar: 9\nNoyob so‘zshakllar: 9\nLeksik xilma-xillik: 1.00\nMazmunli so‘zlar: 8\nTanilgan: 6/8\nTop o‘zaklar: algoritm (3), dastur (2), iborat (1), tushuntirdi (1), o‘qituvchi (1)\nO‘zaklar (alifbo): algoritm, dastur, o‘qituvchi"}]</script>
     <script type="text/plain" class="yechim">
 matn = input()
 JOIN = "'`‘’ʻʼ-"
@@ -1583,7 +1583,7 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"形态分析中词缀按什么顺序切掉？","o":["格 → 领属 → 复数","复数 → 领属 → 格","领属 → 格 → 复数","顺序无关紧要"],"a":0,"e":"从词尾开始：kitob-lar-imiz-<b>da</b>——最后的词缀（格）最先切掉。"},
-   {"q":"为什么在领属词缀表中“si”必须排在“i”之前？","o":["为了让“bolasi”切成“bola + si”（否则为“bolas + i”）","为了字母顺序","“i”出现得更少","Python talabi"],"a":0,"e":"“i”是“si”的末尾。列表在首个匹配处停止，因此较长的词缀必须先检查。"},
+   {"q":"为什么在领属词缀表中“si”必须排在“i”之前？","o":["为了让“bolasi”切成“bola + si”（否则为“bolas + i”）","为了字母顺序","“i”出现得更少","Python 的要求"],"a":0,"e":"“i”是“si”的末尾。列表在首个匹配处停止，因此较长的词缀必须先检查。"},
    {"q":"规则词干提取器把“bilim”切成“bil + im”。这是什么错误？","o":["过度切分（over-stemming）","切分不足（under-stemming）","分词错误","排序错误"],"a":0,"e":"词干的一部分被当作词缀切掉了。基于词典的分析可纠正此错误。"},
    {"q":"按乌兹别克语字母表，哪种顺序正确？","o":["zebra, o‘rik, g‘oz, shaftoli, choy","choy, g‘oz, o‘rik, shaftoli, zebra","o‘rik, zebra, g‘oz, choy, shaftoli","g‘oz, o‘rik, choy, shaftoli, zebra"],"a":0,"e":"字母表末尾：… X Y Z O‘ G‘ Sh Ch Ng。"},
    {"q":"文本有 200 个词元、150 个不同词形。词汇多样性（TTR）是多少？","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
@@ -1840,7 +1840,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

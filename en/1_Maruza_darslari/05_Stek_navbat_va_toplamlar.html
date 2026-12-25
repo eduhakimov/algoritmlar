@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Did you know?</span><p>The program itself also runs on a stack! When a function calls another function, the return address is written onto the <b>call stack</b>. When the function finishes, the address is taken from the top of the stack and the program returns there. This very stack is the key to understanding recursion (Lecture 8). The famous programmers' site “Stack Overflow” is also named after the error of a stack overflowing.</p></div>
 
   <div class="w-match" data-title="Situation → structure"><script type="application/json">
-  [["The browser’s “Back” button","Stek"],["Documents sent to a printer","Navbat"],["A spell checker's word list","Set"],["Reversing a text letter by letter","Stek"],["Calls coming in to a call centre","Navbat"],["The words common to two essays","Set"]]
+  [["The browser’s “Back” button","Stack"],["Documents sent to a printer","Queue"],["A spell checker's word list","Set"],["Reversing a text letter by letter","Stack"],["Calls coming in to a call centre","Queue"],["The words common to two essays","Set"]]
   </script></div>
 </section>
 
@@ -710,11 +710,11 @@ code{color:var(--accent)}
 
   <div class="table-wrap"><div class="cap">Table 5.2. Stack ADT operations and how they look in Python</div>
   <table><thead><tr><th>Operation</th><th>Meaning</th><th>Python (<code>stek = []</code>)</th><th>Complexity</th></tr></thead><tbody>
-    <tr><td><b>push(x)</b></td><td>add to the top</td><td><code>stek.append(x)</code></td><td>O ((1))</td></tr>
-    <tr><td><b>pop()</b></td><td>take from the top (and remove)</td><td><code>stek.pop()</code></td><td>O ((1))</td></tr>
-    <tr><td><b>peek() / top()</b></td><td>look at the top (without removing)</td><td><code>stek[-1]</code></td><td>O ((1))</td></tr>
-    <tr><td><b>is_empty()</b></td><td>empty?</td><td><code>not stek</code> or <code>len(stek) == 0</code></td><td>O ((1))</td></tr>
-    <tr><td><b>size()</b></td><td>number of elements</td><td><code>len(stek)</code></td><td>O ((1))</td></tr>
+    <tr><td><b>push(x)</b></td><td>add to the top</td><td><code>stek.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td><b>pop()</b></td><td>take from the top (and remove)</td><td><code>stek.pop()</code></td><td>O(1)</td></tr>
+    <tr><td><b>peek() / top()</b></td><td>look at the top (without removing)</td><td><code>stek[-1]</code></td><td>O(1)</td></tr>
+    <tr><td><b>is_empty()</b></td><td>empty?</td><td><code>not stek</code> or <code>len(stek) == 0</code></td><td>O(1)</td></tr>
+    <tr><td><b>size()</b></td><td>number of elements</td><td><code>len(stek)</code></td><td>O(1)</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Two dangerous cases</span><p><b>Stack underflow</b> means doing <code>pop()</code> on an empty stack: in Python it is <code>IndexError: pop from empty list</code>. <b>Stack overflow</b> means adding when a bounded stack has no space left (for example, <code>RecursionError</code> in infinite recursion). So always check <code>if stek:</code> before <code>pop()</code>.</p></div>
 
@@ -820,8 +820,8 @@ while not s.bosh():
 
   <div class="w-trials" data-title="Predict: working with a stack"><script type="application/json">
   [{"t":"Find the order","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"What will be output?","o":["KITOB","BOTIK","K","Error"],"a":1},"result":"<code>BOTIK</code>","why":"The letters go in as K, I, T, O, B and come out in reverse order (LIFO). A stack is the most natural way to reverse.","more":"“BOTIK” is also an Uzbek word — a coincidence 🙂"},
-   {"t":"The difference between peek and pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> only looks (peek), the list does not change; <code>pop()</code> takes and deletes.","more":""},
-   {"t":"Empty stack","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"What happens?","o":["x","None","IndexError","Empty string"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"The second pop() tries to take from an empty stack — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
+   {"t":"The difference between peek and pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Result?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> only looks (peek), the list does not change; <code>pop()</code> takes and deletes.","more":""},
+   {"t":"Empty stack","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"What happens?","o":["x","None","IndexError","Empty string"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"The second pop() tries to take from an empty stack — underflow.","more":"Protection: <code>if s: s.pop()</code>."}]
   </script></div>
 </section>
 
@@ -832,11 +832,11 @@ while not s.bosh():
   <p class="lead-p">A bank teller's window, payment requests through Payme, messages to a Telegram bot — in all of these the rule of fairness applies: <b>first come, first served</b>.</p>
   <div class="callout def"><span class="ct">Definition</span><p>A <strong>queue</strong> is a linear structure in which elements are added at one end (the <b>rear</b>) and removed from the other (the <b>front</b>). It works on the <b>FIFO</b> principle (First In, First Out).</p></div>
   <div class="table-wrap"><div class="cap">Table 5.3. Queue operations: ordinary list and deque</div>
-  <table><thead><tr><th>Operation</th><th><code>list</code> with the</th><th>murakkablik</th><th><code>deque</code> with the</th><th>murakkablik</th></tr></thead><tbody>
-    <tr><td>enqueue (at the rear)</td><td><code>q.append(x)</code></td><td>O ((1))</td><td><code>q.append(x)</code></td><td>O ((1))</td></tr>
-    <tr><td>dequeue (from the front)</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">O (n)</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">O ((1))</b></td></tr>
-    <tr><td>look at the front</td><td><code>q[0]</code></td><td>O ((1))</td><td><code>q[0]</code></td><td>O ((1))</td></tr>
-    <tr><td>empty?</td><td><code>not q</code></td><td>O ((1))</td><td><code>not q</code></td><td>O ((1))</td></tr>
+  <table><thead><tr><th>Operation</th><th>With <code>list</code></th><th>complexity</th><th>With <code>deque</code></th><th>complexity</th></tr></thead><tbody>
+    <tr><td>enqueue (at the rear)</td><td><code>q.append(x)</code></td><td>O(1)</td><td><code>q.append(x)</code></td><td>O(1)</td></tr>
+    <tr><td>dequeue (from the front)</td><td><code>q.pop(0)</code></td><td><b style="color:var(--bad)">O(n)</b></td><td><code>q.popleft()</code></td><td><b style="color:var(--ok)">O(1)</b></td></tr>
+    <tr><td>look at the front</td><td><code>q[0]</code></td><td>O(1)</td><td><code>q[0]</code></td><td>O(1)</td></tr>
+    <tr><td>empty?</td><td><code>not q</code></td><td>O(1)</td><td><code>not q</code></td><td>O(1)</td></tr>
   </tbody></table></div>
   <p>Why is <code>list.pop(0)</code> slow? Remember the simulator from Lecture 4: when you take from the front, <b>all the remaining</b> elements shift left. <code>collections.deque</code>, however, is built from doubly linked blocks — there is no shifting at either end. Let's measure the difference:</p>
   <div class="w-py" id="py-2" data-title="list.pop(0) vs deque.popleft()" data-desc="Try changing n to 20000 and 50000: the list time grows fast, while the deque's is almost linear.">
@@ -921,7 +921,7 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
         <text x="205" y="100" fill="#F2F2F7">men</text><text x="205" y="125" fill="#F2F2F7">o‘qiyman</text>
         <text x="320" y="100" fill="#FFEC27">kitob</text><text x="320" y="125" fill="#FFEC27">har kuni</text>
         <text x="435" y="100" fill="#F2F2F7">u</text><text x="435" y="125" fill="#F2F2F7">writes</text>
-        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">A B</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
+        <text x="205" y="160" fill="#80808F" font-size="11">A − B</text><text x="320" y="160" fill="#FFEC27" font-size="11">A ∩ B</text><text x="435" y="160" fill="#80808F" font-size="11">B − A</text>
         <text x="320" y="214" fill="#B8B8C8" font-size="12">A ∪ B — everything in both circles · A △ B — everything outside the intersection</text>
       </g>
     </svg>
@@ -1113,7 +1113,7 @@ if xato:
 else:
     print("Muvozanatda")
   </script>
-  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"kesishgan qavslar"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"bo‘sh stekdan pop"},{"in":"((a)","out":"Xato","nom":"yopilmagan qavs"},{"in":"matn","out":"Muvozanatda","nom":"qavssiz"}]</script>
+  <script type="application/json" class="testlar">[{"in":"(a[b)c]","out":"Xato","nom":"crossed brackets"},{"in":"([x])","out":"Muvozanatda"},{"in":"a)b","out":"Xato","nom":"pop from an empty stack"},{"in":"((a)","out":"Xato","nom":"unclosed bracket"},{"in":"matn","out":"Muvozanatda","nom":"no brackets"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 juft = {")": "(", "]": "["}
@@ -1212,7 +1212,7 @@ for _ in range(n):
     buyruq = input().split()
     # davom ettiring
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"bo‘sh navbatdan javob"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\nKELDI Aziz\nKELDI Malika\nJAVOB\nKELDI Bobur\nJAVOB","out":"Javob: Aziz\nJavob: Malika\nQoldi: 1"},{"in":"2\nJAVOB\nKELDI Ozoda","out":"Navbat bo‘sh\nQoldi: 1","nom":"response from an empty queue"},{"in":"3\nKELDI A\nJAVOB\nJAVOB","out":"Javob: A\nNavbat bo‘sh\nQoldi: 0"}]</script>
   <script type="text/plain" class="yechim">
 from collections import deque
 q = deque()
@@ -1237,9 +1237,9 @@ print("Qoldi:", len(q))
    {"q":"1, 2, 3 were pushed onto an empty stack, then pop twice. What is left at the top?","o":["1","2","3","The stack is empty"],"a":0,"e":"pop → 3, pop → 2, and 1 remains at the top."},
    {"q":"A, B, C were added to an empty queue, then one dequeue. Who is at the front?","o":["B","A","C","The queue is empty"],"a":0,"e":"FIFO: A has left, B is now at the front."},
    {"q":"Which structure is recommended for an efficient queue in Python?","o":["collections.deque","list (with pop(0))","set","tuple"],"a":0,"e":"deque performs O(1) operations at both ends."},
-   {"q":"On which structure is “Undo” in a text editor based?","o":["Stek","Navbat","Set","Dictionary"],"a":0,"e":"The most recent action is undone first — LIFO."},
+   {"q":"On which structure is “Undo” in a text editor based?","o":["Stack","Queue","Set","Dictionary"],"a":0,"e":"The most recent action is undone first — LIFO."},
    {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"The unique words: va, men, sen, u — 4 of them."},
-   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Difference: elements present in the first but not in the second."},
+   {"q":"What is the result of <code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code>?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Difference: elements present in the first but not in the second."},
    {"q":"How is an empty set created?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} is an empty dictionary (dict)."},
    {"q":"For the string “(a[b)c]”, at which character does the bracket checker find an error?","o":["at the first “)” — “[” is at the top","«]» da","at the end — the stack is not empty","there is no error"],"a":0,"e":"When “)” arrives, “[” is at the top — the pair does not match."},
    {"q":"Why are stop words kept in a set rather than a list?","o":["An “in” check is O(1) on average in a set and O(n) in a list","A set takes less memory","A set sorts the words alphabetically","Words cannot be stored in a list"],"a":0,"e":"For every token we ask “is it a stop word?” — a set does this quickly by hashing."}]
@@ -1503,7 +1503,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

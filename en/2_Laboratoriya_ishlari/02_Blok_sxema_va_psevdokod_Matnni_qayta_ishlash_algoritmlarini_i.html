@@ -663,9 +663,9 @@ code{color:var(--accent)}
    {"t":"Input/output block","d":"Parallelogram: “input the text”, “output the result”."},
    {"t":"Process block","d":"Rectangle: a calculation or assignment, e.g. <code>k ← k + 1</code>."},
    {"t":"Decision block","d":"Diamond: a question with two exits — “yes” and “no”."},
-   {"t":"Psevdokod","d":"A notation of an algorithm close to natural language, with structural keywords (IF, WHILE, FOR EACH)."},
+   {"t":"Pseudocode","d":"A notation of an algorithm close to natural language, with structural keywords (IF, WHILE, FOR EACH)."},
    {"t":"Frequency","d":"How many times a character or word occurs in a text. The basic measure of text analysis."},
-   {"t":"Transliteratsiya","d":"Converting text letter by letter from one script to another: Latin “shahar” → Cyrillic “шаҳар”."},
+   {"t":"Transliteration","d":"Converting text letter by letter from one script to another: Latin “shahar” → Cyrillic “шаҳар”."},
    {"t":"Greedy match","d":"At each step choose the longest matching combination: first check “sh”, then “s”."}
   ]
   </script></div>
@@ -699,16 +699,16 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
   <div class="table-wrap"><div class="cap">Table 2.1. Flowchart ↔ pseudocode ↔ Python</div>
-  <table><thead><tr><th>PSU</th><th>Pseudocode</th><th>Python</th></tr></thead><tbody>
+  <table><thead><tr><th>Block</th><th>Pseudocode</th><th>Python</th></tr></thead><tbody>
     <tr><td>Oval</td><td><code>BOSHLASH</code> / <code>TUGASH</code></td><td>—</td></tr>
-    <tr><td>Parallelogram</td><td><code>KIRITISH matn</code>, <code>CHIQARISH k</code></td><td><code>matn = input()</code>, <code>print(k)</code></td></tr>
+    <tr><td>Parallelogram</td><td><code>INPUT matn</code>, <code>OUTPUT k</code></td><td><code>matn = input()</code>, <code>print(k)</code></td></tr>
     <tr><td>Rectangle</td><td><code>k ← k + 1</code></td><td><code>k = k + 1</code></td></tr>
     <tr><td>Diamond + two paths</td><td><code>AGAR … U HOLDA … AKS HOLDA … TAMOM</code></td><td><code>if …: … else: …</code></td></tr>
     <tr><td>Diamond + returning arrow</td><td><code>TOKI … BAJAR … TAMOM</code></td><td><code>while …:</code></td></tr>
-    <tr><td>Hexagon (loop bounds)</td><td><code>HAR BIR h ∈ matn UCHUN … TAMOM</code></td><td><code>for h in matn:</code></td></tr>
+    <tr><td>Hexagon (loop bounds)</td><td><code>FOR EACH h ∈ matn … END</code></td><td><code>for h in matn:</code></td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Action and block"><script type="application/json">
-  [["Asking the user for a sentence","Parallelogramm"],["unli ← unli + 1","Rectangle"],["Harf unlimi?","Romb"],["End of the algorithm","Oval"],["Repeating for each word","Oltiburchak"]]
+  [["Asking the user for a sentence","Parallelogram"],["unli ← unli + 1","Rectangle"],["Is the letter a vowel?","Rhombus"],["End of the algorithm","Oval"],["Repeating for each word","Hexagon"]]
   </script></div>
 </section>
 
@@ -754,7 +754,7 @@ code{color:var(--accent)}
     var lv=0, rows=w.querySelector('.a02-rows'), svg=w.querySelector('.a02-svg'), msg=w.querySelector('.a02-msg');
     function setLv(n){ lv=n; var L=LV[n]; w.querySelector('.a02-name').textContent=L.name; rows.innerHTML='';
       L.s.forEach(function(st,i){ var r=document.createElement('div'); r.className='a02-row';
-        var opts='<option value="">— tanlang —</option>'; Object.keys(TY).forEach(function(k){ opts+='<option value="'+k+'">'+TY[k]+'</option>'; });
+        var opts='<option value="">— select —</option>'; Object.keys(TY).forEach(function(k){ opts+='<option value="'+k+'">'+TY[k]+'</option>'; });
         r.innerHTML='<b>'+(i+1)+'</b><span></span><select aria-label="blok turi">'+opts+'</select>'; r.querySelector('span').textContent=st[1]; rows.appendChild(r); });
       w.querySelectorAll('[data-l]').forEach(function(b){ b.classList.toggle('on',+b.dataset.l===n); });
       msg.textContent='Choose a block type for each step.'; draw(null); }
@@ -803,7 +803,7 @@ code{color:var(--accent)}
   TAMOM
   CHIQARISH k
 TUGASH</pre></li>
-    <li><div class="st-title">Translating into Python</div><p>We translate the lines one at a time. <code>TOKI</code> → <code>while</code>, <code>AGAR</code> → <code>if</code>, <code>TAMOM</code> — the end of the indentation.</p></li>
+    <li><div class="st-title">Translating into Python</div><p>We translate the lines one at a time. <code>WHILE</code> → <code>while</code>, <code>IF</code> → <code>if</code>, <code>END</code> — the end of the indentation.</p></li>
     <li><div class="st-title">Name the limitation!</div><p>The algorithm works correctly only if there is “exactly one space between words”. For «salom  dunyo» (two spaces) it says 3. This is the algorithm’s <b>domain of applicability</b>. It must be stated in the documentation.</p></li>
   </ol>
   <div class="w-py" id="py-1" data-title="Sample 1: from pseudocode to Python" data-stdin="men algoritm fanini sevaman" data-trace>
@@ -833,7 +833,7 @@ print(katta)</pre>
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Execute the pseudocode “by hand”"><script type="application/json">
   [{"t":"The TOKI cycle","task":"<pre class=\"code\">s ← \"ana\";  i ← 0;  k ← 0\nWHILE i &lt; 3 DO\n  IF s[i] = \"a\" THEN k ← k + 1\n  i ← i + 1\nEND\nOUTPUT k</pre>","predict":{"q":"What will be output?","o":["1","2","3","0"],"a":1},"result":"<code>2</code>","why":"s[0] = a (k=1), s[1] = n, s[2] = a (k=2)."},
-   {"t":"i ← i + 1 unutilsa","task":"<pre class=\"code\">i ← 0\nWHILE i &lt; uzunlik(s) DO\n  OUTPUT s[i]\nEND</pre>","predict":{"q":"What happens?","o":["The letters of the word are printed","The first letter is printed endlessly","Error","Nothing"],"a":1},"result":"cheksiz sikl","why":"i never changes, the condition is always true — effectiveness is violated.","more":"In a WHILE loop, do not forget to change the condition variable inside the loop."},
+   {"t":"If i ← i + 1 is forgotten","task":"<pre class=\"code\">i ← 0\nWHILE i &lt; uzunlik(s) DO\n  OUTPUT s[i]\nEND</pre>","predict":{"q":"What happens?","o":["The letters of the word are printed","The first letter is printed endlessly","Error","Nothing"],"a":1},"result":"infinite loop","why":"i never changes, the condition is always true — effectiveness is violated.","more":"In a WHILE loop, do not forget to change the condition variable inside the loop."},
    {"t":"Two branches of a condition","task":"<pre class=\"code\">soz ← \"Ertak\"\nIF soz[0] ∈ {a,e,i,o,u} THEN OUTPUT \"Unli\"\nELSE OUTPUT \"Undosh\"</pre>","predict":{"q":"The result (if the algorithm is written exactly like this)?","o":["Unli","Undosh","Error","Both"],"a":1},"result":"<code>Undosh</code>","why":"“E” is a capital letter, while the set contains lowercase letters. Even in pseudocode, do not forget the “convert to lowercase” step."}]
   </script></div>
 
@@ -842,7 +842,7 @@ print(katta)</pre>
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Salom, aziz do‘stim!","out":"Harflar: 15\nBo‘shliqlar: 2","nom":"‘ harf emas"},{"in":"abc","out":"Harflar: 3\nBo‘shliqlar: 0"},{"in":"1 2 3","out":"Harflar: 0\nBo‘shliqlar: 2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Salom, aziz do‘stim!","out":"Harflar: 15\nBo‘shliqlar: 2","nom":"‘ is not a letter"},{"in":"abc","out":"Harflar: 3\nBo‘shliqlar: 0"},{"in":"1 2 3","out":"Harflar: 0\nBo‘shliqlar: 2"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 h = 0
@@ -860,7 +860,7 @@ print("Bo‘shliqlar:", b)
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ertak","out":"Unli","nom":"katta E"},{"in":"kitob","out":"Undosh"},{"in":"o‘rik","out":"Unli","nom":"o‘"},{"in":"Shahar","out":"Undosh"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ertak","out":"Unli","nom":"capital E"},{"in":"kitob","out":"Undosh"},{"in":"o‘rik","out":"Unli","nom":"o‘"},{"in":"Shahar","out":"Undosh"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 h = soz[0].lower()
@@ -874,7 +874,7 @@ else:
   <script type="text/plain" class="kod">
 soz = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"strategiya","out":"4"},{"in":"Olma","out":"1","nom":"katta O"},{"in":"brrr","out":"0","nom":"unlisiz"},{"in":"kitob","out":"2"}]</script>
+  <script type="application/json" class="testlar">[{"in":"strategiya","out":"4"},{"in":"Olma","out":"1","nom":"capital O"},{"in":"brrr","out":"0","nom":"unlisiz"},{"in":"kitob","out":"2"}]</script>
   <script type="text/plain" class="yechim">
 soz = input()
 i = 0
@@ -945,7 +945,7 @@ print(h, r, b)
   <script type="text/plain" class="kod">
 gap = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman","out":"1. men\n2. kitob\n3. o‘qiyman"},{"in":"algoritm","out":"1. algoritm"},{"in":"a  b","out":"1. a\n2. b","nom":"ikki bo‘shliq"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men kitob o‘qiyman","out":"1. men\n2. kitob\n3. o‘qiyman"},{"in":"algoritm","out":"1. algoritm"},{"in":"a  b","out":"1. a\n2. b","nom":"two spaces"}]</script>
   <script type="text/plain" class="yechim">
 gap = input()
 n = 1
@@ -958,7 +958,7 @@ for soz in gap.split():
   <script type="text/plain" class="kod">
 matn = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"Ona tili — ona yurt tili","out":"i: 4","nom":"namuna"},{"in":"abba","out":"a: 2","nom":"teng — alifbo bo‘yicha"},{"in":"Kompyuter lingvistikasi","out":"i: 4"},{"in":"zzz yy","out":"z: 3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Ona tili — ona yurt tili","out":"i: 4","nom":"example"},{"in":"abba","out":"a: 2","nom":"equal — alphabetical order"},{"in":"Kompyuter lingvistikasi","out":"i: 4"},{"in":"zzz yy","out":"z: 3"}]</script>
   <script type="text/plain" class="yechim">
 matn = input()
 sanoq = {}
@@ -1034,7 +1034,7 @@ YAKKA = {"a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": 
 matn = input()
 # psevdokodni shu yerda Python’ga o‘giring
     </script>
-    <script type="application/json" class="testlar">[{"in":"toshkent shahri","out":"тошкент шаҳри"},{"in":"choyxona","out":"чойхона"},{"in":"o‘g‘il","out":"ўғил","nom":"o‘ va g‘"},{"in":"dunyo yangi","out":"дунё янги","nom":"yo, ya"},{"in":"ma’no","out":"маъно","nom":"tutuq belgisi"},{"in":"yulduz, 2026-yil!","out":"юлдуз, 2026-йил!","nom":"raqam va belgilar"}]</script>
+    <script type="application/json" class="testlar">[{"in":"toshkent shahri","out":"тошкент шаҳри"},{"in":"choyxona","out":"чойхона"},{"in":"o‘g‘il","out":"ўғил","nom":"o‘ va g‘"},{"in":"dunyo yangi","out":"дунё янги","nom":"yo, ya"},{"in":"ma’no","out":"маъно","nom":"the tutuq sign (apostrophe)"},{"in":"yulduz, 2026-yil!","out":"юлдуз, 2026-йил!","nom":"digits and symbols"}]</script>
     <script type="text/plain" class="yechim">
 JUFT = {"sh": "ш", "ch": "ч", "o‘": "ў", "g‘": "ғ", "ya": "я", "yu": "ю", "yo": "ё"}
 YAKKA = {"a": "а", "b": "б", "d": "д", "e": "е", "f": "ф", "g": "г", "h": "ҳ", "i": "и",
@@ -1060,7 +1060,7 @@ print(natija)
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"How is “WHILE i &lt; n DO” written in Python?","o":["<code>while i &lt; n:</code>","<code>for i &lt; n:</code>","<code>if i &lt; n:</code>","<code>until i &lt; n:</code>"],"a":0,"e":"A conditional loop is while."},
-   {"q":"Which flowchart block holds “matn[i] = \" \" ?”?","o":["Romb","Rectangle","Parallelogramm","Oval"],"a":0,"e":"A question — a diamond."},
+   {"q":"Which flowchart block holds “matn[i] = \" \" ?”?","o":["Rhombus","Rectangle","Parallelogram","Oval"],"a":0,"e":"A question — a diamond."},
    {"q":"Why is <code>sanoq[h] = sanoq.get(h, 0) + 1</code> convenient for counting frequencies?","o":["It takes 0 if the key is missing and prevents a KeyError","It sorts the dictionary","It makes the letters lowercase","It outputs results faster"],"a":0,"e":"get(h, 0) — the default value is 0 if there is no key."},
    {"q":"Why are two-letter combinations checked first in transliteration?","o":["Otherwise “sh” turns into “сҳ”","So that it runs faster","Because the Cyrillic alphabet is shorter","It is not necessary"],"a":0,"e":"Greedy match: the longest match first."},
    {"q":"When does the algorithm “number of spaces + 1 = number of words” give a wrong result?","o":["When there are several spaces between words","When the sentence contains a number","When the sentence starts with a capital letter","Never"],"a":0,"e":"Each extra space is counted as a “new word”."}]
@@ -1305,7 +1305,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

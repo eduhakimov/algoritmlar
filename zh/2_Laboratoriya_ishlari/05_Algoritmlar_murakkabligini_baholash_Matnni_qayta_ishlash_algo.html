@@ -659,13 +659,13 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Vaqt murakkabligi","d":"算法执行的基本操作次数与输入规模 n 的关系。"},
+   {"t":"时间复杂度","d":"算法执行的基本操作次数与输入规模 n 的关系。"},
    {"t":"空间复杂度","d":"算法额外占用的内存与 n 的关系。常与时间相互“交换”。"},
    {"t":"大 O 记号（Big-O）","d":"增长的上界：忽略常数因子和低阶项。3n² + 5n + 7 → O(n²)。"},
-   {"t":"Elementar amal","d":"耗时与 n 无关的操作：比较、加法、按索引读取、从字典中取值（平均情况）。"},
+   {"t":"基本操作","d":"耗时与 n 无关的操作：比较、加法、按索引读取、从字典中取值（平均情况）。"},
    {"t":"最坏情况","d":"在所有规模为 n 的输入中需要操作次数最多的情况。它给出保证。"},
    {"t":"实验分析","d":"在不同的 n 下运行算法并测量时间来评估它。"},
-   {"t":"倍增实验","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
+   {"t":"倍增实验","d":"把 n 扩大一倍，观察时间之比：~1 → O(1)，~2 → O(n)，~4 → O(n²)，~8 → O(n³)。"},
    {"t":"孤现词（hapax legomenon）","d":"在文本中只出现一次的单词。在语料库语言学中是词汇丰富度指标。"}
   ]
   </script></div>
@@ -699,11 +699,11 @@ code{color:var(--accent)}
   <h2>理论提示</h2>
   <div class="table-wrap"><div class="cap">表 5.1 主要复杂度类别（来自第 3 讲）</div>
   <table><thead><tr><th>类</th><th>名称</th><th>当 n ×2 时，时间</th><th>代码特征</th><th>文本示例</th></tr></thead><tbody>
-    <tr><td>在 （） 1）</td><td>常数</td><td>不变</td><td>siklsiz</td><td><code>sozlar[0]</code>, <code>"va" in stop_toplam</code></td></tr>
-    <tr><td>O(log n)</td><td>logarifmik</td><td>+1 步</td><td>每一步 n 减半</td><td>在排好序的词典中二分查找</td></tr>
-    <tr><td>在 （n）</td><td>线性</td><td>×2</td><td>单层循环</td><td>统计单词数、查找最长单词</td></tr>
+    <tr><td>O(1)</td><td>常数</td><td>不变</td><td>无循环</td><td><code>sozlar[0]</code>, <code>"va" in stop_toplam</code></td></tr>
+    <tr><td>O(log n)</td><td>对数级</td><td>+1 步</td><td>每一步 n 减半</td><td>在排好序的词典中二分查找</td></tr>
+    <tr><td>O(n)</td><td>线性</td><td>×2</td><td>单层循环</td><td>统计单词数、查找最长单词</td></tr>
     <tr><td>O(n log n)</td><td>线性对数</td><td>略大于 ×2</td><td><code>sorted()</code></td><td>按字母顺序排序单词</td></tr>
-    <tr><td>O(n²)</td><td>kvadratik</td><td>×4</td><td>两层嵌套循环</td><td>每个词与每个词两两比较</td></tr>
+    <tr><td>O(n²)</td><td>平方级</td><td>×4</td><td>两层嵌套循环</td><td>每个词与每个词两两比较</td></tr>
   </tbody></table></div>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">评分规则</h4><ul class="clean">
@@ -713,8 +713,8 @@ code{color:var(--accent)}
       <li>循环内的函数调用开销也要计算在内！</li>
     </ul></div>
     <div class="card"><h4 style="margin-top:0;color:var(--bad)">Python 中的“隐藏”循环</h4><ul class="clean">
-      <li><code>x in royxat</code>, <code>royxat.count(x)</code>, <code>royxat.index(x)</code> O (n)</li>
-      <li><code>royxat.insert(0, x)</code>, <code>royxat.pop(0)</code> O (n)</li>
+      <li><code>x in royxat</code>, <code>royxat.count(x)</code>, <code>royxat.index(x)</code> — O(n)</li>
+      <li><code>royxat.insert(0, x)</code>, <code>royxat.pop(0)</code> — O(n)</li>
       <li><code>sorted(s)</code> — O(n log n)</li>
       <li><code>x in toplam</code>、<code>lugat[x]</code> —— 平均 O(1) ✅</li>
     </ul></div>
@@ -754,7 +754,7 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
       @media (max-width:560px){#a05-race .a05-lane{grid-template-columns:70px 1fr;}#a05-race .a05-t{grid-column:1/3}}
     </style>
     <h4 style="margin-top:0">🏁 复杂度赛跑</h4>
-    <div class="a05-row"><span>n = 时间</span><span class="a05-n">1000</span><input type="range" class="a05-sl" min="0" max="60" value="30" style="flex:1;min-width:180px" aria-label="n"><button class="btn sm primary a05-go" type="button">▶ START</button><label><input type="checkbox" class="a05-log"> 对数刻度</label></div>
+    <div class="a05-row"><span>n =</span><span class="a05-n">1000</span><input type="range" class="a05-sl" min="0" max="60" value="30" style="flex:1;min-width:180px" aria-label="n"><button class="btn sm primary a05-go" type="button">▶ START</button><label><input type="checkbox" class="a05-log"> 对数刻度</label></div>
     <div class="a05-lanes"></div>
     <canvas class="a05-cv" width="900" height="260"></canvas>
   </div>
@@ -765,9 +765,9 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
     var lanes=w.querySelector('.a05-lanes'), cv=w.querySelector('.a05-cv'), ctx=cv.getContext('2d'), raf=null;
     F.forEach(function(f,i){ var d=document.createElement('div'); d.className='a05-lane'; d.innerHTML='<b style="color:'+f[1]+'">'+f[0]+'</b><div class="a05-track"><div class="a05-fin"></div><div class="a05-car" style="background:'+f[1]+'"></div></div><span class="a05-t"></span>'; lanes.appendChild(d); });
     function nVal(){ var v=+w.querySelector('.a05-sl').value; return Math.round(Math.pow(10,v/10)); }
-    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return '比宇宙年龄还长 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
+    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return '比宇宙年龄还长 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' 分钟'; if(s<86400) return (s/3600).toFixed(1)+' 小时'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
     function fmt(x){ return x>1e15?x.toExponential(1):Math.round(x).toLocaleString('ru-RU'); }
-    function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' amal · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
+    function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' 次操作 · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
     function go(){ if(raf) cancelAnimationFrame(raf); var n=nVal(), T=F.map(function(f){ return f[2](n)/1e7; }), t0=performance.now(), cars=w.querySelectorAll('.a05-car'), VT=2;
       // haqiqiy 4 soniya = virtual VT soniya (logarifmik vaqt shkalasi)
       (function fr(){ var el=(performance.now()-t0)/4000, virt=Math.pow(10,-7+el*(7+Math.log10(VT)));
@@ -855,7 +855,7 @@ for n in [250, 500, 1000, 2000]:
   </script></div>
 
   <div class="w-trials" data-title="猜一猜：隐藏的代价"><script type="application/json">
-  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"复杂度是多少？","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> 在列表中线性查找——每个单词最多比较 m 次。","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
+  [{"t":"in 运算符","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"复杂度是多少？","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> 在列表中线性查找——每个单词最多比较 m 次。","more":"把 <code>STOP</code> 改成 <code>set</code>，就是 O(n)。"},
    {"t":"反向构建","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"复杂度？","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"每次 insert(0) 都要移动所有已有元素：0 + 1 + … + (n−1) ≈ n²/2。","more":"正确做法：<code>append</code> + 最后 <code>reverse()</code>——O(n)。"},
    {"t":"先排序再查找","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"总复杂度是多少？","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n)——保留较大的项。","more":"在排好序的列表中，相同的单词彼此相邻——只需比较相邻元素。"}]
   </script></div>
@@ -866,9 +866,9 @@ for n in [250, 500, 1000, 2000]:
   <p class="lead-p">现在用三种不同方法解决同一个问题，让它们比赛。题目来自语料库语言学：<b>找出文本中的重复词</b>。</p>
   <div class="table-wrap"><div class="cap">表 5.2　“重复词”问题的三种算法</div>
   <table><thead><tr><th>算法</th><th>思路</th><th>时间</th><th>额外内存</th></tr></thead><tbody>
-    <tr><td>A. 嵌套循环</td><td>将每个词与其后的所有词比较</td><td>O(n²)</td><td>在 （） 1）</td></tr>
+    <tr><td>A. 嵌套循环</td><td>将每个词与其后的所有词比较</td><td>O(n²)</td><td>O(1)</td></tr>
     <tr><td>B. 排序 + 比较相邻元素</td><td>排序后，相同的词彼此相邻</td><td>O(n log n)</td><td>O(n)（副本）</td></tr>
-    <tr><td>C. 集合（set）</td><td>是否在“已见过”的集合中？</td><td>在 （n）</td><td>在 （n）</td></tr>
+    <tr><td>C. 集合（set）</td><td>是否在“已见过”的集合中？</td><td>O(n)</td><td>O(n)</td></tr>
   </tbody></table></div>
 
   <h3>示范任务 4：编写三种算法并计时</h3>
@@ -1003,7 +1003,7 @@ print("Eng ko‘p:", sorted(tez.items(), key=lambda p: -p[1])[:3])
   <script type="text/plain" class="kod">
 n = int(input())
   </script>
-  <script type="application/json" class="testlar">[{"in":"4","out":"Taqqoslashlar: 6"},{"in":"1","out":"Taqqoslashlar: 0"},{"in":"1000","out":"Taqqoslashlar: 499500"},{"in":"1000000","out":"Taqqoslashlar: 499999500000","nom":"n = 10⁶ — faqat formula ulguradi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"4","out":"Taqqoslashlar: 6"},{"in":"1","out":"Taqqoslashlar: 0"},{"in":"1000","out":"Taqqoslashlar: 499500"},{"in":"1000000","out":"Taqqoslashlar: 499999500000","nom":"n = 10⁶——只有公式法来得及"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 print("Taqqoslashlar:", n * (n - 1) // 2)
@@ -1042,7 +1042,7 @@ print("n =", n)
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob va men","out":"men kitob va"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"a b b a a","out":"a b","nom":"tartib — birinchi uchrash bo‘yicha"}]</script>
+  <script type="application/json" class="testlar">[{"in":"men kitob va sen kitob va men","out":"men kitob va"},{"in":"bir ikki uch","out":"Takror yo‘q"},{"in":"a b b a a","out":"a b","nom":"顺序按首次出现排列"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 sanoq = {}
@@ -1077,7 +1077,7 @@ for s, k in top:
 a = input()
 b = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nbotik","out":"Anagramma"},{"in":"olma\nlola","out":"Anagramma emas"},{"in":"tol\ntola","out":"Anagramma emas","nom":"uzunlik har xil"},{"in":"kun\nnuk","out":"Anagramma"},{"in":"aab\nabb","out":"Anagramma emas","nom":"miqdor farqli"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nbotik","out":"Anagramma"},{"in":"olma\nlola","out":"Anagramma emas"},{"in":"tol\ntola","out":"Anagramma emas","nom":"长度各不相同"},{"in":"kun\nnuk","out":"Anagramma"},{"in":"aab\nabb","out":"Anagramma emas","nom":"数量不同"}]</script>
   <script type="text/plain" class="yechim">
 a = input()
 b = input()
@@ -1154,7 +1154,7 @@ n = int(input())
 sozlar = korpus(n)
 # statistikani hisoblang
     </script>
-    <script type="application/json" class="testlar">[{"in":"10","out":"Tokenlar: 10\nNoyob: 10\nTop-3: boqanu (1), daka (1), dali (1)\nHapaks: 10","nom":"hammasi teng — alifbo"},{"in":"1000","out":"Tokenlar: 1000\nNoyob: 428\nTop-3: ka (55), nu (36), bo (31)\nHapaks: 300"},{"in":"50000","out":"Tokenlar: 50000\nNoyob: 1881\nTop-3: nu (2091), ka (2081), bo (2071)\nHapaks: 11"},{"in":"200000","out":"Tokenlar: 200000\nNoyob: 1884\nTop-3: bo (8415), ka (8329), sa (8299)\nHapaks: 0","nom":"katta korpus — tezlik sinovi"}]</script>
+    <script type="application/json" class="testlar">[{"in":"10","out":"Tokenlar: 10\nNoyob: 10\nTop-3: boqanu (1), daka (1), dali (1)\nHapaks: 10","nom":"全部相等时按字母顺序"},{"in":"1000","out":"Tokenlar: 1000\nNoyob: 428\nTop-3: ka (55), nu (36), bo (31)\nHapaks: 300"},{"in":"50000","out":"Tokenlar: 50000\nNoyob: 1881\nTop-3: nu (2091), ka (2081), bo (2071)\nHapaks: 11"},{"in":"200000","out":"Tokenlar: 200000\nNoyob: 1884\nTop-3: bo (8415), ka (8329), sa (8299)\nHapaks: 0","nom":"大型语料库——速度测试"}]</script>
     <script type="text/plain" class="yechim">
 def korpus(n):
     BOG = ["ka", "ki", "to", "bo", "ma", "li", "sa", "ro", "qa", "nu", "da", "te"]
@@ -1196,7 +1196,7 @@ print("Hapaks:", hapaks)
    {"q":"<code>for s in sozlar: if s in stop_royxat: …</code>（n 个单词，m 个停用词）的复杂度是？","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"列表上的 in 是 O(m)，重复 n 次。"},
    {"q":"哪种方法能在 O(n) 内求出文本的词频？","o":["字典：<code>d[s] = d.get(s, 0) + 1</code>","对每个不同单词调用 <code>count()</code>","用嵌套循环比较","每次都对列表排序"],"a":0,"e":"只需遍历一次，字典操作平均 O(1)。"},
    {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"顺序执行的代码块中保留最大者。"},
-   {"q":"用集合在 O(n) 内查找重复单词的“代价”是什么？","o":["额外的 O(n) 内存","结果可能出错","O(n²) vaqt","只适用于已排序的文本"],"a":0,"e":"节省了时间，但要为“已见过”集合花费内存——一种权衡。"}]
+   {"q":"用集合在 O(n) 内查找重复单词的“代价”是什么？","o":["额外的 O(n) 内存","结果可能出错","O(n²) 时间","只适用于已排序的文本"],"a":0,"e":"节省了时间，但要为“已见过”集合花费内存——一种权衡。"}]
   </script></div>
 </section>
 
@@ -1449,7 +1449,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

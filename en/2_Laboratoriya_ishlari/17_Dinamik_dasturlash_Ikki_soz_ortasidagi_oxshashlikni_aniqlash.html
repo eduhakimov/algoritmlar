@@ -708,9 +708,9 @@ code{color:var(--accent)}
           <rect x="80" y="107" width="60" height="26" stroke="#FB7185"/><rect x="240" y="107" width="60" height="26" stroke="#34D399"/><rect x="420" y="107" width="60" height="26" stroke="#34D399"/><rect x="530" y="107" width="60" height="26" stroke="#80808F"/>
           <rect x="45" y="152" width="50" height="24" stroke="#34D399"/><rect x="125" y="152" width="50" height="24" stroke="#80808F"/><rect x="215" y="152" width="50" height="24" stroke="#80808F"/><rect x="275" y="152" width="50" height="24" stroke="#80808F"/><rect x="395" y="152" width="50" height="24" stroke="#80808F"/><rect x="455" y="152" width="50" height="24" stroke="#80808F"/>
         </g>
-        <text x="340" y="34" fill="#FFEC27">F(5)</text><text x="190" y="80" fill="#29ADFF">F ((4))</text><text x="490" y="80" fill="#FB7185">F(3)</text>
+        <text x="340" y="34" fill="#FFEC27">F(5)</text><text x="190" y="80" fill="#29ADFF">F(4)</text><text x="490" y="80" fill="#FB7185">F(3)</text>
         <text x="110" y="125" fill="#FB7185">F(3)</text><text x="270" y="125" fill="#34D399">F(2)</text><text x="450" y="125" fill="#34D399">F(2)</text><text x="560" y="125" fill="#B8B8C8">F(1)</text>
-        <text x="70" y="169" fill="#34D399">F(2)</text><text x="150" y="169" fill="#B8B8C8">F(1)</text><text x="240" y="169" fill="#B8B8C8">F(1)</text><text x="300" y="169" fill="#B8B8C8">F ((0))</text><text x="420" y="169" fill="#B8B8C8">F(1)</text><text x="480" y="169" fill="#B8B8C8">F ((0))</text>
+        <text x="70" y="169" fill="#34D399">F(2)</text><text x="150" y="169" fill="#B8B8C8">F(1)</text><text x="240" y="169" fill="#B8B8C8">F(1)</text><text x="300" y="169" fill="#B8B8C8">F(0)</text><text x="420" y="169" fill="#B8B8C8">F(1)</text><text x="480" y="169" fill="#B8B8C8">F(0)</text>
         <text x="340" y="196" fill="#FB7185" font-size="11">F(3) twice, F(2) three times: identical subproblems overlap</text>
       </g>
     </svg>
@@ -727,7 +727,7 @@ code{color:var(--accent)}
   [{"s":"DP helps only when subproblems overlap.","a":true,"e":"Otherwise (as in merge sort) each subproblem occurs once — caching is useless; that is plain divide and conquer."},
    {"s":"Memoisation is the bottom-up method, tabulation the top-down one.","a":false,"e":"The other way round: memoisation is recursive, top-down; tabulation is a table, bottom-up."},
    {"s":"The Levenshtein table has size (n+1)×(m+1).","a":true,"e":"There are also row 0 and column 0 for empty prefixes."},
-   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Each F(k) is computed once; other requests come from the cache."}]
+   {"s":"Memoized Fibonacci computes F(n) in O(n) time.","a":true,"e":"Each F(k) is computed once; other requests come from the cache."}]
   </script></div>
 </section>
 
@@ -823,7 +823,7 @@ print("LCS uzunligi:", L[-1][-1])
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
   [{"t":"Number of calls","task":"<p>How many times does the plain recursive <code>fib(5)</code> call itself (including the first call)?</p>","predict":{"q":"Answer:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"Count the nodes in Figure 17.1: 1 + 2 + 4 + 6 + 2 = 15. With memoisation — 9 calls (each F(k) is computed once, the rest from the cache)."},
    {"t":"LCS","task":"<p>The LCS length of “kitob” and “kitobxon”?</p>","predict":{"q":"Answer:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"“kitob” occurs entirely, in order, within the second word."},
-   {"t":"Word break","task":"<p>Dictionary: {“a”, “aa”}. In how many ways can the string “aaa” be split?</p>","predict":{"q":"Answer:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
+   {"t":"Word break","task":"<p>Dictionary: {“a”, “aa”}. In how many ways can the string “aaa” be split?</p>","predict":{"q":"Answer:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — Fibonacci again!"}]
   </script></div>
 </section>
 
@@ -858,14 +858,14 @@ print("LCS uzunligi:", L[-1][-1])
     </style>
     <h4 style="margin-top:0">👾 EDIT DISTANCE ARCADE</h4>
     <div class="a17-ctl">
-      <label>A: What ? <input type="text" class="a17-a" value="kitob" aria-label="First word"></label>
-      <label>B is: <input type="text" class="a17-b" value="ketop" aria-label="Second word"></label>
+      <label>A: <input type="text" class="a17-a" value="kitob" aria-label="First word"></label>
+      <label>B: <input type="text" class="a17-b" value="ketop" aria-label="Second word"></label>
       <label><input type="checkbox" class="a17-uz" checked> o‘, g‘, sh, ch are one letter each</label>
     </div>
     <div class="a17-q"></div>
     <div class="a17-ctl" style="margin-top:8px">
       <button class="btn sm primary a17-st" type="button">▶ Step</button>
-      <button class="btn sm a17-au" type="button">⏩ Avto</button>
+      <button class="btn sm a17-au" type="button">⏩ Auto</button>
       <button class="btn sm a17-fill" type="button">⏭ Fill</button>
       <button class="btn sm a17-bt" type="button">🔙 Path</button>
       <button class="btn sm a17-rs" type="button">⟲ Again</button>
@@ -927,7 +927,7 @@ print("LCS uzunligi:", L[-1][-1])
       var cnt=list.filter(function(o){return o[0]!=='=';}).length;
       msg.textContent='The green path is the walk back from D[n][m] to D[0][0]. Diagonal: match or substitution, up: deletion, left: insertion. Total '+cnt+' operations.';
     }
-    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Avto'; } }
+    function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Auto'; } }
     PAIRS.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]+' ↔ '+p[1]; b.onclick=function(){ ia.value=p[0]; ib.value=p[1]; reset(); }; w.querySelector('.a17-q').appendChild(b); });
     w.querySelector('.a17-st').addEventListener('click',function(){ stop(); step(); });
     w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pause'; timer=setInterval(step,420); });
@@ -1067,7 +1067,7 @@ print(L[-1][-1])
 A = input()
 B = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"maktab\nmaktab","out":"0"},{"in":"\nsalom","out":"5","nom":"bo‘sh satr"},{"in":"sabzi\nsabzavot","out":"4"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"maktab\nmaktab","out":"0"},{"in":"\nsalom","out":"5","nom":"an empty string"},{"in":"sabzi\nsabzavot","out":"4"}]</script>
   <script type="text/plain" class="yechim">
 A = input()
 B = input()
@@ -1167,7 +1167,7 @@ print("Qo‘shish:", qosh)
 A = input()
 B = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nkitbo","out":"1"},{"in":"maktab\nmkatab","out":"1"},{"in":"kitob\nketop","out":"2"},{"in":"ca\nabc","out":"3","nom":"OSA cheklovi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nkitbo","out":"1"},{"in":"maktab\nmkatab","out":"1"},{"in":"kitob\nketop","out":"2"},{"in":"ca\nabc","out":"3","nom":"OSA restriction"}]</script>
   <script type="text/plain" class="yechim">
 A = input()
 B = input()
@@ -1205,7 +1205,7 @@ for i in range(1, len(A) + 1):
         D[i][j] = min(D[i-1][j] + 1, D[i][j-1] + 1, D[i-1][j-1] + (A[i] != B[j]))
 print(D[-1][-1])
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"salom\n","out":"5","nom":"bo‘sh ikkinchi so‘z"},{"in":"uy\nuy","out":"0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob\nketop","out":"2"},{"in":"talaba\ntalabalar","out":"3"},{"in":"salom\n","out":"5","nom":"empty second word"},{"in":"uy\nuy","out":"0"}]</script>
   <script type="text/plain" class="yechim">
 A = input()
 B = input()
@@ -1236,7 +1236,7 @@ lugat = dict((s, int(c)) for s, c in (j.split(":") for j in input().split()))
 gap = input().split()
 # OSA masofasi funksiyasini yozing va har bir so‘zni tuzating
     </script>
-    <script type="application/json" class="testlar">[{"in":"kitob:50 kitobxon:5 talaba:40 talabalar:30 kutubxona:20 bordi:25 bordim:10 men:60 bilan:45 do‘stim:15\nmen talbalar bilna kutubxnoa bordi xyz","out":"men talabalar bilan kutubxona bordi xyz?"},{"in":"talaba:40 talabalar:30\ntalabal","out":"talaba","nom":"eng kichik masofa"},{"in":"bor:5 bir:5\nbur","out":"bir","nom":"tenglikda alifbo"},{"in":"kitob:1\nkitob ktiob kitobchalar","out":"kitob kitob kitobchalar?"}]</script>
+    <script type="application/json" class="testlar">[{"in":"kitob:50 kitobxon:5 talaba:40 talabalar:30 kutubxona:20 bordi:25 bordim:10 men:60 bilan:45 do‘stim:15\nmen talbalar bilna kutubxnoa bordi xyz","out":"men talabalar bilan kutubxona bordi xyz?"},{"in":"talaba:40 talabalar:30\ntalabal","out":"talaba","nom":"smallest distance"},{"in":"bor:5 bir:5\nbur","out":"bir","nom":"alphabetical order on ties"},{"in":"kitob:1\nkitob ktiob kitobchalar","out":"kitob kitob kitobchalar?"}]</script>
     <script type="text/plain" class="yechim">
 lugat = dict((s, int(c)) for s, c in (j.split(":") for j in input().split()))
 gap = input().split()
@@ -1268,7 +1268,7 @@ print(" ".join(natija))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which two properties must a problem have for dynamic programming to apply?","o":["Optimal substructure and overlapping subproblems","Sorted data and recursion","A graph and a tree","Linear time and O(1) memory"],"a":0,"e":"Bellman tamoyili."},
+  [{"q":"Which two properties must a problem have for dynamic programming to apply?","o":["Optimal substructure and overlapping subproblems","Sorted data and recursion","A graph and a tree","Linear time and O(1) memory"],"a":0,"e":"Bellman’s principle."},
    {"q":"The Levenshtein distance “kitob” → “ketop”:","o":["2","1","3","5"],"a":0,"e":"i → e and b → p: two substitutions."},
    {"q":"In the Levenshtein table, which operation does coming from the cell “above” (D[i−1][j] + 1) mean for D[i][j]?","o":["Deleting a letter of A","Inserting a letter of B","Substitution","Match"],"a":0,"e":"One letter of A is “thrown away”."},
    {"q":"The Levenshtein and OSA distances for “kitob” and “kitbo”:","o":["2 and 1","1 and 1","2 and 2","1 and 2"],"a":0,"e":"Swapping adjacent letters is one operation in OSA."},
@@ -1526,7 +1526,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

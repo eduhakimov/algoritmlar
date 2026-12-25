@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "alg", "title": "Hashing. Creating a hash table for fast word lookup", "lead": "When you type a new username on Instagram, the answer “this name is taken” comes instantly; a spell checker underlines a misspelled word in red before you even finish. Behind both is a <b>hash table</b>. In this lab you will build hash functions yourself, measure their quality with a <b>histogram</b>, and construct your own hash table for Uzbek words — with insertion, search, deletion and automatic resizing.", "duration": "2 academic hours (80 minutes)", "goals": ["calculate a polynomial hash function for a given p and m", "assess the quality of a hash function by bucket load and number of collisions", "place words into a hash table using chaining and linear probing", "write your own hash table with insert, search and delete operations", "quickly find duplicate words and keywords using hash tables (set, dict)", "enlarge a table and rehash it when the load factor grows"], "plan": ["Xeshlash", "Creating a hash table for fast word lookup"], "file": "14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A14", "kind": "laboratoriya", "num": 14, "prog": "alg", "title": "Hashing. Creating a hash table for fast word lookup", "lead": "When you type a new username on Instagram, the answer “this name is taken” comes instantly; a spell checker underlines a misspelled word in red before you even finish. Behind both is a <b>hash table</b>. In this lab you will build hash functions yourself, measure their quality with a <b>histogram</b>, and construct your own hash table for Uzbek words — with insertion, search, deletion and automatic resizing.", "duration": "2 academic hours (80 minutes)", "goals": ["calculate a polynomial hash function for a given p and m", "assess the quality of a hash function by bucket load and number of collisions", "place words into a hash table using chaining and linear probing", "write your own hash table with insert, search and delete operations", "quickly find duplicate words and keywords using hash tables (set, dict)", "enlarge a table and rehash it when the load factor grows"], "plan": ["Hashing", "Creating a hash table for fast word lookup"], "file": "14_Xeshlash_Sozlarni_tezkor_izlash_uchun_xesh_jadval_yaratish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>Theory of Algorithms</span></a>
@@ -659,11 +659,11 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Xesh-funksiya","d":"A function turning a key into an integer in the range 0 … m−1. It must be deterministic, fast and uniform."},
-   {"t":"Polinomial xesh","d":"<code>h = (h·p + ord(c)) mod m</code> — for each letter. p is the base (31, 37, 131 …), m the table size."},
-   {"t":"Savatcha yuklamasi","d":"The number of keys landing in one bucket. Ideally about n/m in each."},
-   {"t":"Number of collisions","d":"The number of keys landing in an occupied bucket: <code>n − (bo‘sh bo‘lmagan savatchalar soni)</code>."},
-   {"t":"Zanjirlash","d":"Each bucket is a list; keys with the same hash are added to it."},
+   {"t":"Hash function","d":"A function turning a key into an integer in the range 0 … m−1. It must be deterministic, fast and uniform."},
+   {"t":"Polynomial hash","d":"<code>h = (h·p + ord(c)) mod m</code> — for each letter. p is the base (31, 37, 131 …), m the table size."},
+   {"t":"Bucket load","d":"The number of keys landing in one bucket. Ideally about n/m in each."},
+   {"t":"Number of collisions","d":"Number of keys that landed in an occupied bucket: <code>n − (number of non-empty buckets)</code>."},
+   {"t":"Chaining","d":"Each bucket is a list; keys with the same hash are added to it."},
    {"t":"Linear probing","d":"A kind of open addressing: if a slot is taken, check <code>(h + 1) mod m</code>, <code>(h + 2) mod m</code> …"},
    {"t":"Load factor α","d":"<code>α = n / m</code>. If it exceeds a threshold (e.g. 0.75), the table is enlarged."},
    {"t":"Rehashing","d":"Placing all keys again by the new m when the table size changes."}
@@ -722,7 +722,7 @@ code{color:var(--accent)}
     <li><div class="st-title">Letter codes</div><p><code>ord("n") = 110</code>, <code>ord("o") = 111</code>.</p></li>
     <li><div class="st-title">1st letter “n”</div><p><code>h = (0·31 + 110) mod 13 = 110 mod 13 = 6</code> (13·8 = 104).</p></li>
     <li><div class="st-title">2nd letter “o”</div><p><code>h = (6·31 + 111) mod 13 = 297 mod 13 = 11</code> (13·22 = 286).</p></li>
-    <li><div class="st-title">3rd letter “n”</div><p><code>h = (11·31 + 110) mod 13 = 451 mod 13 = 9</code> (13·34 = 442). <b>The answer is h (("non") = 9.</b></p></li>
+    <li><div class="st-title">3rd letter “n”</div><p><code>h = (11·31 + 110) mod 13 = 451 mod 13 = 9</code> (13·34 = 442). <b>Answer: h("non") = 9.</b></p></li>
     <li><div class="st-title">Check</div><p>Run the code below and compare every step. Why do we take <code>mod</code> at each step? Otherwise the number grows enormously for long words, while the result is the same anyway (a property of modular arithmetic).</p></li>
   </ol>
   <div class="w-py" id="py-1" data-trace data-title="Polynomial hash: step by step">
@@ -756,8 +756,8 @@ print("h(tus) =", polinom("tus"))
     </style>
     <p class="a14-h">▶ HASH HISTOGRAM · 60 WORDS, m BUCKETS</p>
     <div class="a14-ctl">
-      <label>Hash: <select class="a14-f"><option value="len">length</option><option value="first">first letter</option><option value="sum">sum of codes</option><option value="poly" selected>polinomial</option></select></label>
-      <label>p is <input type="number" class="a14-p" value="31" min="1" max="1000"></label>
+      <label>Hash: <select class="a14-f"><option value="len">length</option><option value="first">first letter</option><option value="sum">sum of codes</option><option value="poly" selected>polynomial</option></select></label>
+      <label>p = <input type="number" class="a14-p" value="31" min="1" max="1000"></label>
       <label>m = <input type="range" class="a14-m" min="5" max="61" value="13" aria-label="m"> <b class="a14-mv">13</b></label>
     </div>
     <canvas width="720" height="200"></canvas>
@@ -795,7 +795,7 @@ print("h(tus) =", polinom("tus"))
       q('.a14-b').textContent='The blue dashed line is the ideal (uniform) load n/m = '+(W.length/M).toFixed(1)+'. Click a column to see its words.';
     }
     cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*M);if(i<0||i>=M)return;
-      q('.a14-b').textContent=i+'-savatcha ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'empty');});
+      q('.a14-b').textContent=i+'-bucket ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'empty');});
     ['.a14-f','.a14-p','.a14-m'].forEach(function(s){q(s).addEventListener('input',upd);q(s).addEventListener('change',upd);});
     upd();
   })();
@@ -804,8 +804,8 @@ print("h(tus) =", polinom("tus"))
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Anagrammalar","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Natija?","o":["True","False","Error","Related"],"a":0},"result":"<code>True</code>","why":"The sum does not depend on letter order — anagrams always collide.","more":"In a polynomial hash this happens rarely."},
-   {"t":"Upper and lower case","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code> (almost always)","why":"“K” (75) and “k” (107) are different codes. The hash differs and the word is “not found”.","more":"Normalise the key before hashing: <code>lower()</code>."},
+  [{"t":"Anagrams","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Result?","o":["True","False","Error","Related"],"a":0},"result":"<code>True</code>","why":"The sum does not depend on letter order — anagrams always collide.","more":"In a polynomial hash this happens rarely."},
+   {"t":"Upper and lower case","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Result?","o":["True","False"],"a":1},"result":"<code>False</code> (almost always)","why":"“K” (75) and “k” (107) are different codes. The hash differs and the word is “not found”.","more":"Normalise the key before hashing: <code>lower()</code>."},
    {"t":"Detecting duplicates with a set","task":"<pre class=\"code\">matn = \"bola bola bola\".split()\nprint(len(matn), len(set(matn)))</pre>","predict":{"q":"What will be output?","o":["3 3","3 1","1 1","1 3"],"a":1},"result":"<code>3 1</code>","why":"A set is a hash table of keys only: the same word falls into the same bucket and is stored once.","more":"The number of unique words in a text is a simple measure of vocabulary richness."}]
   </script></div>
 
@@ -991,7 +991,7 @@ for s in sozlar:
   <script type="text/plain" class="kod">
 sozlar = [s.strip(".,!?").lower() for s in input().split()]
   </script>
-  <script type="application/json" class="testlar">[{"in":"Bola maktabga bordi. Maktabga kech qoldi, bola xafa.","out":"maktabga","nom":"maktabga bola dan oldin takrorlanadi"},{"in":"Men kitob o‘qidim","out":"Takror yo‘q"},{"in":"Til, til, til!","out":"til"}]</script>
+  <script type="application/json" class="testlar">[{"in":"Bola maktabga bordi. Maktabga kech qoldi, bola xafa.","out":"maktabga","nom":"maktabga repeats before bola"},{"in":"Men kitob o‘qidim","out":"Takror yo‘q"},{"in":"Til, til, til!","out":"til"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = [s.strip(".,!?").lower() for s in input().split()]
 korilgan = set()
@@ -1152,7 +1152,7 @@ print(f"n={n} m={m} kengayishlar={kengayish} eng_uzun={max(len(b) for b in t)}")
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
   [{"q":"12 words were placed into 13 buckets, 4 buckets stayed empty. Number of collisions?","o":["3","4","9","1"],"a":0,"e":"Occupied buckets 13 − 4 = 9; collisions 12 − 9 = 3."},
-   {"q":"Which hash function always puts “ilm” and “mil” into the same bucket?","o":["Sum of codes","Polinomial (p = 31)","Hech biri","Only polynomial with m = 31"],"a":0,"e":"The sum ignores the order of letters."},
+   {"q":"Which hash function always puts “ilm” and “mil” into the same bucket?","o":["Sum of codes","Polinomial (p = 31)","None of them","Only polynomial with m = 31"],"a":0,"e":"The sum ignores the order of letters."},
    {"q":"Why is <code>[[]] * m</code> wrong for a hash table?","o":["All buckets refer to one list object","Python raises an error","There will be m+1 buckets","The lists become immutable"],"a":0,"e":"Multiplication does not copy the inner list — m references to one object."},
    {"q":"What must be done when the table is enlarged (m doubles)?","o":["Rehash all keys using the new m","Only put new keys into the new slots","Keep the old table without deleting it","Keep the hash function and the indexes unchanged"],"a":0,"e":"h(k) = … mod m — if m changes, the indexes change too."},
    {"q":"Which structure best suits finding a repeated word in a text quickly?","o":["set","list","tuple","str"],"a":0,"e":"Checking “seen already?” in a set is O(1) on average."}]
@@ -1408,7 +1408,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

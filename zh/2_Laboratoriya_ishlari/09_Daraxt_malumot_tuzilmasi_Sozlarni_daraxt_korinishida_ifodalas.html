@@ -661,7 +661,7 @@ code{color:var(--accent)}
   [
    {"t":"树（tree）","d":"无环的连通层次结构：只有一个根，其他每个结点恰有一个父结点。"},
    {"t":"根、父结点、子结点","d":"根（root）是没有父结点的结点。父结点（parent）在上一层，子结点（child）在下一层。"},
-   {"t":"Barg (leaf)","d":"没有子结点的结点。在词类树中：“名词”“形容词”“连词”……"},
+   {"t":"叶子（leaf）","d":"没有子结点的结点。在词类树中：“名词”“形容词”“连词”……"},
    {"t":"深度与高度","d":"结点深度是从根到它的边数。树高是最深叶结点的深度。"},
    {"t":"遍历（traversal）","d":"按一定顺序访问所有结点：先序、后序、中序、层序（BFS）。"},
    {"t":"二叉搜索树（BST）","d":"每个结点左子树中的键小于它，右子树的大于它。中序遍历得到有序序列。"},
@@ -854,7 +854,7 @@ print(" ".join(sorted(barglar)))
 n = int(input())
 bolalar = {}
   </script>
-  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"ildiz birinchi qatorda emas"}]</script>
+  <script type="application/json" class="testlar">[{"in":"5\ngap ega\ngap kesim\nkesim to‘ldiruvchi\nkesim fe’l\nto‘ldiruvchi kitobni","out":"3"},{"in":"1\na b","out":"1"},{"in":"7\nso‘z mustaqil\nso‘z yordamchi\nmustaqil ot\nmustaqil fe’l\nmustaqil sifat\nyordamchi bog‘lovchi\nyordamchi ko‘makchi","out":"2"},{"in":"4\nd c\nc b\nb a\nd e","out":"3","nom":"根不在第一行"}]</script>
   <script type="text/plain" class="yechim">
 n = int(input())
 bolalar = {}
@@ -935,7 +935,7 @@ chiqar(ildiz, 0)
         var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → 向左':' → 向右');}).join(', ')+'.'; return;} n=n[d]; } }
     function find(word){ word=word.trim().toLowerCase(); path=[]; found=null; var n=root, c=0;
       while(n){ path.push(n); c++; if(word===n.k){found=n;break;} n=word<n.k?n.l:n.r; }
-      msg=found?'🔍 «'+word+'» topildi: '+c+' 次比较。':'🔍 «'+word+'”未找到： '+c+' 次比较后到达空位。'; }
+      msg=found?'🔍 «'+word+'”已找到： '+c+' 次比较。':'🔍 «'+word+'”未找到： '+c+' 次比较后到达空位。'; }
     function inorder(n,a){ if(n){inorder(n.l,a);a.push(n.k);inorder(n.r,a);} return a; }
     function h(n){ return n?1+Math.max(h(n.l),h(n.r)):0; }
     function draw(){ var ge=w.querySelector('.a09-e'), gn=w.querySelector('.a09-n'); ge.innerHTML=''; gn.innerHTML='';
@@ -1109,9 +1109,9 @@ chiz(daraxt)
 
   <h3>测试</h3>
   <div class="w-trials" data-title="BST 与 trie 预测题"><script type="application/json">
-  [{"t":"BST ildizi","task":"<p>依次插入空 BST：<code>non, anor, uzum, gul</code>。</p>","predict":{"q":"“gul”会落在哪里？","o":["non 的左子结点","anor 的右子结点","uzum 的左子结点","成为根"],"a":1},"result":"<b>anor</b> 的右子结点","why":"gul &lt; non → 向左（anor）；gul &gt; anor → 放到 anor 右侧。","more":"请在可视化工具中检验。"},
+  [{"t":"BST 的根","task":"<p>依次插入空 BST：<code>non, anor, uzum, gul</code>。</p>","predict":{"q":"“gul”会落在哪里？","o":["non 的左子结点","anor 的右子结点","uzum 的左子结点","成为根"],"a":1},"result":"<b>anor</b> 的右子结点","why":"gul &lt; non → 向左（anor）；gul &gt; anor → 放到 anor 右侧。","more":"请在可视化工具中检验。"},
    {"t":"链状树","task":"<p>按字母顺序向 BST 插入 7 个单词：<code>a, b, c, d, e, f, g</code>。</p>","predict":{"q":"树会有几层？","o":["3","4","7","1"],"a":2},"result":"<b>7</b> 层——每个结点只有右子结点","why":"每个新单词都大于之前的——总是向右。树退化成链表，查找变为 O(n)。","more":"平衡树（AVL、红黑树）能自动解决这一问题；按打乱顺序插入 3 层就够了。"},
-   {"t":"Trie tugunlari","task":"<p>向空 trie 插入单词 <code>non, nok, nom</code>。</p>","predict":{"q":"除根以外有多少个结点？","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"“n”和“o”为三个单词共用（2 个结点），之后每个单词的末字母各自独立（3 个结点）。","more":"9 个字母节省了 4 个。请在 trie 小工具中验证。"}]
+   {"t":"Trie 节点","task":"<p>向空 trie 插入单词 <code>non, nok, nom</code>。</p>","predict":{"q":"除根以外有多少个结点？","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"“n”和“o”为三个单词共用（2 个结点），之后每个单词的末字母各自独立（3 个结点）。","more":"9 个字母节省了 4 个。请在 trie 小工具中验证。"}]
   </script></div>
 
   <h3>自主任务（4–7）</h3>
@@ -1125,7 +1125,7 @@ class Tugun:
 
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"zanjir"},{"in":"non non non","out":"non\n1","nom":"takrorlar"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
+  <script type="application/json" class="testlar">[{"in":"maktab daftar ruchka kitob olma anor","out":"anor daftar kitob maktab olma ruchka\n3"},{"in":"a b c d","out":"a b c d\n4","nom":"链状"},{"in":"non non non","out":"non\n1","nom":"重复项"},{"in":"d b f a c e g","out":"a b c d e f g\n3"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, soz):
@@ -1232,7 +1232,7 @@ print(0 if t is None else sana(t))
   <script type="text/plain" class="kod">
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"bir so‘z boshqasining prefiksi"},{"in":"salom","out":"salom"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitoblar kitobim kitobxon","out":"kitob"},{"in":"maktab maqola","out":"ma"},{"in":"olma nok","out":"-"},{"in":"kitob kitoblar","out":"kitob","nom":"一个单词是另一个单词的前缀"},{"in":"salom","out":"salom"}]</script>
   <script type="text/plain" class="yechim">
 sozlar = input().split()
 trie = {}
@@ -1621,7 +1621,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

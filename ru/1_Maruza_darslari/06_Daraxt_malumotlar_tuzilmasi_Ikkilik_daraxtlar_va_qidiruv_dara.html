@@ -662,7 +662,7 @@ code{color:var(--accent)}
   [
    {"t":"Дерево (tree)","d":"Иерархическая структура из узлов и соединяющих их рёбер, не образующая циклов. У неё один корень."},
    {"t":"Корень (root)","d":"Единственный самый верхний узел дерева, не имеющий родителя."},
-   {"t":"Barg (leaf)","d":"Узел без потомков — «конечные» узлы дерева."},
+   {"t":"Лист (leaf)","d":"Узел без потомков — «конечные» узлы дерева."},
    {"t":"Родитель и потомок (parent, child)","d":"Из двух узлов, соединённых ребром, верхний — родитель, нижний — потомок. Дети одного родителя — братья (siblings)."},
    {"t":"Глубина (depth)","d":"Число рёбер от корня до данного узла. Глубина корня равна 0."},
    {"t":"Высота (height)","d":"Число рёбер от узла до самого дальнего листа. Высота дерева — высота корня."},
@@ -715,9 +715,9 @@ code{color:var(--accent)}
     </svg>
     <div class="m06-info">
       <div><b>УЗЕЛ</b><span class="m06-i1">— нажмите на узел —</span></div>
-      <div><b>OTASI</b><span class="m06-i2">—</span></div>
-      <div><b>BOLALARI</b><span class="m06-i3">—</span></div>
-      <div><b>CHUQURLIK</b><span class="m06-i4">—</span></div>
+      <div><b>РОДИТЕЛЬ</b><span class="m06-i2">—</span></div>
+      <div><b>ДЕТИ</b><span class="m06-i3">—</span></div>
+      <div><b>ГЛУБИНА</b><span class="m06-i4">—</span></div>
       <div><b>ВЫСОТА</b><span class="m06-i5">—</span></div>
       <div><b>ТИП</b><span class="m06-i6">—</span></div>
     </div>
@@ -825,7 +825,7 @@ print("Balandlik:", balandlik(soz))
   <div class="table-wrap"><div class="cap">Таблица 6.2. Способы обхода двоичного дерева</div>
   <table><thead><tr><th>Метод</th><th>Порядок выполнения</th><th>Когда нужно?</th></tr></thead><tbody>
     <tr><td>Прямой (preorder)</td><td>A → L → R</td><td>копирование дерева, вывод иерархии (оглавление)</td></tr>
-    <tr><td>Simmetrik (inorder)</td><td>L → A → R</td><td>получить ключи из ДДП в <b>отсортированном</b> порядке</td></tr>
+    <tr><td>Симметричный (inorder)</td><td>L → A → R</td><td>получить ключи из ДДП в <b>отсортированном</b> порядке</td></tr>
     <tr><td>Обратный (postorder)</td><td>L → R → A</td><td>удаление дерева, вычисление выражения (сначала операнды, потом операция)</td></tr>
     <tr><td>По уровням (level-order)</td><td>по уровням, слева направо</td><td>поиск ближайших к корню; выполняется с помощью <b>очереди</b> (лекция 5!)</td></tr>
   </tbody></table></div>
@@ -988,20 +988,20 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
       if(op==='lvl'){ if(root){ var q=[root]; while(q.length){ var x=q.shift(); r.push(x); if(x.l) q.push(x.l); if(x.r) q.push(x.r);} } }
       else (function go(t){ if(!t) return; if(op==='pre') r.push(t); go(t.l); if(op==='in') r.push(t); go(t.r); if(op==='post') r.push(t); })(root);
       return r; }
-    var NOM={pre:'Прямой (A L R)',in:'Simmetrik (L A R)',post:'Обратный (L R A)',lvl:'По уровням (с очередью)'};
+    var NOM={pre:'Прямой (A L R)',in:'Симметричный (L A R)',post:'Обратный (L R A)',lvl:'По уровням (с очередью)'};
     w.addEventListener('click',function(e){
       var b=e.target.closest('button[data-op]'); if(!b||busy) return;
       var op=b.getAttribute('data-op'), k=(w.querySelector('.m06b-w').value||'').trim().toLowerCase().slice(0,12);
       if(op==='demo'||op==='sorted'){ root=null; var arr=op==='demo'?DEMO.slice():DEMO.slice().sort(); arr.slice(0,op==='sorted'?8:12).forEach(function(x){ ins(x); }); draw(); seq.textContent='';
-        log.textContent=op==='demo'?'12 слов добавлены вперемешку. Высота '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'8 слов добавлены в алфавитном порядке: каждое новое больше предыдущего → всегда ВПРАВО. Дерево превратилось в «цепочку»! Высота '+h(root)+' = n − 1. Теперь поиск O(n), как в списке. Решение — самобалансирующиеся деревья (АВЛ, красно-чёрные).'; return; }
+        log.textContent=op==='demo'?'12 слов добавлены вперемешку. Высота '+h(root)+' — близко к log₂(13) ≈ 3.7: дерево «ветвистое», поиск быстрый.':'8 слов добавлены в алфавитном порядке: каждое новое больше предыдущего → всегда ВПРАВО. Дерево превратилось в «цепочку»! Высота '+h(root)+' = n − 1. Теперь поиск O(n), как в списке. Решение — самобалансирующиеся деревья (АВЛ, красно-чёрные).'; return; }
       if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Дерево очищено.'; return; }
-      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='Дерево пусто.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Внимание: симметричный обход выдал слова в АЛФАВИТНОМ порядке — это следствие свойства ДДП!':'Обход завершён: '+r.length+' узл.'; }); return; }
+      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='Дерево пусто.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-й узел «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Внимание: симметричный обход выдал слова в АЛФАВИТНОМ порядке — это следствие свойства ДДП!':'Обход завершён: '+r.length+' узл.'; }); return; }
       if(!k){ log.textContent='Сначала введите слово.'; return; }
       if(op==='ins'){ if(cnt(root)>=15){ log.textContent='Ограничение экрана — 15 узлов. Сначала удалите или очистите.'; return; }
         var f=find(k); var p=f.p; w.querySelector('.m06b-c').textContent=p.length;
         anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'»: '+(k<p[p.length-1].k?'CHAP':'ВПРАВО')+' (как потомок)':'в качестве КОРНЯ')+' добавлено ('+p.length+' сравн.). Новый узел всегда становится листом.':'«'+k+'» уже есть в дереве — повторно не добавляется.'; });
       } else if(op==='find'){ var f2=find(k); w.querySelector('.m06b-c').textContent=f2.p.length;
-        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' сравн., глубина '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'» нет: '+f2.p.length+' сравн. — и мы дошли до пустого места (None).'; } });
+        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» найдено: '+f2.p.length+' сравн., глубина '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'» нет: '+f2.p.length+' сравн. — и мы дошли до пустого места (None).'; } });
       } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'» нет в дереве — удалить нельзя.'; return; }
         anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'» удалено. '+delInfo; });
       }
@@ -1013,10 +1013,10 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
 
   <div class="table-wrap"><div class="cap">Таблица 6.3. Сложность операций ДДП</div>
   <table><thead><tr><th>Операция</th><th>Сбалансированное (h ≈ log n)</th><th>Худший случай (цепь, h = n − 1)</th><th>Сравните с отсортированным списком</th></tr></thead><tbody>
-    <tr><td>Поиск</td><td>O(log n)</td><td>О ((n)</td><td>O(log n) — двоичный поиск</td></tr>
-    <tr><td>Добавление</td><td>O(log n)</td><td>О ((n)</td><td>O(n) — нужен сдвиг</td></tr>
-    <tr><td>Удаление</td><td>O(log n)</td><td>О ((n)</td><td>O(n) — нужен сдвиг</td></tr>
-    <tr><td>Вывод в отсортированном порядке</td><td>O(n) — симметричный обход</td><td>О ((n)</td><td>О ((n)</td></tr>
+    <tr><td>Поиск</td><td>O(log n)</td><td>O(n)</td><td>O(log n) — двоичный поиск</td></tr>
+    <tr><td>Добавление</td><td>O(log n)</td><td>O(n)</td><td>O(n) — нужен сдвиг</td></tr>
+    <tr><td>Удаление</td><td>O(log n)</td><td>O(n)</td><td>O(n) — нужен сдвиг</td></tr>
+    <tr><td>Вывод в отсортированном порядке</td><td>O(n) — симметричный обход</td><td>O(n)</td><td>O(n)</td></tr>
   </tbody></table></div>
 
   <p>Теперь напишем всё на Python. В коде <code>qosh</code> и <code>ochir</code> рекурсивные, а <code>izla</code> написан циклом — сравните оба стиля:</p>
@@ -1126,7 +1126,7 @@ for s in input().split():
     ildiz = qosh(ildiz, s)
 print("Topildi" if izla(ildiz, input()) else "Topilmadi")
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"yo‘q so‘z"},{"in":"olma\nolma","out":"Topildi","nom":"yagona tugun"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"Topildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"Topilmadi","nom":"слова нет"},{"in":"olma\nolma","out":"Topildi","nom":"единственный узел"},{"in":"b a c\nd","out":"Topilmadi"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1254,7 +1254,7 @@ for s in input().split():
     ildiz = qosh(ildiz, s)
 k = input()
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"ildizda"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola\nlola","out":"non → kitob → lola\nTopildi"},{"in":"non kitob tog‘ anor lola\nbehi","out":"non → kitob → anor\nTopilmadi"},{"in":"non kitob tog‘\nnon","out":"non\nTopildi","nom":"в корне"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1307,7 +1307,7 @@ ildiz = None
 for s in input().split():
     ildiz = qosh(ildiz, s)
   </script>
-  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"zanjir"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"bitta tugun"}]</script>
+  <script type="application/json" class="testlar">[{"in":"non kitob tog‘ anor lola uzum","out":"Balandlik: 2\nBarglar: 3"},{"in":"a b c d","out":"Balandlik: 3\nBarglar: 1","nom":"цепочка"},{"in":"olma","out":"Balandlik: 0\nBarglar: 1","nom":"один узел"}]</script>
   <script type="text/plain" class="yechim">
 class Tugun:
     def __init__(self, k):
@@ -1344,14 +1344,14 @@ print("Barglar:", barglar(ildiz))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 6"><script type="application/json">
-  [{"q":"Как называется единственный узел дерева без родителя?","o":["Корень","Barg","Внутренний узел","Поддерево"],"a":0,"e":"Корень (root)."},
+  [{"q":"Как называется единственный узел дерева без родителя?","o":["Корень","Лист","Внутренний узел","Поддерево"],"a":0,"e":"Корень (root)."},
    {"q":"Сколько рёбер в дереве из 15 узлов?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
-   {"q":"Сколько потомков максимум может быть у узла двоичного дерева?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Левый и правый — не более двух."},
-   {"q":"Какой обход нужен, чтобы получить ключи ДДП в отсортированном порядке?","o":["Simmetrik (inorder)","Прямой (preorder)","Обратный (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: сначала меньшие, потом узел, затем большие."},
+   {"q":"Сколько потомков максимум может быть у узла двоичного дерева?","o":["2","1","3","Не ограничен"],"a":0,"e":"Левый и правый — не более двух."},
+   {"q":"Какой обход нужен, чтобы получить ключи ДДП в отсортированном порядке?","o":["Симметричный (inorder)","Прямой (preorder)","Обратный (postorder)","По уровням"],"a":0,"e":"L → A → R: сначала меньшие, потом узел, затем большие."},
    {"q":"Что даёт обратный (postorder) обход дерева выражения?","o":["Обратную польскую запись (2 3 + 4 *)","Обычную запись ((2 + 3) * 4)","Только числа","Только операции"],"a":0,"e":"Сначала операнды, потом операция — постфиксная запись."},
    {"q":"В пустое ДДП добавили «m», «c», «x», «a». Чей потомок «a»?","o":["левый потомок «c»","левый потомок «m»","левый потомок «x»","правый потомок «c»"],"a":0,"e":"a &lt; m → влево (c); a &lt; c → влево — пусто."},
    {"q":"Что обычно ставят на место узла с двумя потомками при его удалении из ДДП?","o":["Наименьший ключ правого поддерева","Корень","Всегда левый потомок","Самый глубокий лист"],"a":0,"e":"Симметричный преемник — минимум правого поддерева (или максимум левого)."},
-   {"q":"Если добавить в ДДП подряд 1000 отсортированных слов, какой будет высота?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
+   {"q":"Если добавить в ДДП подряд 1000 отсортированных слов, какой будет высота?","o":["999","≈ 10","500","1"],"a":0,"e":"Цепочка: h = n − 1."},
    {"q":"Какова сложность поиска в сбалансированном ДДП?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Высота ≈ log₂n, на каждом уровне одно сравнение."},
    {"q":"В полном двоичном дереве в массиве под каким индексом левый потомок узла с индексом 3?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
   </script></div>
@@ -1614,7 +1614,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};

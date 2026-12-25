@@ -702,10 +702,10 @@ code{color:var(--accent)}
   <p>第 11 讲中的冒泡、选择和插入排序通过“相邻元素”来比较各对元素，最坏情况要做 <b>O(n²)</b> 次比较。第 12 讲的高效算法基于<b>分而治之</b>（divide and conquer）原则：把问题分成大小相等的部分，递归求解每一部分。划分层数为 log₂n，每层总工作量为 O(n) → <b>O(n log n)</b>。</p>
   <div class="table-wrap"><div class="cap">表 16.1 排序算法小结</div>
   <table><thead><tr><th>算法</th><th>最好</th><th>中等</th><th>最坏</th><th>额外内存</th><th>是否稳定？</th></tr></thead><tbody>
-    <tr><td>插入排序（insertion）</td><td>在 （n）</td><td>O(n²)</td><td>O(n²)</td><td>在 （） 1）</td><td>ha</td></tr>
-    <tr><td>归并排序（merge sort）</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>在 （n）</td><td>ha</td></tr>
+    <tr><td>插入排序（insertion）</td><td>O(n)</td><td>O(n²)</td><td>O(n²)</td><td>O(1)</td><td>ha</td></tr>
+    <tr><td>归并排序（merge sort）</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>ha</td></tr>
     <tr><td>快速排序（quick sort）</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n²)</td><td>O(log n)（栈）</td><td>否</td></tr>
-    <tr><td>Timsort（Python sorted）</td><td>在 （n）</td><td>O(n log n)</td><td>O(n log n)</td><td>在 （n）</td><td>ha</td></tr>
+    <tr><td>Timsort（Python sorted）</td><td>O(n)</td><td>O(n log n)</td><td>O(n log n)</td><td>O(n)</td><td>ha</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">psevdokod</span><span class="tk">FUNKSIYA</span> MergeSort(A):                    <span class="tk">FUNKSIYA</span> QuickSort(A, lo, hi):
   <span class="tk">AGAR</span> |A| ≤ 1: <span class="tk">QAYTAR</span> A                     <span class="tk">AGAR</span> lo &lt; hi:
@@ -715,9 +715,9 @@ code{color:var(--accent)}
   <span class="tk">QAYTAR</span> Merge(L, R)</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"归并排序即使在有序列表上也是 O(n log n)。","a":true,"e":"无论数据顺序如何，它总是对半分再归并。"},
-   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"若基准每次都是最小或最大（如有序列表 + 取末元素），则为 O(n²)。"},
+   {"s":"快速排序永远不会退化到 O(n²)。","a":false,"e":"若基准每次都是最小或最大（如有序列表 + 取末元素），则为 O(n²)。"},
    {"s":"Python 的 sorted() 函数是稳定的。","a":true,"e":"Timsort 是稳定的——因此可以做多级排序。"},
-   {"s":"用 O(n²) 算法排序 1 000 000 个单词约需 10¹² 次比较。","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
+   {"s":"用 O(n²) 算法排序 1 000 000 个单词约需 10¹² 次比较。","a":true,"e":"n² = 10¹²，而 n log₂n ≈ 2·10⁷——少 50 000 倍。"}]
   </script></div>
 </section>
 
@@ -845,8 +845,8 @@ print(sozlar, "| taqqoslashlar:", taqqos)
     </style>
     <h4 style="margin-top:0">👾 SORT RACE</h4>
     <div class="a16-ctl">
-      <label>n = 时间 <select class="a16-n"><option>16</option><option selected>32</option><option>64</option></select></label>
-      <label>数据： <select class="a16-k"><option value="r">随机</option><option value="s">tartiblangan</option><option value="v">反向</option><option value="d">大量重复</option></select></label>
+      <label>n = <select class="a16-n"><option>16</option><option selected>32</option><option>64</option></select></label>
+      <label>数据： <select class="a16-k"><option value="r">随机</option><option value="s">已排序</option><option value="v">反向</option><option value="d">大量重复</option></select></label>
       <button class="btn sm primary a16-go" type="button">▶ START</button>
       <button class="btn sm a16-new" type="button">🎲 新列表</button>
     </div>
@@ -911,8 +911,8 @@ print(sozlar, "| taqqoslashlar:", taqqos)
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
   [{"t":"有序列表上的快速排序","task":"<p>对 8 个已有序的单词使用 Lomuto 快速排序（末元素为基准）。</p>","predict":{"q":"比较次数是多少？","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"每次基准都是最大元素——划分只“分出”1 个元素。即 n(n−1)/2——O(n²)。","more":"解决办法：随机选基准或“三数取中”。"},
-   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"结果是什么？","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","错误"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() 是稳定的：键相等（1 和 1）的元素保持原顺序。"},
-   {"t":"Merge xotirasi","task":"<p>正在用归并排序对 1 000 000 个单词的列表排序。</p>","predict":{"q":"大约需要多少额外内存？","o":["再增加约 1 000 000 个元素","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"归并时要为结果创建新列表。而快速排序原地工作——只需 O(log n) 的递归栈。"}]
+   {"t":"稳定性","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"结果是什么？","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","错误"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() 是稳定的：键相等（1 和 1）的元素保持原顺序。"},
+   {"t":"归并的内存","task":"<p>正在用归并排序对 1 000 000 个单词的列表排序。</p>","predict":{"q":"大约需要多少额外内存？","o":["再增加约 1 000 000 个元素","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"归并时要为结果创建新列表。而快速排序原地工作——只需 O(log n) 的递归栈。"}]
   </script></div>
 </section>
 
@@ -1030,7 +1030,7 @@ print("k-tomonlama birlashtirish:", list(heapq.merge(*bolaklar)))
 A = input().split()
 B = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"anor kitob talaba\nbola daftar kitob qalam","out":"anor bola daftar kitob kitob qalam talaba"},{"in":"a b c\nd e","out":"a b c d e","nom":"biri tugaydi"},{"in":"uy\nanor bola","out":"anor bola uy"}]</script>
+  <script type="application/json" class="testlar">[{"in":"anor kitob talaba\nbola daftar kitob qalam","out":"anor bola daftar kitob kitob qalam talaba"},{"in":"a b c\nd e","out":"a b c d e","nom":"其中一个先用完"},{"in":"uy\nanor bola","out":"anor bola uy"}]</script>
   <script type="text/plain" class="yechim">
 A = input().split()
 B = input().split()
@@ -1052,7 +1052,7 @@ def merge_sort(A):
 
 print(*merge_sort(input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"til ona bola anor uy dars ish","out":"anor bola dars ish ona til uy"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob"},{"in":"z y x w v u t","out":"t u v w x y z","nom":"teskari"}]</script>
+  <script type="application/json" class="testlar">[{"in":"til ona bola anor uy dars ish","out":"anor bola dars ish ona til uy"},{"in":"b a","out":"a b"},{"in":"kitob","out":"kitob"},{"in":"z y x w v u t","out":"t u v w x y z","nom":"逆序"}]</script>
   <script type="text/plain" class="yechim">
 def merge_sort(A):
     if len(A) <= 1:
@@ -1074,7 +1074,7 @@ print(*merge_sort(input().split()))
   <script type="text/plain" class="kod">
 A = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"qalam anor uy kitob dars","out":"anor dars kitob qalam uy\nTaqqoslashlar: 6"},{"in":"a b c d e","out":"a b c d e\nTaqqoslashlar: 10","nom":"tartiblangan — eng yomon holat"},{"in":"uy","out":"uy\nTaqqoslashlar: 0"}]</script>
+  <script type="application/json" class="testlar">[{"in":"qalam anor uy kitob dars","out":"anor dars kitob qalam uy\nTaqqoslashlar: 6"},{"in":"a b c d e","out":"a b c d e\nTaqqoslashlar: 10","nom":"已排序——最坏情况"},{"in":"uy","out":"uy\nTaqqoslashlar: 0"}]</script>
   <script type="text/plain" class="yechim">
 A = input().split()
 k = 0
@@ -1110,7 +1110,7 @@ print(*sorted(set(sozlar), key=lambda s: (len(s), s)))
   <script type="text/plain" class="kod">
 matn = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"kitob bilim kitob talaba bilim kitob dars","out":"kitob: 3\nbilim: 2\ndars: 1"},{"in":"b a b a c","out":"a: 2\nb: 2\nc: 1","nom":"tenglikda alifbo"},{"in":"salom","out":"salom: 1"}]</script>
+  <script type="application/json" class="testlar">[{"in":"kitob bilim kitob talaba bilim kitob dars","out":"kitob: 3\nbilim: 2\ndars: 1"},{"in":"b a b a c","out":"a: 2\nb: 2\nc: 1","nom":"相等时按字母顺序"},{"in":"salom","out":"salom: 1"}]</script>
   <script type="text/plain" class="yechim">
 from collections import Counter
 c = Counter(input().split())
@@ -1124,7 +1124,7 @@ ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
 sozlar = input().split()
   </script>
-  <script type="application/json" class="testlar">[{"in":"choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq","out":"bodom gul olma sut yong‘oq Zira o‘rik g‘isht shakar choy"},{"in":"Shahlo Sardor Sevara Chinor","out":"Sardor Sevara Shahlo Chinor"},{"in":"bog‘ bor bola","out":"bola bor bog‘","nom":"g‘ r dan keyin"}]</script>
+  <script type="application/json" class="testlar">[{"in":"choy shakar o‘rik olma g‘isht gul sut bodom Zira yong‘oq","out":"bodom gul olma sut yong‘oq Zira o‘rik g‘isht shakar choy"},{"in":"Shahlo Sardor Sevara Chinor","out":"Sardor Sevara Shahlo Chinor"},{"in":"bog‘ bor bola","out":"bola bor bog‘","nom":"g‘ 排在 r 之后"}]</script>
   <script type="text/plain" class="yechim">
 ALIFBO = ["a", "b", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o",
           "p", "q", "r", "s", "t", "u", "v", "x", "y", "z", "o‘", "g‘", "sh", "ch"]
@@ -1144,7 +1144,7 @@ print(*sorted(input().split(), key=kalit))
   <script type="text/plain" class="kod">
 a = list(map(int, input().split()))
   </script>
-  <script type="application/json" class="testlar">[{"in":"3 1 2 5 4","out":"3"},{"in":"1 2 3 4","out":"0"},{"in":"5 4 3 2 1","out":"10"},{"in":"2 2 1","out":"2","nom":"teng elementlar"}]</script>
+  <script type="application/json" class="testlar">[{"in":"3 1 2 5 4","out":"3"},{"in":"1 2 3 4","out":"0"},{"in":"5 4 3 2 1","out":"10"},{"in":"2 2 1","out":"2","nom":"相等的元素"}]</script>
   <script type="text/plain" class="yechim">
 a = list(map(int, input().split()))
 def sanash(A):
@@ -1540,7 +1540,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
