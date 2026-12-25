@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Daraxt (tree)","d":"Иерархическая структура без циклических связей: один корень, каждый узел имеет родоначальника."},
-   {"t":"Корень, отец, ребенок","d":"Корень - это узел без отца, родитель - на один уровень выше, ребенок - на один уровень ниже."},
-   {"t":"Barg (leaf)","d":"Узел без детёнышей. от, сифат, связующий..."},
-   {"t":"Глубина и высота","d":"Глубина корня число краев от корня до корня. Высота дерева глубина самого глубокого листа."},
-   {"t":"Обход дерева (traversal)","d":"Посещение всех узлов в порядке: преордер , постордер , инордер , БФС ."},
-   {"t":"Двойное дерево поиска (BST)","d":"Ключи в левом дереве каждого узла меньше, а ключи справа больше."},
-   {"t":"Дерево префиксов (трие)","d":"Har bir qirra — bitta harf; ildizdan tugungacha yo‘l — prefiks. Umumiy boshlanishli so‘zlar umumiy shoxni bo‘lishadi."},
-   {"t":"Знак конца слова","d":"Trie tugunidagi bayroq (<code>oxir = True</code>): shu tugunda butun so‘z tugaydi («kitob» ham, «kitobxon» ham so‘z)."}
+   {"t":"Дерево (tree)","d":"Связная иерархическая структура без циклов: один корень, у каждого другого узла ровно один родитель."},
+   {"t":"Корень, родитель, потомок","d":"Корень (root) — узел без родителя. Родитель (parent) — узел на уровень выше, потомок (child) — на уровень ниже."},
+   {"t":"Barg (leaf)","d":"Узел без потомков. В дереве частей речи: «существительное», «прилагательное», «союз»…"},
+   {"t":"Глубина и высота","d":"Глубина узла — число рёбер от корня до него. Высота дерева — глубина самого глубокого листа."},
+   {"t":"Обход дерева (traversal)","d":"Обход всех узлов по порядку: прямой (preorder), обратный (postorder), симметричный (inorder), по уровням (BFS)."},
+   {"t":"Бинарное дерево поиска (BST)","d":"Ключи левого поддерева каждого узла меньше него, правого — больше. Обход inorder даёт отсортированный порядок."},
+   {"t":"Префиксное дерево (trie)","d":"Каждое ребро — одна буква; путь от корня до узла — префикс. Слова с общим началом делят общую ветвь."},
+   {"t":"Метка конца слова","d":"Флаг в узле trie (<code>oxir = True</code>): здесь заканчивается целое слово (и «kitob», и «kitobxon» — слова)."}
   ]
   </script></div>
 </section>
@@ -709,10 +709,10 @@ bolalar = {}
     <tr><td>Вывод (preorder)</td><td>—</td><td>сначала сам узел, затем каждый ребёнок</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Каждый узел на дереве (кроме корня) имеет ровно одного отца.","a":true,"e":"Таким образом, есть только один путь от корня к любой родине."},
-   {"s":"У дерева с n узлами будет n краев.","a":false,"e":"n − 1: каждый узел, за исключением корня, соединен с отцом одним краем."},
-   {"s":"Если мы перевернем двоичное дерево в обратном порядке, то ключи будут появляться в порядке возрастания.","a":true,"e":"Лево (маленькие) → узел → право (большие)."},
-   {"s":"В трие слова китоб и kino имеют префикс ki.","a":true,"e":"Уголки корня → k → i общие, затем разделяются на ветви t и n."}]
+  [{"s":"У каждого узла дерева (кроме корня) ровно один родитель.","a":true,"e":"Поэтому от корня до любого узла есть единственный путь."},
+   {"s":"В дереве из n узлов n рёбер.","a":false,"e":"n − 1: каждый узел, кроме корня, соединён с родителем одним ребром."},
+   {"s":"При обходе inorder бинарного дерева поиска ключи выходят в порядке возрастания.","a":true,"e":"Левые (меньшие) → узел → правые (большие)."},
+   {"s":"В trie слова «kitob» и «kino» делят префикс «ki».","a":true,"e":"Узлы корень → k → i общие, затем расходятся ветви t и n."}]
   </script></div>
 </section>
 
@@ -820,9 +820,9 @@ print("Balandlik:", balandlik(daraxt))
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Прогнозы по деревьям"><script type="application/json">
-  [{"t":"Высота","task":"<p>Ildiz «gap», uning bolalari «ega», «kesim»; «kesim» ning bolalari «to‘ldiruvchi», «fe’l»; «to‘ldiruvchi» ning bolasi «kitobni».</p>","predict":{"q":"Daraxt balandligi?","o":["2","3","4","6"],"a":1},"result":"<b>3</b>: словосочетание → отрывок → дополнение → книгу","why":"Высота количество краев от корня до самого глубокого барра.","more":"Tugunlar soni 6, qirralar 5 = 6 − 1."},
-   {"t":"Preorder tartibi","task":"<p>Предварительно закажите вышеупомянутое словосочетание (в детском порядке).</p>","predict":{"q":"Tartib qaysi?","o":["глагол , заполняющий книгу","глагол , заполняющий книгу","словосочетание глагола с делением","словосочетание с глаголом , заполняющим книгу"],"a":0},"result":"<code>gap ega kesim to‘ldiruvchi kitobni fe’l</code>","why":"Преордер: узел → его дети (в паутину).","more":"Это — вид DFS на дереве (лекция 7)."},
-   {"t":"Пустой лист словаря","task":"<pre class=\"code\">d = {\"a\": {\"b\": {}, \"c\": {\"d\": {}}}}\n# barglar(d) = ?</pre>","predict":{"q":"Barglar soni?","o":["1","2","3","4"],"a":1},"result":"<code>2</code> — «b» va «d»","why":"c не является листьем, а его потомком d.","more":"Проверьте эту функцию в примере 2 с этим словарём."}]
+  [{"t":"Высота","task":"<p>Корень «gap», его потомки «ega», «kesim»; потомки «kesim» — «to‘ldiruvchi», «fe’l»; потомок «to‘ldiruvchi» — «kitobni».</p>","predict":{"q":"Высота дерева?","o":["2","3","4","6"],"a":1},"result":"<b>3</b>: gap → kesim → to‘ldiruvchi → kitobni","why":"Высота — число рёбер от корня до самого глубокого листа.","more":"Узлов 6, рёбер 5 = 6 − 1."},
+   {"t":"Порядок preorder","task":"<p>Выведите дерево предложения выше в preorder (потомки в записанном порядке).</p>","predict":{"q":"Какой порядок?","o":["gap ega kesim to‘ldiruvchi kitobni fe’l","ega kitobni to‘ldiruvchi fe’l kesim gap","gap ega kesim to‘ldiruvchi fe’l kitobni","kitobni to‘ldiruvchi fe’l ega kesim gap"],"a":0},"result":"<code>gap ega kesim to‘ldiruvchi kitobni fe’l</code>","why":"Preorder: узел → его потомки (в глубину). «kitobni» под to‘ldiruvchi выходит раньше fe’l.","more":"Это DFS в применении к дереву (лекция 7)."},
+   {"t":"Пустой словарь — лист","task":"<pre class=\"code\">d = {\"a\": {\"b\": {}, \"c\": {\"d\": {}}}}\n# barglar(d) = ?</pre>","predict":{"q":"Число листьев?","o":["1","2","3","4"],"a":1},"result":"<code>2</code> — «b» и «d»","why":"«c» не лист — у него есть потомок «d».","more":"Проверьте, передав этот словарь функции из примера 2."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–3)</h3>
@@ -930,12 +930,12 @@ chiqar(ildiz, 0)
     var root=null, ns='http://www.w3.org/2000/svg', path=[], found=null, msg='';
     function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
     function ins(word){ word=word.trim().toLowerCase(); if(!word) return; var steps=[];
-      if(!root){root={k:word,l:null,r:null};msg='«'+word+'» — ildiz bo‘ldi.';path=[root];found=root;return;}
-      var n=root; while(true){ steps.push(n); if(word===n.k){msg='«'+word+'уже существует в дереве (не повторяется).';path=steps;found=n;return;}
-        var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → chapga':' → o‘ngga');}).join(', ')+'.'; return;} n=n[d]; } }
+      if(!root){root={k:word,l:null,r:null};msg='«'+word+'» стал корнем.';path=[root];found=root;return;}
+      var n=root; while(true){ steps.push(n); if(word===n.k){msg='«'+word+'» уже есть в дереве (повторно не добавляется).';path=steps;found=n;return;}
+        var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → влево':' → вправо');}).join(', ')+'.'; return;} n=n[d]; } }
     function find(word){ word=word.trim().toLowerCase(); path=[]; found=null; var n=root, c=0;
       while(n){ path.push(n); c++; if(word===n.k){found=n;break;} n=word<n.k?n.l:n.r; }
-      msg=found?'🔍 «'+word+'» topildi: '+c+' ta taqqoslash.':'🔍 «'+word+'» topilmadi: '+c+' Мы не можем сравнить их, потому что мы находимся в пустоте.'; }
+      msg=found?'🔍 «'+word+'» topildi: '+c+' сравн.':'🔍 «'+word+'» не найдено: '+c+' сравн. — и мы дошли до пустого места.'; }
     function inorder(n,a){ if(n){inorder(n.l,a);a.push(n.k);inorder(n.r,a);} return a; }
     function h(n){ return n?1+Math.max(h(n.l),h(n.r)):0; }
     function draw(){ var ge=w.querySelector('.a09-e'), gn=w.querySelector('.a09-n'); ge.innerHTML=''; gn.innerHTML='';
@@ -945,9 +945,9 @@ chiqar(ildiz, 0)
       list.forEach(function(n){ var on=path.indexOf(n)>=0, col=n===found?'#00E436':(on?'#FFEC27':'#29ADFF'), wd=Math.max(44,n.k.length*8+12);
         gn.appendChild(mk('rect',{x:n.px-wd/2,y:n.py-12,width:wd,height:24,fill:'#1D2B53',stroke:col,'stroke-width':n===found?4:2}));
         var t=mk('text',{x:n.px,y:n.py+4,'text-anchor':'middle',fill:'#FFF1E8','font-size':cnt>12?10:12,'font-family':'IBM Plex Mono, monospace'}); t.textContent=n.k; gn.appendChild(t); });
-      w.querySelector('.a09-out').innerHTML=(msg?msg+'<br>':'')+'Иноордер (по алфавиту): <b>'+(inorder(root,[]).join(' ')||'—')+'</b><br>Tugunlar: '+cnt+' · Balandlik (qavatlar): '+H+' · log₂(n+1) ≈ '+(cnt?Math.ceil(Math.log2(cnt+1)):0);
+      w.querySelector('.a09-out').innerHTML=(msg?msg+'<br>':'')+'Inorder (алфавитный порядок): <b>'+(inorder(root,[]).join(' ')||'—')+'</b><br>Узлов: '+cnt+' · Высота (уровней): '+H+' · log₂(n+1) ≈ '+(cnt?Math.ceil(Math.log2(cnt+1)):0);
     }
-    function load(arr){ root=null; arr.forEach(ins); path=[]; found=null; msg='Namuna yuklandi.'; draw(); }
+    function load(arr){ root=null; arr.forEach(ins); path=[]; found=null; msg='Пример загружен.'; draw(); }
     w.querySelector('.a09-add').addEventListener('click',function(){ var i=w.querySelector('.a09-w'); ins(i.value); i.value=''; draw(); });
     w.querySelector('.a09-w').addEventListener('keydown',function(e){ if(e.key==='Enter'){ ins(this.value); this.value=''; draw(); } });
     w.querySelector('.a09-find').addEventListener('click',function(){ find(w.querySelector('.a09-w').value); draw(); });
@@ -1019,7 +1019,7 @@ print("kitob:", bormi(ildiz, "kitob"), "| qalam:", bormi(ildiz, "qalam"))
     <p class="a09-h">▶ TRIE · АВТОДОПОЛНЕНИЕ</p>
     <textarea aria-label="Слова">kitob kitobxon kino kim kiyim maktab maqola mehr meva</textarea>
     <div class="a09-sv"><svg aria-label="Префиксное дерево"></svg></div>
-    <div class="a09-bar"><label>Префикс: <input class="a09-p" value="ki" aria-label="prefiks"></label></div>
+    <div class="a09-bar"><label>Префикс: <input class="a09-p" value="ki" aria-label="префикс"></label></div>
     <div class="a09-sug"></div>
     <div class="a09-st"></div>
   </div>
@@ -1044,9 +1044,9 @@ print("kitob:", bormi(ildiz, "kitob"), "| qalam:", bormi(ildiz, "qalam"))
         svg.appendChild(mk('rect',{x:t.px-11,y:t.py-11,width:22,height:22,fill:inP?'#FF004D':(inS?'#1D2B53':'#111428'),stroke:t.end?'#00E436':(inS?'#FFEC27':'#5F574F'),'stroke-width':t.end?3:2}));
         var tx=mk('text',{x:t.px,y:t.py+5,'text-anchor':'middle',fill:'#FFF1E8','font-size':13,'font-family':'IBM Plex Mono, monospace'}); tx.textContent=t.c||'•'; svg.appendChild(tx); });
       var sug=[]; if(ok) (function col(t,pre){ if(t.end) sug.push(pre); Object.keys(t.ch).sort().forEach(function(k){col(t.ch[k],pre+k);}); })(node,p);
-      w.querySelector('.a09-sug').innerHTML=ok?(sug.length?sug.map(function(s){return '<span>'+s+'</span>';}).join(''):'<i>so‘z yo‘q</i>'):'<i style="color:#FF77A8">«'+p+'Префикс отсутствует в дереве '+p.length+' qadamda aniqlandi.</i>';
+      w.querySelector('.a09-sug').innerHTML=ok?(sug.length?sug.map(function(s){return '<span>'+s+'</span>';}).join(''):'<i>слова нет</i>'):'<i style="color:#FF77A8">«'+p+'»: такого префикса в дереве нет — '+p.length+' шаг. определено.</i>';
       var letters=words.reduce(function(a,b){return a+b.length;},0);
-      w.querySelector('.a09-st').textContent='So‘zlar: '+words.length+' · jami harflar: '+letters+' · триевые узлы (без корней): '+(T.n-1)+' → за счет общих префиксов '+(letters-(T.n-1))+' Зелёная рамка - это конец слова.';
+      w.querySelector('.a09-st').textContent='Слов: '+words.length+' · всего букв: '+letters+' · узлов trie (без корня): '+(T.n-1)+' → за счёт общих префиксов сэкономлено букв: '+(letters-(T.n-1))+' . Зелёная рамка — конец слова.';
     }
     w.querySelector('textarea').addEventListener('input',draw); w.querySelector('.a09-p').addEventListener('input',draw); draw();
   })();
@@ -1109,9 +1109,9 @@ chiz(daraxt)
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Прогнозы по BST и trie"><script type="application/json">
-  [{"t":"BST ildizi","task":"<p>Пустые СБУ последовательно добавляются: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Куда падает gul?","o":["левый бот хлеба","правый сын ананаса","левый ребенок винограда","ildiz bo‘ladi"],"a":1},"result":"<b>анара</b> правое дитя","why":"gul &lt; non → chapga (anor); gul &gt; anor → anor ning o‘ngiga.","more":"Vizualizatorda tekshiring."},
-   {"t":"Zanjir daraxt","task":"<p>В НСТ в алфавитном порядке добавлены 7 слов: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"Сколько этажей будет иметь дерево?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> этаж только правый ребенок на каждом узле","why":"Har yangi so‘z oldingilardan katta — doim o‘ngga. Daraxt ro‘yxatga aylanadi va qidiruv O(n) bo‘ladi.","more":"Muvozanatli daraxt (AVL, qizil-qora) bu muammoni avtomatik hal qiladi; aralash tartibda kiritsak 3 qavat yetadi."},
-   {"t":"Trie tugunlari","task":"<p>В пустой триггер <code>нон, нок, название</code> \"Иисус сказал им:</p>","predict":{"q":"Сколько узлов, кроме корня?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"n и o - общие для всех трех слов (2 узла), затем последняя буква каждого слова отдельно (3 узла).","more":"4 из 9 букв были сохранены. Проверьте в виджете Trie."}]
+  [{"t":"BST ildizi","task":"<p>В пустое BST по очереди добавляют: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Куда попадёт «gul»?","o":["Левый потомок non","Правый потомок anor","Левый потомок uzum","станет корнем"],"a":1},"result":"Правый потомок <b>anor</b>","why":"gul &lt; non → влево (anor); gul &gt; anor → вправо от anor.","more":"Проверьте в визуализаторе."},
+   {"t":"Дерево-цепочка","task":"<p>В BST добавили 7 слов в алфавитном порядке: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"Сколько уровней будет в дереве?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> уровней — у каждого узла только правый потомок","why":"Каждое новое слово больше предыдущих — всегда вправо. Дерево превращается в список, и поиск становится O(n).","more":"Сбалансированное дерево (AVL, красно-чёрное) решает это автоматически; при вставке вперемешку хватает 3 уровней."},
+   {"t":"Trie tugunlari","task":"<p>В пустой trie добавили слова <code>non, nok, nom</code>.</p>","predict":{"q":"Сколько будет узлов, не считая корня?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"«n» и «o» общие для всех трёх слов (2 узла), дальше последняя буква каждого слова отдельно (3 узла).","more":"Из 9 букв сэкономлено 4. Проверьте в виджете trie."}]
   </script></div>
 
   <h3>Самостоятельные задания (4–7)</h3>
@@ -1369,11 +1369,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Сколько краев в дереве с 10 узлами?","o":["9","10","11","20"],"a":0,"e":"n − 1."},
-   {"q":"Формула для рекурсивного вычисления высоты дерева?","o":["1 + максимум высот детей","сумма детских высот","tugunlar soni − 1","barglar soni"],"a":0,"e":"Самый глубокий рог определяет высоту."},
-   {"q":"Какой алфавитной последовательности слова дают BST?","o":["Inorder","Preorder","Postorder","BFS"],"a":0,"e":"Левый (малый) → узел → правый (большой)."},
-   {"q":"От чего во многом зависит время поиска слов с префиксом ki в триаде?","o":["На длину префикса и количество результатов","На все слова в словарь","На максимальную длину слов","На количество букв в алфавите"],"a":0,"e":"Prefiks bo‘ylab tushish — |p| qadam, so‘ng faqat shu shox yig‘iladi."},
-   {"q":"Trie’da so‘z oxiri belgisi (<code>\"$\"</code>) nima uchun kerak?","o":["Выделить слова , имеющие префикс другого слова (книга / читатель)","Сортировать буквы","Для экономии памяти","Для расчета высоты дерева"],"a":0,"e":"В противном случае кнопка книга будет просто промежуточным узлом на пути к книге."}]
+  [{"q":"Сколько рёбер в дереве из 10 узлов?","o":["9","10","11","20"],"a":0,"e":"n − 1."},
+   {"q":"Формула рекурсивного вычисления высоты дерева?","o":["1 + максимум высот детей","сумма высот потомков","число узлов − 1","число листьев"],"a":0,"e":"Высоту определяет самая глубокая ветвь."},
+   {"q":"Какой обход BST со словами выводит их в алфавитном порядке?","o":["Inorder","Preorder","Postorder","BFS"],"a":0,"e":"Левые (меньшие) → узел → правые (большие)."},
+   {"q":"От чего в основном зависит время поиска в trie слов с префиксом «ki»?","o":["От длины префикса и числа результатов","От числа всех слов словаря","От длины самого длинного слова","От числа букв алфавита"],"a":0,"e":"Спуск по префиксу — |p| шагов, затем собирается только эта ветвь."},
+   {"q":"Зачем в trie нужна метка конца слова (<code>\"$\"</code>)?","o":["Чтобы различать слова, являющиеся префиксами других (kitob / kitobxon)","Чтобы сортировать буквы","Чтобы сэкономить память","Чтобы вычислять высоту дерева"],"a":0,"e":"Иначе узел «kitob» остался бы просто промежуточным на пути к «kitobxon»."}]
   </script></div>
 </section>
 
@@ -1400,7 +1400,7 @@ else:
     <li>Объясните в 3–4 предложениях, как выглядело бы решение той же задачи на обычном списке и что быстрее.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Семейная родословная (не менее 3 поколений): вычесть все внуки и высоту дерева.","Структура университета (факультет → кафедра → предмет): рекурсивно рассчитайте количество предметов в каждом факультете.","Из 30 узбекских слов BST: вычитание инордера, наименьшее и самое большое слово, высота.","Исследование орфографии на основе три: поиск отсутствующих слов в тексте.","Не менее 15 деревьев словообразований из самой Книги: подсчитайте, сколько форм есть на каждом дополнительном уровне.","Синтаксическое дерево предложения: количество слов, глубина древа и найдите самое глубокое слово.","Дерево папок компьютера (с указателем): количество всех файлов и наиболее глубоко расположенный файл.","Иерархия городов (область → район → махалля): выделите полную адресную строку данной махалли.","Подсчитайте количество слов в триаде и число слов , начинающихся с каждой буквы (словарь 50 слов).","Вычеркните слова в интервале, указанном в СКБ (например, от k до o), с помощью индотера.","Дерево футбольного турнира (плей-офф): количество матчей в каждом этапе и путь к победе.","Сравните два триа: найдите пары слов с общим префиксом."]
+  ["Родословное дерево (минимум 3 поколения): выведите всех внуков и высоту дерева.","Структура университета (факультет → кафедра → дисциплина): рекурсивно посчитайте число дисциплин на факультетах.","BST из 30 узбекских слов: вывод inorder, наименьшее и наибольшее слово, высота.","Проверка орфографии на trie: найдите в тексте слова, которых нет в словаре.","Дерево минимум из 15 словоформ от основы «Kitob»: посчитайте формы на каждом уровне аффиксов.","Синтаксическое дерево предложения (вложенный список): найдите число слов, глубину дерева и самое глубокое слово.","Дерево папок компьютера (на словарях): общее число файлов и самый глубоко вложенный файл.","Иерархия населённых мест (область → район → махалля): выведите полный «адресный путь» заданной махалли.","В trie посчитайте число слов и число слов на каждую букву (словарь из 50 слов).","Выведите обходом inorder слова BST из заданного диапазона (например, от «k» до «o»).","Дерево футбольного плей-офф: число матчей на каждом этапе и путь до победителя.","Сравните два trie (словари двух текстов): найдите пары слов с общим префиксом."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1744,7 +1744,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

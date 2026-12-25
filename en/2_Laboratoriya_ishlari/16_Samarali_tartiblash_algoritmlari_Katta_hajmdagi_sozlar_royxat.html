@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Birlashtirish (merge)","d":"Ikki tartiblangan ro‘yxatdan bitta tartiblangan ro‘yxat yasash: har qadamda ikki «bosh» elementdan kichigi olinadi. O(n + m)."},
-   {"t":"Sort by Merge","d":"«Bo‘l va hukmronlik qil»: ro‘yxatni ikkiga bo‘lish, har bir yarmini rekursiv tartiblash, keyin birlashtirish. Har doim O(n log n), qo‘shimcha O(n) xotira."},
-   {"t":"Quick sorting","d":"Tayanch (pivot) element tanlanadi; kichiklar chapga, kattalar o‘ngga o‘tkaziladi (partition), so‘ng har bir qism rekursiv tartiblanadi. O‘rtacha O(n log n), eng yomoni O(n²)."},
-   {"t":"The base element (pivot)","d":"Quick sort’da ro‘yxatni ikkiga ajratuvchi element. Yomon tanlansa (masalan, tartiblangan ro‘yxatda oxirgi element), algoritm O(n²) ga tushadi."},
-   {"t":"Stable sorting","d":"Teng kalitli elementlarning o‘zaro tartibi saqlanadi. Merge sort va Python’ning sorted() — barqaror; klassik quick sort — yo‘q."},
-   {"t":"Configuration key (key)","d":"Har bir element uchun hisoblanadigan va taqqoslashda ishlatiladigan qiymat: <code>sorted(sozlar, key=len)</code>."},
-   {"t":"Timsort","d":"Python’ning sorted() va list.sort() algoritmi (Tim Peters, 2002): merge sort va insertion sort gibridi, real ma’lumotlardagi tartiblangan bo‘laklardan foydalanadi."},
-   {"t":"External sorting","d":"Sort the data that doesn't fit in RAM into chunks, and then combine the chunks into a k-complete."}
+   {"t":"Merging (merge)","d":"Making one sorted list from two sorted lists: at each step the smaller of the two “head” elements is taken. O(n + m)."},
+   {"t":"Merge sort","d":"“Divide and conquer”: halve the list, sort each half recursively, then merge. Always O(n log n), extra O(n) memory."},
+   {"t":"Quick sort","d":"A pivot is chosen; smaller ones go left, larger go right (partition), then each part is sorted recursively. Average O(n log n), worst O(n²)."},
+   {"t":"Pivot","d":"The element splitting a list in two in quick sort. If chosen badly (e.g. the last element of a sorted list), the algorithm drops to O(n²)."},
+   {"t":"Stable sort","d":"Elements with equal keys keep their relative order. Merge sort and Python's sorted() are stable; classic quick sort is not."},
+   {"t":"Sort key (key)","d":"A value computed for each element and used in comparison: <code>sorted(sozlar, key=len)</code>."},
+   {"t":"Timsort","d":"The algorithm of Python's sorted() and list.sort() (Tim Peters, 2002): a hybrid of merge and insertion sort that exploits sorted runs in real data."},
+   {"t":"External sort","d":"Sorting data that does not fit in RAM in chunks, then merging the chunks k-way."}
   ]
   </script></div>
 </section>
@@ -714,10 +714,10 @@ code{color:var(--accent)}
   R ← MergeSort(A[o‘rta..])                       QuickSort(A, p + 1, hi)
   <span class="tk">QAYTAR</span> Merge(L, R)</pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Merge sort tartiblangan ro‘yxatda ham O(n log n) ishlaydi.","a":true,"e":"It always breaks it in half, regardless of the order."},
-   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"Tayanch element har safar eng kichik yoki eng katta bo‘lsa (masalan, tartiblangan ro‘yxat + oxirgi element), O(n²)."},
-   {"s":"Python’ning sorted() funksiyasi barqaror.","a":true,"e":"The sequence is stable so it can be ordered in multiple steps."},
-   {"s":"1 000 000 so‘zni O(n²) algoritm bilan tartiblash taxminan 10¹² taqqoslash talab qiladi.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
+  [{"s":"Merge sort runs in O(n log n) even on a sorted list.","a":true,"e":"It always halves and merges regardless of the data order."},
+   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"If the pivot is the smallest or largest every time (e.g. sorted list + last element), it is O(n²)."},
+   {"s":"Python's sorted() function is stable.","a":true,"e":"Timsort is stable — that is why multi-level sorting is possible."},
+   {"s":"Sorting 1,000,000 words with an O(n²) algorithm needs about 10¹² comparisons.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
   </script></div>
 </section>
 
@@ -857,7 +857,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
   (function(){
     var w=document.getElementById('a16-race'); if(!w) return;
     var BOG=['ki','tob','mak','tab','da','lar','qa','lam','ta','la','ba','o‘','qi','tuv','chi','bo','g‘ir','sh','on','ish','ma','ro','yo‘l','dars','til','an','dor','ko‘','zi','sa','vat'];
-    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK (the last pivot)'};
+    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK (last pivot)'};
     var data=[], words=[], lanes={}, timer=null;
     function rnd(n){ return Math.floor(Math.random()*n); }
     function makeData(){
@@ -886,7 +886,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
         arr.forEach(function(v,i){ var b=document.createElement('i'); b.style.height=(v/data.length*100)+'%'; b.title=words[i]; bars.appendChild(b); els.push(b); });
         box.appendChild(d); lanes[alg]={d:d,arr:arr,els:els,ops:ops(data,alg),k:0,cmp:0,wr:0,done:false};
       });
-      w.querySelector('.a16-res').textContent='Number of actions for each algorithm: '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
+      w.querySelector('.a16-res').textContent='Number of operations for each algorithm: '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
     }
     function paint(L,hl){ L.els.forEach(function(e,i){ e.style.height=(L.arr[i]/data.length*100)+'%'; e.className=L.done?'d':(hl&&hl.indexOf(i)>=0?'t':''); e.title=String(L.arr[i]); }); L.d.querySelector('.c').textContent='CMP '+L.cmp; L.d.querySelector('.x').textContent='WRITE '+L.wr; }
     var place=0;
@@ -894,7 +894,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
       var per=Math.max(1,Math.round(data.length/16)), alive=false;
       ['ins','mer','qui'].forEach(function(a){ var L=lanes[a]; if(L.done) return; var hl=[];
         for(var s=0;s<per&&L.k<L.ops.length;s++){ var o=L.ops[L.k++]; if(o[0]==='c'){ L.cmp++; hl=[o[1],o[2]]; } else if(o[0]==='w'){ L.arr[o[1]]=o[2]; L.wr++; hl=[o[1]]; } else { var t=L.arr[o[1]]; L.arr[o[1]]=L.arr[o[2]]; L.arr[o[2]]=t; L.wr++; hl=[o[1],o[2]]; } }
-        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 1-o‘rin','🥈 2-o‘rin','🥉 3-o‘rin'][place]; }
+        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 1st place','🥈 2nd place','🥉 3rd place'][place]; }
         else alive=true; paint(L,hl); });
       if(!alive) stop();
     }
@@ -910,9 +910,9 @@ print(sozlar, "| taqqoslashlar:", taqqos)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Quick sort in a sorted list","task":"<p>Lomuto quick sort was used for 8 pre-sorted words (the last element is the base ).</p>","predict":{"q":"What is the number of comparisons?","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Har safar tayanch eng katta element bo‘ladi — bo‘lish 1 ta elementni «ajratadi», xolos. Bu n(n−1)/2 — O(n²).","more":"Solution: Choose a base at random or the median of u."},
-   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"Natija qaysi?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Error"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() barqaror: teng kalitli (1 va 1) elementlar asl tartibini saqlaydi."},
-   {"t":"Merge xotirasi","task":"<p>A list of 1,000,000 words is sorted by merge sort.</p>","predict":{"q":"How much extra memory, approximately?","o":["yana ~1 000 000 element","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Birlashtirishda natija uchun yangi ro‘yxat yaratiladi. Quick sort esa joyida ishlaydi — faqat rekursiya steki O(log n)."}]
+  [{"t":"Quick sort on a sorted list","task":"<p>Lomuto quick sort (last element as pivot) was applied to 8 already sorted words.</p>","predict":{"q":"How many comparisons?","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Each time the pivot is the largest element — partitioning only “splits off” 1 element. That is n(n−1)/2 — O(n²).","more":"Solution: choose a random pivot or the “median of three”."},
+   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"What is the result?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Error"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() is stable: elements with equal keys (1 and 1) keep their original order."},
+   {"t":"Merge xotirasi","task":"<p>A list of 1,000,000 words is being sorted with merge sort.</p>","predict":{"q":"About how much extra memory?","o":["another ~1,000,000 elements","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Merging creates a new list for the result. Quick sort works in place — only an O(log n) recursion stack."}]
   </script></div>
 </section>
 
@@ -1283,11 +1283,11 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The worst-case time complexity of a merge sort is:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Bo‘lish chuqurligi log n, har sathda O(n)."},
-   {"q":"Qaysi holatda Lomuto quick sort (oxirgi element tayanch) O(n²) ga tushadi?","o":["If the list is already sorted","If the list is random","If there are 2 items in the list","Hech qachon"],"a":0,"e":"It's asymmetric to have the largest every time."},
-   {"q":"<code>sorted(sozlar, key=lambda s: (-len(s), s))</code> qanday tartiblaydi?","o":["Decrease in length, equal to alphabet","Increase in length, equal to reverse alphabet","Faqat alifbo","Teskari alifbo"],"a":0,"e":"The first element of the cortège is length."},
-   {"q":"Which comes first in the Uzbek alphabet?","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"Z is followed by O, G, Sh, Ch."},
-   {"q":"The correct way to sort a 50 GB word file with no memory:","o":["Sort by fraction and combine to k-total","Directly with Insertion sort","Binary search for file","Pufakchali tartiblash"],"a":0,"e":"External sorting is the idea of merge."}]
+  [{"q":"The worst-case time complexity of merge sort:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"The division depth is log n, O(n) at each level."},
+   {"q":"In which case does Lomuto quick sort (last element as pivot) drop to O(n²)?","o":["When the list is already sorted","When the list is random","When the list has 2 elements","Never"],"a":0,"e":"The pivot is the largest every time — the split is unbalanced."},
+   {"q":"How does <code>sorted(sozlar, key=lambda s: (-len(s), s))</code> sort?","o":["By decreasing length, ties alphabetically","By increasing length, ties in reverse alphabetical order","Alphabetically only","Reverse alphabetical"],"a":0,"e":"The first element of the tuple is −length."},
+   {"q":"Which one comes first in Uzbek alphabetical order?","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"After Z come O‘, G‘, Sh, Ch."},
+   {"q":"The right way to sort a 50 GB file of words that does not fit in memory:","o":["Sort in chunks and merge k-way","Directly with insertion sort","Binary-search the file","Bubble sort"],"a":0,"e":"External sorting — the merge idea."}]
   </script></div>
 </section>
 
@@ -1309,18 +1309,18 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Comparing data sorting algorithms: bubble, selection, insertion and quick sort”</b> (6 hours). On your variant's data set, compare at least 4 algorithms (bubble, selection, insertion, quick; additionally merge sort): a table of comparison counts and times, a chart and a conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["10 000 ta tasodifiy o‘zbekcha so‘z (bo‘g‘inlardan) — alifbo bo‘yicha; n = 500, 1000, 2000, 4000 uchun vaqtlar jadvali.",
-   "Gazeta matnidan olingan so‘zlar — chastota kamayishi bo‘yicha; barqaror va barqaror bo‘lmagan algoritmlar natijasini solishtiring.",
-   "5000 words already sorted Which algorithm is the fastest, which one is the slowest and why?",
-   "Compare three different base selection methods for a 5000-word quick sort in reverse order.",
-   "List of students (surname, first name, score) decrease the score first, equal it by surname.",
-   "Highly repeated words (only 20 different words, 10,000 times) Compare two-way and three-way quick sort.",
-   "O‘zbek alifbosi (o‘, g‘, sh, ch) bo‘yicha 3000 so‘z — oddiy sorted() va kalitli tartiblash farqlarini jadvalda ko‘rsating.",
-   "Write merge sort as a key function that accepts the word length (alphabet if equal).",
-   "Sort the sentences in this text by sentence length (number of words) and pick the 10 longest sentences.",
-   "Combine organized dictionaries from two different corpora and find common words (the idea of a merger).",
-   "Tashqi tartiblash: 100 000 so‘zli faylni 1000 so‘zli bo‘laklarga bo‘lib tartiblab, heapq.merge bilan birlashtiring.",
-   "Number of inversions: Measure how different the results are when two students sort the same list of words."]
+  ["10,000 random Uzbek words (from syllables) — alphabetically; a table of times for n = 500, 1000, 2000, 4000.",
+   "Words from a newspaper text — by decreasing frequency; compare the results of stable and unstable algorithms.",
+   "5000 already sorted words — which algorithm is fastest, which slowest, and why?",
+   "5000 words in reverse order — compare three pivot selection methods for quick sort.",
+   "A student list (surname, name, score) — first by decreasing score, ties by surname.",
+   "Heavily repeated words (only 20 distinct, 10,000 times) — compare two-way and three-way quick sort.",
+   "3000 words by the Uzbek alphabet (o‘, g‘, sh, ch) — show in a table how plain sorted() and keyed sorting differ.",
+   "By word length (ties alphabetically) — write merge sort so that it accepts a key function.",
+   "Sentences of a book text — sort by sentence length (number of words) and print the 10 longest.",
+   "Merge sorted vocabularies from two corpora and find the common words (the merge idea).",
+   "External sort: split a 100,000-word file into 1000-word chunks, sort them and merge with heapq.merge.",
+   "Number of inversions: measure how much two students' orderings of the same word list differ."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1663,7 +1663,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

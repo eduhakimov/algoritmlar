@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Satr (string)","d":"An ordered, immutable sequence of characters. <code>str</code>. <code>s[0]</code> first character, <code>s[-1]</code> The last one."},
-   {"t":"Belgi (character)","d":"Satrning bitta elementi: harf, raqam, bo‘sh joy, tinish belgisi. Har bir belgining Unicode kod nuqtasi bor: <code>ord('a') = 97</code>."},
-   {"t":"Unicode code point","d":"The symbol's global chart number is: ʻ U+2018, ʻ U+02BB, ' U+0027."},
-   {"t":"Normalizatsiya","d":"Unifying the text: combining apostrophes, removing unnecessary spaces, lowercase."},
-   {"t":"Tokenizatsiya (tokenization)","d":"The first step in any NLP system is to decompose text into meaningful units, called tokens."},
-   {"t":"Token","d":"One piece from the tokenization: Uzbekistan, 2025, !."},
-   {"t":"Sentence boundary","d":"Bir gap tugab, keyingisi boshlanadigan joy. Odatda . ! ? dan keyin, lekin «prof.» yoki «3.5» da emas."},
-   {"t":"Tutuq belgisi","d":"The ʼ sign in Uzbek script (meaning, art, education) is different from the ʻ of o and g: it represents a separate sound stop."}
+   {"t":"String","d":"An ordered, immutable sequence of characters. In Python <code>str</code>. <code>s[0]</code> is the first character, <code>s[-1]</code> the last."},
+   {"t":"Belgi (character)","d":"A single element of a string: letter, digit, space, punctuation mark. Every character has a Unicode code point: <code>ord('a') = 97</code>."},
+   {"t":"Unicode code point","d":"A character's number in the world table: ‘ is U+2018, ʻ U+02BB, ' U+0027. They look the same to the eye but are entirely different to a computer."},
+   {"t":"Normalizatsiya","d":"Bringing text to a uniform form: unifying apostrophes, removing extra spaces, converting to lowercase."},
+   {"t":"Tokenizatsiya (tokenization)","d":"Splitting text into meaningful units — tokens (word, number, punctuation). The first step of any NLP system."},
+   {"t":"Token","d":"One piece resulting from tokenisation: “O‘zbekiston”, “2025-yil”, “!”."},
+   {"t":"Sentence boundary","d":"The place where one sentence ends and the next begins. Usually after . ! ?, but not in “prof.” or “3.5”."},
+   {"t":"Tutuq belgisi","d":"The ’ mark in Uzbek writing (ma’no, san’at, ta’lim). Unlike the ‘ in o‘ and g‘, it marks a separate glottal pause."}
   ]
   </script></div>
 </section>
@@ -704,11 +704,11 @@ code{color:var(--accent)}
   <div class="callout warn"><b>3 “traps” for Uzbek text.</b> 1) <code>"o‘".isalpha()</code> → <code>False</code>, because ‘ is a punctuation mark. 2) <code>"o‘zbekiston".title()</code> → <code>"O‘Zbekiston"</code>: title() also capitalizes the letter after ‘. 3) Within one text the letter o‘ can be written in four ways: <code>o‘</code>, <code>oʻ</code>, <code>o'</code>, <code>o`</code>, and the computer treats them as four different words.</div>
   <div class="callout info"><b>Did you know?</b> For the Uzbek o‘ and g‘ the Unicode standard recommends a special character, <b>ʻ</b> (U+02BB, “modifier letter turned comma”). It belongs to the <b>letter</b> category, so <code>"ʻ".isalpha()</code> → <code>True</code>. In practice, since it is not on the keyboard, most people type ' or ‘. This textbook uses ‘ for o‘ and g‘ and ’ for the glottal stop mark.</div>
   <div class="w-tf" data-title="Warm-up: 5 ideas"><script type="application/json">
-  [{"s":"<code>len(\"g‘isht\")</code> natijasi 6 ga teng.","a":true,"e":"g, ʻ, i, s, h, t 6 characters. Linguistically it is 4 letters (g, i, sh, t)!"},
-   {"s":"<code>s.replace(\"a\", \"o\")</code> chaqirilgandan keyin <code>s</code> ning o‘zi o‘zgaradi.","a":false,"e":"Satr o‘zgarmas: replace yangi satr qaytaradi. <code>s = s.replace(...)</code> deb yozish kerak."},
-   {"s":"<code>\"Salom  dunyo\".split(\" \")</code> natijasida bo‘sh satr ham paydo bo‘ladi.","a":true,"e":"Ikki bo‘sh joy orasida «hech narsa» bor: <code>['Salom', '', 'dunyo']</code>. Argumentsiz <code>split()</code> esa bo‘sh joylar guruhini bitta ajratgich deb oladi."},
-   {"s":"<code>\"o‘zbek\".isalpha()</code> natijasi True.","a":false,"e":"ʻ (U+2018) is a punctuation mark, so the entire line is not just letters."},
-   {"s":"<code>\"Kitob\".find(\"x\")</code> xato (exception) chiqaradi.","a":false,"e":"find() topilmasa −1 qaytaradi. Xato chiqaradigani — <code>index()</code>."}]
+  [{"s":"The result of <code>len(\"g‘isht\")</code> is 6.","a":true,"e":"g, ‘, i, s, h, t — 6 characters. Linguistically there are 4 letters (g‘, i, sh, t)!"},
+   {"s":"After calling <code>s.replace(\"a\", \"o\")</code>, <code>s</code> itself changes.","a":false,"e":"A string is immutable: replace returns a new string. You must write <code>s = s.replace(...)</code>."},
+   {"s":"The result of <code>\"Salom  dunyo\".split(\" \")</code> contains an empty string too.","a":true,"e":"Between the two spaces there is “nothing”: <code>['Salom', '', 'dunyo']</code>. <code>split()</code> without arguments treats a group of spaces as one separator."},
+   {"s":"The result of <code>\"o‘zbek\".isalpha()</code> is True.","a":false,"e":"‘ (U+2018) is a punctuation mark, so the whole string does not consist “of letters only”."},
+   {"s":"<code>\"Kitob\".find(\"x\")</code> raises an error (exception).","a":false,"e":"find() returns −1 if not found. The one that raises an error is <code>index()</code>."}]
   </script></div>
 </section>
 
@@ -755,7 +755,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a18-xr'); if(!w) return;
     var ta=w.querySelector('textarea'), tl=w.querySelector('.a18-tl'), st=w.querySelector('.a18-st'), inf=w.querySelector('.a18-inf');
     var APO="'`‘’ʻʼ";
-    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"This is the correct quote mark .","ʻ":"The letter is turned into a","ʼ":"MODIFIER LETTER APOSTROPHE"};
+    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
     function tur(c){ if(APO.indexOf(c)>=0) return 'A'; if(/\p{L}/u.test(c)) return 'L'; if(/\p{N}/u.test(c)) return 'D'; if(/\s/.test(c)) return 'S'; return 'P'; }
     function hex(c){ var h=c.codePointAt(0).toString(16).toUpperCase(); while(h.length<4) h='0'+h; return 'U+'+h; }
     function alpha(c){ return /\p{L}/u.test(c); }
@@ -763,21 +763,21 @@ code{color:var(--accent)}
       var s=Array.from(ta.value), cnt={L:0,D:0,S:0,P:0,A:0}, h='';
       s.forEach(function(c,i){ var t=tur(c); cnt[t]++; h+='<div class="a18-t '+t+'" data-i="'+i+'"><b>'+(c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+hex(c)+'</small></div>'; });
       tl.innerHTML=h;
-      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>bo‘sh joy: '+cnt.S+'</span><span style="color:#FB7185">tinish: '+cnt.P+'</span><span style="color:#34D399">apostrof: '+cnt.A+'</span>';
+      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>space: '+cnt.S+'</span><span style="color:#FB7185">punctuation: '+cnt.P+'</span><span style="color:#34D399">apostrophe: '+cnt.A+'</span>';
       var v={}; s.forEach(function(c){ if(APO.indexOf(c)>=0) v[c]=1; });
       var k=Object.keys(v).length;
-      inf.textContent = k>1 ? '⚠ Matnda '+k+' has different apostrophes: '+Object.keys(v).join(' ')+'\nKompyuter uchun «o\'zbek» va «o‘zbek» — ikki xil so‘z. Normallash kerak!' : 'Click the tile to see Python properties for .';
+      inf.textContent = k>1 ? '⚠ In the text '+k+' kinds of apostrophe are present: '+Object.keys(v).join(' ')+'\nTo a computer “o\'zbek” and “o‘zbek” are two different words. Normalisation is needed!' : 'Click a tile to see the character\'s properties in Python.';
     }
     tl.addEventListener('click',function(e){
       var t=e.target.closest('.a18-t'); if(!t) return;
       tl.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');}); t.classList.add('sel');
       var c=Array.from(ta.value)[+t.dataset.i];
-      inf.textContent='belgi: '+(c===' '?'(bo‘sh joy)':c)+'   indeks: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
+      inf.textContent='belgi: '+(c===' '?'(space)':c)+'   index: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
     });
     w.querySelector('.a18-norm').addEventListener('click',function(){
       var s=Array.from(ta.value), r='';
       for(var i=0;i<s.length;i++){ var c=s[i]; if(APO.indexOf(c)>=0){ var p=i>0?s[i-1]:''; r+= 'oOgG'.indexOf(p)>=0 && p!=='' ? '‘' : '’'; } else r+=c; }
-      ta.value=r; draw(); inf.textContent='✅ Normally: the apostrophe after o and g → ʻ (U+2018), all others → minuscule ʼ (U+2019).';
+      ta.value=r; draw(); inf.textContent='✅ Normalised: an apostrophe after o and g → ‘ (U+2018), the rest → the separator ’ (U+2019).';
     });
     w.querySelectorAll('.a18-pr').forEach(function(b){ b.addEventListener('click',function(){ ta.value=b.dataset.t; draw(); }); });
     ta.addEventListener('input',draw); draw();
@@ -844,11 +844,11 @@ print(normallash(matn))
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"title() va o‘zbek harfi","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"Nima chiqadi?","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","Error"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() har bir «harf bo‘lmagan» belgidan keyingi harfni katta qiladi. ‘ harf emas — demak, z «yangi so‘z boshi» bo‘lib qoladi.","more":"Yechim: har bir so‘zga <code>w[0].upper() + w[1:].lower()</code> yoki <code>w.capitalize()</code>."},
-   {"t":"split(\" \") va split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"Nima chiqadi?","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") har bir bo‘sh joyda kesadi: <code>['', '', 'Andijon', '', '', 'shahri', '']</code> — 7 ta. split() esa chetdagi va ketma-ket bo‘sh joylarni e’tiborsiz qoldiradi.","more":"So‘z sanashda deyarli har doim argumentsiz split() kerak."},
-   {"t":"Satr o‘zgarmas","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>TypeError is</b>: ' str ' object does not support item assignment","why":"You can't replace the character in a row.","more":"<code>s = \"S\" + s[1:]</code> — yangi satr yasash."},
-   {"t":"Teskari satr","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"Nima chiqadi?","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code> — belgilar: z, o, ‘, g","why":"The characters are in reverse order: z, o, ʻ, g. zoeg appears on the screen, but is no longer attached to ʻg, but rather to o has been linguistically corrupted.","more":"To reverse an Uzbek word in alphabetical order , first use <b>to letters</b> We're going to need this in lab 21."},
-   {"t":"Belgi kodi","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"Nima chiqadi?","o":["True","False","Error","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"It looks like an eye, but it's a different character in the Unicode table.","more":"So normalization is a necessary step."}]
+  [{"t":"title() and an Uzbek letter","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"What will be output?","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","Error"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() capitalises the letter after every “non-letter” character. ‘ is not a letter, so z becomes the “start of a new word”.","more":"Solution: apply <code>w[0].upper() + w[1:].lower()</code> or <code>w.capitalize()</code> to each word."},
+   {"t":"split(\" \") and split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"What will be output?","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") cuts at every space: <code>['', '', 'Andijon', '', '', 'shahri', '']</code> — 7 items. split() ignores edge and consecutive spaces.","more":"For counting words you almost always need split() without arguments."},
+   {"t":"A string is immutable","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"What happens?","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>TypeError</b>: 'str' object does not support item assignment","why":"A character of a string cannot be replaced in place.","more":"<code>s = \"S\" + s[1:]</code> — building a new string."},
+   {"t":"Reversed string","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"What will be output?","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code> — characters: z, o, ‘, g","why":"The characters are reversed: z, o, ‘, g. The screen shows “zo‘g”, but now ‘ is “stuck” to o, not g — linguistically the word is broken.","more":"To reverse an Uzbek word by letters, first split it <b>into letters</b> (g‘, o, z) — you will need this in Lab 21."},
+   {"t":"Character code","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"What will be output?","o":["True","False","Error","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"They look alike to the eye but are different characters in the Unicode table.","more":"That is why normalisation is a mandatory step."}]
   </script></div>
 </section>
 
@@ -905,7 +905,7 @@ print(normallash(matn))
     var JOIN="'`‘’ʻʼ-", QISQ=['prof.','dots.','akad.','mas.'];
     var mode='soz', s=[], i=0, buf='', toks=[], owner=[], bosh=0, timer=null, done=false;
     function an(c){ return c!==undefined && /[\p{L}\p{N}]/u.test(c); }
-    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='Click on Step. mode: '+(mode==='soz'?'so‘zlar':'gaplar')+'.'; }
+    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='Press “Step”. Mode: '+(mode==='soz'?'words':'gaplar')+'.'; }
     function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c; }
     function draw(){
       var h='';
@@ -913,30 +913,30 @@ print(normallash(matn))
       tape.innerHTML=h;
       out.innerHTML=toks.map(function(t,k){ return '<span class="a18-chip" style="background:'+COL[k%COL.length]+'">'+t.replace(/</g,'&lt;')+'</span>'; }).join('');
       bufEl.textContent='"'+buf+'"';
-      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'SO‘Z ICHIDA':'TASHQARIDA'):(inW?'GAP ICHIDA':'GAP KUTILMOQDA');
+      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'INSIDE A WORD':'TASHQARIDA'):(inW?'INSIDE A SENTENCE':'GAP KUTILMOQDA');
       cnt.textContent=(mode==='soz'?'tokenlar: ':'gaplar: ')+toks.length;
     }
     function flushWord(){ if(buf){ toks.push(buf); for(var k=i-buf.length;k<i;k++) owner[k]=toks.length-1; buf=''; } }
     function stepSoz(){
-      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'Out of text → in the buffer'+had+'» token bo‘ldi. ':'Matn tugadi. ')+'Jami '+toks.length+' ta token. 🏆'; return; }
+      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'The text ended → the buffered “'+had+'” became a token. ':'The text ended. ')+'Jami '+toks.length+' tokens. 🏆'; return; }
       var c=s[i], ok=an(c) || (JOIN.indexOf(c)>=0 && an(s[i-1]) && an(s[i+1]));
-      if(ok){ buf+=c; log.textContent='«'+c+'» — so‘z belgisi'+(JOIN.indexOf(c)>=0?' (ikki tomonida harf/raqam bor, shuning uchun so‘z ichida qoladi)':'')+' → buferga qo‘shildi.'; i++; }
-      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'» — ajratgich. '+(had?'Bufer «'+had+'» → yangi token!':'Buffer blank nothing is done.'); i++; }
+      if(ok){ buf+=c; log.textContent='«'+c+'” is a word character'+(JOIN.indexOf(c)>=0?' (there are letters/digits on both sides, so it stays inside the word)':'')+' → added to the buffer.'; i++; }
+      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'space':c)+'» — a delimiter. '+(had?'Buffer «'+had+'” → a new token!':'The buffer is empty — nothing is done.'); i++; }
     }
     function stepGap(){
       var n=s.length;
-      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Matn tugadi. '+(q?'Qoldiq «'+q+'is also stored as a sentence. ':'')+'Jami '+toks.length+' ta gap. 🏆'; return; }
+      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='The text ended. '+(q?'Qoldiq «'+q+'” was saved as a sentence too. ':'')+'Jami '+toks.length+' sentences. 🏆'; return; }
       var c=s[i];
-      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'and so on.'; return; }
+      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'space':c)+'” — the sentence continues.'; return; }
       var j=i; while(j+1<n && '.!?'.indexOf(s[j+1])>=0) j++;
       var gap=s.slice(bosh,j+1).join(''), sozlar=gap.trim().split(/\s+/), oxirgi=sozlar[sozlar.length-1].toLowerCase();
       var keyingi=s.slice(j+1).join(''), kl=keyingi.replace(/^\s+/,'');
       var sabab='', tugadi=false;
-      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'is an abbreviation, it\'s not over.';
-      else if(kl==='') { tugadi=true; sabab='The text ends with the end of a sentence.'; }
-      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'No space after ('+s[j+1]+') is a decimal, or an abbreviation.';
-      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='space + uppercase'+kl[0]+'A new sentence is starting!'; }
-      else sabab='The next word with a lowercase didn\'t end the sentence.';
+      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'” — an abbreviation, the sentence has not ended.';
+      else if(kl==='') { tugadi=true; sabab='end of text — the sentence ends.'; }
+      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'” is not followed by a space (“'+s[j+1]+'”) — this is a decimal or an abbreviation, the sentence has not ended.';
+      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='a space + a capital letter “'+kl[0]+'” — a new sentence begins!'; }
+      else sabab='the next word starts with a lowercase letter — the sentence has not ended.';
       if(tugadi){ toks.push(gap.trim()); for(var k=bosh;k<=j;k++) owner[k]=toks.length-1; bosh=j+1; buf=''; }
       else buf=gap.trim();
       log.textContent='«'+s.slice(i,j+1).join('')+'» topildi → '+sabab; i=j+1;
@@ -944,7 +944,7 @@ print(normallash(matn))
     function step(){ if(done) return; if(mode==='soz') stepSoz(); else stepGap(); draw(); if(done) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Avto'; }
     w.querySelector('.a18-step').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step, mode==='soz'?170:120); });
+    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Pause'; timer=setInterval(step, mode==='soz'?170:120); });
     w.querySelector('.a18-rst').addEventListener('click',reset);
     w.querySelectorAll('.a18-mode').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a18-mode').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
     inp.addEventListener('input',reset); reset();
@@ -1323,11 +1323,11 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"<code>\"  a  b \".split()</code> natijasi qaysi?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"Argumentsiz split() bo‘sh joylar guruhini bitta ajratgich deb oladi va chetdagilarni tashlab yuboradi."},
-   {"q":"In a stateful tokenizer, what do you have to do at the end of the cycle?","o":["Add the remaining word in buffer to tokens","Tokenlarni saralash","Print the buffer","Hech narsa"],"a":0,"e":"If the text ends with a letter, the last word is left without a separator and saved only after the loop."},
-   {"q":"Nima uchun «3.5 kg» dagi nuqta gap chegarasi emas?","o":["The dot is followed by a number, not a space","The dot after the number","Sentence is too short","Python automatically recognizes decimal numbers"],"a":0,"e":"The sentence boundary rule: character + space + capital letter (or end of text)."},
-   {"q":"How are the words mean and mean counted in a common dictionary (without normalization)?","o":["Two different words","Bitta so‘z","Xato chiqadi","Hisobga olinmaydi"],"a":0,"e":"' (U+0027) and ʼ (U+2019) are different characters, so the rows are also different."},
-   {"q":"What is the time complexity of a positional tokenizer, if its text length is n?","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"Har bir belgi bir marta ko‘riladi va O(1) amal bajariladi (buferga qo‘shish ham amortizatsiyalangan O(1) deb olinadi)."}]
+  [{"q":"What is the result of <code>\"  a  b \".split()</code>?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"split() without arguments treats a group of spaces as one separator and drops those at the edges."},
+   {"q":"In a stateful tokeniser, what must be done after the loop ends?","o":["Add the word left in the buffer to the tokens","Sorting the tokens","Print the buffer","Nothing"],"a":0,"e":"If the text ends with a letter, the last word has no separator and is saved only after the loop."},
+   {"q":"Why is the dot in “3.5 kg” not a sentence boundary?","o":["A digit, not a space, follows the dot","The dot comes after a digit","The sentence is too short","Python recognises decimals automatically"],"a":0,"e":"Sentence boundary rule: mark + space + capital letter (or end of text)."},
+   {"q":"How are “ma'no” and “ma’no” counted in a frequency dictionary (without normalisation)?","o":["As two different words","As one word","An error occurs","Not taken into account"],"a":0,"e":"' (U+0027) and ’ (U+2019) are different characters, so the strings differ. That is why normalisation is the first step."},
+   {"q":"What is the time complexity of a stateful tokeniser for a text of length n?","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"Each character is viewed once with an O(1) operation (appending to the buffer is also taken as amortised O(1))."}]
   </script></div>
 </section>
 
@@ -1350,18 +1350,18 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Algorithms for automatically splitting a text into sentences and words”</b> (6 hours). Write a normalization + tokenization + sentence-splitting program for the type of text in your variant. Test it on at least 3 real texts (with sources), enter the results in a table and analyze where the algorithm made mistakes.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Post to a Telegram news channel: identify the emoji, hashtag (#Andijon), and links as separate token types.",
-   "Gazeta maqolasi: qisqartmalar ro‘yxatini (prof., dots., t.f.n., va b.) kengaytiring va gaplarni to‘g‘ri ajrating.",
-   "SMS xabarlar: raqamlar (summa, sana, vaqt) bitta token bo‘lib qolsin — «12.05.2025», «14:30», «15 000».",
-   "Artistic text (hikaya): direct speech Come on, she said.",
-   "She’r: misralar (qatorlar) va bandlarni ajrating; har bir misradagi so‘zlar va bo‘g‘inlar (unlilar soni) ni sanang.",
-   "Rasmiy hujjat (buyruq): «1.», «2.1.» kabi band raqamlari gap chegarasi emasligini hisobga oling.",
-   "Compare the Uzbek text in Cyrillic script with the tokenization script that uses letters Ў, Қ, Ғ, Ҳ and its Latin variant.",
-   "Ilmiy maqola annotatsiyasi: formulalar (x=3.5), foizlar (12%) va iqtiboslar [1,2] ni alohida token qiling.",
-   "Internet sharhlari (Uzum, Telegram izohlari): apostrof va harflar turli-tuman yozilgan matnni to‘liq normallang (o'/oʻ/o`, takrorlangan harflar «zooor»).",
-   "Bilingual text (Urdu + Russian/English word mixture): identify the writing of each token (Latin/Cyrillic).",
-   "The text of the law (Articles of the Constitution): break down articles, sections and sentences hierarchically.",
-   "Textbook text: Find the average sentence length and the longest sentence, and evaluate the readability of the text."]
+  ["A Telegram news channel post: separate emoji, hashtags (#Andijon) and links as their own token types.",
+   "A newspaper article: expand the abbreviation list (prof., dots., t.f.n., va b.) and split sentences correctly.",
+   "SMS messages: numbers (amount, date, time) should stay one token — “12.05.2025”, “14:30”, “15 000”.",
+   "A literary text (story): devise a rule for splitting direct speech — “Keling, — dedi u.” — into sentences.",
+   "A poem: separate lines and stanzas; count the words and syllables (number of vowels) in each line.",
+   "Official document (order): note that item numbers such as «1.», «2.1.» are not sentence boundaries.",
+   "Uzbek text in Cyrillic: write a tokeniser handling Ў, Қ, Ғ, Ҳ and compare it with the Latin version.",
+   "A research abstract: make formulas (x=3.5), percentages (12%) and citations [1,2] separate tokens.",
+   "Online reviews (Uzum, Telegram comments): fully normalise text with varied apostrophes and letters (o'/oʻ/o`, repeated letters “zooor”).",
+   "A bilingual text (Uzbek mixed with Russian/English words): determine each token's script (Latin/Cyrillic).",
+   "A legal text (Constitution articles): split articles, parts and sentences hierarchically.",
+   "School textbook text: find the average sentence length and the longest sentence and assess readability."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1593,7 +1593,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1704,7 +1704,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

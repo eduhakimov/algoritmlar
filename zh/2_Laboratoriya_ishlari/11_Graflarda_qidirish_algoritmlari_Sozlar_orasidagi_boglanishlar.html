@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "alg", "title": "图的搜索算法。确定词语之间的联系", "lead": "你能每次只换一个字母，把单词 «kun» 变成 «non» 吗？每一步都必须得到一个真实的单词。这就是 Lewis Carroll 发明的“单词阶梯”谜题，而<b>广度优先搜索（BFS）</b>能瞬间找到它的最短解。本实验中你将独立编写图上的 BFS 和 DFS，然后用它们确定单词之间的联系：是否相连、相距多“远”、哪些词属于同一语义族，以及最短的单词阶梯是什么。", "duration": "2 个学时（80 分钟）", "goals": ["利用 BFS 按层（按距离）遍历图", "利用 DFS 判断两个顶点之间是否存在路径，并确定连通分量", "在 BFS 中借助“父节点”字典还原最短路径", "编写判断两个单词是否只差一个字母的函数，并构建单词图", "用 BFS 解决单词接龙（word ladder）问题", "在同义词图中找出属于同一语义族的单词"], "plan": ["图搜索算法", "识别单词之间的联系"], "file": "11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A11", "kind": "laboratoriya", "num": 11, "prog": "alg", "title": "图的搜索算法。确定词语之间的联系", "lead": "你能每次只换一个字母，把单词 «kun» 变成 «non» 吗？每一步都必须得到一个真实的单词。这就是 Lewis Carroll 发明的“单词阶梯”谜题，而<b>广度优先搜索（BFS）</b>能瞬间找到它的最短解。本实验中你将独立编写图上的 BFS 和 DFS，然后用它们确定单词之间的联系：是否相连、相距多“远”、哪些词属于同一语义族，以及最短的单词阶梯是什么。", "duration": "2课时（80分钟）", "goals": ["利用 BFS 按层（按距离）遍历图", "利用 DFS 判断两个顶点之间是否存在路径，并确定连通分量", "在 BFS 中借助“父节点”字典还原最短路径", "编写判断两个单词是否只差一个字母的函数，并构建单词图", "用 BFS 解决单词接龙（word ladder）问题", "在同义词图中找出属于同一语义族的单词"], "plan": ["图搜索算法", "识别单词之间的联系"], "file": "11_Graflarda_qidirish_algoritmlari_Sozlar_orasidagi_boglanishlar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"宽度搜索 （BFS）","d":"轮流旋转：先是1步，然后是2步... 在无重量图中最短的路径."},
-   {"t":"DFS （宽度搜索）","d":"通过堆叠或循环来完成一个路径，然后返回. 如果有路径，组件就会出现."},
-   {"t":"Qatlam (level)","d":"一组与原始三角形相距相同的三角形. BFS 将它们连续打开."},
-   {"t":"父母字典 （父）","d":"<code>ota[v] = u</code> — v ga qaysi uchdan kelindi. Maqsaddan ortga yurib, yo‘l tiklanadi."},
-   {"t":"Bog‘lanishli komponenta","d":"三角形的最大组是连接三角形. 在同义词图中，  是一个字母家族."},
-   {"t":"字梯子","d":"每一个字母都被换成另一个，只能通过真正的单词."},
-   {"t":"Xemming masofasi","d":"两个相同长度的单词不同位置的数量. 日和 地 1."},
-   {"t":"模糊的搜索","d":"不确切的词，近似搜索：一个字体对拼写错误有很大的耐用性."}
+   {"t":"BFS（广度优先搜索）","d":"用队列逐层遍历：先是距离 1 步的，再是 2 步的……无权图中的最短路径。"},
+   {"t":"DFS（深度优先搜索）","d":"用栈或递归沿一条路走到底再回溯。用于判断是否有路径、求连通分量。"},
+   {"t":"层（level）","d":"与起点距离相同的顶点集合。BFS 依次展开各层。"},
+   {"t":"父结点字典（parent）","d":"<code>ota[v] = u</code>——记录从哪个顶点到达 v。从目标反向追溯即可还原路径。"},
+   {"t":"连通分量","d":"两两之间有路径的最大顶点组。在同义词图中就是一个“词义家族”。"},
+   {"t":"单词阶梯（word ladder）","d":"一种谜题：每步换一个字母，只经过真实单词，从一个单词变到另一个。"},
+   {"t":"汉明距离","d":"两个等长单词不同位置的个数。“kun”和“kon”为 1。"},
+   {"t":"模糊（fuzzy）搜索","d":"不按精确匹配而按“相近”变体查词：容忍拼写错误的词典查询。"}
   ]
   </script></div>
 </section>
@@ -707,10 +707,10 @@ code{color:var(--accent)}
     <tr><td>距 A 恰好 k 步的有哪些？</td><td>BFS</td><td><code>masofa[v] == k</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"为了检查路径是否存在，DFS和BFS都可被使用.","a":true,"e":"它们都能找到所有可以达到的三角形."},
-   {"s":"也可以用 DFS 找到保证的最短路径.","a":false,"e":"在无重量图中，BFS提供了保证."},
-   {"s":"在 BFS 中，距离字典也可以作为访问集.","a":true,"e":"<code>v not in masofa</code> 这意味着\"尚未打开\"."},
-   {"s":"只需要一次调用DFS来计算组件.","a":false,"e":"Har bir hali ko‘rilmagan uchdan yangi DFS boshlanadi; chaqiruvlar soni = komponentalar soni."}]
+  [{"s":"检查路径是否存在，DFS 和 BFS 都可以。","a":true,"e":"两者都能找到所有可达顶点。"},
+   {"s":"用 DFS 也能保证求出最短路径长度。","a":false,"e":"在无权图中提供保证的是 BFS。"},
+   {"s":"在 BFS 中，距离字典还可以兼作已访问集合。","a":true,"e":"<code>v not in masofa</code> 表示“v 尚未被展开”。"},
+   {"s":"要统计连通分量数，只需调用一次 DFS。","a":false,"e":"从每个尚未访问的顶点开始一次新的 DFS；调用次数 = 连通分量数。"}]
   </script></div>
 </section>
 
@@ -811,9 +811,9 @@ for k in komponentalar:
 
   <h3>测试</h3>
   <div class="w-trials" data-title="BFS/DFS 预测题"><script type="application/json">
-  [{"t":"Qatlam","task":"<p>图表：AB，AC，BD，CD，DE. 从A到BFS</p>","predict":{"q":"E nechanchi qatlamda?","o":["2","3","4","1"],"a":1},"result":"<b>3</b>-qatlam: A → B → D → E","why":"D在二层 （通过B或C），ED的新邻居.","more":"有两种最短的路径：A-B-D-E和A-C-D-E. BFS会根据邻近顺序找到其中一个."},
-   {"t":"Komponentalar","task":"<p>7个三角形和4个边形： 12， 23， 45， 67.</p>","predict":{"q":"Nechta komponenta?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"每个orol都是一个单独的组件.","more":"如果8不存在于任何三边，那么它也将是一个独立的 （4-） 组件."},
-   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"算法是什么样子的？","o":["Baribir BFS","类似于 DFS 的 （Teck）","Ishlamaydi","Cheksiz sikl"],"a":1},"result":"<b>支柱</b> DFS 的方式","why":"最后的取值是 LIFO. 距离可能不再是最短的.","more":"BFS uchun — <code>deque.popleft()</code>."}]
+  [{"t":"层","task":"<p>图：A–B、A–C、B–D、C–D、D–E。从 A 做 BFS。</p>","predict":{"q":"E 在第几层？","o":["2","3","4","1"],"a":1},"result":"第 <b>3</b> 层：A → B → D → E","why":"D 在第 2 层（经 B 或 C），E 是 D 的新邻居。","more":"有两条不同的最短路径：A-B-D-E 和 A-C-D-E。BFS 找到其中一条（取决于邻居顺序）。"},
+   {"t":"Komponentalar","task":"<p>7 个顶点和 4 条边：1–2、2–3、4–5、6–7。</p>","predict":{"q":"有多少个连通分量？","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"每个“孤岛”是一个独立的连通分量。","more":"如果顶点 8 不在任何边中，它也会是一个独立的（第 4 个）连通分量。"},
+   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"算法会变成什么样？","o":["还是用 BFS","类似 DFS（栈）","无法运行","死循环"],"a":1},"result":"<b>栈</b>——类似 DFS 的顺序","why":"从末尾取就是 LIFO。此时的距离可能不再是最短的。","more":"BFS 用 <code>deque.popleft()</code>。"}]
   </script></div>
 
   <h3>自主任务（1–4）</h3>
@@ -1009,9 +1009,9 @@ else:
       var sh=mode==='bfs'&&R.d[t]!==undefined?(function(){var a=[],x=t;while(x!==null){a.unshift(x);x=R.p[x];}return a;})():chain;
       w.querySelector('.a11-chain').innerHTML=sh.map(function(x){return '<b>'+x+'</b>';}).join('<i>→</i>');
       var m; var opt=R.d[t];
-      if(mode==='bfs') m=opt===undefined?'BFS: «'+t+'没有路径，它在另一个组件中.':'BFS： 最短的级别 '+opt+' 步骤 . 列层 （距离） '+ss.value+' dan).';
-      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ Yetib keldingiz! ')+(chain.length-1)+' 步骤 （最少为： '+opt+').';
-      else m='Siz «'+cur+'点击绿色单词中的一个.目标：'+t+'»'+(opt===undefined?' (diqqat: unga yo‘l yo‘q!)':'')+'.';
+      if(mode==='bfs') m=opt===undefined?'BFS：“'+t+'”无路可达——它在另一个连通分量中。':'🌊 BFS：最短阶梯—— '+opt+' 步。各列是层（距离从 '+ss.value+' 起）。';
+      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ 您已到达！ ')+(chain.length-1)+' 步（最少： '+opt+').';
+      else m='Siz «'+cur+'”。请点击一个绿色单词。目标：“'+t+'»'+(opt===undefined?' （注意：没有到它的路径！）':'')+'.';
       w.querySelector('.a11-msg').textContent=m;
       Array.prototype.forEach.call(w.querySelectorAll('.a11-w.nb'),function(el){ el.addEventListener('click',function(){ if(chain[chain.length-1]===t) return; chain.push(el.dataset.w); draw(); }); });
     }
@@ -1100,9 +1100,9 @@ print("ko‘rkam:", oila("ko‘rkam"))
 
   <h3>测试</h3>
   <div class="w-trials" data-title="关于单词联系的预测题"><script type="application/json">
-  [{"t":"相差一个字母","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","错误"],"a":1},"result":"<code>False</code>","why":"不同的长度 没有确定哈明距离，函数会立即返回 False.","more":"为了计算字母的加减，我们需要列文斯坦距离."},
-   {"t":"Zanjir uzunligi","task":"<p>字典： <code>盐，冰淋，脸，夏天，时间，数字</code>.</p>","predict":{"q":"数 → 最短的梯子有多少步？","o":["3","4","5","Yo‘l yo‘q"],"a":1},"result":"<b>4</b>： 盐 → 面积 → 夏季 → 字数 → 数量","why":"十 （t→y），百 （u→o），字 （y→s），音 （z→n）.","more":"冰是不必要的，但它也需要盐和面粉."},
-   {"t":"Ma’no siljishi","task":"<p>情侣：热，热的，热的.</p>","predict":{"q":"热和热是同一部分吗？","o":["Ha","Yo‘q"],"a":0},"result":"<b>是的</b>在距离3步","why":"它们在图形上是连接的，但从意义上来说并不等同.","more":"实际上，我们会设置边界距离或给边缘赋予可靠性权重."}]
+  [{"t":"相差一个字母","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","错误"],"a":1},"result":"<code>False</code>","why":"长度不同——汉明距离无定义，函数直接返回 False。","more":"要考虑字母的插入/删除，需要用编辑距离（Levenshtein）。"},
+   {"t":"链的长度","task":"<p>词典：<code>tuz, muz, yuz, yoz, soz, son</code>。</p>","predict":{"q":"tuz → son 的最短阶梯要几步？","o":["3","4","5","没有路径"],"a":1},"result":"<b>4</b>：tuz → yuz → yoz → soz → son","why":"tuz–yuz（t→y）、yuz–yoz（u→o）、yoz–soz（y→s）、soz–son（z→n）。","more":"这条路径不需要 muz，但它也与 tuz、yuz 相邻。"},
+   {"t":"语义漂移","task":"<p>词对：“issiq–qaynoq”“qaynoq–jo‘shqin”“jo‘shqin–g‘ayratli”。</p>","predict":{"q":"“issiq”和“g‘ayratli”在同一个连通分量中吗？","o":["Ha","否"],"a":0},"result":"<b>是</b>，距离 3 步","why":"它们在图中是连通的。但语义上并非同义词——词义沿链条“漂移”了。","more":"因此实践中会设置距离上限，或给边赋予可信度权值。"}]
   </script></div>
 
   <h3>自主任务（5–7）</h3>
@@ -1303,11 +1303,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在无重量图中，哪个算法能找到两个单词之间的最小序列？","o":["BFS","DFS","Ikkilik qidiruv","Pufakchali saralash"],"a":0,"e":"BFS会逐渐扩展，第一个到达的最短."},
-   {"q":"在 BFS 中恢复已查找的路径时会保存什么？","o":["每个三位之父 （哪一个三位）","仅访问集","Stek","Qirralar soni"],"a":0,"e":"从目的地向前走，反过来."},
-   {"q":"son和soz之间的哈明斯距离？","o":["1","2","0","3"],"a":0,"e":"只有最后一个字母不同."},
-   {"q":"在同义词的图表中，什么是\"字符家族\"？","o":["Bog‘lanishli komponenta","Barg","Sikl","Ildiz"],"a":0,"e":"一组相关的单词."},
-   {"q":"这个图有4个组件. 在计算组件的算法中， DFS从新开始的次数是多少？","o":["4","1","三个数的倍数","边数是多少次"],"a":0,"e":"每个未见的组件一次."}]
+  [{"q":"在无权图中，哪种算法能找到两个单词间步数最少的链？","o":["BFS","DFS","二分查找","冒泡排序"],"a":0,"e":"BFS 逐层扩展——最先到达的就是最短的。"},
+   {"q":"为还原 BFS 找到的路径需要保存什么？","o":["每个顶点的父结点（从哪里到达的）","仅已访问集合","栈","边数"],"a":0,"e":"从目标沿父结点回溯，按逆序收集路径。"},
+   {"q":"单词“son”和“soz”的汉明距离是？","o":["1","2","0","3"],"a":0,"e":"只有最后一个字母不同。"},
+   {"q":"同义词图中的“词义家族”对应图的哪个概念？","o":["连通分量","Barg","Sikl","根目录"],"a":0,"e":"两两之间有路径相连的一组单词。"},
+   {"q":"图由 4 个连通分量组成。统计分量的算法中 DFS 会重新启动几次？","o":["4","1","顶点数那么多次","边数那么多次"],"a":0,"e":"每个尚未访问的分量启动一次。"}]
   </script></div>
 </section>
 
@@ -1334,7 +1334,7 @@ else:
     <li>用 5 个拼错的单词测试你的程序，并制作结果表。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["拼音修复：为一个在字典中没有的词提供所有不同于一个字母的版本.","4 个字母的单词级别：两个单词之间的最短链条和 BFS 层数.","在字典中最单独的词：找出没有一个字母不同的邻近词.","最有名的单词：一个字母最多的邻居和它的邻居.","模糊搜索：所有距离单词2步之内的单词 （BFS边界为2）.","一个同义词的字典 （30对）：每一个含义家族及其大小.","键盘错误：提示系统，允许交换相邻的按 （qw，as...）.","词汇组件：最大组件中的单词和它的直径 （最长最短的距离）.","语音分组：将相同语音的单词 （通过前） 分为图形组成部分.","拉丁克里尔字母转写错误：搜索，其中包含了ch/ч和sh/ш的替换.","关联图 （40个字）：两个单词之间的最短的关联链.","两个不同长度的单词：一个字母加减连接的单词图和梯子."]
+  ["拼写纠正器：对词典中没有的单词，给出所有只差一个字母的候选词。","4 字母单词阶梯：两个单词间的最短链和 BFS 层数。","词典中最“孤独”的单词：找出没有只差一个字母的邻居的单词。","最“热门”的单词：只差一个字母的邻居最多的单词及其邻居。","模糊搜索：与某单词距离不超过 2 步的所有单词（BFS 上限 2）。","同义词词典（30 对）：每个词义家族及其大小。","键盘误触：考虑相邻按键（q–w、a–s……）混淆的建议系统。","词典的连通分量：最大分量中的单词及其“直径”（最长的最短路径）。","按词干分组：将词干相同的单词（通过前缀）划分为图的连通分量。","拉丁–基里尔转写错误：考虑“ch/ч”“sh/ш”混用的搜索。","联想图（40 个单词）：两个单词间最短的联想链。","针对不同长度的单词：由增删一个字母相连的单词图及阶梯。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1532,7 +1532,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1546,7 +1546,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1678,7 +1678,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

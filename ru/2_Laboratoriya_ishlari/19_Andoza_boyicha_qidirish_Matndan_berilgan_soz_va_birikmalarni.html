@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Andoza (pattern)","d":"Длина строки поиска <b>м . 1</b>Длина текста - это длины страницы. <b>n</b>."},
-   {"t":"Siljish (shift)","d":"Положение стандарта относительно текста: в s-образовании стандарт сравнивается с t[s..s+m−1]."},
-   {"t":"Простой поиск (brute force)","d":"Har bir siljishda andozani boshidan solishtirib, keyin 1 ga surish. Eng yomon holatda O(n·m)."},
-   {"t":"Prefiks-funksiya π","d":"π[i] — andozaning p[0..i] qismidagi eng uzun xos prefiks, ayni paytda suffiks ham bo‘lgani uzunligi. «abab» uchun π = 0 0 1 2."},
-   {"t":"КМП (Кнут Моррис Пратт)","d":"π yordamida matnda hech qachon orqaga qaytmaydigan qidiruv. Har doim O(n + m)."},
-   {"t":"Хорспул (BoyerMooreHorspool)","d":"По умолчанию, он будет отображаться справа налево, а если не соответствует, то перемещается в несколько позиций по направлению к последнему знаку окна."},
-   {"t":"Поиск по целому слову","d":"Он находит книгу, но не то, что находится внутри книги."},
-   {"t":"Konkordans (KWIC)","d":"Ключевое слово в контексте показывает каждое слово с его левым и правым контекстом."}
+   {"t":"Образец (pattern)","d":"Искомая строка длиной <b>m</b>, например «kitob». А длина текста (text) — <b>n</b>."},
+   {"t":"Сдвиг (shift)","d":"Положение образца относительно текста: при сдвиге s образец сравнивается с t[s..s+m−1]."},
+   {"t":"Наивный поиск (brute force)","d":"На каждом сдвиге сравнивать образец с начала, затем сдвигать на 1. В худшем случае O(n·m)."},
+   {"t":"Префикс-функция π","d":"π[i] — длина наибольшего собственного префикса части p[0..i], который одновременно суффикс. Для «abab» π = 0 0 1 2."},
+   {"t":"KMP (Кнут–Моррис–Пратт)","d":"Поиск, который благодаря π никогда не возвращается назад по тексту. Всегда O(n + m)."},
+   {"t":"Хорспул (Boyer–Moore–Horspool)","d":"Образец сравнивается справа налево; при несовпадении прыгает на несколько позиций по последнему символу окна."},
+   {"t":"Поиск целого слова","d":"Находит «kitob», но не «kitob» внутри «kitoblar». Проверяется граница слова."},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context — показ каждого вхождения слова с левым и правым контекстом. Главный инструмент лингвиста."}
   ]
   </script></div>
 </section>
@@ -698,10 +698,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><b>А в Python?</b> Внутри <code>"ana" in s</code>, <code>s.find()</code>, <code>s.count()</code> работает оптимизированный поиск, написанный на C и основанный на идеях Бойера–Мура и Хорспула. На практике пользуйтесь ими — а сегодня мы заглянем к ним «внутрь». Внимание: <code>s.count("ana")</code> считает непересекающиеся вхождения: <code>"ananas".count("ana")</code> → 1, хотя «ana» встречается и в позиции 0, и в позиции 2.</div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"n = 10, m = 3 bo‘lsa, sodda qidiruvda 8 ta siljish tekshiriladi.","a":true,"e":"s = 0, 1, …, n − m: jami n − m + 1 = 8 ta siljish."},
-   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() birinchi kirishni qaytaradi — 0."},
-   {"s":"В алгоритме KMP текстовый индекс никогда не возвращается назад.","a":true,"e":"В несовместимости только показатель по умолчанию уменьшается по π."},
-   {"s":"Алгоритм Хорспула сравнивает стандарт слева направо.","a":false,"e":"Справа налево: начиная с последнего знака. Прыжки определяются также последним знаком в окне."}]
+  [{"s":"При n = 10 и m = 3 наивный поиск проверит 8 сдвигов.","a":true,"e":"s = 0, 1, …, n − m: всего n − m + 1 = 8 сдвигов."},
+   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() возвращает первое вхождение — 0."},
+   {"s":"В алгоритме KMP указатель по тексту никогда не возвращается назад.","a":true,"e":"При несовпадении уменьшается только указатель образца по π."},
+   {"s":"Алгоритм Хорспула сравнивает образец слева направо.","a":false,"e":"Справа налево: с последнего символа. Прыжок тоже определяется по последнему символу окна."}]
   </script></div>
 </section>
 
@@ -785,23 +785,23 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     var tI=w.querySelector('.a19-t'), pI=w.querySelector('.a19-p'), alg=w.querySelector('.a19-alg'), ix=w.querySelector('.a19-ix'), tx=w.querySelector('.a19-txt'), pt=w.querySelector('.a19-pat'), st=w.querySelector('.a19-st'), log=w.querySelector('.a19-log'), race=w.querySelector('.a19-race');
     var CW=26, T=[], P=[], EV=[], k=-1, timer=null;
     function pre(p){ var m=p.length, pi=[], q=0; pi[0]=0; for(var i=1;i<m;i++){ while(q>0&&p[i]!==p[q]) q=pi[q-1]; if(p[i]===p[q]) q++; pi[i]=q; } return pi; }
-    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'→ перемещаем по умолчанию в 1 позицию'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'-положение! → Мы движемся на 1.'; } } return ev; }
+    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'» → сдвигаем образец на 1 позицию'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'-я позиция! → сдвиг на 1'; } } return ev; }
     function kmp(t,p){ var n=t.length,m=p.length,pi=pre(p),q=0,ev=[]; if(m>n) return ev;
       for(var i=0;i<n;i++){
-        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': andoza '+(q-pi[q-1])+' ga sakraydi, '+pi[q-1]+' знаки не подлежат пересчету'}); q=pi[q-1]; }
-        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'→ перейти к следующему знаку в тексте'});
-        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' Продолжаем с'; q=pi[m-1]; }
+        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': образец '+(q-pi[q-1])+' — прыжок на это значение, '+pi[q-1]+' симв. повторно не сравниваются'}); q=pi[q-1]; }
+        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'» → переходим к следующему символу текста'});
+        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' — продолжаем с этим значением'; q=pi[m-1]; }
       } return ev; }
     function hors(t,p){ var n=t.length,m=p.length,sh={},ev=[]; for(var a=0;a<m-1;a++) sh[p[a]]=m-1-a; var s=0;
       while(s<=n-m){ var j=m-1; while(j>=0 && t[s+j]===p[j]){ ev.push({s:s,j:j,ok:true}); j--; }
         var c=t[s+m-1], d=Object.prototype.hasOwnProperty.call(sh,c)?sh[c]:m;
-        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'! Oxirgi belgi «'+c+'» → '+d+' ga sakraymiz'; }
-        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'. Знак в конце окна'+c+'» → jadval bo‘yicha '+d+' ga sakraymiz'});
+        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'! Последний символ «'+c+'» → '+d+' ga sakraymiz'; }
+        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'». Последний символ окна — «'+c+'» → по таблице '+d+' ga sakraymiz'});
         s+=d; } return ev; }
     var F={naive:naive,kmp:kmp,hors:hors}, NOM={naive:'Sodda',kmp:'KMP',hors:'Xorspul'};
     function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c===' '?'·':c; }
     function cells(a,cls){ return a.map(function(c,i){ return '<div class="a19-c'+(cls&&cls[i]?' '+cls[i]:'')+'">'+esc(c)+'</div>'; }).join(''); }
-    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'Нет записей длиннее стандартного текста.':'Нажмите на Шаг. '+NOM[alg.value]+' jami '+EV.length+' Попробуйте посчитать!'; }
+    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'Образец длиннее текста — вхождений нет.':'Нажмите «Шаг». В этом примере делается '+NOM[alg.value]+' jami '+EV.length+' сравнений — считайте вместе!'; }
     function draw(){
       var tc=T.map(function(){return '';}), pc=P.map(function(){return '';}), found=[], s=0;
       for(var a=0;a<=k;a++) if(EV[a].found!==undefined) found.push(EV[a].found);
@@ -809,18 +809,18 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       if(k>=0){ var e=EV[k]; s=e.s; for(var a2=k;a2>=0 && EV[a2].s===s;a2--){ var e2=EV[a2]; var cl=e2.ok?'ok':'bad'; if(a2!==k && !e2.ok) continue; pc[e2.j]=cl; tc[s+e2.j]=(tc[s+e2.j]?tc[s+e2.j]+' ':'')+cl; } }
       ix.innerHTML=T.map(function(c,i){ return '<div class="a19-c">'+i+'</div>'; }).join('');
       tx.innerHTML=cells(T,tc); pt.innerHTML=cells(P,pc); pt.style.paddingLeft=(s*CW)+'px';
-      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>siljish s = '+s+'</span><span>taqqoslash: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
+      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>сдвиг s = '+s+'</span><span>сравнений: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
       if(k>=0){ var e3=EV[k]; log.textContent=e3.note || ('t['+(e3.s+e3.j)+'] = «'+T[e3.s+e3.j]+'» = p['+e3.j+'] ✓'); }
     }
-    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('Tamom')<0) log.textContent+='\n🏆 Tamom. Jami taqqoslashlar: '+EV.length+'.'; return; } k++; draw(); }
+    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('🏆')<0) log.textContent+='\n🏆 Всё. Всего сравнений: '+EV.length+'.'; return; } k++; draw(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-auto').textContent='⏩ Avto'; }
     w.querySelector('.a19-step').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,380); });
+    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Пауза'; timer=setInterval(step,380); });
     w.querySelector('.a19-rst').addEventListener('click',reset);
     w.querySelector('.a19-go').addEventListener('click',function(){
       var t=Array.from(tI.value), p=Array.from(pI.value); if(!p.length) return;
       var r=['naive','kmp','hors'].map(function(a){ return [a,F[a](t,p).length]; }), mx=Math.max.apply(null,r.map(function(x){return x[1];}))||1;
-      race.innerHTML='<p class="a19-h" style="margin:6px 0">ПОЛНЫЙ РЕЗУЛЬТАЦИЯ (низкий хороший)</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
+      race.innerHTML='<p class="a19-h" style="margin:6px 0">ИТОГИ ГОНКИ (меньше — лучше)</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
       setTimeout(function(){ race.querySelectorAll('i').forEach(function(i){ i.style.width=i.dataset.w+'%'; }); },30);
     });
     w.querySelectorAll('.a19-pr').forEach(function(b){ b.addEventListener('click',function(){ tI.value=b.dataset.t; pI.value=b.dataset.p; reset(); }); });
@@ -862,7 +862,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   (function(){
     var w=document.getElementById('a19-pi'); if(!w) return;
     var inp=w.querySelector('input'), tb=w.querySelector('table'), log=w.querySelector('.a19-log'), P=[], EV=[], k=-1;
-    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — bitta belgining xos prefiksi bo‘sh.'});
+    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — собственный префикс одного символа пуст.'});
       for(var i=1;i<m;i++){
         while(q>0 && P[i]!==P[q]){ EV.push({i:i,k:q,pi:pi.slice(),note:'p['+i+'] = «'+P[i]+'» ≠ p['+q+'] = «'+P[q]+'» → k = π['+(q-1)+'] = '+pi[q-1]+' (qisqaroq moslikka tushamiz)'}); q=pi[q-1]; }
         var eq=P[i]===P[q], old=q; if(eq) q++; pi[i]=q;
@@ -872,8 +872,8 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       h+='<tr><th>p[i]</th>'+P.map(function(c,i){ var cl=e&&e.i===i?'i':(e&&e.k===i?'k':''); return '<td class="'+cl+'">'+(c===' '?'·':c.replace(/</g,'&lt;'))+'</td>'; }).join('')+'</tr>';
       h+='<tr><th>π[i]</th>'+P.map(function(c,i){ var v=e&&e.pi[i]!==undefined?e.pi[i]:''; return '<td class="'+(v!==''?'v':'')+'">'+v+'</td>'; }).join('')+'</tr>';
       tb.innerHTML=h; if(e) log.textContent=e.note; }
-    function reset(){ build(); k=-1; draw(); log.textContent='Желтый текущий i, синий p[k] (конец префикса, с которым сравнивается).'; }
-    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π tayyor: '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
+    function reset(){ build(); k=-1; draw(); log.textContent='Жёлтый — текущий i, синий — p[k] (конец сравниваемого префикса). Жмите «Шаг».'; }
+    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π готова: '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
     w.querySelector('.a19-a').addEventListener('click',function(){ k=EV.length-1; draw(); log.textContent='✅ π = '+(EV.length?EV[k].pi.join(' '):''); });
     w.querySelector('.a19-r').addEventListener('click',reset); inp.addEventListener('input',reset); reset();
   })();
@@ -931,11 +931,11 @@ print("Taqqoslashlar:", taqq)
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"count() va kesishuv","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"Nima chiqadi?","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() kesishmaydigan kirishlarni sanaydi: 0-pozitsiyadagi «ana» topilgach, qidiruv 3-pozitsiyadan davom etadi.","more":"Для подсчета пересечений требуется простой поиск или КМП: они находят 0 и 2."},
-   {"t":"π qiymati","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"π massivi qanday?","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"Характерный префикс-суффикс aa - a (1), aaa niki aa (2), aaaa niki aaa (3).","more":"Такой стандарт - худший вариант для простого поиска, но это не проблема для KMP."},
-   {"t":"Простой поиск: плохое состояние","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"Javob?","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 ta siljish (10 − 3 + 1), har birida 3 ta taqqoslash (a=a, a=a, a≠b): 8 · 3 = 24.","more":"В том же примере КМП делает 18 сравнений, а Хорспул - 8. Проверьте это в гонке!"},
-   {"t":"Xorspul sakrashi","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"Javob?","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"«z» andozada umuman yo‘q — demak, bu oynani qamrab oluvchi hech bir siljish mos kelmaydi; andoza butun uzunligi (m = 5) ga sakraydi.","more":"Поэтому Хорспул очень быстрый в длинных дефолтах: во многих случаях количество сравнений приближается к n/m."},
-   {"t":"range chegarasi","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"Nima chiqadi?","o":["Hech narsa","3","2","4"],"a":0},"result":"<i>ничего не выводится</i>","why":"range(3) → 0, 1, 2. «om» esa 3-pozitsiyada — oxirgi siljish tekshirilmadi.","more":"To‘g‘risi: <code>range(len(t) - len(p) + 1)</code>."}]
+  [{"t":"count() и пересечения","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"Что выведет?","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() считает непересекающиеся вхождения: найдя «ana» в позиции 0, поиск продолжает с позиции 3.","more":"Для подсчёта пересекающихся нужен наивный поиск или KMP: они находят 0 и 2."},
+   {"t":"Значение π","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"Каков массив π?","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"Собственный префикс-суффикс для «aa» — «a» (1), для «aaa» — «aa» (2), для «aaaa» — «aaa» (3).","more":"Такой образец — худший случай для наивного поиска, а для KMP не проблема."},
+   {"t":"Наивный поиск: плохой случай","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"Ответ?","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 сдвигов (10 − 3 + 1), в каждом 3 сравнения (a=a, a=a, a≠b): 8 · 3 = 24.","more":"В этом же примере KMP делает 18 сравнений, а Хорспул — 8: проверьте в гонке!"},
+   {"t":"Сдвиг Хорспула","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"Ответ?","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"«z» вообще нет в образце — значит, ни один сдвиг, накрывающий это окно, не подойдёт; образец прыгает на всю длину (m = 5).","more":"Поэтому Хорспул очень быстр на длинных образцах: часто число сравнений близко к n/m."},
+   {"t":"Граница range","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"Что выведет?","o":["Ничего","3","2","4"],"a":0},"result":"<i>ничего не выводится</i>","why":"range(3) → 0, 1, 2. А «om» в позиции 3 — последний сдвиг не проверен.","more":"Правильно так: <code>range(len(t) - len(p) + 1)</code>."}]
   </script></div>
 </section>
 
@@ -1019,15 +1019,15 @@ print("Birikma topilgan token raqamlari:", topildi)
     var P=[], W=[], dp=[], ord=[], k=0, timer=null;
     function reset(){ stop(); P=Array.from(pI.value); W=Array.from(wI.value); dp=[]; ord=[]; k=0; res.textContent='';
       for(var i=0;i<=W.length;i++){ dp.push([]); for(var j=0;j<=P.length;j++){ dp[i].push(null); ord.push([i,j]); } }
-      draw(-1,-1,[]); log.textContent='Satrlar — so‘z belgilari (i), ustunlar — andoza belgilari (j). Yashil = True. «Katak» ni bosing.'; }
+      draw(-1,-1,[]); log.textContent='Строки — символы слова (i), столбцы — символы образца (j). Зелёный = True. Жмите «Клетка».'; }
     function calc(i,j){
-      if(i===0&&j===0) return [true,[],'dp[0][0] = True: bo‘sh so‘z bo‘sh andozaga mos.'];
-      if(j===0) return [false,[],'dp['+i+'][0] = False: bo‘sh andoza bo‘sh bo‘lmagan so‘zga mos emas.'];
+      if(i===0&&j===0) return [true,[],'dp[0][0] = True: пустое слово соответствует пустому образцу.'];
+      if(j===0) return [false,[],'dp['+i+'][0] = False: пустой образец не подходит к непустому слову.'];
       var c=P[j-1];
       if(c==='*'){ var a=dp[i][j-1], b=i>0?dp[i-1][j]:false, src=[[i,j-1]]; if(i>0) src.push([i-1,j]);
-        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+'] (* bo‘sh) = '+(a?'T':'F')+(i>0?' yoki dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'» ni yutadi) = '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
-      if(i===0) return [false,[],'dp[0]['+j+'] = False: bo‘sh so‘z «'+c+'не совпадает.'];
-      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'? соответствует любому одному знаку':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
+        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+'] (* пусто) = '+(a?'T':'F')+(i>0?' или dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'» поглощает) = '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
+      if(i===0) return [false,[],'dp[0]['+j+'] = False: пустое слово не соответствует «'+c+'».'];
+      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'«?» соответствует любому одному символу':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
       return [false,[],'«'+W[i-1]+'» ≠ «'+c+'» → False'];
     }
     function draw(ci,cj,src){
@@ -1037,10 +1037,10 @@ print("Birikma topilgan token raqamlari:", topildi)
         h+='</tr>'; }
       tb.innerHTML=h; }
     function step(){ if(k>=ord.length){ stop(); return; } var c=ord[k++], r=calc(c[0],c[1]); dp[c[0]][c[1]]=r[0]; draw(c[0],c[1],r[1]); log.textContent=r[2];
-      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ MOS EMAS</span>'; } }
+      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ НЕ ПОДХОДИТ</span>'; } }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-a').textContent='⏩ Avto'; }
     w.querySelector('.a19-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,160); });
+    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Пауза'; timer=setInterval(step,160); });
     w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
   })();
   </script>
@@ -1421,11 +1421,11 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой массив π для abcab?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
-   {"q":"Какова сложность алгоритма KMP в худшем случае?","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"π ni qurish O(m), qidiruv O(n): matn ko‘rsatkichi hech qachon orqaga qaytmaydi."},
-   {"q":"Сколько раз в алгоритме Хорспула отключается по умолчанию символ, находящийся в конце окна, если его нет вообще?","o":["м (на всю длину)","1 ga","m − 1 ga","0 ga"],"a":0,"e":"Никакие перемещения, охватывающие этот знак, не соответствуют, поэтому полный m будет скольжен."},
-   {"q":"Какой из них вы найдете, если искать слово книга как целое слово?","o":["«Kitob, daftar»","«kitoblar»","«kitobxon»","«kitobim»"],"a":0,"e":"Butun so‘z qidiruvida token aynan «kitob» bo‘lishi kerak; vergul tokenizatsiyada tashlab yuboriladi."},
-   {"q":"Joker andoza DP sida <code>p[j-1] == '*'</code> bo‘lsa, dp[i][j] qanday hisoblanadi?","o":["dp[i][j-1] или dp[i-1][j]","dp[i-1][j-1]","dp[i-1][j-1] и dp[i][j-1]","всегда True"],"a":0,"e":"* yoki bo‘sh ketma-ketlikni bildiradi (chapdagi katak), yoki yana bitta belgini yutadi (yuqoridagi katak)."}]
+  [{"q":"Каков массив π для образца «abcab»?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
+   {"q":"Какова временная сложность KMP в худшем случае?","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"Построение π — O(m), поиск — O(n): указатель текста никогда не возвращается."},
+   {"q":"На сколько сдвигается образец в Хорспуле, если последнего символа окна в нём нет совсем?","o":["На m (всю длину)","1 ga","m − 1 ga","0 ga"],"a":0,"e":"Ни один сдвиг, накрывающий этот символ, не подойдёт, поэтому прыжок на всю m."},
+   {"q":"Что найдётся при поиске «kitob» как целого слова?","o":["«Kitob, daftar»","«kitoblar»","«kitobxon»","«kitobim»"],"a":0,"e":"При поиске целого слова токен должен быть ровно «kitob»; запятая отбрасывается при токенизации."},
+   {"q":"Как в DP для шаблона с джокером вычисляется dp[i][j], если <code>p[j-1] == '*'</code>?","o":["dp[i][j-1] или dp[i-1][j]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","всегда True"],"a":0,"e":"* либо означает пустую последовательность (клетка слева), либо поглощает ещё символ (клетка сверху)."}]
   </script></div>
 </section>
 
@@ -1448,18 +1448,18 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы обнаружения плагиата и поиска текста в поисковых системах»</b> (6 часов). Напишите программу по своему варианту, сравните эффективность не менее 2 алгоритмов по числу сравнений (или по времени) и оформите результаты в виде таблицы и краткого вывода.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Найдите общее количество сингов двух текстов на 5 слов и вычислите процент плагиата.",
-   "Напишите алгоритм Rabin Karp и сравните его с обычным поиском в тексте на 10 000 знаков.",
-   "Полностью реализуйте правило \"плохой знак\" алгоритма Бойер-Мур и сравните его с Хорспулом.",
-   "Одновременный поиск нескольких ключевых слов: программа для поиска до 20 ключевых слов в тексте (на основе KMP или хеширования каждого).",
-   "Поиск для электронного словаря, поддерживающий такие шутливые запросы как книга*, *лар, ?ул (словарь не менее 200 слов).",
-   "Создатель конкорданов: таблица KWIC с ±3 контекстом для данного слова и список наиболее часто встречающихся соседних слов (колокаций).",
-   "Программа для поиска повторяющихся предложений в студенческих сочинениях (нормализуйте предложения и найдите общие предложения двух текстов).",
-   "Входящие и не входящие: функции, дающие два разных числа, и 10 тестов на их различие.",
-   "Registrga va apostrofga befarq qidiruv: «O'zbekiston», «Oʻzbekiston», «o‘zbekiston» bir xil topilsin; topilgan joylarni [ ] bilan belgilab chiqaring.",
-   "Нарисуйте график сопоставления количества сравнений для простого поиска, KMP и Horspool в 5 различных типах текста (натуральный текст, строка ДНК ACGT, двоичная строка, повторяющаяся строка, случайная строка).",
-   "Поиск по формам слов: запрос книга также найдет формы, такие как книги, моя книга, к книге... (на основе списка аффиксов).",
-   "Два типа поисковых систем: сравните результаты по целому слову и части строки в 3 запросах, рассчитайте точность (precision) и полноту (recall)."]
+  ["Найдите число общих 5-словных сочетаний (шинглов) двух текстов и вычислите процент плагиата.",
+   "Напишите алгоритм Рабина–Карпа и сравните с наивным поиском на тексте в 10 000 символов.",
+   "Полностью реализуйте правило «плохого символа» Бойера–Мура и сравните с Хорспулом.",
+   "Поиск нескольких образцов сразу: программа, находящая в тексте 20 ключевых слов (KMP для каждого или на хешах).",
+   "Поиск для электронного словаря с поддержкой запросов-шаблонов вроде «kitob*», «*lar», «?ul» (словарь не менее 200 слов).",
+   "Конкорданс: таблица KWIC с контекстом ±3 для заданного слова и список самых частых соседей (коллокаций).",
+   "Программа поиска повторяющихся предложений в сочинениях студентов (нормализуйте предложения и найдите общие для двух текстов).",
+   "Пересекающиеся и непересекающиеся вхождения: функции двух подсчётов и 10 тестов, показывающих разницу.",
+   "Поиск без учёта регистра и апострофа: «O'zbekiston», «Oʻzbekiston», «o‘zbekiston» должны находиться одинаково; отметьте найденное [ ].",
+   "Сравните число сравнений наивного поиска, KMP и Хорспула на 5 видах текста (естественный, ДНК «ACGT», двоичный, повторяющийся, случайный) и постройте график.",
+   "Поиск по словоформам: запрос «kitob» должен находить и kitoblar, kitobim, kitobga… (по списку аффиксов).",
+   "Две поисковые системы: сравните результаты по целым словам и подстрокам на 3 запросах и вычислите точность (precision) и полноту (recall)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1691,7 +1691,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1802,7 +1802,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

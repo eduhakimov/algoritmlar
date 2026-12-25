@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Leksikografik tartib","d":"So‘zlarni birinchi farq qiluvchi harf bo‘yicha taqqoslash; biri ikkinchisining boshi bo‘lsa, qisqasi oldin («kit» &lt; «kitob»)."},
-   {"t":"Порядок кода (Unicode)","d":"Python satrlarni harflarning Unicode kodlari bo‘yicha taqqoslaydi: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
-   {"t":"Ключ настройки","d":"Har bir elementdan taqqoslanadigan qiymat yasovchi funksiya: <code>sorted(sozlar, key=kalit)</code>."},
-   {"t":"Буквенное сочетание (диграф)","d":"Одна буква , записываемая двумя символами: <b>ш . 1</b>, <b>с / ч</b>, <b>ng (показать)</b>. В словарном порядке ш и ч рассматриваются как отдельные буквы."},
-   {"t":"О и Г","d":"25 и 26 буквы узбекского алфавита. Буква + знак (о, г). В алфавите после Z."},
-   {"t":"Tutuq belgisi (’)","d":"Разделитель вместо буквы: <i>значение</i>, <i>поэзия</i>, <i>Исхак</i>. Следующие с и h не sh!"},
-   {"t":"Normallashtirish","d":"Turli yozilishlarni (o', oʻ, o`, o’) bitta ko‘rinishga (o‘) keltirish — taqqoslashdan oldingi majburiy qadam."},
-   {"t":"Barqaror tartiblash","d":"Первоначальный порядок элементов с одинаковым качеством сохраняется."}
+   {"t":"Лексикографический порядок","d":"Сравнение слов по первой различающейся букве; если одно — начало другого, короткое идёт раньше («kit» &lt; «kitob»)."},
+   {"t":"Порядок кодов (Unicode)","d":"Python сравнивает строки по кодам Unicode букв: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
+   {"t":"Ключ сортировки (key)","d":"Функция, создающая из каждого элемента сравниваемое значение: <code>sorted(sozlar, key=kalit)</code>."},
+   {"t":"Буквосочетание (диграф)","d":"Одна буква, записываемая двумя символами: <b>sh</b>, <b>ch</b>, <b>ng</b>. В словарном порядке sh и ch — отдельные буквы."},
+   {"t":"О и Г","d":"25-я и 26-я буквы узбекского алфавита. Пишутся как буква + знак (o‘, g‘). В алфавите идут после Z."},
+   {"t":"Знак tutuq belgisi (’)","d":"Не буква, а разделительный знак: <i>ma’no</i>, <i>she’r</i>, <i>is’hoq</i>. s и h через него — не «sh»!"},
+   {"t":"Normallashtirish","d":"Приведение разных написаний (o', oʻ, o`, o’) к одному виду (o‘) — обязательный шаг перед сравнением."},
+   {"t":"Устойчивая сортировка","d":"Элементы с равными ключами сохраняют исходный порядок. Нужно для многоуровневой сортировки."}
   ]
   </script></div>
 </section>
@@ -705,10 +705,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <p>Единственное «зависящее от языка» место внутри алгоритма — <b>сравнение</b>: <code>a[j] &gt; a[j+1]</code>. Если заменить его на <code>kalit(a[j]) &gt; kalit(a[j+1])</code>, алгоритм без изменений начнёт работать с любым порядком. В Python результатом функции-ключа может быть список или кортеж — они тоже сравниваются лексикографически: <code>[26, 0] &gt; [18, 5]</code>.</p>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> Python’da True.","a":true,"e":"c (99) &lt; В узбекском алфавите Ch является одной из последних букв."},
-   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> Python’da True.","a":true,"e":"Katta harflar kodi (65–90) kichik harflardan (97–122) kichik. Shuning uchun avval <code>lower()</code>."},
-   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> Python’da True.","a":true,"e":"Списки также сравниваются лексикографически: если один из них выше другого, то меньший."},
-   {"s":"В слове \"Isaac\" s и h - это одна буква Sh.","a":false,"e":"Их отличает значок: это две отдельные буквы (s, h)."}]
+  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> в Python — True.","a":true,"e":"«c» (99) &lt; «d» (100). А в узбекском алфавите Ch — одна из последних букв."},
+   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> в Python — True.","a":true,"e":"Коды заглавных (65–90) меньше кодов строчных (97–122). Поэтому сначала <code>lower()</code>."},
+   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> в Python — True.","a":true,"e":"Списки тоже сравниваются лексикографически: если один — начало другого, короткий меньше."},
+   {"s":"s и h в слове «is’hoq» — одна буква Sh.","a":false,"e":"Их разделяет апостроф: это две отдельные буквы (s, h)."}]
   </script></div>
 </section>
 
@@ -746,9 +746,9 @@ print(orniga_qoy(sozlar, key=lambda s: s[::-1]))   # qofiya lug‘ati
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Большое слово","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Ошибка"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"В этот раз это оказалось правдой, но случайно: A (65) - самая маленькая из всех простых букв.","more":"Ishonchli usul: <code>key=str.lower</code>."},
-   {"t":"Продольная устойчивость","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"В каком порядке появляются слова длиной 3?","o":["язык, родина, речь (оригинальный порядок)","речь, родина, язык (алфавит)","tasodifiy","язык, речь"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() barqaror: kaliti teng (3) so‘zlar asl tartibida qoladi. «so‘z» — 4 belgi (‘ ham belgi!).","more":"Uzunlik, so‘ng alifbo kerak bo‘lsa: <code>key=lambda s: (len(s), s)</code>."},
-   {"t":"Количество знаков и букв","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"Nima chiqadi?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python считает символы: o, ʻ, q, i, t, u, v, c, h, i. В узбекском алфавите 8 букв: о-к-и-т-у-в-ч.","more":"Shuning uchun so‘zni avval alifbo harflariga ajratish funksiyasi kerak — 15.2 da yozamiz."}]
+  [{"t":"Слово с заглавной буквы","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Ошибка"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"На этот раз вышло верно, но случайно: «A» (65) меньше всех строчных. «Zafar» тоже оказался бы первым.","more":"Ishonchli usul: <code>key=str.lower</code>."},
+   {"t":"Устойчивость при сортировке по длине","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"В каком порядке выйдут слова длиной 3?","o":["til, ona, gap (исходный порядок)","gap, ona, til (по алфавиту)","tasodifiy","ona, gap, til"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() устойчива: слова с равным ключом (3) остаются в исходном порядке. «so‘z» — 4 символа (‘ тоже символ!).","more":"Если нужно по длине, затем по алфавиту: <code>key=lambda s: (len(s), s)</code>."},
+   {"t":"Число символов и число букв","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"Что выведет?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python считает символы: o, ‘, q, i, t, u, v, c, h, i. А по узбекскому алфавиту букв 8: o‘-q-i-t-u-v-ch-i.","more":"Поэтому нужна функция, сначала делящая слово на буквы алфавита, — напишем её в 15.2."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–3)</h3>
@@ -867,7 +867,7 @@ print(*a)
       #a15-ab .a15-tok{display:inline-block;padding:1px 6px;margin:1px;border:2px solid #FFEC27;color:#FFEC27}
     </style>
     <p class="a15-h">▶ АЛФАВИТНАЯ АРКАДА · PYTHON vs УЗБЕКСКИЙ АЛФАВИТ</p>
-    <textarea class="a15-in" aria-label="so‘zlar">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
+    <textarea class="a15-in" aria-label="слова">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
     <div class="row" style="margin-top:8px"><button class="btn sm primary a15-go" type="button">⇅ Сравнить</button><button class="btn sm a15-anim" type="button">▶ Анимация (вставками)</button></div>
     <div class="a15-g">
       <div class="a15-col"><p class="a15-lab" style="color:#FF77A8">PYTHON sorted()</p><div class="a15-L"></div></div>
@@ -885,17 +885,17 @@ print(*a)
     function harflar(s){ s=normal(s); var res=[],i=0; while(i<s.length){ var d=s.substr(i,2); if(d==='sh'||d==='ch'||d==='o‘'||d==='g‘'){res.push(d);i+=2;} else {res.push(s.charAt(i));i++;} } return res; }
     function kalit(s){ return harflar(s).filter(function(h){return h!=='’';}).map(function(h){var k=ALF.indexOf(h);return k>=0?k:100+h.charCodeAt(0);}); }
     function cmp(a,b){ var x=kalit(a),y=kalit(b); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return x[i]-y[i]; } return x.length-y.length; }
-    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') va «'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'одна перед началом другой'; }
+    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') и «'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'одно — начало другого: короткое раньше'; }
     function words(){ return q('.a15-in').value.split(/[\s,;]+/).filter(Boolean).map(function(s){return normal(s);}); }
     function row(s,i,cls){ return '<div class="a15-w'+(cls?' '+cls:'')+'" data-s="'+s+'"><i>'+(i+1)+'</i>'+s+'</div>'; }
     function bind(){ w.querySelectorAll('.a15-w').forEach(function(d){d.addEventListener('click',function(){var s=d.getAttribute('data-s');
-      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  (tutuq belgisi kalitda hisobga olinmaydi)':'');});}); }
+      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  (tutuq belgisi в ключе не учитывается)':'');});}); }
     function compare(){
       if(timer){clearTimeout(timer);timer=null;}
       var a=words(), py=a.slice().sort(), uz=a.slice().sort(cmp), d=0;
       q('.a15-L').innerHTML=py.map(function(s,i){var f=uz[i]!==s;if(f)d++;return row(s,i,f?'diff':'');}).join('');
       q('.a15-R').innerHTML=uz.map(function(s,i){return row(s,i,py[i]!==s?'diff':'');}).join('');
-      q('.a15-info').textContent=d?('⚠ '+d+' Нажмите на красные слова и найдите причину.'):'✅ В этом списке два порядка вышли одинаковыми sh, ch, o, g\'li попробуйте добавить слово.';
+      q('.a15-info').textContent=d?('⚠ '+d+' поз.: порядок различается. Нажмите на красные слова и найдите причину.'):'✅ Для этого списка оба порядка совпали — добавьте слова с sh, ch, o‘, g‘.';
       bind();
     }
     function anim(){
@@ -904,11 +904,11 @@ print(*a)
       q('.a15-L').innerHTML=a.slice().sort().map(function(s,k){return row(s,k,'');}).join('');
       function draw(hl){ R.innerHTML=a.map(function(s,k){var c='';if(k<i)c='ok';if(hl&&hl[k])c=hl[k];return row(s,k,c);}).join(''); }
       (function step(){
-        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 Tayyor: '+n+' Каждое сопоставление происходит только с помощью ключа алгоритм сам не изменился!'; bind(); timer=null; return; }
-        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'Мы помещаем в выбранную часть.'; timer=setTimeout(step,700); return; }
+        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 Готово: '+n+' сравн. Каждое сравнение — только через ключ: сам алгоритм не менялся!'; bind(); timer=null; return; }
+        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'» ставим в отсортированную часть.'; timer=setTimeout(step,700); return; }
         if(j>=0){ n++; var c=cmp(a[j],cur), h2={}; h2[j]='cmp'; h2[j+1]='cur';
-          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → chapga suramiz.'; j--; draw(h2); timer=setTimeout(step,700); return; }
-          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → joyi topildi.'; draw(h2); }
+          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → сдвигаем влево.'; j--; draw(h2); timer=setTimeout(step,700); return; }
+          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → место найдено.'; draw(h2); }
         i++; phase='pick'; timer=setTimeout(step,700);
       })();
     }
@@ -1199,11 +1199,11 @@ for bosh, ro in guruh.items():
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Каков правильный порядок по узбекскому алфавиту?","o":["кураж, зебра, орех, кефир, чай","чай, укроп, персик, тарбуз, зебра","орех, чай, персик, тарбуз, зебра","персик, чай, тарбуза, орех, зебра"],"a":0,"e":"... Т, ... З, О, Г, С, Ч."},
-   {"q":"Сколько букв в слове \"учитель\" по узбекскому алфавите?","o":["8","10","9","7"],"a":0,"e":"o-q-i-t-u-v-ch: o и ch имеют одну букву."},
-   {"q":"Что нужно изменить, чтобы алгоритм сортировки был адаптирован к азербайджанскому алфавиту?","o":["Использовать ключевое сравнение","Переписать алгоритм полностью","Faqat reverse=True qo‘shish","Переключить слово в большую букву"],"a":0,"e":"Алгоритм не меняется только ключ, который указывает, что стоит впереди."},
-   {"q":"Как нормализуется апостроф в слове she'r?","o":["’ (tutuq belgisi)","ʻ (символ о/г)","olib tashlanadi","o‘zgarmaydi"],"a":0,"e":"Астрофику предшествует не о или г, а е , то есть это знак паутины."},
-   {"q":"Почему при сортировке букв сначала проверяют двойные знаки?","o":["В противном случае ш, ч, о, г будут разделены на две отдельные буквы.","Python требует","Tezlik uchun","Не требуется"],"a":0,"e":"Если взять один знак первым, то sh → s + h."}]
+  [{"q":"Какой порядок верен по узбекскому алфавиту?","o":["tarvuz, zebra, o‘rik, shaftoli, choy","choy, o‘rik, shaftoli, tarvuz, zebra","o‘rik, choy, shaftoli, tarvuz, zebra","shaftoli, choy, tarvuz, o‘rik, zebra"],"a":0,"e":"... Т, ... З, О, Г, С, Ч."},
+   {"q":"Сколько букв в слове «o‘qituvchi» по узбекскому алфавиту?","o":["8","10","9","7"],"a":0,"e":"o‘-q-i-t-u-v-ch-i: o‘ и ch — по одной букве."},
+   {"q":"Что достаточно изменить, чтобы приспособить алгоритм сортировки к узбекскому алфавиту?","o":["Сравнивать через ключ","Переписать алгоритм целиком","Только добавить reverse=True","Перевести слова в верхний регистр"],"a":0,"e":"Алгоритм не меняется — меняется только ключ, задающий, что раньше."},
+   {"q":"Как нормализуется апостроф в слове «she'r»?","o":["’ (tutuq belgisi)","‘ (знак o‘/g‘)","удаляется","Не изменится"],"a":0,"e":"Перед апострофом не o и не g, а e — значит, это знак апострофа."},
+   {"q":"Почему при разбиении на буквы сначала проверяют двухсимвольные буквы?","o":["Иначе sh, ch, o‘, g‘ распадутся на две буквы","Этого требует Python","Ради скорости","В этом нет необходимости"],"a":0,"e":"Если брать сначала один символ, «sh» станет s + h."}]
   </script></div>
 </section>
 
@@ -1225,18 +1225,18 @@ for bosh, ro in guruh.items():
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Сравнение алгоритмов сортировки данных: пузырьковая, выбором, вставками и быстрая сортировка»</b> (6 часов). Отсортируйте список слов своего варианта (не менее 50) с <b>ключом узбекского алфавита</b> четырьмя алгоритмами, измерьте число сравнений и время, сравните результаты в таблице и сверьте с порядком печатного словаря.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Названия фруктов и овощей (50+): четыре алгоритма, ключ к узбекскому алфавиту.",
-   "Имена и фамилии студентов вашей группы: фамилия, затем имя (кортежный ключ).",
-   "Наименования городов и районов Узбекистана: алфавитный порядок и буквенные заголовки.",
-   "Профессиональные наименования (с приставкой (-чи, -кор, -дор): словарь коффий (обратный порядок).",
-   "Термины информатики (на узбекском): длина, затем по алфавиту.",
-   "30 слов, начинающихся на Ш и Ч + 20 других: сравните порядок в Python с узбекским.",
-   "Список из 50 слов со смешанными апострофами (из Интернета): нормализация и сортировка.",
-   "Список статей: в порядке алфавита по первому слову.",
-   "Переведите 30 слов из кириллицы на латиницу (с помощью простой таблицы) и упорядочите их по узбекскому алфавиту.",
-   "Проблема НГ: выберите 20 слов, которые можно расположить в два способа (НГ одна буква / n+г) и проанализируйте разницу.",
-   "Частота слов в тексте: убывающий, равный по алфавиту.",
-   "Большой список (1000+ слов): сравнить встроенную и быструю сортировку с узбекским ключом по времени."]
+  ["Названия фруктов и овощей (50+): четыре алгоритма, ключ по узбекскому алфавиту.",
+   "Имена и фамилии студентов вашей группы: по фамилии, затем по имени (ключ-кортеж).",
+   "Названия городов и районов Узбекистана: алфавитный порядок и буквенные заголовки.",
+   "Названия профессий (с -chi, -kor, -dor): словарь рифм (обратный порядок).",
+   "Термины информатики (на узбекском): по длине, затем по алфавиту.",
+   "30 слов на Sh и Ch + 20 других: сравните порядок Python и узбекский.",
+   "Список из 50 слов с разными апострофами (из интернета): нормализация и сортировка.",
+   "Список пословиц: по первому слову в порядке узбекского алфавита.",
+   "Переведите 30 слов с кириллицы на латиницу (по простой таблице) и отсортируйте по узбекскому алфавиту.",
+   "Вопрос Ng: отсортируйте 20 слов с ng двумя способами (ng — одна буква / n+g) и разберите разницу.",
+   "Частоты слов в тексте: по убыванию частоты, при равенстве — по узбекскому алфавиту.",
+   "Большой список (1000+ слов): сравните по времени сортировку вставками и быструю с узбекским ключом."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1468,7 +1468,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1579,7 +1579,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

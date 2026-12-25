@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Dynamic programming (DP)","d":"Divide the problem into smaller subproblems, each of which is called a <b>once</b> A method of solving a problem by solving it and storing the result in a table (R. Bellman, 1950s)."},
-   {"t":"Optimal sub-structure","d":"The optimal solution to the problem is built from the optimal solutions of the subproblems. For example, the shortest edit path is constructed from the shortest paths for shorter prefixes."},
-   {"t":"Overlapping subsidiary issues","d":"Bir xil quyi masala ko‘p marta uchraydi. Oddiy rekursiya ularni qayta-qayta yechadi; DP esa bir marta."},
-   {"t":"Memoization (from top to bottom)","d":"Recursive function + result dictionary (cache). The answer is first searched in the cache. In Python: <code>@lru_cache</code>."},
-   {"t":"Tab (bottom to top)","d":"The table is filled in order, starting with the smallest bottom problem."},
-   {"t":"Levenshtein masofasi","d":"Minimum number of operations, adding, subtracting and replacing one line with another (V. Levenshtein, 1965)."},
-   {"t":"LCS","d":"Longest Common Subsequence The longest common subsequence in two lines (the order of the characters is preserved, but not necessarily sequential)."},
-   {"t":"Fuzzy qidiruv","d":"Approximate search: finding words that are not exactly equivalent to a dictionary query, but have small spacing (e.g., ≤ 2)."}
+   {"t":"Dynamic programming (DP)","d":"A method that splits a problem into smaller subproblems, solves each <b>once</b> and stores the results in a table (R. Bellman, 1950s)."},
+   {"t":"Optimal substructure","d":"An optimal solution is composed of optimal solutions of subproblems. E.g. the shortest edit path is built from shortest paths for shorter prefixes."},
+   {"t":"Overlapping subproblems","d":"The same subproblem occurs many times. Plain recursion solves it again and again; DP solves it once."},
+   {"t":"Memoisation (top-down)","d":"A recursive function + a dictionary of results (cache). The answer is first sought in the cache. In Python: <code>@lru_cache</code>."},
+   {"t":"Tabulation (bottom-up)","d":"The table is filled in order starting from the smallest subproblems. No recursion or stack needed."},
+   {"t":"Levenshtein distance","d":"The minimum number of insertions, deletions and substitutions turning one string into another (V. Levenshtein, 1965)."},
+   {"t":"LCS","d":"Longest Common Subsequence — the longest common subsequence of two strings (order is kept, but it need not be contiguous)."},
+   {"t":"Fuzzy search","d":"“Approximate” search: finding dictionary words not exactly equal to the query but at a small distance (e.g. ≤ 2)."}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
     <div class="feature"><div class="ic">4</div><h4>Order and answer</h4><p>In what order are the cells filled and which cell holds the answer? <i>Row by row; the answer is D[n][m].</i></p></div>
   </div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"DP is only useful when the bottom line is overlapping.","a":true,"e":"Aks holda (masalan, merge sort’da) har bir quyi masala bir marta uchraydi — keshlashdan foyda yo‘q; bu oddiy «bo‘l va hukmronlik qil»."},
-   {"s":"Memoization is a bottom-up approach, while tabulating is a top-down approach.","a":false,"e":"Aksincha: memoizatsiya — rekursiv, yuqoridan pastga; tabulyatsiya — jadval, pastdan yuqoriga."},
-   {"s":"The Levenshtein table is of size (n+1) × ((m+1).","a":true,"e":"There's also a row 0 and column 0 for empty prefixes."},
-   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Har bir F(k) bir marta hisoblanadi, qolgan murojaatlar — keshdan."}]
+  [{"s":"DP helps only when subproblems overlap.","a":true,"e":"Otherwise (as in merge sort) each subproblem occurs once — caching is useless; that is plain divide and conquer."},
+   {"s":"Memoisation is the bottom-up method, tabulation the top-down one.","a":false,"e":"The other way round: memoisation is recursive, top-down; tabulation is a table, bottom-up."},
+   {"s":"The Levenshtein table has size (n+1)×(m+1).","a":true,"e":"There are also row 0 and column 0 for empty prefixes."},
+   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Each F(k) is computed once; other requests come from the cache."}]
   </script></div>
 </section>
 
@@ -821,9 +821,9 @@ print("LCS uzunligi:", L[-1][-1])
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Chaqiruvlar soni","task":"<p>Oddiy rekursiv <code>fib(5)</code> funksiya o‘zini (birinchi chaqiruv bilan birga) necha marta chaqiradi?</p>","predict":{"q":"Javob:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"17.1-rasmdagi tugunlarni sanang: 1 + 2 + 4 + 6 + 2 = 15. Memoizatsiya bilan — 9 ta chaqiruv (har bir F(k) bir marta hisoblanadi, qolgani keshdan)."},
-   {"t":"LCS","task":"<p>What is the LCS length for book and library?</p>","predict":{"q":"Javob:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"book occurs in order within the entire second word."},
-   {"t":"Word break","task":"<p>Lug‘at: {«a», «aa»}. Satr «aaa» ni necha xil usulda ajratish mumkin?</p>","predict":{"q":"Javob:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
+  [{"t":"Number of calls","task":"<p>How many times does the plain recursive <code>fib(5)</code> call itself (including the first call)?</p>","predict":{"q":"Answer:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"Count the nodes in Figure 17.1: 1 + 2 + 4 + 6 + 2 = 15. With memoisation — 9 calls (each F(k) is computed once, the rest from the cache)."},
+   {"t":"LCS","task":"<p>The LCS length of “kitob” and “kitobxon”?</p>","predict":{"q":"Answer:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"“kitob” occurs entirely, in order, within the second word."},
+   {"t":"Word break","task":"<p>Dictionary: {“a”, “aa”}. In how many ways can the string “aaa” be split?</p>","predict":{"q":"Answer:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
   </script></div>
 </section>
 
@@ -896,7 +896,7 @@ print("LCS uzunligi:", L[-1][-1])
         tab.appendChild(tr); cells.push(row); }
       order=[]; for(var i2=1;i2<=n;i2++) for(var j2=1;j2<=m;j2++) order.push([i2,j2]); k=0;
       ops.innerHTML=''; w.querySelector('.a17-d').textContent='DIST ?'; w.querySelector('.a17-s').textContent='SIM ?';
-      msg.textContent='Line 0 and column 0 are done: make j of letters from the empty row add j, convert i to a blank line delete i. ▶ Click Next';
+      msg.textContent='Row 0 and column 0 are ready: making j letters from an empty string takes j insertions, turning i letters into an empty string takes i deletions. Press ▶ Step.';
       if(!n||!m) finish();
     }
     function clearHl(){ tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('cur','nb','win'); }); }
@@ -907,30 +907,30 @@ print("LCS uzunligi:", L[-1][-1])
       clearHl(); var c=cellAt(i,j); c.textContent=v; c.className='cur';
       cellAt(i-1,j).classList.add('nb'); cellAt(i,j-1).classList.add('nb'); cellAt(i-1,j-1).classList.add('nb');
       (v===dg?cellAt(i-1,j-1):(v===up?cellAt(i-1,j):cellAt(i,j-1))).classList.add('win');
-      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  (almashtirish)':'  (harflar mos — bepul)'):(v===up?'  (o‘chirish)':'  (qo‘shish)'));
+      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  (substitution)':'  (letters match — free)'):(v===up?'  (deletion)':'  (insertion)'));
       if(k>=order.length) finish();
     }
     function finish(){ stop(); var n=A.length,m=B.length,d=D[n][m], mx=Math.max(n,m)||1;
       w.querySelector('.a17-d').textContent='DIST '+d; w.querySelector('.a17-s').textContent='SIM '+Math.round((1-d/mx)*100)+'%';
-      if(order.length) msg.textContent='Table is full! Distance D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'. Endi 🔙 Yo‘l tugmasini bosing.'; }
+      if(order.length) msg.textContent='🏁 The table is full! Distance D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'. Now press the 🔙 Path button.'; }
     function back(){
       if(k<order.length){ while(k<order.length) step(); }
       clearHl(); var i=A.length,j=B.length, list=[];
       cellAt(i,j).classList.add('path');
       while(i>0||j>0){
         if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(A[i-1]===B[j-1]?0:1)){ list.push(A[i-1]===B[j-1]?['=',A[i-1]+' = '+B[j-1],'#80808F']:['~',A[i-1]+' → '+B[j-1]+' almashtirish','#FFEC27']); i--; j--; }
-        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' o‘chirish','#FB7185']); i--; }
-        else { list.push(['+','+ '+B[j-1]+' qo‘shish','#34D399']); j--; }
+        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' deletion','#FB7185']); i--; }
+        else { list.push(['+','+ '+B[j-1]+' insertion','#34D399']); j--; }
         cellAt(i,j).classList.add('path');
       }
       ops.innerHTML=''; list.reverse().forEach(function(o){ var s=document.createElement('span'); s.textContent=o[1]; s.style.borderColor=o[2]; s.style.color=o[2]; ops.appendChild(s); });
       var cnt=list.filter(function(o){return o[0]!=='=';}).length;
-      msg.textContent='Green path Go backwards from D[n][m] to D[0][0]. Diagonal: match or replace, upward: delete, left: add. Total '+cnt+' ta amal.';
+      msg.textContent='The green path is the walk back from D[n][m] to D[0][0]. Diagonal: match or substitution, up: deletion, left: insertion. Total '+cnt+' operations.';
     }
     function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Avto'; } }
     PAIRS.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]+' ↔ '+p[1]; b.onclick=function(){ ia.value=p[0]; ib.value=p[1]; reset(); }; w.querySelector('.a17-q').appendChild(b); });
     w.querySelector('.a17-st').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pauza'; timer=setInterval(step,420); });
+    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pause'; timer=setInterval(step,420); });
     w.querySelector('.a17-fill').addEventListener('click',function(){ stop(); while(k<order.length) step(); clearHl(); });
     w.querySelector('.a17-bt').addEventListener('click',function(){ stop(); back(); });
     w.querySelector('.a17-rs').addEventListener('click',reset);
@@ -1268,11 +1268,11 @@ print(" ".join(natija))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What are the two properties that a problem needs to have in order for dynamic programming to apply?","o":["Optimal substructure and overlapping sub-issues","Structured data and recursion","Graph and tree","Chiziqli vaqt va O(1) xotira"],"a":0,"e":"Bellman tamoyili."},
-   {"q":"The distance between book → ketop Levenshtein:","o":["2","1","3","5"],"a":0,"e":"i → e and b → p: two substitutions."},
-   {"q":"In a Levenshtein table, what does it mean for D[i][j] to go from the cell above (D[i−1][j] + 1)?","o":["Delete the letter in A","Add a letter from B","Almashtirish","Moslik"],"a":0,"e":"One letter of A is omitted."},
-   {"q":"Levenshtein and OSA distances for book and kitbo:","o":["2 va 1","1 va 1","2 va 2","1 va 2"],"a":0,"e":"The interchange of adjacent letters is a common practice in OSA."},
-   {"q":"What is the length filter based on in fuzzy search?","o":["|len(a) − len(b)| — masofaning quyi chegarasi","Long words are rare","Vocabulary in alphabetical order","Distance equals length"],"a":0,"e":"You have to add/subtract at least that much to make up for the difference in length."}]
+  [{"q":"Which two properties must a problem have for dynamic programming to apply?","o":["Optimal substructure and overlapping subproblems","Sorted data and recursion","A graph and a tree","Linear time and O(1) memory"],"a":0,"e":"Bellman tamoyili."},
+   {"q":"The Levenshtein distance “kitob” → “ketop”:","o":["2","1","3","5"],"a":0,"e":"i → e and b → p: two substitutions."},
+   {"q":"In the Levenshtein table, which operation does coming from the cell “above” (D[i−1][j] + 1) mean for D[i][j]?","o":["Deleting a letter of A","Inserting a letter of B","Substitution","Match"],"a":0,"e":"One letter of A is “thrown away”."},
+   {"q":"The Levenshtein and OSA distances for “kitob” and “kitbo”:","o":["2 and 1","1 and 1","2 and 2","1 and 2"],"a":0,"e":"Swapping adjacent letters is one operation in OSA."},
+   {"q":"What is the “length filter” in fuzzy search based on?","o":["|len(a) − len(b)| is a lower bound of the distance","Long words are rare","The dictionary is alphabetical","The distance equals the length"],"a":0,"e":"At least that many insertions/deletions are needed to cover the length difference."}]
   </script></div>
 </section>
 
@@ -1294,18 +1294,18 @@ print(" ".join(natija))
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Fuzzy search algorithms and their use in electronic dictionaries”</b> (6 hours). Write a program for your variant that works with an Uzbek dictionary of at least 200 words, present the test results (corrected rightly / wrongly / not found) in a table and measure the speed.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Levenshtein asosidagi fuzzy qidiruv: k = 1 va k = 2 uchun natijalar sonini va vaqtini taqqoslang.",
-   "Damerau (OSA) and Levenshtein: Find out which of the 30 real spelling mistakes is more likely to find the correct word.",
-   "Compare the distance in terms of Uzbek letters (o, g, sh, ch) and the distance in terms of characters.",
-   "Uzunlik filtri va erta to‘xtash bilan fuzzy qidiruvni tezlashtiring; tezlanish koeffitsientini o‘lchang.",
-   "Build a CK tree, perform fuzzy search and compare with the simple method.",
-   "Write a trie-based autocomplete and 1 failsafe search.",
-   "Bigram Index: Select candidates by the total number of bigrams, then test them against Levenshtein.",
-   "Imlo tuzatuvchi: chastota lug‘ati + OSA; 5 ta matnda tuzatish aniqligini hisoblang.",
-   "A database of surnames: a program that combines the entries Abdullayev / Abdulaev / Abdullaev into one person.",
-   "Match Cyrillic and Latin words with transliteration + fuzzy search.",
-   "Write a program that generates the diff (deleted/added words) of two texts based on LCS.",
-   "Word break app: If there are multiple word breaks, choose the one that is most likely to occur in terms of word frequency."]
+  ["Levenshtein-based fuzzy search: compare the number of results and the time for k = 1 and k = 2.",
+   "Damerau (OSA) vs Levenshtein: determine which finds the correct word more often on 30 real typos.",
+   "Compare the distance over Uzbek letters (o‘, g‘, sh, ch) with the distance over characters.",
+   "Speed up fuzzy search with a length filter and early exit; measure the speed-up factor.",
+   "Build a BK-tree, implement fuzzy search and compare it with the plain method.",
+   "Write autocomplete based on a trie (prefix tree) and search tolerant of 1 error.",
+   "Bigram index: pick candidates by the number of shared bigrams, then check with Levenshtein.",
+   "Spelling corrector: frequency dictionary + OSA; compute the correction accuracy on 5 texts.",
+   "A surname database: a program merging spellings like “Abdullayev / Abdulaev / Abdullaev” into one person.",
+   "Match words in Cyrillic and Latin script using transliteration + fuzzy search.",
+   "Write a program that outputs an LCS-based “diff” of two texts (deleted / added words).",
+   "A hashtag word-breaking program: if several splits exist, choose the most likely by word frequency."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1649,7 +1649,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

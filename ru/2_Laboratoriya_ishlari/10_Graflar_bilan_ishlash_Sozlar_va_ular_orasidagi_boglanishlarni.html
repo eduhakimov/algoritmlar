@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Список смежности","d":"Har bir uch uchun qo‘shnilar ro‘yxati: <code>{\"non\": [\"choy\", \"osh\"]}</code>. Siyrak graflar uchun eng qulay."},
-   {"t":"Qo‘shnilik matritsasi","d":"n × n jadval: M[i][j] = 1 (yoki vazn), agar i va j bog‘langan bo‘lsa."},
-   {"t":"Daraja (degree)","d":"Число границ, прилегающих к трем. В направленном графике: входящий (in-degree) и исходящий (out-degree)."},
-   {"t":"Yakkalangan uch","d":"Три с нолью не связаны ни с кем."},
-   {"t":"График совпадения (co-occurrence)","d":"Uchlar — so‘zlar; ikki so‘z bir gapda yonma-yon (yoki k so‘zlik oynada) kelsa, ular qirra bilan bog‘lanadi."},
-   {"t":"Bigramma","d":"Два слова подряд в тексте: новая книга, прочитал книгу."},
-   {"t":"Qirra vazni","d":"Сила соединения: например, сколько раз два слова встречаются рядом."},
-   {"t":"Markaziylik (centrality)","d":"Это мера \"значимости\" треугольника на графике, наиболее простой из которых - центральность степени: количество соседств."}
+   {"t":"Список смежности","d":"Список соседей каждой вершины: <code>{\"non\": [\"choy\", \"osh\"]}</code>. Самое удобное для разреженных графов."},
+   {"t":"Матрица смежности","d":"Таблица n × n: M[i][j] = 1 (или вес), если i и j соединены."},
+   {"t":"Степень (degree)","d":"Число рёбер, примыкающих к вершине. В орграфе: входящая (in-degree) и исходящая (out-degree)."},
+   {"t":"Yakkalangan uch","d":"Вершина степени 0 — ни с кем не связана."},
+   {"t":"Граф совместной встречаемости (co-occurrence)","d":"Вершины — слова; если два слова стоят в предложении рядом (или в окне из k слов), их соединяет ребро."},
+   {"t":"Bigramma","d":"Два подряд идущих слова: «yangi kitob», «kitob o‘qidim». Биграммы — дуги ориентированного графа."},
+   {"t":"Qirra vazni","d":"Сила связи: например, сколько раз два слова стояли рядом."},
+   {"t":"Центральность (centrality)","d":"Мера «важности» вершины в графе. Простейшая — степенная центральность: число соседей."}
   ]
   </script></div>
 </section>
@@ -684,10 +684,10 @@ code{color:var(--accent)}
     <tr><td>Сортировка: по убыванию степени, затем по алфавиту</td><td><code>sorted(graf, key=lambda v: (-len(graf[v]), v))</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Нерасположенный край нужно записать дважды (для обеих третей) в соседнем списке.","a":true,"e":"ab: граф[a] на b, граф[b] на a."},
-   {"s":"Биграммный график - это недиректированный граф.","a":false,"e":"«yangi kitob» va «kitob yangi» — turli bigrammalar; yo‘nalish (so‘zlar tartibi) muhim."},
-   {"s":"Если соседи сохраняются в наборе, то один и тот же край не может быть добавлен дважды.","a":true,"e":"Автоматически удаляет множество дубликатов (лаборатория a08)."},
-   {"s":"Наиболее часто используемые слова в тексте - это те, которые имеют наибольшее значение.","a":false,"e":"Чаще всего вспомогательные слова, такие как va, bu, bilan, связываются наиболее часто и должны быть удалены как стоп-слова."}]
+  [{"s":"Неориентированное ребро нужно записать в список смежности дважды (для обеих вершин).","a":true,"e":"a–b: в graf[a] — b, в graf[b] — a."},
+   {"s":"Биграммный граф — неориентированный граф.","a":false,"e":"«yangi kitob» и «kitob yangi» — разные биграммы; направление (порядок слов) важно."},
+   {"s":"Если соседи хранятся в множестве (set), одно и то же ребро не добавится дважды.","a":true,"e":"Множество само убирает повторы (лабораторная a08)."},
+   {"s":"Самые связанные слова текста — всегда самые важные по смыслу.","a":false,"e":"Часто больше всего связей у служебных слов вроде «va», «bu», «bilan» — их нужно убирать как стоп-слова."}]
   </script></div>
 </section>
 
@@ -773,9 +773,9 @@ print("O‘zaro obunalar:", ozaro)
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Ловушки при построении графа"><script type="application/json">
-  [{"t":"Matritsa tuzog‘i","task":"<pre class=\"code\">M = [[0] * 3] * 3\nM[0][1] = 1\nprint(M)</pre>","predict":{"q":"Nima chiqadi?","o":["[[0, 1, 0], [0, 0, 0], [0, 0, 0]]","[[0, 1, 0], [0, 1, 0], [0, 1, 0]]","Ошибка","[[1, 1, 1], [0, 0, 0], [0, 0, 0]]"],"a":1},"result":"<code>[[0, 1, 0], [0, 1, 0], [0, 1, 0]]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yaratadi — o‘zgarish hammasida ko‘rinadi.","more":"To‘g‘ri: <code>[[0] * 3 for _ in range(3)]</code>."},
-   {"t":"Список или галерея","task":"<pre class=\"code\">g = {}\nfor a, b in [(\"x\",\"y\"), (\"x\",\"y\"), (\"y\",\"x\")]:\n    g.setdefault(a, []).append(b)\n    g.setdefault(b, []).append(a)\nprint(len(g[\"x\"]))</pre>","predict":{"q":"len(g[\"x\"]) = ?","o":["1","2","3","6"],"a":2},"result":"<code>3</code> — [\"y\", \"y\", \"y\"]","why":"Bir xil qirra uch marta kiritilgan; ro‘yxat takrorlarni saqlaydi, daraja noto‘g‘ri chiqadi.","more":"Qo‘shnilar uchun <code>set()</code> ishlating yoki vaznni alohida sanang."},
-   {"t":"Darajalar yig‘indisi","task":"<p>У недиректированного графа 5 третей и 7 краев.</p>","predict":{"q":"Darajalar yig‘indisi?","o":["7","12","14","35"],"a":2},"result":"<b>14</b>","why":"Σ deg = 2m = 14.","more":"Yo‘naltirilgan grafda esa Σ in = Σ out = m = 7."}]
+  [{"t":"Ловушка матрицы","task":"<pre class=\"code\">M = [[0] * 3] * 3\nM[0][1] = 1\nprint(M)</pre>","predict":{"q":"Что выведет?","o":["[[0, 1, 0], [0, 0, 0], [0, 0, 0]]","[[0, 1, 0], [0, 1, 0], [0, 1, 0]]","Ошибка","[[1, 1, 1], [0, 0, 0], [0, 0, 0]]"],"a":1},"result":"<code>[[0, 1, 0], [0, 1, 0], [0, 1, 0]]</code>","why":"<code>* 3</code> создаёт 3 ссылки на один вложенный список — изменение видно во всех.","more":"Правильно: <code>[[0] * 3 for _ in range(3)]</code>."},
+   {"t":"Список или множество","task":"<pre class=\"code\">g = {}\nfor a, b in [(\"x\",\"y\"), (\"x\",\"y\"), (\"y\",\"x\")]:\n    g.setdefault(a, []).append(b)\n    g.setdefault(b, []).append(a)\nprint(len(g[\"x\"]))</pre>","predict":{"q":"len(g[\"x\"]) = ?","o":["1","2","3","6"],"a":2},"result":"<code>3</code> — [\"y\", \"y\", \"y\"]","why":"Одно ребро введено трижды; список хранит повторы, и степень получается неверной.","more":"Используйте для соседей <code>set()</code> или считайте вес отдельно."},
+   {"t":"Сумма степеней","task":"<p>В неориентированном графе 5 вершин и 7 рёбер.</p>","predict":{"q":"Сумма степеней?","o":["7","12","14","35"],"a":2},"result":"<b>14</b>","why":"Σ deg = 2m = 14.","more":"А в орграфе Σ in = Σ out = m = 7."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–4)</h3>
@@ -928,8 +928,8 @@ for v in sorted(set(kir) | set(chiq)):
         var t=mk('text',{x:v.x,y:v.y-r/2-4,'text-anchor':'middle',fill:on||nb?'#FFF1E8':'#C2C3C7','font-size':11,'font-family':'IBM Plex Mono, monospace'}); t.textContent=v.w; g.appendChild(t);
         g.addEventListener('click',function(ev){ ev.stopPropagation(); sel=(sel===i?null:i); draw(); }); svg.appendChild(g); });
       var top=V.slice().sort(function(a,b){return b.deg-a.deg||(a.w<b.w?-1:1);}).slice(0,5);
-      var info='Uchlar: <b>'+V.length+'</b> · Qirralar: <b>'+E.length+'</b> · Σdeg = '+V.reduce(function(s,v){return s+v.deg;},0)+' = 2·'+E.length+'<br><span class="a10-top">Ключевые слова (по степени): '+top.map(function(v){return '<span>'+v.w+' ('+v.deg+')</span>';}).join('')+'</span>';
-      if(sel!==null) info+='<br>«'+V[sel].w+'» qo‘shnilari: '+Object.keys(V[sel].nb).map(function(j){return V[j].w;}).sort().join(', ');
+      var info='Вершин: <b>'+V.length+'</b> · Рёбер: <b>'+E.length+'</b> · Σdeg = '+V.reduce(function(s,v){return s+v.deg;},0)+' = 2·'+E.length+'<br><span class="a10-top">Ключевые слова (по степени): '+top.map(function(v){return '<span>'+v.w+' ('+v.deg+')</span>';}).join('')+'</span>';
+      if(sel!==null) info+='<br>«'+V[sel].w+'» — соседи: '+Object.keys(V[sel].nb).map(function(j){return V[j].w;}).sort().join(', ');
       w.querySelector('.a10-info').innerHTML=info; }
     w.querySelector('svg').addEventListener('click',function(){sel=null;draw();});
     w.querySelector('textarea').addEventListener('change',build);
@@ -1004,7 +1004,7 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
         s.forEach(function(x){ if(!G[x]) G[x]={}; }); for(var i=0;i+1<s.length;i++){ G[s[i]][s[i+1]]=(G[s[i]][s[i+1]]||0)+1; } });
       var box=w.querySelector('.a10-words'); box.innerHTML=''; Object.keys(G).sort().forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.textContent=x; b.className=x===cur?'on':''; b.addEventListener('click',function(){cur=x;build();show();}); box.appendChild(b); }); }
     function show(){ var o=w.querySelector('.a10-out'); if(!cur||!G[cur]){o.textContent='Выберите слово.';return;} var nx=G[cur], ks=Object.keys(nx).sort(function(a,b){return nx[b]-nx[a]||(a<b?-1:1);}), tot=ks.reduce(function(s,k){return s+nx[k];},0);
-      o.innerHTML=ks.length?('«'+cur+'» → '+ks.map(function(k){ var p=nx[k]/tot; return '<br>&nbsp;&nbsp;'+k+'<span class="a10-bar" style="width:'+Math.round(p*160)+'px"></span>'+nx[k]+' marta ('+Math.round(p*100)+'%)'; }).join('')+'<br><br>👉 Наиболее вероятное предложение: <b style="color:#FFEC27">'+ks[0]+'</b>'):('«'+cur+'От не выходит ни одна стрелка, она появляется только в конце предложения.'); }
+      o.innerHTML=ks.length?('«'+cur+'» → '+ks.map(function(k){ var p=nx[k]/tot; return '<br>&nbsp;&nbsp;'+k+'<span class="a10-bar" style="width:'+Math.round(p*160)+'px"></span>'+nx[k]+' раз ('+Math.round(p*100)+'%)'; }).join('')+'<br><br>👉 Самая вероятная подсказка: <b style="color:#FFEC27">'+ks[0]+'</b>'):('«'+cur+'»: нет исходящей дуги — это слово встречается только в конце предложения.'); }
     function pick(nx){ var ks=Object.keys(nx), tot=ks.reduce(function(s,k){return s+nx[k];},0), r=Math.random()*tot; for(var i=0;i<ks.length;i++){ r-=nx[ks[i]]; if(r<0) return ks[i]; } return ks[ks.length-1]; }
     w.querySelector('.a10-g').addEventListener('click',function(){ var keys=Object.keys(G); if(!keys.length) return; var s=cur&&G[cur]?cur:keys[Math.floor(Math.random()*keys.length)], out=[s];
       for(var i=0;i<12;i++){ var nx=G[s]; if(!nx||!Object.keys(nx).length) break; s=pick(nx); out.push(s); } w.querySelector('.a10-gen').textContent='🤖 '+out.join(' ')+'.'; });
@@ -1037,9 +1037,9 @@ else:
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Прогнозы по графам текста"><script type="application/json">
-  [{"t":"Gap chegarasi","task":"<p>Текст: \"Я пришел. Ты ушёл\". График соседних поездок строится только внутри предложения.</p>","predict":{"q":"Связаны ли \"я\" и \"ты\"?","o":["Ha","Yo‘q"],"a":1},"result":"<b>Yo‘q</b>","why":"Они в разных предложениях: точка пересекается.","more":"Если рассматривать весь текст как одну последовательность, то мы получим случайные ссылки типа \"я пошел\" и \"ты пошла\"."},
-   {"t":"Qirralar soni","task":"<p>читать книги - любить книги. График с неравновесными краями, повторяющимися по одной стороне (зеркало 1).</p>","predict":{"q":"Nechta qirra?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: чтение и любовь к книгам","why":"Первые два элемента в недиагностированном графике - это один из краев.","more":"А в направленной (биграммической) графике было бы 3 поля."},
-   {"t":"Bashorat","task":"<p>Текст: \"Я читаю книги. Я пишу книги. Я хожу в школу\".</p>","predict":{"q":"Какое слово после \"я\" наиболее вероятно?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 marta, 67%)","why":"Я → вес книги 2, я → вес школы 1.","more":"T9 vidjetida tekshiring."}]
+  [{"t":"Граница предложения","task":"<p>Текст: «Men keldim. Sen ketding.» Граф совместной встречаемости строится только внутри предложения.</p>","predict":{"q":"Связаны ли «keldim» и «sen»?","o":["Ha","Нет"],"a":1},"result":"<b>Нет</b>","why":"Они в разных предложениях: точка разрывает связь.","more":"Если считать весь текст одной последовательностью, появятся случайные связи вроде «keldim — sen»."},
+   {"t":"Число рёбер","task":"<p>Предложение: «kitob o‘qish kitob sevish». Неориентированный граф соседства (окно 1), повторные рёбра — одно.</p>","predict":{"q":"Сколько рёбер?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: kitob–o‘qish и kitob–sevish","why":"Пары: (kitob, o‘qish), (o‘qish, kitob), (kitob, sevish). В неориентированном графе первые две — одно ребро.","more":"А в ориентированном (биграммном) графе было бы 3 дуги."},
+   {"t":"Bashorat","task":"<p>Текст: «men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.»</p>","predict":{"q":"Самое вероятное слово после «men»?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 раза, 67%)","why":"Вес men → kitob равен 2, men → maktabga — 1.","more":"Проверьте в виджете T9."}]
   </script></div>
 
   <h3>Самостоятельные задания (5–7)</h3>
@@ -1238,11 +1238,11 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Выражение, которое правильно создает матрицу соседства?","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"Каждая строка должна быть отдельным списком."},
-   {"q":"На каком уровне число подписчиков в направленном графике?","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","Qirralar soni"],"a":0,"e":"Количество сообщений, отправленных вам."},
-   {"q":"Вот пример: \"Новая книга, новая тетрадь\". Сколько различных линий на биграммическом графике?","o":["3","2","4","1"],"a":0,"e":"новый→книга, книга→новый, новый→справочник."},
-   {"q":"Почему стоп-слова удаляются при составлении графика из текста?","o":["Они соединяются почти с каждым словом и занимают центр графика.","Они - это орфография","Чтобы граф был направленным","Чтобы матрица была симметричной"],"a":0,"e":"Показывать релевантные ключевые слова."},
-   {"q":"Какой тип графа нужен для предсказания \"следующего слова\"?","o":["Yo‘naltirilgan vaznli","Yo‘naltirilmagan vaznsiz","Daraxt","To‘liq graf"],"a":0,"e":"Режим (направление) и частота (вес) важны."}]
+  [{"q":"Какое выражение правильно создаёт матрицу смежности?","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"Каждая строка должна быть отдельным списком."},
+   {"q":"Какой степени в орграфе соответствует «число подписчиков»?","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","Число рёбер"],"a":0,"e":"Число дуг, направленных к вам."},
+   {"q":"Предложение: «yangi kitob yangi daftar». Сколько разных дуг в биграммном (ориентированном) графе?","o":["3","2","4","1"],"a":0,"e":"yangi→kitob, kitob→yangi, yangi→daftar."},
+   {"q":"Зачем при построении графа по тексту убирают стоп-слова?","o":["Они связываются почти со всеми словами и занимают центр графа","Они — орфографические ошибки","Чтобы граф был ориентированным","Чтобы матрица была симметричной"],"a":0,"e":"Чтобы были видны содержательные ключевые слова."},
+   {"q":"Какой тип графа нужен для предсказания «следующего слова»?","o":["Ориентированный взвешенный","Неориентированный невзвешенный","Дерево","Полный граф"],"a":0,"e":"Важны и порядок (направление), и частота (вес)."}]
   </script></div>
 </section>
 
@@ -1269,7 +1269,7 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
     <li>Сравните два списка: напишите вывод об общих словах (пересечение!), различиях и о том, какой из них лучше отражает содержание текста.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Новостная статья на тему экологии.","Спортивный комментарий к футбольному матчу.","Узбекское народное завтра (например, Зумрад и Киммат).","Текст официальной информации о университете.","Научно-популярная статья об искусственном интеллекте.","Текст об истории Андижанской области .","Статья о сельском хозяйстве (хлопковый, садоводство).","Пример из узбекской классической поэзии (газал) словосочетание.","Блог о здоровом образе жизни.","Обзор новостей мобильных технологий.","Впечатления от путешествия (Самарканд или Бухара).","Сборник из 15 постов на канале Telegram."]
+  ["Новостная статья на тему экологии.","Спортивный обзор футбольного матча.","Узбекская народная сказка (например, «Zumrad va Qimmat»).","Официальный информационный текст об университете.","Научно-популярная статья об искусственном интеллекте.","Текст об истории Андижанской области.","Статья о сельском хозяйстве (хлопок, садоводство).","Образец узбекской классической поэзии (газель) — сеть слов.","Пост в блоге о здоровом образе жизни.","Обзор новостей мобильных технологий.","Путевые впечатления (Самарканд или Бухара).","Подборка из 15 постов Telegram-канала."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1613,7 +1613,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

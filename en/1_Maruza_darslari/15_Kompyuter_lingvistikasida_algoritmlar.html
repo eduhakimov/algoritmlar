@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Kompyuter lingvistikasi","d":"Natural language processing (NLP) is the study of computer modeling and processing of natural language."},
-   {"t":"Korpus","d":"A large collection of texts (newspapers, books, internet texts) collected for analysis and used as the raw material for statistical algorithms."},
-   {"t":"Lemma and Ozak","d":"Lemma is the basic form of a word in the dictionary (in our books → book)."},
-   {"t":"Stemming and lemmatization","d":"Stemming Cutting additions by rules (quick, sometimes erroneous). Lemmatization Finding a specific lemma using the dictionary."},
-   {"t":"Morphological analysis","d":"Divide the word into morphemes and give each one a grammatical meaning: book (s) + lar (plural) + us (single, I including plural) + da (place-page)."},
-   {"t":"Parsing","d":"The result is a syntactic tree, where each word in the sentence can be identified by its relationship to other words."},
-   {"t":"The word series tag (POS tag)","d":"The first step in syntactic analysis is to tag each token with a category symbol: OT, FEʼL, CIFAT, OLMOSH."},
-   {"t":"Levenshtein distance","d":"The minimum number of additions, subtractions and substitutions needed to convert one word into another. book → book: 1."},
-   {"t":"N-gram","d":"N elements in a sequence (a character or word). The character bigrams of book are: ki, dog, to, ob. Used for analogy, language model and antiplagiarism."},
-   {"t":"TF-IDF","d":"The value of the word for a document: is the keyword when it occurs most often in one document (TF) but less frequently in other documents (IDF)."}
+   {"t":"Computational linguistics","d":"The science of modelling and processing natural language on a computer. A closely related English term is NLP (Natural Language Processing)."},
+   {"t":"Case","d":"A large collection of texts gathered for analysis (newspapers, books, internet texts). The “raw material” of statistical algorithms."},
+   {"t":"Lemma and stem","d":"A lemma is the dictionary form of a word (kitoblarimizda → kitob). A stem is the part left after the affixes are removed."},
+   {"t":"Stemming and lemmatisation","d":"Stemming is “cutting off” affixes by rules (fast, sometimes wrong). Lemmatisation is finding the exact lemma with a dictionary."},
+   {"t":"Morphological analysis","d":"Splitting a word into morphemes and giving each a grammatical meaning: kitob (noun) + lar (plural) + imiz (possessive, 1st person pl.) + da (locative)."},
+   {"t":"Parsing","d":"Determining the relations between the words of a sentence: which word is the subject, which the predicate, which the object. The result is a syntax tree."},
+   {"t":"Part-of-speech tag (POS tag)","d":"A part-of-speech mark for each token: NOUN, VERB, ADJECTIVE, PRONOUN… Tagging (POS tagging) is the first step of syntactic analysis."},
+   {"t":"Levenshtein distance","d":"The minimum number of insertions, deletions and substitutions needed to turn one word into another. kitob → kitop: 1."},
+   {"t":"N-gram","d":"A sequence of n consecutive elements (characters or words). Character bigrams of “kitob”: ki, it, to, ob. Used for similarity, language models and plagiarism checking."},
+   {"t":"TF-IDF","d":"The “weight” of a word for a document: if it is frequent in the document (TF) but rare in others (IDF), it is a keyword. Used for ranking search results."}
   ]
   </script></div>
 </section>
@@ -760,7 +760,7 @@ print(lotinga("Ер юзида шаҳар ҳаёти, милиция ва кон
     <div><span class="e">🎙</span><b>Voice message → text</b>Speech recognition: finding the most probable sequence of words from sounds.</div>
   </div>
   <div class="w-match" data-title="Area ↔ algorithm"><script type="application/json">
-  [["Imlo tuzatish","Levenshtein distance (dynamically programmed)"],["Qidiruv tizimi","reverse index + rating of the TF-IDF"],["Transliteratsiya","contextual replacement rules"],["Antiplagiat","n-gram exponents and Jaccard coefficients"],["Stages of chatbot conversation","holatlar avtomati"]]
+  [["Spelling correction","Levenshtein distance (dynamic programming)"],["Search engine","inverted index + TF-IDF ranking"],["Transliteratsiya","contextual replacement rules"],["Antiplagiat","n-gram hashes and the Jaccard coefficient"],["Chatbot conversation stages","a state machine"]]
   </script></div>
 </section>
 
@@ -862,9 +862,9 @@ print("IDF: va =", round(idf["va"], 3), "| stipendiya =", round(idf["stipendiya"
 print(qidir("talaba stipendiya"))
   </script></div>
   <div class="w-trials" data-title="Predict"><script type="application/json">
-  [{"t":"Hamming distance","task":"<p>For school and school, what is the distance of all?</p>","predict":{"q":"Javob:","o":["0","1","2","aniqlanmagan"],"a":1},"result":"<code>1</code>","why":"Only the last position is different: b ≠ p."},
-   {"t":"Total and Length","task":"<p>What is the total distance for book and books?</p>","predict":{"q":"Javob:","o":["3","0","undefined (various lengths)","8"],"a":2},"result":"aniqlanmagan","why":"Hamming faqat teng uzunlikdagi satrlar uchun. Bu holda Levenshtein = 3 (l, a, r qo‘shiladi)."},
-   {"t":"IDF","task":"<p>The word occurs in all N documents.</p>","predict":{"q":"Javob:","o":["0","1","N","cheksiz"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"The ubiquitous word doesn't distinguish between documents weight zero."}]
+  [{"t":"Hamming distance","task":"<p>What is the Hamming distance between “maktab” and “maktap”?</p>","predict":{"q":"Answer:","o":["0","1","2","aniqlanmagan"],"a":1},"result":"<code>1</code>","why":"They differ only in the last position: b ≠ p."},
+   {"t":"Hamming and length","task":"<p>Hamming distance between “kitob” and “kitoblar”?</p>","predict":{"q":"Answer:","o":["3","0","undefined (the lengths differ)","8"],"a":2},"result":"aniqlanmagan","why":"Hamming is only for strings of equal length. Here the Levenshtein distance is 3 (l, a, r are inserted)."},
+   {"t":"IDF","task":"<p>A word occurs in all N documents. What is its IDF value?</p>","predict":{"q":"Answer:","o":["0","1","N","cheksiz"],"a":0},"result":"<code>log(N/N) = log 1 = 0</code>","why":"A word that occurs everywhere does not distinguish documents — its weight is zero."}]
   </script></div>
 </section>
 
@@ -911,13 +911,13 @@ print(qidir("talaba stipendiya"))
   <script>
   (function(){
     var w=document.getElementById('m15-morf'); if(!w) return;
-    var LEX=['kitob','maktab','daftar','talaba','ona','ota','uy','ish','til','so‘z','gap','shahar','qishloq','yurak','do‘st','bola','dars','xat','bilim','olim','kutubxona','universitet','o‘qituvchi','qalam','dala','olma','kun','yil','vatan','og‘iz','burun','o‘g‘il','ilm','bog‘','ko‘z','qo‘l','yo‘l','bosh'];
+    var LEX=['kitob','maktab','daftar','talaba','ona','ota','uy','ish','til','word','gap','shahar','qishloq','yurak','do‘st','bola','dars','xat','bilim','olim','kutubxona','universitet','o‘qituvchi','qalam','dala','olma','kun','yil','vatan','og‘iz','burun','o‘g‘il','ilm','bog‘','ko‘z','qo‘l','yo‘l','bosh'];
     var ALT={'shahr':'shahar','og‘z':'og‘iz','burn':'burun','o‘g‘l':'o‘g‘il'};
     var SLOTS=[
-      {n:'KELISHIK',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','chiqish k.'],['ni','tushum k.'],['ga','jo‘nalish k.'],['ka','direction k. (after k)'],['qa','direction k (after q)'],['da','o‘rin-payt k.']]},
-      {n:'EGALIK',c:'#FB7185',s:[['ingiz','Plural of II',0],['imiz','I sh. ko‘plik',0],['ngiz','Plural of II',1],['miz','I sh. ko‘plik',1],['ing','Unit of II sh .',0],['ng','Unit of II sh .',1],['im','I sh. birlik',0],['si','III shaxs',1],['m','I sh. birlik',1],['i','III shaxs',0]]},
-      {n:'KO‘PLIK',c:'#FFEC27',s:[['lar','ko‘plik']]},
-      {n:'YASOVCHI',c:'#B8B8C8',s:[['chi','kasb egasi'],['lik','abstract name / place'],['dosh','sherik'],['siz','sifat: -siz'],['li','sifat: -li']]}
+      {n:'KELISHIK',c:'#29ADFF',s:[['ning','qaratqich k.'],['dan','ablative case'],['ni','tushum k.'],['ga','dative case'],['ka','dative case (after k)'],['qa','dative case (after q)'],['da','locative case']]},
+      {n:'EGALIK',c:'#FB7185',s:[['ingiz','2nd person plural',0],['imiz','1st person plural',0],['ngiz','2nd person plural',1],['miz','1st person plural',1],['ing','2nd person singular',0],['ng','2nd person singular',1],['im','1st person singular',0],['si','III shaxs',1],['m','1st person singular',1],['i','III shaxs',0]]},
+      {n:'PLURAL',c:'#FFEC27',s:[['lar','plural']]},
+      {n:'YASOVCHI',c:'#B8B8C8',s:[['chi','person of a profession'],['lik','abstract noun / place'],['dosh','sherik'],['siz','adjective: -siz'],['li','adjective: -li']]}
     ];
     var QUICK=['kitoblarimizdan','ishchilarimizga','onamga','do‘stlaringizning','bilim','shahrimizda','qishloqqa','yurakka','bilimsizlar','kitobm'];
     var inp=w.querySelector('.m15-in'), stage=w.querySelector('.m15-stage'), parts=w.querySelector('.m15-parts'), hud=w.querySelector('.m15-hud'), log=w.querySelector('.m15-log'), busy=false;
@@ -945,15 +945,15 @@ print(qidir("talaba stipendiya"))
     function card(txt,sub,color,title){ var d=document.createElement('div'); d.className='m15-p'; d.style.borderColor=color; d.style.color=color; var b=document.createElement('b'); b.textContent=txt; d.appendChild(b); d.appendChild(document.createTextNode(title+(sub?' · '+sub:''))); return d; }
     function go(){
       if(busy) return; var word=inp.value.trim().toLowerCase().replace(/['`ʻ’]/g,'‘'); if(!word) return; busy=true;
-      var r=best(word); render(word); parts.innerHTML=''; hud.textContent='VARIANTLAR: '+r.all.length+'  |  LUG‘ATDA: '+r.good.length;
-      log.textContent=r.all.map(function(a){ return (a.ok?'✓ ':'✕ ')+[a.stem].concat(a.suf.map(function(s){return s.m;})).join(' + ')+(a.alt?'  (o‘zak '+a.alt+' — tovush tushishi)':''); }).join('\n');
+      var r=best(word); render(word); parts.innerHTML=''; hud.textContent='VARIANTS: '+r.all.length+'  |  IN DICTIONARY: '+r.good.length;
+      log.textContent=r.all.map(function(a){ return (a.ok?'✓ ':'✕ ')+[a.stem].concat(a.suf.map(function(s){return s.m;})).join(' + ')+(a.alt?'  (stem '+a.alt+' — sound dropping)':''); }).join('\n');
       var sufs=r.a.suf.slice().reverse(), els=Array.prototype.slice.call(stage.children), cut=els.length, i=0, stack=[];
       function next(){
         if(i>=sufs.length){
           els.slice(0,cut).forEach(function(e){ e.classList.add('root'); });
-          var root=card(r.a.alt||r.a.stem, r.a.ok?'lug‘atda bor':'not in the dictionary guess', r.a.ok?'#34D399':'#FB7185', 'O‘ZAK');
+          var root=card(r.a.alt||r.a.stem, r.a.ok?'in the dictionary':'not in the dictionary — a guess', r.a.ok?'#34D399':'#FB7185', 'ROOT');
           parts.insertBefore(root,parts.firstChild);
-          hud.textContent+= r.guess?'  |  ⚠ ANIQ TAHLIL TOPILMADI':'  |  ✓ TAHLIL: '+[r.a.alt||r.a.stem].concat(r.a.suf.map(function(s){return s.m;})).join('+');
+          hud.textContent+= r.guess?'  |  ⚠ NO EXACT ANALYSIS FOUND':'  |  ✓ ANALYSIS: '+[r.a.alt||r.a.stem].concat(r.a.suf.map(function(s){return s.m;})).join('+');
           busy=false; return;
         }
         var s=sufs[i], n=letters(s.m).length, part=els.slice(cut-n,cut);
@@ -1158,27 +1158,27 @@ print(baholar.index(eng) + 1 if eng > 0 else "Topilmadi")
     <div><span class="e">🌐</span><b>Translator</b>Every translation begins with tokenization and morphology.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The Levenshtein distance is also calculated for words of different lengths.","a":true,"e":"The addition and subtraction operations cover the difference in length."},
-   {"s":"The IDF value of the word that appears in all documents is the largest.","a":false,"e":"log(N/N) = 0 — eng kichik."},
-   {"s":"In the Uzbek language, adjectives come before verbs, so the word is analyzed from the left.","a":false,"e":"Additions come after the comma from right to left."},
-   {"s":"The suffix -ni often indicates a tool filler.","a":true,"e":"I'm going to say, \"He got the book\"."},
-   {"s":"Stemming always gives the correct lemma in the dictionary.","a":false,"e":"Stemming qoidalar bo‘yicha kesadi va xato qilishi mumkin; lemmatizatsiya lug‘atdan foydalanadi."}]
+  [{"s":"Levenshtein distance is also defined for words of different lengths.","a":true,"e":"Insertion and deletion operations cover the difference in length."},
+   {"s":"A word that occurs in all documents has the largest IDF value.","a":false,"e":"log(N/N) = 0 — the smallest."},
+   {"s":"In Uzbek, affixes come before the stem, so a word is analysed from the left.","a":false,"e":"Affixes come after the stem — the analysis goes from right to left."},
+   {"s":"The suffix “-ni” usually marks the direct object.","a":true,"e":"Accusative case: “kitobni oldi”."},
+   {"s":"Stemming always gives the correct dictionary lemma.","a":false,"e":"Stemming cuts by rules and can make mistakes; lemmatisation uses a dictionary."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 15"><script type="application/json">
-  [{"q":"What analysis level does the word break down into prefixes and suffixes?","o":["Morfologik","Sintaktik","Semantik","Pragmatik"],"a":0,"e":"Morphology is the structure of words."},
-   {"q":"Levenshtein distance between book and books:","o":["3","1","0","8"],"a":0,"e":"l, a, r — uchta qo‘shish."},
-   {"q":"The set of book bigrams:","o":["{ki, it, to, ob}","{kit, ito, tob}","{k, i, t, o, b}","{ki, to, b}"],"a":0,"e":"Pieces of 2 characters in a row."},
-   {"q":"What does the IDF measure in TF-IDF?","o":["How infrequently the word appears in documents","So‘z uzunligini","Hujjat uzunligini","The position of the word in a sentence"],"a":0,"e":"Rare word is more informative."},
-   {"q":"How does the spell checker select a candidate word for an error?","o":["Levenshtein distance of the smallest words in a dictionary","First word in alphabetical order","Longest word","Tasodifiy so‘zni"],"a":0,"e":"Frequencies are also often taken into account."},
-   {"q":"The procedure for cutting additions from the right on Uzbek horses:","o":["singular → possessive → plural → resident","plural → singular → proper","living → plural → possessive → singular","ixtiyoriy"],"a":0,"e":"The reverse of the order in which they were created."},
-   {"q":"Which word is the correct form of -m?","o":["onam","kitobm","maktabm","dafterm"],"a":0,"e":"After -m unli, after undosh -im."},
-   {"q":"The basic word order in Uzbek is:","o":["E Filling Cutting (SOV)","Yes Cut Filling (SVO)","Cut into E Filling","No strict order"],"a":0,"e":"The clause is usually at the end of a sentence."},
-   {"q":"How is Cyrillic er written in Latin?","o":["yer","er","ier","jer"],"a":0,"e":"е at the beginning of a word is ye."},
-   {"q":"What is the root word of a relationship tree?","o":["Kesim","Ega","Birinchi so‘z","Longest word"],"a":0,"e":"All other words in a sentence are directly or indirectly linked to the clause."}]
+  [{"q":"To which level of analysis does splitting a word into stem and affixes belong?","o":["Morfologik","Sintaktik","Semantik","Pragmatik"],"a":0,"e":"Morphology — the structure of words."},
+   {"q":"The Levenshtein distance between “kitob” and “kitoblar”:","o":["3","1","0","8"],"a":0,"e":"l, a, r — three insertions."},
+   {"q":"The set of bigrams of “kitob”:","o":["{ki, it, to, ob}","{kit, ito, tob}","{k, i, t, o, b}","{ki, to, b}"],"a":0,"e":"Pieces of 2 consecutive characters."},
+   {"q":"What does IDF measure in TF-IDF?","o":["How rare a word is across documents","The length of a word","The document length","The position of a word in a sentence"],"a":0,"e":"A rare word carries more information."},
+   {"q":"How does a spelling corrector choose a candidate for a misspelled word?","o":["The dictionary word with the smallest Levenshtein distance","The first word in alphabetical order","The longest word","A random word"],"a":0,"e":"Frequency is often taken into account too."},
+   {"q":"The order of cutting suffixes off an Uzbek noun from the right:","o":["case → possessive → plural → derivational","plural → case → possessive","derivational → plural → possessive → case","ixtiyoriy"],"a":0,"e":"The reverse of the order of formation."},
+   {"q":"Which word has taken the possessive suffix “-m” correctly?","o":["onam","kitobm","maktabm","dafterm"],"a":0,"e":"“-m” after a vowel, “-im” after a consonant."},
+   {"q":"The basic word order in Uzbek:","o":["Subject – Object – Predicate (SOV)","Subject – Predicate – Object (SVO)","Predicate – Subject – Object","There is no fixed order"],"a":0,"e":"The predicate is usually at the end of the sentence."},
+   {"q":"How is the Cyrillic word “ер” written in Latin script?","o":["yer","er","ier","jer"],"a":0,"e":"“е” at the start of a word is “ye”."},
+   {"q":"Which word is usually the root of a dependency tree?","o":["Kesim","Ega","First word","The longest word"],"a":0,"e":"The other words of the sentence are linked, directly or indirectly, to the predicate."}]
   </script></div>
 </section>
 
@@ -1202,18 +1202,18 @@ print(baholar.index(eng) + 1 if eng > 0 else "Topilmadi")
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Algorithms for comparing words and determining text similarity”</b> (6 hours). Write a Python program for your variant, test it on at least 20 Uzbek words or 5 texts and analyze the results in a table.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Spellchecker: Based on a 100-word dictionary, give me the three Levenshtein approximations that are closest to the wrong word.",
-   "Calculate the Hamming, Levenshtein and Jaccard measures for 20 pairs of words and analyze which one is more likely to detect spelling errors.",
-   "Write a mini-antiplagiarism that calculates the Jaccard similarity of two texts in terms of word order.",
-   "TF-IDF: Identify 3 keywords for each of the 6 news items.",
-   "Cyril → Latin transliterator: Consider the rules of yo, yo, ya, e, ц, ъ and try for 30 words.",
-   "Lotin → kirill transliteratori: sh, ch, o‘, g‘, yo, yu, ya va tutuqni hisobga oling; muammoli holatlarni hisobotda ko‘rsating.",
-   "Morphological analyzer: Analyze 30 Uzbek words and 50 words with singular/singular/plural consonants.",
-   "Compare Stemmer and Lemmatizer in 40 words, and calculate the percentage of errors.",
-   "Qoidaviy gap bo‘laklari aniqlovchi: 15 ta sodda gapda ega, kesim, to‘ldiruvchi va hollarni toping; xato holatlarni tahlil qiling.",
-   "Cosine similarity: compare two texts as a word-frequency vector.",
-   "Fuzzy search for surnames and names: a program that finds options like Abdullaev / Abdullayev / Abdulaev as one person.",
-   "Takroriy gaplarni topish: matndagi deyarli bir xil gaplarni (Jaccard ≥ 0.7) aniqlab chiqaring."]
+  ["Spelling corrector: using a 100-word dictionary, give 3 closest suggestions by Levenshtein distance for a misspelled word.",
+   "Compute the Hamming, Levenshtein and Jaccard measures on 20 word pairs and analyse which one “senses” spelling errors better.",
+   "Write a mini plagiarism checker that computes the Jaccard similarity of two texts by word bigrams.",
+   "TF-IDF: for 6 news texts, determine 3 keywords of each document.",
+   "Cyrillic → Latin transliterator: take the rules for ё, ю, я, е, ц, ъ fully into account and test on 30 words.",
+   "Latin → Cyrillic transliterator: handle sh, ch, o‘, g‘, yo, yu, ya and the tutuq (apostrophe); show the problem cases in a report.",
+   "Morphological analyser: with a dictionary of 30 stems and case/possessive/plural suffixes, analyse 50 words.",
+   "Compare a stemmer and a (dictionary-based) lemmatiser on 40 words and compute the error percentages.",
+   "Rule-based sentence-part identifier: find the subject, predicate, object and adverbials in 15 simple sentences; analyse the errors.",
+   "Cosine similarity: compare two texts as word frequency vectors.",
+   "Fuzzy search of surnames and names: a program that treats variants like “Abdullaev / Abdullayev / Abdulaev” as one person.",
+   "Finding duplicate sentences: identify and output nearly identical sentences in a text (Jaccard ≥ 0.7)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1557,7 +1557,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

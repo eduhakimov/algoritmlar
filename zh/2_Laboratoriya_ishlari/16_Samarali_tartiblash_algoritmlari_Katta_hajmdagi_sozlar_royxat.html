@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "alg", "title": "高效排序算法。对大规模词语列表排序", "lead": "正字法词典有 100 000 个单词，而报纸语料库有数百万个。用冒泡排序需要几个小时，用归并排序或快速排序只需几秒钟。在今天的实验中，你将亲手编写 <b>merge sort</b> 和 <b>quick sort</b>，让它们在街机竞速赛中“奔跑”，在 20 000 个单词的列表上计时，最重要的是学会按<b>乌兹别克语字母顺序</b>（含 o‘、g‘、sh、ch！）正确排列单词。", "duration": "2 个学时（80 分钟）", "goals": ["编写两个有序列表的归并（merge）操作以及基于它的归并排序算法", "用 Lomuto 方案实现快速排序的分区（partition）步骤，并统计比较次数", "通过实验测量 O(n²) 与 O(n log n) 算法在大列表上的差异并得出结论", "使用 sorted() 函数的 key 参数进行多条件（长度、频率、字母顺序）排序", "编写按乌兹别克语拉丁字母表顺序（o‘、g‘、sh、ch 视为独立字母）对单词排序的 key 函数", "运用对内存放不下的列表分块排序并归并 k 个列表（外部排序）的思想"], "plan": ["高效排序算法", "大规模单词列表的排序"], "file": "16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "alg", "title": "高效排序算法。对大规模词语列表排序", "lead": "正字法词典有 100 000 个单词，而报纸语料库有数百万个。用冒泡排序需要几个小时，用归并排序或快速排序只需几秒钟。在今天的实验中，你将亲手编写 <b>merge sort</b> 和 <b>quick sort</b>，让它们在街机竞速赛中“奔跑”，在 20 000 个单词的列表上计时，最重要的是学会按<b>乌兹别克语字母顺序</b>（含 o‘、g‘、sh、ch！）正确排列单词。", "duration": "2课时（80分钟）", "goals": ["编写两个有序列表的归并（merge）操作以及基于它的归并排序算法", "用 Lomuto 方案实现快速排序的分区（partition）步骤，并统计比较次数", "通过实验测量 O(n²) 与 O(n log n) 算法在大列表上的差异并得出结论", "使用 sorted() 函数的 key 参数进行多条件（长度、频率、字母顺序）排序", "编写按乌兹别克语拉丁字母表顺序（o‘、g‘、sh、ch 视为独立字母）对单词排序的 key 函数", "运用对内存放不下的列表分块排序并归并 k 个列表（外部排序）的思想"], "plan": ["高效排序算法", "大规模单词列表的排序"], "file": "16_Samarali_tartiblash_algoritmlari_Katta_hajmdagi_sozlar_royxat.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Birlashtirish (merge)","d":"Ikki tartiblangan ro‘yxatdan bitta tartiblangan ro‘yxat yasash: har qadamda ikki «bosh» elementdan kichigi olinadi. O(n + m)."},
-   {"t":"合并排序 （merge sort）","d":"«Bo‘l va hukmronlik qil»: ro‘yxatni ikkiga bo‘lish, har bir yarmini rekursiv tartiblash, keyin birlashtirish. Har doim O(n log n), qo‘shimcha O(n) xotira."},
-   {"t":"快速排序","d":"Tayanch (pivot) element tanlanadi; kichiklar chapga, kattalar o‘ngga o‘tkaziladi (partition), so‘ng har bir qism rekursiv tartiblanadi. O‘rtacha O(n log n), eng yomoni O(n²)."},
-   {"t":"支柱元素 （核心）","d":"Quick sort’da ro‘yxatni ikkiga ajratuvchi element. Yomon tanlansa (masalan, tartiblangan ro‘yxatda oxirgi element), algoritm O(n²) ga tushadi."},
-   {"t":"稳定的排序","d":"Teng kalitli elementlarning o‘zaro tartibi saqlanadi. Merge sort va Python’ning sorted() — barqaror; klassik quick sort — yo‘q."},
-   {"t":"设置密钥","d":"Har bir element uchun hisoblanadigan va taqqoslashda ishlatiladigan qiymat: <code>sorted(sozlar, key=len)</code>."},
-   {"t":"Timsort","d":"Python’ning sorted() va list.sort() algoritmi (Tim Peters, 2002): merge sort va insertion sort gibridi, real ma’lumotlardagi tartiblangan bo‘laklardan foydalanadi."},
-   {"t":"外部排序 （external sort）","d":"通过分类无法容纳的操作内存，然后将这些数据组合到 k-完整."}
+   {"t":"归并（merge）","d":"由两个有序列表构造一个有序列表：每一步取两个“队头”元素中较小的。O(n + m)。"},
+   {"t":"归并排序（merge sort）","d":"“分而治之”：将列表对半分，递归排序两半，再归并。时间总是 O(n log n)，额外内存 O(n)。"},
+   {"t":"快速排序（quick sort）","d":"选取基准（pivot）；小的移到左边，大的移到右边（partition），再递归排序各部分。平均 O(n log n)，最坏 O(n²)。"},
+   {"t":"基准元素（pivot）","d":"快速排序中把列表分成两部分的元素。若选得不好（如有序列表取最后一个元素），算法会退化为 O(n²)。"},
+   {"t":"稳定排序（stable sort）","d":"键相等的元素保持相对顺序。归并排序和 Python 的 sorted() 是稳定的；经典快速排序不是。"},
+   {"t":"排序键（key）","d":"为每个元素计算并用于比较的值：<code>sorted(sozlar, key=len)</code>。"},
+   {"t":"Timsort","d":"Python 的 sorted() 和 list.sort() 所用算法（Tim Peters，2002）：归并排序与插入排序的混合，利用实际数据中的有序片段。"},
+   {"t":"外部排序（external sort）","d":"对内存装不下的数据分块排序，再对各块做 k 路归并。"}
   ]
   </script></div>
 </section>
@@ -714,10 +714,10 @@ code{color:var(--accent)}
   R ← MergeSort(A[o‘rta..])                       QuickSort(A, p + 1, hi)
   <span class="tk">QAYTAR</span> Merge(L, R)</pre>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"Merge sort tartiblangan ro‘yxatda ham O(n log n) ishlaydi.","a":true,"e":"它总是将数据分成两部分，不管它们的顺序如何."},
-   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"Tayanch element har safar eng kichik yoki eng katta bo‘lsa (masalan, tartiblangan ro‘yxat + oxirgi element), O(n²)."},
-   {"s":"Python’ning sorted() funksiyasi barqaror.","a":true,"e":"顺序是稳定的，因此可以进行多级排列."},
-   {"s":"1 000 000 so‘zni O(n²) algoritm bilan tartiblash taxminan 10¹² taqqoslash talab qiladi.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
+  [{"s":"归并排序即使在有序列表上也是 O(n log n)。","a":true,"e":"无论数据顺序如何，它总是对半分再归并。"},
+   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"若基准每次都是最小或最大（如有序列表 + 取末元素），则为 O(n²)。"},
+   {"s":"Python 的 sorted() 函数是稳定的。","a":true,"e":"Timsort 是稳定的——因此可以做多级排序。"},
+   {"s":"用 O(n²) 算法排序 1 000 000 个单词约需 10¹² 次比较。","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
   </script></div>
 </section>
 
@@ -857,7 +857,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
   (function(){
     var w=document.getElementById('a16-race'); if(!w) return;
     var BOG=['ki','tob','mak','tab','da','lar','qa','lam','ta','la','ba','o‘','qi','tuv','chi','bo','g‘ir','sh','on','ish','ma','ro','yo‘l','dars','til','an','dor','ko‘','zi','sa','vat'];
-    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK （最后一个轴）'};
+    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK（末元素基准）'};
     var data=[], words=[], lanes={}, timer=null;
     function rnd(n){ return Math.floor(Math.random()*n); }
     function makeData(){
@@ -886,7 +886,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
         arr.forEach(function(v,i){ var b=document.createElement('i'); b.style.height=(v/data.length*100)+'%'; b.title=words[i]; bars.appendChild(b); els.push(b); });
         box.appendChild(d); lanes[alg]={d:d,arr:arr,els:els,ops:ops(data,alg),k:0,cmp:0,wr:0,done:false};
       });
-      w.querySelector('.a16-res').textContent='每个算法的操作数： '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
+      w.querySelector('.a16-res').textContent='各算法的操作次数： '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
     }
     function paint(L,hl){ L.els.forEach(function(e,i){ e.style.height=(L.arr[i]/data.length*100)+'%'; e.className=L.done?'d':(hl&&hl.indexOf(i)>=0?'t':''); e.title=String(L.arr[i]); }); L.d.querySelector('.c').textContent='CMP '+L.cmp; L.d.querySelector('.x').textContent='WRITE '+L.wr; }
     var place=0;
@@ -894,7 +894,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
       var per=Math.max(1,Math.round(data.length/16)), alive=false;
       ['ins','mer','qui'].forEach(function(a){ var L=lanes[a]; if(L.done) return; var hl=[];
         for(var s=0;s<per&&L.k<L.ops.length;s++){ var o=L.ops[L.k++]; if(o[0]==='c'){ L.cmp++; hl=[o[1],o[2]]; } else if(o[0]==='w'){ L.arr[o[1]]=o[2]; L.wr++; hl=[o[1]]; } else { var t=L.arr[o[1]]; L.arr[o[1]]=L.arr[o[2]]; L.arr[o[2]]=t; L.wr++; hl=[o[1],o[2]]; } }
-        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 1-o‘rin','🥈 2-o‘rin','🥉 3-o‘rin'][place]; }
+        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 第 1 名','🥈 第 2 名','🥉 第 3 名'][place]; }
         else alive=true; paint(L,hl); });
       if(!alive) stop();
     }
@@ -910,9 +910,9 @@ print(sozlar, "| taqqoslashlar:", taqqos)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"在排序列表中 quick sort","task":"<p>对于已经排序的8个单词，使用了Lomuto快速排序 （最后一个元素是基）.</p>","predict":{"q":"它们有多少个对比？","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Har safar tayanch eng katta element bo‘ladi — bo‘lish 1 ta elementni «ajratadi», xolos. Bu n(n−1)/2 — O(n²).","more":"解决方案：选择一个随机的基数，或者是三中位数."},
-   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"Natija qaysi?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","错误"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() barqaror: teng kalitli (1 va 1) elementlar asl tartibini saqlaydi."},
-   {"t":"Merge xotirasi","task":"<p>一百万个单词的列表正在被合并排序.</p>","predict":{"q":"额外的内存大约是多少？","o":["yana ~1 000 000 element","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Birlashtirishda natija uchun yangi ro‘yxat yaratiladi. Quick sort esa joyida ishlaydi — faqat rekursiya steki O(log n)."}]
+  [{"t":"有序列表上的快速排序","task":"<p>对 8 个已有序的单词使用 Lomuto 快速排序（末元素为基准）。</p>","predict":{"q":"比较次数是多少？","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"每次基准都是最大元素——划分只“分出”1 个元素。即 n(n−1)/2——O(n²)。","more":"解决办法：随机选基准或“三数取中”。"},
+   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"结果是什么？","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","错误"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() 是稳定的：键相等（1 和 1）的元素保持原顺序。"},
+   {"t":"Merge xotirasi","task":"<p>正在用归并排序对 1 000 000 个单词的列表排序。</p>","predict":{"q":"大约需要多少额外内存？","o":["再增加约 1 000 000 个元素","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"归并时要为结果创建新列表。而快速排序原地工作——只需 O(log n) 的递归栈。"}]
   </script></div>
 </section>
 
@@ -1283,11 +1283,11 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"合并排序的最差时间复杂度为：","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Bo‘lish chuqurligi log n, har sathda O(n)."},
-   {"q":"Qaysi holatda Lomuto quick sort (oxirgi element tayanch) O(n²) ga tushadi?","o":["如果列表已经有序","如果列表是随机的","如果列表有2个元素","Hech qachon"],"a":0,"e":"每次都会是最大的，这是不均衡的."},
-   {"q":"<code>sorted(sozlar, key=lambda s: (-len(s), s))</code> qanday tartiblaydi?","o":["长度减小，等于字母","长度增长，等于反向字母","Faqat alifbo","Teskari alifbo"],"a":0,"e":"一个角形的第一个元素是长度."},
-   {"q":"在乌兹别克人的字母表中，哪个是第一个？","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"在Z之后是O，G，S，C."},
-   {"q":"排序一个 50 GB 的无内存单词文件的正确方法是：","o":["分散排序，并结合 k 整数","直接使用Insertion sort","双向查找文件","Pufakchali tartiblash"],"a":0,"e":"外部排序是合并的想法."}]
+  [{"q":"归并排序最坏情况的时间复杂度：","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"划分深度为 log n，每层 O(n)。"},
+   {"q":"在什么情况下 Lomuto 快速排序（末元素为基准）退化为 O(n²)？","o":["列表已经有序时","列表随机时","列表只有 2 个元素时","从不"],"a":0,"e":"基准每次都是最大值——划分失衡。"},
+   {"q":"<code>sorted(sozlar, key=lambda s: (-len(s), s))</code> 如何排序？","o":["按长度降序，相同时按字母顺序","按长度升序，相同时按字母逆序","仅按字母顺序","字母倒序"],"a":0,"e":"元组的第一个元素是 −长度。"},
+   {"q":"按乌兹别克语字母顺序，哪个排在最前？","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"Z 之后依次是 O‘、G‘、Sh、Ch。"},
+   {"q":"对内存装不下的 50 GB 单词文件排序的正确方法是：","o":["分块排序后做 k 路归并","直接用插入排序","对文件做二分查找","冒泡排序法"],"a":0,"e":"外部排序——归并思想。"}]
   </script></div>
 </section>
 
@@ -1309,18 +1309,18 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“数据排序算法比较：冒泡、选择、插入和快速排序”</b>（6 学时）。在你题号的数据集上比较至少 4 种算法（冒泡、选择、插入、快速；可另加归并排序）：给出比较次数和时间表、图表及结论。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["10 000 ta tasodifiy o‘zbekcha so‘z (bo‘g‘inlardan) — alifbo bo‘yicha; n = 500, 1000, 2000, 4000 uchun vaqtlar jadvali.",
-   "Gazeta matnidan olingan so‘zlar — chastota kamayishi bo‘yicha; barqaror va barqaror bo‘lmagan algoritmlar natijasini solishtiring.",
-   "5000个已编程的单词 哪一个算法是最快，哪个算法是最慢，为什么呢？",
-   "对于5000个单词的快速排序，请比较三种不同的基准选择方法.",
-   "学生名单 （姓氏，姓名，分数） 以下降的分数为先，等于相同的分数是后者.",
-   "重复重复的单词 （只有20个不同的单词，每次10，000次） 比较双行和三行快速排序.",
-   "O‘zbek alifbosi (o‘, g‘, sh, ch) bo‘yicha 3000 so‘z — oddiy sorted() va kalitli tartiblash farqlarini jadvalda ko‘rsating.",
-   "按单词长度 （如果是相同的字母） 编写 merge 排序为接收关键函数.",
-   "按照句子长度 （字数） 来排列本书中的句子，然后选择最长的10个.",
-   "将两个不同的语料库中的排序词汇结合起来 ，并找到共同的单词 （融合的想法）.",
-   "Tashqi tartiblash: 100 000 so‘zli faylni 1000 so‘zli bo‘laklarga bo‘lib tartiblab, heapq.merge bilan birlashtiring.",
-   "倒数：测量两个学生在排序相同的单词列表时分别得到多少结果."]
+  ["10 000 个随机乌兹别克语单词（由音节构成）按字母排序；列出 n = 500、1000、2000、4000 的耗时表。",
+   "报纸文本中的单词按频次降序排列；比较稳定与不稳定算法的结果。",
+   "5000 个已有序的单词——哪种算法最快、哪种最慢，为什么？",
+   "5000 个逆序单词——比较快速排序的三种基准选取方法。",
+   "学生名单（姓、名、分数）——先按分数降序，同分按姓排序。",
+   "大量重复单词（仅 20 种，共 10 000 次）——比较二路与三路快速排序。",
+   "按乌兹别克语字母表（o‘、g‘、sh、ch）排序 3000 个单词——用表格展示普通 sorted() 与带键排序的差异。",
+   "按单词长度（相同时按字母）——编写接受键函数的归并排序。",
+   "书籍文本中的句子——按句长（单词数）排序，输出最长的 10 句。",
+   "合并来自两个语料库的有序词表并找出共同单词（归并思想）。",
+   "外部排序：将 10 万词的文件分成 1000 词的块分别排序，再用 heapq.merge 归并。",
+   "逆序数：衡量两名学生对同一单词列表的排序结果相差多大。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1517,7 +1517,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1531,7 +1531,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1663,7 +1663,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

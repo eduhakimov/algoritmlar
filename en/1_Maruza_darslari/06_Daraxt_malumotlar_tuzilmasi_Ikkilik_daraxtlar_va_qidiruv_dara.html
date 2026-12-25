@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Daraxt (tree)","d":"It's a non-circular, hierarchical structure of vertices and their connecting edges that has one root."},
-   {"t":"Ildiz (root)","d":"The highest of the tree, the only one without a father."},
-   {"t":"Barg (leaf)","d":"The node has no children is the tree's last node."},
-   {"t":"Parent and child","d":"From the two links connected by edges, the one above is father and the one below is child."},
-   {"t":"Chuqurlik (depth)","d":"The number of edges from the root to this node."},
-   {"t":"Balandlik (height)","d":"The number of edges from the base to the longest leaf."},
-   {"t":"Subtree of the tree","d":"A tree of a node and all its descendants."},
-   {"t":"Binary tree","d":"A tree where each node has at most 2 children left and right ."},
-   {"t":"Binary search tree (BQD, BST)","d":"In each node: all keys in the leftmost tree are smaller than it, and all keys in the rightmost tree are larger."},
-   {"t":"Traversal","d":"Viewing all the nodes of a tree at once in a certain order: straight, symmetrical, upside down, side-by-side."}
+   {"t":"Tree","d":"A hierarchical structure of nodes and the edges connecting them that forms no cycles. It has one root."},
+   {"t":"Root","d":"The single topmost node of a tree, which has no parent."},
+   {"t":"Barg (leaf)","d":"A node with no children — the “last” nodes of a tree."},
+   {"t":"Parent and child","d":"Of two nodes joined by an edge, the upper is the parent and the lower the child. Children of one parent are siblings."},
+   {"t":"Depth","d":"The number of edges from the root to the node. The depth of the root is 0."},
+   {"t":"Height","d":"The number of edges from a node to its farthest leaf. The height of a tree is the height of its root."},
+   {"t":"Subtree","d":"The tree made of a node and all its descendants."},
+   {"t":"Binary tree","d":"A tree in which each node has at most 2 children — left and right."},
+   {"t":"Binary search tree (BST)","d":"At every node all keys in the left subtree are smaller than it and those in the right are greater."},
+   {"t":"Traversal","d":"Visiting all nodes of a tree exactly once in a set order: preorder, inorder, postorder, level order."}
   ]
   </script></div>
 </section>
@@ -726,7 +726,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m06-atama'); if(!w) return;
     var P={G:null,E:'G',K:'G',T:'K',O:'K',A:'T',L:'T'};
-    var NOM={G:'GAP',E:'Subject: Student',K:'Predicate group',T:'To‘ldiruvchi guruhi',O:'Predicate: read',A:'Attribute: new',L:'Object: the book'};
+    var NOM={G:'GAP',E:'Subject: Student',K:'Predicate group',T:'Object phrase',O:'Predicate: read',A:'Attribute: new',L:'Object: the book'};
     function bolalar(x){ return Object.keys(P).filter(function(k){return P[k]===x;}); }
     function chuqur(x){ var d=0; while(P[x]){ x=P[x]; d++; } return d; }
     function baland(x){ var b=bolalar(x); if(!b.length) return 0; return 1+Math.max.apply(null,b.map(baland)); }
@@ -736,11 +736,11 @@ code{color:var(--accent)}
       var x=el.getAttribute('data-id'), b=bolalar(x), sub=avlod(x);
       g.forEach(function(e){ var id=e.getAttribute('data-id'); e.setAttribute('class','m06n'+(id===x?' sel':sub.indexOf(id)>=0?' sub':'')+(id===P[x]?' par':'')+(b.indexOf(id)>=0?' ch':'')); });
       w.querySelector('.m06-i1').textContent=NOM[x];
-      w.querySelector('.m06-i2').textContent=P[x]?NOM[P[x]]:'no this is HOLD';
-      w.querySelector('.m06-i3').textContent=b.length?b.map(function(c){return NOM[c];}).join('; '):'no this is a PAGE';
-      w.querySelector('.m06-i4').textContent=chuqur(x)+' (ildizdan '+chuqur(x)+' ta qirra)';
+      w.querySelector('.m06-i2').textContent=P[x]?NOM[P[x]]:'none — this is the ROOT';
+      w.querySelector('.m06-i3').textContent=b.length?b.map(function(c){return NOM[c];}).join('; '):'none — this is a LEAF';
+      w.querySelector('.m06-i4').textContent=chuqur(x)+' (from the root: '+chuqur(x)+' edge(s))';
       w.querySelector('.m06-i5').textContent=baland(x)+(x==='G'?' = butun daraxt balandligi':'');
-      w.querySelector('.m06-i6').textContent=(!P[x]?'ildiz':b.length?'ichki tugun':'barg')+' · qism daraxtida '+sub.length+' ta tugun';
+      w.querySelector('.m06-i6').textContent=(!P[x]?'ildiz':b.length?'internal node':'barg')+' · in the subtree '+sub.length+' node(s)';
     }); });
   })();
   </script>
@@ -789,10 +789,10 @@ print("Balandlik:", balandlik(soz))
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 6.1"><script type="application/json">
-  [{"s":"In a tree, every node except the root has exactly one parent.","a":true,"e":"Bu daraxtning asosiy xossasi; ikki otali tugun bo‘lsa — bu endi graf."},
-   {"s":"A tree with 10 nodes has 10 edges.","a":false,"e":"n ta tugunli daraxtda n − 1 = 9 ta qirra."},
-   {"s":"The depth of the root is 0.","a":true,"e":"Chuqurlik — ildizdan tugungacha qirralar soni; ildiz uchun 0."},
-   {"s":"Leaf is the node with the most children.","a":false,"e":"Leaf is a childless node."}]
+  [{"s":"In a tree every node except the root has exactly one parent.","a":true,"e":"This is the basic property of a tree; if a node has two parents, it is already a graph."},
+   {"s":"A tree with 10 nodes has 10 edges.","a":false,"e":"A tree with n nodes has n − 1 = 9 edges."},
+   {"s":"The depth of the root equals 0.","a":true,"e":"Depth is the number of edges from the root to the node; for the root it is 0."},
+   {"s":"A leaf is the node with the most children.","a":false,"e":"A leaf is a node with no children."}]
   </script></div>
 </section>
 
@@ -887,10 +887,10 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
   <div class="callout note"><span class="ct">Convention</span><p>In this lesson height is measured in <b>edges</b>: the height of a single-node tree is 0, that of an empty tree is −1. Some books measure it in nodes (the result is 1 larger) — always check which definition is used.</p></div>
 
   <div class="w-quiz" data-title="Questions on traversals"><script type="application/json">
-  [{"q":"Root B, left child A, right child C. What is the result of a preorder?","o":["B A C","A B C","A C B","C B A"],"a":0,"e":"First the knot itself (B), then left (A), then right (C)."},
-   {"q":"A postorder rotation for this tree?","o":["A C B","B A C","A B C","B C A"],"a":0,"e":"Left, right, then knot: A C B."},
-   {"q":"What auxiliary structure is used to rotate a string?","o":["Navbat","Stek","To‘plam","Lug‘at"],"a":0,"e":"The queue places the nodes in a plane, from left to right."},
-   {"q":"In a full tree stored in the array, what is the index of the parent of the 4-index node?","o":["1","2","3","8"],"a":0,"e":"(4 − 1) // 2 = 1."}]
+  [{"q":"Root “B”, left child “A”, right child “C”. What is the result of a preorder traversal?","o":["B A C","A B C","A C B","C B A"],"a":0,"e":"First the node itself (B), then left (A), then right (C)."},
+   {"q":"And the postorder traversal for the same tree?","o":["A C B","B A C","A B C","B C A"],"a":0,"e":"Left, right, then the node: A C B."},
+   {"q":"Which auxiliary structure is used for level-order traversal?","o":["Queue","Stack","Set","Dictionary"],"a":0,"e":"A queue delivers the nodes level by level, from left to right."},
+   {"q":"In a complete tree stored in an array, at which index is the parent of the node with index 4?","o":["1","2","3","8"],"a":0,"e":"(4 − 1) // 2 = 1."}]
   </script></div>
 </section>
 
@@ -962,9 +962,9 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
     function minN(t){ while(t.l) t=t.l; return t; }
     var delInfo='';
     function del(t,k){ if(!t) return null; if(k<t.k) t.l=del(t.l,k); else if(k>t.k) t.r=del(t.r,k); else {
-        if(!t.l&&!t.r){ delInfo=delInfo||'Case 1: the leaf was simply removed.'; return null; }
-        if(!t.l||!t.r){ var c=t.l||t.r; delInfo=delInfo||'Case 2: one child'+c.k+'» yuqoriga ko‘tarildi.'; return c; }
-        var v=minN(t.r); delInfo='Case 3: two children the rightmost part of a tree'+v.k+'(heir) is replaced, then its old node is deleted.'; t.k=v.k; t.r=del(t.r,v.k); }
+        if(!t.l&&!t.r){ delInfo=delInfo||'Case 1: a leaf — simply removed.'; return null; }
+        if(!t.l||!t.r){ var c=t.l||t.r; delInfo=delInfo||'Case 2: one child — “'+c.k+'” moved up.'; return c; }
+        var v=minN(t.r); delInfo='Case 3: two children — the smallest in the right subtree, “'+v.k+'” (the successor), was put in its place, then its old node was deleted.'; t.k=v.k; t.r=del(t.r,v.k); }
       return t; }
     function h(t){ return t?1+Math.max(h(t.l),h(t.r)):-1; }
     function cnt(t){ return t?1+cnt(t.l)+cnt(t.r):0; }
@@ -978,32 +978,32 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
       pos.forEach(function(p){ var a=m.get(p.t); [p.t.l,p.t.r].forEach(function(c){ if(c){ var b=m.get(c); s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#80808F" stroke-width="2"/>'; } }); });
       pos.forEach(function(p){ var a=m.get(p.t), on=hl&&hl.indexOf(p.t)>=0, f=on?(cls||'#FFA300'):'#18181F', tc=on?'#101014':'#F2F2F7', wd=Math.max(44,p.t.k.length*8+14);
         s+='<rect x="'+(a.x-wd/2)+'" y="'+(a.y-14)+'" width="'+wd+'" height="28" fill="'+f+'" stroke="'+(on?'#FFEC27':'#29ADFF')+'" stroke-width="2"/><text x="'+a.x+'" y="'+(a.y+5)+'" fill="'+tc+'" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600" text-anchor="middle">'+p.t.k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'; });
-      if(!n) s='<text x="350" y="160" fill="#80808F" font-family="IBM Plex Mono,monospace" text-anchor="middle">daraxt bo‘sh</text>';
+      if(!n) s='<text x="350" y="160" fill="#80808F" font-family="IBM Plex Mono,monospace" text-anchor="middle">the tree is empty</text>';
       svg.innerHTML=s;
       w.querySelector('.m06b-n').textContent=n; w.querySelector('.m06b-h').textContent=n?h(root):'-'; w.querySelector('.m06b-l').textContent=n?(Math.log2(n+1)).toFixed(1):'-';
     }
     function anim(list,cls,msgs,fin){ busy=true; var k=0; (function nx(){ if(k>=list.length){ busy=false; if(fin) fin(); return; } draw(list.slice(0,k+1),cls); if(msgs) log.textContent=msgs[k]; k++; setTimeout(nx,520); })(); }
-    function pathMsgs(p,k){ return p.map(function(t,i){ return (i+1)+'-taqqoslash: «'+k+'» '+(k===t.k?'= «'+t.k+'» ✔':(k<t.k?'< «'+t.k+'» → CHAPGA':'> «'+t.k+'» → O‘NGGA')); }); }
+    function pathMsgs(p,k){ return p.map(function(t,i){ return (i+1)+'(comparison): «'+k+'» '+(k===t.k?'= «'+t.k+'» ✔':(k<t.k?'< «'+t.k+'» → LEFT':'> «'+t.k+'” → RIGHT')); }); }
     function trav(op){ var r=[];
       if(op==='lvl'){ if(root){ var q=[root]; while(q.length){ var x=q.shift(); r.push(x); if(x.l) q.push(x.l); if(x.r) q.push(x.r);} } }
       else (function go(t){ if(!t) return; if(op==='pre') r.push(t); go(t.l); if(op==='in') r.push(t); go(t.r); if(op==='post') r.push(t); })(root);
       return r; }
-    var NOM={pre:'To‘g‘ri (A L R)',in:'Simmetrik (L A R)',post:'Teskari (L R A)',lvl:'Sathma-sath (in the order)'};
+    var NOM={pre:'Preorder (A L R)',in:'Simmetrik (L A R)',post:'Postorder (L R A)',lvl:'Level order (with a queue)'};
     w.addEventListener('click',function(e){
       var b=e.target.closest('button[data-op]'); if(!b||busy) return;
       var op=b.getAttribute('data-op'), k=(w.querySelector('.m06b-w').value||'').trim().toLowerCase().slice(0,12);
       if(op==='demo'||op==='sorted'){ root=null; var arr=op==='demo'?DEMO.slice():DEMO.slice().sort(); arr.slice(0,op==='sorted'?8:12).forEach(function(x){ ins(x); }); draw(); seq.textContent='';
-        log.textContent=op==='demo'?'12 words added in mixed order. '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'8 new words added in alphabetical order: each new word is bigger than the previous one → always OUT. Tree becomes chain! Height '+h(root)+' = n − 1. Endi izlash ro‘yxatdagidek O(n). Yechim — o‘zini muvozanatlovchi daraxtlar (AVL, qizil-qora).'; return; }
-      if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Daraxt tozalandi.'; return; }
-      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='Daraxt bo‘sh.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Note: symmetrical rotation returned the words in ALPHA order this is the result of the PQD property!':'Aylanish tugadi: '+r.length+' ta tugun.'; }); return; }
-      if(!k){ log.textContent='Write the word first.'; return; }
-      if(op==='ins'){ if(cnt(root)>=15){ log.textContent='The limit for the screen is 15 buttons.'; return; }
+        log.textContent=op==='demo'?'12 words were added in random order. Height '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'8 words were added in alphabetical order: each new word is greater than the previous one → always RIGHT. The tree has turned into a “chain”! Height '+h(root)+' = n − 1. Now searching is O(n), as in a list. The solution is self-balancing trees (AVL, red-black).'; return; }
+      if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Tree cleared.'; return; }
+      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='The tree is empty.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Note: the inorder traversal gave the words in ALPHABETICAL order — a result of the BST property!':'Traversal finished: '+r.length+' node(s).'; }); return; }
+      if(!k){ log.textContent='Type a word first.'; return; }
+      if(op==='ins'){ if(cnt(root)>=15){ log.textContent='The screen limit is 15 nodes. Delete or clear first.'; return; }
         var f=find(k); var p=f.p; w.querySelector('.m06b-c').textContent=p.length;
-        anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'» ning '+(k<p[p.length-1].k?'CHAP':'O‘NG')+' bolasi sifatida':'ILDIZ sifatida')+' qo‘shildi ('+p.length+' A new node is always a leaf.':'«'+k+'was in the tree is not repeated.'; });
+        anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'”’s '+(k<p[p.length-1].k?'CHAP':'RIGHT')+' (as its child)':'as the ROOT')+' added ('+p.length+' comparison(s)). A new node is always a leaf.':'«'+k+'” was already in the tree — it is not added again.'; });
       } else if(op==='find'){ var f2=find(k); w.querySelector('.m06b-c').textContent=f2.p.length;
-        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' the depth of the comparison '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'» yo‘q: '+f2.p.length+' And then we reached the void (None).'; } });
-      } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'Not in the tree Cannot be deleted.'; return; }
-        anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'» o‘chirildi. '+delInfo; });
+        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' comparison(s), depth '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'” not found: '+f2.p.length+' comparison(s) later we reached an empty spot (None).'; } });
+      } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'” is not in the tree — it cannot be deleted.'; return; }
+        anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'” has been deleted. '+delInfo; });
       }
     });
     root=null; DEMO.forEach(function(x){ ins(x); }); draw();
@@ -1084,9 +1084,9 @@ print("«kitob» o‘chirildi:", simmetrik(ildiz), "| ildiz:", ildiz.kalit)
   </script></div>
 
   <div class="w-trials" data-title="Predict: BST"><script type="application/json">
-  [{"t":"Who is the root?","task":"<p>Words are inserted into a blank BCD in the following order: <code>olma, behi, uzum, anor</code>.</p>","predict":{"q":"Where does anor fit in?","o":["Left child of behi","Left child of olma","The left child of uzum","ildiz bo‘ladi"],"a":0},"result":"«anor» &lt; «olma» → chapga («behi»); «anor» &lt; «behi» → chapga — bo‘sh joy, shu yerga.","why":"The new key is compared from the root and inserted as a leaf into the first space.","more":"Ildiz — birinchi qo‘shilgan so‘z («olma»); u o‘chirilmaguncha ildiz bo‘lib qoladi."},
-   {"t":"Zanjir","task":"<p>To an empty DB <code>a, b, c, d, e</code> was added.</p>","predict":{"q":"How tall is the tree?","o":["4","2","5","1"],"a":0},"result":"The height is 4 the right child of each preceding word.","why":"Saralangan kiritish daraxtni zanjirga aylantiradi: h = n − 1.","more":"The same 5 letters in the order c, a, d, b, e are only 2 degrees high."},
-   {"t":"Delete a node with two children","task":"<p>Ildiz «m», chap bolasi «d», o‘ng bolasi «t»; «t» ning chap bolasi «p», «p» ning chap bolasi «n».</p>","predict":{"q":"If m is deleted, which key comes to the root?","o":["n","p","t","d"],"a":0},"result":"n The rightmost part is the smallest (leftmost) part of the tree .","why":"Successor: one step to the right part of the tree, then left all the way: t → p → n.","more":"Alternatively, the leftmost part is also the largest (salaf) tree where d."}]
+  [{"t":"Who will be the root?","task":"<p>The words are added to an empty BST in this order: <code>olma, behi, uzum, anor</code>.</p>","predict":{"q":"Where is “anor” placed?","o":["left child of “behi”","left child of “olma”","left child of “uzum”","it becomes the root"],"a":0},"result":"“anor” &lt; “olma” → left (“behi”); “anor” &lt; “behi” → left — an empty spot, it goes here.","why":"A new key is compared starting from the root and placed as a leaf in the first empty spot.","more":"The root is the first word added (“olma”); it stays the root until it is deleted."},
+   {"t":"Chain","task":"<p><code>a, b, c, d, e</code> were added to an empty BST.</p>","predict":{"q":"What is the height of the tree?","o":["4","2","5","1"],"a":0},"result":"The height is 4 — each word is the right child of the previous one.","why":"Sorted input turns the tree into a chain: h = n − 1.","more":"If the same 5 letters come in the order “c, a, d, b, e”, the height is only 2."},
+   {"t":"Deleting a node with two children","task":"<p>Root “m”, left child “d”, right child “t”; the left child of “t” is “p”, the left child of “p” is “n”.</p>","predict":{"q":"If “m” is deleted, which key moves to the root?","o":["n","p","t","d"],"a":0},"result":"“n” — the smallest (leftmost) in the right subtree.","why":"Successor: one step into the right subtree, then left to the end: t → p → n.","more":"Alternatively, the largest in the left subtree (the predecessor) also works — here it is “d”."}]
   </script></div>
 </section>
 
@@ -1169,11 +1169,11 @@ print("Topildi" if izla(ildiz, input()) else "Topilmadi")
     <div><span class="e">🧬</span><b>Language family tree</b>The Turkic language family is a tree: Uzbek and Uyghur are on the same “branch”.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The smallest key in a BCD is on the leftmost node.","a":true,"e":"Left of the root, left... go to None last knot minimum."},
-   {"s":"A preorder bypass of the DBD returns keys in sorted order.","a":false,"e":"The selected order is given by the symmetric (inorder, L A R) rotation."},
-   {"s":"A new key is always added to the DB as a leaf.","a":true,"e":"Creates a new node when the search reaches None has no children."},
-   {"s":"Har qanday BQD da izlash O(log n) vaqt oladi.","a":false,"e":"Faqat muvozanatlangan daraxtda. Zanjir shaklida — O(n)."},
-   {"s":"A steak is used for side-to-side rotation.","a":false,"e":"FIFO is used. Depth rotation if a stack is used."}]
+  [{"s":"In a BST the smallest key is in the leftmost node.","a":true,"e":"From the root go left, left… until None — the last node is the minimum."},
+   {"s":"A preorder traversal of a BST gives the keys in sorted order.","a":false,"e":"Sorted order comes from the inorder (L A R) traversal."},
+   {"s":"A new key is always added to a BST as a leaf.","a":true,"e":"A new node is created where the search reaches None — it has no children."},
+   {"s":"Searching in any BST takes O(log n) time.","a":false,"e":"Only in a balanced tree. In chain form it is O(n)."},
+   {"s":"A stack is used in level-order traversal.","a":false,"e":"A queue is used (FIFO). With a stack you get a depth-first traversal."}]
   </script></div>
 </section>
 
@@ -1344,16 +1344,16 @@ print("Barglar:", barglar(ildiz))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
-  [{"q":"What do you call the only node in a tree that doesn't have a father?","o":["Root","Barg","Ichki tugun","Qism daraxt"],"a":0,"e":"Ildiz (root)."},
-   {"q":"How many edges are there on a tree with 15 nodes?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
-   {"q":"What is the maximum number of children per node in a binary tree?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Left and right is at most two."},
-   {"q":"How many rounds does it take to retrieve the keys from a database in random order?","o":["Simmetrik (inorder)","Forward (preorder)","Reverse (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: first the juveniles, then the nodes, then the adults."},
-   {"q":"What does a postorder on the utility tree give us?","o":["Polish reverse (2 3 + 4 *)","Oddiy yozuvni ((2 + 3) * 4)","Faqat sonlarni","Faqat amallarni"],"a":0,"e":"First the operands, then the postfix ."},
-   {"q":"Who is the child of a?","o":["Left child of c","Left child of m","Left child of x","Right child of c"],"a":0,"e":"a &lt; m → chapga (c); a &lt; c → chapga — bo‘sh."},
-   {"q":"What is usually substituted when a double-loop knot is removed in the BQD?","o":["Minimal key in right subtree","Root","Left child always","Deepest leaf"],"a":0,"e":"The symmetric successor is the minimum of the rightmost tree (or the maximum of the leftmost)."},
-   {"q":"What is the height of 1000 selected words, plus a string of BCDs?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
-   {"q":"The complexity of searching in a balanced database?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Height ≈ log2n, one comparison per plane."},
-   {"q":"In a full binary tree stored in the array, what is the left child of index 3 node?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
+  [{"q":"What is the only node without a parent in a tree called?","o":["Root","Barg","Internal node","Subtree"],"a":0,"e":"Root."},
+   {"q":"How many edges does a tree with 15 nodes have?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
+   {"q":"At most how many children can each node of a binary tree have?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Left and right — at most two."},
+   {"q":"Which traversal gets the keys of a BST in sorted order?","o":["Simmetrik (inorder)","Forward (preorder)","Reverse (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: first the smaller ones, then the node, then the larger ones."},
+   {"q":"What does a postorder traversal of an expression tree give?","o":["Reverse Polish notation (2 3 + 4 *)","Ordinary notation ((2 + 3) * 4)","Only the numbers","Only the operations"],"a":0,"e":"First the operands, then the operator — postfix notation."},
+   {"q":"“m”, “c”, “x”, “a” were added to an empty BST. Whose child is “a”?","o":["left child of “c”","left child of “m”","left child of “x”","right child of “c”"],"a":0,"e":"a &lt; m → left (c); a &lt; c → left — empty."},
+   {"q":"When a node with two children is deleted from a BST, what usually takes its place?","o":["The smallest key in the right subtree","Root","Always the left child","The deepest leaf"],"a":0,"e":"The inorder successor — the minimum of the right subtree (or the maximum of the left)."},
+   {"q":"If 1000 sorted words are added to a BST one after another, what will the height be?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
+   {"q":"The complexity of search in a balanced BST?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Height ≈ log₂n, one comparison per level."},
+   {"q":"In a complete binary tree stored in an array, at which index is the left child of the node with index 3?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
   </script></div>
 </section>
 
@@ -1382,18 +1382,18 @@ print("Barglar:", barglar(ildiz))
     <li>In the report justify the complexity of the algorithms (O(h), O(log n), O(n)).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Create a syntactic tree for any 5-word sentence you choose, and represent it in Python with the Tugun class, using linear rotation.",
-   "«o‘qituvchilarimizga» so‘zining morfologik daraxtini tuzing; barcha barglarini va balandligini hisoblang.",
-   "Write a function that finds the preceding and following word (successor and successor) in alphabetical order from a given word in the CCD.",
-   "Extract all words in the QCD that fall between [a, b] alphabetically (e.g., k to o).",
-   "Write a function that checks if two DBMSs have the same set of keys (the form may be different).",
-   "Check that the given binary tree has a PQD property (not just parent-child pairs!).",
-   "Outline the words on each level of a CBD in separate rows (using sequence).",
-   "So‘zlar chastota lug‘ati: BQD tugunida so‘z va uning matnda uchrash sonini saqlang; matnni o‘qib, natijani alifbo tartibida chiqaring.",
-   "Construct an arithmetic expression tree and calculate it using inversion: (8 − 3) * (2 + 4).",
-   "Write a balanced function constructor of the QCD from the list of selected words (the middle word is root).",
-   "Demonstrate three cases of deletion from the database with separate tests, and draw a tree after each.",
-   "Create a prefix tree: Add 10 words and subtract all the words starting with that prefix."]
+  ["Build the syntax tree of a 5-word sentence of your choice, represent it in Python with a Tugun class and print it with a preorder traversal.",
+   "Build the morphological tree of the word “o‘qituvchilarimizga”; count all its leaves and its height.",
+   "Write a function that finds the previous and next words in alphabetical order (predecessor and successor) of a given word in a BST.",
+   "Output in alphabetical order all words of a BST that fall in the range [a, b] (for example, from “k” to “o”).",
+   "Write a function that checks whether two BSTs store the same set of keys (their shapes may differ).",
+   "Check whether a given binary tree has the BST property (not just for parent-child pairs!).",
+   "Output the words on each level of a BST on a separate line (using a queue).",
+   "Word frequency dictionary: store in each BST node a word and the number of times it occurs; read a text and output the result alphabetically.",
+   "Build an arithmetic expression tree and evaluate it with a postorder traversal: (8 − 3) * (2 + 4).",
+   "Write a function that builds a balanced BST from a sorted word list (the middle word is the root).",
+   "Demonstrate the three cases of BST deletion with separate tests and draw the tree after each.",
+   "Make a prefix tree (trie): add 10 words and output all words starting with a given prefix."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1737,7 +1737,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

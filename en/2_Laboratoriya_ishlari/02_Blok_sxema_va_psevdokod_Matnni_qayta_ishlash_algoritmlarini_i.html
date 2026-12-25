@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Terminator","d":"Oval block: BEGIN or END."},
-   {"t":"The input/output block","d":"Parallelogram: insert text, and output."},
-   {"t":"Jarayon bloki","d":"Rectangle: calculating or assigning a value, e.g. <code>k ← k + 1</code>."},
-   {"t":"Shart bloki","d":"RB: Question, two outs yes and no."},
-   {"t":"Psevdokod","d":"A structured keyword representation of the algorithm that is close to natural language (AGAR, TOKI, EVERY)."},
-   {"t":"Chastota (frequency)","d":"The number of occurrences of a character or word in a text."},
-   {"t":"Transliteratsiya","d":"Transliteration of text from one writing to another: Latin shahar → Cyrillic шаҳар."},
-   {"t":"Greedy match","d":"In each step, select the longest matching conjugation: first check sh, then s."}
+   {"t":"Terminator","d":"Oval (rounded) block: START or END."},
+   {"t":"Input/output block","d":"Parallelogram: “input the text”, “output the result”."},
+   {"t":"Process block","d":"Rectangle: a calculation or assignment, e.g. <code>k ← k + 1</code>."},
+   {"t":"Decision block","d":"Diamond: a question with two exits — “yes” and “no”."},
+   {"t":"Psevdokod","d":"A notation of an algorithm close to natural language, with structural keywords (IF, WHILE, FOR EACH)."},
+   {"t":"Frequency","d":"How many times a character or word occurs in a text. The basic measure of text analysis."},
+   {"t":"Transliteratsiya","d":"Converting text letter by letter from one script to another: Latin “shahar” → Cyrillic “шаҳар”."},
+   {"t":"Greedy match","d":"At each step choose the longest matching combination: first check “sh”, then “s”."}
   ]
   </script></div>
 </section>
@@ -708,7 +708,7 @@ code{color:var(--accent)}
     <tr><td>Hexagon (loop bounds)</td><td><code>HAR BIR h ∈ matn UCHUN … TAMOM</code></td><td><code>for h in matn:</code></td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Action and block"><script type="application/json">
-  [["Ask a user for an answer","Parallelogramm"],["unli ← unli + 1","Rectangle"],["Harf unlimi?","Romb"],["Algoritm oxiri","Oval"],["Repeat for each word","Oltiburchak"]]
+  [["Asking the user for a sentence","Parallelogramm"],["unli ← unli + 1","Rectangle"],["Harf unlimi?","Romb"],["End of the algorithm","Oval"],["Repeating for each word","Oltiburchak"]]
   </script></div>
 </section>
 
@@ -744,12 +744,12 @@ code{color:var(--accent)}
   <script>
   (function(){
     var w=document.getElementById('a02-q'); if(!w) return;
-    var TY={T:'Oval (started / ended)',IO:'Parallelogram (input / output) is',P:'To‘rtburchak (jarayon)',D:'Romb (shart)'};
+    var TY={T:'Oval (start/end)',IO:'Parallelogram (input/output)',P:'Rectangle (process)',D:'Diamond (condition)'};
     var LV=[
-      {name:'NUMBER of words in a sentence',s:[['T','BOSHLASH'],['IO','inserting text'],['P','k ← 1;  i ← 0'],['D','i < len(matn)?'],['D','matn[i] = " " ?'],['P','k ← k + 1'],['P','i ← i + 1',1],['IO','k ni chiqarish'],['T','TUGASH']],
-        e:[{f:3,t:7,s:'R',o:150,l:'yo‘q'},{f:4,t:6,s:'R',o:115,l:'yo‘q'},{f:6,t:3,s:'L',o:135}],dl:{3:'ha',4:'ha'}},
-      {name:'Did you know that?',s:[['T','BOSHLASH'],['IO','input soz'],['P','h ← word[0] (lower case)'],['D','h ∈ {a,e,i,o,u}?'],['IO','Ejecting Unli',1],['IO','Remove Friend from'],['T','TUGASH']],
-        e:[{f:3,t:5,s:'R',o:150,l:'yo‘q'},{f:4,t:6,s:'L',o:135}],dl:{3:'ha'}}
+      {name:'NUMBER OF WORDS IN A SENTENCE',s:[['T','START'],['IO','input matn'],['P','k ← 1;  i ← 0'],['D','i < len(matn)?'],['D','matn[i] = " " ?'],['P','k ← k + 1'],['P','i ← i + 1',1],['IO','output k'],['T','TUGASH']],
+        e:[{f:3,t:7,s:'R',o:150,l:'no'},{f:4,t:6,s:'R',o:115,l:'no'},{f:6,t:3,s:'L',o:135}],dl:{3:'ha',4:'ha'}},
+      {name:'STARTS WITH A VOWEL?',s:[['T','START'],['IO','input soz'],['P','h ← soz[0] (lowercase)'],['D','h ∈ {a,e,i,o,u}?'],['IO','Output “Vowel”',1],['IO','Output “Consonant”'],['T','TUGASH']],
+        e:[{f:3,t:5,s:'R',o:150,l:'no'},{f:4,t:6,s:'L',o:135}],dl:{3:'ha'}}
     ];
     var lv=0, rows=w.querySelector('.a02-rows'), svg=w.querySelector('.a02-svg'), msg=w.querySelector('.a02-msg');
     function setLv(n){ lv=n; var L=LV[n]; w.querySelector('.a02-name').textContent=L.name; rows.innerHTML='';
@@ -781,8 +781,8 @@ code{color:var(--accent)}
       var L=LV[lv], sel=rows.querySelectorAll('select'), rs=rows.querySelectorAll('.a02-row'), ch=[], ok=0, empty=0;
       for(var i=0;i<sel.length;i++){ ch.push(sel[i].value); if(!sel[i].value) empty++; var g=sel[i].value===L.s[i][0]; if(g) ok++; rs[i].className='a02-row '+(g?'ok':'bad'); }
       draw(ch);
-      if(ok===L.s.length) msg.innerHTML='🏆 BARCHASI TO‘G‘RI! '+ok+'/'+L.s.length+' <span style="color:#FFEC27">+'+(20+lv*10)+' XP</span>'+(lv===0?' Now open up LV2.':'');
-      else msg.innerHTML='✔ '+ok+'/'+L.s.length+' to‘g‘ri.'+(empty?' Tanlanmagan qadamlar: '+empty+'.':'')+' Consider the red blocks again: question → rhombus, count → rectangle, input/output → parallelogram.';
+      if(ok===L.s.length) msg.innerHTML='🏆 ALL CORRECT! '+ok+'/'+L.s.length+' <span style="color:#FFEC27">+'+(20+lv*10)+' XP</span>'+(lv===0?' Now open LV2.':'');
+      else msg.innerHTML='✔ '+ok+'/'+L.s.length+' correct.'+(empty?' Steps not selected: '+empty+'.':'')+' Review the red blocks again: question → diamond, calculation → rectangle, input/output → parallelogram.';
     });
     w.querySelectorAll('[data-l]').forEach(function(b){ b.addEventListener('click',function(){ setLv(+b.dataset.l); }); });
     setLv(0);
@@ -827,14 +827,14 @@ for soz in gap.split():
         katta = katta + 1
 print(katta)</pre>
   <div class="w-order" data-title="Restore the pseudocode"><script type="application/json">
-  ["KIRITISH gap","katta ← 0","HAR BIR soz ∈ so‘zlar(gap) UCHUN","  The first letter of the word AGAR is big U HOLDA is big ← is big + 1","TAMOM","CHIQARISH katta"]
+  ["INPUT gap","katta ← 0","FOR EACH soz ∈ so‘zlar(gap)","  IF the first letter of soz is a capital THEN katta ← katta + 1","TAMOM","OUTPUT katta"]
   </script></div>
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Execute the pseudocode “by hand”"><script type="application/json">
-  [{"t":"TOKI sikli","task":"<pre class=\"code\">s ← \"ana\";  i ← 0;  k ← 0\nTOKI i &lt; 3 BAJAR\n  AGAR s[i] = \"a\" U HOLDA k ← k + 1\n  i ← i + 1\nTAMOM\nCHIQARISH k</pre>","predict":{"q":"Nima chiqadi?","o":["1","2","3","0"],"a":1},"result":"<code>2</code>","why":"s[0] = a (k=1), s[1] = n, s[2] = a (k=2)."},
-   {"t":"i ← i + 1 unutilsa","task":"<pre class=\"code\">i ← 0\nTOKI i &lt; uzunlik(s) BAJAR\n  CHIQARISH s[i]\nTAMOM</pre>","predict":{"q":"Nima bo‘ladi?","o":["Letters of the word appear","The first letter goes on forever","Error","Hech narsa"],"a":1},"result":"cheksiz sikl","why":"i never changes, the condition is always true The consequence has been violated.","more":"Remember to change the condition variable in a TOKI loop within the loop."},
-   {"t":"The two strands of the condition","task":"<pre class=\"code\">soz ← \"Ertak\"\nAGAR soz[0] ∈ {a,e,i,o,u} U HOLDA CHIQARISH \"Unli\"\nAKS HOLDA CHIQARISH \"Undosh\"</pre>","predict":{"q":"The result (if the algorithm is written like that)?","o":["Unli","Undosh","Error","Ikkalasi"],"a":1},"result":"<code>Undosh</code>","why":"E is a capital letter, and in the collection it's lower case."}]
+  [{"t":"The TOKI cycle","task":"<pre class=\"code\">s ← \"ana\";  i ← 0;  k ← 0\nWHILE i &lt; 3 DO\n  IF s[i] = \"a\" THEN k ← k + 1\n  i ← i + 1\nEND\nOUTPUT k</pre>","predict":{"q":"What will be output?","o":["1","2","3","0"],"a":1},"result":"<code>2</code>","why":"s[0] = a (k=1), s[1] = n, s[2] = a (k=2)."},
+   {"t":"i ← i + 1 unutilsa","task":"<pre class=\"code\">i ← 0\nWHILE i &lt; uzunlik(s) DO\n  OUTPUT s[i]\nEND</pre>","predict":{"q":"What happens?","o":["The letters of the word are printed","The first letter is printed endlessly","Error","Nothing"],"a":1},"result":"cheksiz sikl","why":"i never changes, the condition is always true — effectiveness is violated.","more":"In a WHILE loop, do not forget to change the condition variable inside the loop."},
+   {"t":"Two branches of a condition","task":"<pre class=\"code\">soz ← \"Ertak\"\nIF soz[0] ∈ {a,e,i,o,u} THEN OUTPUT \"Unli\"\nELSE OUTPUT \"Undosh\"</pre>","predict":{"q":"The result (if the algorithm is written exactly like this)?","o":["Unli","Undosh","Error","Both"],"a":1},"result":"<code>Undosh</code>","why":"“E” is a capital letter, while the set contains lowercase letters. Even in pseudocode, do not forget the “convert to lowercase” step."}]
   </script></div>
 
   <h3>Independent tasks (1–3): translate the pseudocode into Python</h3>
@@ -1059,11 +1059,11 @@ print(natija)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"and TOKI i &lt; How do you write n BAJAR in Python?","o":["<code>while i &lt; n:</code>","<code>for i &lt; n:</code>","<code>if i &lt; n:</code>","<code>until i &lt; n:</code>"],"a":0,"e":"Conditional loop while."},
-   {"q":"Blok-sxemada «matn[i] = \" \" ?» qaysi blokda?","o":["Romb","Rectangle","Parallelogramm","Oval"],"a":0,"e":"Savol — romb."},
-   {"q":"Chastotani hisoblashda <code>sanoq[h] = sanoq.get(h, 0) + 1</code> nima uchun qulay?","o":["Set to 0 if key is missing, preventing KeyError","Lug‘atni tartiblaydi","Reduces the size of letters","Tezroq chiqaradi"],"a":0,"e":"get(h, 0) — kalit bo‘lmasa standart qiymat 0."},
-   {"q":"Why does a transliteration check the two-letter compound first?","o":["Otherwise , it becomes sh → сҳ","To work faster","Because the Cyrillic alphabet is short","This is not required"],"a":0,"e":"A tight fit: the longest match first."},
-   {"q":"Bo‘shliqlar soni + 1 = so‘zlar soni algoritmi qachon xato beradi?","o":["If there is more than one space between words","If the string contains a number","If the sentence starts with a capital letter","Hech qachon"],"a":0,"e":"Each extra space is considered a new word."}]
+  [{"q":"How is “WHILE i &lt; n DO” written in Python?","o":["<code>while i &lt; n:</code>","<code>for i &lt; n:</code>","<code>if i &lt; n:</code>","<code>until i &lt; n:</code>"],"a":0,"e":"A conditional loop is while."},
+   {"q":"Which flowchart block holds “matn[i] = \" \" ?”?","o":["Romb","Rectangle","Parallelogramm","Oval"],"a":0,"e":"A question — a diamond."},
+   {"q":"Why is <code>sanoq[h] = sanoq.get(h, 0) + 1</code> convenient for counting frequencies?","o":["It takes 0 if the key is missing and prevents a KeyError","It sorts the dictionary","It makes the letters lowercase","It outputs results faster"],"a":0,"e":"get(h, 0) — the default value is 0 if there is no key."},
+   {"q":"Why are two-letter combinations checked first in transliteration?","o":["Otherwise “sh” turns into “сҳ”","So that it runs faster","Because the Cyrillic alphabet is shorter","It is not necessary"],"a":0,"e":"Greedy match: the longest match first."},
+   {"q":"When does the algorithm “number of spaces + 1 = number of words” give a wrong result?","o":["When there are several spaces between words","When the sentence contains a number","When the sentence starts with a capital letter","Never"],"a":0,"e":"Each extra space is counted as a “new word”."}]
   </script></div>
 </section>
 
@@ -1085,7 +1085,7 @@ print(natija)
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Reducing a problem to a mathematical model and designing an algorithm”</b> (6 hours). For your variant: 1) write the problem statement and its model; 2) express the algorithm as a <b>flowchart</b> (draw.io) and as <b>pseudocode</b>; 3) translate it into Python; 4) check it with 4 tests.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A table of the frequency of consonant letters in text (consonants only).","Group words in a sentence by length: 1-letter, 2-letter, ... (with accent).","Calculate the number of times each word appears in a text (word frequency).","Cyrillic → Latin simplified transliterator (sh→sh, ch→ch, у→o, ғ→g and single letters).","Matndagi raqamlar yig‘indisi (har bir raqam alohida: «a1b23» → 1+2+3 = 6).","Group words in a sentence by the first letter (list of letters → word lists).","Statistics of punctuation in text (how many times each character appears).","Putting the letters in a word in alphabetical order (anagramma kaliti).","A list of words that begin with a capital letter in the text (longhorn candidates).","The word with the most uncles in a sentence (the first if is equal).","Count the number of times sh, ch, ng occur in a text.","Separate words in the text from those written with Latin characters and other mixed characters."]
+  ["A frequency table of the consonants in a text (consonants only).","Group the words of a sentence by length: 1 letter, 2 letters, … (using a dictionary).","Count how many times each word occurs in a text (word frequency).","A simplified Cyrillic → Latin transliterator (ш→sh, ч→ch, ў→o‘, ғ→g‘ and single letters).","The sum of the digits in a text (each digit separately: “a1b23” → 1+2+3 = 6).","Group the words of a sentence by their first letter (dictionary: letter → list of words).","Statistics of punctuation marks in a text (how many times each mark occurs).","Print the letters of a word in alphabetical order (the anagram “key”).","A list of words in a text that start with a capital letter (candidate proper nouns).","The word with the most vowels in the sentence (if tied, the first one).","Count how many times the combinations “sh”, “ch” and “ng” occur in a text.","Separate the words of a text into those written in Latin letters and those mixed with other characters."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1428,7 +1428,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

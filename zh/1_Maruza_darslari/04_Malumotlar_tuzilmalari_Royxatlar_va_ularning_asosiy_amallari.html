@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "alg", "title": "数据结构。列表及其基本操作", "lead": "Telegram 联系人、Spotify 播放列表、手机里的词典，以及计算语言学家收集的<b>语料库</b>——它们都按某种次序存储数据。这种组织方式叫做<b>数据结构</b>。今天你将认识最常用的结构——<b>列表</b>：它在内存中如何排布，向其中添加单词、删除、查找和排序各要“花费”多少。", "duration": "2 个学时（80 分钟）", "goals": ["定义数据结构的概念，区分线性与非线性、静态与动态结构", "为文本相关问题选择合适的结构（list、tuple、dict、set、树、图）", "解释数组（动态数组）和链表在内存中的结构", "将句子拆分为单词列表，并用索引、切片（slice）和循环进行处理", "对列表进行添加、删除、查找和排序操作，并评估其复杂度", "理解乌兹别克语单词排序中的问题（o‘、g‘、sh、ch），并用 key 函数加以解决"], "plan": ["数据结构的概念及主要类型", "列表的结构及其使用", "列表中的添加、删除、查找和排序操作"], "file": "04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M04", "kind": "maruza", "num": 4, "prog": "alg", "title": "数据结构。列表及其基本操作", "lead": "Telegram 联系人、Spotify 播放列表、手机里的词典，以及计算语言学家收集的<b>语料库</b>——它们都按某种次序存储数据。这种组织方式叫做<b>数据结构</b>。今天你将认识最常用的结构——<b>列表</b>：它在内存中如何排布，向其中添加单词、删除、查找和排序各要“花费”多少。", "duration": "2课时（80分钟）", "goals": ["定义数据结构的概念，区分线性与非线性、静态与动态结构", "为文本相关问题选择合适的结构（list、tuple、dict、set、树、图）", "解释数组（动态数组）和链表在内存中的结构", "将句子拆分为单词列表，并用索引、切片（slice）和循环进行处理", "对列表进行添加、删除、查找和排序操作，并评估其复杂度", "理解乌兹别克语单词排序中的问题（o‘、g‘、sh、ch），并用 key 函数加以解决"], "plan": ["数据结构的概念及主要类型", "列表的结构及其使用", "列表中的添加、删除、查找和排序操作"], "file": "04_Malumotlar_tuzilmalari_Royxatlar_va_ularning_asosiy_amallari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"数据结构 （data structure）","d":"存储数据并对其进行操作的方法，例如列表，串，队列，树或图."},
-   {"t":"Chiziqli tuzilma","d":"每个元素都是一个序列，每个元素都有一个前面和一个后面的 （大质量，列表，steck，queue）."},
-   {"t":"Nochiziqli tuzilma","d":"元素可以与多个元素联系：树 （父 → 子），图 （任意连接）."},
-   {"t":"Massiv (array)","d":"在内存中使用相同尺寸的单元格 <b>在旁边</b> 任何元素都能通过索引得到一个步骤."},
-   {"t":"Dinamik massiv","d":"它可以使用更大的存储空间来移动元素，当它耗尽空间时. <code>list</code> 就是这样."},
-   {"t":"链接列表","d":"每个节点的值和 <b>链接到下一个按</b>这些元素散落在内存中."},
-   {"t":"Indeks","d":"Elementning ro‘yxatdagi tartib raqami. Python’da 0 dan boshlanadi; <code>-1</code> — oxirgi element."},
-   {"t":"Token","d":"文本中最小的有意义部分通常是单词或句号. 将语句分成代币是令牌化."},
-   {"t":"Korpus (corpus)","d":"一个大型的文本库，用来学习语言. 计算机语言学的基本学科."},
-   {"t":"摘要数据类型 （ADT）","d":"构建的 <b>能做些什么</b> 不管它是如何构建的，它的定义都不重要. 列表：添加，删除，删除，阅读."}
+   {"t":"数据结构（data structure）","d":"在内存中组织数据并对其进行操作的方式。例如：列表、栈、队列、树、图。"},
+   {"t":"线性结构","d":"元素排成一行、依次排列：每个元素有一个前驱和一个后继（数组、列表、栈、队列）。"},
+   {"t":"非线性结构","d":"一个元素可以与多个元素相连：树（父结点 → 子结点）、图（任意连接）。"},
+   {"t":"Massiv (array)","d":"由大小相同的单元在内存中<b>连续</b>排列而成的结构。任意元素都可以凭下标一步访问。"},
+   {"t":"动态数组","d":"空间不足时会自动申请更大内存并搬移元素的数组。Python 的<code>list</code>正是如此。"},
+   {"t":"链表（linked list）","d":"每个结点（node）保存一个值和<b>指向下一个结点的链接</b>。元素分散存放在内存中。"},
+   {"t":"Indeks","d":"元素在列表中的序号。Python 中从 0 开始；<code>-1</code>表示最后一个元素。"},
+   {"t":"Token","d":"文本中最小的有意义单位——通常是单词或标点。把句子切分成词元称为分词（tokenization）。"},
+   {"t":"语料库（corpus）","d":"为研究语言而收集的大规模文本集合，是计算语言学的主要“原料”。"},
+   {"t":"抽象数据类型（ADT）","d":"对一个结构<b>能做什么</b>（即其操作）的定义，与内部实现无关。例如“列表”：添加、删除、查找、读取。"}
   ]
   </script></div>
 </section>
@@ -753,14 +753,14 @@ print(type(sanoq).__name__, sanoq)
   <div class="callout info"><span class="ct">ADT 及其实现</span><p>“列表”“栈”“队列”都是<b>抽象数据类型</b>（ADT）：它们只由操作来定义。同一个 ADT 可以用不同方式构建：例如列表既可以基于数组，也可以基于链接起来的结点。汽车由“方向盘、油门、刹车”来定义（ADT），而发动机可以是汽油的，也可以是电动的（实现）。</p></div>
 
   <div class="w-match" data-title="问题与适合它的结构"><script type="application/json">
-  [["按句子中的单词顺序保存","list (ro‘yxat)"],["文本中重复的单词数","set (to‘plam)"],["一个词 → 它的翻译","dict (lug‘at)"],["句子的结论式结构","daraxt"],["哪些单词在一个句子中并列","graf"],["变量词类对","tuple (kortej)"]]
+  [["按顺序保存句子中的单词","list（列表）"],["文本中不重复单词的数量","set（集合）"],["单词 → 它的译文","dict（字典）"],["句子的主语–谓语–宾语结构","daraxt"],["哪些单词会在同一个句子中同时出现","graf"],["不可修改的“单词 – 词性”对","tuple (kortej)"]]
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 4.1"><script type="application/json">
-  [{"s":"树是一个线性数据结构.","a":false,"e":"树上一个节点可以有多个子，这就是无线结构."},
-   {"s":"在 Python 中 <code>list</code> 动态结构：在工作过程中，它的尺寸会发生变化.","a":true,"e":"<code>append</code>, <code>pop</code> 这样做会改变列表的长度."},
-   {"s":"只有一个方法可以实现相同的ADT.","a":false,"e":"一个列表可以建立在一个ADT si集群或连接的节点基础上."},
-   {"s":"在文本中计数重复的单词 <code>set</code> 这很舒服.","a":true,"e":"To‘plam takrorlarni avtomatik olib tashlaydi: <code>len(set(tokenlar))</code>."}]
+  [{"s":"树是线性数据结构。","a":false,"e":"树中一个结点可以有多个子结点——它是非线性结构。"},
+   {"s":"Python 的<code>list</code>是动态结构：其大小在运行过程中会变化。","a":true,"e":"<code>append</code>、<code>pop</code>等操作会改变列表长度。"},
+   {"s":"同一个 ADT 只能用一种方式实现。","a":false,"e":"列表 ADT 既可以基于数组实现，也可以基于链接结点实现。"},
+   {"s":"统计文本中不重复的单词用<code>set</code>很方便。","a":true,"e":"集合会自动去重：<code>len(set(tokenlar))</code>。"}]
   </script></div>
 </section>
 
@@ -884,8 +884,8 @@ while joriy is not None:
     function draw(ha,hl,cls,newA){
       var s='';
       for(var i=0;i<A.length;i++){ var c='m04-c'; if(ha&&ha.indexOf(i)>=0) c+=' '+(cls||'hl'); if(newA===i) c+=' new'; s+='<div class="'+c+'"><small>['+i+']</small>'+esc(A[i])+'</div>'; }
-      arrEl.innerHTML=s||'<i>bo‘sh</i>';
-      s='<span class="m04-ar">bosh→</span>';
+      arrEl.innerHTML=s||'<i>空</i>';
+      s='<span class="m04-ar">队首→</span>';
       for(var j=0;j<A.length;j++){ var d='m04-c m04-n'; if(hl&&hl.indexOf(j)>=0) d+=' '+(cls||'hl'); if(newA===j) d+=' new'; s+='<div class="'+d+'">'+esc(A[j])+'</div><span class="m04-ar">→</span>'; }
       llEl.innerHTML=s+'<span class="m04-ar" style="color:#FF77A8">None</span>';
     }
@@ -903,33 +903,33 @@ while joriy is not None:
       var op=b.getAttribute('data-op'), soz=(w.querySelector('.m04-w').value||'单词').trim().slice(0,10), i=parseInt(w.querySelector('.m04-i').value,10);
       if(isNaN(i)) i=0;
       var n=A.length, fr=[], j;
-      if(op==='reset'){ A=BOSH.slice(); totA=0; totL=0; score(0,0); totA=0; totL=0; w.querySelector('.m04-sa').textContent='0'; w.querySelector('.m04-sl').textContent='0'; draw(); log.textContent='Boshlang‘ich holat.'; return; }
+      if(op==='reset'){ A=BOSH.slice(); totA=0; totL=0; score(0,0); totA=0; totL=0; w.querySelector('.m04-sa').textContent='0'; w.querySelector('.m04-sl').textContent='0'; draw(); log.textContent='初始状态。'; return; }
       if(op==='app'){ op='ins'; i=n; }
       if(op==='ins'){
-        if(n>=9){ log.textContent='屏幕小：我们不添加超过9个元素.用关闭或点击.'; return; }
-        if(i<0||i>n){ log.textContent='IndexError: indeks 0 … '+n+' oralig‘ida bo‘lsin.'; return; }
-        for(j=n-1;j>=i;j--) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'向右移动一个单元格 → A['+(j+1)+']'});
-        for(j=0;j<i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'我们将经过 （以下链接）'});
+        if(n>=9){ log.textContent='⚠ 屏幕较小：最多添加 9 个元素。请用 ✖ 删除或点击 ↺。'; return; }
+        if(i<0||i>n){ log.textContent='IndexError：索引 0 … '+n+' 是允许的范围。'; return; }
+        for(j=n-1;j>=i;j--) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'”向右移动一格 → A['+(j+1)+']'});
+        for(j=0;j<i;j++) fr.push({l:[j],m:'链表： '+j+'号结点：经过它（沿 next 链接）'});
         var sa=n-i, sl=i;
         play(fr,function(){ A.splice(i,0,soz); draw(null,null,null,i); score(sa,sl);
-          log.textContent='✅ «'+soz+'» '+i+'-o‘ringa qo‘shildi.\nMassiv: '+sa+' 每个元素都被移动了. 列表： '+sl+' 转到最后 + 2个链接被更改.'+(i===n?'\nOxiriga qo‘shish massiv uchun arzon: hech kim surilmadi!':'')+(i===0?'\nBoshiga qo‘shish ro‘yxat uchun eng arzon: faqat «bosh» o‘zgaradi.':''); });
+          log.textContent='✅ «'+soz+'» '+i+'号位置：已插入。\n数组： '+sa+' 个元素发生移动。链表： '+sl+' 个结点被经过 + 修改了 2 个链接。'+(i===n?'\n对数组来说，在末尾添加代价很小：没有元素移动！':'')+(i===0?'\n对链表来说，在开头添加代价最小：只需修改“头”。':''); });
       } else if(op==='del'){
-        if(i<0||i>=n){ log.textContent='IndexError: indeks 0 … '+(n-1)+' oralig‘ida bo‘lsin.'; return; }
-        fr.push({a:[i],l:[],c:'new',m:'Massiv: A['+i+'] = «'+A[i]+'» o‘chiriladi'});
-        for(j=i+1;j<n;j++) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'向左移动一个单元格'});
-        for(j=0;j<i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugundan o‘tamiz'});
+        if(i<0||i>=n){ log.textContent='IndexError：索引 0 … '+(n-1)+' 是允许的范围。'; return; }
+        fr.push({a:[i],l:[],c:'new',m:'Massiv: A['+i+'] = «'+A[i]+'”被删除'});
+        for(j=i+1;j<n;j++) fr.push({a:[j],m:'Massiv: A['+j+'] = «'+A[j]+'”向左移动一格'});
+        for(j=0;j<i;j++) fr.push({l:[j],m:'链表： '+j+'号结点：经过它'});
         var da=n-1-i, dl=i, x=A[i];
-        play(fr,function(){ A.splice(i,1); draw(); score(da,dl); log.textContent='✅ «'+x+'» o‘chirildi.\nMassiv: '+da+' 每个元素都被移动了. 列表： '+dl+' 接着一个链接被忽略了.'; });
+        play(fr,function(){ A.splice(i,1); draw(); score(da,dl); log.textContent='✅ «'+x+'”已删除。\n数组： '+da+' 个元素发生移动。链表： '+dl+' 个结点被经过，然后一个链接“绕过”了它。'; });
       } else if(op==='get'){
-        if(i<0||i>=n){ log.textContent='IndexError: indeks 0 … '+(n-1)+' oralig‘ida bo‘lsin.'; return; }
-        fr.push({a:[i],c:'ok',m:'Massiv: manzil = bosh + '+i+' × 单元格 → 立即找到！'});
-        for(j=0;j<=i;j++) fr.push({l:[j],m:'Ro‘yxat: '+j+'-tugun'+(j===i?' — topildi':', keyingisiga o‘tamiz')});
-        play(fr,function(){ draw([i],[i],'ok'); score(1,i+1); log.textContent='A['+i+'] = «'+A[i]+'»\nMassiv: 1 qadam (O(1)). Ro‘yxat: '+(i+1)+' qadam (O(n)) — chunki manzilni hisoblab bo‘lmaydi, faqat zanjir bo‘ylab yuriladi.'; });
+        if(i<0||i>=n){ log.textContent='IndexError：索引 0 … '+(n-1)+' 是允许的范围。'; return; }
+        fr.push({a:[i],c:'ok',m:'Massiv: manzil = bosh + '+i+' × 单元 → 立即找到！'});
+        for(j=0;j<=i;j++) fr.push({l:[j],m:'链表： '+j+'-tugun'+(j===i?' — topildi':'，移到下一个')});
+        play(fr,function(){ draw([i],[i],'ok'); score(1,i+1); log.textContent='A['+i+'] = «'+A[i]+'”\n数组：1 步（O(1)）。链表： '+(i+1)+' 步（O(n)）——因为无法计算地址，只能沿着链条走。'; });
       } else if(op==='find'){
         var t=-1;
-        for(j=0;j<n;j++){ fr.push({a:[j],l:[j],m:'Ikkalasida ham: «'+A[j]+'» == «'+soz+'» ? '+(A[j]===soz?'HA':'yo‘q')}); if(A[j]===soz){t=j;break;} }
+        for(j=0;j<n;j++){ fr.push({a:[j],l:[j],m:'两者都是：“'+A[j]+'» == «'+soz+'» ? '+(A[j]===soz?'HA':'否')}); if(A[j]===soz){t=j;break;} }
         var q=fr.length;
-        play(fr,function(){ if(t>=0){ draw([t],[t],'ok'); log.textContent='🔍 «'+soz+'» '+t+'这两种情况都存在. '+q+' ta taqqoslash — izlash ikkalasida ham O(n).'; } else { draw(); log.textContent='🔍 «'+soz+'» topilmadi: '+q+' 对比 （全部检查）. 在Python中： word in A → False'; } score(q,q); });
+        play(fr,function(){ if(t>=0){ draw([t],[t],'ok'); log.textContent='🔍 «'+soz+'» '+t+'号位置找到。两种结构的比较次数都是 '+q+' ——两者的查找都是 O(n)。'; } else { draw(); log.textContent='🔍 «'+soz+'”未找到： '+q+' 次比较（已全部检查）。在 Python 中：soz in A → False'; } score(q,q); });
       }
     });
     draw();
@@ -966,9 +966,9 @@ print("Uzunliklar:", uzunliklar)
   <div class="callout warn"><span class="ct">注意：乌兹别克字母与 len()</span><p><code>len("o‘qiyman")</code> 等于 8，尽管在乌兹别克语中这个词有 7 个字母（o‘-q-i-y-m-a-n）：字母 <b>o‘</b> 由两个字符组成（<code>o</code> + <code>‘</code>）。同样，<b>sh</b>、<b>ch</b>、<b>ng</b> 也各是两个字符。在计算语言学中，“字符”和“字母”是两个不同的概念。实验课上我们还会回到这个问题。</p></div>
 
   <div class="w-quiz" data-title="下标与切片"><script type="application/json">
-  [{"q":"<code>s = \"Bugun havo juda issiq\".split()</code>. <code>s[-2]</code> nimaga teng?","o":["\"juda\"","\"issiq\"","\"havo\"","IndexError"],"a":0,"e":"-1 最后一个 （热）， -2 第二个 （非常）."},
-   {"q":"<code>s = [\"a\", \"b\", \"c\", \"d\"]</code>. <code>s[1:3]</code> = ?","o":["[\"b\", \"c\"]","[\"b\", \"c\", \"d\"]","[\"a\", \"b\", \"c\"]","[\"c\", \"d\"]"],"a":0,"e":"切割的结果包括了初始索引，但不包含最后一个."},
-   {"q":"Indeks bo‘yicha o‘qish massivda nega O(1)?","o":["地址与公式相同的步骤计算","Python 的元素排序","列表永远是短的","由于缓存"],"a":0,"e":"manzil = bosh + i × o‘lcham — ro‘yxat uzunligiga bog‘liq emas."}]
+  [{"q":"<code>s = \"Bugun havo juda issiq\".split()</code>. <code>s[-2]</code> nimaga teng?","o":["\"juda\"","\"issiq\"","\"havo\"","IndexError"],"a":0,"e":"-1 是最后一个（issiq），-2 是倒数第二个（juda）。"},
+   {"q":"<code>s = [\"a\", \"b\", \"c\", \"d\"]</code>. <code>s[1:3]</code> = ?","o":["[\"b\", \"c\"]","[\"b\", \"c\", \"d\"]","[\"a\", \"b\", \"c\"]","[\"c\", \"d\"]"],"a":0,"e":"切片中包含起始下标，不包含结束下标。"},
+   {"q":"为什么数组按下标读取是 O(1)？","o":["地址可用公式一步算出","Python 已把元素排好序","列表总是很短","因为有高速缓存"],"a":0,"e":"地址 = 起始地址 + i × 元素大小——与列表长度无关。"}]
   </script></div>
 </section>
 
@@ -1081,7 +1081,7 @@ print(harflar("go‘sht"), "→", len(harflar("go‘sht")), "harf,", len("go‘s
   <p>结果：<code>['gul', 'go‘sht', 'olma', 'sabzi', 'zamin', 'o‘rik', 'shahar', 'choy']</code>。这是乌兹别克语特有的排序（collation）问题的一个小例子。完整解法（包括“ng”和“s+h”这类边界情况）见实验课 15。</p>
 
   <div class="w-order" data-title="insert(i, x) 算法的步骤" data-desc="把向数组第 i 个位置插入新元素的步骤排成正确顺序。"><script type="application/json">
-  ["检查是否有足够的存储空间，如果没有的话，可以使用更大的内存来移动元素.","从最后一个元素开始 ，每个元素向右移动1个单元格","将一个新的元素写入i字段","增加列表长度1"]
+  ["检查空间是否足够；不够则申请更大内存并搬移元素","从最后一个元素到位置 i，每个元素依次右移一格","把新元素写入第 i 个单元","列表长度加 1"]
   </script></div>
 </section>
 
@@ -1140,11 +1140,11 @@ print(" ".join(s))
     <div><span class="e">📚</span><b>语料库</b>数百万词的文本先切分成词元列表，然后进行计数、排序和查找。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"<code>s.insert(0, x)</code> va <code>s.append(x)</code> bir xil tezlikda ishlaydi.","a":false,"e":"insert(0, …) barcha elementlarni suradi — O(n); append — o‘rtacha O(1)."},
-   {"s":"在链接的列表中，要读取k个元素需要通过k个结尾.","a":true,"e":"不能用公式来计算地址，只需使用下面的链接."},
-   {"s":"<code>sorted(s)</code> asl <code>s</code> ro‘yxatini o‘zgartiradi.","a":false,"e":"sorted() yangi ro‘yxat qaytaradi; joyida saralash — s.sort()."},
-   {"s":"<code>s.remove(\"va\")</code> ro‘yxatdagi birinchi «va» ni o‘chiradi.","a":true,"e":"只有遇到的第一个. 你需要过才能删除所有这些."},
-   {"s":"<code>len(\"g‘isht\")</code> 5 ga teng.","a":false,"e":"g由两个符号组成：g + ʻ. 符号数量为6个，而乌兹别克文字母数量是4个 （g-i-sh-t）."}]
+  [{"s":"<code>s.insert(0, x)</code>和<code>s.append(x)</code>的速度相同。","a":false,"e":"insert(0, …) 要移动所有元素——O(n)；append 平均为 O(1)。"},
+   {"s":"要读取链表的第 k 个元素，需要经过 k 个结点。","a":true,"e":"无法用公式计算地址，只能沿“下一个”链接走。"},
+   {"s":"<code>sorted(s)</code>会修改原列表<code>s</code>。","a":false,"e":"sorted() 返回新列表；原地排序用 s.sort()。"},
+   {"s":"<code>s.remove(\"va\")</code>删除列表中第一个“va”。","a":true,"e":"只删除第一次出现的那个。要全部删除需要过滤。"},
+   {"s":"<code>len(\"g‘isht\")</code>等于 5。","a":false,"e":"“g‘”由两个字符组成：g + ‘。字符数是 6，而乌兹别克字母数是 4（g‘-i-sh-t）。"}]
   </script></div>
 </section>
 
@@ -1213,16 +1213,16 @@ print(" ".join(s))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 4 结业测试"><script type="application/json">
-  [{"q":"什么是数据结构？","o":["在内存中组织数据的方法和对它们的操作组合","仅存储数值的变量","编程语言的语法","Algoritmning blok-sxemasi"],"a":0,"e":"Tuzilma = saqlash usuli + amallar."},
-   {"q":"哪一个结构是？","o":["树","Massiv","Stek","Navbat"],"a":0,"e":"Daraxt va graf — nochiziqli; qolganlari chiziqli."},
-   {"q":"在数组 <code>A[i]</code> 如何解决这个问题？","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"位置与公式是同一个步骤."},
-   {"q":"链接列表按存储了什么？","o":["值与下一个按的链接","Faqat qiymat","值和索引","所有节点列表"],"a":0,"e":"结果：值 + 下一个 （下一个）."},
-   {"q":"在这个有1000万个元素的 Python 列表中，哪一个是最慢的？","o":["<code>s.insert(0, x)</code>","<code>s.append(x)</code>","<code>s[500000]</code>","<code>s.pop()</code>"],"a":0,"e":"Boshiga qo‘shish barcha elementni suradi — O(n)."},
-   {"q":"<code>s = [\"a\",\"b\",\"a\"]</code>; <code>s.remove(\"a\")</code> dan keyin <code>s</code> = ?","o":["[\"b\", \"a\"]","[\"b\"]","[\"a\", \"b\"]","错误"],"a":0,"e":"删除只会删除第一个出现的内容."},
-   {"q":"<code>x = [3, 1, 2].sort()</code> dan keyin <code>x</code> = ?","o":["None","[1, 2, 3]","[3, 1, 2]","错误"],"a":0,"e":"sort() joyida saralaydi va None qaytaradi."},
-   {"q":"如何将一个句子分解成单词？","o":["<code>split()</code>","<code>join()</code>","<code>append()</code>","<code>sort()</code>"],"a":0,"e":"split() — ajratadi, join() — birlashtiradi."},
-   {"q":"在文本中查找重复的单词数最便捷的结构是什么？","o":["set","tuple","list","str"],"a":0,"e":"自动删除重复的集合."},
-   {"q":"Nega <code>sorted([\"sabzi\", \"shahar\", \"zamin\"])</code> o‘zbek alifbosiga to‘liq mos kelmaydi?","o":["sh是单独的字母和z之后，而Python则以符号进行比较.","Python 不能读取中文字母","sorted() faqat sonlarni saralaydi","由于大小写"],"a":0,"e":"在Python中，s+h是两个符号，而在汉字中，sh  z之后的单个字母."}]
+  [{"q":"什么是数据结构？","o":["在内存中组织数据的方式及对其操作的集合","只存放数字的变量","编程语言的语法","算法的流程图"],"a":0,"e":"结构 = 存储方式 + 操作。"},
+   {"q":"哪种结构是非线性的？","o":["树","Massiv","栈","队列"],"a":0,"e":"树和图是非线性的；其他是线性的。"},
+   {"q":"在数组中访问<code>A[i]</code>的复杂度是多少？","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"地址可用公式一步算出。"},
+   {"q":"链表的结点保存什么？","o":["值和指向下一个结点的链接","只有值","值和下标","全部结点的列表"],"a":0,"e":"结点：值 + 下一个（next）。"},
+   {"q":"在含 1 000 000 个元素的 Python 列表中，哪个操作最慢？","o":["<code>s.insert(0, x)</code>","<code>s.append(x)</code>","<code>s[500000]</code>","<code>s.pop()</code>"],"a":0,"e":"在开头添加要移动所有元素——O(n)。"},
+   {"q":"<code>s = [\"a\",\"b\",\"a\"]</code>；执行<code>s.remove(\"a\")</code>后，<code>s</code> = ？","o":["[\"b\", \"a\"]","[\"b\"]","[\"a\", \"b\"]","错误"],"a":0,"e":"remove 只删除第一次出现的元素。"},
+   {"q":"执行<code>x = [3, 1, 2].sort()</code>后，<code>x</code> = ？","o":["None","[1, 2, 3]","[3, 1, 2]","错误"],"a":0,"e":"sort() 原地排序并返回 None。"},
+   {"q":"哪个方法把句子拆分成单词列表？","o":["<code>split()</code>","<code>join()</code>","<code>append()</code>","<code>sort()</code>"],"a":0,"e":"split() 用于拆分，join() 用于连接。"},
+   {"q":"统计文本中不重复单词的数量，哪种结构最方便？","o":["set","tuple","list","str"],"a":0,"e":"集合会自动去重。"},
+   {"q":"为什么<code>sorted([\"sabzi\", \"shahar\", \"zamin\"])</code>与乌兹别克字母表顺序不完全一致？","o":["“sh”是单独的字母，排在 z 之后，而 Python 按字符比较","Python 无法读取乌兹别克字母","sorted() 只能给数字排序","因为大小写字母"],"a":0,"e":"Python 把 s+h 当作两个字符比较，而在乌兹别克字母表中 sh 是排在 z 之后的单独字母。"}]
   </script></div>
 </section>
 
@@ -1251,18 +1251,18 @@ print(" ".join(s))
     <li>解决你这一题号的问题，并用 3–5 句话说明你选了哪种结构、为什么。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Gapdagi so‘zlarni teskari tartibda chiqaring (reverse() va [::-1] ishlatmasdan, sikl bilan).",
-   "在文本中找到最长，最短的单词及其索引.",
-   "列出两个句子中的通用单词，按照它们在第一个句子中出现的顺序.",
-   "在句子中每一个单词的首字母大写，然后重新创建句子.",
-   "按最后一个字母排序 （使用key函数）.",
-   "删除重复单词的序列，并保持其首次出现的顺序.",
-   "在链接列表中，写出一个新词的 k 位加法，然后在 3 个状态下测试 （开始，中间，结束）.",
-   "单词的字母顺序是从第一个字母开始.",
-   "Ikki saralangan so‘zlar ro‘yxatini bitta saralangan ro‘yxatga birlashtiring (sorted() ishlatmasdan).",
-   "在列表视图中提取给定的单词的所有匹配索引.",
-   "写一个反向链接列表的算法，并逐步绘制节点状态.",
-   "根据语字母的分类键函数，添加\"ng\"，然后在10个单词中进行测试."]
+  ["按相反顺序输出句子中的单词（用循环，不使用 reverse() 和 [::-1]）。",
+   "找出文本中最长和最短的单词及其下标。",
+   "按在第一个句子中出现的顺序输出两个句子的公共单词。",
+   "把句子中每个单词的首字母大写，再重新组成句子。",
+   "按末尾字母对文本中的单词排序（使用 key 函数）。",
+   "删除列表中的重复单词，同时保留首次出现的顺序。",
+   "编写在链表第 k 个位置插入新单词的方法，并在 3 种情况下测试（开头、中间、末尾）。",
+   "把句子中以元音开头的单词放入单独的列表，并按字母顺序输出。",
+   "把两个有序单词列表合并为一个有序列表（不使用 sorted()）。",
+   "以列表形式输出给定单词在文本中出现的所有下标。",
+   "编写反转链表（reverse）的算法，并逐步画出各结点的状态。",
+   "在按乌兹别克字母表排序的 key 函数中加入字母“ng”，并用 10 个单词测试。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1460,7 +1460,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1474,7 +1474,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1606,7 +1606,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

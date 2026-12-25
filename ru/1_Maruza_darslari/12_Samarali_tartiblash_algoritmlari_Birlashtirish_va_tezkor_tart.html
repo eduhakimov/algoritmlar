@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Разделяй и властвуй (divide and conquer)","d":"Стратегия деления задачи на более мелкие части, решения каждой из них (часто рекурсивно) и объединения результатов."},
-   {"t":"Birlashtirish (merge)","d":"Ikki tartiblangan ro‘yxatdan bitta tartiblangan ro‘yxat hosil qilish: ikkala «bosh» elementdan kichigi olinadi. O(n₁ + n₂)."},
-   {"t":"Сортировка путем объединения (merge sort)","d":"Massivni teng ikkiga bo‘lish, har bir yarmini rekursiv tartiblash va birlashtirish. Doim O(n log n). 1945-yilda Jon fon Neyman taklif qilgan."},
-   {"t":"Быстрый сортировка","d":"Выбор базового элемента, разделение массива на более мелкие и большие части и рекурсивное сортировка частей. Автор Тони Хоар (1959)."},
-   {"t":"Базовый элемент (пивота)","d":"В быстрой сортировке элемент, выбранный для разделения: слева меньше, справа больше."},
-   {"t":"Разбиение (partition)","d":"Massivni tayanch atrofida qayta joylash amali. Lomuto va Xoar sxemalari mashhur. O(n)."},
-   {"t":"O(n log n)","d":"«Chiziqli-logarifmik» murakkablik. n = 1 000 000 da ~20 000 000 amal (n² da esa 10¹² amal)."},
-   {"t":"Rekursiya chuqurligi","d":"Ichma-ich chaqiruvlar soni. Merge sortda ~log₂ n; tezkor tartiblashda eng yomon holatda n gacha yetadi."},
-   {"t":"Дополнительная память","d":"Merge sort birlashtirish uchun O(n) yordamchi massiv talab qiladi; quicksort joyida ishlaydi (faqat rekursiya steki)."},
-   {"t":"Gibrid algoritm","d":"Bir nechta algoritm kuchli tomonlarini birlashtiruvchi algoritm: Timsort (Python), Introsort (C++ std::sort)."}
+   {"t":"Разделяй и властвуй (divide and conquer)","d":"Стратегия разбиения задачи на малые части, решения каждой (часто рекурсивно) и объединения результатов."},
+   {"t":"Слияние (merge)","d":"Получение из двух отсортированных списков одного отсортированного: берётся меньший из двух «головных» элементов. O(n₁ + n₂)."},
+   {"t":"Сортировка слиянием (merge sort)","d":"Разделить массив на две равные части, каждую половину рекурсивно отсортировать и слить. Всегда O(n log n). Предложена Джоном фон Нейманом в 1945 году."},
+   {"t":"Быстрая сортировка (quicksort)","d":"Выбрать опорный элемент, разбить массив на части меньше и больше него и рекурсивно отсортировать части. Автор — Тони Хоар (1959)."},
+   {"t":"Опорный элемент (pivot)","d":"Элемент, выбранный для разбиения в быстрой сортировке: влево — меньшие, вправо — большие."},
+   {"t":"Разбиение (partition)","d":"Операция перестановки массива вокруг опорного. Известны схемы Ломуто и Хоара. O(n)."},
+   {"t":"O(n log n)","d":"«Линейно-логарифмическая» сложность. При n = 1 000 000 — ~20 000 000 операций (а при n² — 10¹²)."},
+   {"t":"Глубина рекурсии","d":"Число вложенных вызовов. В merge sort ~log₂ n; в быстрой сортировке в худшем случае доходит до n."},
+   {"t":"Дополнительная память","d":"Merge sort требует для слияния вспомогательный массив O(n); quicksort работает на месте (только стек рекурсии)."},
+   {"t":"Gibrid algoritm","d":"Алгоритм, объединяющий сильные стороны нескольких алгоритмов: Timsort (Python), Introsort (C++ std::sort)."}
   ]
   </script></div>
 </section>
@@ -708,18 +708,18 @@ code{color:var(--accent)}
     function q(s){return w.querySelector(s);}
     var POOL=["anor","bahor","daryo","erkin","futbol","gilam","hikoya","ilm","jasorat","kitob","lola","maktab","non","olma","paxta","qalam","ruchka","sabr","tong","uzum","vatan","xalq","yulduz","zamin"];
     var A,B,O,cmp,err;
-    function init(){ var p=POOL.slice(); for(var k=p.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=p[k];p[k]=p[r];p[r]=t;} A=p.slice(0,5).sort(); B=p.slice(5,10).sort(); O=[]; cmp=0; err=0; draw(); msg('Нажмите на желтую карту, следующую перед алфавитом.'); }
+    function init(){ var p=POOL.slice(); for(var k=p.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=p[k];p[k]=p[r];p[r]=t;} A=p.slice(0,5).sort(); B=p.slice(5,10).sort(); O=[]; cmp=0; err=0; draw(); msg('Нажмите ту из жёлтых карточек, что идёт раньше по алфавиту.'); }
     function msg(t){q('.m12-msg').textContent=t;}
-    function pile(lab,arr,side,isOut){ var h='<span class="m12-lab">'+lab+'</span>'; for(var i=0;i<arr.length;i++){ if(i===0&&!isOut&&A.length&&B.length) h+='<button type="button" class="m12-c" data-s="'+side+'">'+arr[i]+'</button>'; else h+='<span class="m12-c'+(isOut?' out':'')+'">'+arr[i]+'</span>'; } if(!arr.length)h+='<span style="color:#5F574F">(bo‘sh)</span>'; return h; }
-    function draw(){ q('.m12-L').innerHTML=pile('A DASTA',A,'A'); q('.m12-R').innerHTML=pile('B DASTA',B,'B'); q('.m12-O').innerHTML=pile('NATIJA',O,'',true);
+    function pile(lab,arr,side,isOut){ var h='<span class="m12-lab">'+lab+'</span>'; for(var i=0;i<arr.length;i++){ if(i===0&&!isOut&&A.length&&B.length) h+='<button type="button" class="m12-c" data-s="'+side+'">'+arr[i]+'</button>'; else h+='<span class="m12-c'+(isOut?' out':'')+'">'+arr[i]+'</span>'; } if(!arr.length)h+='<span style="color:#5F574F">(пусто)</span>'; return h; }
+    function draw(){ q('.m12-L').innerHTML=pile('A DASTA',A,'A'); q('.m12-R').innerHTML=pile('B DASTA',B,'B'); q('.m12-O').innerHTML=pile('РЕЗУЛЬТАТ',O,'',true);
       w.querySelectorAll('button.m12-c').forEach(function(b){b.addEventListener('click',function(){pick(b.getAttribute('data-s'),b);});}); }
     function pick(s,btn){
       var good=A[0]<=B[0]?'A':'B'; cmp++;
-      if(s!==good){ err++; btn.classList.add('bad'); msg('✕ «'+(s==='A'?A[0]:B[0])+'» emas: «'+(good==='A'?A[0]:B[0])+'в алфавите идет первым.'); cmp--; return; }
+      if(s!==good){ err++; btn.classList.add('bad'); msg('✕ «'+(s==='A'?A[0]:B[0])+'» — не та: «'+(good==='A'?A[0]:B[0])+'» идёт раньше по алфавиту.'); cmp--; return; }
       O.push(s==='A'?A.shift():B.shift());
       if(!A.length||!B.length){ var rest=A.length?A:B, nm=A.length?'A':'B'; var rs=rest.slice(); O=O.concat(rest); A=[];B=[]; draw();
-        msg('🏆 '+(rs.length?nm+' dastada qolgan '+rs.length+' ta karta ('+rs.join(', ')+') taqqoslashsiz oxiriga qo‘shildi — ular allaqachon tartibli!\n':'')+'Natija tayyor: '+cmp+' ta taqqoslash, '+err+' Для того чтобы соединить 10 элементов, нужно сравнить не более 9 из них.'); return; }
-      draw(); msg('✓ To‘g‘ri! Natijada '+O.length+' Теперь'+A[0]+'» va «'+B[0]+'».');
+        msg('🏆 '+(rs.length?nm+' осталось в стопке '+rs.length+' карт. ('+rs.join(', ')+') добавлены в конец без сравнений — они уже упорядочены!\n':'')+'Результат готов: '+cmp+' сравн., '+err+' ошиб. Для слияния 10 элементов нужно не более 9 сравнений.'); return; }
+      draw(); msg('✓ Верно! В результате '+O.length+' карт. Теперь «'+A[0]+'» и «'+B[0]+'».');
     }
     q('.m12-new').addEventListener('click',init); init();
   })();
@@ -805,10 +805,10 @@ print(merge_sort(sozlar))
   </tbody></table></div>
   <div class="callout note"><span class="ct">У этого есть цена</span><p>При слиянии merge sort записывает результат в <b>новый массив</b> — нужна дополнительная память <b>O(n)</b>. При сортировке корпуса из 10 миллионов слов это может стать серьёзной проблемой. Зато алгоритм <b>устойчив</b> (благодаря <code>&lt;=</code>) и всегда работает с предсказуемой скоростью.</p></div>
   <div class="w-tf" data-title="Быстрая проверка: тема 12.1"><script type="application/json">
-  [{"s":"Чтобы объединить два упорядоченных списка, нужно переставить их.","a":false,"e":"Faqat ustki elementlarni taqqoslab, kichigini olish yetarli — O(n₁ + n₂)."},
-   {"s":"Merge sort teskari tartibdagi massivda ham O(n log n) vaqtda ishlaydi.","a":true,"e":"Его работа связана не с значениями массива, а только с длиной."},
-   {"s":"В сортах слияния рекурсионная массива останавливается, когда её длина равна 0 или 1.","a":true,"e":"Это основной случай: одноэлементная массивная последовательность."},
-   {"s":"Merge sort joyida (O(1) qo‘shimcha xotira bilan) ishlaydi.","a":false,"e":"Klassik variant birlashtirish uchun O(n) yordamchi xotira talab qiladi."}]
+  [{"s":"Чтобы слить два отсортированных списка, их нужно отсортировать заново.","a":false,"e":"Достаточно сравнивать только верхние элементы и брать меньший — O(n₁ + n₂)."},
+   {"s":"Merge sort работает за O(n log n) и на массиве в обратном порядке.","a":true,"e":"Её работа зависит только от длины массива, а не от значений в нём."},
+   {"s":"В merge sort рекурсия останавливается, когда длина массива 0 или 1.","a":true,"e":"Это базовый случай: массив из одного элемента упорядочен."},
+   {"s":"Merge sort работает на месте (с O(1) дополнительной памяти).","a":false,"e":"Классический вариант требует для слияния O(n) вспомогательной памяти."}]
   </script></div>
 </section>
 
@@ -871,7 +871,7 @@ print(quick(["olma", "anor", "uzum", "behi", "nok", "gilos"]))
     var w=document.getElementById('m12-part'); if(!w) return;
     function q(s){return w.querySelector(s);}
     var a,i,j,hi,fin,cmp,sw,last;
-    function init(){ a=[];for(var k=0;k<9;k++)a.push(10+Math.floor(Math.random()*90)); hi=8;i=0;j=0;fin=false;cmp=0;sw=0;last=-1; draw(); msg('Tayanch p = a[8] = '+a[hi]+'. i = 0 (kichiklar zonasi hozircha bo‘sh), j = 0 dan boshlaymiz.'); }
+    function init(){ a=[];for(var k=0;k<9;k++)a.push(10+Math.floor(Math.random()*90)); hi=8;i=0;j=0;fin=false;cmp=0;sw=0;last=-1; draw(); msg('Tayanch p = a[8] = '+a[hi]+'. Начинаем с i = 0 (зона меньших пока пуста), j = 0.'); }
     function msg(t){q('.m12-msg').textContent=t;}
     function draw(){
       var h='',p='';
@@ -880,15 +880,15 @@ print(quick(["olma", "anor", "uzum", "behi", "nok", "gilos"]))
       q('.m12-arr').innerHTML=h; q('.m12-ptr').innerHTML=p;
     }
     function step(){
-      if(fin){msg('Разделение завершено. Получите новую массив с .');return false;}
+      if(fin){msg('Разбиение окончено. Возьмите новый массив кнопкой 🎲.');return false;}
       var p=a[hi];
       if(j<hi){ cmp++;
-        if(a[j]<p){ var s=''; if(i!==j){var t=a[i];a[i]=a[j];a[j]=t;sw++;s=' → a['+i+'] ⇄ a['+j+'] almashtirildi';} else s=' → он уже в пределах зоны'; i++; j++; draw(); msg('a['+(j-1)+'] < '+p+': kichiklar zonasiga'+s+'. Endi i = '+i+'.'); }
-        else { j++; draw(); msg('a['+(j-1)+'] = '+a[j-1]+' ≥ '+p+': joyida qoladi (pushti zona). i o‘zgarmaydi = '+i+'.'); }
+        if(a[j]<p){ var s=''; if(i!==j){var t=a[i];a[i]=a[j];a[j]=t;sw++;s=' → a['+i+'] ⇄ a['+j+'] almashtirildi';} else s=' → он уже на границе зоны'; i++; j++; draw(); msg('a['+(j-1)+'] < '+p+': в зону меньших'+s+'. Endi i = '+i+'.'); }
+        else { j++; draw(); msg('a['+(j-1)+'] = '+a[j-1]+' ≥ '+p+': остаётся на месте (розовая зона). i не меняется = '+i+'.'); }
         return true; }
       if(i!==hi){var t2=a[i];a[i]=a[hi];a[hi]=t2;sw++;}
       fin=true; draw();
-      msg('Последний шаг: опора '+p+' ni a['+i+'] bilan almashtiramiz → u o‘zining YAKUNIY joyida (sariq).\nChapda '+i+' самый маленький, справа '+(8-i)+' по величине-равному элементу . '+cmp+' taqqoslash, '+sw+' almashtirish.\nEndi chap va o‘ng qismlar rekursiv ravishda xuddi shunday bo‘laklanadi.');
+      msg('Последний шаг: опорный '+p+' ni a['+i+'] — меняем местами → он на своём ОКОНЧАТЕЛЬНОМ месте (жёлтый).\nСлева '+i+' меньш., справа '+(8-i)+' больших или равных. Всего: '+cmp+' taqqoslash, '+sw+' обм.\nТеперь левая и правая части рекурсивно разбиваются так же.');
       return false;
     }
     q('.m12-st').addEventListener('click',step);
@@ -930,9 +930,9 @@ print(a)
     <tr><td>Медиана трёх (первый, средний, последний)</td><td>на практике очень хорошее разбиение</td><td>чуть более сложный код</td></tr>
   </tbody></table></div>
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Порядочный массив и конечная опора","task":"<p>[1, 2, 3, 4, 5, 6, 7, 8] massivi Lomuto quicksort (tayanch — oxirgi) bilan tartiblanadi.</p>","predict":{"q":"Какова приблизительная глубина рекурсии?","o":["3 (log₂ 8)","8 ga yaqin","1","16"],"a":1},"result":"chuqurlik ≈ n, taqqoslashlar 7+6+…+1 = 28","why":"Каждый столбец является самым большим элементом: правая часть становится пустой, а левая только уменьшается на один.","more":"Python’da n = 2000 bo‘lsa, bunday quicksort «RecursionError: maximum recursion depth exceeded» bilan to‘xtashi mumkin!"},
-   {"t":"После одного разделения","task":"<p>[7, 2, 9, 4, 5] ni tayanch = 5 bilan Lomuto bo‘laklashdan o‘tkazamiz.</p>","predict":{"q":"Какой индекс 5?","o":["0","2","4","1"],"a":1},"result":"[2, 4, <b>5</b>, 7, 9] — indeks 2","why":"2 и 4 меньше 5, так что столбик находится на втором индексе - это его конечное место.","more":"После разделения столбик никогда не перемещается."},
-   {"t":"Barqarorlik","task":"<p>Juftliklar [(5,\"a\"), (3,\"b\"), (5,\"c\"), (1,\"d\")] birinchi element bo‘yicha joyida quicksort bilan tartiblanadi.</p>","predict":{"q":"(5,\"a\") va (5,\"c\") tartibi saqlanishi kafolatlanadimi?","o":["Ha, doim","Нет, нет гарантии","Только на случайном основании","Только на обратной массиве"],"a":1},"result":"Квиксортировка не стабильна при отсутствии гарантии","why":"Длинные замены в распределении могут нарушить порядок равных элементов.","more":"Barqarorlik kerak bo‘lsa — merge sort yoki Python’ning sorted() (Timsort)."}]
+  [{"t":"Отсортированный массив и опорный в конце","task":"<p>Массив [1, 2, 3, 4, 5, 6, 7, 8] сортируется quicksort по Ломуто (опорный — последний).</p>","predict":{"q":"Какова примерно глубина рекурсии?","o":["3 (log₂ 8)","Около 8","1","16"],"a":1},"result":"глубина ≈ n, сравнений 7+6+…+1 = 28","why":"Каждый раз опорный — наибольший элемент: правая часть пуста, левая уменьшается лишь на один.","more":"В Python при n = 2000 такой quicksort может остановиться с «RecursionError: maximum recursion depth exceeded»!"},
+   {"t":"После одного разбиения","task":"<p>Разбиваем [7, 2, 9, 4, 5] по Ломуто с опорным = 5.</p>","predict":{"q":"На какой индекс попадёт 5?","o":["0","2","4","1"],"a":1},"result":"[2, 4, <b>5</b>, 7, 9] — indeks 2","why":"Меньше 5 два элемента (2 и 4), поэтому опорный стоит на индексе 2 — это его окончательное место.","more":"После разбиения опорный больше никуда не перемещается."},
+   {"t":"Barqarorlik","task":"<p>Пары [(5,\"a\"), (3,\"b\"), (5,\"c\"), (1,\"d\")] сортируются по первому элементу quicksort на месте.</p>","predict":{"q":"Гарантируется ли сохранение порядка (5,\"a\") и (5,\"c\")?","o":["Да, всегда","Нет, гарантии нет","Только при случайном опорном","Только на обратном массиве"],"a":1},"result":"Гарантии нет — quicksort на месте неустойчив","why":"Дальние обмены при разбиении могут нарушить порядок равных элементов.","more":"Если нужна устойчивость — merge sort или sorted() из Python (Timsort)."}]
   </script></div>
 </section>
 
@@ -1012,14 +1012,14 @@ print(a)
       L.forEach(function(l){if(l.done)return;var r=l.it.next();
         if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇':place===2?'🥈':'🥉')+' '+(tick-1)+' tik';}
         else{l.ev=r.value;alive=true;}draw(l);});
-      if(!alive){stop();var s='🏁 Natija ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'много повторов'})[q('.m12-d').value]+', n = '+base.length+', quick tayanchi: '+({last:'oxirgi',mid:'средний',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
-        L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' taqqoslash + '+l.st.s+' '+l.g.s+(l.g.id==='qui'?' · rekursiya chuqurligi '+l.st.md:'')+'\n';});
+      if(!alive){stop();var s='🏁 Результат ('+({r:'tasodifiy',s:'tartiblangan',v:'teskari',f:'много повторов'})[q('.m12-d').value]+', n = '+base.length+', quick tayanchi: '+({last:'oxirgi',mid:'средний',rnd:'tasodifiy'})[q('.m12-p').value]+'):\n';
+        L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' сравн. + '+l.st.s+' '+l.g.s+(l.g.id==='qui'?' · глубина рекурсии '+l.st.md:'')+'\n';});
         q('.m12-res').textContent=s;}
       return alive;}
     function stop(){if(timer){clearInterval(timer);timer=null;}q('.m12-go').textContent='▶ Start';}
     q('.m12-go').addEventListener('click',function(){if(timer){stop();return;}
       if(L.every(function(l){return l.done;}))setup(false);
-      var sp=parseInt(q('.m12-sp').value,10);q('.m12-go').textContent='⏸ Pauza';q('.m12-res').textContent='Poyga ketmoqda…';
+      var sp=parseInt(q('.m12-sp').value,10);q('.m12-go').textContent='⏸ Пауза';q('.m12-res').textContent='Идёт гонка…';
       timer=setInterval(function(){for(var k=0;k<sp*sp/4+1;k++){if(!step())break;}},40);});
     q('.m12-nw').addEventListener('click',function(){setup(true);});
     ['.m12-d','.m12-n','.m12-p'].forEach(function(s){q(s).addEventListener('change',function(){setup(true);});});
@@ -1146,14 +1146,14 @@ print(*ms(input().split()))
     <div><span class="e">📚</span><b>Объединение словарей</b>Сделать из двух готовых алфавитных словарей один — это одна операция слияния, пересортировка не нужна.</div>
   </div>
   <div class="w-match" data-title="Понятие и пояснение"><script type="application/json">
-  [["Birlashtirish (merge)","Ikki tartiblangan ro‘yxatdan bittasini O(n) da hosil qilish"],["Разбиение (partition)","Поместить меньшие по левую сторону от основы, старшие - справа"],["Tayanch (pivot)","Выбранный элемент для разделения"],["log₂ n","Количество слоев в дереве сорта Merge"],["O(n²)","Порядочный массив + квиксорт с последней опорой"],["O(n) xotira","Стоимость сливания сортов"]]
+  [["Слияние (merge)","Получить из двух отсортированных списков один за O(n)"],["Разбиение (partition)","Расположить меньшие опорного слева, большие справа"],["Tayanch (pivot)","Элемент, выбранный для разбиения"],["log₂ n","Число уровней в дереве merge sort"],["O(n²)","Quicksort: отсортированный массив + опорный в конце"],["O(n) xotira","Цена merge sort"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"После разделения в квиксорт столбец остается на своем окончательном месте.","a":true,"e":"Слева только малые, а справа большие-равное , то есть она не перемещается."},
-   {"s":"Сортировка по слиянию всегда быстрее, чем квиксортировка.","a":false,"e":"O‘rtacha holatda quicksort ko‘pincha tezroq (joyida, keshga qulay); merge sortning ustunligi — kafolat va barqarorlik."},
-   {"s":"Случайная опора полностью устраняет худший вариант квиксорта.","a":false,"e":"Ehtimolini juda kichik qiladi, lekin nazariy jihatdan O(n²) mumkin."},
-   {"s":"Самый эффективный способ объединить два упорядоченных словаря - это соединить их и переставить.","a":false,"e":"Birlashtirish O(n), qayta tartiblash O(n log n)."},
-   {"s":"Python sorted() barqaror tartiblaydi.","a":true,"e":"Устойчивый алгоритм Timsort merge."}]
+  [{"s":"В quicksort после разбиения опорный стоит на своём окончательном месте.","a":true,"e":"Слева только меньшие, справа большие или равные — значит, он никуда не переместится."},
+   {"s":"Merge sort всегда быстрее quicksort.","a":false,"e":"В среднем quicksort часто быстрее (на месте, дружит с кэшем); преимущество merge sort — гарантия и устойчивость."},
+   {"s":"Случайный опорный полностью устраняет худший случай quicksort.","a":false,"e":"Делает его очень маловероятным, но теоретически O(n²) возможно."},
+   {"s":"Самый эффективный способ слить два отсортированных словаря — соединить и отсортировать заново.","a":false,"e":"Слияние — O(n), повторная сортировка — O(n log n)."},
+   {"s":"Python sorted() barqaror tartiblaydi.","a":true,"e":"Timsort — устойчивый алгоритм на основе слияния."}]
   </script></div>
 </section>
 
@@ -1271,16 +1271,16 @@ print(*yakun)
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 12"><script type="application/json">
-  [{"q":"Какой правильный порядок стратегии \"разделяй и властвуй\"?","o":["Разделить → разделить → объединить","Объединить → разделить → отсоединить","Сортировать → Искать → Разделять","Разрешить → разделить → проверить"],"a":0,"e":"Divide → conquer → combine (разделять → побеждать → объединять)."},
-   {"q":"Сколько сопоставлений нужно сделать, чтобы объединить два списка длиной 4 и 6?","o":["9","10","24","4"],"a":0,"e":"Har bir taqqoslash natijaga bitta element qo‘shadi; oxirgi element taqqoslashsiz: 4 + 6 − 1 = 9."},
-   {"q":"Наименьшая сложность сорта в объединении:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Разделение всегда равно log n в степени × n в действии."},
-   {"q":"Основные недостатки сорта объединения:","o":["O(n) qo‘shimcha xotira","Barqaror emasligi","Eng yomon holatda O(n²)","Работать только с числами"],"a":0,"e":"Объединение записывается в подмножественную массиву."},
-   {"q":"Автор и год оперативного порядка:","o":["Toni Xoar, 1959","Джон фон Нейман, 1945","Tim Peters, 2002","Donald Knut, 1968"],"a":0,"e":"Он придумал его, когда работал над машинным переводом."},
-   {"q":"Что верно о столбце после разделения ломуто?","o":["Он встанет на своем последнем месте","Он стоит в начале массива","U o‘rtada turadi","Неизвестное местоположение"],"a":0,"e":"Слева маленькие, справа большие и равные."},
-   {"q":"Какой наихудший вход для квиксорта, основанного на последнем элементе?","o":["Уже упорядоченный массив","Tasodifiy massiv","Все элементы разной массивы","Массив длинной пары"],"a":0,"e":"Каждый из оснований имеет наибольшее деление n−1 и 0."},
-   {"q":"Средний запас памяти QuickSort:","o":["O(log n) — rekursiya steki","O(n)","O(n²)","O(1) har doim"],"a":0,"e":"Работает на месте, только стек для рекурсионных вызовов."},
-   {"q":"В каких случаях merge sort является предпочтительным?","o":["Barqarorlik va kafolatlangan O(n log n) kerak bo‘lsa","Не хватает памяти","Если массив имеет 5 элементов","Если только целые числа"],"a":0,"e":"Стабильность + гарантия merge sort является сильной стороной."},
-   {"q":"n = 1 000 000 bo‘lganda n·log₂n taxminan nechaga teng?","o":["20 000 000","1 000 000 000 000","1 000 000","20 000"],"a":0,"e":"log₂ 1 000 000 ≈ 20."}]
+  [{"q":"Каков правильный порядок в стратегии «разделяй и властвуй»?","o":["Разделить → решить части → объединить","Объединить → разделить → решить","Отсортировать → найти → разделить","Решить → разделить → проверить"],"a":0,"e":"Divide → conquer → combine."},
+   {"q":"Сколько сравнений максимум нужно для слияния двух отсортированных списков длиной 4 и 6?","o":["9","10","24","4"],"a":0,"e":"Каждое сравнение добавляет в результат один элемент; последний — без сравнения: 4 + 6 − 1 = 9."},
+   {"q":"Сложность merge sort в худшем случае:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Деление всегда поровну — log n уровней × n работы."},
+   {"q":"Главный недостаток merge sort:","o":["O(n) дополнительной памяти","Её неустойчивость","Eng yomon holatda O(n²)","Работает только с числами"],"a":0,"e":"Слияние записывается во вспомогательный массив."},
+   {"q":"Автор быстрой сортировки и год:","o":["Toni Xoar, 1959","Джон фон Нейман, 1945","Tim Peters, 2002","Donald Knut, 1968"],"a":0,"e":"Хоар придумал её, работая над машинным переводом."},
+   {"q":"Что верно об опорном после разбиения Ломуто?","o":["Он стоит на своём окончательном месте","Он стоит в начале массива","Он стоит в середине","Его место неизвестно"],"a":0,"e":"Слева — меньшие, справа — большие или равные."},
+   {"q":"Какой вход самый плохой для quicksort с опорным в конце?","o":["Уже отсортированный массив","Случайный массив","Массив, где все элементы разные","Массив чётной длины"],"a":0,"e":"Каждый раз опорный наибольший — разбиение n−1 и 0."},
+   {"q":"Средний объём дополнительной памяти quicksort:","o":["O(log n) — rekursiya steki","O(n)","O(n²)","Всегда O(1)"],"a":0,"e":"Работает на месте, нужен только стек для рекурсивных вызовов."},
+   {"q":"В каком случае merge sort явно предпочтительнее?","o":["Когда нужны устойчивость и гарантированные O(n log n)","Когда памяти очень мало","Когда в массиве 5 элементов","Когда есть только целые числа"],"a":0,"e":"Устойчивость + гарантия — сильная сторона merge sort."},
+   {"q":"Чему примерно равно n·log₂n при n = 1 000 000?","o":["20 000 000","1 000 000 000 000","1 000 000","20 000"],"a":0,"e":"log₂ 1 000 000 ≈ 20."}]
   </script></div>
 </section>
 
@@ -1304,18 +1304,18 @@ print(*yakun)
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Оценка расхода памяти алгоритмов и сравнение разных алгоритмов»</b> (6 часов). По своему варианту напишите merge sort и quicksort (и при необходимости алгоритмы из 11-й лекции), составьте таблицу по <b>числу сравнений, времени</b> (<code>time.perf_counter()</code>) и <b>дополнительной памяти</b> (размер созданных вспомогательных списков или глубина рекурсии) и прокомментируйте результаты графиком или таблицей.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Tasodifiy sonlar (n = 1000, 5000, 10000): merge sort va quicksort (oxirgi tayanch) — vaqt va taqqoslashlar.",
-   "Tartiblangan massiv: quicksort uchun oxirgi, o‘rta va tasodifiy tayanchni taqqoslang; rekursiya chuqurligini o‘lchang.",
-   "2000 слов из текста на узбекском языке: сравнить время сортировки по объединению и сортировке в пузырьках.",
-   "Измерьте дополнительную память для сочетания сортов: подсчитайте общую длину созданных списков подписчиков.",
-   "Напишите вариант \"медиана восьмерки\" квиксорта и сравните его с простым вариантом.",
-   "Ko‘p takroriy qiymatli massiv (faqat 1–10, n = 5000): Lomuto quicksort va uch yo‘nalishli (&lt;, =, &gt;) quicksortni taqqoslang.",
-   "Напишите сорт merge снизу вверх (итеративный, нерекурсивный) и сравните его с рекурсивным вариантом.",
-   "Список студентов (имя, баллы): сравните стабильность merge sort с квиксортом и покажите на примере.",
-   "Gibrid algoritm: kichik bo‘laklarda (n ≤ 16) o‘rniga qo‘yishga o‘tuvchi merge sort yozing; tezlikni o‘lchang.",
-   "Объединение трех упорядоченных словарей (каждый содержит более 300 слов): сравните последовательное объединение и пересортировку, включая все.",
-   "Напишите алгоритм быстрого выбора k-го элемента и сравните его с полным сортировкой.",
-   "O‘z merge sort, quicksort va Python sorted() funksiyasini n = 10⁴ va 10⁵ da vaqt bo‘yicha taqqoslang."]
+  ["Случайные числа (n = 1000, 5000, 10000): merge sort и quicksort (опорный в конце) — время и сравнения.",
+   "Отсортированный массив: сравните для quicksort опорный в конце, в середине и случайный; измерьте глубину рекурсии.",
+   "2000 слов из узбекского текста: сравните время merge sort и сортировки пузырьком.",
+   "Измерьте дополнительную память merge sort: подсчитайте общую длину созданных вспомогательных списков.",
+   "Напишите вариант quicksort «медиана трёх» и сравните с обычным.",
+   "Массив с большим числом повторов (только 1–10, n = 5000): сравните quicksort Ломуто и трёхпутевой (&lt;, =, &gt;).",
+   "Напишите восходящий (итеративный, без рекурсии) merge sort и сравните с рекурсивным.",
+   "Список студентов (имя, балл): на примере сравните устойчивость merge sort и quicksort.",
+   "Гибридный алгоритм: напишите merge sort, переходящий на вставки на малых кусках (n ≤ 16); измерьте скорость.",
+   "Слияние трёх отсортированных словарей (в каждом 300+ слов): сравните последовательное слияние и общую повторную сортировку.",
+   "Напишите алгоритм поиска k-го наименьшего элемента (quickselect) и сравните с полной сортировкой.",
+   "Сравните по времени свои merge sort, quicksort и функцию sorted() из Python при n = 10⁴ и 10⁵."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1659,7 +1659,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

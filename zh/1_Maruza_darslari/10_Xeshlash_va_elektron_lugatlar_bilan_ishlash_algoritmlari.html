@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "alg", "title": "哈希与电子词典处理算法", "lead": "手机里的词典应用能在眨眼间从几十万个单词中找到 «kitob»。在有序列表上做二分查找大约需要 17 步，而<b>哈希表</b>平均只需 1–2 步。本课你将学习哈希函数如何工作、什么是<b>冲突</b>（碰撞），以及如何基于哈希表构建一部真正的电子词典。", "duration": "2 个学时（80 分钟）", "goals": ["用生活实例解释哈希和哈希函数的概念", "区分好与坏的哈希函数，并手工及用 Python 计算多项式哈希", "解释用链地址法和开放寻址法解决冲突的机制", "用 Python 编写在哈希表中添加、查找和删除单词的操作", "就装载因子和复杂度（平均 O(1)，最坏 O(n)）得出有依据的结论", "用 Python dict 构建乌兹别克语电子词典（规范化、一词多义、反向词典、词频词典）"], "plan": ["哈希的概念与哈希函数的作用", "哈希表中数据的存储、查找和删除", "基于哈希的电子词典组织方法"], "file": "10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M10", "kind": "maruza", "num": 10, "prog": "alg", "title": "哈希与电子词典处理算法", "lead": "手机里的词典应用能在眨眼间从几十万个单词中找到 «kitob»。在有序列表上做二分查找大约需要 17 步，而<b>哈希表</b>平均只需 1–2 步。本课你将学习哈希函数如何工作、什么是<b>冲突</b>（碰撞），以及如何基于哈希表构建一部真正的电子词典。", "duration": "2课时（80分钟）", "goals": ["用生活实例解释哈希和哈希函数的概念", "区分好与坏的哈希函数，并手工及用 Python 计算多项式哈希", "解释用链地址法和开放寻址法解决冲突的机制", "用 Python 编写在哈希表中添加、查找和删除单词的操作", "就装载因子和复杂度（平均 O(1)，最坏 O(n)）得出有依据的结论", "用 Python dict 构建乌兹别克语电子词典（规范化、一词多义、反向词典、词频词典）"], "plan": ["哈希的概念与哈希函数的作用", "哈希表中数据的存储、查找和删除", "基于哈希的电子词典组织方法"], "file": "10_Xeshlash_va_elektron_lugatlar_bilan_ishlash_algoritmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Xeshlash (hashing)","d":"从密钥 （例如单词） 到存储位置的编号 <b>计算的</b> 这是一个寻找的方法."},
-   {"t":"Xesh-funksiya (hash function)","d":"Kalitni 0 … m−1 oralig‘idagi butun songa aylantiruvchi funksiya: <code>h(\"kitob\") = 5</code>."},
-   {"t":"哈希代码 （hash code）","d":"这是一个哈希函数返回的数字. 在哈希表中，它可以作为一个篮子索引."},
-   {"t":"一个散列表","d":"m ta savatchadan iborat massiv; har bir kalit <code>h(kalit)</code>-savatchaga joylanadi."},
-   {"t":"篮子 （桶，槽）","d":"一个散列表的单元格. 在串行中，它可以包含多个元素 （列表）."},
-   {"t":"Kolliziya (collision)","d":"Ikki xil kalitning xesh-qiymati bir xil chiqishi: <code>h(\"sut\") = h(\"tus\")</code>. Undan butunlay qochib bo‘lmaydi — uni <b>hal qilish</b> kerak."},
-   {"t":"连锁 （分离链）","d":"冲突解决方法：每个篮子都是一个列表，相同 hash 的密钥被添加到该列表中."},
-   {"t":"开放地址 （open addressing）","d":"在碰撞中搜索下一个空篮： 线性检测 <code>h, h+1, h+2, …</code> （第十四条）"},
-   {"t":"装载系数 （负荷因子） α","d":"<code>α = n / m</code> — elementlar soni / savatchalar soni. α oshgani sari kolliziyalar ko‘payadi."},
-   {"t":"电子词典","d":"保存和快速搜索单词 （关键字） → 数据 （翻译，注释，类别） 的对. 在Python中 <code>dict</code>."}
+   {"t":"Xeshlash (hashing)","d":"根据键（如单词）<b>计算</b>出其存放位置编号的方法。用计算代替查找。"},
+   {"t":"哈希函数（hash function）","d":"把键转换为 0 … m−1 范围内整数的函数：<code>h(\"kitob\") = 5</code>。"},
+   {"t":"哈希值（hash code）","d":"哈希函数返回的数。在哈希表中它用作桶（单元）的下标。"},
+   {"t":"哈希表（hash table）","d":"由 m 个桶组成的数组；每个键放入第<code>h(kalit)</code>号桶。"},
+   {"t":"桶（bucket、slot）","d":"哈希表中的一个单元。采用链地址法时，其中可以存放多个元素（列表）。"},
+   {"t":"Kolliziya (collision)","d":"两个不同的键得到相同的哈希值：<code>h(\"sut\") = h(\"tus\")</code>。这无法完全避免——必须设法<b>解决</b>。"},
+   {"t":"链地址法（separate chaining）","d":"一种冲突解决方法：每个桶是一个列表，哈希值相同的键都加入该列表。"},
+   {"t":"开放寻址法（open addressing）","d":"发生冲突时寻找下一个空桶：线性探测依次查 <code>h, h+1, h+2, …</code>（mod m）。"},
+   {"t":"装载因子（load factor）α","d":"<code>α = n / m</code>——元素数 / 桶数。α 越大，冲突越多。"},
+   {"t":"电子词典","d":"存放“单词（键）→ 数据（译文、释义、词性）”对并能快速查找的程序。在 Python 中是<code>dict</code>。"}
   ]
   </script></div>
 </section>
@@ -779,10 +779,10 @@ except TypeError as e:
   <div class="callout note"><span class="ct">重要区别</span><p>本课中的哈希函数是<b>用于哈希表的</b>（快速、简单）。而存储密码要用<b>密码学</b>哈希函数（如 SHA-256、bcrypt）：实际上无法从结果反推出原文。两者都叫“哈希”，但用途不同。</p></div>
 
   <div class="w-tf" data-title="快速检测：主题 10.1"><script type="application/json">
-  [{"s":"一个好的哈希函数每次返回一个相同的值.","a":true,"e":"这是一种决定性.没有它，你就无法重新找到这个词."},
-   {"s":"这套代码将sut和tus放在不同的篮子里.","a":false,"e":"字母是相同的，但其排序不同，所以和总和等于哈希."},
-   {"s":"在多项式上，字母的位置会影响结果.","a":true,"e":"每一步，前一个值都会被乘以31，所以相同的字母在不同的位置可以有不同的重量."},
-   {"s":"<code>hash([1, 2])</code> Python’da son qaytaradi.","a":false,"e":"可变的列表 <code>TypeError: unhashable type: 'list'</code>."}]
+  [{"s":"好的哈希函数对同一个单词每次都返回相同的值。","a":true,"e":"这就是确定性。没有它，存进去的单词就无法再找到。"},
+   {"s":"字符编码求和的哈希会把单词“sut”和“tus”放入不同的桶。","a":false,"e":"字母相同，只是顺序不同——和相等，所以哈希值也相等。"},
+   {"s":"在多项式哈希中，字母的位置会影响结果。","a":true,"e":"每一步都把之前的值乘以 31，因此同一字母在不同位置有不同的“权重”。"},
+   {"s":"在 Python 中<code>hash([1, 2])</code>返回一个数。","a":false,"e":"列表是可变的（mutable）——<code>TypeError: unhashable type: 'list'</code>。"}]
   </script></div>
 </section>
 
@@ -863,20 +863,20 @@ except TypeError as e:
     function q(s){return w.querySelector(s);}
     var selU=q('.m10-u'), selH=q('.m10-hf'), selM=q('.m10-m'), inp=q('.m10-in'), grid=q('.m10-grid'), log=q('.m10-log');
     var M=11, T=[], n=0, kol=0, busy=false, DEL={d:1}, lastNew=-1;
-    var SOZ=["kitob","olma","daftar","maktab","ona","ota","sut","tus","ilm","mil","qalam","non","suv","gul","yulduz","bahor","kino","kalit","til","单词","lug‘at","gap"];
+    var SOZ=["kitob","olma","daftar","maktab","ona","ota","sut","tus","ilm","mil","qalam","non","suv","gul","yulduz","bahor","kino","kalit","til","单词","词典","gap"];
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
     function say(t){log.textContent=t;}
     function H(s){
       var i,h=0,parts=[];
       if(selH.value==='harf'){h=s.charCodeAt(0)%M;return {h:h,f:'h = kod(«'+s.charAt(0)+'») mod '+M+' = '+s.charCodeAt(0)+' mod '+M+' = '+h};}
-      if(selH.value==='sum'){var t=0;for(i=0;i<s.length;i++)t+=s.charCodeAt(i);h=t%M;return {h:h,f:'h = (kodlar yig‘indisi '+t+') mod '+M+' = '+h};}
+      if(selH.value==='sum'){var t=0;for(i=0;i<s.length;i++)t+=s.charCodeAt(i);h=t%M;return {h:h,f:'h = （编码之和 '+t+') mod '+M+' = '+h};}
       for(i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%M;parts.push(s.charAt(i)+'→'+h);}
       return {h:h,f:'h = (h·31 + kod) mod '+M+':  '+parts.join('  ')};
     }
     function reset(msg){M=parseInt(selM.value,10);T=[];for(var i=0;i<M;i++)T.push(selU.value==='chain'?[]:null);n=0;kol=0;lastNew=-1;render();stat('—');say(msg||'哈希表是空的。输入单词并点击“添加”。');}
     function chip(x,isNew){
       if(x===null)return '<span class="m10-w e">·</span>';
-      if(x===DEL)return '<span class="m10-w del" title="qabr toshi">⚰ o‘chirilgan</span>';
+      if(x===DEL)return '<span class="m10-w del" title="qabr toshi">⚰ 已删除</span>';
       return '<span class="m10-w'+(isNew?' new':'')+'">'+esc(x)+'</span>';
     }
     function render(){
@@ -901,37 +901,37 @@ except TypeError as e:
         if(bs[path[k]])bs[path[k]].classList.add('vis'); k++; setTimeout(step,260);
       })();
     }
-    function word(){ var s=inp.value.trim().toLowerCase(); if(!s){say('首先写下一个词.');return null;} return s; }
+    function word(){ var s=inp.value.trim().toLowerCase(); if(!s){say('请先输入单词。');return null;} return s; }
     function add(s,quiet){
       var r=H(s), i, path=[], msg;
       if(selU.value==='chain'){
         var b=T[r.h]; path=[r.h];
-        if(b.indexOf(s)>=0){ msg='«'+s+'» allaqachon bor ('+r.h+'没有重复加起来.'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' taqqoslash'}; }
+        if(b.indexOf(s)>=0){ msg='«'+s+'» 已经存在 ('+r.h+'号桶）。不重复添加。'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' 次比较'}; }
         var cmp=b.length; b.push(s); n++; lastNew=r.h;
-        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'-savatchada allaqachon '+(b.length-1)+' 每一个字，一条链接就会延长.';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
-        return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' taqqoslash'};
+        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'号桶中已有 '+(b.length-1)+' 个单词——链变长了。';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
+        return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' 次比较'};
       }
       var firstDel=-1, j=-1, found=-1, stop=-1;
       for(i=0;i<M;i++){ j=(r.h+i)%M; path.push(j); if(T[j]===null){stop=j;break;} if(T[j]===s){found=j;break;} if(T[j]===DEL&&firstDel<0)firstDel=j; }
-      if(found>=0) return {path:path,ok:'no',msg:r.f+'\n«'+s+'» allaqachon '+found+'-katakda bor.',q:path.length+' zond'};
+      if(found>=0) return {path:path,ok:'no',msg:r.f+'\n«'+s+'» 已经在 '+found+'号单元格中。',q:path.length+' zond'};
       var t=firstDel>=0?firstDel:stop;
-      if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ Jadval to‘ldi! Ochiq adreslashda α ≤ 1 bo‘lishi shart. Kattaroq m tanlang.',q:path.length+' zond'};
+      if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ 表已满！开放寻址法要求 α ≤ 1。请选择更大的 m。',q:path.length+' zond'};
       T[t]=s; n++; lastNew=t;
-      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'我很高兴看到他们. '+t+'-katakka joylandi.';} else msg='✅ «'+s+'» '+t+'-katakka joylandi.';
+      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'号单元已被占用，经线性探测放到了 '+t+'号单元格：已放入。';} else msg='✅ «'+s+'» '+t+'号单元格：已放入。';
       var cut=path.indexOf(t); return {path:path.slice(0,cut+1),ok:'ok',msg:r.f+'\n'+msg,q:(cut+1)+' zond'};
     }
     function find(s){
       var r=H(s),i,path=[];
       if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h];
-        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'-o‘rinda.',q:(p+1)+' taqqoslash'}:{path:path,ok:'no',msg:r.f+'\n❌ Topilmadi. Faqat '+r.h+'-savatchani ('+b.length+' 我们没有看别人！',q:b.length+' taqqoslash'}; }
-      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ Topilmadi: '+j+'这就是空格的结局.',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'-katak ('+(i?i+' qadam siljib':'o‘z joyida')+').',q:path.length+' zond'}; }
-      return {path:path,ok:'no',msg:r.f+'\n❌ Butun jadval ko‘rib chiqildi — yo‘q.',q:path.length+' zond'};
+        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'号位置。',q:(p+1)+' 次比较'}:{path:path,ok:'no',msg:r.f+'\n❌ 未找到。只查看了 '+r.h+'-savatchani ('+b.length+' 个单词）——其他的都没看！',q:b.length+' 次比较'}; }
+      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ 未找到： '+j+'号单元为空——探测到此停止。',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'号单元格 ('+(i?i+' 步偏移后':'在原位')+').',q:path.length+' zond'}; }
+      return {path:path,ok:'no',msg:r.f+'\n❌ 整个表都查过了——没有。',q:path.length+' zond'};
     }
     function del(s){
       var r=H(s),i,path=[];
-      if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h]; if(p<0) return {path:path,ok:'no',msg:r.f+'\n❌ O‘chirib bo‘lmaydi — «'+s+'» yo‘q.',q:b.length+' taqqoslash'}; b.splice(p,1); n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 «'+s+'被删除了.',q:(p+1)+' taqqoslash'}; }
-      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) break; if(T[j]===s){ T[j]=DEL; n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 '+j+'"墓石"被放进一个单块.如果我们把它打成一个单块，那么之后的词就会消失了.',q:path.length+' zond'}; } }
-      return {path:path,ok:'no',msg:r.f+'\n❌ O‘chirib bo‘lmaydi — «'+s+'» yo‘q.',q:path.length+' zond'};
+      if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h]; if(p<0) return {path:path,ok:'no',msg:r.f+'\n❌ 无法删除——“'+s+'”不存在。',q:b.length+' 次比较'}; b.splice(p,1); n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 «'+s+'”已从链中移除。',q:(p+1)+' 次比较'}; }
+      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) break; if(T[j]===s){ T[j]=DEL; n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 '+j+'号单元放置了“墓碑”⚰。如果把它变成普通空单元，它后面的单词就会“丢失”！',q:path.length+' zond'}; } }
+      return {path:path,ok:'no',msg:r.f+'\n❌ 无法删除——“'+s+'”不存在。',q:path.length+' zond'};
     }
     function run(fn){ if(busy)return; var s=word(); if(!s)return; lastNew=-1; var r=fn(s); render(); say(r.msg); stat(r.q); animate(r.path,r.ok); }
     q('.m10-add').addEventListener('click',function(){run(add);});
@@ -943,9 +943,9 @@ except TypeError as e:
       if(busy)return; reset(); var a=SOZ.slice(), c=0;
       for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
       for(i=0;i<a.length&&c<10;i++){ if(add(a[i]).ok==='ok')c++; }
-      lastNew=-1; render(); stat('—'); say('添加了10个随机单词： '+a.slice(0,10).join(', ')+'\nKolliziyalar: '+kol+'. Endi xeshni yoki m ni o‘zgartirib, yana bosing.');
+      lastNew=-1; render(); stat('—'); say('已添加 10 个随机单词： '+a.slice(0,10).join(', ')+'\n冲突次数： '+kol+'。现在换一个哈希函数或 m，再点一次。');
     });
-    [selU,selH,selM].forEach(function(s){s.addEventListener('change',function(){reset('调整了设置清除了表格. （当 hash-函数或m改变时，所有的单词位置也会改变这叫做"重复记忆"）');});});
+    [selU,selH,selM].forEach(function(s){s.addEventListener('change',function(){reset('设置已更改——表已清空。（如果哈希函数或 m 改变，所有单词的位置也会改变——这称为“再哈希”。）');});});
     reset();
   })();
   </script>
@@ -1048,10 +1048,10 @@ print("tus topildi:", izlash("tus"))
   <div class="callout tip"><span class="ct">实际数据</span><p>Java 的 <code>HashMap</code> 默认在 α 达到 0.75 时扩容。Python 的 <code>dict</code> 则在表大约装满 2/3 时扩展。两者目的相同：让链和探测序列保持简短。</p></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"Takroriy kalit","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"Nima chiqadi?","o":["2 language","1 tongue","2 tongue","错误"],"a":1},"result":"<code>1 tongue</code>","why":"键在散列表中是唯一的. 给每个键一个新的值 <b>更新时间</b>不是添加新的元素.","more":"Bitta so‘zning bir nechta ma’nosini saqlash uchun qiymat sifatida ro‘yxat ishlating: <code>{\"til\": [\"language\", \"tongue\"]}</code>."},
-   {"t":"Yo‘q kalit","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","Bo‘sh satr","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> 如果没有密钥，则返回错误.","more":"Xavfsiz usul: <code>d.get(\"nok\", \"topilmadi\")</code> yoki avval <code>if \"nok\" in d:</code>."},
-   {"t":"列表作为密钥","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","TypeError： 无法重复类型","KeyError","将键转换为行"],"a":1},"result":"<b>错误类型</b>： 无法删除的类型： ' list '","why":"密钥必须是不可变的.如果列表改变，则密码也会发生变化，使得密钥置于位.","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
-   {"t":"运营商的速度","task":"<p>1 000 000 so‘zli ro‘yxat <code>L</code> va xuddi shu so‘zlardan to‘plam <code>S</code> bor. <code>\"zebra\" in L</code> va <code>\"zebra\" in S</code> ni solishtiramiz.</p>","predict":{"q":"哪个更快？","o":["Bir xil","L tezroq","S ancha tezroq","Bilib bo‘lmaydi"],"a":2},"result":"<code>in S</code> — o‘rtacha O(1), <code>in L</code> — O(n)","why":"set 是一个散列表：它被认为是一个单词散列，指向某个位置. 在列表中，元素会相互对比.","more":"对于语言问题，如识别重复词和删除句号，请始终使用语法."}]
+  [{"t":"重复的键","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"输出什么？","o":["2 language","1 tongue","2 tongue","错误"],"a":1},"result":"<code>1 tongue</code>","why":"键在哈希表中是唯一的。给已有的键赋新值是<b>更新</b>，不是添加新元素。","more":"要保存一个单词的多个义项，就用列表作值：<code>{\"til\": [\"language\", \"tongue\"]}</code>。"},
+   {"t":"不存在的键","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","空字符串","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"键不存在时<code>d[k]</code>会报错。","more":"安全的做法：<code>d.get(\"nok\", \"topilmadi\")</code>，或先判断<code>if \"nok\" in d:</code>。"},
+   {"t":"用列表作键","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"会发生什么？","o":["可以运行","TypeError: unhashable type","KeyError","键会变成字符串"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"键必须可哈希（不可变）。如果列表改变，哈希值也会变，键就“找不到”了。","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
+   {"t":"in 运算符的速度","task":"<p>有一个含 1 000 000 个单词的列表<code>L</code>和由相同单词组成的集合<code>S</code>。比较<code>\"zebra\" in L</code>和<code>\"zebra\" in S</code>。</p>","predict":{"q":"哪个更快？","o":["两者相同","L 更快","S 快得多","无法得知"],"a":2},"result":"<code>in S</code>平均 O(1)，<code>in L</code>为 O(n)","why":"set 也是哈希表：算出单词的哈希后只看一个位置。列表中则要逐个比较。","more":"在查找重复单词、去除停用词等语言学任务中，一律使用 set。"}]
   </script></div>
 </section>
 
@@ -1124,7 +1124,7 @@ print(chastota)
 }
 <span class="tb">print</span>(lugat[<span class="ts">"kitob"</span>][<span class="ts">"turkum"</span>])        <span class="tc"># ot</span></pre>
   <div class="w-order" data-title="在电子词典中查词的算法" data-desc="请将步骤按正确顺序排列。"><script type="application/json">
-  ["用户输入一个单词","一个词的正常化 （条纹，低音，尾）","算为一个标化词的哈希","打开与此哈希相关的购物篮","将篮子中的键与单词进行比较","如果找到 将显示文章 （翻译，注释），如果没有找到 会发出消息"]
+  ["用户输入单词","对单词做规范化（strip、lower、撇号）","计算规范化后单词的哈希值","打开该哈希值对应的桶","把桶中的键与该单词比较","找到则显示词条（译文、释义），否则提示“词典中没有”"]
   </script></div>
   <div class="boss">
     <h3>小任务：翻译机器人</h3>
@@ -1193,14 +1193,14 @@ for s in ch:
     <div><span class="e">📖</span><b>拼写检查器</b>Word 或手机键盘以 O(1) 时间检查单词是否在词典集合（set）中，如果不在，就画红色下划线。</div>
   </div>
   <div class="w-match" data-title="概念与示例"><script type="application/json">
-  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","savatchada [\"sut\", \"tus\"] ro‘yxati"],["Chiziqli zondlash","如果空 （h+1） mod m 进一单元"],["Qabr toshi","已删除的单元格中的特殊标志"],["To‘lish koeffitsiyenti","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
+  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","桶中的列表 [\"sut\", \"tus\"]"],["线性探测","若已占用，转到单元 (h+1) mod m"],["Qabr toshi","被删除单元中的特殊标记"],["装载因子","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
   </script></div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"Xesh-jadvalda qidiruv eng yomon holatda ham O(1).","a":false,"e":"Hamma kalit bitta savatchaga tushsa — O(n). O(1) — o‘rtacha holat."},
-   {"s":"在链式中，α可能大于1.","a":true,"e":"由于篮子是列表 ，元素可以比篮子多 （但会变慢）."},
-   {"s":"在Python中，set也是基于散列表的.","a":true,"e":"set 是一个只有密钥的无价值散列表."},
-   {"s":"缓冲表会自动按字母顺序存储单词.","a":false,"e":"哈希将顺序. 你需要按字母顺序排列."},
-   {"s":"如果我们改变m，那么就需要重新编译.","a":true,"e":"h(k) = ... mod m — m o‘zgarsa, savatcha raqamlari ham o‘zgaradi."}]
+  [{"s":"哈希表查找即使在最坏情况下也是 O(1)。","a":false,"e":"如果所有键都落入同一个桶，则是 O(n)。O(1) 是平均情况。"},
+   {"s":"链地址法中 α 可以大于 1。","a":true,"e":"由于桶是列表，元素数可以多于桶数（但会变慢）。"},
+   {"s":"Python 的 set 也是基于哈希表实现的。","a":true,"e":"set 是只有键（没有值）的哈希表。"},
+   {"s":"哈希表会自动按字母顺序保存单词。","a":false,"e":"哈希会“打乱”顺序。要得到字母顺序需要排序。"},
+   {"s":"如果改变 m，原有单词需要重新哈希。","a":true,"e":"h(k) = ... mod m——m 改变，桶号也随之改变。"}]
   </script></div>
 </section>
 
@@ -1281,16 +1281,16 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 10 结业测试"><script type="application/json">
-  [{"q":"选的基本概念是什么？","o":["从密钥计算存储空间","在数据中进行排序和搜索","进行对比","Ma’lumotlarni siqish"],"a":0,"e":"Qidirish o‘rniga hisoblash: i = h(kalit)."},
-   {"q":"Kolliziya nima?","o":["两个不同的密钥是否具有相同的哈希值","表是否满了","缓冲函数是否返回错误","添加两个关键"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
-   {"q":"哪个哈希函数可以将sut和tus分为不同的篮子？","o":["Polinomial xesh","编码之和","第一个字母代码","So‘z uzunligi"],"a":0,"e":"只有多项式的哈希值可以计算字符位置."},
-   {"q":"m = 10 ta savatchali jadvalda 8 ta so‘z bor. To‘lish koeffitsiyenti α = ?","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
-   {"q":"在链式上，篮子是什么？","o":["从包含此密码的键列表中","只有一个密钥","从下一个空单元号开始","Ikkilik daraxtdan"],"a":0,"e":"每个篮子都是一个列表 （链）."},
-   {"q":"为什么在线性探测中，我们会把墓碑放到被删除的细胞里？","o":["为了防止搜索丢失此后的键","为了节省内存","无法重复使用单元格","为了加快哈希函数"],"a":0,"e":"Bo‘sh katak qidiruvni to‘xtatadi; qabr toshi esa «davom et» degan belgi."},
-   {"q":"哈希表中搜索的平均和最低复杂度为：","o":["O(1) va O(n)","O(log n) va O(n)","O(1) va O(1)","O(n) va O(n²)"],"a":0,"e":"Yaxshi xesh va kichik α da O(1); hammasi bitta savatchada bo‘lsa O(n)."},
-   {"q":"在Python中，哪个不能是字符串？","o":["[\"ona\", \"tili\"]","\"ona tili\"","(\"ona\", \"tili\")","42"],"a":0,"e":"列表变量是不可删除的"},
-   {"q":"在电子字典中，如何让\"\"和\"\"找到相同的词？","o":["关键是正规化的 （lower，语句）","这两个选项将分开存储","Xesh-jadval kattalashtiriladi","支持二进制搜索"],"a":0,"e":"Qo‘shishda ham, qidirishda ham bir xil normal() funksiyasi."},
-   {"q":"单独的散列表对哪个任务是不够的？","o":["查找所有以kit开头的单词","查找单词的翻译","检查词在字典中是否存在","单词频率计数"],"a":0,"e":"没有支持以前搜索的hash 需要精选列表或前树."}]
+  [{"q":"哈希的基本思想是什么？","o":["根据键计算出存放位置","把数据排序后从中间查找","逐个比较元素","压缩数据"],"a":0,"e":"用计算代替查找：i = h(键)。"},
+   {"q":"什么是冲突？","o":["两个不同的键得到相同的哈希值","表被填满","哈希函数返回错误","键被添加两次"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
+   {"q":"哪个哈希函数能把“sut”和“tus”分到不同的桶？","o":["Polinomial xesh","编码之和","首字母的编码","单词长度"],"a":0,"e":"只有多项式哈希考虑字母的位置。"},
+   {"q":"有 m = 10 个桶的表中存了 8 个单词。装载因子 α = ？","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
+   {"q":"在链地址法中，桶由什么组成？","o":["该哈希值对应的键的列表","只有一个键","下一个空单元的编号","一棵二叉树"],"a":0,"e":"每个桶是一个列表（链）。"},
+   {"q":"线性探测中为什么要在被删除的单元放置“墓碑”？","o":["为了使查找不会丢失位于其后的键","为了节省内存","为了使该单元不能被再次使用","为了加快哈希函数"],"a":0,"e":"空单元会终止查找；墓碑则表示“继续”。"},
+   {"q":"哈希表查找的平均与最坏复杂度：","o":["O(1) 和 O(n)","O(log n) 和 O(n)","O(1) 和 O(1)","O(n) 和 O(n²)"],"a":0,"e":"哈希好且 α 小时为 O(1)；全部落入一个桶时为 O(n)。"},
+   {"q":"在 Python 中下列哪个不能作为 dict 的键？","o":["[\"ona\", \"tili\"]","\"ona tili\"","(\"ona\", \"tili\")","42"],"a":0,"e":"列表是可变的——不可哈希。"},
+   {"q":"如何使电子词典中的“O'qimoq”和“o‘qimoq”查到同一个词条？","o":["对键做规范化（lower、撇号）","两种写法分别存储","扩大哈希表","使用二分查找"],"a":0,"e":"添加和查找时都用同一个 normal() 函数。"},
+   {"q":"哪项任务仅靠哈希表是不够的？","o":["查找所有以“kit”开头的单词","查找单词的译文","检查单词是否在词典中","统计词频"],"a":0,"e":"哈希不支持按前缀查找——需要有序列表或前缀树。"}]
   </script></div>
 </section>
 
@@ -1314,18 +1314,18 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习课题：<b>“词典数据库的使用与电子词典算法的开发”</b>（6 学时）。请根据你的题目变体用 Python 制作一个小型电子词典：至少 30 条词条、关键字规范化、查找、对不存在的单词给出清晰提示。在报告中写明选择该哈希函数的理由，并附上至少 5 组测试（查询 → 结果）的表格。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["O‘zbekcha–inglizcha lug‘at: «Ta’lim» mavzusidagi 30 so‘z; ko‘p ma’noli so‘zlar uchun tarjimalar ro‘yxati.",
-   "O‘zbekcha–ruscha lug‘at: «Oila va qarindoshlik» mavzusi; teskari (ruscha–o‘zbekcha) lug‘atni avtomatik yasang.",
-   "字典： 30个计算机术语 （算法，大规模，哈希...） 类别，注释和示例区.",
-   "Sinonimlar lug‘ati: har bir so‘zga sinonimlar ro‘yxati; so‘rov sinonim bo‘lsa ham asosiy so‘zni toping.",
-   "谢瓦语词典：安迪/法尔干语单词 →文学语言等价 （30对）.",
-   "Chastota lug‘ati: tanlagan matningiz (kamida 300 so‘z) bo‘yicha so‘z → soni; eng ko‘p uchragan 10 ta so‘z.",
-   "Imlo tekshiruvchi: 50 so‘zli to‘plam (set); gapdagi lug‘atda yo‘q so‘zlarni belgilab chiqaring.",
-   "Kirill → lotin lug‘ati: 30 ta so‘zning kirillcha va lotincha yozilishi; ikkala yo‘nalishda qidirish.",
-   "Antonimlar lug‘ati: 30 juftlik (katta–kichik…); so‘rovga antonimini chiqaring, ikki tomonlama.",
-   "您的散列表：字 → 翻译 （添加，搜索，删除） 的字典.",
-   "Ochiq adreslash: chiziqli zondlash va qabr toshi bilan o‘z xesh-jadvalingizni yozing; 30 so‘z, m = 53.",
-   "碰撞分析：在表中对比50个单词的3种哈希函数 （第一个字母，和和多项式） 的结果."]
+  ["乌兹别克语–英语词典：“教育”主题的 30 个词；多义词给出译文列表。",
+   "乌兹别克语–俄语词典：“家庭与亲属”主题；自动生成反向（俄语–乌兹别克语）词典。",
+   "解释词典：30 个信息学术语（算法、数组、哈希……），包含词性、释义和例子字段。",
+   "同义词词典：每个词对应一个同义词列表；即使查询的是同义词也能找到主词。",
+   "方言词典：安集延/费尔干纳方言词 → 标准语对应词（30 对）。",
+   "词频词典：根据自选文本（至少 300 词）统计 单词 → 次数；列出出现最多的 10 个词。",
+   "拼写检查器：含 50 个词的集合（set）；标出句子中词典里没有的单词。",
+   "西里尔 → 拉丁词典：30 个单词的西里尔和拉丁写法；支持双向查找。",
+   "反义词词典：30 对（大–小……）；查询时输出反义词，支持双向。",
+   "自己实现哈希表：不使用 dict，用链地址法实现“单词 → 译文”词典（添加、查找、删除）。",
+   "开放寻址：编写带线性探测和墓碑的哈希表；30 个单词，m = 53。",
+   "冲突分析：用表格比较 3 种哈希函数（首字母、求和、多项式）对 50 个单词的结果。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1523,7 +1523,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1537,7 +1537,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1669,7 +1669,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

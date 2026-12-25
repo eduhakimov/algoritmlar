@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Stek (stack)","d":"Elements only one-third <b>from the peak</b> A linear structure of addition and subtraction."},
-   {"t":"LIFO","d":"Last In, First Out The last in is first out."},
-   {"t":"push / pop / peek","d":"Add to stack / subtract from peak / view without subtracting the peak."},
-   {"t":"Navbat (queue)","d":"A structure in which elements are added at one end (the last) and subtracted from the other end (the beginning)."},
-   {"t":"FIFO","d":"First In, First Out first in first out The principle of the queue."},
-   {"t":"enqueue / dequeue","d":"Add to end of queue / subtract from beginning."},
-   {"t":"deque","d":"Double-ended queue — ikki uchli navbat. Python’da <code>collections.deque</code>: ikkala uchida ham O(1) amallar."},
-   {"t":"Set (set)","d":"Takrorlanmas elementlar majmuasi. Tartib yo‘q, lekin «bormi?» savoliga juda tez (o‘rtacha O(1)) javob beradi."},
-   {"t":"Stop-so‘z","d":"The most common words that have little impact on the meaning of the text are va, bilan, uchun, ham."},
-   {"t":"Jakkard o‘xshashligi","d":"Ikki to‘plam o‘xshashligi: |A ∩ B| / |A ∪ B|. Matnlar qanchalik o‘xshashligini o‘lchashning eng sodda usuli."}
+   {"t":"Stack","d":"A linear structure where elements are added and removed only at one end — the <b>top</b>."},
+   {"t":"LIFO","d":"Last In, First Out. The working principle of a stack."},
+   {"t":"push / pop / peek","d":"Adding to the stack / taking from the top / looking at the top without taking it."},
+   {"t":"Queue","d":"A structure where elements are added at one end (the rear) and removed from the other (the front)."},
+   {"t":"FIFO","d":"First In, First Out. The principle of a queue."},
+   {"t":"enqueue / dequeue","d":"Adding to the rear of the queue / taking from the front of the queue."},
+   {"t":"deque","d":"Double-ended queue. In Python it is <code>collections.deque</code>: O(1) operations at both ends."},
+   {"t":"Set (set)","d":"A collection of unique elements. It has no order but answers “is it there?” very fast (O(1) on average)."},
+   {"t":"Stop word","d":"A frequent word that has little effect on a text's meaning: “va”, “bilan”, “uchun”, “ham”. Usually kept in a set."},
+   {"t":"Jaccard similarity","d":"The similarity of two sets: |A ∩ B| / |A ∪ B|. The simplest way to measure how alike two texts are."}
   ]
   </script></div>
 </section>
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Did you know?</span><p>The program itself also runs on a stack! When a function calls another function, the return address is written onto the <b>call stack</b>. When the function finishes, the address is taken from the top of the stack and the program returns there. This very stack is the key to understanding recursion (Lecture 8). The famous programmers' site “Stack Overflow” is also named after the error of a stack overflowing.</p></div>
 
   <div class="w-match" data-title="Situation → structure"><script type="application/json">
-  [["The browser’s “Back” button","Stek"],["Documents sent to the printer","Navbat"],["A dictionary for spell checker","Set"],["Reverse the text letter by letter","Stek"],["Incoming calls to call center","Navbat"],["Common words for two essays","Set"]]
+  [["The browser’s “Back” button","Stek"],["Documents sent to a printer","Navbat"],["A spell checker's word list","Set"],["Reversing a text letter by letter","Stek"],["Calls coming in to a call centre","Navbat"],["The words common to two essays","Set"]]
   </script></div>
 </section>
 
@@ -785,7 +785,7 @@ while not s.bosh():
     var RANG={'(':'#FFEC27','[':'#29ADFF','{':'#00E436','«':'#FF77A8'};
     var tw=w.querySelector('.m05-tower'), st=w.querySelector('.m05-str'), log=w.querySelector('.m05-log'), inp=w.querySelector('.m05-in');
     var stek=[], tm=null, qadam=0, nPush=0;
-    var BLOK=['so‘z','gap','harf','matn','token','bo‘g‘in','qo‘shimcha','o‘zak'];
+    var BLOK=['word','gap','harf','matn','token','syllable','suffix','stem'];
     function tower(){ tw.innerHTML=''; for(var i=0;i<stek.length;i++){ var d=document.createElement('div'); d.className='m05-b'; d.style.background=RANG[stek[i].v]||'#FFA300'; d.textContent=stek[i].t; tw.appendChild(d);} w.querySelector('.m05-h').textContent=stek.length; }
     function chars(s){ return Array.from(s); }
     function showStr(cs,cur,cls){ var h=''; for(var i=0;i<cs.length;i++){ var c=cs[i].replace(/&/g,'&amp;').replace(/</g,'&lt;'); var k=(i===cur?(cls||'cur'):(cls==='bad'||i>cur?'':'okk')); if(!(cs[i] in OCH||cs[i] in YOP)&&i!==cur) k=''; h+='<span class="'+k+'">'+(c===' '?'&nbsp;':c)+'</span>'; } st.innerHTML=h; }
@@ -795,33 +795,33 @@ while not s.bosh():
       (function step(){
         if(i>=cs.length){
           showStr(cs,-1);
-          if(stek.length){ log.textContent='The text is finished, but in the stack '+stek.length+' left unclosed parentheses: '+stek.map(function(x){return x.v;}).join(' ')+'\nXulosa: MUVOZANATDA EMAS'; }
-          else { log.textContent='✅ Matn tugadi va stek bo‘sh. Barcha qavslar to‘g‘ri yopilgan!\nXulosa: MUVOZANATDA'; }
+          if(stek.length){ log.textContent='❌ The text has ended, but the stack has '+stek.length+' unclosed bracket(s) left: '+stek.map(function(x){return x.v;}).join(' ')+'\nVerdict: NOT BALANCED'; }
+          else { log.textContent='✅ The text has ended and the stack is empty. All brackets are closed correctly!\nVerdict: BALANCED'; }
           return;
         }
         var c=cs[i]; qadam++; w.querySelector('.m05-q').textContent=qadam;
-        if(c in OCH){ stek.push({v:c,t:c+'  '+OCH[c]}); tower(); showStr(cs,i); log.textContent='«'+c+'opening brackets → PUSH. Now he\'s waiting for you to'+OCH[c]+'» yopishi kerak.'; }
+        if(c in OCH){ stek.push({v:c,t:c+'  '+OCH[c]}); tower(); showStr(cs,i); log.textContent='«'+c+'” is an opening bracket → PUSH. Now it waits; it must be closed by “'+OCH[c]+'”.'; }
         else if(c in YOP){
-          if(!stek.length){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'» yopuvchi qavs, lekin stek BO‘SH — uni ochgan qavs yo‘q!\nXulosa: MUVOZANATDA EMAS'; return; }
+          if(!stek.length){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'” is a closing bracket, but the stack is EMPTY — no bracket opened it!\nVerdict: NOT BALANCED'; return; }
           var t=stek[stek.length-1];
-          if(t.v!==YOP[c]){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'arrived, but at the peak'+t.v+'» turibdi (u «'+OCH[t.v]+'» ni kutyapti).\nXulosa: MUVOZANATDA EMAS — qavslar kesishib ketgan'; return; }
-          stek.pop(); tower(); showStr(cs,i); log.textContent='«'+c+'» cho‘qqidagi «'+t.v+'matched to → POP. ✔';
-        } else { showStr(cs,i); log.textContent='«'+c+'We\'re going to skip , not parentheses.'; i++; tm=setTimeout(step,60); return; }
+          if(t.v!==YOP[c]){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'” arrived, but at the top is “'+t.v+'» is there (it «'+OCH[t.v]+'” is what the top is waiting for).\nVerdict: NOT BALANCED — the brackets cross'; return; }
+          stek.pop(); tower(); showStr(cs,i); log.textContent='«'+c+'” matches the top “'+t.v+'” → POP. ✔';
+        } else { showStr(cs,i); log.textContent='«'+c+'” is not a bracket, we skip it.'; i++; tm=setTimeout(step,60); return; }
         i++; tm=setTimeout(step,650);
       })();
     }
     w.querySelector('.m05-run').addEventListener('click',run);
     w.querySelectorAll('.m05-ex').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.getAttribute('data-s'); run(); }); });
-    w.querySelector('.m05-push').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(stek.length>=9){ log.textContent='STACK OVERFLOW! The tower is full (the limit in this simulator is 9).'; return; } var b=BLOK[nPush++%BLOK.length]; stek.push({v:'x',t:b}); tower(); log.textContent='PUSH «'+b+'» → u endi cho‘qqida. peek() = «'+b+'»'; });
-    w.querySelector('.m05-pop').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(!stek.length){ log.textContent='STACK UNDERFLOW! 🕳 Bo‘sh stekdan pop() — Python’da: IndexError: pop from empty list'; return; } var x=stek.pop(); tower(); log.textContent='POP → «'+x.t+'removed (it was last added LIFO).'+(stek.length?' Yangi cho‘qqi: «'+stek[stek.length-1].t+'»':' Stek bo‘sh.'); });
+    w.querySelector('.m05-push').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(stek.length>=9){ log.textContent='STACK OVERFLOW! 💥 The tower is full (the limit in this simulator is 9). In a real program a bounded stack gives the same error.'; return; } var b=BLOK[nPush++%BLOK.length]; stek.push({v:'x',t:b}); tower(); log.textContent='PUSH “'+b+'” → it is now at the top. peek() = “'+b+'»'; });
+    w.querySelector('.m05-pop').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(!stek.length){ log.textContent='STACK UNDERFLOW! 🕳 pop() on an empty stack — in Python: IndexError: pop from empty list'; return; } var x=stek.pop(); tower(); log.textContent='POP → “'+x.t+'” was removed (it was added last — LIFO).'+(stek.length?' New top: “'+stek[stek.length-1].t+'»':' The stack is empty.'); });
     showStr(chars(inp.value),-1); tower();
   })();
   </script>
 
   <div class="w-trials" data-title="Predict: working with a stack"><script type="application/json">
-  [{"t":"Tartibni toping","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"Nima chiqadi?","o":["KITOB","BOTIK","K","Error"],"a":1},"result":"<code>BOTIK</code>","why":"Letters enter in the order K, I, T, O, B and exit in reverse (LIFO).","more":"BOTIK is also an Uzbek word by chance 🙂"},
-   {"t":"peek and pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> — faqat ko‘rish (peek), ro‘yxat o‘zgarmaydi; <code>pop()</code> — olib, o‘chiradi.","more":""},
-   {"t":"Bo‘sh stek","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"Nima bo‘ladi?","o":["x","None","IndexError","Bo‘sh qator"],"a":2},"result":"<b>IndexError is</b>: pop from empty list","why":"Ikkinchi pop() bo‘sh stekdan olishga urinadi — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
+  [{"t":"Find the order","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"What will be output?","o":["KITOB","BOTIK","K","Error"],"a":1},"result":"<code>BOTIK</code>","why":"The letters go in as K, I, T, O, B and come out in reverse order (LIFO). A stack is the most natural way to reverse.","more":"“BOTIK” is also an Uzbek word — a coincidence 🙂"},
+   {"t":"The difference between peek and pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> only looks (peek), the list does not change; <code>pop()</code> takes and deletes.","more":""},
+   {"t":"Empty stack","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"What happens?","o":["x","None","IndexError","Empty string"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"The second pop() tries to take from an empty stack — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
   </script></div>
 </section>
 
@@ -891,17 +891,17 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
   <script>
   (function(){
     var w=document.getElementById('m05-q'); if(!w) return;
-    var XAB=[['Dilnoza','What\'s the class schedule?'],['Bekzod','Stipendiya qachon?'],['Madina','Kutubxona ochiqmi?'],['Sardor','What room is the exam in?'],['Nilufar','Wi-Fi paroli?'],['Jasur','Rektorat qayerda?'],['Ozoda','Sertifikat tayyormi?'],['Aziz','Laboratoriya nechida?']];
+    var XAB=[['Dilnoza','What is the class timetable?'],['Bekzod','When is the stipend paid?'],['Madina','Is the library open?'],['Sardor','In which room is the exam?'],['Nilufar','What is the Wi-Fi password?'],['Jasur','Where is the rector’s office?'],['Ozoda','Is the certificate ready?'],['Aziz','What time is the lab?']];
     var q=[], k=0, done=0, mx=0, auto=null;
     var belt=w.querySelector('.m05q-belt'), bot=w.querySelector('.m05q-bot');
-    function draw(){ belt.innerHTML=q.length?'':'<i style="color:var(--muted)">navbat bo‘sh</i>'; q.forEach(function(m,i){ var d=document.createElement('div'); d.className='m05q-m'+(i===0?' first':''); d.textContent=m[0]+': '+m[1]; belt.appendChild(d); }); w.querySelector('.m05q-n').textContent=q.length; w.querySelector('.m05q-d').textContent=done; mx=Math.max(mx,q.length); w.querySelector('.m05q-mx').textContent=mx; }
-    function add(){ var m=XAB[k++%XAB.length]; q.push(m); draw(); bot.textContent='📩 '+m[0]+' yozdi → navbat OXIRIGA qo‘shildi (q.append). Navbatda '+q.length+' ta xabar.'; }
-    function srv(){ if(!q.length){ bot.textContent='Queue empty No messages to reply (dequeue is not allowed).'; return; } var m=q.shift(); done++; draw(); bot.textContent='💬 Bot '+m[0]+'answered:'+m[1]+'» — u navbat BOSHIDA edi (q.popleft). FIFO: birinchi yozgan birinchi javob oldi.'; }
+    function draw(){ belt.innerHTML=q.length?'':'<i style="color:var(--muted)">the queue is empty</i>'; q.forEach(function(m,i){ var d=document.createElement('div'); d.className='m05q-m'+(i===0?' first':''); d.textContent=m[0]+': '+m[1]; belt.appendChild(d); }); w.querySelector('.m05q-n').textContent=q.length; w.querySelector('.m05q-d').textContent=done; mx=Math.max(mx,q.length); w.querySelector('.m05q-mx').textContent=mx; }
+    function add(){ var m=XAB[k++%XAB.length]; q.push(m); draw(); bot.textContent='📩 '+m[0]+' wrote → added to the END of the queue (q.append). In the queue: '+q.length+' message(s).'; }
+    function srv(){ if(!q.length){ bot.textContent='😴 The queue is empty — there is no message to answer (dequeue is impossible).'; return; } var m=q.shift(); done++; draw(); bot.textContent='💬 The bot replied to '+m[0]+': “'+m[1]+'» — it was at the FRONT of the queue (q.popleft). FIFO: whoever wrote first got the answer first.'; }
     w.querySelector('.m05q-add').addEventListener('click',add);
     w.querySelector('.m05q-srv').addEventListener('click',srv);
     w.querySelector('.m05q-auto').addEventListener('click',function(){
       if(auto){ clearInterval(auto); auto=null; this.textContent='⏯ Auto mode'; return; }
-      this.textContent='⏸ To‘xtatish';
+      this.textContent='⏸ Stop';
       auto=setInterval(function(){ if(Math.random()<0.55) add(); else srv(); if(q.length>8){ srv(); } },900);
     });
     draw();
@@ -983,7 +983,7 @@ print(len(A), "ta element")
     var w=document.getElementById('m05-venn'); if(!w) return;
     function tok(s,low){ if(low){ s=s.toLowerCase().replace(/[.,!?;:()«»"—–\-]/g,' '); } return new Set(s.split(/\s+/).filter(Boolean)); }
     function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-    function chip(arr){ return arr.length?arr.sort().map(function(x){return '<span>'+esc(x)+'</span>';}).join(''):'<i style="color:var(--muted)">∅ bo‘sh</i>'; }
+    function chip(arr){ return arr.length?arr.sort().map(function(x){return '<span>'+esc(x)+'</span>';}).join(''):'<i style="color:var(--muted)">∅ empty</i>'; }
     function upd(){
       var low=w.querySelector('.m05v-low').checked, A=tok(w.querySelector('.m05v-a').value,low), B=tok(w.querySelector('.m05v-b').value,low);
       var fa=[],um=[],fb=[]; A.forEach(function(x){ (B.has(x)?um:fa).push(x); }); B.forEach(function(x){ if(!A.has(x)) fb.push(x); });
@@ -1081,7 +1081,7 @@ print(sorted(set(mazmunli)))
   <div class="callout note"><span class="ct">What is TTR?</span><p>The <b>Type-Token Ratio</b> is the ratio of the number of unique words (types) to the number of all words (tokens). It shows the vocabulary richness of a text: a text that keeps repeating the same words has a low TTR. Linguists use it to assess an author's style and the complexity of a text (and remember that it is sensitive to text length).</p></div>
 
   <div class="w-order" data-title="Bracket balance algorithm" data-desc="Put the steps in the correct order."><script type="application/json">
-  ["Creating a blank drive","Text characters are read from left to right one at a time","Pushes to if it is a parenthesis","Checks that stek is empty or the vertex does not match if it is a closing parenthesis (if is incorrect), otherwise pop","Checks if the stack space is empty when the text ends: if it ' s empty , in equilibrium"]
+  ["An empty stack is created","The characters of the text are read one by one from left to right","If it is an opening bracket, it is pushed onto the stack","If it is a closing bracket, check whether the stack is empty or the top does not match (if so — error), otherwise pop","When the text ends, check whether the stack is empty: if it is, the text is balanced"]
   </script></div>
 </section>
 
@@ -1148,11 +1148,11 @@ else:
     <div><span class="e">🔤</span><b>Spell check</b>A phone keyboard instantly checks the word you typed against the dictionary set.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The first element added to the stack is deleted first.","a":false,"e":"Stack LIFO: last added first subtracted. First added first subtracted queue (FIFO)."},
-   {"s":"<code>set(\"kitob kitob daftar\".split())</code> da 2 ta element bor.","a":true,"e":"Takrorlangan «kitob» bir marta qoladi: {kitob, daftar}."},
-   {"s":"<code>deque.popleft()</code> ham, <code>list.pop(0)</code> ham O(1).","a":false,"e":"list.pop(0) barcha elementlarni suradi — O(n)."},
-   {"s":"Check the balance of the sides using a queue.","a":false,"e":"The last parenthesis that is opened should be closed first this is LIFO, or steak."},
-   {"s":"<code>A &amp; B</code> elements in both sets.","a":true,"e":"This is an intersection ."}]
+  [{"s":"In a stack the first element added is taken out first.","a":false,"e":"A stack is LIFO: the last added is taken first. The first-in, first-out structure is a queue (FIFO)."},
+   {"s":"<code>set(\"kitob kitob daftar\".split())</code> has 2 elements.","a":true,"e":"The repeated “kitob” stays only once: {kitob, daftar}."},
+   {"s":"Both <code>deque.popleft()</code> and <code>list.pop(0)</code> are O(1).","a":false,"e":"list.pop(0) shifts all the elements — O(n)."},
+   {"s":"A queue is used to check that brackets are balanced.","a":false,"e":"The last bracket opened must be closed first — this is LIFO, that is, a stack."},
+   {"s":"<code>A &amp; B</code> — the elements present in both sets.","a":true,"e":"This is the intersection."}]
   </script></div>
 </section>
 
@@ -1233,16 +1233,16 @@ print("Qoldi:", len(q))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test on Lecture 5"><script type="application/json">
-  [{"q":"What's the principle of how a stack works?","o":["LIFO","FIFO","Tasodifiy tartib","Alifbo tartibi"],"a":0,"e":"Last In, First Out The last in is the first out."},
-   {"q":"Push the blank piece 1, 2, 3, then pop it twice.","o":["1","2","3","Stek bo‘sh"],"a":0,"e":"pop → 3, pop → 2, leaving 1 at the peak."},
-   {"q":"So A, B, C joined the empty queue and then one dequeue.","o":["B","A","C","Navbat bo‘sh"],"a":0,"e":"FIFO: There's A, and now there's B."},
-   {"q":"What is the recommended structure for an effective queue in Python?","o":["collections.deque","list (pop(0) bilan)","set","tuple"],"a":0,"e":"deque ikkala uchida ham O(1) amal bajaradi."},
-   {"q":"What is the structure of Remove (undo) in a text editor?","o":["Stek","Navbat","Set","Lug‘at"],"a":0,"e":"The last action is canceled first LIFO."},
-   {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"Rare words: and, me, you, he 4."},
-   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"A subtraction is an element that one has and the other doesn't."},
-   {"q":"How is the empty set created?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} — bo‘sh lug‘at (dict)."},
-   {"q":"For the row (a[b) c], which character does the parenthesis judge find fault with?","o":["the first ) stands at peak [","«]» da","end of stake not empty","xato yo‘q"],"a":0,"e":") with a peak of [] is an incompatible pair."},
-   {"q":"Why are stop words stored in a collection rather than a list?","o":["«in» tekshiruvi to‘plamda o‘rtacha O(1), ro‘yxatda O(n)","The array takes up less memory","Alphabetize the words in a collection","Cannot save the word in the list"],"a":0,"e":"For each token, stop-word? is asked. The stack does this quickly via hashing."}]
+  [{"q":"On what principle does a stack work?","o":["LIFO","FIFO","Random order","Alphabetical order"],"a":0,"e":"Last In, First Out."},
+   {"q":"1, 2, 3 were pushed onto an empty stack, then pop twice. What is left at the top?","o":["1","2","3","The stack is empty"],"a":0,"e":"pop → 3, pop → 2, and 1 remains at the top."},
+   {"q":"A, B, C were added to an empty queue, then one dequeue. Who is at the front?","o":["B","A","C","The queue is empty"],"a":0,"e":"FIFO: A has left, B is now at the front."},
+   {"q":"Which structure is recommended for an efficient queue in Python?","o":["collections.deque","list (with pop(0))","set","tuple"],"a":0,"e":"deque performs O(1) operations at both ends."},
+   {"q":"On which structure is “Undo” in a text editor based?","o":["Stek","Navbat","Set","Dictionary"],"a":0,"e":"The most recent action is undone first — LIFO."},
+   {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"The unique words: va, men, sen, u — 4 of them."},
+   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Difference: elements present in the first but not in the second."},
+   {"q":"How is an empty set created?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} is an empty dictionary (dict)."},
+   {"q":"For the string “(a[b)c]”, at which character does the bracket checker find an error?","o":["at the first “)” — “[” is at the top","«]» da","at the end — the stack is not empty","there is no error"],"a":0,"e":"When “)” arrives, “[” is at the top — the pair does not match."},
+   {"q":"Why are stop words kept in a set rather than a list?","o":["An “in” check is O(1) on average in a set and O(n) in a list","A set takes less memory","A set sorts the words alphabetically","Words cannot be stored in a list"],"a":0,"e":"For every token we ask “is it a stop word?” — a set does this quickly by hashing."}]
   </script></div>
 </section>
 
@@ -1271,18 +1271,18 @@ print("Qoldi:", len(q))
     <li>In the report justify the choice of structure and present the algorithm as a flowchart or pseudocode.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Matndagi (), [], {} va «» qavslar muvozanatini tekshiring; xato bo‘lsa, xato belgisining o‘rnini (indeksini) chiqaring.",
-   "Translate each word separately in reverse, keeping the order of words (using punctuation): men kitap → nem botik.",
-   "Select palindromes from the given list of expressions (excluding spaces and uppercase letters).",
-   "Text editor: Write a program that supports write, delete (last k character), undo, and redo commands.",
-   "Navbat yordamida «issiq kartoshka» o‘yinini modellashtiring: n ta o‘yinchi, har k-chi o‘yindan chiqadi; g‘olibni toping.",
-   "Find the common words of two texts that occur only in the first and only in the second, plus the Jaccard coefficient.",
-   "Create a set of stop words (at least 20) and rank the keyword candidates in order of frequency.",
-   "Create a \"flipping window\" with deque: extract all the consecutive 3-word combinations (trigrams) in the text.",
-   "Model the browser history with two stacks: open, back, and forward commands.",
-   "Use two sticks to line up and prove in 10 actions that it's FIFO.",
-   "Find the words in a text that occur only once (hapax legomena) using clusters.",
-   "Select the members of two groups (name lists) of students: those who participate in both circles, and those who participate only in one."]
+  ["Check that the brackets (), [], {} and «» in a text are balanced; if there is an error, output the position (index) of the faulty character.",
+   "Reverse each word of a sentence separately while keeping the word order (using a stack): “men kitob” → “nem botik”.",
+   "Pick out the palindromes from a given list of phrases (ignore spaces and letter case).",
+   "Text editor: write a program supporting the commands write, delete (last k characters), undo and redo.",
+   "Model the “hot potato” game with a queue: n players, every k-th one is out; find the winner.",
+   "Find the words common to two texts, those only in the first and only in the second, and the Jaccard coefficient.",
+   "Build a set of stop words (at least 20) and output keyword candidates from a text by frequency.",
+   "Build a “sliding window” with deque: output all sequences of 3 consecutive words (trigrams) in a text.",
+   "Model browser history with two stacks: the commands open, back, forward.",
+   "Build a queue from two stacks and prove with 10 operations that it is FIFO.",
+   "Using sets, find the words that occur only once in a text (hapax legomena).",
+   "Given the members of two student groups (lists of names): output those attending both clubs and those attending only one."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1626,7 +1626,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Xesh-funksiya","d":"Функция, превращающая ключ в целое число от 0 до m−1, должна быть детерминированной, быстрой и равномерной."},
-   {"t":"Polinomial xesh","d":"<code>h = (h·p + ord(c)) mod m</code> — har bir harf uchun. p — asos (31, 37, 131 …), m — jadval o‘lchami."},
-   {"t":"Savatcha yuklamasi","d":"Количество ключей, попавших в одну корзину - идеально около n/m."},
-   {"t":"Kolliziyalar soni","d":"Количество ключей , поступивших в корзину: <code>n − (bo‘sh bo‘lmagan savatchalar soni)</code>."},
-   {"t":"Zanjirlash","d":"Har bir savatcha — ro‘yxat; bir xil xeshli kalitlar unga qo‘shiladi."},
-   {"t":"Chiziqli zondlash","d":"Тип открытого адреса: если занято <code>(h + 1) mod m</code>, <code>(h + 2) mod m</code> ... в ячейку."},
-   {"t":"To‘lish koeffitsiyenti α","d":"<code>α = n / m</code>. Ma’lum chegaradan (masalan, 0.75) oshsa, jadval kengaytiriladi."},
-   {"t":"Пересмотр (пересмотр)","d":"Переместить все ключи по новому m при изменении размера таблицы."}
+   {"t":"Xesh-funksiya","d":"Функция, превращающая ключ в целое от 0 … m−1. Должна быть детерминированной, быстрой и равномерной."},
+   {"t":"Polinomial xesh","d":"<code>h = (h·p + ord(c)) mod m</code> — для каждой буквы. p — основание (31, 37, 131 …), m — размер таблицы."},
+   {"t":"Savatcha yuklamasi","d":"Число ключей, попавших в одну корзину. В идеале в каждой около n/m."},
+   {"t":"Число коллизий","d":"Число ключей, попавших в занятую корзину: <code>n − (bo‘sh bo‘lmagan savatchalar soni)</code>."},
+   {"t":"Zanjirlash","d":"Каждая корзина — список; ключи с одинаковым хешем добавляются в него."},
+   {"t":"Линейное зондирование","d":"Вид открытой адресации: если ячейка занята, проверяют <code>(h + 1) mod m</code>, <code>(h + 2) mod m</code> …"},
+   {"t":"Коэффициент заполнения α","d":"<code>α = n / m</code>. Если превышает порог (например, 0.75), таблицу расширяют."},
+   {"t":"Рехеширование (rehashing)","d":"Повторное размещение всех ключей по новому m при изменении размера таблицы."}
   ]
   </script></div>
 </section>
@@ -706,10 +706,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout tip"><span class="ct">Показатели качества</span><p><b>Пустые корзины</b> — чем их меньше, тем эффективнее использована память. <b>Самая длинная цепочка</b> — длина поиска в худшем случае. <b>Средняя длина поиска</b> (для найденного слова) — <code>Σ c·(c+1)/2 ÷ n</code>, где c — загрузка корзины; при идеальном хеше она примерно равна <code>1 + α/2</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"m = 10 bo‘lsa, «uzunlik» xeshida 9 harfdan uzun so‘zlar 0-savatchadan boshlab qayta taqsimlanadi.","a":true,"e":"len mod 10: 10 букв → 0, 11 букв → 1 и так далее."},
-   {"s":"Kolliziyalar soni = n − bo‘sh bo‘lmagan savatchalar soni.","a":true,"e":"Первое слово в каждой корзине - \"тоста\", остальное - коллизия."},
-   {"s":"Polinomial xeshda p = 1 bo‘lsa, u kodlar yig‘indisiga aylanadi.","a":true,"e":"h·1 + ord(c) — oddiy yig‘indi (mod m)."},
-   {"s":"Python использует типы set и dict не как таблицы, а как выбранные списки.","a":false,"e":"Ikkalasi ham xesh-jadval; shuning uchun <code>in</code> o‘rtacha O(1)."}]
+  [{"s":"Если m = 10, в хеше «по длине» слова длиннее 9 букв снова распределяются начиная с корзины 0.","a":true,"e":"len mod 10: 10 букв → 0, 11 букв → 1 и так далее."},
+   {"s":"Число коллизий = n − число непустых корзин.","a":true,"e":"Первое слово в каждой занятой корзине «чистое», остальные — коллизии."},
+   {"s":"Если в полиномиальном хеше p = 1, он превращается в сумму кодов.","a":true,"e":"h·1 + ord(c) — обычная сумма (mod m)."},
+   {"s":"Типы set и dict в Python — не хеш-таблицы, а отсортированные списки.","a":false,"e":"Оба — хеш-таблицы; поэтому <code>in</code> в среднем O(1)."}]
   </script></div>
 </section>
 
@@ -773,7 +773,7 @@ print("h(tus) =", polinom("tus"))
   (function(){
     var w=document.getElementById('a14-hist'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var W=["andijon","bahor","daraxt","gul","lola","olma","anor","uzum","non","suv","choy","osh","palov","somsa","kitob","daftar","qalam","maktab","talaba","ustoz","bilim","ilm","til","so‘z","gap","matn","lug‘at","harf","bo‘g‘in","qo‘shiq","she’r","doston","navoiy","bobur","vatan","xalq","do‘st","oila","ona","ota","aka","uka","opa","singil","shahar","qishloq","ko‘cha","bozor","dala","paxta","bug‘doy","tog‘","daryo","ko‘l","quyosh","oy","yulduz","osmon","yer","shamol"];
+    var W=["andijon","bahor","daraxt","gul","lola","olma","anor","uzum","non","suv","choy","osh","palov","somsa","kitob","daftar","qalam","maktab","talaba","ustoz","bilim","ilm","til","слово","gap","matn","словарь","harf","слог","qo‘shiq","she’r","doston","navoiy","bobur","vatan","xalq","do‘st","oila","ona","ota","aka","uka","opa","singil","shahar","qishloq","ko‘cha","bozor","dala","paxta","bug‘doy","tog‘","daryo","ko‘l","quyosh","oy","yulduz","osmon","yer","shamol"];
     var cv=q('canvas'), B=[], M=13;
     function H(s,f,p,m){var i,h=0;
       if(f==='len')return s.length%m; if(f==='first')return s.charCodeAt(0)%m;
@@ -792,10 +792,10 @@ print("h(tus) =", polinom("tus"))
       var empty=B.filter(function(b){return !b.length;}).length,longest=Math.max.apply(null,B.map(function(b){return b.length;})),kol=W.length-(M-empty),avg=0;
       B.forEach(function(b){avg+=b.length*(b.length+1)/2;}); avg/=W.length;
       q('.a14-s1').textContent=empty+' / '+M; q('.a14-s2').textContent=longest; q('.a14-s3').textContent=kol; q('.a14-s4').textContent=avg.toFixed(2)+' / '+(1+W.length/M/2).toFixed(2);
-      q('.a14-b').textContent='Ko‘k uzuq chiziq — ideal (bir tekis) yuklama n/m = '+(W.length/M).toFixed(1)+'. Ustunni bosing — undagi so‘zlar chiqadi.';
+      q('.a14-b').textContent='Синяя пунктирная линия — идеальная (равномерная) нагрузка n/m = '+(W.length/M).toFixed(1)+'. Нажмите на столбец — появятся его слова.';
     }
     cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*M);if(i<0||i>=M)return;
-      q('.a14-b').textContent=i+'-savatcha ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'bo‘sh');});
+      q('.a14-b').textContent=i+'-savatcha ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'пусто');});
     ['.a14-f','.a14-p','.a14-m'].forEach(function(s){q(s).addEventListener('input',upd);q(s).addEventListener('change',upd);});
     upd();
   })();
@@ -804,9 +804,9 @@ print("h(tus) =", polinom("tus"))
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Anagrammalar","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Natija?","o":["True","False","Ошибка","Bog‘liq"],"a":0},"result":"<code>True</code>","why":"Совокупность не зависит от порядка букв анаграммы всегда сталкиваются.","more":"В многочленной системе это редкость."},
-   {"t":"Katta-kichik harf","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code> (почти всегда)","why":"K (75) и k (107) - разные коды.","more":"Kalitni xeshlashdan oldin normallashtiring: <code>lower()</code>."},
-   {"t":"определение дублирования с помощью множества","task":"<pre class=\"code\">matn = \"bola bola bola\".split()\nprint(len(matn), len(set(matn)))</pre>","predict":{"q":"Nima chiqadi?","o":["3 3","3 1","1 1","1 3"],"a":1},"result":"<code>3 1</code>","why":"set хешированная таблица, состоящая только из ключей: одно и то же слово попадает в одну и ту же корзину и хранится один раз.","more":"Количество уникальных слов в тексте - это простой показатель словарного богатства."}]
+  [{"t":"Anagrammalar","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Natija?","o":["True","False","Ошибка","Связаны"],"a":0},"result":"<code>True</code>","why":"Сумма не зависит от порядка букв — анаграммы всегда сталкиваются.","more":"В полиномиальном хеше такое бывает редко."},
+   {"t":"Регистр букв","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code> (почти всегда)","why":"«K» (75) и «k» (107) — разные коды. Хеш будет другим, и слово «не найдётся».","more":"Нормализуйте ключ перед хешированием: <code>lower()</code>."},
+   {"t":"Обнаружение повторов с помощью set","task":"<pre class=\"code\">matn = \"bola bola bola\".split()\nprint(len(matn), len(set(matn)))</pre>","predict":{"q":"Что выведет?","o":["3 3","3 1","1 1","1 3"],"a":1},"result":"<code>3 1</code>","why":"set — хеш-таблица из одних ключей: одинаковое слово попадает в ту же корзину и хранится один раз.","more":"Число уникальных слов в тексте — простая мера богатства словаря."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–3)</h3>
@@ -1151,11 +1151,11 @@ print(f"n={n} m={m} kengayishlar={kengayish} eng_uzun={max(len(b) for b in t)}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"12 слов поместились в 13 корзин, 4 корзины остались пустыми.","o":["3","4","9","1"],"a":0,"e":"Band savatchalar 13 − 4 = 9; kolliziyalar 12 − 9 = 3."},
-   {"q":"Какая хеш-функция всегда помещает в одну корзину ilm и mil?","o":["Сумма кодов","Polinomial (p = 31)","Hech biri","Faqat m = 31 da polinomial"],"a":0,"e":"Не учитывает сложенный порядок букв."},
-   {"q":"Почему ? <code>[[]] * m</code> ошибка для хэш-таблицы?","o":["Все корзины указывают на один объект списка","Python возвращает ошибку","Количество корзин будет m+1","Списки не изменяются"],"a":0,"e":"Умножение не копирует внутренний список m ссылок на один объект."},
-   {"q":"Что делать, когда таблица увеличивается (или удваивается)?","o":["Переназначить все ключи по новой m","Вставить только новые ключи в новое место","Сохранить старую таблицу","Не изменять хэш-функцию и сохранять индексы"],"a":0,"e":"h(k) = … mod m — m o‘zgarsa, indekslar ham o‘zgaradi."},
-   {"q":"Какая структура лучше всего подходит для быстрого поиска повторяющегося слова в тексте?","o":["set","list","tuple","str"],"a":0,"e":"set’da «ko‘rilganmi?» tekshiruvi o‘rtacha O(1)."}]
+  [{"q":"12 слов разместили в 13 корзинах, 4 корзины остались пустыми. Число коллизий?","o":["3","4","9","1"],"a":0,"e":"Занятых корзин 13 − 4 = 9; коллизий 12 − 9 = 3."},
+   {"q":"Какая хеш-функция всегда кладёт «ilm» и «mil» в одну корзину?","o":["Сумма кодов","Polinomial (p = 31)","Hech biri","Только полиномиальная при m = 31"],"a":0,"e":"Сумма не учитывает порядок букв."},
+   {"q":"Почему <code>[[]] * m</code> — ошибка для хеш-таблицы?","o":["Все корзины ссылаются на один объект списка","Python выдаёт ошибку","Корзин станет m+1","Списки станут неизменяемыми"],"a":0,"e":"Умножение не копирует вложенный список — m ссылок на один объект."},
+   {"q":"Что обязательно сделать при расширении таблицы (m вдвое)?","o":["Рехешировать все ключи по новому m","Размещать в новых местах только новые ключи","Оставить старую таблицу, не удаляя","Не менять хеш-функцию и сохранить индексы"],"a":0,"e":"h(k) = … mod m — меняется m, меняются и индексы."},
+   {"q":"Какая структура лучше всего подходит для быстрого поиска повторов слов в тексте?","o":["set","list","tuple","str"],"a":0,"e":"Проверка «уже видели?» в set в среднем O(1)."}]
   </script></div>
 </section>
 
@@ -1177,18 +1177,18 @@ print(f"n={n} m={m} kengayishlar={kengayish} eng_uzun={max(len(b) for b in t)}")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы выделения ключевых слов из текста и определения частоты слов»</b> (6 часов). Для текста своего варианта (не менее 300 слов) составьте частотный словарь на основе хеш-таблицы, подготовьте список стоп-слов (не менее 20), определите ТОП-10 ключевых слов и покажите результат в виде гистограммы (текстовой или графической).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Научно-популярная статья об Алишере Навои: TOP-10 ключевых слов и количество уникальных слов.",
+  ["Научно-популярная статья об Алишере Навои: топ-10 ключевых слов и число уникальных слов.",
    "Глава Конституции Узбекистана: ключевые слова и их частота.",
-   "Фрагмент из романа \"Прошлые дни\" Абдуллы Кадири: самые распространенные лошади.",
-   "Bir haftalik yangiliklar (kun.uz yoki gazeta.uz) sarlavhalari: mavzuli kalit so‘zlar.",
-   "Глава \"Алгоритмы\" в учебнике: словарь частоты терминов.",
-   "Сравните ключевые слова из двух текстов: общие и различные ключевые слова (набор действий).",
-   "O‘z xesh-jadvalingiz (dict’siz) bilan chastota lug‘ati; natijani dict bilan solishtiring.",
-   "Сравните ТОП-10 без слов-стоп и с словом-стоп, чтобы показать значение слов-стоп.",
-   "Объединение словесных форм: частота узлов с дополнительным разделителем в лаборатории 12.",
-   "Частота двухсловных соединений (биграмм): пары типа Родной язык, Национальный разум.",
-   "Сборник народных пословиц (50 пословиц): наиболее часто используемые слова и их значение.",
-   "Измерьте коллизии в вашей таблице с помощью различных хэш-функций и выберите лучший."]
+   "Отрывок из романа Абдуллы Кадыри «O‘tkan kunlar»: самые частые существительные.",
+   "Заголовки новостей за неделю (kun.uz или gazeta.uz): тематические ключевые слова.",
+   "Глава «Алгоритмы» из учебника: частотный словарь терминов.",
+   "Сравните ключевые слова двух текстов: общие и различающиеся (операции над множествами).",
+   "Частотный словарь на своей хеш-таблице (без dict); сравните результат с dict.",
+   "Сравните топ-10 со стоп-словами и без них и покажите роль стоп-слов.",
+   "Объединение словоформ: частота основ с помощью разделителя аффиксов из 12-й лабораторной.",
+   "Частота двухсловных сочетаний (биграмм): пары вроде «ona tili», «milliy ong».",
+   "Сборник народных пословиц (50 штук): самые употребительные слова и их значение.",
+   "Измерьте коллизии в своей таблице при разных хеш-функциях и выберите лучшую."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1531,7 +1531,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Daraxt (tree)","d":"A hierarchical structure of non-cyclic links: one root, with every other node having exactly the same parent."},
-   {"t":"Root, father, child","d":"Root is the node without a parent, with parent one degree above node and child one degree below."},
-   {"t":"Barg (leaf)","d":"A node that has no children. ot, sifat, binder..."},
-   {"t":"Depth and Height","d":"Depth of trunk number of edges from root to tree. height of tree depth of deepest leaf."},
-   {"t":"Traversal","d":"All nodes are visited in order: preorder , postorder , inorder and BFS ."},
-   {"t":"Binary search tree (BST)","d":"The keys on the left subtree of each node are smaller than it, and those on the right are larger."},
-   {"t":"Tree of prefixes","d":"Har bir qirra — bitta harf; ildizdan tugungacha yo‘l — prefiks. Umumiy boshlanishli so‘zlar umumiy shoxni bo‘lishadi."},
-   {"t":"End of word sign","d":"Trie tugunidagi bayroq (<code>oxir = True</code>): shu tugunda butun so‘z tugaydi («kitob» ham, «kitobxon» ham so‘z)."}
+   {"t":"Tree","d":"A connected hierarchical structure without cycles: one root, and every other node has exactly one parent."},
+   {"t":"Root, parent, child","d":"The root is the node without a parent. A parent is one level above a node, a child one level below."},
+   {"t":"Barg (leaf)","d":"A node without children. In the tree of parts of speech: “noun”, “adjective”, “conjunction”…"},
+   {"t":"Depth and height","d":"A node's depth is the number of edges from the root to it. A tree's height is the depth of the deepest leaf."},
+   {"t":"Traversal","d":"Visiting all nodes in order: preorder, postorder, inorder, level by level (BFS)."},
+   {"t":"Binary search tree (BST)","d":"Keys in each node's left subtree are smaller than it, those on the right are larger. Inorder traversal gives sorted order."},
+   {"t":"Prefix tree (trie)","d":"Each edge is one letter; the path from the root to a node is a prefix. Words with a common start share a branch."},
+   {"t":"End-of-word mark","d":"A flag in a trie node (<code>oxir = True</code>): a whole word ends here (both “kitob” and “kitobxon” are words)."}
   ]
   </script></div>
 </section>
@@ -709,10 +709,10 @@ bolalar = {}
     <tr><td>Printing (preorder)</td><td>—</td><td>first the node itself, then each child</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Every node in the tree has exactly one parent (except for a root).","a":true,"e":"So there's only one path from the root to any node."},
-   {"s":"A tree with n nodes has n edges.","a":false,"e":"n − 1: every node except the root is connected to the parent by one edge."},
-   {"s":"If we run the binary search tree in reverse, the keys appear in ascending order.","a":true,"e":"Left (minors) → knot → right (adults)."},
-   {"s":"In the trie, 书 and kino share a prefix of ki.","a":true,"e":"The root → k → i nodes are common, then separated into t and n branches."}]
+  [{"s":"Every node of a tree (except the root) has exactly one parent.","a":true,"e":"So there is a single path from the root to any node."},
+   {"s":"A tree with n nodes has n edges.","a":false,"e":"n − 1: every node except the root is joined to its parent by one edge."},
+   {"s":"An inorder traversal of a binary search tree yields the keys in ascending order.","a":true,"e":"Left (smaller) → node → right (larger)."},
+   {"s":"In a trie the words “kitob” and “kino” share the prefix “ki”.","a":true,"e":"The nodes root → k → i are shared, then it splits into the t and n branches."}]
   </script></div>
 </section>
 
@@ -820,9 +820,9 @@ print("Balandlik:", balandlik(daraxt))
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Predictions about trees"><script type="application/json">
-  [{"t":"Height","task":"<p>Ildiz «gap», uning bolalari «ega», «kesim»; «kesim» ning bolalari «to‘ldiruvchi», «fe’l»; «to‘ldiruvchi» ning bolasi «kitobni».</p>","predict":{"q":"Daraxt balandligi?","o":["2","3","4","6"],"a":1},"result":"<b>3</b>: sentence → section → filler → book","why":"Altitude is the number of edges from root to deepest bar.","more":"Tugunlar soni 6, qirralar 5 = 6 − 1."},
-   {"t":"Preorder tartibi","task":"<p>Preorder the sentence tree above (in child-written order)</p>","predict":{"q":"Tartib qaysi?","o":["verb that completes a book with clauses","verb phrase that completes a book","the verb book containing the clause","sentence with the verb that completes a book"],"a":0},"result":"<code>gap ega kesim to‘ldiruvchi kitobni fe’l</code>","why":"Preorder: knot → its children (to the node). The subjunctive book is placed before the verb.","more":"This is how DFS looks in a tree (Lecture 7)."},
-   {"t":"Empty page of the dictionary","task":"<pre class=\"code\">d = {\"a\": {\"b\": {}, \"c\": {\"d\": {}}}}\n# barglar(d) = ?</pre>","predict":{"q":"Barglar soni?","o":["1","2","3","4"],"a":1},"result":"<code>2</code> — «b» va «d»","why":"c is not a leaf has its child d.","more":"Test the function in example 2 with this dictionary."}]
+  [{"t":"Height","task":"<p>The root is “gap”, its children are “ega” and “kesim”; the children of “kesim” are “to‘ldiruvchi” and “fe’l”; the child of “to‘ldiruvchi” is “kitobni”.</p>","predict":{"q":"Height of the tree?","o":["2","3","4","6"],"a":1},"result":"<b>3</b>: gap → kesim → to‘ldiruvchi → kitobni","why":"The height is the number of edges from the root to the deepest leaf.","more":"There are 6 nodes and 5 = 6 − 1 edges."},
+   {"t":"Preorder sequence","task":"<p>Print the sentence tree above in preorder (children in the written order).</p>","predict":{"q":"What is the order?","o":["gap ega kesim to‘ldiruvchi kitobni fe’l","ega kitobni to‘ldiruvchi fe’l kesim gap","gap ega kesim to‘ldiruvchi fe’l kitobni","kitobni to‘ldiruvchi fe’l ega kesim gap"],"a":0},"result":"<code>gap ega kesim to‘ldiruvchi kitobni fe’l</code>","why":"Preorder: node → its children (depth first). “kitobni” under to‘ldiruvchi comes out before fe’l.","more":"This is how DFS looks on a tree (Lecture 7)."},
+   {"t":"An empty dictionary is a leaf","task":"<pre class=\"code\">d = {\"a\": {\"b\": {}, \"c\": {\"d\": {}}}}\n# barglar(d) = ?</pre>","predict":{"q":"The number of leaves?","o":["1","2","3","4"],"a":1},"result":"<code>2</code> — “b” and “d”","why":"“c” is not a leaf — it has a child, “d”.","more":"Check by passing this dictionary to the function in Sample 2."}]
   </script></div>
 
   <h3>Independent tasks (1–3)</h3>
@@ -930,12 +930,12 @@ chiqar(ildiz, 0)
     var root=null, ns='http://www.w3.org/2000/svg', path=[], found=null, msg='';
     function mk(t,a){var e=document.createElementNS(ns,t);for(var k in a)e.setAttribute(k,a[k]);return e;}
     function ins(word){ word=word.trim().toLowerCase(); if(!word) return; var steps=[];
-      if(!root){root={k:word,l:null,r:null};msg='«'+word+'» — ildiz bo‘ldi.';path=[root];found=root;return;}
-      var n=root; while(true){ steps.push(n); if(word===n.k){msg='«'+word+'already exists in the tree (does not duplicate).';path=steps;found=n;return;}
-        var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → chapga':' → o‘ngga');}).join(', ')+'.'; return;} n=n[d]; } }
+      if(!root){root={k:word,l:null,r:null};msg='«'+word+'” became the root.';path=[root];found=root;return;}
+      var n=root; while(true){ steps.push(n); if(word===n.k){msg='«'+word+'” is already in the tree (no duplicate is added).';path=steps;found=n;return;}
+        var d=word<n.k?'l':'r'; if(!n[d]){ n[d]={k:word,l:null,r:null}; steps.push(n[d]); path=steps; found=n[d]; msg='«'+word+'»: '+steps.slice(0,-1).map(function(x){return x.k+(word<x.k?' → left':' → to the right');}).join(', ')+'.'; return;} n=n[d]; } }
     function find(word){ word=word.trim().toLowerCase(); path=[]; found=null; var n=root, c=0;
       while(n){ path.push(n); c++; if(word===n.k){found=n;break;} n=word<n.k?n.l:n.r; }
-      msg=found?'🔍 «'+word+'» topildi: '+c+' ta taqqoslash.':'🔍 «'+word+'» topilmadi: '+c+' And we\'ve gotten to the point where it\'s almost impossible.'; }
+      msg=found?'🔍 «'+word+'» topildi: '+c+' comparisons.':'🔍 «'+word+'” not found: '+c+' comparisons, then we reached an empty spot.'; }
     function inorder(n,a){ if(n){inorder(n.l,a);a.push(n.k);inorder(n.r,a);} return a; }
     function h(n){ return n?1+Math.max(h(n.l),h(n.r)):0; }
     function draw(){ var ge=w.querySelector('.a09-e'), gn=w.querySelector('.a09-n'); ge.innerHTML=''; gn.innerHTML='';
@@ -945,9 +945,9 @@ chiqar(ildiz, 0)
       list.forEach(function(n){ var on=path.indexOf(n)>=0, col=n===found?'#00E436':(on?'#FFEC27':'#29ADFF'), wd=Math.max(44,n.k.length*8+12);
         gn.appendChild(mk('rect',{x:n.px-wd/2,y:n.py-12,width:wd,height:24,fill:'#1D2B53',stroke:col,'stroke-width':n===found?4:2}));
         var t=mk('text',{x:n.px,y:n.py+4,'text-anchor':'middle',fill:'#FFF1E8','font-size':cnt>12?10:12,'font-family':'IBM Plex Mono, monospace'}); t.textContent=n.k; gn.appendChild(t); });
-      w.querySelector('.a09-out').innerHTML=(msg?msg+'<br>':'')+'In order (alphabetically): <b>'+(inorder(root,[]).join(' ')||'—')+'</b><br>Tugunlar: '+cnt+' · Balandlik (qavatlar): '+H+' · log₂(n+1) ≈ '+(cnt?Math.ceil(Math.log2(cnt+1)):0);
+      w.querySelector('.a09-out').innerHTML=(msg?msg+'<br>':'')+'Inorder (alphabetical order): <b>'+(inorder(root,[]).join(' ')||'—')+'</b><br>Nodes: '+cnt+' · Height (levels): '+H+' · log₂(n+1) ≈ '+(cnt?Math.ceil(Math.log2(cnt+1)):0);
     }
-    function load(arr){ root=null; arr.forEach(ins); path=[]; found=null; msg='Namuna yuklandi.'; draw(); }
+    function load(arr){ root=null; arr.forEach(ins); path=[]; found=null; msg='Sample loaded.'; draw(); }
     w.querySelector('.a09-add').addEventListener('click',function(){ var i=w.querySelector('.a09-w'); ins(i.value); i.value=''; draw(); });
     w.querySelector('.a09-w').addEventListener('keydown',function(e){ if(e.key==='Enter'){ ins(this.value); this.value=''; draw(); } });
     w.querySelector('.a09-find').addEventListener('click',function(){ find(w.querySelector('.a09-w').value); draw(); });
@@ -1019,7 +1019,7 @@ print("kitob:", bormi(ildiz, "kitob"), "| qalam:", bormi(ildiz, "qalam"))
     <p class="a09-h">▶ TRIE · AUTOCOMPLETE</p>
     <textarea aria-label="Words">kitob kitobxon kino kim kiyim maktab maqola mehr meva</textarea>
     <div class="a09-sv"><svg aria-label="Prefix tree"></svg></div>
-    <div class="a09-bar"><label>Prefix: <input class="a09-p" value="ki" aria-label="prefiks"></label></div>
+    <div class="a09-bar"><label>Prefix: <input class="a09-p" value="ki" aria-label="prefix"></label></div>
     <div class="a09-sug"></div>
     <div class="a09-st"></div>
   </div>
@@ -1044,9 +1044,9 @@ print("kitob:", bormi(ildiz, "kitob"), "| qalam:", bormi(ildiz, "qalam"))
         svg.appendChild(mk('rect',{x:t.px-11,y:t.py-11,width:22,height:22,fill:inP?'#FF004D':(inS?'#1D2B53':'#111428'),stroke:t.end?'#00E436':(inS?'#FFEC27':'#5F574F'),'stroke-width':t.end?3:2}));
         var tx=mk('text',{x:t.px,y:t.py+5,'text-anchor':'middle',fill:'#FFF1E8','font-size':13,'font-family':'IBM Plex Mono, monospace'}); tx.textContent=t.c||'•'; svg.appendChild(tx); });
       var sug=[]; if(ok) (function col(t,pre){ if(t.end) sug.push(pre); Object.keys(t.ch).sort().forEach(function(k){col(t.ch[k],pre+k);}); })(node,p);
-      w.querySelector('.a09-sug').innerHTML=ok?(sug.length?sug.map(function(s){return '<span>'+s+'</span>';}).join(''):'<i>so‘z yo‘q</i>'):'<i style="color:#FF77A8">«'+p+'prefix not in tree '+p.length+' qadamda aniqlandi.</i>';
+      w.querySelector('.a09-sug').innerHTML=ok?(sug.length?sug.map(function(s){return '<span>'+s+'</span>';}).join(''):'<i>no such word</i>'):'<i style="color:#FF77A8">«'+p+'” prefix is not in the tree — '+p.length+' determined in step.</i>';
       var letters=words.reduce(function(a,b){return a+b.length;},0);
-      w.querySelector('.a09-st').textContent='So‘zlar: '+words.length+' · jami harflar: '+letters+' · trie knots (without roots): '+(T.n-1)+' → due to common prefixes '+(letters-(T.n-1))+' The green box is the end of a word.';
+      w.querySelector('.a09-st').textContent='Words: '+words.length+' · letters in total: '+letters+' · trie nodes (without root): '+(T.n-1)+' → thanks to shared prefixes '+(letters-(T.n-1))+' letters were saved. A green frame is the end of a word.';
     }
     w.querySelector('textarea').addEventListener('input',draw); w.querySelector('.a09-p').addEventListener('input',draw); draw();
   })();
@@ -1109,9 +1109,9 @@ chiz(daraxt)
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="BST and trie predictions"><script type="application/json">
-  [{"t":"BST ildizi","task":"<p>A blank BST is added sequentially: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Where does gul land?","o":["the left side of the bread","right child of the pomegranate","left-hand child of the grape","ildiz bo‘ladi"],"a":1},"result":"<b>pineapple</b> right child of","why":"gul &lt; non → chapga (anor); gul &gt; anor → anor ning o‘ngiga.","more":"Vizualizatorda tekshiring."},
-   {"t":"Zanjir daraxt","task":"<p>7 new words have been added to the GST in alphabetical order: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"How many floors will the tree have?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> layer only right child on each node","why":"Har yangi so‘z oldingilardan katta — doim o‘ngga. Daraxt ro‘yxatga aylanadi va qidiruv O(n) bo‘ladi.","more":"Muvozanatli daraxt (AVL, qizil-qora) bu muammoni avtomatik hal qiladi; aralash tartibda kiritsak 3 qavat yetadi."},
-   {"t":"Trie tugunlari","task":"<p>To the blank trie <code>name</code> so‘zlari qo‘shildi.</p>","predict":{"q":"How many nodes are there besides the root?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"n and o are common to all three words (2 nodes), followed by the last letter of each word separately (3 nodes).","more":"Check it in the Trie widget."}]
+  [{"t":"BST ildizi","task":"<p>Added one after another to an empty BST: <code>non, anor, uzum, gul</code>.</p>","predict":{"q":"Where does “gul” go?","o":["Left child of non","Right child of anor","Left child of uzum","it becomes the root"],"a":1},"result":"Right child of <b>anor</b>","why":"gul &lt; non → go left (anor); gul &gt; anor → to the right of anor.","more":"Check it in the visualizer."},
+   {"t":"Chain tree","task":"<p>7 words were added to a BST in alphabetical order: <code>a, b, c, d, e, f, g</code>.</p>","predict":{"q":"How many levels will the tree have?","o":["3","4","7","1"],"a":2},"result":"<b>7</b> levels — each node has only a right child","why":"Each new word is larger than the previous ones — always to the right. The tree turns into a list and search becomes O(n).","more":"A balanced tree (AVL, red-black) solves this automatically; with a mixed insertion order 3 levels are enough."},
+   {"t":"Trie tugunlari","task":"<p>The words <code>non, nok, nom</code> were added to an empty trie.</p>","predict":{"q":"How many nodes are there besides the root?","o":["9","5","4","3"],"a":1},"result":"<b>5</b> ta: n → o → {n, k, m}","why":"“n” and “o” are shared by all three words (2 nodes), then each word's last letter is separate (3 nodes).","more":"4 of the 9 letters were saved. Check it in the trie widget."}]
   </script></div>
 
   <h3>Independent tasks (4–7)</h3>
@@ -1369,11 +1369,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How many edges does a 10-knot tree have?","o":["9","10","11","20"],"a":0,"e":"n − 1."},
-   {"q":"The formula for the recursive height of a tree?","o":["1 + maximum of the children's heights","sum of children ' s heights","tugunlar soni − 1","barglar soni"],"a":0,"e":"The deepest node is the height."},
-   {"q":"Which rotation in alphabetical order will produce the BST for words?","o":["Inorder","Preorder","Postorder","BFS"],"a":0,"e":"Left (small) → knot → right (large)."},
-   {"q":"What is the time it takes to find words with a ki prefix in a trie?","o":["Per length of prefix and number of results","To all the words in the dictionary","Maximum word length","Number of letters in the alphabet"],"a":0,"e":"Prefiks bo‘ylab tushish — |p| qadam, so‘ng faqat shu shox yig‘iladi."},
-   {"q":"Trie’da so‘z oxiri belgisi (<code>\"$\"</code>) nima uchun kerak?","o":["To separate words (book / bookshelf) that have prefixes to other words","To sort the characters","To save memory","To calculate the height of trees"],"a":0,"e":"Otherwise, the book button is just an intermediate node in the path of library."}]
+  [{"q":"How many edges does a tree with 10 nodes have?","o":["9","10","11","20"],"a":0,"e":"n − 1."},
+   {"q":"The formula for computing tree height recursively?","o":["1 + maximum of the children's heights","the sum of the children's heights","number of nodes − 1","the number of leaves"],"a":0,"e":"The deepest branch determines the height."},
+   {"q":"Which traversal prints a BST of words in alphabetical order?","o":["Inorder","Preorder","Postorder","BFS"],"a":0,"e":"Left (smaller) → node → right (larger)."},
+   {"q":"In a trie, what does the time to find words with the prefix “ki” mainly depend on?","o":["The prefix length and the number of results","The number of all words in the dictionary","The length of the longest word","The number of letters in the alphabet"],"a":0,"e":"Going down the prefix takes |p| steps, then only that branch is collected."},
+   {"q":"Why is the end-of-word mark (<code>\"$\"</code>) needed in a trie?","o":["To distinguish words that are prefixes of other words (kitob / kitobxon)","To sort the letters","To save memory","To calculate the tree height"],"a":0,"e":"Otherwise the “kitob” node would be just an intermediate node on the path to “kitobxon”."}]
   </script></div>
 </section>
 
@@ -1400,7 +1400,7 @@ else:
     <li>Explain in 3–4 sentences what solving the same problem with an ordinary list would look like and which is faster.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Family tree (at least 3 generations): subtract all of the descendants and tree height.","University structure (faculty → department → subject): Calculate the number of subjects in each faculty recursively.","From 30 Uzbek words, BST: inorder subtraction, the smallest and largest word, height.","Trie-based spell checker: find words that are missing in the dictionary.","A tree of at least 15 wordforms from Book itself: count how many shapes there are in each additional level.","Syntactic tree of a sentence: number of words, depth of the tree and find the deepest word.","Computer folder tree (with log): the total number of files and the deepest file.","City hierarchy (province → district → mahalla): extract the full address line of a given mahalla.","Count the number of words in a trilogy and the number of words that start with each letter (language 50 words).","Subtract the words in a given BST interval (e.g., k to o) with an inorder.","Football playoff tree: number of games in each round and path to victory.","Compare two trie: find pairs of words with a common prefix."]
+  ["A family tree (at least 3 generations): print all grandchildren and the tree height.","University structure (faculty → department → course): recursively count the courses in each faculty.","A BST from 30 Uzbek words: inorder output, the smallest and largest word, the height.","A trie-based spell checker: find the words in a text that are not in the dictionary.","A tree of at least 15 word forms from the stem “Kitob”: count the forms at each suffix level.","A syntax tree of a sentence (nested list): find the number of words, the tree depth and the deepest word.","A tree of computer folders (with dictionaries): total number of files and the most deeply nested file.","A hierarchy of places (region → district → neighbourhood): print the full “address path” of a given neighbourhood.","In a trie, count the words and the number of words starting with each letter (a 50-word dictionary).","Print the words in a given range (e.g. from “k” to “o”) of a BST using inorder.","A football play-off tree: the number of matches at each stage and the path to the winner.","Compare two tries (vocabularies of two texts): find word pairs with a common prefix."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1744,7 +1744,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

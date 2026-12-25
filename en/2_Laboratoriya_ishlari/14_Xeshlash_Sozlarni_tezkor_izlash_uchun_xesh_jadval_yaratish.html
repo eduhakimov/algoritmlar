@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Xesh-funksiya","d":"A function that converts a key to an integer in the range 0 ... m−1."},
-   {"t":"Polinomial xesh","d":"<code>h = (h·p + ord(c)) mod m</code> — har bir harf uchun. p — asos (31, 37, 131 …), m — jadval o‘lchami."},
-   {"t":"Savatcha yuklamasi","d":"The number of keys that fall into one basket, ideally about n/m in all."},
-   {"t":"Kolliziyalar soni","d":"Number of keys received in the empty basket: <code>n − (bo‘sh bo‘lmagan savatchalar soni)</code>."},
-   {"t":"Zanjirlash","d":"Har bir savatcha — ro‘yxat; bir xil xeshli kalitlar unga qo‘shiladi."},
-   {"t":"Chiziqli zondlash","d":"Open addressing type: if it is empty <code>(h + 1) mod m</code>, <code>(h + 2) mod m</code> ... to the cell."},
-   {"t":"To‘lish koeffitsiyenti α","d":"<code>α = n / m</code>. Ma’lum chegaradan (masalan, 0.75) oshsa, jadval kengaytiriladi."},
-   {"t":"Resharpening","d":"Rearrange all keys to a new m when the table size changes."}
+   {"t":"Xesh-funksiya","d":"A function turning a key into an integer in the range 0 … m−1. It must be deterministic, fast and uniform."},
+   {"t":"Polinomial xesh","d":"<code>h = (h·p + ord(c)) mod m</code> — for each letter. p is the base (31, 37, 131 …), m the table size."},
+   {"t":"Savatcha yuklamasi","d":"The number of keys landing in one bucket. Ideally about n/m in each."},
+   {"t":"Number of collisions","d":"The number of keys landing in an occupied bucket: <code>n − (bo‘sh bo‘lmagan savatchalar soni)</code>."},
+   {"t":"Zanjirlash","d":"Each bucket is a list; keys with the same hash are added to it."},
+   {"t":"Linear probing","d":"A kind of open addressing: if a slot is taken, check <code>(h + 1) mod m</code>, <code>(h + 2) mod m</code> …"},
+   {"t":"Load factor α","d":"<code>α = n / m</code>. If it exceeds a threshold (e.g. 0.75), the table is enlarged."},
+   {"t":"Rehashing","d":"Placing all keys again by the new m when the table size changes."}
   ]
   </script></div>
 </section>
@@ -706,10 +706,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout tip"><span class="ct">Quality measures</span><p><b>Empty buckets</b>: the fewer there are, the more efficiently memory is used. <b>Longest chain</b>: the length of the worst-case search. <b>Average search length</b> (for a word that is found): <code>Σ c·(c+1)/2 ÷ n</code>, where c is the bucket load; for an ideal hash it is close to about <code>1 + α/2</code>.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"m = 10 bo‘lsa, «uzunlik» xeshida 9 harfdan uzun so‘zlar 0-savatchadan boshlab qayta taqsimlanadi.","a":true,"e":"len mode 10: 10 characters → 0, 11 characters → 1, and so on."},
-   {"s":"Kolliziyalar soni = n − bo‘sh bo‘lmagan savatchalar soni.","a":true,"e":"The first word in each bucket is \"clean\", and the rest are collisions."},
-   {"s":"Polinomial xeshda p = 1 bo‘lsa, u kodlar yig‘indisiga aylanadi.","a":true,"e":"h·1 + ord(c) — oddiy yig‘indi (mod m)."},
-   {"s":"Python's set and dict types are sorted lists, not hash tables.","a":false,"e":"Ikkalasi ham xesh-jadval; shuning uchun <code>in</code> o‘rtacha O(1)."}]
+  [{"s":"If m = 10, in the “length” hash words longer than 9 letters are redistributed starting from bucket 0.","a":true,"e":"len mod 10: 10 letters → 0, 11 letters → 1 and so on."},
+   {"s":"Number of collisions = n − number of non-empty buckets.","a":true,"e":"The first word in each occupied bucket is “clean”, the rest are collisions."},
+   {"s":"If p = 1 in a polynomial hash, it becomes the sum of the codes.","a":true,"e":"h·1 + ord(c) is a plain sum (mod m)."},
+   {"s":"Python's set and dict types are not hash tables but sorted lists.","a":false,"e":"Both are hash tables; that is why <code>in</code> is O(1) on average."}]
   </script></div>
 </section>
 
@@ -773,7 +773,7 @@ print("h(tus) =", polinom("tus"))
   (function(){
     var w=document.getElementById('a14-hist'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var W=["andijon","bahor","daraxt","gul","lola","olma","anor","uzum","non","suv","choy","osh","palov","somsa","kitob","daftar","qalam","maktab","talaba","ustoz","bilim","ilm","til","so‘z","gap","matn","lug‘at","harf","bo‘g‘in","qo‘shiq","she’r","doston","navoiy","bobur","vatan","xalq","do‘st","oila","ona","ota","aka","uka","opa","singil","shahar","qishloq","ko‘cha","bozor","dala","paxta","bug‘doy","tog‘","daryo","ko‘l","quyosh","oy","yulduz","osmon","yer","shamol"];
+    var W=["andijon","bahor","daraxt","gul","lola","olma","anor","uzum","non","suv","choy","osh","palov","somsa","kitob","daftar","qalam","maktab","talaba","ustoz","bilim","ilm","til","word","gap","matn","dictionary","harf","syllable","qo‘shiq","she’r","doston","navoiy","bobur","vatan","xalq","do‘st","oila","ona","ota","aka","uka","opa","singil","shahar","qishloq","ko‘cha","bozor","dala","paxta","bug‘doy","tog‘","daryo","ko‘l","quyosh","oy","yulduz","osmon","yer","shamol"];
     var cv=q('canvas'), B=[], M=13;
     function H(s,f,p,m){var i,h=0;
       if(f==='len')return s.length%m; if(f==='first')return s.charCodeAt(0)%m;
@@ -792,10 +792,10 @@ print("h(tus) =", polinom("tus"))
       var empty=B.filter(function(b){return !b.length;}).length,longest=Math.max.apply(null,B.map(function(b){return b.length;})),kol=W.length-(M-empty),avg=0;
       B.forEach(function(b){avg+=b.length*(b.length+1)/2;}); avg/=W.length;
       q('.a14-s1').textContent=empty+' / '+M; q('.a14-s2').textContent=longest; q('.a14-s3').textContent=kol; q('.a14-s4').textContent=avg.toFixed(2)+' / '+(1+W.length/M/2).toFixed(2);
-      q('.a14-b').textContent='Ko‘k uzuq chiziq — ideal (bir tekis) yuklama n/m = '+(W.length/M).toFixed(1)+'. Ustunni bosing — undagi so‘zlar chiqadi.';
+      q('.a14-b').textContent='The blue dashed line is the ideal (uniform) load n/m = '+(W.length/M).toFixed(1)+'. Click a column to see its words.';
     }
     cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),i=Math.floor((e.clientX-r.left)/r.width*M);if(i<0||i>=M)return;
-      q('.a14-b').textContent=i+'-savatcha ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'bo‘sh');});
+      q('.a14-b').textContent=i+'-savatcha ('+B[i].length+' ta): '+(B[i].length?B[i].join(', '):'empty');});
     ['.a14-f','.a14-p','.a14-m'].forEach(function(s){q(s).addEventListener('input',upd);q(s).addEventListener('change',upd);});
     upd();
   })();
@@ -804,9 +804,9 @@ print("h(tus) =", polinom("tus"))
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Anagrammalar","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Natija?","o":["True","False","Error","Bog‘liq"],"a":0},"result":"<code>True</code>","why":"The sum does not depend on the order of letters Anagrams always collide.","more":"In a polynomial hash, this is rarely the case."},
-   {"t":"Katta-kichik harf","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code> (almost always)","why":"K (75) and k (107) are different codes.","more":"Kalitni xeshlashdan oldin normallashtiring: <code>lower()</code>."},
-   {"t":"identifying duplicate with set","task":"<pre class=\"code\">matn = \"bola bola bola\".split()\nprint(len(matn), len(set(matn)))</pre>","predict":{"q":"Nima chiqadi?","o":["3 3","3 1","1 1","1 3"],"a":1},"result":"<code>3 1</code>","why":"set A hash table of only keys: the same word goes into the same basket and is stored once.","more":"The number of unique words in a text is a simple measure of vocabulary."}]
+  [{"t":"Anagrammalar","task":"<pre class=\"code\">h = lambda s: sum(map(ord, s)) % 13\nprint(h(\"ilm\") == h(\"mil\"))</pre>","predict":{"q":"Natija?","o":["True","False","Error","Related"],"a":0},"result":"<code>True</code>","why":"The sum does not depend on letter order — anagrams always collide.","more":"In a polynomial hash this happens rarely."},
+   {"t":"Upper and lower case","task":"<pre class=\"code\">print(polinom(\"Kitob\") == polinom(\"kitob\"))</pre>","predict":{"q":"Natija?","o":["True","False"],"a":1},"result":"<code>False</code> (almost always)","why":"“K” (75) and “k” (107) are different codes. The hash differs and the word is “not found”.","more":"Normalise the key before hashing: <code>lower()</code>."},
+   {"t":"Detecting duplicates with a set","task":"<pre class=\"code\">matn = \"bola bola bola\".split()\nprint(len(matn), len(set(matn)))</pre>","predict":{"q":"What will be output?","o":["3 3","3 1","1 1","1 3"],"a":1},"result":"<code>3 1</code>","why":"A set is a hash table of keys only: the same word falls into the same bucket and is stored once.","more":"The number of unique words in a text is a simple measure of vocabulary richness."}]
   </script></div>
 
   <h3>Independent tasks (1–3)</h3>
@@ -1151,11 +1151,11 @@ print(f"n={n} m={m} kengayishlar={kengayish} eng_uzun={max(len(b) for b in t)}")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"12 words fit into 13 baskets, 4 baskets are empty.","o":["3","4","9","1"],"a":0,"e":"Band savatchalar 13 − 4 = 9; kolliziyalar 12 − 9 = 3."},
-   {"q":"Which hash function always puts ilm and mil in the same basket?","o":["Sum of codes","Polinomial (p = 31)","Hech biri","Faqat m = 31 da polinomial"],"a":0,"e":"The sum does not take into account the order of letters."},
-   {"q":"Why ? <code>[[]] * m</code> error for the hash table?","o":["All baskets point to the same list object","Python gives error","The number of baskets is m+1","Lists will remain unchanged"],"a":0,"e":"Multiplication does not copy the inner list m links to a single object."},
-   {"q":"What do I have to do when the table is expanded (or doubled)?","o":["Reset all keys to new m","Insert new keys only","Keep the old table","Do not change the hash function and save indexes"],"a":0,"e":"h(k) = … mod m — m o‘zgarsa, indekslar ham o‘zgaradi."},
-   {"q":"Which structure is best for quickly finding a recurring word in the text?","o":["set","list","tuple","str"],"a":0,"e":"set’da «ko‘rilganmi?» tekshiruvi o‘rtacha O(1)."}]
+  [{"q":"12 words were placed into 13 buckets, 4 buckets stayed empty. Number of collisions?","o":["3","4","9","1"],"a":0,"e":"Occupied buckets 13 − 4 = 9; collisions 12 − 9 = 3."},
+   {"q":"Which hash function always puts “ilm” and “mil” into the same bucket?","o":["Sum of codes","Polinomial (p = 31)","Hech biri","Only polynomial with m = 31"],"a":0,"e":"The sum ignores the order of letters."},
+   {"q":"Why is <code>[[]] * m</code> wrong for a hash table?","o":["All buckets refer to one list object","Python raises an error","There will be m+1 buckets","The lists become immutable"],"a":0,"e":"Multiplication does not copy the inner list — m references to one object."},
+   {"q":"What must be done when the table is enlarged (m doubles)?","o":["Rehash all keys using the new m","Only put new keys into the new slots","Keep the old table without deleting it","Keep the hash function and the indexes unchanged"],"a":0,"e":"h(k) = … mod m — if m changes, the indexes change too."},
+   {"q":"Which structure best suits finding a repeated word in a text quickly?","o":["set","list","tuple","str"],"a":0,"e":"Checking “seen already?” in a set is O(1) on average."}]
   </script></div>
 </section>
 
@@ -1177,18 +1177,18 @@ print(f"n={n} m={m} kengayishlar={kengayish} eng_uzun={max(len(b) for b in t)}")
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Algorithms for extracting keywords from a text and determining word frequencies”</b> (6 hours). For the text of your variant (at least 300 words), build a frequency dictionary based on a hash table, prepare a list of stop words (at least 20), determine the TOP 10 keywords and show the result as a histogram (text-based or graphical).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Popular science article about Alisher Navoi: TOP-10 keywords and number of unique words.",
-   "A chapter of the Constitution of Uzbekistan: key words and their frequency.",
-   "An excerpt from the novel Oçkan günler by Abdulla Qodiriy: The most common horses.",
-   "Bir haftalik yangiliklar (kun.uz yoki gazeta.uz) sarlavhalari: mavzuli kalit so‘zlar.",
-   "Chapter Algorithms in the textbook: a glossary of terms.",
-   "Compare the keywords of two texts: common and different keywords (set actions).",
-   "O‘z xesh-jadvalingiz (dict’siz) bilan chastota lug‘ati; natijani dict bilan solishtiring.",
-   "Compare the TOP-10 with and without stop words, showing the importance of stops.",
-   "Combining word forms: frequency of consonants with an additional separator in lab 12.",
-   "The frequency of two-word compounds (bigrams): pairs such as mother tongue, national consciousness.",
-   "A collection of folk proverbs (50 articles): the most frequently used words and their meanings.",
-   "Measure the collisions in your table using various hash functions and choose the best one."]
+  ["A popular science article about Alisher Navoi: TOP-10 keywords and the number of unique words.",
+   "A chapter of the Constitution of Uzbekistan: keywords and their frequencies.",
+   "An excerpt from Abdulla Qodiriy's novel “O‘tkan kunlar”: the most frequent nouns.",
+   "A week of news headlines (kun.uz or gazeta.uz): topical keywords.",
+   "The “Algorithms” chapter of a textbook: a frequency dictionary of terms.",
+   "Compare the keywords of two texts: common and distinct keywords (set operations).",
+   "A frequency dictionary with your own hash table (without dict); compare the result with dict.",
+   "Compare the TOP-10 with and without stop words and show why stop words matter.",
+   "Merging word forms: stem frequencies using the suffix splitter from Lab 12.",
+   "Frequency of two-word combinations (bigrams): pairs like “ona tili”, “milliy ong”.",
+   "A collection of folk proverbs (50): the most used words and their meaning.",
+   "Measure the collisions in your own table with different hash functions and choose the best."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1531,7 +1531,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

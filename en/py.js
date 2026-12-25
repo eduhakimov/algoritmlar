@@ -983,7 +983,7 @@ _sys.modules["tkinter.ttk"] = ttk
     function xatoKorsat(x) {
       if (!x) { hint.hidden = true; return; }
       var tur = x[0], msg = x[1], q = x[2];
-      var sp = el("span", "pe-err", "\n⚠ " + esc(tur) + (q ? " (" + q + "-qator)" : "") + ": " + esc(msg));
+      var sp = el("span", "pe-err", "\n⚠ " + esc(tur) + (q ? " (" + q + " — line number)" : "") + ": " + esc(msg));
       out.appendChild(sp);
       hint.hidden = false;
       hint.innerHTML = "<b>🤖 Pyto’s tip:</b> " + esc(IZOH[tur] || "Read the error message carefully: the last line shows the error type and its cause.") + (q ? " <span class='pe-q'>See: " + q + " (line).</span>" : "");
@@ -1216,7 +1216,7 @@ def _sql_holat(baza, sorov, tekshir):
     var yechEl = $("script.yechim", w); var yechim = yechEl ? dedent(yechEl.textContent) : null;
     var tekshirSql = w.dataset.tekshir || null;      // DML topshiriqlar uchun: natijaviy holatni tekshiruvchi SELECT
     var tartib = w.hasAttribute("data-tartib") || (yechim && /order\s+by/i.test(yechim));
-    vidjetBosh(w, yechim ? "SQL topshiriq" : "SQL", "Run the query");
+    vidjetBosh(w, yechim ? "SQL task" : "SQL", "Run the query");
     var ed = oddiyMuharrir(asl, +w.dataset.rows || 4, boyaSql); w.appendChild(ed.el);
     saqlovchi(w, ed, "sql");
     var bar = el("div", "pe-bar");
@@ -1256,10 +1256,10 @@ def _sql_holat(baza, sorov, tekshir):
         if (tekshirSql) { var f = p.globals.get("_sql_holat"); r1 = JSON.parse(f(baza, ed.get(), tekshirSql)); r2 = JSON.parse(f(baza, yechim, tekshirSql)); f.destroy(); }
         else { var g = p.globals.get("_sql_ishlat"); r1 = JSON.parse(g(baza, ed.get())); r2 = JSON.parse(g(baza, yechim)); g.destroy(); }
         var ok = solishtir(r1, r2);
-        tres.innerHTML = "<div class='pe-tsum " + (ok ? "ok" : "no") + "'>" + (ok ? "🎉 Correct! The output matches the expected result. +20 XP" : "Not yet: the result differs from the expected one" + (r1.xato ? " (xato: " + esc(r1.xato) + ")" : "") + ". Qatorlar, ustunlar va shartlarni qayta tekshiring.") + "</div>" +
+        tres.innerHTML = "<div class='pe-tsum " + (ok ? "ok" : "no") + "'>" + (ok ? "🎉 Correct! The output matches the expected result. +20 XP" : "Not yet: the result differs from the expected one" + (r1.xato ? " (error: " + esc(r1.xato) + ")" : "") + ". Check the rows, columns and conditions again.") + "</div>" +
           (ok ? "" : "<details class='pe-t no'><summary>Show expected output</summary><div>" + jadvalHtml(r2.cols, r2.rows || []) + "</div></details>");
         $(".w-score", w).textContent = ok ? "✓" : "✕";
-        if (window.KG) { window.KG.setScore(w.id, ok ? 1 : 0, 1, w.dataset.title || "SQL topshiriq"); }
+        if (window.KG) { window.KG.setScore(w.id, ok ? 1 : 0, 1, w.dataset.title || "SQL task"); }
         holat("");
       }).catch(function (e) { tres.textContent = "SQL environment failed to load: " + e; holat(""); }).then(function () { busy(false); });
     }
@@ -1318,7 +1318,7 @@ def _sql_holat(baza, sorov, tekshir):
         if (ok) { got++; }
         html.push("<div class='web-t " + (ok ? "ok" : "no") + "'>" + (ok ? "✓ " : "✕ ") + esc(t.nom) + "</div>");
       });
-      tres.innerHTML = "<div class='pe-tsum " + (got === talablar.length ? "ok" : "no") + "'>" + (got === talablar.length ? "🎉 All requirements met! +" + (talablar.length * 10) + " XP" : "Requirements: " + got + " / " + talablar.length + " bajarildi.") + "</div>" + html.join("");
+      tres.innerHTML = "<div class='pe-tsum " + (got === talablar.length ? "ok" : "no") + "'>" + (got === talablar.length ? "🎉 All requirements met! +" + (talablar.length * 10) + " XP" : "Requirements: " + got + " / " + talablar.length + " completed.") + "</div>" + html.join("");
       $(".w-score", w).textContent = got + " / " + talablar.length;
       if (window.KG) { window.KG.setScore(w.id, got, talablar.length, w.dataset.title || "Web task"); }
     }

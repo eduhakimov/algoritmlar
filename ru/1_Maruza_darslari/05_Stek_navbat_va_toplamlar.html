@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Stek (stack)","d":"Элементы только на треть <b>с вершины</b> Линейная структура, в которой складываются и вычитаются числа."},
-   {"t":"LIFO","d":"Last In, First Out Последний входящий первый выходящий."},
-   {"t":"push / pop / peek (направление)","d":"Добавить в столбик / вычесть из вершины / просмотреть без удаления вершины"},
-   {"t":"Navbat (queue)","d":"Структура, в которой элементы добавляются с одной стороны (последней) и вычитаются с другой стороны (начальной)."},
-   {"t":"FIFO","d":"Первый входящий, первый выходящий - принцип очереди."},
-   {"t":"enqueue / dequeue","d":"Добавить в конец очереди / вычесть с начала"},
-   {"t":"deque","d":"Double-ended queue — ikki uchli navbat. Python’da <code>collections.deque</code>: ikkala uchida ham O(1) amallar."},
-   {"t":"Множество (set)","d":"Takrorlanmas elementlar majmuasi. Tartib yo‘q, lekin «bormi?» savoliga juda tez (o‘rtacha O(1)) javob beradi."},
-   {"t":"Stop-so‘z","d":"Наиболее часто встречающиеся слова, которые мало влияют на значение текста: va, bilan, uchun, ham. Обычно сохраняются в сборнике."},
-   {"t":"Jakkard o‘xshashligi","d":"Ikki to‘plam o‘xshashligi: |A ∩ B| / |A ∪ B|. Matnlar qanchalik o‘xshashligini o‘lchashning eng sodda usuli."}
+   {"t":"Стек (stack)","d":"Линейная структура, в которой элементы добавляют и извлекают только с одного конца — с <b>вершины</b>."},
+   {"t":"LIFO","d":"Last In, First Out — «последним пришёл — первым вышел». Принцип работы стека."},
+   {"t":"push / pop / peek","d":"Добавить в стек / извлечь с вершины / посмотреть вершину, не извлекая."},
+   {"t":"Очередь (queue)","d":"Структура, в которой элементы добавляют с одного конца (в хвост), а извлекают с другого (из головы)."},
+   {"t":"FIFO","d":"First In, First Out — «первым пришёл — первым вышел». Принцип очереди."},
+   {"t":"enqueue / dequeue","d":"Добавить в конец очереди / взять из начала очереди."},
+   {"t":"deque","d":"Double-ended queue — двусторонняя очередь. В Python <code>collections.deque</code>: операции O(1) с обоих концов."},
+   {"t":"Множество (set)","d":"Набор неповторяющихся элементов. Порядка нет, но на вопрос «есть ли?» отвечает очень быстро (в среднем O(1))."},
+   {"t":"Стоп-слово","d":"Частое слово, мало влияющее на смысл текста: «va», «bilan», «uchun», «ham». Обычно хранится в множестве."},
+   {"t":"Сходство Жаккара","d":"Сходство двух множеств: |A ∩ B| / |A ∪ B|. Самый простой способ измерить, насколько похожи тексты."}
   ]
   </script></div>
 </section>
@@ -699,7 +699,7 @@ code{color:var(--accent)}
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Сама программа тоже работает на стеке! Когда функция вызывает другую функцию, адрес возврата записывается в <b>стек вызовов</b> (call stack). Когда функция завершается, адрес берётся с вершины стека и программа возвращается туда. Именно этот стек — ключ к пониманию рекурсии (8-я лекция). Знаменитый сайт программистов «Stack Overflow» тоже назван в честь ошибки переполнения стека (overflow).</p></div>
 
   <div class="w-match" data-title="Ситуация → структура"><script type="application/json">
-  [["Кнопка «Назад» в браузере","Stek"],["Документы , отправленные на принтер","Navbat"],["Словарь для проверки орфографии","Множество"],["Перевернуть текст в обратном порядке","Stek"],["Входящие вызовы в Call-центр","Navbat"],["Общие слова для двух сочинений","Множество"]]
+  [["Кнопка «Назад» в браузере","Stek"],["Документы, отправленные на принтер","Navbat"],["Словарь слов программы проверки орфографии","Множество"],["Разворот текста по буквам задом наперёд","Stek"],["Звонки, поступающие в колл-центр","Navbat"],["Общие слова двух сочинений","Множество"]]
   </script></div>
 </section>
 
@@ -785,7 +785,7 @@ while not s.bosh():
     var RANG={'(':'#FFEC27','[':'#29ADFF','{':'#00E436','«':'#FF77A8'};
     var tw=w.querySelector('.m05-tower'), st=w.querySelector('.m05-str'), log=w.querySelector('.m05-log'), inp=w.querySelector('.m05-in');
     var stek=[], tm=null, qadam=0, nPush=0;
-    var BLOK=['so‘z','gap','harf','matn','token','bo‘g‘in','qo‘shimcha','o‘zak'];
+    var BLOK=['слово','gap','harf','matn','token','слог','аффикс','основа'];
     function tower(){ tw.innerHTML=''; for(var i=0;i<stek.length;i++){ var d=document.createElement('div'); d.className='m05-b'; d.style.background=RANG[stek[i].v]||'#FFA300'; d.textContent=stek[i].t; tw.appendChild(d);} w.querySelector('.m05-h').textContent=stek.length; }
     function chars(s){ return Array.from(s); }
     function showStr(cs,cur,cls){ var h=''; for(var i=0;i<cs.length;i++){ var c=cs[i].replace(/&/g,'&amp;').replace(/</g,'&lt;'); var k=(i===cur?(cls||'cur'):(cls==='bad'||i>cur?'':'okk')); if(!(cs[i] in OCH||cs[i] in YOP)&&i!==cur) k=''; h+='<span class="'+k+'">'+(c===' '?'&nbsp;':c)+'</span>'; } st.innerHTML=h; }
@@ -795,33 +795,33 @@ while not s.bosh():
       (function step(){
         if(i>=cs.length){
           showStr(cs,-1);
-          if(stek.length){ log.textContent='Текст закончен, но на стеке '+stek.length+' остались незакрытые скобки: '+stek.map(function(x){return x.v;}).join(' ')+'\nXulosa: MUVOZANATDA EMAS'; }
-          else { log.textContent='✅ Matn tugadi va stek bo‘sh. Barcha qavslar to‘g‘ri yopilgan!\nXulosa: MUVOZANATDA'; }
+          if(stek.length){ log.textContent='❌ Текст закончился, а в стеке '+stek.length+' шт. незакрытых скобок: '+stek.map(function(x){return x.v;}).join(' ')+'\nИтог: НЕ СБАЛАНСИРОВАНО'; }
+          else { log.textContent='✅ Текст закончился, и стек пуст. Все скобки закрыты правильно!\nИтог: СБАЛАНСИРОВАНО'; }
           return;
         }
         var c=cs[i]; qadam++; w.querySelector('.m05-q').textContent=qadam;
-        if(c in OCH){ stek.push({v:c,t:c+'  '+OCH[c]}); tower(); showStr(cs,i); log.textContent='«'+c+'открывающий скобки → PUSH. Теперь он ждёт, чтобы его'+OCH[c]+'» yopishi kerak.'; }
+        if(c in OCH){ stek.push({v:c,t:c+'  '+OCH[c]}); tower(); showStr(cs,i); log.textContent='«'+c+'» — открывающая скобка → PUSH. Теперь она ждёт; закрыть её должна «'+OCH[c]+'».'; }
         else if(c in YOP){
-          if(!stek.length){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'» yopuvchi qavs, lekin stek BO‘SH — uni ochgan qavs yo‘q!\nXulosa: MUVOZANATDA EMAS'; return; }
+          if(!stek.length){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'» — закрывающая скобка, но стек ПУСТ: нет открывшей её скобки!\nИтог: НЕ СБАЛАНСИРОВАНО'; return; }
           var t=stek[stek.length-1];
-          if(t.v!==YOP[c]){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'прибыли, но на пике'+t.v+'» turibdi (u «'+OCH[t.v]+'» ni kutyapti).\nXulosa: MUVOZANATDA EMAS — qavslar kesishib ketgan'; return; }
-          stek.pop(); tower(); showStr(cs,i); log.textContent='«'+c+'» cho‘qqidagi «'+t.v+'совместимость → POP. ✔';
-        } else { showStr(cs,i); log.textContent='«'+c+'не скобки, мы пропустим.'; i++; tm=setTimeout(step,60); return; }
+          if(t.v!==YOP[c]){ showStr(cs,i,'bad'); log.textContent='❌ «'+c+'» пришла, но на вершине «'+t.v+'» стоит (он «'+OCH[t.v]+'» — вот чего ждёт вершина).\nИтог: НЕ СБАЛАНСИРОВАНО — скобки пересекаются'; return; }
+          stek.pop(); tower(); showStr(cs,i); log.textContent='«'+c+'» соответствует вершине «'+t.v+'» → POP. ✔';
+        } else { showStr(cs,i); log.textContent='«'+c+'» — не скобка, пропускаем.'; i++; tm=setTimeout(step,60); return; }
         i++; tm=setTimeout(step,650);
       })();
     }
     w.querySelector('.m05-run').addEventListener('click',run);
     w.querySelectorAll('.m05-ex').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.getAttribute('data-s'); run(); }); });
-    w.querySelector('.m05-push').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(stek.length>=9){ log.textContent='STACK OVERFLOW! Башня заполнена (в этом симуляторе предел 9). В реальной программе ограниченный стек дает такую же ошибку.'; return; } var b=BLOK[nPush++%BLOK.length]; stek.push({v:'x',t:b}); tower(); log.textContent='PUSH «'+b+'» → u endi cho‘qqida. peek() = «'+b+'»'; });
-    w.querySelector('.m05-pop').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(!stek.length){ log.textContent='STACK UNDERFLOW! 🕳 Bo‘sh stekdan pop() — Python’da: IndexError: pop from empty list'; return; } var x=stek.pop(); tower(); log.textContent='POP → «'+x.t+'удалён (он был последним добавленным LIFO).'+(stek.length?' Yangi cho‘qqi: «'+stek[stek.length-1].t+'»':' Stek bo‘sh.'); });
+    w.querySelector('.m05-push').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(stek.length>=9){ log.textContent='STACK OVERFLOW! 💥 Башня заполнена (в этом симуляторе предел — 9). Ограниченный стек в настоящей программе даст такую же ошибку.'; return; } var b=BLOK[nPush++%BLOK.length]; stek.push({v:'x',t:b}); tower(); log.textContent='PUSH «'+b+'» → теперь он на вершине. peek() = «'+b+'»'; });
+    w.querySelector('.m05-pop').addEventListener('click',function(){ if(tm) clearTimeout(tm); if(!stek.length){ log.textContent='STACK UNDERFLOW! 🕳 pop() из пустого стека — в Python: IndexError: pop from empty list'; return; } var x=stek.pop(); tower(); log.textContent='POP → «'+x.t+'» извлечён (он был добавлен последним — LIFO).'+(stek.length?' Новая вершина: «'+stek[stek.length-1].t+'»':' Стек пуст.'); });
     showStr(chars(inp.value),-1); tower();
   })();
   </script>
 
   <div class="w-trials" data-title="Предскажите: работа со стеком"><script type="application/json">
-  [{"t":"Tartibni toping","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"Nima chiqadi?","o":["KITOB","BOTIK","K","Ошибка"],"a":1},"result":"<code>BOTIK</code>","why":"Буквы входят и выходят по порядку K, I, T, O, B (LIFO).","more":"BOTIK также узбекское слово случайно 🙂"},
-   {"t":"разница между peek и pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> — faqat ko‘rish (peek), ro‘yxat o‘zgarmaydi; <code>pop()</code> — olib, o‘chiradi.","more":""},
-   {"t":"Bo‘sh stek","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"Nima bo‘ladi?","o":["x","None","IndexError","Bo‘sh qator"],"a":2},"result":"<b>Индекс ошибки</b>: pop от пустого списка","why":"Ikkinchi pop() bo‘sh stekdan olishga urinadi — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
+  [{"t":"Найдите порядок","task":"<pre class=\"code\">s = []\nfor h in \"KITOB\":\n    s.append(h)\nnatija = \"\"\nwhile s:\n    natija += s.pop()\nprint(natija)</pre>","predict":{"q":"Что выведет?","o":["KITOB","BOTIK","K","Ошибка"],"a":1},"result":"<code>BOTIK</code>","why":"Буквы входят в порядке K, I, T, O, B, а выходят в обратном (LIFO). Стек — самый естественный способ разворота.","more":"«BOTIK» — тоже узбекское слово, совпадение 🙂"},
+   {"t":"Разница между peek и pop","task":"<pre class=\"code\">s = [\"a\", \"b\", \"c\"]\nx = s[-1]\ny = s.pop()\nprint(x, y, len(s))</pre>","predict":{"q":"Natija?","o":["c c 2","c b 2","c c 3","a c 2"],"a":0},"result":"<code>c c 2</code>","why":"<code>s[-1]</code> — только посмотреть (peek), список не меняется; <code>pop()</code> — взять и удалить.","more":""},
+   {"t":"Пустой стек","task":"<pre class=\"code\">s = [\"x\"]\ns.pop()\nprint(s.pop())</pre>","predict":{"q":"Что произойдёт?","o":["x","None","IndexError","Пустая строка"],"a":2},"result":"<b>IndexError</b>: pop from empty list","why":"Второй pop() пытается взять из пустого стека — underflow.","more":"Himoya: <code>if s: s.pop()</code>."}]
   </script></div>
 </section>
 
@@ -891,17 +891,17 @@ print(f"deque taxminan {t_list / max(t_deque, 1e-9):.0f} marta tezroq")
   <script>
   (function(){
     var w=document.getElementById('m05-q'); if(!w) return;
-    var XAB=[['Dilnoza','Какой график занятий?'],['Bekzod','Stipendiya qachon?'],['Madina','Kutubxona ochiqmi?'],['Sardor','В какой комнате экзамены?'],['Nilufar','Wi-Fi paroli?'],['Jasur','Rektorat qayerda?'],['Ozoda','Sertifikat tayyormi?'],['Aziz','Laboratoriya nechida?']];
+    var XAB=[['Dilnoza','Какое расписание занятий?'],['Bekzod','Когда стипендия?'],['Madina','Библиотека открыта?'],['Sardor','В каком кабинете экзамен?'],['Nilufar','Пароль от Wi-Fi?'],['Jasur','Где ректорат?'],['Ozoda','Сертификат готов?'],['Aziz','Во сколько лабораторная?']];
     var q=[], k=0, done=0, mx=0, auto=null;
     var belt=w.querySelector('.m05q-belt'), bot=w.querySelector('.m05q-bot');
-    function draw(){ belt.innerHTML=q.length?'':'<i style="color:var(--muted)">navbat bo‘sh</i>'; q.forEach(function(m,i){ var d=document.createElement('div'); d.className='m05q-m'+(i===0?' first':''); d.textContent=m[0]+': '+m[1]; belt.appendChild(d); }); w.querySelector('.m05q-n').textContent=q.length; w.querySelector('.m05q-d').textContent=done; mx=Math.max(mx,q.length); w.querySelector('.m05q-mx').textContent=mx; }
-    function add(){ var m=XAB[k++%XAB.length]; q.push(m); draw(); bot.textContent='📩 '+m[0]+' yozdi → navbat OXIRIGA qo‘shildi (q.append). Navbatda '+q.length+' ta xabar.'; }
-    function srv(){ if(!q.length){ bot.textContent='Пустая очередь Отвечающее сообщение отсутствует (не может быть декуировано).'; return; } var m=q.shift(); done++; draw(); bot.textContent='💬 Bot '+m[0]+'ответил:'+m[1]+'» — u navbat BOSHIDA edi (q.popleft). FIFO: birinchi yozgan birinchi javob oldi.'; }
+    function draw(){ belt.innerHTML=q.length?'':'<i style="color:var(--muted)">очередь пуста</i>'; q.forEach(function(m,i){ var d=document.createElement('div'); d.className='m05q-m'+(i===0?' first':''); d.textContent=m[0]+': '+m[1]; belt.appendChild(d); }); w.querySelector('.m05q-n').textContent=q.length; w.querySelector('.m05q-d').textContent=done; mx=Math.max(mx,q.length); w.querySelector('.m05q-mx').textContent=mx; }
+    function add(){ var m=XAB[k++%XAB.length]; q.push(m); draw(); bot.textContent='📩 '+m[0]+' пишет → добавлено в КОНЕЦ очереди (q.append). В очереди '+q.length+' сообщ.'; }
+    function srv(){ if(!q.length){ bot.textContent='😴 Очередь пуста — отвечать не на что (dequeue невозможен).'; return; } var m=q.shift(); done++; draw(); bot.textContent='💬 Бот ответил пользователю '+m[0]+': «'+m[1]+'» — оно стояло в НАЧАЛЕ очереди (q.popleft). FIFO: кто первым написал, тот первым получил ответ.'; }
     w.querySelector('.m05q-add').addEventListener('click',add);
     w.querySelector('.m05q-srv').addEventListener('click',srv);
     w.querySelector('.m05q-auto').addEventListener('click',function(){
       if(auto){ clearInterval(auto); auto=null; this.textContent='⏯ Режим «Авто»'; return; }
-      this.textContent='⏸ To‘xtatish';
+      this.textContent='⏸ Остановить';
       auto=setInterval(function(){ if(Math.random()<0.55) add(); else srv(); if(q.length>8){ srv(); } },900);
     });
     draw();
@@ -983,7 +983,7 @@ print(len(A), "ta element")
     var w=document.getElementById('m05-venn'); if(!w) return;
     function tok(s,low){ if(low){ s=s.toLowerCase().replace(/[.,!?;:()«»"—–\-]/g,' '); } return new Set(s.split(/\s+/).filter(Boolean)); }
     function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-    function chip(arr){ return arr.length?arr.sort().map(function(x){return '<span>'+esc(x)+'</span>';}).join(''):'<i style="color:var(--muted)">∅ bo‘sh</i>'; }
+    function chip(arr){ return arr.length?arr.sort().map(function(x){return '<span>'+esc(x)+'</span>';}).join(''):'<i style="color:var(--muted)">∅ пусто</i>'; }
     function upd(){
       var low=w.querySelector('.m05v-low').checked, A=tok(w.querySelector('.m05v-a').value,low), B=tok(w.querySelector('.m05v-b').value,low);
       var fa=[],um=[],fb=[]; A.forEach(function(x){ (B.has(x)?um:fa).push(x); }); B.forEach(function(x){ if(!A.has(x)) fb.push(x); });
@@ -1081,7 +1081,7 @@ print(sorted(set(mazmunli)))
   <div class="callout note"><span class="ct">Что такое TTR?</span><p><b>Type-Token Ratio</b> — отношение числа уникальных слов (type) к числу всех слов (token). Оно показывает богатство словаря текста: у текста, где часто повторяются одни и те же слова, TTR низкий. Лингвисты используют его при оценке авторского стиля и сложности текста (и не забывайте, что он чувствителен к длине текста).</p></div>
 
   <div class="w-order" data-title="Алгоритм проверки баланса скобок" data-desc="Расставьте шаги в правильном порядке."><script type="application/json">
-  ["Создание пустого стека","Текстовые знаки читаются слева направо","При наличии летящих скобков , перемещается в сторону","Проверяется , что стек пустой или вершина несовместима (если неправильная), если закрывающая скобка pop","По окончании текста проверяется наличие стека: если он пустой , то равновесен"]
+  ["Создаётся пустой стек","Символы текста читаются по одному слева направо","Если это открывающая скобка — push в стек","Если закрывающая — проверяется, пуст ли стек или не подходит ли вершина (если да — ошибка), иначе pop","После конца текста проверяется, пуст ли стек: если пуст — баланс соблюдён"]
   </script></div>
 </section>
 
@@ -1148,11 +1148,11 @@ else:
     <div><span class="e">🔤</span><b>Проверка орфографии</b>Клавиатура телефона мгновенно проверяет набранное вами слово по множеству словаря.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Первый элемент, добавленный в стеке первым.","a":false,"e":"Стек LIFO: последний добавленный первым полученным. Первый добавленный первый полученный очередь (FIFO)."},
-   {"s":"<code>set(\"kitob kitob daftar\".split())</code> da 2 ta element bor.","a":true,"e":"Takrorlangan «kitob» bir marta qoladi: {kitob, daftar}."},
-   {"s":"<code>deque.popleft()</code> ham, <code>list.pop(0)</code> ham O(1).","a":false,"e":"list.pop(0) barcha elementlarni suradi — O(n)."},
-   {"s":"Для проверки равновесия ячеек используется очередь.","a":false,"e":"Последнее открытое скобку нужно закрыть первым - это LIFO, или стек."},
-   {"s":"<code>A &amp; B</code> элементы, присутствующие в обоих наборах.","a":true,"e":"Это пересечение ."}]
+  [{"s":"В стеке элемент, добавленный самым первым, извлекается первым.","a":false,"e":"Стек — LIFO: последний добавленный берётся первым. А где первый добавленный берётся первым — это очередь (FIFO)."},
+   {"s":"В <code>set(\"kitob kitob daftar\".split())</code> — 2 элемента.","a":true,"e":"Повторяющееся «kitob» остаётся один раз: {kitob, daftar}."},
+   {"s":"И <code>deque.popleft()</code>, и <code>list.pop(0)</code> — O(1).","a":false,"e":"list.pop(0) сдвигает все элементы — O(n)."},
+   {"s":"Для проверки баланса скобок используют очередь.","a":false,"e":"Последняя открытая скобка должна закрыться первой — это LIFO, то есть стек."},
+   {"s":"<code>A &amp; B</code> — элементы, имеющиеся в обоих множествах.","a":true,"e":"Это пересечение (intersection)."}]
   </script></div>
 </section>
 
@@ -1233,16 +1233,16 @@ print("Qoldi:", len(q))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 5"><script type="application/json">
-  [{"q":"На каком принципе работает стек?","o":["LIFO","FIFO","Tasodifiy tartib","Alifbo tartibi"],"a":0,"e":"Last In, First Out Последний входящий - первый выходящий."},
-   {"q":"Затем мы нажимаем 1, 2, 3 на пустой столбик, а затем два раза поп.","o":["1","2","3","Stek bo‘sh"],"a":0,"e":"поп → 3, поп → 2, остаётся 1 на пике."},
-   {"q":"А, В, С в очередь и ещё один человек.","o":["B","A","C","Navbat bo‘sh"],"a":0,"e":"ФИФО: Вот А, теперь Б."},
-   {"q":"Какая структура рекомендуется для эффективной очереди в Python?","o":["collections.deque","list (pop(0) bilan)","set","tuple"],"a":0,"e":"deque ikkala uchida ham O(1) amal bajaradi."},
-   {"q":"На какой структуре основывается Отмена (undo) в текстовом редакторе?","o":["Stek","Navbat","Множество","Lug‘at"],"a":0,"e":"Последнее действие отменяется первым LIFO."},
-   {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"Редкие слова: и, я, ты, он 4."},
-   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Разделение - это элементы, которые есть в первом и отсутствуют во втором."},
-   {"q":"Как создается пустая коллекция?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} — bo‘sh lug‘at (dict)."},
-   {"q":"Какой знак в скобках будет ошибочным для строки (a[b) c]?","o":["первый ) стоит на вершине [","«]» da","в конце стек не пустой","xato yo‘q"],"a":0,"e":") имеет [] на вершине, когда не соответствует паре."},
-   {"q":"Почему падежи хранятся в наборе, а не в списке?","o":["«in» tekshiruvi to‘plamda o‘rtacha O(1), ro‘yxatda O(n)","Набор занимает меньше памяти","Сборник сортирует слова по алфавиту","Не удалось сохранить слово в списке"],"a":0,"e":"Для каждого токена задается вопрос stop-word?, который набор быстро выполняет с помощью хеширования."}]
+  [{"q":"По какому принципу работает стек?","o":["LIFO","FIFO","Случайный порядок","Алфавитный порядок"],"a":0,"e":"Last In, First Out — последним пришёл, первым вышел."},
+   {"q":"В пустой стек сделали push 1, 2, 3, затем два раза pop. Что осталось на вершине?","o":["1","2","3","Стек пуст"],"a":0,"e":"pop → 3, pop → 2, на вершине остаётся 1."},
+   {"q":"В пустую очередь добавили A, B, C, затем один dequeue. Кто в начале очереди?","o":["B","A","C","Очередь пуста"],"a":0,"e":"FIFO: A вышел, теперь впереди B."},
+   {"q":"Какую структуру рекомендуют для эффективной очереди в Python?","o":["collections.deque","list (с pop(0))","set","tuple"],"a":0,"e":"deque выполняет операции O(1) с обоих концов."},
+   {"q":"На какой структуре основана «Отмена» (undo) в текстовом редакторе?","o":["Stek","Navbat","Множество","Словарь"],"a":0,"e":"Последнее действие отменяется первым — LIFO."},
+   {"q":"<code>len(set(\"va men va sen va u\".split()))</code> = ?","o":["4","6","3","7"],"a":0,"e":"Уникальные слова: va, men, sen, u — всего 4."},
+   {"q":"<code>{\"a\",\"b\",\"c\"} - {\"b\",\"d\"}</code> natijasi?","o":["{\"a\", \"c\"}","{\"d\"}","{\"a\", \"c\", \"d\"}","{\"b\"}"],"a":0,"e":"Разность: элементы, которые есть в первом и отсутствуют во втором."},
+   {"q":"Как создать пустое множество?","o":["<code>set()</code>","<code>{}</code>","<code>[]</code>","<code>()</code>"],"a":0,"e":"{} — это пустой словарь (dict)."},
+   {"q":"На каком символе строки «(a[b)c]» судья скобок найдёт ошибку?","o":["на первой «)» — на вершине стоит «[»","«]» da","в конце — стек не пуст","ошибки нет"],"a":0,"e":"Когда приходит «)», на вершине стоит «[» — пара не подходит."},
+   {"q":"Почему стоп-слова хранят не в списке, а в множестве?","o":["Проверка «in» в множестве в среднем O(1), в списке — O(n)","Множество занимает меньше памяти","Множество сортирует слова по алфавиту","В списке нельзя хранить слова"],"a":0,"e":"Для каждого токена спрашивают «это стоп-слово?» — множество отвечает быстро благодаря хешу."}]
   </script></div>
 </section>
 
@@ -1271,18 +1271,18 @@ print("Qoldi:", len(q))
     <li>В отчёте обоснуйте выбор структуры и приведите алгоритм в виде блок-схемы или псевдокода.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Matndagi (), [], {} va «» qavslar muvozanatini tekshiring; xato bo‘lsa, xato belgisining o‘rnini (indeksini) chiqaring.",
-   "Переведите каждое слово в предложении по отдельности обратно, сохраняя порядок слов (с помощью текста): men kitap → nem botik.",
-   "Выделите палиндромы из списка выражений (без учета пробелов и заглавных и нижних букв).",
-   "Текстовый редактор: напишите программу, которая поддерживает команды write, delete (последний k-символ), undo и redo.",
-   "Navbat yordamida «issiq kartoshka» o‘yinini modellashtiring: n ta o‘yinchi, har k-chi o‘yindan chiqadi; g‘olibni toping.",
-   "Найдите слова, имеющие общее с двумя текстами, встречающиеся только в первом и только во втором, а также коэффициент Жаккарда.",
-   "Составьте набор стоп-слов (не менее 20), и выделите из текста кандидатов ключевых слов по частоте.",
-   "Создайте \"вибрационное окно\" с deque: выделите все три последовательных словосочетания (триграммы) в тексте.",
-   "Моделируйте историю браузера с помощью двух стеков: команды \"открыть\", \"назад\" и \"вперед\".",
-   "Сделайте очередь из двух стеков и в 10 действиях докажите, что это FIFO.",
-   "Найдите слова, которые встречаются только один раз в тексте (апакс легомена) с помощью наборов.",
-   "Выберите членов двух групп студентов (списки имен): тех, кто участвует в обоих кружках, и тех, кто участвует только в одном."]
+  ["Проверьте баланс скобок (), [], {} и «» в тексте; при ошибке выведите позицию (индекс) ошибочного символа.",
+   "Переверните каждое слово предложения по отдельности, сохранив порядок слов (с помощью стека): «men kitob» → «nem botik».",
+   "Отберите палиндромы из заданного списка фраз (без учёта пробелов и регистра).",
+   "Текстовый редактор: напишите программу с командами «писать», «удалить» (последние k символов), undo и redo.",
+   "С помощью очереди смоделируйте игру «горячая картошка»: n игроков, каждый k-й выбывает; найдите победителя.",
+   "Найдите общие слова двух текстов, слова только из первого и только из второго, а также коэффициент Жаккара.",
+   "Составьте множество стоп-слов (не менее 20) и выведите из текста кандидатов в ключевые слова по частоте.",
+   "Постройте на deque «скользящее окно»: выведите все сочетания из 3 идущих подряд слов (триграммы) текста.",
+   "Смоделируйте историю браузера двумя стеками: команды «открыть», «назад», «вперёд».",
+   "Постройте очередь из двух стеков и на 10 операциях докажите, что она FIFO.",
+   "С помощью множеств найдите слова текста, встречающиеся только один раз (hapax legomena).",
+   "По спискам имён участников двух студенческих групп выведите тех, кто ходит в оба кружка, и тех, кто только в один."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1626,7 +1626,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Birlashtirish (merge)","d":"Ikki tartiblangan ro‘yxatdan bitta tartiblangan ro‘yxat yasash: har qadamda ikki «bosh» elementdan kichigi olinadi. O(n + m)."},
-   {"t":"Сортировка по слиянию","d":"«Bo‘l va hukmronlik qil»: ro‘yxatni ikkiga bo‘lish, har bir yarmini rekursiv tartiblash, keyin birlashtirish. Har doim O(n log n), qo‘shimcha O(n) xotira."},
-   {"t":"Быстрая сортировка","d":"Tayanch (pivot) element tanlanadi; kichiklar chapga, kattalar o‘ngga o‘tkaziladi (partition), so‘ng har bir qism rekursiv tartiblanadi. O‘rtacha O(n log n), eng yomoni O(n²)."},
-   {"t":"Базовый элемент (пивота)","d":"Quick sort’da ro‘yxatni ikkiga ajratuvchi element. Yomon tanlansa (masalan, tartiblangan ro‘yxatda oxirgi element), algoritm O(n²) ga tushadi."},
-   {"t":"Устойчивый сортировщик","d":"Teng kalitli elementlarning o‘zaro tartibi saqlanadi. Merge sort va Python’ning sorted() — barqaror; klassik quick sort — yo‘q."},
-   {"t":"Ключ настройки","d":"Har bir element uchun hisoblanadigan va taqqoslashda ishlatiladigan qiymat: <code>sorted(sozlar, key=len)</code>."},
-   {"t":"Timsort","d":"Python’ning sorted() va list.sort() algoritmi (Tim Peters, 2002): merge sort va insertion sort gibridi, real ma’lumotlardagi tartiblangan bo‘laklardan foydalanadi."},
-   {"t":"Внешний сортировщик","d":"Разделяем данные, которые не вмещают оперативную память, и затем объединяем их в к-точку."}
+   {"t":"Слияние (merge)","d":"Из двух отсортированных списков получается один: на каждом шаге берётся меньший из двух «головных» элементов. O(n + m)."},
+   {"t":"Сортировка слиянием (merge sort)","d":"«Разделяй и властвуй»: разделить список пополам, рекурсивно отсортировать половины, затем слить. Всегда O(n log n), доп. память O(n)."},
+   {"t":"Быстрая сортировка (quick sort)","d":"Выбирается опорный (pivot); меньшие — влево, большие — вправо (partition), затем части сортируются рекурсивно. В среднем O(n log n), в худшем O(n²)."},
+   {"t":"Опорный элемент (pivot)","d":"Элемент, разделяющий список в quick sort. При плохом выборе (например, последний в отсортированном списке) алгоритм падает до O(n²)."},
+   {"t":"Устойчивая сортировка (stable sort)","d":"Взаимный порядок элементов с равными ключами сохраняется. Merge sort и sorted() в Python устойчивы, классический quick sort — нет."},
+   {"t":"Ключ сортировки (key)","d":"Значение, вычисляемое для каждого элемента и используемое при сравнении: <code>sorted(sozlar, key=len)</code>."},
+   {"t":"Timsort","d":"Алгоритм sorted() и list.sort() в Python (Тим Петерс, 2002): гибрид merge sort и insertion sort, использующий упорядоченные участки реальных данных."},
+   {"t":"Внешняя сортировка (external sort)","d":"Сортировка данных, не помещающихся в оперативную память, по частям и k-путевое слияние частей."}
   ]
   </script></div>
 </section>
@@ -714,10 +714,10 @@ code{color:var(--accent)}
   R ← MergeSort(A[o‘rta..])                       QuickSort(A, p + 1, hi)
   <span class="tk">QAYTAR</span> Merge(L, R)</pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Merge sort tartiblangan ro‘yxatda ham O(n log n) ishlaydi.","a":true,"e":"Она всегда делится и объединяется, независимо от того, в каком порядке они расположены."},
-   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"Tayanch element har safar eng kichik yoki eng katta bo‘lsa (masalan, tartiblangan ro‘yxat + oxirgi element), O(n²)."},
-   {"s":"Python’ning sorted() funksiyasi barqaror.","a":true,"e":"Сорт стабилен , поэтому может быть многоступенчатым."},
-   {"s":"1 000 000 so‘zni O(n²) algoritm bilan tartiblash taxminan 10¹² taqqoslash talab qiladi.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
+  [{"s":"Merge sort работает за O(n log n) даже на отсортированном списке.","a":true,"e":"Он всегда делит пополам и сливает независимо от порядка данных."},
+   {"s":"Quick sort hech qachon O(n²) ga tushmaydi.","a":false,"e":"Если опорный каждый раз наименьший или наибольший (например, отсортированный список + последний элемент), будет O(n²)."},
+   {"s":"Функция sorted() в Python устойчива.","a":true,"e":"Timsort устойчив — поэтому возможна многоуровневая сортировка."},
+   {"s":"Сортировка 1 000 000 слов алгоритмом O(n²) требует около 10¹² сравнений.","a":true,"e":"n² = 10¹²; n log₂n esa ≈ 2·10⁷ — 50 000 marta kam."}]
   </script></div>
 </section>
 
@@ -857,7 +857,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
   (function(){
     var w=document.getElementById('a16-race'); if(!w) return;
     var BOG=['ki','tob','mak','tab','da','lar','qa','lam','ta','la','ba','o‘','qi','tuv','chi','bo','g‘ir','sh','on','ish','ma','ro','yo‘l','dars','til','an','dor','ko‘','zi','sa','vat'];
-    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK (последний пив)'};
+    var NAMES={ins:'INSERTION O(n²)',mer:'MERGE O(n log n)',qui:'QUICK (последний pivot)'};
     var data=[], words=[], lanes={}, timer=null;
     function rnd(n){ return Math.floor(Math.random()*n); }
     function makeData(){
@@ -886,7 +886,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
         arr.forEach(function(v,i){ var b=document.createElement('i'); b.style.height=(v/data.length*100)+'%'; b.title=words[i]; bars.appendChild(b); els.push(b); });
         box.appendChild(d); lanes[alg]={d:d,arr:arr,els:els,ops:ops(data,alg),k:0,cmp:0,wr:0,done:false};
       });
-      w.querySelector('.a16-res').textContent='Количество действий для каждого алгоритма: '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
+      w.querySelector('.a16-res').textContent='Число операций для каждого алгоритма: '+['ins','mer','qui'].map(function(a){ return NAMES[a].split(' ')[0]+' — '+lanes[a].ops.length; }).join(', ');
     }
     function paint(L,hl){ L.els.forEach(function(e,i){ e.style.height=(L.arr[i]/data.length*100)+'%'; e.className=L.done?'d':(hl&&hl.indexOf(i)>=0?'t':''); e.title=String(L.arr[i]); }); L.d.querySelector('.c').textContent='CMP '+L.cmp; L.d.querySelector('.x').textContent='WRITE '+L.wr; }
     var place=0;
@@ -894,7 +894,7 @@ print(sozlar, "| taqqoslashlar:", taqqos)
       var per=Math.max(1,Math.round(data.length/16)), alive=false;
       ['ins','mer','qui'].forEach(function(a){ var L=lanes[a]; if(L.done) return; var hl=[];
         for(var s=0;s<per&&L.k<L.ops.length;s++){ var o=L.ops[L.k++]; if(o[0]==='c'){ L.cmp++; hl=[o[1],o[2]]; } else if(o[0]==='w'){ L.arr[o[1]]=o[2]; L.wr++; hl=[o[1]]; } else { var t=L.arr[o[1]]; L.arr[o[1]]=L.arr[o[2]]; L.arr[o[2]]=t; L.wr++; hl=[o[1],o[2]]; } }
-        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 1-o‘rin','🥈 2-o‘rin','🥉 3-o‘rin'][place]; }
+        if(L.k>=L.ops.length){ L.done=true; place++; L.d.querySelector('.r').textContent=['','🥇 1-е место','🥈 2-е место','🥉 3-е место'][place]; }
         else alive=true; paint(L,hl); });
       if(!alive) stop();
     }
@@ -910,9 +910,9 @@ print(sozlar, "| taqqoslashlar:", taqqos)
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"В сортированном списке quick sort","task":"<p>На 8 уже упорядоченных слов был применен Lomuto quick sort (основа для последнего элемента).</p>","predict":{"q":"Сколько сопоставлений?","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Har safar tayanch eng katta element bo‘ladi — bo‘lish 1 ta elementni «ajratadi», xolos. Bu n(n−1)/2 — O(n²).","more":"Решение: выбор случайного или медианы ух."},
-   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"Natija qaysi?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Ошибка"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() barqaror: teng kalitli (1 va 1) elementlar asl tartibini saqlaydi."},
-   {"t":"Merge xotirasi","task":"<p>Список из 1 000 000 слов сортируется с помощью merge sort.</p>","predict":{"q":"Сколько дополнительной памяти, приблизительно?","o":["yana ~1 000 000 element","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"Birlashtirishda natija uchun yangi ro‘yxat yaratiladi. Quick sort esa joyida ishlaydi — faqat rekursiya steki O(log n)."}]
+  [{"t":"Quick sort на отсортированном списке","task":"<p>К 8 уже отсортированным словам применили quick sort Ломуто (опорный — последний).</p>","predict":{"q":"Сколько будет сравнений?","o":["28","8","24","12"],"a":0},"result":"<code>7 + 6 + 5 + 4 + 3 + 2 + 1 = 28</code>","why":"Каждый раз опорный наибольший — разбиение «отделяет» всего 1 элемент. Это n(n−1)/2 — O(n²).","more":"Решение: случайный опорный или «медиана трёх»."},
+   {"t":"Barqarorlik","task":"<pre class=\"code\">juftlar = [(\"bola\", 2), (\"anor\", 1), (\"ota\", 2), (\"uy\", 1)]\nprint(sorted(juftlar, key=lambda x: x[1]))</pre>","predict":{"q":"Каков результат?","o":["[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]","[('uy', 1), ('anor', 1), ('ota', 2), ('bola', 2)]","[('anor', 1), ('bola', 2), ('ota', 2), ('uy', 1)]","Ошибка"],"a":0},"result":"<code>[('anor', 1), ('uy', 1), ('bola', 2), ('ota', 2)]</code>","why":"sorted() устойчива: элементы с равными ключами (1 и 1) сохраняют исходный порядок."},
+   {"t":"Merge xotirasi","task":"<p>Список из 1 000 000 слов сортируют merge sort.</p>","predict":{"q":"Сколько примерно дополнительной памяти?","o":["ещё ~1 000 000 элементов","log₂n ≈ 20 element","0","n² element"],"a":0},"result":"O(n)","why":"При слиянии создаётся новый список для результата. А quick sort работает на месте — только стек рекурсии O(log n)."}]
   </script></div>
 </section>
 
@@ -1283,11 +1283,11 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Временная сложность в худшем случае слияния:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Bo‘lish chuqurligi log n, har sathda O(n)."},
-   {"q":"Qaysi holatda Lomuto quick sort (oxirgi element tayanch) O(n²) ga tushadi?","o":["Если список уже упорядочен","Если список случайный","Если в списке 2 элемента","Hech qachon"],"a":0,"e":"Каждый раз, когда столбик становится самым большим , это неравномерно."},
-   {"q":"<code>sorted(sozlar, key=lambda s: (-len(s), s))</code> qanday tartiblaydi?","o":["Уменьшение длины, алфавит при равенстве","Увеличение длины, равное обратному алфавиту","Faqat alifbo","Teskari alifbo"],"a":0,"e":"Первый элемент кортежа - длина."},
-   {"q":"Какая из букв узбекского алфавита приходит первой?","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"Z следует за O, G, Sh, Ch."},
-   {"q":"Правильный способ сортировки 50 ГБ файла слов , не вмещающего много места:","o":["Раздельный подбор, к-полное объединение","С помощью Insertion sort","Бинарный поиск файла","Pufakchali tartiblash"],"a":0,"e":"Идея внешнего сортировки merge."}]
+  [{"q":"Временная сложность merge sort в худшем случае:","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0,"e":"Глубина деления log n, на каждом уровне O(n)."},
+   {"q":"В каком случае quick sort Ломуто (опорный — последний) падает до O(n²)?","o":["Когда список уже отсортирован","Когда список случайный","Когда в списке 2 элемента","Никогда"],"a":0,"e":"Опорный каждый раз наибольший — разбиение несбалансированно."},
+   {"q":"Как сортирует <code>sorted(sozlar, key=lambda s: (-len(s), s))</code>?","o":["По убыванию длины, при равенстве — по алфавиту","По возрастанию длины, при равенстве — против алфавита","Только по алфавиту","Обратный алфавит"],"a":0,"e":"Первый элемент кортежа — −длина."},
+   {"q":"Что идёт первым в порядке узбекского алфавита?","o":["zira","o‘rik","shakar","choy"],"a":0,"e":"После Z идут O‘, G‘, Sh, Ch."},
+   {"q":"Правильный способ отсортировать файл слов в 50 ГБ, не помещающийся в память:","o":["Отсортировать по частям и слить k-путевым слиянием","Напрямую сортировкой вставками","Бинарный поиск по файлу","Пузырьковая сортировка"],"a":0,"e":"Внешняя сортировка — идея слияния."}]
   </script></div>
 </section>
 
@@ -1309,18 +1309,18 @@ for h in sorted(guruhlar, key=lambda x: ORIN.get(x, 100)):
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Сравнение алгоритмов сортировки данных: пузырьковая, выбором, вставками и быстрая сортировка»</b> (6 часов). На наборе данных своего варианта сравните не менее 4 алгоритмов (пузырьковая, выбором, вставками, быстрая; дополнительно — merge sort): таблица числа сравнений и времени, график и вывод.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["10 000 ta tasodifiy o‘zbekcha so‘z (bo‘g‘inlardan) — alifbo bo‘yicha; n = 500, 1000, 2000, 4000 uchun vaqtlar jadvali.",
-   "Gazeta matnidan olingan so‘zlar — chastota kamayishi bo‘yicha; barqaror va barqaror bo‘lmagan algoritmlar natijasini solishtiring.",
-   "5000 слов, которые уже были отредактированы Какой алгоритм самый быстрый, какой самый медленный и почему?",
-   "Сравните три различных метода выбора базы для быстрого сортировки 5000 слов в обратном порядке.",
-   "Список студентов (фамилия, имя, баллы) по фамилии в зависимости от того, меньше ли баллов, а больше.",
-   "Наиболее часто используемые слова (только 20 различных слов, 10 000 раз) Сравните двух- и трехстрочный шрифт.",
-   "O‘zbek alifbosi (o‘, g‘, sh, ch) bo‘yicha 3000 so‘z — oddiy sorted() va kalitli tartiblash farqlarini jadvalda ko‘rsating.",
-   "Напишите merge по длине слов (если они одинаковы в алфавите), чтобы получить ключевую функцию.",
-   "Ориентируйте предложения в тексте книги по длине предложения (число слов) и выберите 10 самых длинных предложений.",
-   "Объедините словари из двух различных корпусов и найдите общие слова (идея слияния).",
-   "Tashqi tartiblash: 100 000 so‘zli faylni 1000 so‘zli bo‘laklarga bo‘lib tartiblab, heapq.merge bilan birlashtiring.",
-   "Количество инверсий: измерьте, насколько сильно отличаются результаты двух студентов при сортировке одного и того же списка слов."]
+  ["10 000 случайных узбекских слов (из слогов) — по алфавиту; таблица времён для n = 500, 1000, 2000, 4000.",
+   "Слова из газетного текста — по убыванию частоты; сравните результаты устойчивых и неустойчивых алгоритмов.",
+   "5000 уже отсортированных слов — какой алгоритм самый быстрый, какой самый медленный и почему?",
+   "5000 слов в обратном порядке — сравните три способа выбора опорного для quick sort.",
+   "Список студентов (фамилия, имя, балл) — сначала по убыванию балла, при равенстве — по фамилии.",
+   "Много повторов (всего 20 разных слов, 10 000 раз) — сравните двух- и трёхпутевой quick sort.",
+   "3000 слов по узбекскому алфавиту (o‘, g‘, sh, ch) — покажите в таблице различия обычной sorted() и сортировки с ключом.",
+   "По длине слов (при равенстве — по алфавиту) — напишите merge sort, принимающий функцию-ключ.",
+   "Предложения из текста книги — отсортируйте по длине (числу слов) и выведите 10 самых длинных.",
+   "Объедините отсортированные словари двух корпусов и найдите общие слова (идея слияния).",
+   "Внешняя сортировка: разбейте файл из 100 000 слов на части по 1000, отсортируйте и слейте через heapq.merge.",
+   "Число инверсий: измерьте, насколько различаются результаты сортировки одного списка слов у двух студентов."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1663,7 +1663,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

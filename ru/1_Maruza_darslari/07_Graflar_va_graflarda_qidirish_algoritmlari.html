@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Graf (graph)","d":"Uchlar to‘plami va ularni juft-juft bog‘lovchi qirralar to‘plami: <b>G = (V, E)</b>. Masalan, shaharlar va ular orasidagi yo‘llar."},
-   {"t":"Три (вертекс, узел)","d":"точка графика: город, человек, остановка, слово."},
-   {"t":"Qirra (edge)","d":"Линия, соединяющая два конца: дорогу, дружбу, связь смысла."},
-   {"t":"Диграф направленный","d":"Крайности имеют направление (стрелка): есть A → B, но может и не быть B → A. Например, подписка в Instagram."},
-   {"t":"Взвешенный график (weighted)","d":"Каждый край имеет значение: расстояние, время, цена."},
-   {"t":"Три уровня (degree)","d":"Число границ, прилегающих к треугольнику. В направленном графе входящие и исходящие степени рассчитываются отдельно."},
-   {"t":"Yo‘l (path)","d":"Длина число краев, проходящих от одной трети к другой по всем краям."},
-   {"t":"Список смежности","d":"Har bir uch uchun uning qo‘shnilari ro‘yxati. Python’da: <code>{\"A\": [\"B\", \"C\"], ...}</code>."},
-   {"t":"BFS (поиск по ширине)","d":"Breadth-First Search: сначала ближайшие соседи, затем их соседи... <b>Очередь</b> Использует \"queue\" (код)."},
-   {"t":"DFS (поиск по ширине)","d":"Depth-First Search: погружение как можно глубже в одну сторону, а затем возвращение назад. <b>Стек</b> Или использует рекурсию."}
+   {"t":"Graf (graph)","d":"Множество вершин и множество рёбер, соединяющих их попарно: <b>G = (V, E)</b>. Например, города и дороги между ними."},
+   {"t":"Вершина (vertex, node)","d":"«Точка» графа: город, человек, остановка, слово. По-русски — вершина."},
+   {"t":"Qirra (edge)","d":"Линия, соединяющая две вершины: дорога, дружба, смысловая связь. По-русски — ребро."},
+   {"t":"Ориентированный граф (орграф)","d":"У рёбер есть направление (стрелка): A → B есть, а B → A может не быть. Например, подписка в Instagram."},
+   {"t":"Взвешенный граф (weighted)","d":"К каждому ребру приписано число (вес): расстояние, время, цена."},
+   {"t":"Степень вершины (degree)","d":"Число рёбер, инцидентных вершине. В орграфе входящая и исходящая степени считаются отдельно."},
+   {"t":"Путь (path)","d":"Последовательность вершин, ведущая по рёбрам от одной вершины к другой. Длина — число рёбер в ней."},
+   {"t":"Список смежности","d":"Для каждой вершины — список её соседей. В Python: <code>{\"A\": [\"B\", \"C\"], ...}</code>."},
+   {"t":"BFS (поиск в ширину)","d":"Breadth-First Search: сначала ближайшие соседи, потом их соседи… Использует <b>очередь</b> (queue)."},
+   {"t":"DFS (поиск в глубину)","d":"Depth-First Search: идём по одному пути как можно глубже, в тупике возвращаемся. Использует <b>стек</b> или рекурсию."}
   ]
   </script></div>
 </section>
@@ -749,10 +749,10 @@ print("Qirralar soni:", qirralar)
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 7.1"><script type="application/json">
-  [{"s":"Каждая точка в графе должна быть связана со всеми остальными точками.","a":false,"e":"Нет. Крайности произвольны: граф, не имеющий даже одного края, тоже является графиком."},
-   {"s":"Подписчики Instagram моделируются с помощью направленного графа.","a":true,"e":"Если вы подписываетесь на кого-то, он не обязательно подписывается на вас."},
-   {"s":"Можно иметь 5 деревьев с тремя и четырьмя углами.","a":true,"e":"n uchli daraxtda n − 1 qirra: 5 − 1 = 4."},
-   {"s":"Существует недиректированный график с степенью 3, 3, 2, 1.","a":false,"e":"Сумма 9 нечетная. по леме сумма должна быть 2м, то есть двойной."}]
+  [{"s":"В графе каждая вершина обязательно связана со всеми остальными.","a":false,"e":"Нет. Рёбра необязательны: граф даже без единого ребра — тоже граф."},
+   {"s":"Подписки в Instagram моделируются ориентированным графом.","a":true,"e":"Если вы подписаны на кого-то, он не обязан подписываться на вас — у ребра есть направление."},
+   {"s":"Дерево из 5 вершин и 4 рёбер возможно.","a":true,"e":"n uchli daraxtda n − 1 qirra: 5 − 1 = 4."},
+   {"s":"Существует неориентированный граф со степенями 3, 3, 2, 1.","a":false,"e":"Сумма 9 — нечётная. По лемме сумма равна 2m, то есть должна быть чётной."}]
   </script></div>
 </section>
 
@@ -862,8 +862,8 @@ M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</
       w.querySelector('.m07-mat').innerHTML=h+'</table>';
       var s='graf = {\n'; N.forEach(function(n,i){var q=[];for(var j=0;j<N.length;j++) if(has(i,j)) q.push('"'+N[j]+'"'); s+='    "'+n+'": ['+q.join(', ')+'],\n';}); s+='}';
       w.querySelector('.m07-list').textContent=s;
-      w.querySelector('.m07-info').innerHTML= dir ? ('Qirralar (yoylar): <b>'+m+'</b> · chiquvchi darajalar yig‘indisi = '+sd+' = m ✔ · matritsa '+(sim?'simmetrik':'<span style="color:#FF77A8">simmetrik emas</span>'))
-        : ('Qirralar: <b>'+m+'</b> · darajalar yig‘indisi = '+sd+' = 2·'+m+' ✔ · matritsa simmetrik');
+      w.querySelector('.m07-info').innerHTML= dir ? ('Рёбра (дуги): <b>'+m+'</b> · сумма исходящих степеней = '+sd+' = m ✔ · matritsa '+(sim?'simmetrik':'<span style="color:#FF77A8">не симметрична</span>'))
+        : ('Рёбра: <b>'+m+'</b> · сумма степеней = '+sd+' = 2·'+m+' ✔ · матрица симметрична');
     }
     w.querySelector('.m07-dir').addEventListener('change',function(){dir=this.checked; var old=E; E={}; Object.keys(old).forEach(function(k){var p=old[k]; E[key(p[0],p[1])]=[p[0],p[1]]; }); draw();});
     w.querySelector('.m07-clr').addEventListener('click',function(){E={};sel=-1;draw();});
@@ -889,7 +889,7 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
   <div class="callout note"><span class="ct">Что делает setdefault?</span><p><code>graf.setdefault(a, [])</code> — если ключа <code>a</code> нет в словаре, создаёт его с пустым списком и возвращает этот список; если ключ есть, возвращает существующий список. Ту же работу выполняет и <code>collections.defaultdict(list)</code>.</p></div>
 
   <div class="w-match" data-title="Ситуация и наиболее подходящий способ представления"><script type="application/json">
-  [["Словарь синонимов на 100 тыс. слов (на каждое слово 35 синонима)","Список смежности"],["Таблица расстояний между 8 городами (все соединены)","Qo‘shnilik matritsasi"],["Строки word1,word2 в файле CSV","Список рёбер"],["\"Связаны ли эти две тройки?\" - миллион раз в секунду.","Qo‘shnilik matritsasi"],["Быстрый обход всех соседей треугольника","Список смежности"]]
+  [["Словарь синонимов на 100 тыс. слов (у каждого 3–5 синонимов)","Список смежности"],["Таблица расстояний между 8 городами (все связаны)","Матрица смежности"],["Строки «слово1,слово2» в CSV-файле","Список рёбер"],["Запрос «связаны ли эти две вершины?» миллион раз в секунду","Матрица смежности"],["Быстро обходить всех соседей вершины","Список смежности"]]
   </script></div>
 </section>
 
@@ -944,7 +944,7 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
   <script>
   (function(){
     var w=document.getElementById('m07-q'); if(!w) return;
-    var V=[['Andijon',610,120],['Namangan',520,60],['Farg‘ona',560,200],['Qo‘qon',450,150],['Toshkent',360,55],['Guliston',305,140],['Jizzax',240,185],['Samarqand',175,230],['Navoiy',105,180],['Buxoro',55,260],['Qarshi',170,320],['Termiz',290,345]];
+    var V=[['Andijon',610,120],['Namangan',520,60],['Фергана',560,200],['Коканд',450,150],['Toshkent',360,55],['Guliston',305,140],['Jizzax',240,185],['Самарканд',175,230],['Navoiy',105,180],['Buxoro',55,260],['Qarshi',170,320],['Termiz',290,345]];
     var Ed=[[0,1],[0,2],[1,3],[2,3],[3,4],[1,4],[4,5],[5,6],[6,7],[7,8],[8,9],[7,10],[9,10],[10,11]];
     var adj=V.map(function(){return [];}); Ed.forEach(function(e){adj[e[0]].push(e[1]);adj[e[1]].push(e[0]);});
     var ns='http://www.w3.org/2000/svg', steps=[], si=0, mode='', timer=null;
@@ -953,18 +953,18 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
     V.forEach(function(v,i){ss.add(new Option(v[0],i)); ts.add(new Option(v[0],i));}); ts.value=9;
     function nm(i){return V[i][0];}
     function bfs(s){var st=[],vis={},dist={},par={},q=[s],ord=[];vis[s]=1;dist[s]=0;
-      st.push({cur:-1,fr:q.slice(),ord:[],dist:Object.assign({},dist),par:{},msg:'Boshlang‘ich uch '+nm(s)+' в очередь и обозначены.'});
+      st.push({cur:-1,fr:q.slice(),ord:[],dist:Object.assign({},dist),par:{},msg:'Начальная вершина '+nm(s)+' поставлена в очередь и помечена.'});
       while(q.length){var u=q.shift();ord.push(u);var add=[];
         adj[u].forEach(function(v){if(!vis[v]){vis[v]=1;dist[v]=dist[u]+1;par[v]=u;q.push(v);add.push(nm(v));}});
-        st.push({cur:u,fr:q.slice(),ord:ord.slice(),dist:Object.assign({},dist),par:Object.assign({},par),msg:'Navbat boshidan '+nm(u)+' olindi (masofa '+dist[u]+'). '+(add.length?'Новые соседи на конец очереди: '+add.join(', '):'Новых соседей нет.')});}
+        st.push({cur:u,fr:q.slice(),ord:ord.slice(),dist:Object.assign({},dist),par:Object.assign({},par),msg:'Из начала очереди: '+nm(u)+' взята (расстояние '+dist[u]+'). '+(add.length?'Новые соседи — в конец очереди: '+add.join(', '):'Новых соседей нет.')});}
       return st;}
     function dfs(s){var st=[],vis={},par={},stack=[s],ord=[];
-      st.push({cur:-1,fr:stack.slice(),ord:[],dist:{},par:{},msg:'Boshlang‘ich uch '+nm(s)+' stekka qo‘yildi.'});
+      st.push({cur:-1,fr:stack.slice(),ord:[],dist:{},par:{},msg:'Начальная вершина '+nm(s)+' помещена в стек.'});
       while(stack.length){var u=stack.pop();
-        if(vis[u]){st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'Stek tepasidan '+nm(u)+' "Убрано" - оно уже было показано, и мы его бросаем.'});continue;}
+        if(vis[u]){st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'С вершины стека: '+nm(u)+' — снята: уже просмотрена, отбрасываем.'});continue;}
         vis[u]=1;ord.push(u);var add=[];
         for(var k=adj[u].length-1;k>=0;k--){var v=adj[u][k];if(!vis[v]){stack.push(v);if(par[v]===undefined)par[v]=u;add.unshift(nm(v));}}
-        st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'Stek tepasidan '+nm(u)+' полученные и обработанные. '+(add.length?'Невидимые соседи стеклы: '+add.join(', '):'Нет невидимых соседей Мы возвращаемся назад.')});}
+        st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'С вершины стека: '+nm(u)+' — взята и обработана. '+(add.length?'Непросмотренные соседи — в стек: '+add.join(', '):'Непросмотренных соседей нет — возвращаемся назад.')});}
       return st;}
     function treeEdges(S){var t={}; if(mode==='BFS'){Object.keys(S.par).forEach(function(v){t[Math.min(v,S.par[v])+'-'+Math.max(v,S.par[v])]=1;});}
       else { /* DFS daraxti */
@@ -981,11 +981,11 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
         var t=mk('text',{x:v[1],y:v[2]+28,'text-anchor':'middle',fill:'#FFF1E8','font-size':12,'font-family':'IBM Plex Mono, monospace'});t.textContent=v[0];gv.appendChild(t);
         if(mode==='BFS'&&S.dist[i]!==undefined){var d=mk('text',{x:v[1],y:v[2]+5,'text-anchor':'middle',fill:'#000','font-size':12,'font-weight':700,'font-family':'IBM Plex Mono, monospace'});d.textContent=S.dist[i];gv.appendChild(d);}
       });
-      w.querySelector('.m07-lab').textContent=mode==='DFS'?'СТЭК (правый край верхний)':'NAVBAT (левый край голова)';
+      w.querySelector('.m07-lab').textContent=mode==='DFS'?'СТЕК (правый конец — вершина)':'ОЧЕРЕДЬ (левый конец — начало)';
       w.querySelector('.m07-fr').innerHTML=S.fr.map(function(i){return '<span>'+nm(i)+'</span>';}).join('');
       w.querySelector('.m07-or').innerHTML=S.ord.map(function(i,k){return '<span>'+(k+1)+'. '+nm(i)+'</span>';}).join('');
       var msg=S.msg||'Выберите алгоритм: 🌊 BFS или 🕳 DFS.';
-      if(steps.length&&si===steps.length-1){ msg+=' ✔ Tugadi: '+S.ord.length+' ta uch.'; if(mode==='BFS'){var t=+ts.value; msg+=' '+nm(+ss.value)+' → '+nm(t)+': eng qisqa yo‘l '+S.dist[t]+' qadam (yashil).';} }
+      if(steps.length&&si===steps.length-1){ msg+=' ✔ Готово: '+S.ord.length+' верш.'; if(mode==='BFS'){var t=+ts.value; msg+=' '+nm(+ss.value)+' → '+nm(t)+': кратчайший путь '+S.dist[t]+' шаг (зелёный).';} }
       w.querySelector('.m07-log').textContent=msg;
     }
     function start(m){ if(timer){clearInterval(timer);timer=null;} mode=m; var s=+ss.value; steps=m==='BFS'?bfs(s):dfs(s);
@@ -1127,7 +1127,7 @@ print(" → ".join(yol), f"({len(yol) - 1} qadam)")
   <div class="callout info"><span class="ct">Знаете ли вы?</span><p>Во взвешенном графе (например, когда длины дорог разные) кратчайший путь находит не BFS, а <b>алгоритм Дейкстры</b>: вместо обычной очереди он использует очередь с приоритетом, которая «первым выдаёт ближайшего». Навигаторы используют усовершенствованные варианты этой идеи.</p></div>
 
   <div class="w-order" data-title="Расставьте шаги BFS по порядку" data-desc="Расположите в правильном порядке начало алгоритма BFS и одну его итерацию."><script type="application/json">
-  ["Отметить и поставить в очередь первую тройку","Проверить , что очередь не пустая","Удалить конец очереди с начала","просмотреть каждый из соседей u v","Отметить и добавить в конец очереди , если v не показано"]
+  ["Пометить начальную вершину как «посещённую» и поставить в очередь","Проверить, что очередь не пуста","Взять из начала очереди вершину u","Рассмотреть каждого соседа v вершины u","Если v не посещена — пометить и добавить в конец очереди"]
   </script></div>
 </section>
 
@@ -1200,11 +1200,11 @@ print(" ".join(tartib))
     <div><span class="e">🎮</span><b>Игры</b>Генераторы лабиринтов «прокапывают» коридоры с помощью DFS, а вражеский персонаж находит путь к вам с помощью BFS.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"BFS основана на очереди, а DFS - на стеке.","a":true,"e":"BFS FIFO (первый пришел первый выходит), DFS LIFO."},
-   {"s":"DFS всегда находит кратчайший путь в невесомом графе.","a":false,"e":"Первый путь, найденный DFS, может быть длинным. Самый короткий путь гарантируется BFS."},
-   {"s":"Для графа с 10 000 треугольников, где каждое третье имеет около пяти соседей, матрица соседства является экономичной.","a":false,"e":"Матрица может вместить 100 миллионов ячеек, из которых 99,95% - нули."},
-   {"s":"Матрица соседства недиректированного графа симметрична.","a":true,"e":"A–B qirrasi bo‘lsa, M[A][B] = M[B][A] = 1."},
-   {"s":"BFS va DFS ning vaqt murakkabligi qo‘shnilik ro‘yxatida O(n + m).","a":true,"e":"Каждая тройка попадает в одну очередь/стек, каждый край видится один (или два) раза."}]
+  [{"s":"BFS основан на принципе очереди, а DFS — стека.","a":true,"e":"BFS — FIFO (первым пришёл — первым вышел), DFS — LIFO."},
+   {"s":"DFS в невзвешенном графе всегда находит кратчайший путь.","a":false,"e":"Первый найденный DFS путь может быть длинным. Кратчайший путь гарантирует BFS."},
+   {"s":"Для графа из 10 000 вершин, где у каждой около 5 соседей, матрица смежности экономна.","a":false,"e":"Матрица займёт 100 миллионов ячеек, из них 99,95% — нули. Список смежности — около 50 000 записей."},
+   {"s":"Матрица смежности неориентированного графа симметрична.","a":true,"e":"Если есть ребро A–B, то M[A][B] = M[B][A] = 1."},
+   {"s":"Временная сложность BFS и DFS на списке смежности — O(n + m).","a":true,"e":"Каждая вершина один раз попадает в очередь/стек, каждое ребро просматривается один (или два) раза."}]
   </script></div>
 </section>
 
@@ -1318,16 +1318,16 @@ print(masofa.get(t, -1))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 7"><script type="application/json">
-  [{"q":"Какой парой представлен график?","o":["G = (V, E) — uchlar va qirralar to‘plami","G = (n, m) — ikki son","G = (ildiz, barglar)","G = (kalit, qiymat)"],"a":0,"e":"V vertex (вершины), E edge (краины)."},
-   {"q":"У нас есть 6 краев в недиректированном графе, и какова их сумма?","o":["12","6","3","36"],"a":0,"e":"Σ deg = 2m = 12."},
-   {"q":"Какой график сети подписчиков в Instagram?","o":["Ориентированный","Yo‘naltirilmagan","Daraxt","Vaznli, yo‘naltirilmagan"],"a":0,"e":"Подписка может быть односторонней имеет направление края."},
-   {"q":"Сколько памяти может хранить матрица соседства n треугольного графа?","o":["O(n²)","O(n)","O(n + m)","O(log n)"],"a":0,"e":"n × n jadval."},
-   {"q":"Какое выражение лучше всего подходит для большого графа (например, цепочки слов), который редко встречается?","o":["Список смежности","Qo‘shnilik matritsasi","Faqat rasm","Uchlar ro‘yxati"],"a":0,"e":"Faqat mavjud qirralar saqlanadi: O(n + m)."},
-   {"q":"Какую структуру данных использует BFS?","o":["Navbat (FIFO)","Stek (LIFO)","Xesh-jadval","Ikkilik daraxt"],"a":0,"e":"Первый прибывший - первый переработанный расширение по слоям."},
-   {"q":"График: A-B, A-C, B-D, C-D. Порядок от A до BFS (соседи в алфавитном порядке)?","o":["A B C D","A B D C","A C D B","A D B C"],"a":0,"e":"Avval A ning qo‘shnilari B, C; keyin ularning ko‘rilmagan qo‘shnisi D."},
-   {"q":"Рекурсивный порядок DFS от A на том же графике?","o":["A B D C","A B C D","A C B D","A D C B"],"a":0,"e":"A → B → D (соседка B) → от D к C (не просмотрено) → C."},
-   {"q":"Какой алгоритм гарантированно найдет кратчайший путь в невесомом графе?","o":["BFS","DFS","Ikkalasi ham","Hech biri"],"a":0,"e":"BFS раскрывает концы в порядке увеличения расстояния."},
-   {"q":"Что произойдет, если в BFS/DFS не будут указаны посещенные узлы?","o":["В циклическом графике алгоритм вращается бесконечно","Алгоритм работает быстрее","Natija o‘zgarmaydi","Только меньше памяти"],"a":0,"e":"Нельзя выйти из цикла A → B → A → B ... ."}]
+  [{"q":"Какой парой задаётся граф?","o":["G = (V, E) — множества вершин и рёбер","G = (n, m) — ikki son","G = (корень, листья)","G = (kalit, qiymat)"],"a":0,"e":"V — vertex (вершины), E — edge (рёбра)."},
+   {"q":"В неориентированном графе 6 рёбер. Чему равна сумма степеней?","o":["12","6","3","36"],"a":0,"e":"Σ deg = 2m = 12."},
+   {"q":"Какой граф представляет собой сеть подписок в Instagram?","o":["Ориентированный","Неориентированный","Дерево","Взвешенный, неориентированный"],"a":0,"e":"Подписка может быть односторонней — у ребра есть направление."},
+   {"q":"Сколько памяти занимает матрица смежности графа с n вершинами?","o":["O(n²)","O(n)","O(n + m)","O(log n)"],"a":0,"e":"n × n jadval."},
+   {"q":"Какое представление лучше всего для большого разреженного графа (например, сети слов)?","o":["Список смежности","Матрица смежности","Только рисунок","Список вершин"],"a":0,"e":"Хранятся только имеющиеся рёбра: O(n + m)."},
+   {"q":"Какую структуру данных использует BFS?","o":["Очередь (FIFO)","Стек (LIFO)","Xesh-jadval","Двоичное дерево"],"a":0,"e":"Кто пришёл раньше, того обрабатывают раньше — расширение слой за слоем."},
+   {"q":"Граф: A-B, A-C, B-D, C-D. Порядок BFS из A (соседи по алфавиту)?","o":["A B C D","A B D C","A C D B","A D B C"],"a":0,"e":"Сначала соседи A — B и C; потом их непосещённый сосед D."},
+   {"q":"Порядок рекурсивного DFS из A в этом же графе?","o":["A B D C","A B C D","A C B D","A D C B"],"a":0,"e":"A → B → D (сосед B) → из D в C (не посещена) → C."},
+   {"q":"Какой алгоритм гарантированно найдёт кратчайший путь в невзвешенном графе?","o":["BFS","DFS","Оба","Hech biri"],"a":0,"e":"BFS открывает вершины в порядке возрастания расстояния."},
+   {"q":"Что будет, если в BFS/DFS не помечать посещённые вершины?","o":["В графе с циклом алгоритм будет крутиться бесконечно","Алгоритм будет работать быстрее","Результат не меняется","Просто расходуется меньше памяти"],"a":0,"e":"A → B → A → B … — из цикла не выбраться."}]
   </script></div>
 </section>
 
@@ -1356,7 +1356,7 @@ print(masofa.get(t, -1))
     <li>Постройте в Python граф в виде словаря и напишите алгоритм; сравните результат с полученным вручную (на бумаге).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Toshkent metrosining 10 ta bekatidan graf tuzing; «Chilonzor» dan «Amir Temur xiyoboni» gacha eng kam bekatli yo‘lni BFS bilan toping.","Guruhingizdagi 10 talabaning «kim kim bilan Telegram’da yozishadi» grafini tuzing; berilgan talabadan 2 qadam uzoqdagilarni (do‘stning do‘sti) BFS bilan toping.","15 ta so‘zdan sinonimlar grafini tuzing; DFS bilan ma’nodosh so‘zlar guruhlarini (komponentalarni) ajrating.","Farg‘ona vodiysining 10 ta tumani markazidan yo‘llar grafini tuzing; ikki tuman orasidagi eng kam oraliq punktli yo‘lni toping.","Universitet binosi xonalari va yo‘laklar grafini (kamida 10 xona) tuzing; kirish eshigidan barcha xonalarni aylanib chiqish tartibini BFS va DFS bilan solishtiring.","10 ta veb-sahifa va ular orasidagi havolalarning yo‘naltirilgan grafini tuzing; bosh sahifadan qaysi sahifalarga yetib bo‘lmasligini aniqlang.","«Meva – olma – qizil – rang …» kabi assotsiatsiyalar grafini (12 so‘z) tuzing; ikki so‘z orasidagi eng qisqa assotsiativ zanjirni toping.","8×8 katakli labirintni graf sifatida ifodalang (devorlar — qirra yo‘q); kirishdan chiqishga eng qisqa yo‘lni BFS bilan toping.","Fanlar orasidagi «avval o‘qilishi kerak» munosabatining yo‘naltirilgan grafini (10 fan) tuzing; DFS bilan sikl yo‘qligini tekshiring.","O‘zbekiston viloyatlari markazlari grafini (qo‘shni viloyatlar bog‘langan) tuzing; Nukusdan har bir markazgacha nechta «viloyat chegarasi» kesib o‘tilishini BFS bilan hisoblang.","Kitoblar va mualliflar grafini tuzing (uch — kitob yoki muallif); berilgan muallif bilan hammualliflik orqali bog‘langan barcha mualliflarni toping.","Futbol jamoasi o‘yinchilari orasidagi paslar yo‘naltirilgan grafini (11 o‘yinchi) tuzing; darvozabondan hujumchigacha eng kam pasli zanjirni toping."]
+  ["Постройте граф из 10 станций ташкентского метро; с помощью BFS найдите путь с наименьшим числом станций от «Chilonzor» до «Amir Temur xiyoboni».","Постройте граф «кто с кем переписывается в Telegram» для 10 студентов группы; с помощью BFS найдите тех, кто в 2 шагах от заданного студента (друзья друзей).","Постройте граф синонимов из 15 слов; с помощью DFS выделите группы (компоненты) близких по значению слов.","Постройте граф дорог между центрами 10 районов Ферганской долины; найдите путь между двумя районами с наименьшим числом промежуточных пунктов.","Постройте граф комнат и коридоров университетского здания (не менее 10 комнат); сравните порядок обхода всех комнат от входа в BFS и DFS.","Постройте ориентированный граф из 10 веб-страниц и ссылок между ними; определите, до каких страниц нельзя добраться с главной.","Постройте граф ассоциаций (12 слов) вида «фрукт – яблоко – красный – цвет …»; найдите кратчайшую ассоциативную цепочку между двумя словами.","Представьте лабиринт 8×8 в виде графа (где стена — там нет ребра); с помощью BFS найдите кратчайший путь от входа к выходу.","Постройте ориентированный граф отношения «должно изучаться раньше» между 10 предметами; с помощью DFS проверьте отсутствие циклов.","Постройте граф областных центров Узбекистана (соседние области соединены); с помощью BFS подсчитайте, сколько «границ областей» пересекается от Нукуса до каждого центра.","Постройте граф книг и авторов (вершина — книга или автор); найдите всех авторов, связанных с заданным через соавторство.","Постройте ориентированный граф передач между игроками футбольной команды (11 игроков); найдите цепочку с наименьшим числом пасов от вратаря до нападающего."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1700,7 +1700,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

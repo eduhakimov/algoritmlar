@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"Определение объекта или процесса самим собой. В программировании - это вызов функции самой себя."},
-   {"t":"Rekursiv funksiya","d":"Tanasida o‘zining chaqiruvi bo‘lgan funksiya: <code>def f(n): ... f(n - 1) ...</code>"},
-   {"t":"Базовый случай","d":"Rekursiya to‘xtaydigan, javobi to‘g‘ridan-to‘g‘ri ma’lum bo‘lgan eng oddiy holat: <code>if n == 0: return 1</code>."},
-   {"t":"Рекурсивный случай (recursive case)","d":"Masala o‘zidan kichikroq xuddi shunday masalaga keltiriladigan qism: <code>return n * f(n - 1)</code>."},
-   {"t":"Стек вызовов (call stack)","d":"Для каждого вызова функции в памяти открывается стек kadr (frame). Когда функция заканчивается, ее кадр удаляется."},
-   {"t":"Rekursiya chuqurligi","d":"Количество входящих вызовов одновременно на стеке."},
-   {"t":"RecursionError","d":"Ошибка Python , когда рекурсионная глубина превышает допустимую (обычно забывается основной случай)."},
-   {"t":"Rekursiya daraxti","d":"Каждый вызов - это узел, а вызовы, которые он вызывает - его дети."},
-   {"t":"Memoizatsiya","d":"Сохранить в словаре результаты одного вычисления и вернуть готовый ответ при повторном вызове. <code>@lru_cache</code>."},
-   {"t":"Разделяй и властвуй","d":"Divide and conquer: разделить проблему на части, рекурсивно решив каждую из них и объединив результаты (например, совокупный выбор)."}
+   {"t":"Rekursiya (recursion)","d":"Определение объекта или процесса через самого себя. В программировании — вызов функцией самой себя. По-русски — рекурсия."},
+   {"t":"Рекурсивная функция","d":"Функция, в теле которой есть вызов самой себя: <code>def f(n): ... f(n - 1) ...</code>"},
+   {"t":"Базовый случай (base case)","d":"Простейший случай, на котором рекурсия останавливается и ответ известен сразу: <code>if n == 0: return 1</code>."},
+   {"t":"Рекурсивный случай (recursive case)","d":"Часть, где задача сводится к такой же, но меньшей задаче: <code>return n * f(n - 1)</code>."},
+   {"t":"Стек вызовов (call stack)","d":"Стек, в котором для каждого вызова функции открывается «кадр» (frame) в памяти. Когда функция завершается, её кадр удаляется."},
+   {"t":"Глубина рекурсии","d":"Число вложенных вызовов, одновременно находящихся в стеке. В Python предел по умолчанию ~1000."},
+   {"t":"RecursionError","d":"Ошибка, которую выдаёт Python при превышении глубины рекурсии (обычно когда забыт базовый случай)."},
+   {"t":"Дерево рекурсии","d":"Каждый вызов — узел, а сделанные им вызовы — его потомки. Помогает оценить сложность рекурсивного алгоритма."},
+   {"t":"Memoizatsiya","d":"Сохранять однажды вычисленный результат в словаре и при повторном вызове возвращать готовый ответ. <code>@lru_cache</code>."},
+   {"t":"«Разделяй и властвуй»","d":"Divide and conquer: разбить задачу на части, каждую решить рекурсивно и объединить результаты (например, сортировка слиянием)."}
   ]
   </script></div>
 </section>
@@ -747,8 +747,8 @@ print(fakt(4))
       function call(lbl){d++;maxd=Math.max(maxd,d);ev.push({t:'c',l:lbl});}
       function ret(lbl,v,why){ev.push({t:'r',l:lbl,v:v,why:why});d--;}
       function fakt(n){var l='fakt('+n+')';call(l); if(n<=0){ret(l,1,'asosiy holat: n == 0 → 1');return 1;} var r=fakt(n-1),v=n*r; ret(l,v,n+' * '+r+' = '+v); return v;}
-      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','основное состояние: пустая строка');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
-      function yig(n){var l='yig('+n+')';call(l); if(n<10){ret(l,n,'основное положение: однозначное число');return n;} var r=yig(Math.floor(n/10)),v=n%10+r; ret(l,v,(n%10)+' + '+r+' = '+v); return v;}
+      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','базовый случай: пустая строка');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
+      function yig(n){var l='yig('+n+')';call(l); if(n<10){ret(l,n,'базовый случай: однозначное число');return n;} var r=yig(Math.floor(n/10)),v=n%10+r; ret(l,v,(n%10)+' + '+r+' = '+v); return v;}
       if(f==='fakt'){var n=Math.max(0,Math.min(10,parseInt(a,10)||0));fakt(n);}
       else if(f==='tes'){tes(String(a).slice(0,10));}
       else {var m=Math.abs(parseInt(a,10)||0); yig(Math.min(m,999999999));}
@@ -756,10 +756,10 @@ print(fakt(4))
     function draw(){var st=[],log=[];
       for(var k=0;k<i;k++){var e=ev[k]; if(e.t==='c'){st.push({l:e.l});log.push('→ CHAQIRUV '+e.l);} else {st.pop();log.push('← QAYTDI '+e.l+' = '+e.v+'   ('+e.why+')');}}
       var last=i>0?ev[i-1]:null, box=w.querySelector('.m08-stack'); box.innerHTML='';
-      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>kutmoqda…</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
+      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>ожидает…</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
       if(last&&last.t==='r'){var d=document.createElement('div');d.className='m08-fr ret';d.innerHTML='<span>'+last.l+'</span><span>= '+last.v+'</span>';box.appendChild(d);}
-      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'Нажмите ▶ Начать.';
-      w.querySelector('.m08-dep').textContent='CHUQURLIK: '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ TUGADI':'');}
+      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'Нажмите «▶ Начать».';
+      w.querySelector('.m08-dep').textContent='ГЛУБИНА: '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ ГОТОВО':'');}
     function go(){if(timer){clearInterval(timer);timer=null;} var f=w.querySelector('.m08-f').value; w.querySelector('.m08-code').textContent=CODE[f]; run(f,w.querySelector('.m08-a').value); draw();}
     w.querySelector('.m08-f').addEventListener('change',function(){w.querySelector('.m08-a').value=DEF[this.value];go();});
     w.querySelector('.m08-go').addEventListener('click',go);
@@ -783,10 +783,10 @@ print(fakt(4))
   </tbody></table></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 8.1"><script type="application/json">
-  [{"s":"Даже если рекурсивная функция не имеет первичного состояния, она всегда прекращается.","a":false,"e":"Если нет условий для остановки, вызовы будут продолжаться бесконечно и Python выдаст RecursionError."},
-   {"s":"Каждый рекурсивный вызов имеет свои локальные переменные.","a":true,"e":"Har chaqiruv stekda alohida kadr ochadi — fakt(4) dagi n va fakt(3) dagi n turli o‘zgaruvchilar."},
-   {"s":"Стек вызовов работает по принципу LIFO.","a":true,"e":"Последняя вызванная функция будет первой."},
-   {"s":"Рекурсивное решение всегда работает быстрее цикла.","a":false,"e":"Python’da funksiya chaqiruvi qimmat; rekursiya odatda biroz sekinroq va ko‘proq xotira oladi. Uning afzalligi — soddalik va tushunarlilik."}]
+  [{"s":"Даже без базового случая рекурсивная функция когда-нибудь остановится.","a":false,"e":"Без условия остановки вызовы продолжаются бесконечно, и Python выдаёт RecursionError."},
+   {"s":"У каждого рекурсивного вызова свои локальные переменные.","a":true,"e":"Каждый вызов открывает в стеке отдельный кадр — n в fakt(4) и n в fakt(3) — разные переменные."},
+   {"s":"Стек вызовов работает по принципу LIFO.","a":true,"e":"Функция, вызванная последней, завершается первой."},
+   {"s":"Рекурсивное решение всегда работает быстрее цикла.","a":false,"e":"Вызов функции в Python дорог; рекурсия обычно немного медленнее и требует больше памяти. Её преимущество — простота и понятность."}]
   </script></div>
 </section>
 
@@ -854,10 +854,10 @@ except RecursionError as e:
   <div class="callout warn"><span class="ct">Две «скрытые» ошибки</span><p>1) <b>Базовый случай недостижим:</b> написано <code>if n == 0</code>, но вызывается <code>f(n - 2)</code>, а n нечётное: 5, 3, 1, −1, −3… на 0 не попадёт никогда. Надёжнее писать <code>n &lt;= 0</code>. 2) <b>Результат не возвращается:</b> <code>f(n - 1)</code> вызвана, но перед ней нет <code>return</code> — функция вернёт <code>None</code>.</p></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Kadrlar tartibi","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","3 2 1 0","Ошибка"],"a":0},"result":"<code>3 2 1</code>","why":"print от рекурсивного вызова <b>перед этим</b> выполняется на этапе спуска.","more":"Laboratoriyada sinang: <code>print</code> ni <code>f(n - 1)</code> dan keyinga o‘tkazsangiz, nima o‘zgaradi?"},
-   {"t":"после вызова print","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","0 1 2 3","Hech narsa"],"a":1},"result":"<code>1 2 3</code>","why":"Endi print «ko‘tarilish» bosqichida ishlaydi: avval eng ichki g(1) tugaydi.","more":"С помощью этого трюка можно получить список в обратном порядке."},
-   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) hech narsa qaytarmaydi (None). Keyin yig(2) da 2 + None hisoblanadi — xato.","more":"Rekursiv qatorga <code>return</code> qo‘shing: <code>return n + yig(n - 1)</code>."},
-   {"t":"Переключиться с основного состояния","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"Nima bo‘ladi?","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3 ... n никогда не равняется 0.","more":"Asosiy holatni <code>if n &lt;= 0</code> qiling — shunda h(5) = 3."}]
+  [{"t":"Порядок кадров","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"Что выведет?","o":["3 2 1","1 2 3","3 2 1 0","Ошибка"],"a":0},"result":"<code>3 2 1</code>","why":"print выполняется <b>до</b> рекурсивного вызова — на этапе «спуска».","more":"Проверьте в лаборатории: что изменится, если перенести <code>print</code> после <code>f(n - 1)</code>?"},
+   {"t":"print после вызова","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"Что выведет?","o":["3 2 1","1 2 3","0 1 2 3","Ничего"],"a":1},"result":"<code>1 2 3</code>","why":"Теперь print работает на этапе «подъёма»: первым завершается самый внутренний g(1).","more":"Этим приёмом можно вывести список в обратном порядке."},
+   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) ничего не возвращает (None). Затем в yig(2) вычисляется 2 + None — ошибка.","more":"Добавьте в рекурсивную строку <code>return</code>: <code>return n + yig(n - 1)</code>."},
+   {"t":"Проскакивание базового случая","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"Что произойдёт?","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3 … n никогда не станет равным 0.","more":"Сделайте базовый случай <code>if n &lt;= 0</code> — тогда h(5) = 3."}]
   </script></div>
   <div class="w-py" id="py-3" data-title="Лаборатория: выполняйте эксперименты здесь" data-rows="8">
   <script type="text/plain" class="kod">
@@ -982,13 +982,13 @@ print(fib_tez.cache_info())
     var w=document.getElementById('m08-hn'); if(!w) return;
     var C=['#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#FF77A8'], P, k, mv, sel=-1, timer=null;
     var pegs=w.querySelectorAll('.m08-peg');
-    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('Нажмите на столбец выбор верхнего диска, затем на другой столбец.'); draw(); }
+    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('Нажмите на стержень — выберется верхний диск, затем нажмите на другой стержень.'); draw(); }
     function msg(t){w.querySelector('.m08-msg').textContent=t;}
     function draw(){ for(var i=0;i<3;i++){ var el=pegs[i]; el.innerHTML=''; el.className='m08-peg'+(i===sel?' sel':''); P[i].forEach(function(d){ var b=document.createElement('div'); b.className='m08-d'; b.style.width=(18+d*13)+'%'; b.style.background=C[d-1]; el.appendChild(b); }); }
       w.querySelector('.m08-mv').textContent=mv;
-      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' yurishda — aynan 2^'+k+' − 1.':'✔ Yechildi! Lekin '+mv+' yurish — minimum '+mn+'. Yana urinib ko‘ring.'); } }
-    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('Невозможно сложить большой диск на маленький!'); return false;} P[b].push(P[a].pop()); mv++; return true; }
-    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('Диск выбран. Какой столбец?');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
+      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' ход. — ровно 2^'+k+' − 1.':'✔ Решено! Но '+mv+' ходов, а минимум — '+mn+'. Попробуйте ещё раз.'); } }
+    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('✕ Большой диск нельзя класть на меньший!'); return false;} P[b].push(P[a].pop()); mv++; return true; }
+    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('Диск выбран. На какой стержень?');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
     w.querySelector('.m08-k').addEventListener('change',reset);
     w.querySelector('.m08-rs').addEventListener('click',reset);
     w.querySelector('.m08-solve').addEventListener('click',function(){ reset(); var seq=[]; (function h(n,a,b,c){ if(n===0) return; h(n-1,a,c,b); seq.push([a,b]); h(n-1,c,b,a); })(k,0,2,1);
@@ -1074,7 +1074,7 @@ print(len(almashtirishlar("kitob")), "ta o‘rin almashtirish (5! = 120)")
   </script></div>
 
   <div class="w-match" data-title="Задача и её базовый случай"><script type="application/json">
-  [["Рекурсивное вычисление длины строки","bo‘sh satr → 0"],["Palindrom tekshiruvi","длина 0 или 1 → True"],["Сумма цифр","однозначное число → само"],["Xanoy minorasi","0 дисков → ничего не делается"],["Qo‘shimchalarni ajratish","нет соответствующего приложения → само слово (отрывок)"]]
+  [["Рекурсивное вычисление длины строки","пустая строка → 0"],["Проверка на палиндром","длина 0 или 1 → True"],["Сумма цифр","однозначное число → оно само"],["Xanoy minorasi","0 дисков → ничего не делается"],["Отделение аффиксов","подходящего аффикса нет → само слово (основа)"]]
   </script></div>
 </section>
 
@@ -1127,11 +1127,11 @@ print(unli(input()))
     <div><span class="e">🖼</span><b>Фракталы</b>Снежинка Коха, треугольник Серпинского — рисунки, построенные рекурсивно.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\", so‘ng \"b\" + \"a\"."},
-   {"s":"Sodda rekursiv fib(n) ning chaqiruvlar soni n ga chiziqli bog‘liq.","a":false,"e":"Растет примерно экспоненциально (в ~ 1,6 раза с каждым шагом)."},
-   {"s":"@ lru_cache запоминает результаты функции по аргументам.","a":true,"e":"Если выполнить повторный вызов с тем же аргументом, возвращает готовый результат без подсчета."},
-   {"s":"5-дисковая башня Ханой съедается не менее чем за 31 ход.","a":true,"e":"2⁵ − 1 = 31."},
-   {"s":"В рекурсивной функции может быть только одно основное состояние.","a":false,"e":"Bir nechta bo‘lishi mumkin: masalan, fib da n == 0 va n == 1."}]
+  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\", затем \"b\" + \"a\"."},
+   {"s":"Число вызовов простой рекурсивной fib(n) зависит от n линейно.","a":false,"e":"Растёт примерно экспоненциально (с каждым шагом в ~1,6 раза)."},
+   {"s":"Декоратор @lru_cache запоминает результаты функции по аргументам.","a":true,"e":"При повторном вызове с тем же аргументом он возвращает готовый результат без вычислений."},
+   {"s":"Ханойская башня из 5 дисков решается минимум за 31 ход.","a":true,"e":"2⁵ − 1 = 31."},
+   {"s":"В рекурсивной функции может быть только один базовый случай.","a":false,"e":"Их может быть несколько: например, в fib это n == 0 и n == 1."}]
   </script></div>
 </section>
 
@@ -1245,16 +1245,16 @@ print("+".join(ajrat(input())))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 8"><script type="application/json">
-  [{"q":"Какая функция называется рекурсивной?","o":["Функция , которая сама себя вызывает","Функция с циклом","Функция , которая не возвращает ничего","Функция , импортирующая другой модуль"],"a":0,"e":"Рекурсия - это когда функция вызывает себя внутри своего тела."},
-   {"q":"Для чего нужен базовый случай?","o":["Остановить рекурсию","Для повышения скорости","Очистить память","Увеличить аргумент"],"a":0,"e":"Без него звонки продолжаются бесконечно."},
+  [{"q":"Какую функцию называют рекурсивной?","o":["Функцию, вызывающую саму себя","Функцию, содержащую цикл","Функцию, ничего не возвращающую","Функцию, импортирующую другой модуль"],"a":0,"e":"Рекурсия — это вызов функцией самой себя в своём теле."},
+   {"q":"Зачем нужен базовый случай?","o":["Чтобы остановить рекурсию","Для повышения скорости","Чтобы очистить память","Чтобы увеличить аргумент"],"a":0,"e":"Без него вызовы продолжаются бесконечно."},
    {"q":"<code>def f(n): return 1 if n == 0 else n * f(n - 1)</code>. <code>f(5)</code> = ?","o":["120","24","5","720"],"a":0,"e":"5! = 120."},
-   {"q":"В какой структуре в памяти хранятся рекурсивные вызовы?","o":["Chaqiruvlar stekida","Navbatda","Xesh-jadvalda","Grafda"],"a":0,"e":"Har chaqiruv — stek kadri; LIFO."},
-   {"q":"Какая ошибка обычно возникает в Python, когда забывается основное условие?","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded. (максимальная рекурсионная глубина превышена.)"},
-   {"q":"<code>teskari(\"non\")</code> qaysi chaqiruv bilan boshlanadi (teskari(s) = teskari(s[1:]) + s[0])?","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] часть после первой буквы."},
-   {"q":"Почему простое рекурсивное Фибоначчи медленно?","o":["Одинаковые значения рассчитываются повторно","Рекурсивность запрещена в Python","Не основное состояние","Целые числа слишком большие"],"a":0,"e":"Rekursiya daraxtida fib(n-2), fib(n-3)… ko‘p marta uchraydi; memoizatsiya bu takrorlarni yo‘qotadi."},
-   {"q":"Минимальное количество ходов для 4-дисковой башни Ханой?","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
-   {"q":"Какая функция не приближается к основному состоянию?","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"Строка расширяется каждый раз, когда никогда не достигает пустой строки."},
-   {"q":"Что является основной причиной рекурсивного разделения слова книги на приложения?","o":["Возвращается , если в конце слова не осталось соответствующего сопровождения","Пустота слов","Первая буква должна быть буквенной","Длина слов больше 10"],"a":0,"e":"Если нет дополнительного выделяющего, то остаток ."}]
+   {"q":"В какой структуре в памяти хранятся рекурсивные вызовы?","o":["В стеке вызовов","В очереди","Xesh-jadvalda","Grafda"],"a":0,"e":"Каждый вызов — кадр стека; LIFO."},
+   {"q":"Какая ошибка обычно возникает в Python, если забыт базовый случай?","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded."},
+   {"q":"С какого вызова начинается <code>teskari(\"non\")</code> (teskari(s) = teskari(s[1:]) + s[0])?","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] — часть после первой буквы."},
+   {"q":"Почему простой рекурсивный алгоритм Фибоначчи медленный?","o":["Одни и те же значения вычисляются снова и снова","В Python рекурсия запрещена","У него нет базового случая","Целые числа слишком велики"],"a":0,"e":"В дереве рекурсии fib(n-2), fib(n-3)… встречаются много раз; мемоизация устраняет эти повторы."},
+   {"q":"Каково минимальное число ходов для Ханойской башни из 4 дисков?","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
+   {"q":"Какая функция не приближается к базовому случаю?","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"Строка каждый раз удлиняется — до пустой она никогда не дойдёт."},
+   {"q":"Каков базовый случай при рекурсивном разборе слова «kitoblarga» на аффиксы?","o":["В конце слова не осталось подходящего аффикса — возвращается основа","Слово пустое","Первая буква — гласная","Длина слова больше 10"],"a":0,"e":"Если отделяемый аффикс не найден, оставшаяся часть — основа."}]
   </script></div>
 </section>
 
@@ -1283,7 +1283,7 @@ print("+".join(ajrat(input())))
     <li>Напишите на Python рекурсивную функцию и проверьте её 4–5 тестами; по возможности сравните с вариантом на цикле.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Считайте рекурсивно, сколько раз встречается буква в строке (например, k в к).","Ikki sonning EKUBini Yevklid algoritmi bo‘yicha rekursiv toping: ekub(a, b) = ekub(b, a % b).","Рекурсивно перевести число в двоичную систему счисления (результат - строка ).","Найдите наиболее длинное слово в списке с помощью рекурсивной формулы.","Рекурсивно преобразуйте внутренний список (например, [1, [2, [3, 4], 5]) в плоский список.","Рекурсивно переверните порядок слов в предложении: Я читаю книгу → Читаю книгу Я.","Вычислите рекурсивно n-ю линию треугольника Паскаля.","Рекурсивно удалить все длинные буквы в строке (book → ktb).","1 dan n gacha sonlar kvadratlari yig‘indisini rekursiv hisoblang va formulasi n(n+1)(2n+1)/6 bilan solishtiring.","Найдите рекурсивное число замен (без повторений) букв в слове и подсчитайте их.","Выделите цифр числа в обратном порядке (1234 → 4321) и верните результат как число.","Указан небольшой словарь (10 слов) и слово. Пусть рекурсивная функция будет работать, выделяя из слова по одному падежу до тех пор, пока не достигнет самой буквы в словаре."]
+  ["Рекурсивно подсчитайте, сколько раз данная буква встречается в строке (например, «k» в «kitobxonlik»).","Найдите рекурсивно НОД двух чисел по алгоритму Евклида: ekub(a, b) = ekub(b, a % b).","Рекурсивно переведите число в двоичную систему (результат — строка).","Рекурсивно найдите самое длинное слово в списке.","Рекурсивно превратите вложенный список (например, [1, [2, [3, 4]], 5]) в плоский.","Рекурсивно переставьте слова предложения в обратном порядке: «Men kitob o‘qiyman» → «o‘qiyman kitob Men».","Рекурсивно вычислите n-ю строку треугольника Паскаля.","Рекурсивно удалите из строки все гласные («kitob» → «ktb»).","Рекурсивно вычислите сумму квадратов чисел от 1 до n и сравните с формулой n(n+1)(2n+1)/6.","Рекурсивно найдите все перестановки букв слова (без повторов) и подсчитайте их число.","Рекурсивно выведите цифры числа в обратном порядке (1234 → 4321) и верните результат числом.","Даны маленький словарь (10 слов) и слово. Пусть рекурсивная функция отделяет по одному аффиксу, пока не дойдёт до основы из словаря."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1627,7 +1627,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

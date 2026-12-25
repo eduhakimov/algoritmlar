@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Vaqt murakkabligi","d":"The number of elementary operations that an algorithm performs depends on the input size n."},
-   {"t":"Xotira murakkabligi","d":"An algorithm's dependence on the amount of additional memory it takes, often over time."},
-   {"t":"The Big-O sign","d":"O‘sishning yuqori chegarasi: o‘zgarmas ko‘paytuvchilar va kichik hadlar tashlab yuboriladi. 3n² + 5n + 7 → O(n²)."},
-   {"t":"Elementar amal","d":"An action that does not depend on time n: compare, add, index, take from a dictionary (average)."},
-   {"t":"Worst case","d":"It's the most action-intensive of all n-dimensional entries."},
-   {"t":"Empirik tahlil","d":"Evaluate the algorithm by running it at different n times and measuring its time."},
-   {"t":"Ikkilantirish tajribasi","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
-   {"t":"Hapaks (hapax legomenon) is a","d":"A word that occurs only once in a text, and is the index of vocabulary richness in corpus linguistics."}
+   {"t":"Vaqt murakkabligi","d":"The dependence of the number of elementary operations an algorithm performs on the input size n."},
+   {"t":"Space complexity","d":"The dependence of the extra memory an algorithm uses on n. It is often “traded” against time."},
+   {"t":"Big-O notation","d":"An upper bound on growth: constant factors and lower-order terms are dropped. 3n² + 5n + 7 → O(n²)."},
+   {"t":"Elementar amal","d":"An operation whose time does not depend on n: comparison, addition, reading by index, dictionary lookup (on average)."},
+   {"t":"Worst case","d":"The input of size n that requires the most operations among all of them. It gives a guarantee."},
+   {"t":"Empirical analysis","d":"Estimating an algorithm by running it at various n and measuring the time."},
+   {"t":"Doubling experiment","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
+   {"t":"Hapax (hapax legomenon)","d":"A word occurring only once in a text. In corpus linguistics, a measure of vocabulary richness."}
   ]
   </script></div>
 </section>
@@ -765,7 +765,7 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
     var lanes=w.querySelector('.a05-lanes'), cv=w.querySelector('.a05-cv'), ctx=cv.getContext('2d'), raf=null;
     F.forEach(function(f,i){ var d=document.createElement('div'); d.className='a05-lane'; d.innerHTML='<b style="color:'+f[1]+'">'+f[0]+'</b><div class="a05-track"><div class="a05-fin"></div><div class="a05-car" style="background:'+f[1]+'"></div></div><span class="a05-t"></span>'; lanes.appendChild(d); });
     function nVal(){ var v=+w.querySelector('.a05-sl').value; return Math.round(Math.pow(10,v/10)); }
-    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'more than the age of the universe'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
+    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'longer than the age of the universe 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
     function fmt(x){ return x>1e15?x.toExponential(1):Math.round(x).toLocaleString('ru-RU'); }
     function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' amal · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
     function go(){ if(raf) cancelAnimationFrame(raf); var n=nVal(), T=F.map(function(f){ return f[2](n)/1e7; }), t0=performance.now(), cars=w.querySelectorAll('.a05-car'), VT=2;
@@ -777,7 +777,7 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
       ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; for(var g=0;g<=4;g++){ ctx.beginPath(); ctx.moveTo(40,10+g*(H-40)/4); ctx.lineTo(W-10,10+g*(H-40)/4); ctx.stroke(); }
       var ymax=lg?Math.log10(Math.max(10,N*N)):N*Math.max(1,Math.log2(N))*1.1;
       F.forEach(function(f){ ctx.strokeStyle=f[1]; ctx.lineWidth=3; ctx.beginPath(); for(var px=0;px<=200;px++){ var n=1+(N-1)*px/200, v=f[2](n); v=lg?Math.log10(Math.max(1,v)):v; var x=40+(W-50)*px/200, y=H-30-(H-40)*Math.min(1,v/ymax); if(px===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);} ctx.stroke(); });
-      ctx.fillStyle='#B8B8C8'; ctx.font='14px "IBM Plex Mono",monospace'; ctx.fillText('n = 1',40,H-8); ctx.fillText('n = '+N.toLocaleString('ru-RU'),W-150,H-8); ctx.fillText(lg?'amallar (log₁₀)':'amallar',46,24); }
+      ctx.fillStyle='#B8B8C8'; ctx.font='14px "IBM Plex Mono",monospace'; ctx.fillText('n = 1',40,H-8); ctx.fillText('n = '+N.toLocaleString('ru-RU'),W-150,H-8); ctx.fillText(lg?'operations (log₁₀)':'amallar',46,24); }
     w.querySelector('.a05-sl').addEventListener('input',info); w.querySelector('.a05-log').addEventListener('change',chart); w.querySelector('.a05-go').addEventListener('click',go);
     info();
   })();
@@ -855,9 +855,9 @@ for n in [250, 500, 1000, 2000]:
   </script></div>
 
   <div class="w-trials" data-title="Make a prediction: the hidden cost"><script type="application/json">
-  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"Murakkablik qanday?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> searches the list for lines up to m comparisons per word.","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
-   {"t":"Teskari yig‘ish","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"Murakkablik?","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"Har bir insert(0) mavjud elementlarning hammasini suradi: 0 + 1 + … + (n−1) ≈ n²/2.","more":"To‘g‘risi: <code>append</code> + oxirida <code>reverse()</code> — O(n)."},
-   {"t":"Sort and then search","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"Umumiy murakkablik?","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n) — kattasi qoladi.","more":"The same words are next to each other in the selected list Just compare neighbors."}]
+  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"What is the complexity?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> searches a list linearly — up to m comparisons for every word.","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
+   {"t":"Building in reverse","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"The complexity?","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"Each insert(0) shifts all existing elements: 0 + 1 + … + (n−1) ≈ n²/2.","more":"The right way: <code>append</code> + <code>reverse()</code> at the end — O(n)."},
+   {"t":"Sort, then search","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"The overall complexity?","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n) — the larger term remains.","more":"In a sorted list identical words stand side by side — comparing neighbours is enough."}]
   </script></div>
 </section>
 
@@ -944,8 +944,8 @@ print("Takroriy so‘zlar soni:", len(natijalar["C  O(n)      "]))
     w.querySelector('.a05-run').addEventListener('click',function(){
       var btn=this; btn.disabled=true; var tb=w.querySelector('.a05-tb'); tb.innerHTML=''; var N=[1000,2000,4000,8000,16000], k=0, prev=null, last=null, st=w.querySelector('.a05-st');
       (function nx(){
-        if(k>=N.length){ btn.disabled=false; st.textContent='TAYYOR ✔ — nisbatlar: A ≈ 4, B ≈ 2+, C ≈ 2'; bars(last); return; }
-        var n=N[k], a=gen(n); st.textContent='O‘LCHANMOQDA: n = '+n+' …';
+        if(k>=N.length){ btn.disabled=false; st.textContent='DONE ✔ — ratios: A ≈ 4, B ≈ 2+, C ≈ 2'; bars(last); return; }
+        var n=N[k], a=gen(n); st.textContent='MEASURING: n = '+n+' …';
         setTimeout(function(){
           var ra=n<=8000?olch(A,a):null, rb=olch(B,a), rc=olch(C,a);
           var ok=(!ra||ra.r===rc.r)&&rb.r===rc.r;
@@ -1192,11 +1192,11 @@ print("Hapaks:", hapaks)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Ikkilantirish tajribasida T(2n)/T(n) ≈ 4 chiqdi. Algoritm qaysi sinfga tegishli?","o":["O(n²)","O(n)","O(log n)","O(2ⁿ)"],"a":0,"e":"(2n)² / n² = 4."},
-   {"q":"<code>for s in sozlar: if s in stop_royxat: …</code> (n words, m stops) complexity?","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"Ro‘yxatdagi in — O(m), n marta takrorlanadi."},
-   {"q":"Qaysi biri matndagi so‘zlar chastotasini O(n) da topadi?","o":["Lug‘at: <code>d[s] = d.get(s, 0) + 1</code>","Har bir noyob so‘z uchun <code>count()</code>","Comparison with the internal cycle","Sort each list"],"a":0,"e":"Bitta o‘tish, lug‘at amallari o‘rtacha O(1)."},
-   {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"In a series of blocks, the largest one is left."},
-   {"q":"To‘plam ishlatib takroriy so‘zlarni O(n) da topishning «narxi» nima?","o":["Qo‘shimcha O(n) xotira","The result should be invalid","O(n²) vaqt","Works only with selected text"],"a":0,"e":"It saves time, but it takes memory for the set of knowns to be compromised."}]
+  [{"q":"In a doubling experiment T(2n)/T(n) came out ≈ 4. Which class does the algorithm belong to?","o":["O(n²)","O(n)","O(log n)","O(2ⁿ)"],"a":0,"e":"(2n)² / n² = 4."},
+   {"q":"The complexity of <code>for s in sozlar: if s in stop_royxat: …</code> (n words, m stop words)?","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"in on a list is O(m), repeated n times."},
+   {"q":"Which one finds the word frequencies of a text in O(n)?","o":["A dictionary: <code>d[s] = d.get(s, 0) + 1</code>","<code>count()</code> for each unique word","Comparing with a nested loop","Sorting the list every time"],"a":0,"e":"A single pass; dictionary operations are O(1) on average."},
+   {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"In sequential blocks the largest one remains."},
+   {"q":"What is the “price” of finding repeated words in O(n) with a set?","o":["Extra O(n) memory","A risk of a wrong result","O(n²) vaqt","It works only on sorted text"],"a":0,"e":"Time is saved, but memory is spent on the set of “seen” words — a trade-off."}]
   </script></div>
 </section>
 
@@ -1218,18 +1218,18 @@ print("Hapaks:", hapaks)
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Estimating the memory usage of algorithms and comparing different algorithms”</b> (6 hours). Solve the problem of your variant with at least two different algorithms, estimate the time and memory complexity of each theoretically, then measure them at n = 1000, 2000, 4000, 8000 and compare using a table and a graph.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Finding repetitive words in text: the intake cycle and the cluster.",
-   "So‘zlar chastotasi: count() va lug‘at; noyob so‘zlar soni oshganda farqni tahlil qiling.",
-   "Remove stop words: when the stop words are stored in a list or collection.",
-   "Gapni teskari o‘girish: insert(0) bilan va append + reverse bilan.",
-   "Search the list of selected words: linear and binary search (including counting steps).",
-   "The common words in the two texts are intake-cycle and cluster intersection.",
-   "Anagram groups: a dictionary of key words for comparing each pair and sorted letters.",
-   "The longest sequence of non-repeating letters: check all the partial lines and flipping window.",
-   "So‘zlarni alifbo tartibida saralash: o‘zingiz yozgan pufakchali saralash va sorted().",
-   "Matnda berilgan so‘zning barcha o‘rinlarini topish: har safar index() va bitta o‘tish.",
-   "Matnni yig‘ish: siklda s += soz va \" \".join(royxat) — vaqt va xotira bo‘yicha.",
-   "Finding palindromic words: comparing each word to the reverse row and using a two-index method."]
+  ["Finding repeated words in a text: nested loop and set.",
+   "Word frequencies: count() and a dictionary; analyse the difference as the number of unique words grows.",
+   "Removing stop words: with the stop words stored in a list and in a set.",
+   "Reversing a sentence: with insert(0) and with append + reverse.",
+   "Searching in a sorted word list: linear and binary search (count the steps too).",
+   "Common words of two texts: nested loop and set intersection.",
+   "Anagram groups: comparing every pair and a dictionary keyed by “sorted letters”.",
+   "The longest run of non-repeating letters: checking all substrings and the “sliding window”.",
+   "Sorting words alphabetically: your own bubble sort and sorted().",
+   "Finding all positions of a given word in a text: index() each time and a single pass.",
+   "Assembling a text: s += soz in a loop and \" \".join(royxat) — by time and memory.",
+   "Finding palindrome words: comparing each word with its reverse, and the two-pointer (index) method."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1572,7 +1572,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

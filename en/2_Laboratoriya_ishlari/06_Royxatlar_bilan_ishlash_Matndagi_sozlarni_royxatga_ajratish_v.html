@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Tokenizatsiya","d":"Separate text into tokens words, numbers, punctuation marks ."},
-   {"t":"Normallashtirish","d":"To standardize the look of tokens: lowercase, unifying apostrophes and removing punctuation."},
-   {"t":"List comprehension is used","d":"Yangi ro‘yxatni bir qatorda yasash: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
-   {"t":"enumerate()","d":"Ro‘yxat bo‘ylab yurganda indeks va qiymatni birga beradi: <code>for i, s in enumerate(sozlar)</code>."},
-   {"t":"zip()","d":"Bir nechta ro‘yxatni «tishli» qilib juftlaydi: <code>zip(sozlar, sozlar[1:])</code> — qo‘shni so‘zlar."},
-   {"t":"N-grams (bigram, trigram)","d":"The sequence of n word combinations in the text. I am reading a book bigrams: I am reading book, I am reading the book."},
-   {"t":"Konkordans (KWIC)","d":"Key Word In Context A table showing all occurrences of the keyword in text with left and right context."},
-   {"t":"Subtitle and Additional","d":"«kitoblarimiz» = kitob (o‘zak) + -lar + -imiz. Qo‘shimchani ajratish — eng sodda morfologik tahlil."}
+   {"t":"Tokenizatsiya","d":"Splitting a text into tokens — words, numbers, punctuation marks."},
+   {"t":"Normallashtirish","d":"Bringing tokens to a uniform form: lowercase, unifying apostrophes, removing punctuation."},
+   {"t":"List comprehension","d":"Building a new list in one line: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
+   {"t":"enumerate()","d":"Gives both index and value when iterating over a list: <code>for i, s in enumerate(sozlar)</code>."},
+   {"t":"zip()","d":"Pairs up several lists like a zipper: <code>zip(sozlar, sozlar[1:])</code> — adjacent words."},
+   {"t":"N-gram (bigram, trigram)","d":"A sequence of n consecutive words in a text. The bigrams of “men kitob o‘qiyman”: “men kitob”, “kitob o‘qiyman”."},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context — a table showing every occurrence of a keyword in a text with its left and right context."},
+   {"t":"Stem and suffix","d":"“kitoblarimiz” = kitob (stem) + -lar + -imiz. Separating suffixes is the simplest morphological analysis."}
   ]
   </script></div>
 </section>
@@ -711,10 +711,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">The apostrophe “zoo” in Uzbek text</span><p>The same letter “o‘” is typed differently on different keyboards: <code>o'</code> (plain apostrophe), <code>o`</code> (grave accent), <code>oʻ</code> (U+02BB — the official character), <code>o‘</code> (U+2018). To a computer these produce <b>four different</b> words: <code>"o'qish" == "o‘qish"</code> → False! So the first step of normalization is to bring the apostrophes to a single form. This textbook uses ‘ (U+2018) for “o‘, g‘” and ’ (U+2019) for the tutuq (glottal stop sign).</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>\"a  b\".split()</code> va <code>\"a  b\".split(\" \")</code> bir xil natija beradi.","a":false,"e":"split() ketma-ket bo‘sh joylarni bitta deb oladi: ['a','b']; split(\" \") esa bo‘sh token qoldiradi: ['a','','b']."},
-   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip pairs until the shortest list ends."},
-   {"s":"<code>\"o'qish\" == \"o‘qish\"</code> natijasi True.","a":false,"e":"' (U+0027) and ʻ (U+2018) are different characters."},
-   {"s":"<code>[x for x in s if x]</code> bo‘sh satrlarni olib tashlaydi.","a":true,"e":"The blank line is False in the logical context."}]
+  [{"s":"<code>\"a  b\".split()</code> and <code>\"a  b\".split(\" \")</code> give the same result.","a":false,"e":"split() treats consecutive spaces as one: ['a','b']; split(\" \") leaves an empty token: ['a','','b']."},
+   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip pairs elements until the shortest list ends."},
+   {"s":"The result of <code>\"o'qish\" == \"o‘qish\"</code> is True.","a":false,"e":"' (U+0027) and ‘ (U+2018) are different characters."},
+   {"s":"<code>[x for x in s if x]</code> removes empty strings.","a":true,"e":"An empty string is False in a boolean context."}]
   </script></div>
 </section>
 
@@ -790,10 +790,10 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="List pitfalls"><script type="application/json">
-  [{"t":"Two names One list","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"Nima chiqadi?","o":["3","2","Error","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> nusxa emas — ikkala nom bitta ro‘yxatga ishora qiladi.","more":"Nusxa: <code>b = a.copy()</code> yoki <code>b = a[:]</code>."},
-   {"t":"[[]] * 3 tuzog‘i","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Error","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yasaydi.","more":"To‘g‘risi: <code>[[] for _ in range(3)]</code> — har biri alohida ro‘yxat."},
-   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"Nechta element?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"Each space is a separator: there's an empty line between the two rows.","more":"Matn uchun deyarli doim argumentsiz <code>split()</code> kerak."},
-   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Nima chiqadi?","o":["None ['a', 'b'] is","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Error"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() joyida saralaydi va None qaytaradi.","more":""}]
+  [{"t":"Two names, one list","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"What will be output?","o":["3","2","Error","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> is not a copy — both names refer to the same list.","more":"A copy: <code>b = a.copy()</code> or <code>b = a[:]</code>."},
+   {"t":"The [[]] * 3 trap","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Error","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> creates 3 references to one inner list.","more":"The right way: <code>[[] for _ in range(3)]</code> — each is a separate list."},
+   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"How many elements?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"Every space is a separator: between two consecutive ones an empty string appears.","more":"For text you almost always need <code>split()</code> without arguments."},
+   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"What will be output?","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Error"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() sorts in place and returns None.","more":""}]
   </script></div>
 </section>
 
@@ -819,7 +819,7 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
       #a06-tok pre{margin-top:10px}
     </style>
     <h4 style="margin-top:0">🏭 Tokenizer pipeline</h4>
-    <textarea class="a06-in" aria-label="matn">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
+    <textarea class="a06-in" aria-label="text">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
     <div class="a06-sw">
       <label class="on"><input type="checkbox" data-k="low" checked>1 LOWERCASE</label>
       <label class="on"><input type="checkbox" data-k="apo" checked>2 APOSTROPHES</label>
@@ -844,11 +844,11 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
       function st(n,arr,prev,cls){ return '<div class="a06-st"><h5>'+n+' → <b>'+arr.length+'</b> TOKEN</h5>'+chips(arr,prev,cls)+'</div>'; }
       var p;
       if(on.low){ p=t; t=t.map(function(x){return x.toLowerCase();}); out+=st('1 · lower()',t,p); code.push('tokenlar = [t.lower() for t in tokenlar]'); }
-      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · apostroflar → ‘ va ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
-      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · signs of fatigue (from checks)',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
-      if(on.stop){ var pre=t; out+=st('4 · stop words (red is deleted)',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
+      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · apostrophes → ‘ and ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
+      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · punctuation (at the edges)',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
+      if(on.stop){ var pre=t; out+=st('4 · stop words (red ones are removed)',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
       if(on.uniq){ p=t; t=Array.from(new Set(t)).sort(); out+=st('5 · sorted(set(…))',t,p); code.push('tokenlar = sorted(set(tokenlar))'); }
-      out+='<div class="a06-st"><h5>NATIJA → <b>'+t.length+'</b> TOKEN · noyob: <b>'+new Set(t).size+'</b></h5></div>';
+      out+='<div class="a06-st"><h5>RESULT → <b>'+t.length+'</b> TOKENS · unique: <b>'+new Set(t).size+'</b></h5></div>';
       code.push('print(len(tokenlar), tokenlar)');
       w.querySelector('.a06-out').innerHTML=out; w.querySelector('.a06-code').textContent=code.join('\n');
     }
@@ -1109,11 +1109,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>. <code>list(zip(t, t[1:]))</code> nechta element qaytaradi?","o":["2","3","1","6"],"a":0,"e":"There are n − 1 bigrams of n tokens."},
-   {"q":"What do you use to take the outer stop sign from the token and place it in the middle?","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() faqat chetlardagi belgilarni olib tashlaydi."},
-   {"q":"<code>[s for s in t if len(s) &gt; 3]</code> nima qiladi?","o":["Separates words longer than 3 characters","Takes 3 letters from each word","Get the first 3 words","Sort words by length"],"a":0,"e":"This is the filtered list expression ."},
-   {"q":"Why is it necessary to normalize the tokens learning and learning?","o":["The computer thinks they ' re different words","Python cannot read them","They are in different languages","Not required to be normalized"],"a":0,"e":"' (U+0027) and ʻ (U+2018) are not equal to different tokens."},
-   {"q":"What does KWIC mean?","o":["Search for each keyword in the text with context","The most frequent words in the text","So‘zlarning tarjimasini","Gaplar sonini"],"a":0,"e":"Key Word In Context is a tool for learning the meaning and usage of words."}]
+  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>. How many elements does <code>list(zip(t, t[1:]))</code> return?","o":["2","3","1","6"],"a":0,"e":"From n tokens you get n − 1 bigrams."},
+   {"q":"What is used to remove the edge punctuation from the token “ko‘p-ko‘p,” while keeping the inner hyphen?","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() removes characters only at the edges."},
+   {"q":"What does <code>[s for s in t if len(s) &gt; 3]</code> do?","o":["Selects words longer than 3 characters","Takes 3 letters of each word","Takes the first 3 words","Sorts the words by length"],"a":0,"e":"This is a filtering list comprehension."},
+   {"q":"Why should the tokens “o'qish” and “o‘qish” be normalised?","o":["The computer counts them as different words","Python cannot read them","They are in different languages","Normalisation is not needed"],"a":0,"e":"' (U+0027) and ‘ (U+2018) are different characters — the tokens are not equal."},
+   {"q":"What does a concordance (KWIC) show?","o":["Every occurrence of a keyword in a text with its context","The most frequent words in a text","Translations of the words","The number of sentences"],"a":0,"e":"Key Word In Context — a tool for studying the meaning and use of words."}]
   </script></div>
 </section>
 
@@ -1135,18 +1135,18 @@ else:
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Algorithms for extracting keywords from a text and determining word frequencies”</b> (6 hours). Choose an Uzbek text of at least 300 words (news, article, story). Process it with today's tokenizer and complete the task of your variant.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Compile a table of the 10 most frequent words without punctuation, with their frequency and percentage.",
-   "Eng ko‘p uchragan 10 ta bigramni toping; ulardan qaysilari barqaror birikma ekanini izohlang.",
-   "Tanlagan 3 ta kalit so‘z uchun konkordans tuzing (k = 3) va har birining ishlatilishini tahlil qiling.",
-   "Separate the text into sentences and words, counting the proportion of keywords in each sentence.",
-   "Subtract the additions of -lar, -of-, to-, and -da from each one and count how many times each addition occurs.",
-   "Separate the nouns in the text (words that do not start with a capital letter) and extract them by frequency.",
-   "Compare the top 20 words in two texts: common and different keywords.",
-   "Plot the distribution (histogram) of each word in a text by its length and find the average word length.",
-   "Make the trigrams (three syllables) and remove any duplicates.",
-   "Expand the apostrophe normalizer: separate the ʻʼs at the end of a word from those at the beginning.",
-   "The document frequency for each word: Divide the text into 5 chunks, and find how many of these words occur in each chunk.",
-   "Rank the keyword candidates on a scale of chastota × length, pick out the top 10 and evaluate the result."]
+  ["Print a table of the 10 most frequent words, excluding stop words, with frequency and percentage.",
+   "Find the 10 most frequent bigrams; explain which of them are set phrases.",
+   "Build a concordance (k = 3) for 3 keywords of your choice and analyse the use of each.",
+   "Split a text into sentences and words and compute the share of keywords in each sentence.",
+   "Separate the suffixes -lar, -ning, -ga, -da, -dan and count how many times each occurs.",
+   "Extract the proper nouns of a text (capitalised words not at the start of a sentence) and print them with frequencies.",
+   "Compare the 20 most frequent words of two texts: shared and distinct keywords.",
+   "Print the distribution (histogram) of word lengths in a text and find the average word length.",
+   "Build trigrams (3-word combinations) and print the repeated ones.",
+   "Extend the apostrophe normaliser: separate the ‘ ’ used as quotation marks at the start and end of a word.",
+   "“Document frequency” of each word: split the text into 5 parts and find in how many of them the word occurs.",
+   "Rank keyword candidates by the score “frequency × length”, print the top 10 and evaluate the result."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1489,7 +1489,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

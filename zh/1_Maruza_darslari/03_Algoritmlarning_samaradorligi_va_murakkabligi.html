@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/03_Algoritmlarning_samaradorligi_va_murakkabligi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/03_Algoritmlarning_samaradorligi_va_murakkabligi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/03_Algoritmlarning_samaradorligi_va_murakkabligi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/03_Algoritmlarning_samaradorligi_va_murakkabligi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/03_Algoritmlarning_samaradorligi_va_murakkabligi.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "alg", "title": "算法的效率与复杂度", "lead": "一部电子词典里有 100 000 个单词。要找到目标单词，一种算法需要比较 100 000 次，另一种只需 17 次。两者都“运行正确”，但一个耗时以秒计，另一个以毫秒计。本课你将学习如何衡量算法的<b>效率</b>，什么是<b>时间复杂度</b>和<b>O 记号</b>（Big O），并让 O(1)、O(log n)、O(n)、O(n log n)、O(n²) 算法在街机竞速赛中一较高下。", "duration": "2 个学时（80 分钟）", "goals": ["解释为什么需要从时间和内存开销两方面评估算法效率", "论证为什么效率要用操作次数 T(n) 而不是秒数来衡量", "区分最好、最坏和平均情况", "掌握 O 记号的定义后，你能够从 T(n) 得出渐近估计（忽略常数和低阶项）", "结合文本处理举出 O(1)、O(log n)、O(n)、O(n log n)、O(n²) 复杂度的例子", "确定给定代码片段的时间复杂度，并比较两种算法的效率"], "plan": ["算法效率与时间复杂度的概念", "主要复杂度类型：O(1)、O(n)、O(n²)、O(log n)、O(n log n) 复杂度，以及按效率比较算法"], "file": "03_Algoritmlarning_samaradorligi_va_murakkabligi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M03", "kind": "maruza", "num": 3, "prog": "alg", "title": "算法的效率与复杂度", "lead": "一部电子词典里有 100 000 个单词。要找到目标单词，一种算法需要比较 100 000 次，另一种只需 17 次。两者都“运行正确”，但一个耗时以秒计，另一个以毫秒计。本课你将学习如何衡量算法的<b>效率</b>，什么是<b>时间复杂度</b>和<b>O 记号</b>（Big O），并让 O(1)、O(log n)、O(n)、O(n log n)、O(n²) 算法在街机竞速赛中一较高下。", "duration": "2课时（80分钟）", "goals": ["解释为什么需要从时间和内存开销两方面评估算法效率", "论证为什么效率要用操作次数 T(n) 而不是秒数来衡量", "区分最好、最坏和平均情况", "掌握 O 记号的定义后，你能够从 T(n) 得出渐近估计（忽略常数和低阶项）", "结合文本处理举出 O(1)、O(log n)、O(n)、O(n log n)、O(n²) 复杂度的例子", "确定给定代码片段的时间复杂度，并比较两种算法的效率"], "plan": ["算法效率与时间复杂度的概念", "主要复杂度类型：O(1)、O(n)、O(n²)、O(log n)、O(n log n) 复杂度，以及按效率比较算法"], "file": "03_Algoritmlarning_samaradorligi_va_murakkabligi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">点击卡片之前，先自己说一说它的含义。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Samaradorlik (efficiency)","d":"算法所需的资源 （时间和内存） 是多少？"},
-   {"t":"输入数据的大小 （n）","d":"问题范围：一个词的字母数，文本中的单词数，字典中的条目数."},
-   {"t":"Elementar amal","d":"一个不依赖于n时间的简单操作：比较，加法，赋值，指数."},
-   {"t":"Vaqt murakkabligi T(n)","d":"算法在n维输入中执行的基本操作数 （作为函数）."},
-   {"t":"Xotira murakkabligi","d":"算法需要的额外内存量与 n 的关系."},
-   {"t":"最糟糕的情况","d":"在所有n-dimensional输入中，这是最需要操作的情况.通常是这个状态被评估的."},
-   {"t":"O-belgi (Big O)","d":"Funksiya o‘sishining yuqori chegarasi: f(n) = O(g(n)), agar shunday c > 0 va n₀ topilsaki, barcha n ≥ n₀ uchun f(n) ≤ c·g(n)."},
-   {"t":"Asimptotik baho","d":"n juda katta bo‘lgandagi o‘sish tezligi: konstantalar va kichik hadlar tashlab yuboriladi. 3n² + 5n + 7 → O(n²)."},
-   {"t":"Logarifmik murakkablik O(log n)","d":"每一步，物质变小一倍.每10万个元素中大约有20步."},
-   {"t":"Kvadratik murakkablik O(n²)","d":"每个元素都与其他元素相对应."}
+   {"t":"效率（efficiency）","d":"算法为得到结果所耗费的资源（时间和内存）有多少。"},
+   {"t":"输入规模（n）","d":"问题的大小：单词的字母数、文本的单词数、词典的词条数。"},
+   {"t":"Elementar amal","d":"执行时间与 n 无关的简单操作：比较、加法、赋值、按下标访问。"},
+   {"t":"Vaqt murakkabligi T(n)","d":"算法在规模为 n 的输入上执行的基本操作次数（作为函数）。"},
+   {"t":"空间复杂度","d":"算法运行所需的额外内存量与 n 的关系。"},
+   {"t":"最坏情况（worst case）","d":"在所有规模为 n 的输入中需要操作次数最多的情况。通常评估的就是这种情况。"},
+   {"t":"O-belgi (Big O)","d":"函数增长的上界：如果存在 c > 0 和 n₀，使得对所有 n ≥ n₀ 都有 f(n) ≤ c·g(n)，则 f(n) = O(g(n))。"},
+   {"t":"Asimptotik baho","d":"n 非常大时的增长速度：忽略常数和低次项。3n² + 5n + 7 → O(n²)。"},
+   {"t":"对数复杂度 O(log n)","d":"每一步问题规模缩小一半。1 000 000 个元素大约需要 20 步。"},
+   {"t":"平方复杂度 O(n²)","d":"通常是两层嵌套循环：每个元素与其他每个元素比较。"}
   ]
   </script></div>
 </section>
@@ -766,10 +766,10 @@ print("n =", n, "| juftlar soni:", amallar, "=", n * (n - 1) // 2)
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 3.1"><script type="application/json">
-  [{"s":"最可靠的方法是用秒来衡量算法的效率.","a":false,"e":"Soniyalar kompyuter, til va fondagi dasturlarga bog‘liq. Mashinaga bog‘liq bo‘lmagan o‘lchov — elementar amallar soni T(n)."},
-   {"s":"T(n) = 7n + 1000 bo‘lsa, murakkablik O(n).","a":true,"e":"常数是1000，因子是7."},
-   {"s":"线性搜索最糟糕的情况是没有字在列表中.","a":true,"e":"它可以检查所有n个元素."},
-   {"s":"为了节省时间，有时可以使用额外的内存.","a":true,"e":"To‘plam (set) bilan takrorni topish — klassik misol: O(n²) → O(n), lekin O(n) xotira."}]
+  [{"s":"用秒数来测量算法效率是最可靠的方法。","a":false,"e":"秒数取决于计算机、语言和后台程序。与机器无关的度量是基本操作次数 T(n)。"},
+   {"s":"如果 T(n) = 7n + 1000，则复杂度为 O(n)。","a":true,"e":"常数 1000 和系数 7 被忽略。"},
+   {"s":"线性查找的最坏情况是单词不在列表中。","a":true,"e":"这时要检查全部 n 个元素。"},
+   {"s":"为了节省时间，有时可以多花一些内存。","a":true,"e":"用集合（set）查找重复项是经典例子：O(n²) → O(n)，但需要 O(n) 内存。"}]
   </script></div>
 </section>
 
@@ -896,14 +896,14 @@ print("Juftlar:", juftlar)
     function N(){ var v=+sl.value; return Math.round(Math.pow(10,1+v/12)); } // 10 .. 10^6
     function fmt(x){ x=Math.round(x); return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' '); }
     function tfmt(ops){ var s=ops/1e8; if(s<1e-3) return '< 1 ms'; if(s<1) return Math.round(s*1000)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daq'; if(s<86400) return (s/3600).toFixed(1)+' soat'; return (s/86400).toFixed(1)+' kun'; }
-    function table(){ var n=N(), h=''; R.forEach(function(r,i){ var st=fin[i]>=0?'🏁 '+(fin[i]+1)+'-kadr':(raf||fr>0?Math.min(100,prog[i]*100).toFixed(prog[i]<0.01?3:1)+'%':'—');
+    function table(){ var n=N(), h=''; R.forEach(function(r,i){ var st=fin[i]>=0?'🏁 '+(fin[i]+1)+'号帧':(raf||fr>0?Math.min(100,prog[i]*100).toFixed(prog[i]<0.01?3:1)+'%':'—');
       h+='<tr><td style="color:'+r.c+'">'+r.n+'</td><td>'+fmt(r.f(n))+'</td><td>'+tfmt(r.f(n))+'</td><td>'+st+'</td></tr>'; }); tb.innerHTML=h; }
     function car(x,y,c){ g.fillStyle=c; g.fillRect(x,y+6,26,10); g.fillRect(x+6,y,14,7); g.fillStyle='#000'; g.fillRect(x+3,y+14,6,6); g.fillRect(x+17,y+14,6,6); g.fillStyle='#FFF1E8'; g.fillRect(x+13,y+2,5,4); }
     function draw(){
       g.fillStyle='#0B0E1A'; g.fillRect(0,0,480,200);
       for(var i=0;i<5;i++){ var y=10+i*38; g.fillStyle=i%2?'#1D2B53':'#162142'; g.fillRect(0,y-4,480,36);
         g.fillStyle='#5F574F'; for(var x=0;x<480;x+=24) g.fillRect(x,y+30,12,2);
-        g.fillStyle=R[i].c; g.font='9px "Press Start 2P"，一个空间'; g.textBaseline='top'; g.fillText(R[i].n,4,y);
+        g.fillStyle=R[i].c; g.font='9px "Press Start 2P", monospace'; g.textBaseline='top'; g.fillText(R[i].n,4,y);
         car(90+Math.min(1,prog[i])*340,y+6,R[i].c); }
       for(var yy=0;yy<200;yy+=10){ g.fillStyle=(yy/10)%2?'#FFF1E8':'#000'; g.fillRect(452,yy,8,10); g.fillStyle=(yy/10)%2?'#000':'#FFF1E8'; g.fillRect(460,yy,8,10); }
     }
@@ -956,19 +956,19 @@ print("Juftlar:", juftlar)
       var b=w.querySelector('.bar b'); if(last){ b.hidden=false; b.style.left=((last-0.5)/10)+'%'; } else b.hidden=true; }
     function add(t){ if(n<=1&&log.dataset.f!=='1'){ log.innerHTML=''; log.dataset.f='1'; } log.innerHTML+=t+'<br>'; log.scrollTop=1e9; }
     function fresh(){ if(tm){clearInterval(tm);tm=null;} sec=1+Math.floor(Math.random()*1000); lo=1; hi=1000; n=0; done=false; word=WORDS[Math.floor(Math.random()*WORDS.length)]; log.dataset.f='0';
-      log.innerHTML='Yashirilgan so‘z: «<b>'+word+'</b>». U qaysi sahifada? (1–1000)'; ui(); }
+      log.innerHTML='隐藏的单词：“<b>'+word+'</b>”。它在第几页？（1–1000）'; ui(); }
     function guess(x){
-      if(done) return; x=Math.round(x); if(!(x>=1&&x<=1000)){ add('输入一个从1到1000的数字.'); return; }
+      if(done) return; x=Math.round(x); if(!(x>=1&&x<=1000)){ add('⚠ 请输入 1 到 1000 之间的数。'); return; }
       n++;
-      if(x===sec){ done=true; ui(x); add('🎯 '+n+'-urinish: '+x+' — TOPILDI! «'+word+'» '+x+'-sahifada. '+(n<=10?'Ajoyib, ≤ 10 urinish = log₂1000 ga mos! 🏆':'总是选择中间的位置.')); return; }
-      if(x<sec){ add(n+'-urinish: '+x+' → keyinroq ▶'); if(x+1>lo) lo=x+1; }
-      else { add(n+'-urinish: '+x+' → ◀ oldinroq'); if(x-1<hi) hi=x-1; }
+      if(x===sec){ done=true; ui(x); add('🎯 '+n+'次尝试： '+x+' — TOPILDI! «'+word+'» '+x+'号页面。 '+(n<=10?'太棒了，≤ 10 次尝试，符合 log₂1000！🏆':'尝试次数太多了。试试每次都选区间的中点。')); return; }
+      if(x<sec){ add(n+'次尝试： '+x+' → 稍后 ▶'); if(x+1>lo) lo=x+1; }
+      else { add(n+'次尝试： '+x+' → ◀ oldinroq'); if(x-1<hi) hi=x-1; }
       ui(x);
     }
     w.querySelector('.m03g-try').addEventListener('click',function(){ guess(+inp.value); });
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter') guess(+inp.value); });
     w.querySelector('.m03g-new').addEventListener('click',fresh);
-    w.querySelector('.m03g-ai').addEventListener('click',function(){ if(tm) return; if(done) fresh(); add('电脑玩的是二进制搜索：每次选择中间的区间.');
+    w.querySelector('.m03g-ai').addEventListener('click',function(){ if(tm) return; if(done) fresh(); add('🤖 计算机用二分查找来玩：每次都选区间的中点。');
       tm=setInterval(function(){ if(done){ clearInterval(tm); tm=null; return; } guess(Math.floor((lo+hi)/2)); },700); });
     fresh();
   })();
@@ -999,18 +999,18 @@ print(f"Taxminan {round((t1 - t0) / max(t2 - t1, 1e-9))} marta farq")
 
   <h3>根据代码判断复杂度</h3>
   <div class="w-quiz" data-title="这段代码的复杂度是多少？"><script type="application/json">
-  [{"q":"<pre class=\"code\">for s in sozlar:\n    print(s.upper())</pre> (n — so‘zlar soni, so‘zlar qisqa)","o":["O(n)","O(1)","O(n²)","O(log n)"],"a":0,"e":"每个单词只使用一次."},
-   {"q":"<pre class=\"code\">print(sozlar[0], sozlar[-1])</pre>","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"索引引用不依赖于n."},
-   {"q":"<pre class=\"code\">for a in sozlar:\n    for b in sozlar:\n        if a == b[::-1]:\n            print(a, b)</pre>","o":["O(n²)","O(n)","O(n log n)","O(2n)"],"a":0,"e":"两个循环，每一个为n次：n · n."},
-   {"q":"<pre class=\"code\">while n &gt; 1:\n    n = n // 2</pre>","o":["O(log n)","O(n)","O(1)","O(n/2)"],"a":0,"e":"每一个步骤，n就减小了2倍."},
+  [{"q":"<pre class=\"code\">for s in sozlar:\n    print(s.upper())</pre>（n 是单词数，单词都很短）","o":["O(n)","O(1)","O(n²)","O(log n)"],"a":0,"e":"每个单词处理一次。"},
+   {"q":"<pre class=\"code\">print(sozlar[0], sozlar[-1])</pre>","o":["O(1)","O(n)","O(log n)","O(n²)"],"a":0,"e":"按下标访问与 n 无关。"},
+   {"q":"<pre class=\"code\">for a in sozlar:\n    for b in sozlar:\n        if a == b[::-1]:\n            print(a, b)</pre>","o":["O(n²)","O(n)","O(n log n)","O(2n)"],"a":0,"e":"两层嵌套循环，每层执行 n 次：n · n。"},
+   {"q":"<pre class=\"code\">while n &gt; 1:\n    n = n // 2</pre>","o":["O(log n)","O(n)","O(1)","O(n/2)"],"a":0,"e":"每一步 n 减半。"},
    {"q":"<pre class=\"code\">for s in sozlar: print(s)\nfor s in sozlar: print(len(s))</pre>","o":["O(n)","O(n²)","O(2n²)","O(log n)"],"a":0,"e":"Ketma-ket ikki sikl: O(n) + O(n) = O(2n) = O(n)."},
    {"q":"<pre class=\"code\">sozlar.sort()\nfor s in sozlar: print(s)</pre>","o":["O(n log n)","O(n)","O(n²)","O(log n)"],"a":0,"e":"Tartiblash O(n log n) + sikl O(n) → kattasi O(n log n)."}]
   </script></div>
 
   <div class="w-trials" data-title="猜一猜：如果 n 翻倍……"><script type="application/json">
-  [{"t":"Chiziqli algoritm","task":"<p>O(n) algoritm 1000 so‘zni 2 ms da ishladi.</p>","predict":{"q":"这样一来，你能用多长时间写出2000个字呢？","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"线性：n倍 →时间倍."},
-   {"t":"Kvadratik algoritm","task":"<p>O(n²) algoritm 1000 so‘zni 2 ms da ishladi.</p>","predict":{"q":"2000 so‘z uchun?","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²: vaqt 4 baravar oshadi.","more":"n 10 baravar oshsa — 100 baravar! Shuning uchun O(n²) katta korpuslarda yaroqsiz."},
-   {"t":"Logarifmik algoritm","task":"<p>在一百万字的词典中，二进制搜索最多需要20个步骤.</p>","predict":{"q":"在200万字的词典里，有多少步骤？","o":["40","21","20","400"],"a":1},"result":"21","why":"Lug‘at ikki baravar kattalashsa, faqat bitta qadam qo‘shiladi: log₂(2n) = log₂n + 1."}]
+  [{"t":"Chiziqli algoritm","task":"<p>一个 O(n) 算法处理 1000 个单词用了 2 毫秒。</p>","predict":{"q":"处理 2000 个单词大约需要多长时间？","o":["2 ms","4 ms","8 ms","4000 ms"],"a":1},"result":"≈ 4 ms","why":"线性：n 翻倍 → 时间翻倍。"},
+   {"t":"Kvadratik algoritm","task":"<p>一个 O(n²) 算法处理 1000 个单词用了 2 毫秒。</p>","predict":{"q":"那么 2000 个单词呢？","o":["4 ms","8 ms","2 ms","2000 ms"],"a":1},"result":"≈ 8 ms","why":"(2n)² = 4n²：时间增加到 4 倍。","more":"n 增大 10 倍——时间增大 100 倍！所以 O(n²) 不适合大型语料库。"},
+   {"t":"Logarifmik algoritm","task":"<p>在 1 000 000 个单词的词典中，二分查找最多走 20 步。</p>","predict":{"q":"在 2 000 000 个单词的词典中要走几步？","o":["40","21","20","400"],"a":1},"result":"21","why":"词典扩大一倍，只增加一步：log₂(2n) = log₂n + 1。"}]
   </script></div>
 </section>
 
@@ -1061,27 +1061,27 @@ print(" ".join(yangi))
     <div><span class="e">🎮</span><b>游戏</b>每一帧（每秒 60 次）都要检测碰撞：当物体有几百个时，O(n²) 的方法会让游戏变慢。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"O(n log n) algoritm katta n da O(n²) algoritmdan tezroq.","a":true,"e":"n = 10⁶ da ≈ 2·10⁷ ga qarshi 10¹² amal."},
-   {"s":"T(n) = 100 bo‘lsa, murakkablik O(100).","a":false,"e":"n ga bog‘liq bo‘lmagan har qanday konstanta — O(1)."},
-   {"s":"二元搜索可以在未排序的列表中运行.","a":false,"e":"二元搜索只能在有序数据中运行."},
-   {"s":"Ichma-ich ikki sikl (har biri n gacha) — O(n²).","a":true,"e":"n · n = n²."},
-   {"s":"这给出了算法的确切运行时间，以秒为单位.","a":false,"e":"这只是一个增长速度的表现."}]
+  [{"s":"当 n 很大时，O(n log n) 算法比 O(n²) 算法快。","a":true,"e":"n = 10⁶ da ≈ 2·10⁷ ga qarshi 10¹² amal."},
+   {"s":"如果 T(n) = 100，则复杂度为 O(100)。","a":false,"e":"任何与 n 无关的常数都是 O(1)。"},
+   {"s":"二分查找在未排序的列表上也能工作。","a":false,"e":"二分查找只在有序数据上才能正确工作。"},
+   {"s":"两层嵌套循环（每层到 n）是 O(n²)。","a":true,"e":"n · n = n²."},
+   {"s":"大 O 记号给出算法以秒为单位的精确运行时间。","a":false,"e":"它只表示增长速度（上界）。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 3 结业测试"><script type="application/json">
-  [{"q":"算法的有效性由哪两个资源来衡量？","o":["时间和内存","代码长度和注释","处理器价格和速度","流程图与伪代码"],"a":0,"e":"Vaqt murakkabligi T(n) va xotira murakkabligi S(n)."},
-   {"q":"为什么复杂性是以动数而不是秒量？","o":["秒数取决于计算机和语言","无法测量时间","动作总是很少","Bu an’ana"],"a":0,"e":"这是一个与机器无关的计量."},
-   {"q":"T(n) = 4n³ + 2n² + 10 ning asimptotik bahosi?","o":["O(n³)","O(4n³)","O(n²)","O(n⁵)"],"a":0,"e":"Eng tez o‘suvchi had n³; koeffitsiyent tashlanadi."},
-   {"q":"在一个有序的1000万字词典中，二进制搜索最多需要多少步骤？","o":["≈ 20","≈ 1000","≈ 500 000","1 000 000"],"a":0,"e":"2²⁰ ≈ 1 048 576."},
-   {"q":"算法的复杂性是如何计算文本中的所有分数？","o":["O(n)","O(1)","O(n²)","O(log n)"],"a":0,"e":"每个字符只能检查一次."},
-   {"q":"哪个顺序是正确的 （减速）？","o":["O(1), O(log n), O(n), O(n log n), O(n²)","O(1), O(n), O(log n), O(n²), O(n log n)","O(log n), O(1), O(n), O(n²), O(n log n)","O(n), O(1), O(log n), O(n log n), O(n²)"],"a":0,"e":"O(1) eng tez, O(n²) — ro‘yxatdagi eng sekini."},
-   {"q":"线性搜索最糟糕的时间是什么时候？","o":["单词不在列表中或在最后","字是第一位的","So‘z o‘rtada","Ro‘yxat bo‘sh"],"a":0,"e":"所有n个元素都被检查."},
-   {"q":"进入循环：n次外出，5次内出.复杂度？","o":["O(n)","O(n²)","O(5)","O(n⁵)"],"a":0,"e":"5n = O(n), chunki ichki sikl n ga bog‘liq emas."},
-   {"q":"O(n²) algoritm n = 1000 da 1 soniya ishladi. n = 10 000 da taxminan?","o":["100 soniya","10 soniya","1000 soniya","2 soniya"],"a":0,"e":"n 10 baravar → n² 100 baravar."},
-   {"q":"在集合中找到重复词的缺点？","o":["Qo‘shimcha O(n) xotira talab qiladi","O(n²) vaqt oladi","结果是错误的","仅适用于数值"],"a":0,"e":"通过记忆节省时间."}]
+  [{"q":"算法效率用哪两种资源来衡量？","o":["时间和内存","代码长度和注释","处理器的价格和速度","流程图与伪代码"],"a":0,"e":"时间复杂度 T(n) 和空间复杂度 S(n)。"},
+   {"q":"为什么复杂度用操作次数而不是秒数来衡量？","o":["秒数取决于计算机和语言","秒数无法测量","操作次数总是很小","这是一种传统"],"a":0,"e":"操作次数是与机器无关的度量。"},
+   {"q":"T(n) = 4n³ + 2n² + 10 的渐近估计是什么？","o":["O(n³)","O(4n³)","O(n²)","O(n⁵)"],"a":0,"e":"增长最快的项是 n³；系数忽略。"},
+   {"q":"在 1 000 000 个单词的有序词典中，二分查找最多走几步？","o":["≈ 20","≈ 1000","≈ 500 000","1 000 000"],"a":0,"e":"2²⁰ ≈ 1 048 576."},
+   {"q":"统计文本中所有元音的算法复杂度是多少？","o":["O(n)","O(1)","O(n²)","O(log n)"],"a":0,"e":"每个字符检查一次。"},
+   {"q":"哪个顺序是正确的（由快到慢）？","o":["O(1), O(log n), O(n), O(n log n), O(n²)","O(1), O(n), O(log n), O(n²), O(n log n)","O(log n), O(1), O(n), O(n²), O(n log n)","O(n), O(1), O(log n), O(n log n), O(n²)"],"a":0,"e":"O(1) 最快，O(n²) 是列表中最慢的。"},
+   {"q":"线性查找什么时候是最坏情况？","o":["单词不在列表中或位于末尾","单词位于第一个位置","单词位于中间","列表为空"],"a":0,"e":"要检查全部 n 个元素。"},
+   {"q":"嵌套循环：外层 n 次，内层 5 次。复杂度是多少？","o":["O(n)","O(n²)","O(5)","O(n⁵)"],"a":0,"e":"5n = O(n)，因为内层循环与 n 无关。"},
+   {"q":"一个 O(n²) 算法在 n = 1000 时运行 1 秒。n = 10 000 时大约需要多久？","o":["100 秒","10 soniya","1000 秒","2 秒"],"a":0,"e":"n 扩大 10 倍 → n² 扩大 100 倍。"},
+   {"q":"用集合（set）查找重复单词有什么缺点？","o":["需要额外的 O(n) 内存","需要 O(n²) 时间","结果会出错","只能处理数字"],"a":0,"e":"它用内存换时间。"}]
   </script></div>
 </section>
 
@@ -1111,7 +1111,7 @@ print(" ".join(yangi))
     <li>写 3–5 句结论，说明各种方法在什么情况下更有优势（从时间和内存两方面）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["这里有个重复词：对照和组合方法.","Matndagi eng ko‘p uchragan so‘z: har bir so‘z uchun count() va lug‘at (dict) usuli.","两个句子的通用词是：循环和集合交叉.","单词是否在列表中：线性搜索和排序列表中的二进制搜索.","Matndagi har bir harf chastotasi: har harf uchun count() va bitta o‘tishda lug‘at.","寻找对 anagram：比较所有的对，并按顺序排列的字母分组.","删除重复单词：通过列表检查和集合检查","Gapdagi eng uzun so‘z: sorted() bilan va bitta o‘tishda.","找出双向词：用逆行和两位数方法 （比较难度）.","两个单词的区别 （一个有，另一个没有）：内循环和集合差异.","Matnda berilgan so‘z necha marta uchraydi: split()+sikl va count() — ikkalasi ham O(n) ekanini asoslang.","从字典中获取单词的翻译： [关键，值] 对列表和 dict."]
+  ["句子中是否有重复单词：两两比较法和集合法。","文本中出现最多的单词：对每个单词用 count() 和字典（dict）法。","两个句子的公共单词：嵌套循环和集合交集。","单词是否在列表中：线性查找和在有序列表中二分查找。","文本中每个字母的频率：对每个字母用 count() 和一次遍历的字典法。","查找变位词对：比较所有词对和按排序后的字母分组。","删除重复单词：用列表检查和用集合检查。","句子中最长的单词：用 sorted() 和一次遍历。","查找回文词：用反转字符串和双指针法（比较两者的复杂度）。","两个单词列表之差（一个中有、另一个中没有）：嵌套循环和集合差。","给定单词在文本中出现几次：split()+循环和 count()——说明两者都是 O(n)。","从词典中取单词的译文：[键, 值] 对的列表和 dict。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1310,7 +1310,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1324,7 +1324,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1456,7 +1456,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

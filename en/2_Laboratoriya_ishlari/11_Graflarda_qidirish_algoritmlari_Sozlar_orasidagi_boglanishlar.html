@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"BFS (search by width)","d":"Rotation layer by layer: first one step, then two steps... The shortest path in a weightless graph."},
-   {"t":"DFS (search by thickness)","d":"Going all the way to the end of a path, using stack or recursion, and then going back."},
-   {"t":"Qatlam (level)","d":"A set of vertices equidistant from the original vertex. BFS opens them sequentially."},
-   {"t":"The parent dictionary","d":"<code>ota[v] = u</code> — v ga qaysi uchdan kelindi. Maqsaddan ortga yurib, yo‘l tiklanadi."},
-   {"t":"Bog‘lanishli komponenta","d":"The maximum group of triangles that are connected by a path. Meaning family in the synonym graph."},
-   {"t":"The word ladder","d":"It's a puzzle of switching from one word to the next with each letter in turn, only going through actual words."},
-   {"t":"Xemming masofasi","d":"The number of different positions for two words of the same length. kun and kon 1."},
-   {"t":"Fuzzy search","d":"Search for an uncertain word with closest variants: spell-tolerant dictionary search."}
+   {"t":"BFS (breadth-first search)","d":"Traversal layer by layer with a queue: first those 1 step away, then 2 steps… The shortest path in an unweighted graph."},
+   {"t":"DFS (depth-first search)","d":"Going down one path to the end with a stack or recursion, then backtracking. Path existence, components."},
+   {"t":"Level","d":"The set of vertices at the same distance from the start vertex. BFS opens them one layer after another."},
+   {"t":"Parent dictionary","d":"<code>ota[v] = u</code> — the vertex from which v was reached. The path is restored by walking back from the target."},
+   {"t":"Connected component","d":"A maximal group of vertices connected to each other by paths. In a synonym graph — a “family of meaning”."},
+   {"t":"Word ladder","d":"A puzzle: get from one word to another, changing one letter per step and passing only through real words."},
+   {"t":"Hamming distance","d":"The number of positions where two words of equal length differ. “kun” and “kon” — 1."},
+   {"t":"Fuzzy search","d":"Searching for a word not exactly but by “close” variants: dictionary search tolerant of typos."}
   ]
   </script></div>
 </section>
@@ -707,10 +707,10 @@ code{color:var(--accent)}
     <tr><td>Those within k steps of A?</td><td>BFS</td><td><code>masofa[v] == k</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Both DFS and BFS can be used to check for path availability.","a":true,"e":"They both find all the vertices that they can reach."},
-   {"s":"The shortest path length can also be guaranteed with DFS.","a":false,"e":"In a weightless graph, BFS gives the guarantee."},
-   {"s":"In BFS, the distance dictionary can also serve as a collection of visits.","a":true,"e":"<code>v not in masofa</code> v means unopened."},
-   {"s":"You only need to call DFS once to count the components.","a":false,"e":"Har bir hali ko‘rilmagan uchdan yangi DFS boshlanadi; chaqiruvlar soni = komponentalar soni."}]
+  [{"s":"Both DFS and BFS are suitable for checking whether a path exists.","a":true,"e":"Both find all reachable vertices."},
+   {"s":"The length of the shortest path can also be found with a guarantee by DFS.","a":false,"e":"In an unweighted graph BFS gives the guarantee."},
+   {"s":"In BFS the distance dictionary can also serve as the visited set.","a":true,"e":"<code>v not in masofa</code> means “v has not been opened yet”."},
+   {"s":"To count the components it is enough to call DFS just once.","a":false,"e":"A new DFS starts from each vertex not yet seen; the number of calls = the number of components."}]
   </script></div>
 </section>
 
@@ -811,9 +811,9 @@ for k in komponentalar:
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="BFS/DFS predictions"><script type="application/json">
-  [{"t":"Qatlam","task":"<p>Graph: AB, AC, BD, CD, DE. From A to BFS.</p>","predict":{"q":"E nechanchi qatlamda?","o":["2","3","4","1"],"a":1},"result":"<b>3</b>-qatlam: A → B → D → E","why":"D is on the 2nd floor (via B or C), E D's new neighbor.","more":"There are two types of shortest paths: A-B-D-E and A-C-D-E. BFS will find one of them (in the order of its neighbors)."},
-   {"t":"Komponentalar","task":"<p>7 triangles and 4 sides: 12, 23, 45, 67.</p>","predict":{"q":"Nechta komponenta?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Each orol is a separate component.","more":"If 8 is not on any of the three sides, then it's also a distinct (4-) component."},
-   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"What does the algorithm look like?","o":["Baribir BFS","Similar to DFS (Tec)","Ishlamaydi","Cheksiz sikl"],"a":1},"result":"<b>Stek is</b> Order similar to DFS","why":"The last extraction is LIFO. Distances may no longer be the shortest.","more":"BFS uchun — <code>deque.popleft()</code>."}]
+  [{"t":"Level","task":"<p>Graph: A–B, A–C, B–D, C–D, D–E. BFS from A.</p>","predict":{"q":"Which level is E on?","o":["2","3","4","1"],"a":1},"result":"Level <b>3</b>: A → B → D → E","why":"D is in layer 2 (via B or C), E is D's new neighbour.","more":"There are two different shortest paths: A-B-D-E and A-C-D-E. BFS finds one of them (depending on neighbour order)."},
+   {"t":"Komponentalar","task":"<p>7 vertices and 4 edges: 1–2, 2–3, 4–5, 6–7.</p>","predict":{"q":"How many components?","o":["2","3","4","7"],"a":1},"result":"<b>3</b>: {1,2,3}, {4,5}, {6,7}","why":"Each “island” is a separate component.","more":"If vertex 8 were in no edge, it would be a separate (4th) component too."},
+   {"t":"pop() xatosi","task":"<pre class=\"code\">navbat = [\"A\"]\n...\nu = navbat.pop()   # popleft o‘rniga</pre>","predict":{"q":"What does the algorithm turn into?","o":["BFS either way","Something like DFS (a stack)","Does not work","Infinite loop"],"a":1},"result":"<b>A stack</b> — a DFS-like order","why":"Taking from the end is LIFO. The distances may no longer be shortest.","more":"For BFS — <code>deque.popleft()</code>."}]
   </script></div>
 
   <h3>Independent tasks (1–4)</h3>
@@ -1009,9 +1009,9 @@ else:
       var sh=mode==='bfs'&&R.d[t]!==undefined?(function(){var a=[],x=t;while(x!==null){a.unshift(x);x=R.p[x];}return a;})():chain;
       w.querySelector('.a11-chain').innerHTML=sh.map(function(x){return '<b>'+x+'</b>';}).join('<i>→</i>');
       var m; var opt=R.d[t];
-      if(mode==='bfs') m=opt===undefined?'BFS: «'+t+'There is no path to , it\'s in another component.':'BFS: shortest level '+opt+' step. columns layers (distance '+ss.value+' dan).';
-      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ Yetib keldingiz! ')+(chain.length-1)+' step (minimum: '+opt+').';
-      else m='Siz «'+cur+'Click on one of the green words.'+t+'»'+(opt===undefined?' (diqqat: unga yo‘l yo‘q!)':'')+'.';
+      if(mode==='bfs') m=opt===undefined?'BFS: “'+t+'” cannot be reached — it is in another component.':'🌊 BFS: the shortest ladder — '+opt+' steps. The columns are layers (distance from '+ss.value+' ).';
+      else if(cur===t) m=(chain.length-1===opt?'🏆 MUKAMMAL! ':'✔ You have arrived! ')+(chain.length-1)+' steps (minimum: '+opt+').';
+      else m='Siz «'+cur+'”. Click one of the green words. Goal: “'+t+'»'+(opt===undefined?' (note: there is no path to it!)':'')+'.';
       w.querySelector('.a11-msg').textContent=m;
       Array.prototype.forEach.call(w.querySelectorAll('.a11-w.nb'),function(el){ el.addEventListener('click',function(){ if(chain[chain.length-1]===t) return; chain.push(el.dataset.w); draw(); }); });
     }
@@ -1100,9 +1100,9 @@ print("ko‘rkam:", oila("ko‘rkam"))
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Predictions about word links"><script type="application/json">
-  [{"t":"A one-letter difference","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","Error"],"a":1},"result":"<code>False</code>","why":"The lengths are different Hamming distance is undefined, the function immediately returns False.","more":"You need the Levenshtein distance to account for adding/removing letters."},
-   {"t":"Zanjir uzunligi","task":"<p>English: <code>salt, ice, face, summer, word, number</code>.</p>","predict":{"q":"How many steps is the shortest stairway to salt?","o":["3","4","5","Yo‘l yo‘q"],"a":1},"result":"<b>4</b>: salt → face → summer → word → number","why":"It ' s a combination of the following: tuzyuz (t→y), yuzyoz (u→o), yazsoz (y→s), sozson (z→n).","more":"Ice is not needed in this way, but it's also salty and neighborly with the faces."},
-   {"t":"Ma’no siljishi","task":"<p>The couples: hot, warm, and enthusiastic.</p>","predict":{"q":"Are \"hot\" and \"heated\" in the same component?","o":["Ha","Yo‘q"],"a":0},"result":"<b>It is</b>, 3 steps away","why":"They're graphically connected, but they're not synonymous in meaning.","more":"So in practice, you put a distance limit or give the edges reliability weights."}]
+  [{"t":"A one-letter difference","task":"<pre class=\"code\">bir_harf(\"kun\", \"kunlar\")</pre>","predict":{"q":"Natija?","o":["True","False","Error"],"a":1},"result":"<code>False</code>","why":"The lengths differ — Hamming distance is undefined, so the function returns False at once.","more":"To account for inserting/deleting letters you need the Levenshtein distance."},
+   {"t":"Chain length","task":"<p>Dictionary: <code>tuz, muz, yuz, yoz, soz, son</code>.</p>","predict":{"q":"How many steps is the shortest ladder tuz → son?","o":["3","4","5","No path"],"a":1},"result":"<b>4</b>: tuz → yuz → yoz → soz → son","why":"tuz–yuz (t→y), yuz–yoz (u→o), yoz–soz (y→s), soz–son (z→n).","more":"muz is not needed on this path, but it is also adjacent to tuz and yuz."},
+   {"t":"Meaning drift","task":"<p>Pairs: “issiq–qaynoq”, “qaynoq–jo‘shqin”, “jo‘shqin–g‘ayratli”.</p>","predict":{"q":"Are “issiq” and “g‘ayratli” in the same component?","o":["Ha","No"],"a":0},"result":"<b>Yes</b>, at a distance of 3 steps","why":"They are connected in the graph. But in meaning they are not synonyms — the meaning “drifted” along the chain.","more":"So in practice a distance limit is set, or edges are given reliability weights."}]
   </script></div>
 
   <h3>Independent tasks (5–7)</h3>
@@ -1303,11 +1303,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which algorithm finds the shortest step between two words in a weightless graph?","o":["BFS","DFS","Ikkilik qidiruv","Pufakchali saralash"],"a":0,"e":"BFS expands layer by layer first to arrive is shortest."},
-   {"q":"What is stored to recover the path found in BFS?","o":["The father of each triad (which one comes from the third)","Collection of visits only","Stek","Qirralar soni"],"a":0,"e":"From the destination, it travels backwards in a reverse direction."},
-   {"q":"What is the Hamming distance between son and soz?","o":["1","2","0","3"],"a":0,"e":"Only the last letter is different."},
-   {"q":"In a graph of synonyms, what is the definition of family of meanings?","o":["Bog‘lanishli komponenta","Barg","Sikl","Ildiz"],"a":0,"e":"A group of words that are related in some way."},
-   {"q":"How many times does the DFS restart in the component counting algorithm?","o":["4","1","Number of threads times","Number of edges times"],"a":0,"e":"Once for each component not yet seen."}]
+  [{"q":"Which algorithm finds the chain with the fewest steps between two words in an unweighted graph?","o":["BFS","DFS","Binary search","Bubble sort"],"a":0,"e":"BFS expands layer by layer — the first arrival is the shortest."},
+   {"q":"What is stored to restore the path found by BFS?","o":["The parent of every vertex (where it was reached from)","Only the visited set","Stack","Number of edges"],"a":0,"e":"Walking back from the target by parents, the path is collected in reverse order."},
+   {"q":"The Hamming distance between the words “son” and “soz”?","o":["1","2","0","3"],"a":0,"e":"Only the last letter differs."},
+   {"q":"Which graph concept corresponds to a “family of meaning” in a synonym graph?","o":["Connected component","Barg","Sikl","Root"],"a":0,"e":"A group of words connected to each other by paths."},
+   {"q":"A graph has 4 components. How many times does DFS start anew in the component-counting algorithm?","o":["4","1","As many times as there are vertices","As many times as there are edges"],"a":0,"e":"Once from each component not yet seen."}]
   </script></div>
 </section>
 
@@ -1334,7 +1334,7 @@ else:
     <li>Test your program with 5 misspelled words and make a table of the results.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Spell checker: Provide all possible alternatives for a word that doesn't exist in the dictionary.","4-letter word level: the shortest string between two words and the number of BFS layers.","The loneliest words in the dictionary: Find the words that have no letter-different neighbor.","The most \"popular\" word is the one with the most neighbors that differ by a single letter, and its neighbors.","Fuzzy search: all words within 2 steps of a word (BFS boundary 2).","A dictionary of synonyms (30 pairs): each meaning family and its size.","Keyboard errors: a suggestion system that takes into account the replacement of adjacent keys (qw, as ...)","Vocabulary components: the words in the largest component and its diametri (longest shortest path).","Grouping by accent: Separate words with the same accent (via prefixes) into their component graphs.","LatinCyrillic transliteration errors: searching for the ch/ч, sh/ш substitution.","Association chart (40 words): the shortest associative chain between two words.","For words of two different lengths: a graph and a scale of words linked by one letter plus/minus."]
+  ["Spelling corrector: for a word not in the dictionary, suggest all variants differing by one letter.","A ladder of 4-letter words: the shortest chain between two words and the number of BFS layers.","The “loneliest” words in a dictionary: find words with no neighbour differing by one letter.","The most “popular” word: the word with the most one-letter neighbours, and its neighbours.","Fuzzy search: all words at a distance of up to 2 steps from a word (BFS limit 2).","A synonym dictionary (30 pairs): every family of meaning and its size.","Keyboard typos: a suggestion system that accounts for swaps of neighbouring keys (q–w, a–s …).","Dictionary components: the words of the largest component and its “diameter” (longest shortest path).","Grouping by stem: split words with the same stem (by prefix) into graph components.","Latin–Cyrillic transliteration errors: a search that accounts for “ch/ч” and “sh/ш” swaps.","An association graph (40 words): the shortest associative chain between two words.","For words of different lengths: a graph of words linked by adding/removing one letter, and a ladder."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1678,7 +1678,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

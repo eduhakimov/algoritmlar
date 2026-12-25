@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "alg", "title": "创建文本语言学分析算法。词语切分、排序与简单的词法分析", "lead": "总决赛！你在课程中学到的一切——分词、词典（哈希表）、排序、查找、正则表达式、递归思维——今天汇成一条<b>语言分析流水线</b>。你将编写一个程序：把乌兹别克语文本切分成单词，按<b>乌兹别克语字母表</b>顺序排序，并从单词 «kitoblarimizda» 中找出词干 «kitob»。", "duration": "2 个学时（80 分钟）", "goals": ["将文本语言学分析算法划分为多个阶段（流水线）进行设计", "建立词频词典，去除停用词，确定文本关键词", "编写按乌兹别克语字母表顺序（o‘、g‘、sh、ch 视为独立字母）对单词排序的 key 函数", "结合乌兹别克语的黏着语结构，构建基于规则和词典的简单形态分析器（stemmer）", "分析算法错误（过度切分与切分不足），并进行结课项目答辩"], "plan": ["构建文本语言学分析算法", "单词切分、排序与简单形态分析"], "file": "21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A21", "kind": "laboratoriya", "num": 21, "prog": "alg", "title": "创建文本语言学分析算法。词语切分、排序与简单的词法分析", "lead": "总决赛！你在课程中学到的一切——分词、词典（哈希表）、排序、查找、正则表达式、递归思维——今天汇成一条<b>语言分析流水线</b>。你将编写一个程序：把乌兹别克语文本切分成单词，按<b>乌兹别克语字母表</b>顺序排序，并从单词 «kitoblarimizda» 中找出词干 «kitob»。", "duration": "2课时（80分钟）", "goals": ["将文本语言学分析算法划分为多个阶段（流水线）进行设计", "建立词频词典，去除停用词，确定文本关键词", "编写按乌兹别克语字母表顺序（o‘、g‘、sh、ch 视为独立字母）对单词排序的 key 函数", "结合乌兹别克语的黏着语结构，构建基于规则和词典的简单形态分析器（stemmer）", "分析算法错误（过度切分与切分不足），并进行结课项目答辩"], "plan": ["构建文本语言学分析算法", "单词切分、排序与简单形态分析"], "file": "21_Matnni_lingvistik_tahlil_qilish_algoritmini_yaratish_Sozlarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,15 +659,15 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="9 个术语"><script type="application/json">
   [
-   {"t":"语言分析 （NLP） 管道","d":"连续应用到文本的步骤：规范 →标记 →分句 →停止词语 →形态 →频率 →排序 →报告."},
-   {"t":"Chastota lug‘ati","d":"So‘z → necha marta uchragani. Python’da <code>dict</code> (xesh-jadval) bilan O(n) da tuziladi."},
-   {"t":"停用词","d":"一些非常常见但没有意义的词：和，与，为，它，也...在搜索关键字时被删除."},
-   {"t":"词汇多样性 （TTR）","d":"Type-Token Ratio = noyob so‘zshakllar soni / jami tokenlar soni. 1 ga yaqin — so‘zlar kam takrorlanadi."},
-   {"t":"Agglyutinativ til","d":"乌兹别克语，土耳其语，哈萨克语，芬兰语和韩国语是通过连续添加字母来构成的语言."},
-   {"t":"自己的 （stem/root）","d":"没有附加词的基本部分：书-我们-也 → <b>这本书</b>."},
-   {"t":"Morfema / affiks","d":"最小的有意义的部分. 复数 （-s），属性 （-im， -ing， -i...），偶数 （-ni， -ga， -da， -dan） 的辅词."},
-   {"t":"干和 lemmatization 的使用","d":"语法 根据规则切除附加词. 语法化使用字典找到单词的词汇形式 （更准确）."},
-   {"t":"字母顺序 （collation）","d":"在语言规则中，字符串的排列是按照特定顺序进行比较.在乌兹别克文字中，o，g，sh，ch 都是单独的字母和z之后出现的."}
+   {"t":"语言分析流水线（NLP pipeline）","d":"依次应用于文本的阶段：归一化 → 分词 → 分句 → 停用词 → 形态分析 → 词频 → 排序 → 报告。"},
+   {"t":"词频词典","d":"单词 → 出现次数。在 Python 中用 <code>dict</code>（哈希表）以 O(n) 构建。"},
+   {"t":"停用词","d":"出现极频繁但无实义的词：va、bilan、uchun、bu、ham……提取关键词时要去除。"},
+   {"t":"词汇多样性（TTR）","d":"型例比（TTR）= 不同词形数 / 词元总数。接近 1 表示单词很少重复。"},
+   {"t":"黏着语","d":"通过在词干后依次添加词缀构词的语言：乌兹别克语、土耳其语、哈萨克语、芬兰语、韩语。"},
+   {"t":"词干（stem/root）","d":"单词去掉词缀后的主体部分：kitob-lar-imiz-da → <b>kitob</b>。"},
+   {"t":"Morfema / affiks","d":"最小的意义单位。复数（-lar）、领属（-im、-ing、-i……）、格（-ning、-ni、-ga、-da、-dan）词缀。"},
+   {"t":"词干提取与词形还原","d":"词干提取（stemming）按规则“切掉”词缀。词形还原（lemmatization）借助词典找原形（更准确）。"},
+   {"t":"字母排序规则（collation）","d":"按语言特有顺序比较字符串的规则。乌兹别克语中 o‘、g‘、sh、ch 是独立字母，排在 z 之后。"}
   ]
   </script></div>
 </section>
@@ -701,10 +701,10 @@ code{color:var(--accent)}
       <text x="415" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">imiz</text>
       <rect x="500" y="30" width="120" height="56" rx="4" fill="rgba(255,119,168,.18)" stroke="#FF77A8" stroke-width="3"></rect>
       <text x="560" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">da</text>
-      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘ZAK</text>
-      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">KO‘PLIK</text>
+      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">词根</text>
+      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">复数</text>
       <text x="415" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">领属 第一人称复数</text>
-      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘RIN-PAYT</text>
+      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">位格</text>
       <text x="320" y="142" text-anchor="middle" fill="currentColor" style="font:600 12px var(--f-mono);opacity:.6">分析方向：← 从右到左（先格，再领属，后复数）</text>
     </svg>
     <figcaption>图 21.1 单词“kitoblarimizda”的语素切分</figcaption>
@@ -725,10 +725,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout note"><b>简化说明。</b>本实验只处理名词的这些词缀。以元音结尾的词干后的缩略形式（bola<b>m</b>、bola<b>ng</b>、bola<b>miz</b>）、构词词缀（-chi、-lik、-dagi）、动词形式（keldi、o‘qiyman）以及语音变化（shahar → shah<b>ri</b>、og‘iz → og‘<b>zi</b>）均不考虑——它们出现在自主学习的变体题中。</div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在学校里，我们学会了词的加法顺序：乘数 → 有数 → 小数.","a":true,"e":"校园是我们的学校."},
-   {"s":"形态学分析师应该从头 （左） 来分析一个词.","a":false,"e":"所以从右到左：先是小数，然后是属性，再是乘法."},
-   {"s":"Python’ning <code>sorted()</code> funksiyasi o‘zbek so‘zlarini to‘g‘ri alifbo tartibida saralaydi.","a":false,"e":"sorted() Unicode kodlari bo‘yicha saralaydi: «o‘rik» «olma» dan keyin, lekin «p» dan oldin turadi; o‘zbek alifbosida esa o‘ — z dan keyin."},
-   {"s":"删除句号有助于找到关键词.","a":true,"e":"几乎每句话中都会有\"\"，\"\"，和\"\". 这些词经常排在榜单的前面，创造出最有意义的话."}]
+  [{"s":"“maktablarimizdan”中词缀的顺序：复数 → 领属 → 格。","a":true,"e":"maktab + lar + imiz + dan。"},
+   {"s":"形态分析器应从词首（左侧）开始分析单词。","a":false,"e":"词缀在词尾——因此从右向左分析：先格，再领属，后复数。"},
+   {"s":"Python 的 <code>sorted()</code> 函数能按正确的字母顺序排列乌兹别克语单词。","a":false,"e":"sorted() 按 Unicode 编码排序：“o‘rik”排在“olma”之后、“p”之前；而在乌兹别克语字母表中 o‘ 在 z 之后。"},
+   {"s":"去除停用词有助于找出关键词。","a":true,"e":"“va”“bilan”“bu”几乎每句都有——它们占据词频表前列，“掩盖”了实义词。"}]
   </script></div>
 </section>
 
@@ -783,7 +783,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a21-pp'); if(!w) return;
     var ta=w.querySelector('textarea'), st=w.querySelectorAll('.a21-st'), pr=w.querySelectorAll('.a21-prog i'), timer=null;
-    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
+    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','单词','gap','matn','词典','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
     var STOP=new Set(['va','bilan','uchun','ham','bu','u','bir','esa','lekin','yoki','deb','juda','eng','har','shu','men','biz','siz','ular']);
     var GR=[['ning','dan','ga','ka','qa','ni','da'],['ingiz','imiz','ing','im','si','i'],['lar']];
     var ALF=['a','b','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','x','y','z','o‘','g‘','sh','ch'];
@@ -808,12 +808,12 @@ code{color:var(--accent)}
       var O=[
         esc(N),
         T.map(function(t){ return '<span class="a21-chip">'+esc(t)+'</span>'; }).join(''),
-        'Gaplar soni: <b>'+G+'</b><br><small>Qoida: . ! ? guruhi — bitta gap oxiri; oxiridagi tinish belgisisiz qism ham gap.</small>',
-        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>Qoldi: '+M.length+' / '+T.length+'</small>',
+        '句子数：<b>'+G+'</b><br><small>规则：. ! ? 组合算一个句末；末尾没有标点的部分也算一句。</small>',
+        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>剩余： '+M.length+' / '+T.length+'</small>',
         rows.map(function(r){ return r[1][0]?esc(r[0])+' → <b>'+esc(r[1][0])+'</b>'+(r[1][1].length?' <span class="a21-af">+ '+r[1][1].join(' + ')+'</span>':''):'<span class="a21-chip unk">'+esc(r[0])+' → ?</span>'; }).join('<br>'),
         top.map(function(k){ return '<div class="a21-bar"><span>'+esc(k)+'</span><i style="width:'+(sn[k]/mx*100)+'%"></i><span>'+sn[k]+'</span></div>'; }).join(''),
-        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>sorted() bo‘lganda: '+esc(Object.keys(oz).sort().join(', '))+'</small>',
-        'Tokenlar: '+T.length+'<br>Noyob so‘zshakllar: '+noyob+'<br>Leksik xilma-xillik: '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>Mazmunli so‘zlar: '+M.length+'<br>Tanilgan (lug‘atda): '+tan+' / '+M.length+'<br>Eng ko‘p: '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
+        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>用 sorted() 时： '+esc(Object.keys(oz).sort().join(', '))+'</small>',
+        '词元数： '+T.length+'<br>不同词形数： '+noyob+'<br>词汇多样性： '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>实义词数： '+M.length+'<br>已识别（词典中）： '+tan+' / '+M.length+'<br>出现最多： '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
       ];
       var k=0; timer=setInterval(function(){ st[k].classList.add('on'); st[k].querySelector('.a21-o').innerHTML=O[k]; pr[k].classList.add('on'); k++; if(k>=8){ clearInterval(timer); timer=null; } },450);
     }
@@ -881,10 +881,10 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"sorted() va o‘zbek alifbosi","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() belgilarning Unicode kodlarini solishtiradi. olma va o‘rik: birinchi harf bir xil, ikkinchisida «l» (108) &lt; «‘» (8216) — olma oldin. o‘rik va pista: birinchi harfning o‘zi hal qiladi — «o» &lt; «p».","more":"在乌兹别克字母中，OZ之后：正确的顺序是果，核桃，菜，."},
-   {"t":"用队伍进行排序","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"Avval −soni: bilim (−3) birinchi; dars va kitob (−2) teng — ular alifbo bo‘yicha.","more":"减数符号将数字键反过来."},
-   {"t":"规则标签错误","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"根据规则的结果？","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> 这是错误的！","why":"bilim uzak （知识+我历来是个字，但现在是一个词）.","more":"解决方案：如果这个词在字典里，它就不会被删除."},
-   {"t":"集合和列表速度","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"哪个更快？","o":["在 STOP_SET 中","在 STOP_LIST 中","bir xil","bog‘liq emas"],"a":0},"result":"<code>t in STOP_SET</code> — o‘rtacha O(1)","why":"在列表中，有个线性搜索 （最多200次），在集合中只有一个哈查询.","more":"对于一百万个代币来说，差异可能是数百倍."}]
+  [{"t":"sorted() 与乌兹别克语字母表","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"输出什么？","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() 比较字符的 Unicode 编码。olma 与 o‘rik：首字母相同，第二位“l”（108）&lt;“‘”（8216）——olma 在前。o‘rik 与 pista：首字母即决定——“o”&lt;“p”。","more":"而在乌兹别克语字母表中 O‘ 在 Z 之后：正确顺序是 olma、pista、zira、o‘rik。"},
+   {"t":"用元组排序","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"先按 −次数：bilim（−3）排第一；dars 和 kitob（−2）相同——按字母排序。","more":"负号使数值键按相反（降序）排列。"},
+   {"t":"规则词干提取器的错误","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"按规则得到什么结果？","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code>——错误！","why":"“bilim”是词干（历史上由 bil+im 构成，现在已是一个词）。规则不知道这一点，切多了（过度切分）。","more":"解决办法是词典：单词本身在词典中就不切分。"},
+   {"t":"set 与 list 的速度","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"哪个更快？","o":["t in STOP_SET","t in STOP_LIST","一样","与之无关"],"a":0},"result":"<code>t in STOP_SET</code> 平均为 O(1)","why":"列表上的 in 是线性查找（最多 200 次比较），集合上是一次哈希访问。","more":"对一百万个词元，差距可达数百倍。"}]
   </script></div>
 </section>
 
@@ -973,46 +973,46 @@ print("«choy» kaliti:  ", kalit("choy"))
   (function(){
     var w=document.getElementById('a21-mf'); if(!w) return;
     var inp=w.querySelector('input'), box=w.querySelector('.a21-w'), log=w.querySelector('.a21-log'), res=w.querySelector('.a21-res'), lv=w.querySelectorAll('.a21-lv span');
-    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
+    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','单词','gap','matn','词典','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
     w.querySelector('.a21-lug').textContent=LUG.join(', ');
-    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['KO‘PLIK',['lar'],'#34D399']];
-    var GL={ning:'QARATQICH',dan:'CHIQISH',ga:'JO‘NALISH',ka:'JO‘NALISH',qa:'JO‘NALISH',ni:'TUSHUM',da:'O‘RIN-PAYT',ingiz:'EGALIK 2-sh. ko‘pl.',imiz:'领属 第一人称复数',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'KO‘PLIK'};
+    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['复数',['lar'],'#34D399']];
+    var GL={ning:'QARATQICH',dan:'从格',ga:'向格',ka:'向格',qa:'向格',ni:'TUSHUM',da:'位格',ingiz:'领属 第二人称复数',imiz:'领属 第一人称复数',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'复数'};
     var mode='qoida', EV=[], k=-1, timer=null;
     function ends(s,q){ return s.length>=q.length && s.slice(-q.length)===q; }
     function L(s){ return Array.from(s).length; }
-    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return '字母缩短到3个'; if(q==='ka'&&!ends(s,'kka')) return '-ka仅在k之后 （转+ka）'; if(q==='qa'&&!ends(s,'qqa')) return '-qa 仅在q之后 （村+ka）'; if(q==='i'&&ends(s,'chi')) return '在以-chi结尾的单词中 ，i 是句子的一部分'; return ''; }
+    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return '词干将少于 3 个字母'; if(q==='ka'&&!ends(s,'kka')) return '-ka 只接在 k 后（tilak+ka）'; if(q==='qa'&&!ends(s,'qqa')) return '-qa 只接在 q 后（qishloq+qa）'; if(q==='i'&&ends(s,'chi')) return '以“-chi”结尾的词中 i 是词干的一部分'; return ''; }
     function build(){
       var s=inp.value.trim().toLowerCase(), parts=[]; EV=[];
       if(!s) return;
-      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'在字典里有没有副词的句子.',fin:'ok'}); return; }
+      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'”在词典中——无词缀的词干。',fin:'ok'}); return; }
       for(var g=0;g<3;g++){
-        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' qo‘shimchalari ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] sinaladi.'});
+        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' 词缀 ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] 逐一尝试。'});
         for(var a=0;a<GR[g][1].length;a++){ var q=GR[g][1][a];
-          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' 有，但不会被切断： '+r+'.'}); continue; } }
+          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' 存在，但不切分： '+r+'.'}); continue; } }
           else { if(!(ends(s,q)&&L(s)>L(q))) continue; }
           s=s.slice(0,-q.length); parts.unshift([q,g]);
-          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'» lug‘atda bor ✓':' «'+s+'在字典中没有.'):'';
+          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'”在词典中 ✓':' «'+s+'”不在词典中——继续。'):'';
           EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' topildi ('+GL[q]+') → kesildi.'+lug});
-          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'在字典中找到一个词. 解析结束.',fin:'ok'}); return; }
+          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'在词典中找到词干——分析结束。',fin:'ok'}); return; }
           break; }
       }
-      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'三个级别都完成了，但在字典中没有找到一个词 → 这个词是NOMA\'LUM （动词，形容词或无名词）.',fin:'unk'});
-      else EV.push({s:s,parts:parts.slice(),lv:2,note:'三个级别都结束了. 规则是：'+s+'».',fin:'ok'});
+      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'三个层级都已完成，但词典中找不到词干 → 该词未知（动词、形容词或词典中没有的词）。',fin:'unk'});
+      else EV.push({s:s,parts:parts.slice(),lv:2,note:'三个层级都已完成。按规则得到的词干：“'+s+'».',fin:'ok'});
     }
     function draw(){
       var e=k>=0?EV[k]:{s:inp.value.trim().toLowerCase(),parts:[],lv:-2};
       lv.forEach(function(x,i){ x.className=(i===e.lv?'on':(e.lv>i||e.fin?'ok':'')); });
-      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'O‘ZAK')+'</small></div>';
+      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'词根')+'</small></div>';
       e.parts.forEach(function(p){ var c=GR[p[1]][2]; h+='<div class="a21-m"><b style="border-color:'+c+';color:'+c+'">'+p[0]+'</b><small>'+GL[p[0]]+'</small></div>'; });
       box.innerHTML=h;
       if(k>=0) log.textContent=e.note;
-      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? NOMA’LUM SO‘Z</span>':'');
+      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? 未知单词</span>':'');
     }
-    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Lug‘at')+'. «Qadam» ni bosing.'; }
+    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'字典')+'。请按“单步”。'; }
     function step(){ if(k+1>=EV.length){ stop(); return; } k++; draw(); if(k+1>=EV.length) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Avto'; }
     w.querySelector('.a21-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,700); });
+    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,700); });
     w.querySelector('.a21-r').addEventListener('click',reset);
     w.querySelectorAll('.a21-md').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a21-md').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
     w.querySelectorAll('.a21-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.textContent; reset(); }); });
@@ -1582,11 +1582,11 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在形态分析中，附加物是以何种顺序被切除的？","o":["一 → 独 → 多数","多数 → 属性 → 一致","独 → 一 → 多","顺序不重要"],"a":0,"e":"从字尾开始：书-我们-<b>在</b> 最后一个副词被切掉."},
-   {"q":"为什么在EGALIC列表中，si应该是i之前的？","o":["孩子 → 孩子 + si （否则是 孩子 + i）","按字母顺序进行","«i» kamroq uchraydi","Python talabi"],"a":0,"e":"i si的结尾.列表会在第一个匹配时停止，因此更长的加法必须先检查."},
-   {"q":"bilim这个词的规则是：bil + im.这是一个错误吗？","o":["过切 （超声调）","没有足够的切割 （under-stem）","Tokenizatsiya xatosi","Saralash xatosi"],"a":0,"e":"一部分词语被删除为附加. 基于词汇的分析将纠正这个错误."},
-   {"q":"在乌兹别克字母中，哪个顺序是正确的？","o":["斑马，乌里克，子，番茄，茶","茶叶，子，乌里克，红杉，斑马","，斑马，豆子，茶叶和石榴","子，白菜，茶叶，番石榴，斑马"],"a":0,"e":"字母结束： ... X Y Z O G U Sh Ch Ng."},
-   {"q":"文本中有200个标记和150个独特的词汇.","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
+  [{"q":"形态分析中词缀按什么顺序切掉？","o":["格 → 领属 → 复数","复数 → 领属 → 格","领属 → 格 → 复数","顺序无关紧要"],"a":0,"e":"从词尾开始：kitob-lar-imiz-<b>da</b>——最后的词缀（格）最先切掉。"},
+   {"q":"为什么在领属词缀表中“si”必须排在“i”之前？","o":["为了让“bolasi”切成“bola + si”（否则为“bolas + i”）","为了字母顺序","“i”出现得更少","Python talabi"],"a":0,"e":"“i”是“si”的末尾。列表在首个匹配处停止，因此较长的词缀必须先检查。"},
+   {"q":"规则词干提取器把“bilim”切成“bil + im”。这是什么错误？","o":["过度切分（over-stemming）","切分不足（under-stemming）","分词错误","排序错误"],"a":0,"e":"词干的一部分被当作词缀切掉了。基于词典的分析可纠正此错误。"},
+   {"q":"按乌兹别克语字母表，哪种顺序正确？","o":["zebra, o‘rik, g‘oz, shaftoli, choy","choy, g‘oz, o‘rik, shaftoli, zebra","o‘rik, zebra, g‘oz, choy, shaftoli","g‘oz, o‘rik, choy, shaftoli, zebra"],"a":0,"e":"字母表末尾：… X Y Z O‘ G‘ Sh Ch Ng。"},
+   {"q":"文本有 200 个词元、150 个不同词形。词汇多样性（TTR）是多少？","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
   </script></div>
 </section>
 
@@ -1609,18 +1609,18 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“从文本中提取关键词和确定词频的算法”</b>（6 学时）。按你的变体扩展“终极 Boss”程序，在一篇至少 1000 词的真实文本（注明来源）上测试，并以表格和图表形式呈现结果。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["通过TF-IDF的关键词识别：在5个新闻文本中，每个文本中的前五个关键字.",
-   "齐夫定律：计算文本中的单词频率与排名的倍数，并检查是否符合规则.",
-   "根据频率，自动创建和手动编辑100个乌兹别克语句子的列表.",
-   "比较两位作者 （例如，两家报纸） 的文本的词汇多样性和前20名.",
-   "双语频率：在文本中找到最多的10个单词 （不含止符）.",
-   "扩展形态分析器到动词： -di， -gan， -yapti， - đang， -sa， -ib.",
-   "对于结束于un的元号，请添加短属性形式 （-m， -ng， -si， -miz， -ngiz） 和发音例外.",
-   "通过将西里尔文字翻译成拉丁语，然后创建一个分析传输器.",
-   "创建一个 HTML 页面，以适合您的搜索频率生成顶级30个关键词云.",
-   "在Telegram频道上的50条帖子中，按月比较最常见的标签和标签.",
-   "艺术作品 （例如，阿卜杜拉·卡迪里） 和现代新文本的形态概况：哪些字符最常见？",
-   "不知名单词的拼写提示：用莱文斯坦距离来计算在字典中最近的一个单词，从而提高识别率."]
+  ["用 TF-IDF 提取关键词：5 篇新闻中每篇的前 5 个关键词。",
+   "齐普夫定律：计算文本中词频与排名的乘积，检验定律的符合程度。",
+   "基于词频自动构建 100 个乌兹别克语停用词表，并手工修订。",
+   "比较两位作者（如两家报纸）文本的词汇多样性和前 20 个词干。",
+   "二元组频次：找出文本中出现最多的 10 个词组合（去停用词）。",
+   "将形态分析器扩展到动词：词缀 -di、-gan、-yapti、-moqda、-sa、-ib。",
+   "为元音结尾的词干添加领属短形式（-m、-ng、-si、-miz、-ngiz）以及脱音例外。",
+   "构建先将基里尔文本转写为拉丁字母、再进行分析的流水线。",
+   "关键词“云图”：创建按频次决定字号显示前 30 个词干的 HTML 页面。",
+   "Telegram 频道的 50 条帖子：按月份比较最常见的词干和话题标签。",
+   "文学作品片段（如阿卜杜拉·卡迪里）与现代新闻文本的形态画像：哪些格出现最多？",
+   "对未知单词给出拼写建议：按 Levenshtein 距离找词典中最接近的词，提高识别率。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1817,7 +1817,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1831,7 +1831,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1852,7 +1852,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1963,7 +1963,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

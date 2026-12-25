@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Строка (стр, ст)","d":"Belgilar ketma-ketligi: <code>\"kitob\"</code>. Python’da so‘z ham, gap ham, butun matn ham — satr."},
-   {"t":"Indeks","d":"Belgining satrdagi tartib raqami, 0 dan boshlanadi: <code>\"kitob\"[0]</code> → <code>k</code>, <code>[-1]</code> → oxirgi belgi."},
-   {"t":"Kesim (slice)","d":"Satrning bir qismi: <code>s[1:4]</code> — 1-dan 3-gacha belgilar, <code>s[::-1]</code> — teskari satr."},
-   {"t":"split()","d":"Satrni bo‘sh joylar bo‘yicha so‘zlar ro‘yxatiga ajratadi: <code>\"men sen\".split()</code> → <code>['men', 'sen']</code>."},
-   {"t":"join()","d":"Ro‘yxatdagi so‘zlarni bitta satrga ulaydi: <code>\" \".join(['men', 'sen'])</code> → <code>\"men sen\"</code>."},
-   {"t":"Tokenizatsiya","d":"Разделение текста на единицы (токены: слово, число, символ) первый шаг любой лингвистической программы."},
-   {"t":"Palindrom","d":"С обеих сторон одно и то же слово: олень, котел, хлеб, тут."},
-   {"t":"Test (sinov)","d":"Пара ввода и ожидаемого результата. Программа считается верной, если прошла все тесты (по крайней мере для этих случаев)."}
+   {"t":"Строка (string, str)","d":"Последовательность символов: <code>\"kitob\"</code>. В Python и слово, и предложение, и целый текст — строка."},
+   {"t":"Индекс","d":"Порядковый номер символа в строке, начиная с 0: <code>\"kitob\"[0]</code> → <code>k</code>, <code>[-1]</code> → последний символ."},
+   {"t":"Kesim (slice)","d":"Часть строки: <code>s[1:4]</code> — символы с 1-го по 3-й, <code>s[::-1]</code> — строка наоборот."},
+   {"t":"split()","d":"Разбивает строку по пробелам в список слов: <code>\"men sen\".split()</code> → <code>['men', 'sen']</code>."},
+   {"t":"join()","d":"Соединяет слова списка в одну строку: <code>\" \".join(['men', 'sen'])</code> → <code>\"men sen\"</code>."},
+   {"t":"Tokenizatsiya","d":"Разбиение текста на единицы (токены: слово, число, знак) — первый шаг любой лингвистической программы."},
+   {"t":"Palindrom","d":"Слово, одинаково читающееся с обеих сторон: kiyik, qozoq, non, tut."},
+   {"t":"Тест (испытание)","d":"Пара из входных данных и ожидаемого результата. Если программа проходит все тесты, она считается правильной (по крайней мере для этих случаев)."}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Ловушка узбекского письма</span><p><code>o‘</code> и <code>g‘</code> — это два символа (буква + ‘). Поэтому <code>len("o‘qiyman")</code> = 8, <code>"o‘zbek"[::-1]</code> = <code>"kebz‘o"</code> (знак ушёл не в ту сторону!), <code>"o‘zbek".title()</code> = <code>"O‘Zbek"</code>. В сегодняшних заданиях вы с этим столкнётесь.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>\"salom\"[1]</code> natijasi <code>s</code>.","a":false,"e":"Индекс начинается с 0: [0] s, [1] a."},
-   {"s":"<code>\"a  b\".split()</code> natijasi <code>['a', 'b']</code> — ortiqcha bo‘shliq hisobga olinmaydi.","a":true,"e":"Argumentsiz split() istalgan miqdordagi bo‘sh joyni bitta ajratuvchi deb oladi."},
-   {"s":"<code>len(\"g‘oz\")</code> = 3.","a":false,"e":"g, ‘, o, z — 4 belgi."},
-   {"s":"<code>\"Non\".lower() == \"non\"[::-1]</code> rost.","a":true,"e":"И наоборот - нан."}]
+  [{"s":"Результат <code>\"salom\"[1]</code> — <code>s</code>.","a":false,"e":"Индекс начинается с 0: [0] — s, [1] — a."},
+   {"s":"Результат <code>\"a  b\".split()</code> — <code>['a', 'b']</code>: лишние пробелы не учитываются.","a":true,"e":"split() без аргументов принимает любое количество пробельных символов за один разделитель."},
+   {"s":"<code>len(\"g‘oz\")</code> = 3.","a":false,"e":"g, ‘, o, z — 4 символа."},
+   {"s":"<code>\"Non\".lower() == \"non\"[::-1]</code> rost.","a":true,"e":"«non» в обратном порядке — тоже «non»."}]
   </script></div>
 </section>
 
@@ -751,7 +751,7 @@ print("Unlilar:", k)
   <h3>Образцовое задание 2. Алгоритм создания логина</h3>
   <p><b>Условие:</b> университетская система создаёт логин из имени и фамилии студента: фамилия строчными буквами + точка + первая буква имени (строчная). «Aziz Karimov» → <code>karimov.a</code>. Сначала расставьте шаги алгоритма в правильном порядке, затем проверьте код.</p>
   <div class="w-order" data-title="Шаги алгоритма логина"><script type="application/json">
-  ["Ввести имя и фамилию","Переключить фамилию на &amp; amp; малые","Первая буква имени и перенос в малую букву","Соединить глагол, точку и букву","Loginni chiqarish"]
+  ["Ввод имени и фамилии","Перевод фамилии в нижний регистр","Взять первую букву имени и перевести в нижний регистр","Соединение фамилии, точки и буквы","Вывод логина"]
   </script></div>
   <div class="w-py" id="py-2" data-title="Пример 2: логин" data-stdin="Aziz\nKarimov">
   <script type="text/plain" class="kod">
@@ -763,10 +763,10 @@ print(login)
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Manfiy indeks","task":"<pre class=\"code\">soz = \"lingvistika\"\nprint(soz[-3])</pre>","predict":{"q":"Nima chiqadi?","o":["i","k","t","a"],"a":0},"result":"<code>i</code>","why":"Отрицательный индекс начинается с конца: [-1] a, [-2] k, [-3] i (l-i-n-g-v-i-s-t-<b>и (</b>-к-а).","more":"Негативные индексы часто вводят в заблуждение Если вы сомневаетесь, проверьте с помощью ."},
-   {"t":"Kesim","task":"<pre class=\"code\">soz = \"kompyuter\"\nprint(soz[3:6])</pre>","predict":{"q":"Natija?","o":["pyu","mpy","pyut","yut"],"a":0},"result":"<code>pyu</code>","why":"Kesim [3:6] — 3, 4, 5-indeksli belgilar: p, y, u. Oxirgi indeks (6) kirmaydi."},
-   {"t":"Буква о и обратная строка","task":"<pre class=\"code\">print(\"o‘t\"[::-1])</pre>","predict":{"q":"Natija?","o":["to‘","t‘o","o‘t","Ошибка"],"a":1},"result":"<code>t‘o</code>","why":"Строка состоит из 3 символов: o, ʻ, t. Обратно: t, ʻ, o. Знак тутука теперь прикреплен к t.","more":"Чтобы правильно перевести слово, сначала нужно разделить его на буквы (о, г ни в одну букву)."},
-   {"t":"count()","task":"<pre class=\"code\">print(\"Andijon\".count(\"a\"))</pre>","predict":{"q":"Natija?","o":["2","1","0","Ошибка"],"a":2},"result":"<code>0</code>","why":"count() katta-kichik harfni farqlaydi: «Andijon» so‘zida faqat katta «A» bor, kichik «a» esa yo‘q.","more":"To‘g‘risi: <code>\"Andijon\".lower().count(\"a\")</code> → 1."}]
+  [{"t":"Manfiy indeks","task":"<pre class=\"code\">soz = \"lingvistika\"\nprint(soz[-3])</pre>","predict":{"q":"Что выведет?","o":["i","k","t","a"],"a":0},"result":"<code>i</code>","why":"Отрицательный индекс считает с конца: [-1] — a, [-2] — k, [-3] — i (l-i-n-g-v-i-s-t-<b>i</b>-k-a).","more":"Отрицательные индексы часто путают — если сомневаетесь, проверьте с помощью 👣."},
+   {"t":"Kesim","task":"<pre class=\"code\">soz = \"kompyuter\"\nprint(soz[3:6])</pre>","predict":{"q":"Natija?","o":["pyu","mpy","pyut","yut"],"a":0},"result":"<code>pyu</code>","why":"Срез [3:6] — это символы с индексами 3, 4, 5: p, y, u. Последний индекс (6) не входит."},
+   {"t":"Буква O‘ и строка наоборот","task":"<pre class=\"code\">print(\"o‘t\"[::-1])</pre>","predict":{"q":"Natija?","o":["to‘","t‘o","o‘t","Ошибка"],"a":1},"result":"<code>t‘o</code>","why":"Строка состоит из 3 символов: o, ‘, t. Наоборот: t, ‘, o. Теперь знак апострофа прилип к «t».","more":"Чтобы правильно перевернуть слово, сначала нужно разбить его на буквы (считая o‘ и g‘ одной буквой)."},
+   {"t":"count()","task":"<pre class=\"code\">print(\"Andijon\".count(\"a\"))</pre>","predict":{"q":"Natija?","o":["2","1","0","Ошибка"],"a":2},"result":"<code>0</code>","why":"count() различает регистр: в слове «Andijon» есть только заглавная «A», а строчной «a» нет.","more":"Правильно так: <code>\"Andijon\".lower().count(\"a\")</code> → 1."}]
   </script></div>
   <div class="callout note"><span class="ct">Внимание</span><p>Цель пробных запусков — выработать привычку не угадывать, а <b>проверять</b>: сомневаетесь — запустите код.</p></div>
   <div class="w-py" id="py-3" data-title="Лаборатория: проверьте опыты здесь" data-rows="6">
@@ -860,22 +860,22 @@ else:
     function words(){ return inp.value.split(/\s+/).filter(Boolean).map(function(s){ return s.replace(/^[.,!?;:«»"()]+|[.,!?;:«»"()]+$/g,''); }).filter(Boolean); }
     function letters(s){ var r=[], i=0, L=s.toLowerCase(); while(i<s.length){ var d=L.substr(i,2); if(['o‘','g‘','sh','ch'].indexOf(d)>=0){ r.push(s.substr(i,2)); i+=2; } else { r.push(s[i]); i++; } } return r; }
     var OPS={
-      split:{c:'sozlar = gap.split()',e:'Речь разделена на слова по пробелам (без знаков препинания).',f:function(W){ return W.map(function(s){return {t:s};}); }},
-      len:{c:'[len(s) for s in sozlar]',e:'Под каждым словом: количество символов (лен) / число узбекских букв. у, г\', ш, ч в словах они разные!',f:function(W){ return W.map(function(s){return {t:s,s:len(s)+' / '+letters(s).length};}); }},
-      rev:{c:'sozlar[::-1]',e:'Слова расположены в обратном порядке. Каждое слово осталось неизменным только порядок списка.',f:function(W){ return W.slice().reverse().map(function(s){return {t:s};}); }},
-      cap:{c:'[s[0].upper() + s[1:] for s in sozlar]',e:'Har bir so‘zning birinchi belgisi katta qilindi. .title() ishlatilsa, «o‘qidi» → «O‘Qidi» bo‘lib qolardi.',f:function(W){ return W.map(function(s){return {t:s.charAt(0).toUpperCase()+s.slice(1)};}); }},
-      hide:{c:'"".join("*" if h in "aeiou" else h for h in s)',e:'Unlilar * заменен на Шаблон для игры DOR (hangman).',f:function(W){ return W.map(function(s){return {t:s.replace(/[aeiouAEIOU]/g,'*')};}); }},
-      long:{c:'max(sozlar, key=len)',e:'Eng uzun so‘z (birinchi uchragani) oltin rangda. Algoritm: eng_uzun ← birinchi so‘z; qolganlarini birma-bir solishtir.',f:function(W){ var m=0; W.forEach(function(s,i){ if(s.length>W[m].length) m=i; }); return W.map(function(s,i){return {t:s,g:i===m,d:i!==m};}); }},
-      pal:{c:'[s for s in sozlar if s.lower() == s.lower()[::-1]]',e:'Палиндромы золотистые (без учёта разницы между большими и малыми буквами).',f:function(W){ return W.map(function(s){ var l=s.toLowerCase(); var p=l===l.split('').reverse().join(''); return {t:s,g:p,d:!p};}); }}
+      split:{c:'sozlar = gap.split()',e:'Предложение разбито на слова по пробелам (знаки препинания удалены). Каждая плитка — один токен.',f:function(W){ return W.map(function(s){return {t:s};}); }},
+      len:{c:'[len(s) for s in sozlar]',e:'Под каждым словом: число символов (len) / число узбекских букв. В словах с o‘, g‘, sh, ch они различаются!',f:function(W){ return W.map(function(s){return {t:s,s:len(s)+' / '+letters(s).length};}); }},
+      rev:{c:'sozlar[::-1]',e:'Слова в обратном порядке. Сами слова не изменились — только порядок в списке.',f:function(W){ return W.slice().reverse().map(function(s){return {t:s};}); }},
+      cap:{c:'[s[0].upper() + s[1:] for s in sozlar]',e:'Первый символ каждого слова сделан заглавным. С .title() слово «o‘qidi» превратилось бы в «O‘Qidi».',f:function(W){ return W.map(function(s){return {t:s.charAt(0).toUpperCase()+s.slice(1)};}); }},
+      hide:{c:'"".join("*" if h in "aeiou" else h for h in s)',e:'Гласные заменены на * — шаблон для «Виселицы» (hangman). Сможете узнать слово по одним согласным?',f:function(W){ return W.map(function(s){return {t:s.replace(/[aeiouAEIOU]/g,'*')};}); }},
+      long:{c:'max(sozlar, key=len)',e:'Самое длинное слово (первое встретившееся) выделено золотым. Алгоритм: eng_uzun ← первое слово; остальные сравнивайте по одному.',f:function(W){ var m=0; W.forEach(function(s,i){ if(s.length>W[m].length) m=i; }); return W.map(function(s,i){return {t:s,g:i===m,d:i!==m};}); }},
+      pal:{c:'[s for s in sozlar if s.lower() == s.lower()[::-1]]',e:'Палиндромы выделены золотым (регистр букв не учитывался).',f:function(W){ return W.map(function(s){ var l=s.toLowerCase(); var p=l===l.split('').reverse().join(''); return {t:s,g:p,d:!p};}); }}
     };
     function len(s){ return s.length; }
     function run(){
       var W=words(), R=OPS[op].f(W); box.innerHTML='';
-      if(!W.length){ box.innerHTML='<span class="px" style="color:#5F574F">gap bo‘sh…</span>'; }
+      if(!W.length){ box.innerHTML='<span class="px" style="color:#5F574F">предложение пустое…</span>'; }
       R.forEach(function(r,i){ var d=document.createElement('div'); d.className='t'+(r.g?' gold':'')+(r.d?' dim':''); d.textContent=r.t;
         if(r.s){ var sm=document.createElement('small'); sm.textContent=r.s; d.appendChild(sm); }
         box.appendChild(d); setTimeout(function(){ d.classList.add('in'); },60*i+20); });
-      code.textContent='>>> '+OPS[op].c; ex.textContent=OPS[op].e+' So‘zlar soni: '+W.length+'.';
+      code.textContent='>>> '+OPS[op].c; ex.textContent=OPS[op].e+' Количество слов: '+W.length+'.';
       w.querySelectorAll('[data-op]').forEach(function(b){ b.classList.toggle('on',b.dataset.op===op); });
     }
     w.querySelectorAll('[data-op]').forEach(function(b){ b.addEventListener('click',function(){ op=b.dataset.op; run(); }); });
@@ -904,9 +904,9 @@ print("Eng uzun so‘z:", eng)
   </script></div>
 
   <div class="w-trials" data-title="Опыт: операции над предложением"><script type="application/json">
-  [{"t":"split() va tinish belgilari","task":"<pre class=\"code\">print(\"Salom, dunyo!\".split())</pre>","predict":{"q":"Natija?","o":["['Salom', 'dunyo']","['Salom,', 'dunyo!']","['Salom', ',', 'dunyo', '!']","Ошибка"],"a":1},"result":"<code>['Salom,', 'dunyo!']</code>","why":"split() faqat bo‘sh joy bo‘yicha ajratadi; vergul va undov so‘zga yopishib qoladi.","more":"Tozalash uchun: <code>s.strip(\".,!?\")</code> — so‘z boshi va oxiridagi belgilarni olib tashlaydi."},
-   {"t":">= va >","task":"<pre class=\"code\">eng = \"\"\nfor s in [\"ona\", \"ota\", \"uka\"]:\n    if len(s) &gt;= len(eng):\n        eng = s\nprint(eng)</pre>","predict":{"q":"Natija?","o":["ona","uka","ota",""],"a":1},"result":"<code>uka</code>","why":"<code>&gt;=</code> da teng uzunlikdagi har bir keyingi so‘z «chempion»ni almashtiradi — oxirgisi qoladi."},
-   {"t":"join","task":"<pre class=\"code\">print(\"-\".join(\"men sen u\".split()))</pre>","predict":{"q":"Natija?","o":["men-sen-u","m-e-n- -s-e-n","men sen u","-men-sen-u-"],"a":0},"result":"<code>men-sen-u</code>","why":"split() ro‘yxat beradi, join() so‘zlar orasiga «-» qo‘yib ulaydi."}]
+  [{"t":"split() и знаки препинания","task":"<pre class=\"code\">print(\"Salom, dunyo!\".split())</pre>","predict":{"q":"Natija?","o":["['Salom', 'dunyo']","['Salom,', 'dunyo!']","['Salom', ',', 'dunyo', '!']","Ошибка"],"a":1},"result":"<code>['Salom,', 'dunyo!']</code>","why":"split() разделяет только по пробелам; запятая и восклицательный знак остаются прикреплёнными к слову.","more":"Для очистки: <code>s.strip(\".,!?\")</code> убирает эти символы в начале и конце слова."},
+   {"t":">= и >","task":"<pre class=\"code\">eng = \"\"\nfor s in [\"ona\", \"ota\", \"uka\"]:\n    if len(s) &gt;= len(eng):\n        eng = s\nprint(eng)</pre>","predict":{"q":"Natija?","o":["ona","uka","ota",""],"a":1},"result":"<code>uka</code>","why":"При <code>&gt;=</code> каждое следующее слово той же длины заменяет «чемпиона» — остаётся последнее."},
+   {"t":"join","task":"<pre class=\"code\">print(\"-\".join(\"men sen u\".split()))</pre>","predict":{"q":"Natija?","o":["men-sen-u","m-e-n- -s-e-n","men sen u","-men-sen-u-"],"a":0},"result":"<code>men-sen-u</code>","why":"split() даёт список, а join() соединяет слова, ставя между ними «-»."}]
   </script></div>
 
   <h3>Самостоятельные задания (4–7)</h3>
@@ -1042,11 +1042,11 @@ print(f"O‘rtacha uzunlik: {jami / len(sozlar):.1f}")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какое из выражений будет правильным количеством слов в предложении?","o":["<code>len(gap.split())</code>","<code>len(gap)</code>","<code>gap.count(\" \")</code>","<code>len(gap.split(\" \"))</code>"],"a":0,"e":"split() so‘zlar ro‘yxatini beradi; ortiqcha bo‘sh joylar ham to‘g‘ri hisoblanadi."},
-   {"q":"<code>\"algoritm\"[2:5]</code> natijasi?","o":["gor","lgo","gori","ori"],"a":0,"e":"2, 3, 4-indekslar: g, o, r."},
-   {"q":"Выражение, которое правильно увеличивает первую букву слова o'zbek?","o":["<code>s[0].upper() + s[1:]</code>","<code>s.title()</code>","<code>s.upper()</code>","<code>s[0].upper()</code>"],"a":0,"e":"title() tutuqdan keyingi harfni ham katta qiladi: «O‘Zbek»."},
-   {"q":"Какой критерий позволяет сохранить первое место в равном положении при поиске самого длинного слова с помощью метода \"чемпион\"?","o":["<code>len(s) &gt; len(eng)</code>","<code>len(s) &gt;= len(eng)</code>","<code>len(s) == len(eng)</code>","<code>len(s) &lt; len(eng)</code>"],"a":0,"e":"Только более длинное слово заменит чэмпион."},
-   {"q":"Что выясняется в первую очередь при создании алгоритма?","o":["Данные входа и выхода","O‘zgaruvchilar nomi","Версия языка программирования","Testlar soni"],"a":0,"e":"Пример что дается и что должно быть найдено."}]
+  [{"q":"Какое выражение правильно находит количество слов в предложении?","o":["<code>len(gap.split())</code>","<code>len(gap)</code>","<code>gap.count(\" \")</code>","<code>len(gap.split(\" \"))</code>"],"a":0,"e":"split() возвращает список слов; лишние пробелы тоже учитываются правильно."},
+   {"q":"Результат <code>\"algoritm\"[2:5]</code>?","o":["gor","lgo","gori","ori"],"a":0,"e":"Индексы 2, 3, 4: g, o, r."},
+   {"q":"Какое выражение правильно делает заглавной первую букву слова «o‘zbek»?","o":["<code>s[0].upper() + s[1:]</code>","<code>s.title()</code>","<code>s.upper()</code>","<code>s[0].upper()</code>"],"a":0,"e":"title() делает заглавной и букву после апострофа: «O‘Zbek»."},
+   {"q":"Какое условие в методе «чемпиона» сохраняет первое из равных по длине слов при поиске самого длинного?","o":["<code>len(s) &gt; len(eng)</code>","<code>len(s) &gt;= len(eng)</code>","<code>len(s) == len(eng)</code>","<code>len(s) &lt; len(eng)</code>"],"a":0,"e":"Строго больше — чемпиона заменяет только более длинное слово."},
+   {"q":"Что определяют в первую очередь при составлении алгоритма?","o":["Входные и выходные данные","Имена переменных","Версию языка программирования","Количество тестов"],"a":0,"e":"Постановка задачи — что дано и что нужно найти."}]
   </script></div>
 </section>
 
@@ -1068,7 +1068,7 @@ print(f"O‘rtacha uzunlik: {jami / len(sozlar):.1f}")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмическое мышление и алгоритмическое представление задачи»</b> (6 часов). Для задачи своего варианта: 1) напишите постановку задачи; 2) изложите алгоритм пронумерованными шагами; 3) напишите программу на Python; 4) составьте не менее 4 тестов (в том числе с буквами o‘/g‘ и граничный случай).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Высказывай слова по порядку, переворачивая их в обратном порядке.","Выберите слова, начинающиеся с буквы у.","Вычислите, сколько раз встречается каждая буква в слове (например, книга: k-1, i-1, t-1, o-1, b-1).","Gapdagi so‘zlarni uzunligi bilan birga chiqaring: «men(3) kitob(5)».","Запишите имя, отчество и фамилию в виде Фамилия И. О.","Найдите слово с наибольшим количеством букв в предложении.","Оставьте среднюю букву (или две буквы) слова.","Переведите все слова в предложении на маленькую букву и выберите их по алфавиту.","Найдите, сколько слов в предложении начинается с большой буквы.","Напиши большими буквами начальные слова в слове, маленькими - последние.","Скрывайте слова длиной более 5 букв в предложении с помощью ***** (цензура).","Вводятся два слова: начинаются ли они с одной буквы и заканчиваются на той же?"]
+  ["Выведите каждое слово предложения наоборот, сохраняя порядок слов.","Выведите слова предложения, начинающиеся с гласной буквы.","Выведите, сколько раз встречается каждая буква в слове (например, «kitob»: k-1, i-1, t-1, o-1, b-1).","Выведите слова предложения вместе с их длиной: «men(3) kitob(5)».","Из имени, отчества и фамилии составьте запись вида «Фамилия И. О.».","Найдите в предложении слово с наибольшим числом гласных.","Выведите среднюю букву (или две буквы) слова.","Переведите все слова предложения в нижний регистр и выведите в алфавитном порядке.","Найдите, сколько слов в предложении начинается с заглавной буквы.","Запишите согласные в слове заглавными, а гласные строчными буквами.","Скройте слова длиннее 5 букв в предложении знаками «*****» (цензура).","Вводятся два слова: начинаются ли они с одной буквы и заканчиваются ли одной буквой?"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1411,7 +1411,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Qidiruv (search)","d":"Find the element (or its position) in a data set that matches the given condition."},
-   {"t":"Kalit (key)","d":"The value you're looking for is a word, an ID number, or a phone number that will be compared to this key."},
-   {"t":"Qidiruv sohasi","d":"The data element you are looking for: list, dictionary, text, tree, graph."},
-   {"t":"Linear search","d":"Elementlarni boshidan oxirigacha birma-bir tekshirish. Har qanday ro‘yxatda ishlaydi, O(n)."},
-   {"t":"Binary search","d":"Tartiblangan ro‘yxatning o‘rtasini tekshirib, har qadamda qidiruv sohasini ikki barobar qisqartirish. O(log n)."},
-   {"t":"Taqqoslashlar soni","d":"A key measure of search efficiency is the number of times a key has been compared to an item."},
-   {"t":"Worst case","d":"The algorithm is the input that does most of the work. at the end of an element in linear search, or none at all."},
-   {"t":"Barer (sentinel)","d":"A copy of the searched value to be inserted at the end of the list: removes the check for out of bounds? in the loop."},
-   {"t":"mid, low, high","d":"In binary search: the middle, lower and upper bounds of a search field index."},
-   {"t":"bisect","d":"Python module: finds the place to insert an element in a sorted list with binary search (<code>bisect_left</code>, <code>bisect_right</code>)."}
+   {"t":"Search","d":"Finding the element (or its position) that meets a given condition in a collection of data. In Russian: поиск."},
+   {"t":"Key","d":"The value being sought: a word, an ID number, a phone number. Elements are compared by this key."},
+   {"t":"Search range","d":"The data in which the element is sought: a list, dictionary, text, tree, graph."},
+   {"t":"Linear search","d":"Checking the elements one by one from beginning to end. Works on any list, O(n)."},
+   {"t":"Binary search","d":"Checking the middle of a sorted list and halving the search range at every step. O(log n)."},
+   {"t":"Number of comparisons","d":"The main measure of search efficiency: how many times the key was compared with an element."},
+   {"t":"Worst case","d":"The input on which the algorithm does the most work. In linear search the element is at the end or absent altogether."},
+   {"t":"Barer (sentinel)","d":"A copy of the sought value placed at the end of the list: it removes the “have we gone past the end?” check from the loop."},
+   {"t":"mid, low, high","d":"In binary search: the indexes of the middle, lower bound and upper bound of the search range."},
+   {"t":"bisect","d":"A Python module: finds by binary search where to insert an element into a sorted list (<code>bisect_left</code>, <code>bisect_right</code>)."}
   ]
   </script></div>
 </section>
@@ -710,15 +710,15 @@ code{color:var(--accent)}
     function draw(msg){ var cells=strip.children; for(var i=0;i<100;i++){ cells[i].className=(i+1===sir&&over)?'hit':((i+1<lo||i+1>hi)?'x':''); }
       w.querySelector('.m09-lives').textContent='❤'.repeat(Math.max(0,7-tries))+'♡'.repeat(Math.min(7,tries));
       if(msg) w.querySelector('.m09-big').textContent=msg; w.querySelector('.m09-hist').textContent=hist.join('  ·  '); }
-    function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('I counted from 1 to 100!'); }
+    function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('I have thought of a number from 1 to 100!'); }
     function guess(g){ if(over||isNaN(g)||g<1||g>100) return; tries++;
-      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'Topildi, lekin '+tries+' urinishda'); return; }
-      if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' is smaller.'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' is larger.'); }
-      if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' (7 urinish tugadi — davom etavering)'; } }
+      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'Found, but '+tries+' urinishda'); return; }
+      if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' is too small. Try a larger number!'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' is too big. Try a smaller number!'); }
+      if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' (7 attempts are used up — keep going)'; } }
     w.querySelector('.m09-try').addEventListener('click',function(){ var inp=w.querySelector('.m09-in'); guess(parseInt(inp.value,10)); inp.value=''; inp.focus(); });
     w.querySelector('.m09-in').addEventListener('keydown',function(e){ if(e.key==='Enter'){ guess(parseInt(this.value,10)); this.value=''; } });
-    w.querySelector('.m09-bot').addEventListener('click',function(){ neu(); w.querySelector('.m09-big').textContent='The bot plays with binary search...';
-      timer=setInterval(function(){ if(over){clearInterval(timer);timer=null; w.querySelector('.m09-big').textContent='🤖 Bot '+tries+' the following question was asked: '+sir+'. log₂100 ≈ 6,6 → har doim ≤ 7'; return;} guess(Math.floor((lo+hi)/2)); },900); });
+    w.querySelector('.m09-bot').addEventListener('click',function(){ neu(); w.querySelector('.m09-big').textContent='🤖 The bot is playing with binary search…';
+      timer=setInterval(function(){ if(over){clearInterval(timer);timer=null; w.querySelector('.m09-big').textContent='🤖 The bot needed '+tries+' question(s): '+sir+'. log₂100 ≈ 6.6 → always ≤ 7'; return;} guess(Math.floor((lo+hi)/2)); },900); });
     w.querySelector('.m09-new').addEventListener('click',neu);
     neu();
   })();
@@ -730,9 +730,9 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0;color:#FFEC27">✂ Binary search</h4><p>You open a paper dictionary in the middle: the word you need is earlier or later, so you discard half. It works only on a <b>sorted</b> list, but it is very fast: log₂ n steps.</p></div>
   </div>
   <div class="w-tf" data-title="Quick check: Topic 9.1"><script type="application/json">
-  [{"s":"Binary search also works well in an unordered list.","a":false,"e":"The conclusion that is less than the middle and is to the left only holds true in an ordered list."},
-   {"s":"Linear search does not require any pre-conditions.","a":true,"e":"He sees the elements one by one -- no matter what order."},
-   {"s":"A number from 1 to 1000 can be found in 10 questions using binary search.","a":true,"e":"2¹⁰ = 1024 ≥ 1000."}]
+  [{"s":"Binary search also works correctly on an unsorted list.","a":false,"e":"The conclusion “if it is less than the middle, it is on the left” holds only in a sorted list."},
+   {"s":"Linear search requires no preconditions.","a":true,"e":"It looks at the elements one by one — order does not matter."},
+   {"s":"A number from 1 to 1000 can be found by binary search in 10 questions.","a":true,"e":"2¹⁰ = 1024 ≥ 1000."}]
   </script></div>
 </section>
 
@@ -762,7 +762,7 @@ code{color:var(--accent)}
   <div class="callout tip"><span class="ct">A rule for choosing the algorithm</span><p>A one-off search on unsorted data: <b>linear</b>. Data that is searched many times and rarely changes: first <b>sort</b> it once (O(n log n)), then use <b>binary</b> search every time (O(log n)). Only the question “is it there?” and no need for order: <b>hashing</b> (set/dict).</p></div>
 
   <div class="w-match" data-title="Situation and the most suitable search method"><script type="application/json">
-  [["Search for a word in an unsorted SMS once","Linear search"],["Search for a translation in an alphabetically arranged 200,000 word dictionary","Binary search"],["Spell checker: is the word in a dictionary? (does not matter)","Xesh-to‘plam (set)"],["All words beginning with kito (sorted list)","space between bisect and prefix"],["The shortest route between two stops in the metro","BFS (search by graph)"]]
+  [["Searching once for a word inside one unsorted SMS","Linear search"],["Looking up a translation in an alphabetical dictionary of 200 thousand words","Binary search"],["Spell checker: is a word in the dictionary? (order does not matter)","Hash set (set)"],["All words beginning with “kito” (sorted list)","A prefix range with bisect"],["The route with the fewest stations between two metro stations","BFS (graph search)"]]
   </script></div>
 </section>
 
@@ -828,9 +828,9 @@ print("Jami:", topildi)
   </script></div>
 
   <div class="w-quiz" data-title="Questions on linear search"><script type="application/json">
-  [{"q":"In a list of 10,000 elements, how many comparisons do you need to make in order to linearly search for the missing element?","o":["10 000","5 000","14","1"],"a":0,"e":"To confirm a missing item, all items are shown."},
-   {"q":"In Python <code>x in royxat</code> What is the search function doing?","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"for list <code>in</code> It checks each string from the beginning. set/dict uses a hash."},
-   {"q":"Why is a barrier (sentinel) put in?","o":["To uncheck Is the list over? in each step","To sort the list","To save memory","To switch to binary search"],"a":0,"e":"Since x must exist at the end, the loop only checks for is it found?."}]
+  [{"q":"How many comparisons does linear search need for an element absent from a list of 10 000?","o":["10 000","5 000","14","1"],"a":0,"e":"To confirm an element is absent, all elements are examined."},
+   {"q":"Which search does Python's <code>x in royxat</code> perform?","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"For a list, <code>in</code> checks one by one from the start. For set/dict, hashing is used."},
+   {"q":"What is a sentinel used for?","o":["To remove the “has the list ended?” check at every step","To sort the list","To save memory","To switch to binary search"],"a":0,"e":"Because x is certainly present at the end, the loop checks only the “found it?” condition."}]
   </script></div>
 </section>
 
@@ -896,8 +896,8 @@ print("Jami:", topildi)
       w.querySelector('.m09-nl').textContent=nl; w.querySelector('.m09-nb').textContent=Math.min(k,bs.length-1);
       w.querySelector('.m09-lhm').textContent=(st.lo<=st.hi)?'low='+st.lo+' high='+st.hi:'';
       var lDone=k>=ls.length, bDone=k>=bs.length-1, lf=ls.length&&ls[ls.length-1].eq, bf=bs.length>1&&bs[bs.length-2].c===0;
-      var msg=''; if(lDone&&bDone) msg='🏁 Chiziqli: '+ls.length+' taqqoslash ('+(lf?'topildi':'yo‘q')+') · Ikkilik: '+(bs.length-1)+' taqqoslash ('+(bf?'topildi':'yo‘q')+'log231 ≈ 5 → The binary is never greater than 5.';
-      else if(k>0&&k<=bs.length-1){ var b2=bs[k-1]; msg='Ikkilik: mid='+b2.m+' «'+A[b2.m]+'» '+(b2.c===0?'= «'+x+'» ✔':(b2.c<0?'< «'+x+'» → o‘ng yarmi':'> «'+x+'» → chap yarmi')); }
+      var msg=''; if(lDone&&bDone) msg='🏁 Linear: '+ls.length+' comparisons ('+(lf?'topildi':'no')+') · Binary: '+(bs.length-1)+' comparisons ('+(bf?'topildi':'no')+'). log₂31 ≈ 5 → binary never exceeds 5.';
+      else if(k>0&&k<=bs.length-1){ var b2=bs[k-1]; msg='Binary: mid='+b2.m+' «'+A[b2.m]+'» '+(b2.c===0?'= «'+x+'» ✔':(b2.c<0?'< «'+x+'” → right half':'> «'+x+'» → left half')); }
       w.querySelector('.m09-log').textContent=msg; }
     function start(){ if(timer){clearInterval(timer);timer=null;} plan(w.querySelector('.m09-x').value.trim().toLowerCase()); draw(); }
     function step(){ if(k<Math.max(ls.length,bs.length-1)){k++;draw();return true;} return false; }
@@ -994,9 +994,9 @@ print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
   <div class="callout warn"><span class="ct">The Uzbek alphabet and computer ordering</span><p>Python compares strings by the <b>Unicode codes</b> of their characters. In the Uzbek Latin alphabet, however, <b>o‘, g‘, sh, ch, ng</b> are separate letters with their own places (for example, «o‘» and «g‘» come at the end of the alphabet, after x, y, z). So the result of <code>sorted()</code> may differ from the official dictionary order. The key point: for binary search to work correctly, it is enough that the list is sorted <b>by the same comparison rule that the search uses</b>. The real Uzbek alphabetical order is built in Lab work 15.</p></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Tartiblanmagan ro‘yxat","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# ikkilik qidiruv bilan 1 ni qidiramiz</pre>","predict":{"q":"Does binary search return 1?","o":["Ha, indeks 1","Yo‘q, −1 qaytaradi","Xato chiqaradi","Cheksiz sikl"],"a":1},"result":"<code>-1</code> element is present in the list, but not found!","why":"mid = 2: 9 &gt; 1 → high = 1; mid = 0: 5 &gt; 1 → high = −1; sikl tugadi. Tartiblanmagan ro‘yxatda «kichik bo‘lsa — chapda» degan xulosa noto‘g‘ri.","more":"Ikkilik qidiruvdan oldin <code>sorted()</code> qiling yoki ro‘yxat tartiblanganiga ishonch hosil qiling. Xato xabari chiqmasligi — eng xavfli tomoni."},
-   {"t":"Necha qadam?","task":"<p>We are searching for the missing element in a sorted list of 2048 elements using binary search.</p>","predict":{"q":"Maximum number of comparisons?","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → ... → 1 divided 11 times, the last 1-element interval is also checked."},
-   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"What is the risk?","o":["Hech qanday","Can be infinite loop","Faqat sekinlashadi","IndexError"],"a":1},"result":"<b>Cheksiz sikl</b> (masalan, low=3, high=4, x katta: mid=3 → low=3 …)","why":"The interval doesn't shrink, and with each step you go from low to high mid. <b>passing</b> I need to.","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
+  [{"t":"Unsorted list","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# we search for 1 with binary search</pre>","predict":{"q":"Does binary search find 1?","o":["Yes, index 1","No, it returns −1","It raises an error","Infinite loop"],"a":1},"result":"<code>-1</code> — the element is in the list, but “not found”!","why":"mid = 2: 9 &gt; 1 → high = 1; mid = 0: 5 &gt; 1 → high = −1; the loop ends. In an unsorted list the conclusion “smaller means on the left” is wrong.","more":"Call <code>sorted()</code> before binary search or make sure the list is sorted. The most dangerous part is that no error message appears."},
+   {"t":"How many steps?","task":"<p>We use binary search to look for an element absent from a sorted list of 2048 elements.</p>","predict":{"q":"At most how many comparisons?","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → … → 1 — it halves 11 times, and the last 1-element range is checked too."},
+   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"What is the risk?","o":["None","There may be an infinite loop","It only gets slower","IndexError"],"a":1},"result":"<b>An infinite loop</b> (for example, low=3, high=4, x large: mid=3 → low=3 …)","why":"The range stops shrinking. At every step low or high must move <b>past</b> mid.","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
   </script></div>
 </section>
 
@@ -1064,11 +1064,11 @@ print(natija)
     <div><span class="e">⌨</span><b>Autocomplete</b>As soon as you type the beginning of a word, the keyboard finds the range of matching words in a sorted dictionary.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The best case in binary search is 1 comparison.","a":true,"e":"The element you're looking for is right in the middle."},
-   {"s":"If the list is doubled, then the worst case of a binary search will be doubled.","a":false,"e":"Faqat 1 ta taqqoslashga oshadi: log₂(2n) = log₂ n + 1."},
-   {"s":"It's useful to sort the unsorted list first for a single search.","a":false,"e":"Tartiblash O(n log n) — bitta chiziqli qidiruvdan (O(n)) qimmat. Faqat ko‘p so‘rovlarda o‘zini oqlaydi."},
-   {"s":"<code>bisect_left(a, x)</code> x ro‘yxatda bo‘lmasa ham son qaytaradi.","a":true,"e":"U x qo‘yilishi kerak bo‘lgan o‘rinni qaytaradi; topilganini <code>a[i] == x</code> bilan tekshirasiz."},
-   {"s":"The average state of linear search is about n/2 comparisons.","a":true,"e":"If there is an element and it's equally likely to be (n + 1) / 2."}]
+  [{"s":"The best case of binary search is 1 comparison.","a":true,"e":"When the sought element is exactly in the middle."},
+   {"s":"If the list doubles, the worst case of binary search also doubles.","a":false,"e":"It grows by only 1 comparison: log₂(2n) = log₂ n + 1."},
+   {"s":"For a single search it pays to sort an unsorted list first.","a":false,"e":"Sorting is O(n log n) — costlier than one linear search (O(n)). It pays off only with many queries."},
+   {"s":"<code>bisect_left(a, x)</code> returns a number even if x is not in the list.","a":true,"e":"It returns the position where x should be inserted; check whether it was found with <code>a[i] == x</code>."},
+   {"s":"The average case of linear search is about n/2 comparisons.","a":true,"e":"If the element is present and equally likely at each position: (n + 1)/2."}]
   </script></div>
 </section>
 
@@ -1216,16 +1216,16 @@ else:
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
-  [{"q":"What's the worst case time complexity of linear search?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"All n elements are displayed."},
-   {"q":"What's the main premise of binary search?","o":["Whether the list is sorted","Whether the list length is even","Elementlar takrorlanmasligi","Whether the elements are numeric only"],"a":0,"e":"Otherwise, it would be wrong to throw out half."},
-   {"q":"In a sorted list of 1,000,000 items, how many comparisons does the binary search make to most?","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
+  [{"q":"The worst-case time complexity of linear search?","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"All n elements are examined."},
+   {"q":"The main precondition of binary search?","o":["The list must be sorted","The list length must be even","The elements must not repeat","The elements must be numbers only"],"a":0,"e":"Otherwise “discarding a half” would be wrong."},
+   {"q":"At most how many comparisons does binary search make in a sorted list of 1 000 000 elements?","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
    {"q":"a = [2, 4, 6, 8, 10, 12, 14], x = 12. Birinchi mid qiymati (indeks) qancha?","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
-   {"q":"In the same example, is it step two?","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
-   {"q":"What's the advantage of linear search over both?","o":["Works with unordered data","Always faster","Kamroq kod yoziladi va O(log n)","Works with numbers only"],"a":0,"e":"The initial condition does not require it."},
-   {"q":"In Binary Search <code>while low &lt; high</code> What happens if it's written down?","o":["The last one-element interval may not be checked","Infinite loop must occur","Nothing changes","IndexError chiqadi"],"a":0,"e":"low = high bo‘lgan holat o‘tkazib yuboriladi."},
-   {"q":"A standard module that performs binary search on a sorted list in Python?","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left, bisect_right, insort."},
-   {"q":"What search does the Sentinel method apply to?","o":["Linear search","Binary search","BFS","Xeshlash"],"a":0,"e":"By putting a key at the end of the list, you avoid checking the boundary in the loop."},
-   {"q":"A 100,000-word dictionary is searched a million times per day.","o":["Binary search (or hash) every time you sort","Linear search every time","Sort before each query","Reverse the dictionary"],"a":0,"e":"The order is paid once, for ~17 comparisons per request."}]
+   {"q":"What is mid at the second step in the same example?","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
+   {"q":"What is the advantage of linear search over binary search?","o":["It works on unsorted data too","It is always faster","It needs less code and is O(log n)","It works only with numbers"],"a":0,"e":"It requires no preconditions."},
+   {"q":"What happens if binary search is written with <code>while low &lt; high</code>?","o":["The last one-element range may be left unchecked","An infinite loop will certainly occur","Nothing changes","An IndexError is raised"],"a":0,"e":"The case low = high is skipped."},
+   {"q":"Which standard Python module performs binary search in a sorted list?","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left, bisect_right, insort."},
+   {"q":"To which search does the sentinel method belong?","o":["Linear search","Binary search","BFS","Xeshlash"],"a":0,"e":"Putting the key at the end of the list removes the bounds check from the loop."},
+   {"q":"Words are looked up a million times a day in a 100 000-word dictionary. What is the best approach?","o":["Sort once, then use binary search (or hashing) every time","Linear search every time","Sorting before every query","Reversing the dictionary"],"a":0,"e":"The sorting is paid for once; each query takes about 17 comparisons."}]
   </script></div>
 </section>
 
@@ -1254,7 +1254,7 @@ else:
     <li>Write a conclusion of 2–3 paragraphs: which method is preferable in which case.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Group journal: search for a surname in the list of student surnames (sort + binary search).","English-English mini dictionary (at least 50 words): search for a translation and Maybe: ... suggestion.","Telephone contacts: search by name and all contacts by first (prefix) name.","Find all occurrences of a word in the text with linear search and extract the concordance (±2 words).","Talabalar ID raqamlari (tartiblangan) ichida ID izlash; topilmasa qo‘yilish o‘rnini chiqarish (bisect).","Find the number of elements less than x in a list of ordered numbers by binary search.","Store product prices (sorted): find the most expensive product that fits into a given budget.","Kitoblar katalogi: ISBN bo‘yicha chiziqli va ikkilik qidiruvni vaqt bo‘yicha (time.perf_counter) solishtirish.","Finding the first and last occurrences of x in a sorted list (there are duplicates) with binary search.","The number-finding game: the computer finds your number with binary search and produces a number of questions.","Spelling dictionary: if a word is not in the dictionary, suggest words before and after it in order.","Finding the square root of an integer by binary search (without using scrt)."]
+  ["Group register: find a surname in a list of students' surnames (sorting + binary search).","An Uzbek–English mini dictionary (at least 50 words): look up a translation and suggest “Did you mean: …”.","Phone contacts: search by name and list all contacts by the beginning of a name (prefix).","Find all positions of a word in a text by linear search and output a concordance (±2 words).","Search for an ID among student ID numbers (sorted); if not found, output the insertion position (bisect).","Using binary search, find the number of elements smaller than x in a sorted list of numbers.","Shop product prices (sorted): find the most expensive product that fits a given budget.","Book catalogue: compare linear and binary search by ISBN in running time (time.perf_counter).","Using binary search, find the first and last positions of x in a sorted list (with duplicates).","“Guess the number” game: the computer finds your number by binary search and reports the number of questions.","Spelling dictionary: if a word is missing, suggest the words before and after it in order.","Find the integer square root of a number by binary search (without sqrt)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1598,7 +1598,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/07_Graflar_va_graflarda_qidirish_algoritmlari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "alg", "title": "图与图的搜索算法", "lead": "你在 Telegram 上的朋友、塔什干地铁的车站、Yandex 地图上的道路，甚至单词之间的语义联系——这些都是同一个数学对象：<b>图</b>。在本讲中你将学习什么是图、如何在计算机内存中存储它，以及在图中寻路的两个“经典”算法——<b>广度优先（BFS）</b>和<b>深度优先（DFS）</b>搜索。你将通过动画观看每个算法，然后亲自用 Python 编写。", "duration": "2 个学时（80 分钟）", "goals": ["举例阐释图、顶点、边、度、路径、环和连通图的概念", "区分有向图、无向图和带权图", "用邻接矩阵、邻接表和边列表表示图，并对它们进行比较", "编写程序，用 Python 字典（dict）构建图并计算顶点的度", "逐步执行 BFS（队列）和 DFS（栈）算法，并预判遍历顺序", "利用 BFS 在无权图中找出最短路径"], "plan": ["图的概念及其顶点和边", "图的表示方法及其使用", "图的广度优先搜索与深度优先搜索算法"], "file": "07_Graflar_va_graflarda_qidirish_algoritmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M07", "kind": "maruza", "num": 7, "prog": "alg", "title": "图与图的搜索算法", "lead": "你在 Telegram 上的朋友、塔什干地铁的车站、Yandex 地图上的道路，甚至单词之间的语义联系——这些都是同一个数学对象：<b>图</b>。在本讲中你将学习什么是图、如何在计算机内存中存储它，以及在图中寻路的两个“经典”算法——<b>广度优先（BFS）</b>和<b>深度优先（DFS）</b>搜索。你将通过动画观看每个算法，然后亲自用 Python 编写。", "duration": "2课时（80分钟）", "goals": ["举例阐释图、顶点、边、度、路径、环和连通图的概念", "区分有向图、无向图和带权图", "用邻接矩阵、邻接表和边列表表示图，并对它们进行比较", "编写程序，用 Python 字典（dict）构建图并计算顶点的度", "逐步执行 BFS（队列）和 DFS（栈）算法，并预判遍历顺序", "利用 BFS 在无权图中找出最短路径"], "plan": ["图的概念及其顶点和边", "图的表示方法及其使用", "图的广度优先搜索与深度优先搜索算法"], "file": "07_Graflar_va_graflarda_qidirish_algoritmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想一下这个术语的含义，然后点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Graf (graph)","d":"Uchlar to‘plami va ularni juft-juft bog‘lovchi qirralar to‘plami: <b>G = (V, E)</b>. Masalan, shaharlar va ular orasidagi yo‘llar."},
-   {"t":"三个 （vertex， node）","d":"图中的\"点\"：城市，人，站点和单词."},
-   {"t":"Qirra (edge)","d":"这条线连接了两条终点：道路，友和意义的联系."},
-   {"t":"定向图 （digraph）","d":"边缘有方向 （箭头）： 有A → B，但可能没有B → A. 例如Instagram的订阅."},
-   {"t":"权重图 （weighted）","d":"每个边都有一个重量：距离，时间和价格."},
-   {"t":"三级 （degrees）","d":"三边的边数. 在导向图中，输入和输出等级是分开计算的."},
-   {"t":"Yo‘l (path)","d":"长度是边的数，即三分之一到二分之一."},
-   {"t":"邻接表","d":"Har bir uch uchun uning qo‘shnilari ro‘yxati. Python’da: <code>{\"A\": [\"B\", \"C\"], ...}</code>."},
-   {"t":"宽度搜索 （BFS）","d":"宽度先搜索：首先是最近的邻居，然后是他们的邻居... <b>排队时间</b> 现在我们可以使用queue."},
-   {"t":"DFS （宽度搜索）","d":"深度搜索：尽可能深入一个方向，然后回头. <b>支柱</b> 或是使用递归."}
+   {"t":"Graf (graph)","d":"顶点集合和两两连接顶点的边集合：<b>G = (V, E)</b>。例如城市和城市之间的道路。"},
+   {"t":"顶点（vertex，node）","d":"图中的“点”：城市、人、车站、单词。俄语称 вершина。"},
+   {"t":"Qirra (edge)","d":"连接两个顶点的线：道路、友谊、语义联系。俄语称 ребро。"},
+   {"t":"有向图（digraph）","d":"边有方向（箭头）：有 A → B，但未必有 B → A。例如 Instagram 上的关注。"},
+   {"t":"带权图（weighted）","d":"每条边附有一个数（权值）：距离、时间、费用。"},
+   {"t":"顶点的度（degree）","d":"与顶点相连的边数。在有向图中，入度和出度分别计算。"},
+   {"t":"路径（path）","d":"沿边从一个顶点走到另一个顶点的顶点序列。其长度是路径中的边数。"},
+   {"t":"邻接表","d":"每个顶点对应一个邻居列表。在 Python 中：<code>{\"A\": [\"B\", \"C\"], ...}</code>。"},
+   {"t":"BFS（广度优先搜索）","d":"Breadth-First Search：先访问最近的邻居，再访问它们的邻居……使用<b>队列</b>（queue）。"},
+   {"t":"DFS（深度优先搜索）","d":"Depth-First Search：沿一条路尽可能深入，走到死胡同就回退。使用<b>栈</b>或递归。"}
   ]
   </script></div>
 </section>
@@ -749,10 +749,10 @@ print("Qirralar soni:", qirralar)
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 7.1"><script type="application/json">
-  [{"s":"每个三角形都必须与其他三角形相连.","a":false,"e":"不.边缘是任意的：一个没有边缘的图形也可以算为图形."},
-   {"s":"通过一个指向图来建模Instagram订阅.","a":true,"e":"如果你给别人订阅，他们不一定会给你订阅."},
-   {"s":"这里有五个三边和四边的树.","a":true,"e":"n uchli daraxtda n − 1 qirra: 5 − 1 = 4."},
-   {"s":"这是一个无定向的图形，其次数为3，3，2，1.","a":false,"e":"积分是9奇数.根据这个定理，积分应该是2m，也就是偶数."}]
+  [{"s":"图中每个顶点都必须与其他所有顶点相连。","a":false,"e":"不对。边不是必需的：即使一条边都没有，它也算图。"},
+   {"s":"Instagram 的关注关系用有向图来建模。","a":true,"e":"你关注了某人，对方不一定关注你——边是有方向的。"},
+   {"s":"可以存在由 5 个顶点和 4 条边组成的树。","a":true,"e":"n uchli daraxtda n − 1 qirra: 5 − 1 = 4."},
+   {"s":"存在各顶点度数为 3、3、2、1 的无向图。","a":false,"e":"度数和为 9——是奇数。根据引理，度数和为 2m，即必须是偶数。"}]
   </script></div>
 </section>
 
@@ -862,8 +862,8 @@ M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</
       w.querySelector('.m07-mat').innerHTML=h+'</table>';
       var s='graf = {\n'; N.forEach(function(n,i){var q=[];for(var j=0;j<N.length;j++) if(has(i,j)) q.push('"'+N[j]+'"'); s+='    "'+n+'": ['+q.join(', ')+'],\n';}); s+='}';
       w.querySelector('.m07-list').textContent=s;
-      w.querySelector('.m07-info').innerHTML= dir ? ('Qirralar (yoylar): <b>'+m+'</b> · chiquvchi darajalar yig‘indisi = '+sd+' = m ✔ · matritsa '+(sim?'simmetrik':'<span style="color:#FF77A8">simmetrik emas</span>'))
-        : ('Qirralar: <b>'+m+'</b> · darajalar yig‘indisi = '+sd+' = 2·'+m+' ✔ · matritsa simmetrik');
+      w.querySelector('.m07-info').innerHTML= dir ? ('边（弧）：<b>'+m+'</b> · 出度之和 = '+sd+' = m ✔ · matritsa '+(sim?'simmetrik':'<span style="color:#FF77A8">不对称</span>'))
+        : ('边：<b>'+m+'</b> · 度数之和 = '+sd+' = 2·'+m+' ✔ · 矩阵是对称的');
     }
     w.querySelector('.m07-dir').addEventListener('change',function(){dir=this.checked; var old=E; E={}; Object.keys(old).forEach(function(k){var p=old[k]; E[key(p[0],p[1])]=[p[0],p[1]]; }); draw();});
     w.querySelector('.m07-clr').addEventListener('click',function(){E={};sel=-1;draw();});
@@ -889,7 +889,7 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
   <div class="callout note"><span class="ct">setdefault 有什么作用？</span><p><code>graf.setdefault(a, [])</code>：如果键 <code>a</code> 不在字典中，就用空列表创建它并返回该列表；如果已经存在，则返回现有的列表。<code>collections.defaultdict(list)</code> 也能完成同样的工作。</p></div>
 
   <div class="w-match" data-title="场景与最合适的表示方法"><script type="application/json">
-  [["一万字的同义词词典 （每个单词有35个含义）","邻接表"],["8个城市之间的距离表 （全部连接）","Qo‘shnilik matritsasi"],["在CSV文件中，word1，word2行","边表"],["\"这两个三点是否相关？\" 一秒钟里有100万次.","Qo‘shnilik matritsasi"],["快速绕过三角形的所有邻居","邻接表"]]
+  [["10 万词的同义词词典（每个词有 3–5 个同义词）","邻接表"],["8 个城市之间的距离表（全部相连）","邻接矩阵"],["CSV 文件中的“单词1,单词2”行","边表"],["“这两个顶点是否相连？”的查询每秒一百万次","邻接矩阵"],["快速遍历某顶点的所有邻居","邻接表"]]
   </script></div>
 </section>
 
@@ -944,7 +944,7 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
   <script>
   (function(){
     var w=document.getElementById('m07-q'); if(!w) return;
-    var V=[['Andijon',610,120],['Namangan',520,60],['Farg‘ona',560,200],['Qo‘qon',450,150],['Toshkent',360,55],['Guliston',305,140],['Jizzax',240,185],['Samarqand',175,230],['Navoiy',105,180],['Buxoro',55,260],['Qarshi',170,320],['Termiz',290,345]];
+    var V=[['Andijon',610,120],['Namangan',520,60],['费尔干纳',560,200],['浩罕',450,150],['Toshkent',360,55],['Guliston',305,140],['Jizzax',240,185],['撒马尔罕',175,230],['Navoiy',105,180],['Buxoro',55,260],['Qarshi',170,320],['Termiz',290,345]];
     var Ed=[[0,1],[0,2],[1,3],[2,3],[3,4],[1,4],[4,5],[5,6],[6,7],[7,8],[8,9],[7,10],[9,10],[10,11]];
     var adj=V.map(function(){return [];}); Ed.forEach(function(e){adj[e[0]].push(e[1]);adj[e[1]].push(e[0]);});
     var ns='http://www.w3.org/2000/svg', steps=[], si=0, mode='', timer=null;
@@ -953,18 +953,18 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
     V.forEach(function(v,i){ss.add(new Option(v[0],i)); ts.add(new Option(v[0],i));}); ts.value=9;
     function nm(i){return V[i][0];}
     function bfs(s){var st=[],vis={},dist={},par={},q=[s],ord=[];vis[s]=1;dist[s]=0;
-      st.push({cur:-1,fr:q.slice(),ord:[],dist:Object.assign({},dist),par:{},msg:'Boshlang‘ich uch '+nm(s)+' 已经排队了.'});
+      st.push({cur:-1,fr:q.slice(),ord:[],dist:Object.assign({},dist),par:{},msg:'起始顶点 '+nm(s)+' 已加入队列并做了标记。'});
       while(q.length){var u=q.shift();ord.push(u);var add=[];
         adj[u].forEach(function(v){if(!vis[v]){vis[v]=1;dist[v]=dist[u]+1;par[v]=u;q.push(v);add.push(nm(v));}});
-        st.push({cur:u,fr:q.slice(),ord:ord.slice(),dist:Object.assign({},dist),par:Object.assign({},par),msg:'Navbat boshidan '+nm(u)+' olindi (masofa '+dist[u]+'). '+(add.length?'新的邻居排队末尾： '+add.join(', '):'没有新邻居.')});}
+        st.push({cur:u,fr:q.slice(),ord:ord.slice(),dist:Object.assign({},dist),par:Object.assign({},par),msg:'从队头取出 '+nm(u)+' 已取出（距离 '+dist[u]+'). '+(add.length?'新邻居加到队尾： '+add.join(', '):'没有新邻居。')});}
       return st;}
     function dfs(s){var st=[],vis={},par={},stack=[s],ord=[];
-      st.push({cur:-1,fr:stack.slice(),ord:[],dist:{},par:{},msg:'Boshlang‘ich uch '+nm(s)+' stekka qo‘yildi.'});
+      st.push({cur:-1,fr:stack.slice(),ord:[],dist:{},par:{},msg:'起始顶点 '+nm(s)+' 已压入栈。'});
       while(stack.length){var u=stack.pop();
-        if(vis[u]){st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'Stek tepasidan '+nm(u)+' 已经看过了，我们就把它丢掉.'});continue;}
+        if(vis[u]){st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'从栈顶取出 '+nm(u)+' ——它已访问过，丢弃。'});continue;}
         vis[u]=1;ord.push(u);var add=[];
         for(var k=adj[u].length-1;k>=0;k--){var v=adj[u][k];if(!vis[v]){stack.push(v);if(par[v]===undefined)par[v]=u;add.unshift(nm(v));}}
-        st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'Stek tepasidan '+nm(u)+' 得到了回收和加工. '+(add.length?'未查看的邻居： '+add.join(', '):'没有未见的邻居，我们回头.')});}
+        st.push({cur:u,fr:stack.slice(),ord:ord.slice(),dist:{},par:Object.assign({},par),msg:'从栈顶取出 '+nm(u)+' ，并已处理。 '+(add.length?'未访问的邻居压入栈： '+add.join(', '):'没有未访问的邻居——回退。')});}
       return st;}
     function treeEdges(S){var t={}; if(mode==='BFS'){Object.keys(S.par).forEach(function(v){t[Math.min(v,S.par[v])+'-'+Math.max(v,S.par[v])]=1;});}
       else { /* DFS daraxti */
@@ -981,11 +981,11 @@ print("Uchlar:", len(graf), " Qirralar:", len(juftlar))
         var t=mk('text',{x:v[1],y:v[2]+28,'text-anchor':'middle',fill:'#FFF1E8','font-size':12,'font-family':'IBM Plex Mono, monospace'});t.textContent=v[0];gv.appendChild(t);
         if(mode==='BFS'&&S.dist[i]!==undefined){var d=mk('text',{x:v[1],y:v[2]+5,'text-anchor':'middle',fill:'#000','font-size':12,'font-weight':700,'font-family':'IBM Plex Mono, monospace'});d.textContent=S.dist[i];gv.appendChild(d);}
       });
-      w.querySelector('.m07-lab').textContent=mode==='DFS'?'（右端顶）':'NAVBAT （左边头）';
+      w.querySelector('.m07-lab').textContent=mode==='DFS'?'栈（右端为栈顶）':'队列（左端为队头）';
       w.querySelector('.m07-fr').innerHTML=S.fr.map(function(i){return '<span>'+nm(i)+'</span>';}).join('');
       w.querySelector('.m07-or').innerHTML=S.ord.map(function(i,k){return '<span>'+(k+1)+'. '+nm(i)+'</span>';}).join('');
       var msg=S.msg||'请选择算法：🌊 BFS 或 🕳 DFS。';
-      if(steps.length&&si===steps.length-1){ msg+=' ✔ Tugadi: '+S.ord.length+' ta uch.'; if(mode==='BFS'){var t=+ts.value; msg+=' '+nm(+ss.value)+' → '+nm(t)+': eng qisqa yo‘l '+S.dist[t]+' qadam (yashil).';} }
+      if(steps.length&&si===steps.length-1){ msg+=' ✔ 完成： '+S.ord.length+' 个顶点。'; if(mode==='BFS'){var t=+ts.value; msg+=' '+nm(+ss.value)+' → '+nm(t)+'：最短路径 '+S.dist[t]+' 步（绿色）。';} }
       w.querySelector('.m07-log').textContent=msg;
     }
     function start(m){ if(timer){clearInterval(timer);timer=null;} mode=m; var s=+ss.value; steps=m==='BFS'?bfs(s):dfs(s);
@@ -1127,7 +1127,7 @@ print(" → ".join(yol), f"({len(yol) - 1} qadam)")
   <div class="callout info"><span class="ct">你知道吗？</span><p>在带权图中（例如各条道路长度不同），求最短路径要用的不是 BFS，而是 <b>Dijkstra 算法</b>：它用“最近者优先出队”的优先队列代替普通队列。导航应用使用的就是这一思想的改进版本。</p></div>
 
   <div class="w-order" data-title="为 BFS 的步骤排序" data-desc="请将 BFS 算法的初始化和一次迭代按正确顺序排列。"><script type="application/json">
-  ["标记前三名为已订购并将他们排在队列中","检查队列是否空","从队列开始取出第一个","查看 u 的每一个邻 v","如果没有v ， 并将其添加到队列末尾"]
+  ["把起始顶点标记为“已访问”并加入队列","检查队列是否非空","从队头取出顶点 u","考察 u 的每个邻居 v","如果 v 未被访问过——做标记并加到队尾"]
   </script></div>
 </section>
 
@@ -1200,11 +1200,11 @@ print(" ".join(tartib))
     <div><span class="e">🎮</span><b>游戏</b>迷宫生成器用 DFS“挖”出通道，而敌方角色用 BFS 找到通往你的路。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"BFS是依据排队，而 DFS则是依据堆.","a":true,"e":"BFS  FIFO （第一个来的是第一位）， DFS  LIFO."},
-   {"s":"DFS总是会在无重量图中找到最短的路径.","a":false,"e":"DFS首先发现的路径可能很长.BFS保证最短的路径."},
-   {"s":"对于一万根三角形，每3个有5个邻的图表来说，邻矩阵非常经济.","a":false,"e":"矩阵可以容纳1亿个单元，其中99.95%为零."},
-   {"s":"一个无定向图的邻域矩阵是对称的.","a":true,"e":"A–B qirrasi bo‘lsa, M[A][B] = M[B][A] = 1."},
-   {"s":"BFS va DFS ning vaqt murakkabligi qo‘shnilik ro‘yxatida O(n + m).","a":true,"e":"每个三角形都会排列一次，每个边缘也只能看一次或两次."}]
+  [{"s":"BFS 基于队列原则，DFS 基于栈原则。","a":true,"e":"BFS 是 FIFO（先进先出），DFS 是 LIFO。"},
+   {"s":"在无权图中 DFS 总能找到最短路径。","a":false,"e":"DFS 最先找到的路径可能很长。保证找到最短路径的是 BFS。"},
+   {"s":"对于有 10 000 个顶点、每个顶点约 5 个邻居的图，邻接矩阵很节省。","a":false,"e":"矩阵要占 1 亿个单元，其中 99.95% 是零。邻接表只需约 50 000 条记录。"},
+   {"s":"无向图的邻接矩阵是对称的。","a":true,"e":"如果有边 A–B，则 M[A][B] = M[B][A] = 1。"},
+   {"s":"用邻接表时 BFS 和 DFS 的时间复杂度为 O(n + m)。","a":true,"e":"每个顶点进入队列/栈一次，每条边被查看一次（或两次）。"}]
   </script></div>
 </section>
 
@@ -1318,16 +1318,16 @@ print(masofa.get(t, -1))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 7 结业测试"><script type="application/json">
-  [{"q":"图表的对是什么？","o":["G = (V, E) — uchlar va qirralar to‘plami","G = (n, m) — ikki son","G = (ildiz, barglar)","G = (kalit, qiymat)"],"a":0,"e":"V 顶点 （三角）， E 边缘 （边缘）."},
-   {"q":"这是一个无定向的图形，有6个边.","o":["12","6","3","36"],"a":0,"e":"Σ deg = 2m = 12."},
-   {"q":"在Instagram上，订阅网络的图表是什么？","o":["有向","Yo‘naltirilmagan","Daraxt","Vaznli, yo‘naltirilmagan"],"a":0,"e":"可以是单面的，有边缘方向."},
-   {"q":"对于n个三角形的邻矩阵，它能容纳多少内存？","o":["O(n²)","O(n)","O(n + m)","O(log n)"],"a":0,"e":"n × n jadval."},
-   {"q":"对于一个较大的图形 （比如字符串） 最合适的表达式是什么？","o":["邻接表","Qo‘shnilik matritsasi","Faqat rasm","Uchlar ro‘yxati"],"a":0,"e":"Faqat mavjud qirralar saqlanadi: O(n + m)."},
-   {"q":"BFS使用的是什么数据结构？","o":["Navbat (FIFO)","Stek (LIFO)","Xesh-jadval","Ikkilik daraxt"],"a":0,"e":"首先到达的人先被回收层次的扩张."},
-   {"q":"图：A-B， A-C， B-D， C-D. 从A到BFS的顺序 （邻居是按字母顺序排列）？","o":["A B C D","A B D C","A C D B","A D B C"],"a":0,"e":"Avval A ning qo‘shnilari B, C; keyin ularning ko‘rilmagan qo‘shnisi D."},
-   {"q":"在同一图中，从A到DFS的递归顺序？","o":["A B D C","A B C D","A C B D","A D C B"],"a":0,"e":"A → B → D （B 的邻居） → D 到 C （未见过） → C"},
-   {"q":"哪个算法可以保证在无重量图中找到最短的路径？","o":["BFS","DFS","Ikkalasi ham","Hech biri"],"a":0,"e":"BFS将以逐渐增加的距离来打开三角形."},
-   {"q":"如果 BFS/DFS 没有指定访问过的端子，会发生什么？","o":["在循环图中 ，算法无限旋转","算法运行速度更快","Natija o‘zgarmaydi","只是会耗费更少的内存"],"a":0,"e":"A → B → A → B ... 不能脱离一个循环."}]
+  [{"q":"图用哪一对内容来定义？","o":["G = (V, E)——顶点集合和边集合","G = (n, m) — ikki son","G = （根，叶结点）","G = (kalit, qiymat)"],"a":0,"e":"V——vertex（顶点），E——edge（边）。"},
+   {"q":"一个无向图有 6 条边。度数之和等于多少？","o":["12","6","3","36"],"a":0,"e":"Σ deg = 2m = 12."},
+   {"q":"Instagram 的关注网络是哪种图？","o":["有向","无向图","树","带权无向图"],"a":0,"e":"关注可以是单向的——边是有方向的。"},
+   {"q":"有 n 个顶点的图，其邻接矩阵占多少内存？","o":["O(n²)","O(n)","O(n + m)","O(log n)"],"a":0,"e":"n × n jadval."},
+   {"q":"对大型稀疏图（如单词网络），哪种表示法最合适？","o":["邻接表","邻接矩阵","只用图片","顶点列表"],"a":0,"e":"只存储实际存在的边：O(n + m)。"},
+   {"q":"BFS 使用哪种数据结构？","o":["队列（FIFO）","栈（LIFO）","Xesh-jadval","二叉树"],"a":0,"e":"先到的先处理——一层一层向外扩展。"},
+   {"q":"图：A-B、A-C、B-D、C-D。从 A 出发的 BFS 顺序是什么（邻居按字母顺序）？","o":["A B C D","A B D C","A C D B","A D B C"],"a":0,"e":"先访问 A 的邻居 B、C；再访问它们尚未访问的邻居 D。"},
+   {"q":"同一个图中，从 A 出发的递归 DFS 顺序是什么？","o":["A B D C","A B C D","A C B D","A D C B"],"a":0,"e":"A → B → D（B 的邻居）→ 从 D 到 C（未访问）→ C。"},
+   {"q":"在无权图中，哪种算法能保证找到最短路径？","o":["BFS","DFS","两者都能","Hech biri"],"a":0,"e":"BFS 按距离递增的顺序发现顶点。"},
+   {"q":"如果在 BFS/DFS 中不标记已访问的顶点会怎样？","o":["在有环的图中算法会无限循环","算法运行得更快","结果不变","只是占用内存更少"],"a":0,"e":"A → B → A → B……——无法跳出环。"}]
   </script></div>
 </section>
 
@@ -1356,7 +1356,7 @@ print(masofa.get(t, -1))
     <li>在 Python 中用字典构建图并编写算法；将结果与手工（纸上）得出的结果进行对比。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Toshkent metrosining 10 ta bekatidan graf tuzing; «Chilonzor» dan «Amir Temur xiyoboni» gacha eng kam bekatli yo‘lni BFS bilan toping.","Guruhingizdagi 10 talabaning «kim kim bilan Telegram’da yozishadi» grafini tuzing; berilgan talabadan 2 qadam uzoqdagilarni (do‘stning do‘sti) BFS bilan toping.","15 ta so‘zdan sinonimlar grafini tuzing; DFS bilan ma’nodosh so‘zlar guruhlarini (komponentalarni) ajrating.","Farg‘ona vodiysining 10 ta tumani markazidan yo‘llar grafini tuzing; ikki tuman orasidagi eng kam oraliq punktli yo‘lni toping.","Universitet binosi xonalari va yo‘laklar grafini (kamida 10 xona) tuzing; kirish eshigidan barcha xonalarni aylanib chiqish tartibini BFS va DFS bilan solishtiring.","10 ta veb-sahifa va ular orasidagi havolalarning yo‘naltirilgan grafini tuzing; bosh sahifadan qaysi sahifalarga yetib bo‘lmasligini aniqlang.","«Meva – olma – qizil – rang …» kabi assotsiatsiyalar grafini (12 so‘z) tuzing; ikki so‘z orasidagi eng qisqa assotsiativ zanjirni toping.","8×8 katakli labirintni graf sifatida ifodalang (devorlar — qirra yo‘q); kirishdan chiqishga eng qisqa yo‘lni BFS bilan toping.","Fanlar orasidagi «avval o‘qilishi kerak» munosabatining yo‘naltirilgan grafini (10 fan) tuzing; DFS bilan sikl yo‘qligini tekshiring.","O‘zbekiston viloyatlari markazlari grafini (qo‘shni viloyatlar bog‘langan) tuzing; Nukusdan har bir markazgacha nechta «viloyat chegarasi» kesib o‘tilishini BFS bilan hisoblang.","Kitoblar va mualliflar grafini tuzing (uch — kitob yoki muallif); berilgan muallif bilan hammualliflik orqali bog‘langan barcha mualliflarni toping.","Futbol jamoasi o‘yinchilari orasidagi paslar yo‘naltirilgan grafini (11 o‘yinchi) tuzing; darvozabondan hujumchigacha eng kam pasli zanjirni toping."]
+  ["用塔什干地铁的 10 个车站建图；用 BFS 找出从“Chilonzor”到“Amir Temur xiyoboni”经过车站最少的路线。","为你班上 10 名学生建立“谁和谁在 Telegram 上聊天”的图；用 BFS 找出与指定学生相距 2 步的人（朋友的朋友）。","用 15 个单词建立同义词图；用 DFS 分出同义词组（连通分量）。","用费尔干纳盆地 10 个区的中心建立道路图；求两个区之间中转点最少的路线。","为大学楼内的房间和走廊建图（至少 10 个房间）；比较从入口出发用 BFS 和 DFS 遍历所有房间的顺序。","建立 10 个网页及其链接的有向图；找出从首页无法到达的页面。","建立“水果 – 苹果 – 红色 – 颜色……”这样的联想图（12 个单词）；求两个单词之间最短的联想链。","把 8×8 的迷宫表示成图（墙处没有边）；用 BFS 求从入口到出口的最短路径。","建立课程间“必须先修”关系的有向图（10 门课）；用 DFS 检查是否无环。","建立乌兹别克斯坦各州首府的图（相邻的州相连）；用 BFS 计算从努库斯到每个首府要跨越几条“州界”。","建立图书与作者的图（顶点是书或作者）；找出与指定作者通过合著关系相连的所有作者。","建立足球队球员之间传球的有向图（11 名球员）；求从守门员到前锋传球次数最少的链条。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1554,7 +1554,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1568,7 +1568,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1700,7 +1700,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

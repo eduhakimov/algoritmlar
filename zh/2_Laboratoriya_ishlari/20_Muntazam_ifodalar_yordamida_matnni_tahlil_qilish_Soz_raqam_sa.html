@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "alg", "title": "使用正则表达式分析文本。提取词语、数字、日期和符号", "lead": "在第 14 讲中你学习了正则表达式和有限自动机的理论。今天我们<b>动手实践</b>：用一行模式从文本中“提取”单词、数字、日期、电话号码、邮箱和话题标签，编写一个解析银行短信的解析器，并逐步观察藏在 regex 里的<b>自动机</b>。", "duration": "2 个学时（80 分钟）", "goals": ["用 re 模块的主要函数（findall、finditer、search、fullmatch、sub、split）分析文本", "利用字符类、量词、分组和锚点编写匹配模式", "编写正则表达式，提取乌兹别克语单词（含 o‘、g‘、隔音符号）、数字、日期、电话号码和金额", "借助分组和 re.sub 把找到的数据统一为单一（规范）格式", "画出与简单正则表达式对应的有限自动机，并逐步解释其运行过程"], "plan": ["利用正则表达式分析文本", "单词、数字、日期和符号的提取"], "file": "20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "alg", "title": "使用正则表达式分析文本。提取词语、数字、日期和符号", "lead": "在第 14 讲中你学习了正则表达式和有限自动机的理论。今天我们<b>动手实践</b>：用一行模式从文本中“提取”单词、数字、日期、电话号码、邮箱和话题标签，编写一个解析银行短信的解析器，并逐步观察藏在 regex 里的<b>自动机</b>。", "duration": "2课时（80分钟）", "goals": ["用 re 模块的主要函数（findall、finditer、search、fullmatch、sub、split）分析文本", "利用字符类、量词、分组和锚点编写匹配模式", "编写正则表达式，提取乌兹别克语单词（含 o‘、g‘、隔音符号）、数字、日期、电话号码和金额", "借助分组和 re.sub 把找到的数据统一为单一（规范）格式", "画出与简单正则表达式对应的有限自动机，并逐步解释其运行过程"], "plan": ["利用正则表达式分析文本", "单词、数字、日期和符号的提取"], "file": "20_Muntazam_ifodalar_yordamida_matnni_tahlil_qilish_Soz_raqam_sa.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"正则表达式（regex）","d":"Satrlar to‘plamini tavsiflovchi andoza. <code>\\d{4}</code> — «ketma-ket 4 ta raqam»."},
-   {"t":"Belgi sinfi","d":"Kvadrat qavsdagi to‘plam: <code>[aeiou]</code>, <code>[0-9]</code>, inkor: <code>[^0-9]</code>. Qisqa shakllar: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
-   {"t":"Kvantifikator","d":"Takrorlanish soni: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 yoki 1), <code>{n}</code>, <code>{n,m}</code>."},
-   {"t":"Guruh (group)","d":"Qavs ichidagi qism: <code>(\\d{2})\\.(\\d{2})</code>. Topilgan bo‘lakni alohida olish (<code>m.group(1)</code>) va <code>\\1</code> bilan qayta ishlatish mumkin."},
-   {"t":"Langar (anchor)","d":"Pozitsiyani bildiradi, belgini emas: <code>^</code> — boshi, <code>$</code> — oxiri, <code>\\b</code> — so‘z chegarasi."},
-   {"t":"Ochko‘z / dangasa","d":"<code>.+</code> imkon qadar ko‘p belgini oladi (greedy), <code>.+?</code> — imkon qadar kam (lazy)."},
-   {"t":"有限机 （FA）","d":"一个状态和过渡的机器. 任何一个正则表达式都有一个等价边自动 （克莱尼定理）."},
-   {"t":"Parser","d":"这是一个从自由文本分离结构数据 （字段） 的程序：SMS → 日期，总和，余额."}
+   {"t":"正则表达式（regex）","d":"描述字符串集合的模式。<code>\\d{4}</code> 表示“连续 4 个数字”。"},
+   {"t":"Belgi sinfi","d":"方括号中的字符集：<code>[aeiou]</code>、<code>[0-9]</code>，取反：<code>[^0-9]</code>。简写：<code>\\d</code>、<code>\\s</code>、<code>\\w</code>。"},
+   {"t":"Kvantifikator","d":"重复次数：<code>*</code>（0+）、<code>+</code>（1+）、<code>?</code>（0 或 1）、<code>{n}</code>、<code>{n,m}</code>。"},
+   {"t":"Guruh (group)","d":"圆括号内的部分：<code>(\\d{2})\\.(\\d{2})</code>。匹配到的片段可单独提取（<code>m.group(1)</code>），也可用 <code>\\1</code> 再次引用。"},
+   {"t":"Langar (anchor)","d":"表示位置而非字符：<code>^</code> 开头，<code>$</code> 结尾，<code>\\b</code> 单词边界。"},
+   {"t":"贪婪 / 懒惰","d":"<code>.+</code> 匹配尽可能多的字符（贪婪），<code>.+?</code> 匹配尽可能少（懒惰）。"},
+   {"t":"有限自动机（FA）","d":"由状态和转移组成的机器。任何正则表达式都有与之等价的有限自动机（Kleene 定理）。"},
+   {"t":"Parser","d":"从自由文本中提取结构化数据（字段）的程序：短信 → 日期、金额、余额。"}
   ]
   </script></div>
 </section>
@@ -715,11 +715,11 @@ code{color:var(--accent)}
   </div>
   <div class="callout warn"><b>一定要写成 r"…"（原始字符串）！</b>在普通字符串中 <code>"\b"</code> 是“退格”字符，而 <code>r"\b"</code> 表示单词边界。在原始字符串中，反斜杠不会被 Python“吃掉”，而是原样传给正则表达式。</div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
-  [{"s":"<code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> natijasi <code>['5', '12']</code>.","a":true,"e":"findall satrlar ro‘yxatini qaytaradi — sonlar emas! Kerak bo‘lsa, <code>int()</code> ga o‘giring."},
-   {"s":"<code>.</code> belgisi andozada nuqtaning o‘zini bildiradi.","a":false,"e":"<code>.</code> — istalgan belgi. Nuqtaning o‘zi — <code>\\.</code>."},
-   {"s":"<code>re.search</code> moslik topmasa <code>None</code> qaytaradi.","a":true,"e":"Shuning uchun <code>m = re.search(...)</code> dan keyin <code>if m:</code> tekshiruvi shart."},
-   {"s":"<code>\\d{2,4}</code> andozasi «12345» satrida avval «12» ni topadi.","a":false,"e":"量化器是贪的：他们首先得到尽可能多的1234."},
-   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch butun satr andozaga mos bo‘lishini talab qiladi; «-yil» ortiqcha."}]
+  [{"s":"<code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> 的结果是 <code>['5', '12']</code>。","a":true,"e":"findall 返回字符串列表——不是数字！需要时用 <code>int()</code> 转换。"},
+   {"s":"模式中的 <code>.</code> 表示点号本身。","a":false,"e":"<code>.</code> 表示任意字符。点号本身写作 <code>\\.</code>。"},
+   {"s":"<code>re.search</code> 找不到匹配时返回 <code>None</code>。","a":true,"e":"因此在 <code>m = re.search(...)</code> 之后必须做 <code>if m:</code> 检查。"},
+   {"s":"模式 <code>\\d{2,4}</code> 在字符串“12345”中首先匹配到“12”。","a":false,"e":"量词是贪婪的：先尽可能多——会匹配“1234”。"},
+   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch 要求整个字符串匹配模式；“-yil”是多余部分。"}]
   </script></div>
 </section>
 
@@ -776,14 +776,14 @@ code{color:var(--accent)}
     function run(){
       var src=pI.value.replace(/\(\?P</g,'(?<'), t=tI.value, re;
       try{ re=new RegExp(src,'gu'+(iI.checked?'i':'')); pI.classList.remove('err'); }
-      catch(e){ pI.classList.add('err'); view.textContent=t; st.innerHTML='<span style="color:#FB7185">✘ ANDOZADA XATO</span>'; tb.innerHTML='<tr><td colspan="4">'+esc(e.message)+'</td></tr>'; return; }
+      catch(e){ pI.classList.add('err'); view.textContent=t; st.innerHTML='<span style="color:#FB7185">✘ 模式错误</span>'; tb.innerHTML='<tr><td colspan="4">'+esc(e.message)+'</td></tr>'; return; }
       if(!src){ view.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
       var h='', last=0, n=0, rows='';
       for(var m of t.matchAll(re)){ if(m[0]==='') continue; h+=esc(t.slice(last,m.index))+'<mark class="m'+(n%2)+'">'+esc(m[0])+'</mark>'; last=m.index+m[0].length;
         if(n<60) rows+='<tr><td>'+n+'</td><td>'+esc(m[0])+'</td><td>'+m.index+'</td><td>'+(m.length>1?esc(JSON.stringify(Array.prototype.slice.call(m,1).map(function(x){return x===undefined?null:x;}))):'—')+'</td></tr>';
         n++; }
       h+=esc(t.slice(last)); view.innerHTML=h;
-      st.innerHTML=n?'<span style="color:#34D399">★ MOSLIKLAR: '+n+'</span>':'<span style="color:#FB7185">MOSLIK YO‘Q</span>';
+      st.innerHTML=n?'<span style="color:#34D399">★ 匹配项： '+n+'</span>':'<span style="color:#FB7185">无匹配</span>';
       tb.innerHTML=rows;
     }
     w.querySelectorAll('.a20-b').forEach(function(b){ b.addEventListener('click',function(){ pI.value=b.dataset.p; run(); }); });
@@ -895,7 +895,7 @@ for m in SANA.finditer(input()):
     var w=document.getElementById('a20-fa'); if(!w) return;
     var inp=w.querySelector('input'), tape=w.querySelector('.a20-tape'), log=w.querySelector('.a20-log'), ver=w.querySelector('.a20-v');
     var S=[], i=0, q='q0', timer=null, edge='a20-es';
-    var IZOH={q0:'boshlang‘ich',q1:'ishora o‘qildi',q2:'整部分 （可接受）',q3:'ajratgich o‘qildi',q4:'分数 （可接受）'};
+    var IZOH={q0:'初始',q1:'已读符号',q2:'整数部分（接受）',q3:'已读分隔符',q4:'小数部分（接受）'};
     function d(q,c){ var dig=/[0-9]/.test(c);
       if(q==='q0'){ if(c==='-'||c==='+') return ['q1','a20-e01']; if(dig) return ['q2','a20-e02']; }
       if(q==='q1'&&dig) return ['q2','a20-e12'];
@@ -907,18 +907,18 @@ for m in SANA.finditer(input()):
       w.querySelectorAll('.ed').forEach(function(e){ e.classList.toggle('on',e.id===edge); });
       tape.innerHTML=S.map(function(c,k){ return '<span class="'+(k<i?'done':(k===i?'cur':''))+'">'+c.replace(/</g,'&lt;')+'</span>'; }).join('');
     }
-    function reset(){ stop(); S=Array.from(inp.value); i=0; q='q0'; edge='a20-es'; ver.textContent=''; draw(); log.textContent='q0 初始状态.q2 和 q4 接受 （双线） 情况.点击"标志".'; }
-    function fin(ok,msg){ stop(); ver.innerHTML=ok?'<span style="color:#34D399">✔ QABUL QILINDI</span>':'<span style="color:#FB7185">✘ RAD ETILDI</span>'; log.textContent=msg; }
+    function reset(){ stop(); S=Array.from(inp.value); i=0; q='q0'; edge='a20-es'; ver.textContent=''; draw(); log.textContent='q0 为初始状态。q2 和 q4 为接受（双线）状态。请按“字符”。'; }
+    function fin(ok,msg){ stop(); ver.innerHTML=ok?'<span style="color:#34D399">✔ 已接受</span>':'<span style="color:#FB7185">✘ 已拒绝</span>'; log.textContent=msg; }
     function step(){
       if(q===null) return;
-      if(i>=S.length){ var ok=(q==='q2'||q==='q4'); edge=''; draw(); fin(ok,'行结束. 最后状态： '+q+' ('+IZOH[q]+'). '+(ok?'这是一个默认的 MOS 状态.':'这不是可接受的状态 → 行是不符合默认的.')); q=null; return; }
+      if(i>=S.length){ var ok=(q==='q2'||q==='q4'); edge=''; draw(); fin(ok,'字符串结束。最终状态： '+q+' ('+IZOH[q]+'). '+(ok?'这是接受状态 → 字符串匹配该模式。':'这不是接受状态 → 字符串不匹配该模式。')); q=null; return; }
       var c=S[i], r=d(q,c);
-      if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'» belgisi uchun '+old+' 没有过关 → 自动化进入了灾状态. 这行不匹配'); q=null; return; }
+      if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'”——该字符没有从状态 '+old+' 出发的转移 → 自动机进入“死”状态。字符串不匹配。'); q=null; return; }
       log.textContent=q+' —«'+c+'»→ '+r[0]+'   ('+IZOH[r[0]]+')'; q=r[0]; edge=r[1]; i++; draw();
     }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ Avto'; }
     w.querySelector('.a20-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,650); });
+    w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,650); });
     w.querySelector('.a20-r').addEventListener('click',reset);
     w.querySelectorAll('.a20-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.dataset.v; reset(); }); });
     inp.addEventListener('input',reset); reset();
@@ -952,11 +952,11 @@ print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "M
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Ochko‘z kvantifikator","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"这里有多少个元素？","o":["1  全行","4 ta teg","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> ochko‘z: birinchi &lt; dan boshlab imkon qadar uzoqqa — oxirgi &gt; gacha boradi.","more":"其他选项 <code>&lt;.+?&gt;</code> 找出四个不同的标签."},
-   {"t":"findall 和 组","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"如果标准包含组，findall将返回集合的队列而不是整体匹配.","more":"Butun moslik kerak bo‘lsa — <code>(?:…)</code> yoki <code>finditer</code> va <code>m.group(0)</code>."},
-   {"t":"\\w va o‘zbek harfi","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘ (U+2018) so‘z belgisi emas — \\w unga mos kelmaydi.","more":"Agar matnda ʻ (U+02BB) ishlatilsa, Python’dagi \\w uni harf deb oladi: «Bogʻbon» bitta so‘z bo‘ladi."},
-   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[] — hech narsa","['on']","['on', 'on']","错误"],"a":0},"result":"<code>[]</code>","why":"Oddiy satrda <code>\"\\b\"</code> — backspace belgisi (kodi 8). Regex «backspace + on + backspace» ni qidiradi.","more":"<code>r\"\\bon\\b\"</code> yozilsa, <code>['on']</code> chiqadi."},
-   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","错误"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"最后一个分数也被除以后，最后的行是空.","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
+  [{"t":"贪婪量词","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"输出几个元素？","o":["1 个——整个字符串","4 个标签","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> 是贪婪的：从第一个 &lt; 开始尽可能延伸——直到最后一个 &gt;。","more":"懒惰写法 <code>&lt;.+?&gt;</code> 会分别找到 4 个标签。"},
+   {"t":"findall 与分组","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"若模式含分组，findall 返回的是各组组成的元组，而非整个匹配。","more":"若需要整个匹配，用 <code>(?:…)</code>，或 <code>finditer</code> 配合 <code>m.group(0)</code>。"},
+   {"t":"\\w 与乌兹别克语字母","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘（U+2018）不是单词字符——\\w 不匹配它。","more":"若文本使用 ʻ（U+02BB），Python 的 \\w 会把它当字母：“Bogʻbon”就是一个单词。"},
+   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[]——什么都没有","['on']","['on', 'on']","错误"],"a":0},"result":"<code>[]</code>","why":"在普通字符串中 <code>\"\\b\"</code> 是退格字符（码 8）。正则会查找“退格 + on + 退格”。","more":"若写成 <code>r\"\\bon\\b\"</code>，结果是 <code>['on']</code>。"},
+   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","错误"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"最后一个点之后也会切分——末尾留下一个空字符串。","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
   </script></div>
 </section>
 
@@ -1227,11 +1227,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Qaysi andoza «25.09.2025» ga mos, lekin «25-09-2025» ga mos emas?","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"Ekranlangan nuqta faqat nuqtaga mos; ekranlanmagan . esa defisga ham mos keladi."},
-   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"如果只有一个组，findall将返回该组的列表值."},
-   {"q":"哪个函数可以检查用户输入的邮箱编号是正确的6位数字？","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"返回True （1234567或170100a）， 即使搜索和匹配对应了该行的一部分."},
-   {"q":"哪个设备可以识别任何一个正则表达式？","o":["Chekli avtomat","Stek","Ikkilik daraxt","Xesh-jadval"],"a":0,"e":"克莱尼定理：正规语言的类别与有边缘的机器识别的语言相同."},
-   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 va \\2 — birinchi va ikkinchi guruhga havola; ular o‘rin almashadi."}]
+  [{"q":"哪个模式匹配“25.09.2025”但不匹配“25-09-2025”？","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"转义的点只匹配点；未转义的 . 还会匹配连字符。"},
+   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"只有一个分组时，findall 返回该组值的列表。"},
+   {"q":"哪个函数能正确检查用户输入的邮政编码恰为 6 位数字？","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"search 和 match 在只匹配部分字符串时也返回 True（如“1234567”或“170100a”）。"},
+   {"q":"哪种装置能识别任意正则表达式？","o":["Chekli avtomat","栈","二叉树","Xesh-jadval"],"a":0,"e":"Kleene 定理：正则语言类恰好等于有限自动机识别的语言类。"},
+   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 和 \\2 引用第一、第二组；二者交换位置。"}]
   </script></div>
 </section>
 
@@ -1253,18 +1253,18 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“乌兹别克语文本处理算法的特点”</b>（6 学时）。按你的变体编写基于正则表达式的程序，制作包含至少 10 个“应当匹配”和 5 个“陷阱”示例的测试表，并分析乌兹别克语书写特有的难点。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["标识区分拉丁字和西里尔文字的乌兹别克语单词，以及西里尔 → 拉丁字翻译器 （sh → sh， у → o， ғ → g...）.",
-   "所有的文本日期形式： 9月5日， 2025年9月5日，2025年9月5日 ？？ ， 9月5日 → 一致格式.",
-   "数字的分离方式是： 十五， 二百三十 → 15，230 （regex +词典）.",
-   "区分乌兹别克人的姓名：姓氏 （-ov， -ova， -yev， -yeva），姓名，父亲的名字 （儿子，女儿）.",
-   "区分地址：地区，区，街道和房子号码 （安迪扬市纳瓦伊大街12号）.",
-   "Pul summalari: «15 ming so‘m», «1,5 mln so‘m», «2 500 000 so‘m», «$120» → so‘mdagi yagona son.",
-   "分析每一条帖子的数据，分别是标签，提及，链接，表情符号和电话.",
-   "文件要求：分辨和检查命令号 （No 125-Q），日期，护照系列 （AB 1234567） 和JShIR （14位数）.",
-   "通过regex来分离词汇中的附加词：-lar，的，到，在中，以及从.",
-   "查找拼写错误：o代替' （乌兹别克语），字母落下 （阿尔巴尼亚语） 的缺陷，并列引号的缺陷.",
-   "提供5种不同的银行和运营商短信格式的通用解析器，并以CSV形式输出结果.",
-   "Ob-havo matnidan harorat (+12°C, -3 daraja), vaqt oralig‘i (12:00–15:00) va hodisalar (yomg‘ir, qor) ni ajratish."]
+  ["区分拉丁与基里尔乌兹别克语单词的模式，以及基里尔 → 拉丁转写器（ш → sh、ў → o‘、ғ → g‘……）。",
+   "文本日期的各种形式：“5-sentabr”“2025-yil 5-sentabr”“5 sentabr 2025”“sentabrning 5-kuni” → 统一格式。",
+   "提取用文字书写的数字：“o‘n besh”“ikki yuz o‘ttiz” → 15、230（regex + 词典）。",
+   "解析乌兹别克语全名：姓（-ov、-ova、-yev、-yeva）、名、父称（o‘g‘li、qizi）。",
+   "解析地址：州、区、街道、门牌号（“Andijon sh., Navoiy ko‘chasi, 12-uy”）。",
+   "金额：“15 ming so‘m”“1,5 mln so‘m”“2 500 000 so‘m”“$120” → 统一为苏姆数值。",
+   "Telegram 帖子分析：提取话题标签、提及、链接、表情和电话号码，并按类型统计。",
+   "文书要素：提取并校验命令号（“№ 125-Q”）、日期、护照号（“AB 1234567”）和个人识别码（14 位数字）。",
+   "从带词缀的单词中分离词干：用正则查找词缀“-lar”“-ning”“-ga”“-da”“-dan”。",
+   "查找拼写错误：针对用“o”代替“o'”（ozbek）、漏写撇号（talim）、双辅音错误的模式。",
+   "适用于 5 种银行与运营商短信格式的通用解析器，结果以 CSV 输出。",
+   "从天气文本中提取气温（+12°C、-3 daraja）、时间段（12:00–15:00）和天气现象（yomg‘ir、qor）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1461,7 +1461,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1475,7 +1475,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1607,7 +1607,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

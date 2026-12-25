@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Линейный поиск","d":"Elementlarni boshidan bittalab taqqoslash. Tartiblanmagan ro‘yxatda ham ishlaydi. O(n)."},
-   {"t":"Бинарный поиск","d":"Tartiblangan ro‘yxatda o‘rtadagi element bilan taqqoslab, har qadamda qidiruv sohasini ikki baravar qisqartirish. O(log n)."},
-   {"t":"Область поиска [lo, hi]","d":"Промежуток индексов, в которых возможен поисковый элемент. Когда вы ищете двоичный поиск, он уменьшается наполовину с каждым шагом."},
-   {"t":"Средний индекс (mid)","d":"<code>mid = (lo + hi) // 2</code> — sohaning o‘rtasi. Butun bo‘lish (//) muhim!"},
-   {"t":"Точка вставки","d":"Индекс, в который нужно поместить элемент, если он отсутствует в списке, чтобы не нарушить порядок. <code>bisect_left</code> возвращает."},
-   {"t":"bisect moduli","d":"Модуль Python для двоичного поиска в упорядоченных списках: <code>bisect_left</code>, <code>bisect_right</code>, <code>insort</code>."},
-   {"t":"Поиск префиксов (автоподдержка)","d":"Найти все слова, начинающиеся с заданного препинания (kit...). В упорядоченном словаре они стоят рядом."},
-   {"t":"Elektron lug‘at","d":"Программное обеспечение для сохранения слов и их данных (перевод, комментарий) и быстрого поиска."}
+   {"t":"Линейный поиск (linear search)","d":"Поочерёдное сравнение элементов с начала. Работает и на неотсортированном списке. O(n)."},
+   {"t":"Бинарный поиск (binary search)","d":"В отсортированном списке сравнение со средним элементом и сокращение области поиска вдвое на каждом шаге. O(log n)."},
+   {"t":"Область поиска [lo, hi]","d":"Диапазон индексов, где может быть искомый элемент. В бинарном поиске на каждом шаге сокращается вдвое."},
+   {"t":"Средний индекс (mid)","d":"<code>mid = (lo + hi) // 2</code> — середина области. Целочисленное деление (//) важно!"},
+   {"t":"Точка вставки (insertion point)","d":"Если элемента нет в списке — индекс, куда его вставить, чтобы сохранить порядок. Его возвращает <code>bisect_left</code>."},
+   {"t":"Модуль bisect","d":"Готовый модуль Python для бинарного поиска в отсортированных списках: <code>bisect_left</code>, <code>bisect_right</code>, <code>insort</code>."},
+   {"t":"Префиксный поиск (автодополнение)","d":"Поиск всех слов с заданным началом («kit…»). В отсортированном словаре они стоят рядом."},
+   {"t":"Электронный словарь","d":"Программа, хранящая слова и их данные (перевод, толкование) и быстро их ищущая."}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
     <span class="tk">aks holda</span>:      hi ← mid − 1      <span class="tc"># o‘ng yarmini tashlaymiz</span>
 <span class="tk">qaytar</span> −1                              <span class="tc"># soha bo‘shadi — yo‘q</span></pre>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Бинарный поиск работает и в несортированном списке, только медленнее.","a":false,"e":"В несортированном списке он даст неверный ответ и может сказать слово, которое есть нет."},
-   {"s":"В 1024-словном словаре двойной поиск дает максимум 11 сравнений.","a":true,"e":"⌊log₂ 1024⌋ + 1 = 10 + 1 = 11."},
-   {"s":"<code>mid = (lo + hi) / 2</code> Python’da indeks sifatida ishlaydi.","a":false,"e":"<code>/</code> float beradi (masalan, 3.5) — <code>TypeError: list indices must be integers</code>. <code>//</code> kerak."},
-   {"s":"В линейном поиске, если слово находится в начале списка, оно будет найдено очень быстро.","a":true,"e":"В лучшем случае - одно сопоставление, в худшем - последнее или вообще никакого."}]
+  [{"s":"Бинарный поиск работает и на неотсортированном списке, только медленнее.","a":false,"e":"На неотсортированном списке он отвечает неверно — может сказать, что имеющегося слова «нет»."},
+   {"s":"В словаре из 1024 слов бинарный поиск делает не более 11 сравнений.","a":true,"e":"⌊log₂ 1024⌋ + 1 = 10 + 1 = 11."},
+   {"s":"<code>mid = (lo + hi) / 2</code> в Python работает как индекс.","a":false,"e":"<code>/</code> даёт float (например, 3.5) — <code>TypeError: list indices must be integers</code>. Нужно <code>//</code>."},
+   {"s":"При линейном поиске слово в начале списка находится очень быстро.","a":true,"e":"Лучший случай — 1 сравнение. Худший — слово в конце или его нет."}]
   </script></div>
 </section>
 
@@ -763,7 +763,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a13-duel'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var D=["anor","arra","asal","avtobus","bahor","baliq","bayroq","bilim","bog‘","bola","bulut","chiroq","choy","daftar","daraxt","daryo","do‘st","eshik","fasl","gilam","gul","havo","hikoya","ilm","ish","jasorat","kitob","kompyuter","kuz","lola","lug‘at","maktab","mehr","musiqa","non","nur","olma","ona","osmon","ota","o‘qituvchi","paxta","qalam","qish","qor","quyosh","ruchka","sabr","sinf","so‘z","suv","talaba","til","tog‘","tong","uy","uzum","vatan","xalq","xat","yer","yoz","yulduz","zamin"].sort();
+    var D=["anor","arra","asal","avtobus","bahor","baliq","bayroq","bilim","bog‘","bola","bulut","chiroq","choy","daftar","daraxt","daryo","do‘st","eshik","fasl","gilam","gul","havo","hikoya","ilm","ish","jasorat","kitob","kompyuter","kuz","lola","словарь","maktab","mehr","musiqa","non","nur","olma","ona","osmon","ota","o‘qituvchi","paxta","qalam","qish","qor","quyosh","ruchka","sabr","sinf","слово","suv","talaba","til","tog‘","tong","uy","uzum","vatan","xalq","xat","yer","yoz","yulduz","zamin"].sort();
     var MISS=["kino","shahar","gap","bodom","sut","olov","yo‘l","zebra","anjir","daraja"];
     var timer=null;
     function cells(id){ q(id).innerHTML=D.map(function(s,i){return '<div class="a13-c" title="'+i+': '+s+'">'+s+'</div>';}).join(''); return q(id).children; }
@@ -777,18 +777,18 @@ code{color:var(--accent)}
       rng();
       timer=setInterval(function(){
         if(!done1){ if(li>0)L[li-1].className='a13-c seen';
-          if(li>=D.length){done1=true;res1='❌ yo‘q ('+k1+' taqq.)';}
-          else{ k1++; if(D[li]===x){L[li].className='a13-c hit';done1=true;res1='✅ indeks '+li+' ('+k1+' taqq.)';} else {L[li].className='a13-c cur';li++;} }
+          if(li>=D.length){done1=true;res1='❌ нет ('+k1+' taqq.)';}
+          else{ k1++; if(D[li]===x){L[li].className='a13-c hit';done1=true;res1='✅ индекс '+li+' ('+k1+' taqq.)';} else {L[li].className='a13-c cur';li++;} }
           q('.a13-k1').textContent=k1; }
         if(!done2){ if(prevMid>=0)B[prevMid].classList.remove('cur');
-          if(lo>hi){done2=true;res2='❌ yo‘q ('+k2+' точка вставки) '+lo+(lo<D.length?' («'+D[lo]+'» oldiga)':' (oxiriga)');}
+          if(lo>hi){done2=true;res2='❌ нет ('+k2+' сравн.) — точка вставки '+lo+(lo<D.length?' («'+D[lo]+'» перед)':' (в конец)');}
           else{ var mid=(lo+hi)>>1; k2++; prevMid=mid; B[mid].classList.add('cur');
-            if(D[mid]===x){B[mid].classList.remove('cur');B[mid].classList.add('hit');done2=true;res2='✅ indeks '+mid+' ('+k2+' taqq.)';}
+            if(D[mid]===x){B[mid].classList.remove('cur');B[mid].classList.add('hit');done2=true;res2='✅ индекс '+mid+' ('+k2+' taqq.)';}
             else if(D[mid]<x){lo=mid+1;} else {hi=mid-1;}
             if(!done2)setTimeout(rng,180); }
           q('.a13-k2').textContent=k2; }
-        q('.a13-log').textContent='Chiziqli: '+(res1||'qidirmoqda…')+'\nIkkilik:  '+(res2||'qidirmoqda… soha ['+lo+', '+hi+'], qolgan '+Math.max(0,hi-lo+1)+' ta so‘z');
-        if(done1&&done2){clearInterval(timer);timer=null; q('.a13-log').textContent+='\n🏁 '+D.length+' с двоичным множественным числом поиска в словарь '+(Math.floor(Math.log2(D.length))+1)+' Сравнительно, а линейно. '+D.length+' tagacha.';}
+        q('.a13-log').textContent='Линейный: '+(res1||'идёт поиск…')+'\nБинарный:  '+(res2||'идёт поиск… область ['+lo+', '+hi+'], осталось '+Math.max(0,hi-lo+1)+' сл.');
+        if(done1&&done2){clearInterval(timer);timer=null; q('.a13-log').textContent+='\n🏁 '+D.length+' сл. в словаре: бинарный поиск делает не более '+(Math.floor(Math.log2(D.length))+1)+' сравнений, а линейный '+D.length+' не более.';}
       },320);
     }
     q('.a13-go').addEventListener('click',duel);
@@ -847,10 +847,10 @@ print("Natija:", ikkilik(lugat, "gul"))
 
   <h3>Эксперименты</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Tartiblanmagan ro‘yxat","task":"<pre class=\"code\">a = [\"olma\", \"anor\", \"uzum\", \"behi\", \"nok\"]\nprint(ikkilik(a, \"anor\"))</pre>","predict":{"q":"Nima chiqadi?","o":["1","-1","0","Ошибка"],"a":1},"result":"<code>-1</code> (хотя анор в списке!)","why":"mid = 2 → «uzum» &gt; «anor» → hi = 1; mid = 0 → «olma» &gt; «anor» → hi = −1; soha bo‘sh. Algoritm tartibga «ishongan» edi.","more":"Ikkilik qidiruvdan oldin <code>a.sort()</code>."},
-   {"t":"Katta harf","task":"<pre class=\"code\">a = [\"Zafar\", \"anor\", \"bahor\"]   # sorted() natijasi\nprint(ikkilik(a, \"zafar\"))</pre>","predict":{"q":"Natija?","o":["0","-1","2","Ошибка"],"a":1},"result":"<code>-1</code>","why":"Zafar ≠ zafar. Кроме того, код заглавных букв находится в начале списка с меньшим кодом - Zafar.","more":"Lug‘atni ham, so‘rovni ham bir xil normallashtiring: <code>lower()</code>."},
-   {"t":"Qadamlar soni","task":"<p>Поиск в списке из 100 слов с помощью двоичного поиска.</p>","predict":{"q":"Сколько сопоставлений?","o":["100","50","7","10"],"a":2},"result":"<b>7</b>","why":"Soha: 100 → 50 → 25 → 12 → 6 → 3 → 1 → 0. ⌊log₂ 100⌋ + 1 = 7.","more":"Линейный поиск всегда дает 100 сопоставлений на слово \"нет\"."},
-   {"t":"lo = mid xatosi","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # +1 unutildi</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"Nima bo‘ladi?","o":["1 topiladi","Cheksiz sikl","-1","IndexError"],"a":1},"result":"<b>Бесконечный цикл</b> Программа исчезнет","why":"lo = 0, hi = 1 → mid = 0; «anor» &lt; «bahor» → lo = mid = 0. Soha o‘zgarmadi, keyingi aylanishda hammasi aynan takrorlanadi.","more":"a[mid] allaqachon tekshirilgan — uni sohada qoldirish shart emas: doim <code>lo = mid + 1</code>, <code>hi = mid − 1</code>."}]
+  [{"t":"Неотсортированный список","task":"<pre class=\"code\">a = [\"olma\", \"anor\", \"uzum\", \"behi\", \"nok\"]\nprint(ikkilik(a, \"anor\"))</pre>","predict":{"q":"Что выведет?","o":["1","-1","0","Ошибка"],"a":1},"result":"<code>-1</code> (хотя «anor» есть в списке!)","why":"mid = 2 → «uzum» &gt; «anor» → hi = 1; mid = 0 → «olma» &gt; «anor» → hi = −1; область пуста. Алгоритм «доверял» порядку.","more":"Перед бинарным поиском — <code>a.sort()</code>."},
+   {"t":"Заглавная буква","task":"<pre class=\"code\">a = [\"Zafar\", \"anor\", \"bahor\"]   # sorted() natijasi\nprint(ikkilik(a, \"zafar\"))</pre>","predict":{"q":"Natija?","o":["0","-1","2","Ошибка"],"a":1},"result":"<code>-1</code>","why":"«Zafar» ≠ «zafar». К тому же коды заглавных меньше кодов строчных — «Zafar» стоит в начале списка.","more":"Нормализуйте и словарь, и запрос одинаково: <code>lower()</code>."},
+   {"t":"Число шагов","task":"<p>В отсортированном списке из 100 слов бинарным поиском ищут отсутствующее слово.</p>","predict":{"q":"Не более скольких сравнений?","o":["100","50","7","10"],"a":2},"result":"<b>7</b>","why":"Soha: 100 → 50 → 25 → 12 → 6 → 3 → 1 → 0. ⌊log₂ 100⌋ + 1 = 7.","more":"Линейный поиск для отсутствующего слова всегда делает 100 сравнений."},
+   {"t":"lo = mid xatosi","task":"<pre class=\"code\">if a[mid] &lt; x:\n    lo = mid      # +1 unutildi</pre><p>a = [\"anor\", \"bahor\"], x = \"bahor\"</p>","predict":{"q":"Что произойдёт?","o":["Находится 1","Бесконечный цикл","-1","IndexError"],"a":1},"result":"<b>Бесконечный цикл</b> — программа «зависает»","why":"lo = 0, hi = 1 → mid = 0; «anor» &lt; «bahor» → lo = mid = 0. Область не изменилась, следующий проход повторит всё в точности.","more":"a[mid] уже проверен — не нужно оставлять его в области: всегда <code>lo = mid + 1</code>, <code>hi = mid − 1</code>."}]
   </script></div>
 
   <h3>Самостоятельные задания (1–4)</h3>
@@ -1127,11 +1127,11 @@ for _ in range(m):
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Что является основным условием бинарного поиска?","o":["Сортированность списка","Не допустить дубликатов в списке","Долгость списка должна быть степенью 2","Использовать только числа"],"a":0,"e":"Сравнение с средним элементом позволяет исключить половину только в упорядоченном списке."},
-   {"q":"Сколько бинарных поисков совпадает с наибольшим количеством в 64-словном словаре?","o":["7","6","32","64"],"a":0,"e":"⌊log₂ 64⌋ + 1 = 6 + 1 = 7."},
-   {"q":"<code>bisect_left(a, x)</code> x ro‘yxatda bo‘lmasa nima qaytaradi?","o":["индекс , в который нужно вставить x","−1","None","ValueError"],"a":0,"e":"Точка вставки индекс, на который можно вставить x без нарушения порядка."},
-   {"q":"Как вы узнаете, сколько раз слово til встречается в упорядоченном корпусе?","o":["bisect_right(a, \"til\") − bisect_left(a, \"til\")","bisect_left(a, \"til\")","len(a) // 2","a.index(\"til\")"],"a":0,"e":"Равные элементы в блоке [left, right]."},
-   {"q":"Какая структура удобнее для поиска по префиксу?","o":["Tartiblangan ro‘yxat","Xesh-jadval (dict)","Tartiblanmagan ro‘yxat","Stek"],"a":0,"e":"Слова с одинаковым префиксом будут располагаться рядом в упорядоченном списке."}]
+  [{"q":"Каково главное условие бинарного поиска?","o":["Список должен быть отсортирован","В списке нет повторов","Длина списка — степень 2","В списке только числа"],"a":0,"e":"Сравнение со средним даёт право отбросить половину только в отсортированном списке."},
+   {"q":"Сколько сравнений максимум делает бинарный поиск в словаре из 64 слов?","o":["7","6","32","64"],"a":0,"e":"⌊log₂ 64⌋ + 1 = 6 + 1 = 7."},
+   {"q":"Что вернёт <code>bisect_left(a, x)</code>, если x нет в списке?","o":["Индекс, куда следует вставить x","−1","None","ValueError"],"a":0,"e":"Точка вставки — индекс, куда можно вставить x, не нарушив порядок."},
+   {"q":"Как найти, сколько раз слово «til» встречается в отсортированном корпусе?","o":["bisect_right(a, \"til\") − bisect_left(a, \"til\")","bisect_left(a, \"til\")","len(a) // 2","a.index(\"til\")"],"a":0,"e":"Блок равных элементов лежит в диапазоне [left, right)."},
+   {"q":"Какая структура удобнее для поиска по префиксу?","o":["Отсортированный список","Xesh-jadval (dict)","Неотсортированный список","Стек"],"a":0,"e":"Слова с одним префиксом стоят в отсортированном списке рядом."}]
   </script></div>
 </section>
 
@@ -1153,18 +1153,18 @@ for _ in range(m):
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Принцип работы и эффективность алгоритмов линейного и бинарного поиска»</b> (6 часов). Напишите программу по своему варианту; измерьте число сравнений обоих поисков при n = 10, 100, 1000, 10 000, подготовьте таблицу и краткий вывод.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Русско-английский словарь (100+ слов): перевод с двойным поиском и 3 рекомендации.",
-   "Список студентов (сортирован по фамилии): найти студента с помощью двоичного поиска и исключить группу.",
-   "Imlo tekshiruvchi: 500 so‘zli tartiblangan lug‘at; gapdagi lug‘atda yo‘q so‘zlarni ikkilik qidiruv bilan aniqlang.",
-   "Запишите рекурсивный бинарный поиск и сравните его с итеративным вариантом по результатам и скорости.",
-   "Частота корпуса: Найдите частоту 20 слов в тексте на 1000 слов с бисектом.",
-   "Автоматическое воспроизведение: приложение, которое при вводе каждой буквы (k, ki, kit...) создает 5 соответствующих слов.",
-   "Telefon kitobchasi: ism bo‘yicha tartiblangan kontaktlar; ism yoki ism boshlanmasi bo‘yicha qidirish.",
-   "Обратный словарь (поиск кода): выберите слова, заканчивающиеся на добавленном знаке, упорядочив их в обратном порядке.",
-   "Taqqoslash tajribasi: tasodifiy 10 000 so‘zda chiziqli, ikkilik qidiruv va set’dagi `in` vaqtini o‘lchang.",
-   "Каталог продуктов (ссортированный по цене): найдите самый дорогой продукт в заданном бюджете с бисектором.",
-   "Кирилово-латинский словарь: двоичный поиск в двух направлениях (два упорядоченных списка).",
-   "Соберите информацию об интерполяционном поиске, запишите его и сравните с бинарным поиском в массиве чисел."]
+  ["Узбекско-английский словарь (100+ слов): перевод бинарным поиском и 3 подсказки.",
+   "Список студентов (отсортирован по фамилии): найдите студента бинарным поиском и выведите его группу.",
+   "Проверка орфографии: отсортированный словарь из 500 слов; найдите бинарным поиском слова предложения, которых в нём нет.",
+   "Напишите рекурсивный бинарный поиск и сравните с итеративным по результату и скорости.",
+   "Частота в корпусе: отсортируйте текст из 1000 слов и найдите частоты 20 слов с помощью bisect.",
+   "Автодополнение: программа, выводящая 5 подходящих слов при вводе каждой буквы (k, ki, kit…).",
+   "Телефонная книга: контакты, отсортированные по имени; поиск по имени или его началу.",
+   "Обратный словарь (поиск рифм): отсортируйте слова по перевёрнутому написанию и найдите слова с заданным окончанием.",
+   "Эксперимент: измерьте время линейного, бинарного поиска и `in` у set на 10 000 случайных слов.",
+   "Каталог товаров (отсортирован по цене): найдите через bisect самый дорогой товар в рамках бюджета.",
+   "Кирилло-латинский словарь: бинарный поиск в двух направлениях (два отсортированных списка).",
+   "Соберите сведения об интерполяционном поиске, напишите его и сравните с бинарным на массиве чисел."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1507,7 +1507,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

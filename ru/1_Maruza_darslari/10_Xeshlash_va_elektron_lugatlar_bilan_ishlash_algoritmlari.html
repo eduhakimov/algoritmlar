@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Xeshlash (hashing)","d":"Номер ключа (например , слово) и место его хранения <b>с расчетом</b> Поиск - это расчет, а не поиск."},
-   {"t":"Xesh-funksiya (hash function)","d":"Kalitni 0 … m−1 oralig‘idagi butun songa aylantiruvchi funksiya: <code>h(\"kitob\") = 5</code>."},
-   {"t":"Код хэша","d":"Число, возвращаемое хэш-функцией. В хэш-таблице оно служит индексом корзины."},
-   {"t":"Таблица хэша","d":"m ta savatchadan iborat massiv; har bir kalit <code>h(kalit)</code>-savatchaga joylanadi."},
-   {"t":"Корзина (букет, слот)","d":"Одна ячейка в хэш-таблице. В цепочке она может содержать несколько элементов (список)."},
-   {"t":"Kolliziya (collision)","d":"Ikki xil kalitning xesh-qiymati bir xil chiqishi: <code>h(\"sut\") = h(\"tus\")</code>. Undan butunlay qochib bo‘lmaydi — uni <b>hal qilish</b> kerak."},
-   {"t":"Цепочка (сепаративной цепи)","d":"Решение коллизии: каждая корзина список, к которому добавляются ключи с одинаковым хэшем."},
-   {"t":"Открытый адрес","d":"Поиск следующей пустой корзины в столкновении: при линейном зондировании <code>h, h+1, h+2, …</code> (статья м)."},
-   {"t":"Коэффициент нагрузки (load factor) α","d":"<code>α = n / m</code> — elementlar soni / savatchalar soni. α oshgani sari kolliziyalar ko‘payadi."},
-   {"t":"Электронный словарь","d":"Программа для сохранения и быстрого поиска пар слова (ключ) → данные (перевод, комментарий, категория). <code>dict</code>."}
+   {"t":"Xeshlash (hashing)","d":"Способ <b>вычислить</b> по ключу (например, по слову) номер места его хранения. Вычисление вместо поиска."},
+   {"t":"Хеш-функция (hash function)","d":"Функция, превращающая ключ в целое число от 0 до m−1: <code>h(\"kitob\") = 5</code>."},
+   {"t":"Хеш-значение (hash code)","d":"Число, возвращаемое хеш-функцией. В хеш-таблице служит индексом корзины (ячейки)."},
+   {"t":"Хеш-таблица (hash table)","d":"Массив из m корзин; каждый ключ помещается в корзину <code>h(kalit)</code>."},
+   {"t":"Корзина (bucket, slot)","d":"Одна ячейка хеш-таблицы. При методе цепочек в ней может быть несколько элементов (список)."},
+   {"t":"Kolliziya (collision)","d":"Совпадение хеш-значений двух разных ключей: <code>h(\"sut\") = h(\"tus\")</code>. Полностью избежать этого нельзя — это нужно <b>разрешать</b>."},
+   {"t":"Метод цепочек (separate chaining)","d":"Способ разрешения коллизий: каждая корзина — список, и ключи с одинаковым хешем добавляются в него."},
+   {"t":"Открытая адресация (open addressing)","d":"Поиск следующей свободной корзины при коллизии: при линейном зондировании <code>h, h+1, h+2, …</code> (mod m)."},
+   {"t":"Коэффициент заполнения (load factor) α","d":"<code>α = n / m</code> — число элементов / число корзин. Чем больше α, тем больше коллизий."},
+   {"t":"Электронный словарь","d":"Программа, хранящая пары слово (ключ) → данные (перевод, толкование, часть речи) и быстро их находящая. В Python это <code>dict</code>."}
   ]
   </script></div>
 </section>
@@ -779,10 +779,10 @@ except TypeError as e:
   <div class="callout note"><span class="ct">Важное отличие</span><p>Хеш-функции нашего занятия — <b>для таблиц</b> (быстрые, простые). А для хранения паролей используют <b>криптографические</b> хеш-функции (например, SHA-256, bcrypt): восстановить по результату ключ практически невозможно. И то и другое — «хеш», но задачи у них разные.</p></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 10.1"><script type="application/json">
-  [{"s":"Хорошая хеш-функция возвращает одно и то же значение для одного и того же слова каждый раз.","a":true,"e":"Это детерминизм, без которого невозможно восстановить встроенное слово."},
-   {"s":"Совокупность кодов помещает хеши слова sut и tus в разные корзины.","a":false,"e":"Буквы одинаковые, только в другом порядке равно сумме, то есть хесс тоже равен."},
-   {"s":"Положение букв в многочленной цепочке влияет на результат.","a":true,"e":"На каждом шаге предыдущее значение умножается на 31, так что одна и та же буква может иметь разный вес в разных местах."},
-   {"s":"<code>hash([1, 2])</code> Python’da son qaytaradi.","a":false,"e":"Переменная списка <code>TypeError: unhashable type: 'list'</code>."}]
+  [{"s":"Хорошая хеш-функция для одного и того же слова каждый раз возвращает одно и то же значение.","a":true,"e":"Это детерминированность. Без неё сохранённое слово не удалось бы найти снова."},
+   {"s":"Хеш по сумме кодов помещает слова «sut» и «tus» в разные корзины.","a":false,"e":"Буквы те же, отличается только порядок — сумма равна, значит, равен и хеш."},
+   {"s":"В полиномиальном хеше позиция букв влияет на результат.","a":true,"e":"На каждом шаге предыдущее значение умножается на 31, поэтому одна и та же буква на разных местах получает разный «вес»."},
+   {"s":"<code>hash([1, 2])</code> в Python возвращает число.","a":false,"e":"Список изменяемый (mutable) — <code>TypeError: unhashable type: 'list'</code>."}]
   </script></div>
 </section>
 
@@ -863,20 +863,20 @@ except TypeError as e:
     function q(s){return w.querySelector(s);}
     var selU=q('.m10-u'), selH=q('.m10-hf'), selM=q('.m10-m'), inp=q('.m10-in'), grid=q('.m10-grid'), log=q('.m10-log');
     var M=11, T=[], n=0, kol=0, busy=false, DEL={d:1}, lastNew=-1;
-    var SOZ=["kitob","olma","daftar","maktab","ona","ota","sut","tus","ilm","mil","qalam","non","suv","gul","yulduz","bahor","kino","kalit","til","слово","lug‘at","gap"];
+    var SOZ=["kitob","olma","daftar","maktab","ona","ota","sut","tus","ilm","mil","qalam","non","suv","gul","yulduz","bahor","kino","kalit","til","слово","словарь","gap"];
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
     function say(t){log.textContent=t;}
     function H(s){
       var i,h=0,parts=[];
       if(selH.value==='harf'){h=s.charCodeAt(0)%M;return {h:h,f:'h = kod(«'+s.charAt(0)+'») mod '+M+' = '+s.charCodeAt(0)+' mod '+M+' = '+h};}
-      if(selH.value==='sum'){var t=0;for(i=0;i<s.length;i++)t+=s.charCodeAt(i);h=t%M;return {h:h,f:'h = (kodlar yig‘indisi '+t+') mod '+M+' = '+h};}
+      if(selH.value==='sum'){var t=0;for(i=0;i<s.length;i++)t+=s.charCodeAt(i);h=t%M;return {h:h,f:'h = (сумма кодов '+t+') mod '+M+' = '+h};}
       for(i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))%M;parts.push(s.charAt(i)+'→'+h);}
       return {h:h,f:'h = (h·31 + kod) mod '+M+':  '+parts.join('  ')};
     }
     function reset(msg){M=parseInt(selM.value,10);T=[];for(var i=0;i<M;i++)T.push(selU.value==='chain'?[]:null);n=0;kol=0;lastNew=-1;render();stat('—');say(msg||'Таблица пуста. Введите слово и нажмите «Добавить».');}
     function chip(x,isNew){
       if(x===null)return '<span class="m10-w e">·</span>';
-      if(x===DEL)return '<span class="m10-w del" title="qabr toshi">⚰ o‘chirilgan</span>';
+      if(x===DEL)return '<span class="m10-w del" title="qabr toshi">⚰ удалён</span>';
       return '<span class="m10-w'+(isNew?' new':'')+'">'+esc(x)+'</span>';
     }
     function render(){
@@ -901,37 +901,37 @@ except TypeError as e:
         if(bs[path[k]])bs[path[k]].classList.add('vis'); k++; setTimeout(step,260);
       })();
     }
-    function word(){ var s=inp.value.trim().toLowerCase(); if(!s){say('Сначала напишите слово.');return null;} return s; }
+    function word(){ var s=inp.value.trim().toLowerCase(); if(!s){say('Сначала введите слово.');return null;} return s; }
     function add(s,quiet){
       var r=H(s), i, path=[], msg;
       if(selU.value==='chain'){
         var b=T[r.h]; path=[r.h];
-        if(b.indexOf(s)>=0){ msg='«'+s+'» allaqachon bor ('+r.h+'-корзину). Не повторяется.'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' taqqoslash'}; }
+        if(b.indexOf(s)>=0){ msg='«'+s+'» уже есть ('+r.h+'-я корзина). Повторно не добавляется.'; return {path:path,ok:'no',msg:r.f+'\n'+msg,q:(b.indexOf(s)+1)+' сравн.'}; }
         var cmp=b.length; b.push(s); n++; lastNew=r.h;
-        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'-savatchada allaqachon '+(b.length-1)+' Каждое слово в цепочке будет растягиваться.';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
-        return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' taqqoslash'};
+        if(b.length>1){kol++; msg='💥 KOLLIZIYA! '+r.h+'-я корзина: уже есть '+(b.length-1)+' сл. — цепочка удлиняется.';} else msg='✅ «'+s+'» '+r.h+'-savatchaga joylandi.';
+        return {path:path,ok:'ok',msg:r.f+'\n'+msg,q:cmp+' сравн.'};
       }
       var firstDel=-1, j=-1, found=-1, stop=-1;
       for(i=0;i<M;i++){ j=(r.h+i)%M; path.push(j); if(T[j]===null){stop=j;break;} if(T[j]===s){found=j;break;} if(T[j]===DEL&&firstDel<0)firstDel=j; }
-      if(found>=0) return {path:path,ok:'no',msg:r.f+'\n«'+s+'» allaqachon '+found+'-katakda bor.',q:path.length+' zond'};
+      if(found>=0) return {path:path,ok:'no',msg:r.f+'\n«'+s+'» уже находится в '+found+'-й ячейке.',q:path.length+' zond'};
       var t=firstDel>=0?firstDel:stop;
-      if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ Jadval to‘ldi! Ochiq adreslashda α ≤ 1 bo‘lishi shart. Kattaroq m tanlang.',q:path.length+' zond'};
+      if(t<0) return {path:path,ok:'no',msg:r.f+'\n⛔ Таблица заполнена! При открытой адресации должно быть α ≤ 1. Выберите m побольше.',q:path.length+' zond'};
       T[t]=s; n++; lastNew=t;
-      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'Он был занят линейным зондированием. '+t+'-katakka joylandi.';} else msg='✅ «'+s+'» '+t+'-katakka joylandi.';
+      if(t!==r.h){kol++; msg='💥 KOLLIZIYA! '+r.h+'-я ячейка была занята, линейное зондирование поместило в ячейку '+t+'-я ячейка: вставлено.';} else msg='✅ «'+s+'» '+t+'-я ячейка: вставлено.';
       var cut=path.indexOf(t); return {path:path.slice(0,cut+1),ok:'ok',msg:r.f+'\n'+msg,q:(cut+1)+' zond'};
     }
     function find(s){
       var r=H(s),i,path=[];
       if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h];
-        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'-o‘rinda.',q:(p+1)+' taqqoslash'}:{path:path,ok:'no',msg:r.f+'\n❌ Topilmadi. Faqat '+r.h+'-savatchani ('+b.length+' мы не смотрели на других!',q:b.length+' taqqoslash'}; }
-      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ Topilmadi: '+j+'- пустой ящик и так далее.',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'-katak ('+(i?i+' qadam siljib':'o‘z joyida')+').',q:path.length+' zond'}; }
-      return {path:path,ok:'no',msg:r.f+'\n❌ Butun jadval ko‘rib chiqildi — yo‘q.',q:path.length+' zond'};
+        return p>=0?{path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+r.h+'-savatcha, zanjirda '+(p+1)+'.',q:(p+1)+' сравн.'}:{path:path,ok:'no',msg:r.f+'\n❌ Не найдено. Мы посмотрели только '+r.h+'-savatchani ('+b.length+' сл.) — остальные не смотрели!',q:b.length+' сравн.'}; }
+      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) return {path:path,ok:'no',msg:r.f+'\n❌ Не найдено: '+j+'-я ячейка пуста — зондирование здесь останавливается.',q:path.length+' zond'}; if(T[j]===s) return {path:path,ok:'ok',msg:r.f+'\n🔍 Topildi: '+j+'-я ячейка ('+(i?i+' шаг. сдвига,':'на своём месте')+').',q:path.length+' zond'}; }
+      return {path:path,ok:'no',msg:r.f+'\n❌ Просмотрена вся таблица — нет.',q:path.length+' zond'};
     }
     function del(s){
       var r=H(s),i,path=[];
-      if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h]; if(p<0) return {path:path,ok:'no',msg:r.f+'\n❌ O‘chirib bo‘lmaydi — «'+s+'» yo‘q.',q:b.length+' taqqoslash'}; b.splice(p,1); n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 «'+s+'снято из цепи.',q:(p+1)+' taqqoslash'}; }
-      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) break; if(T[j]===s){ T[j]=DEL; n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 '+j+'-в гробницу кладут камень. Если мы его просто разобьем, то последующие слова исчезнут.',q:path.length+' zond'}; } }
-      return {path:path,ok:'no',msg:r.f+'\n❌ O‘chirib bo‘lmaydi — «'+s+'» yo‘q.',q:path.length+' zond'};
+      if(selU.value==='chain'){ var b=T[r.h],p=b.indexOf(s); path=[r.h]; if(p<0) return {path:path,ok:'no',msg:r.f+'\n❌ Удалить нельзя — «'+s+'» нет.',q:b.length+' сравн.'}; b.splice(p,1); n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 «'+s+'» удалено из цепочки.',q:(p+1)+' сравн.'}; }
+      for(i=0;i<M;i++){ var j=(r.h+i)%M; path.push(j); if(T[j]===null) break; if(T[j]===s){ T[j]=DEL; n--; return {path:path,ok:'ok',msg:r.f+'\n🗑 '+j+'-я ячейка получила «надгробие» ⚰. Если сделать её обычной пустой, следующие за ней слова «потеряются»!',q:path.length+' zond'}; } }
+      return {path:path,ok:'no',msg:r.f+'\n❌ Удалить нельзя — «'+s+'» нет.',q:path.length+' zond'};
     }
     function run(fn){ if(busy)return; var s=word(); if(!s)return; lastNew=-1; var r=fn(s); render(); say(r.msg); stat(r.q); animate(r.path,r.ok); }
     q('.m10-add').addEventListener('click',function(){run(add);});
@@ -943,9 +943,9 @@ except TypeError as e:
       if(busy)return; reset(); var a=SOZ.slice(), c=0;
       for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
       for(i=0;i<a.length&&c<10;i++){ if(add(a[i]).ok==='ok')c++; }
-      lastNew=-1; render(); stat('—'); say('Добавлено 10 случайных слов: '+a.slice(0,10).join(', ')+'\nKolliziyalar: '+kol+'. Endi xeshni yoki m ni o‘zgartirib, yana bosing.');
+      lastNew=-1; render(); stat('—'); say('Добавлено 10 случайных слов: '+a.slice(0,10).join(', ')+'\nКоллизий: '+kol+'. Теперь измените хеш или m и нажмите снова.');
     });
-    [selU,selH,selM].forEach(function(s){s.addEventListener('change',function(){reset('Настройка изменилась таблица очищена. (Изменение функции хеша или m также изменяет место всех слов это называется перемещение).');});});
+    [selU,selH,selM].forEach(function(s){s.addEventListener('change',function(){reset('Настройка изменена — таблица очищена. (При смене хеш-функции или m меняются места всех слов — это называют «перехешированием».)');});});
     reset();
   })();
   </script>
@@ -1048,10 +1048,10 @@ print("tus topildi:", izlash("tus"))
   <div class="callout tip"><span class="ct">Цифры на практике</span><p><code>HashMap</code> в Java по умолчанию увеличивается при достижении α = 0.75. А <code>dict</code> в Python расширяется, когда таблица заполнена примерно на 2/3. В обоих случаях цель одна: чтобы цепочки и последовательности проб оставались короткими.</p></div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"Takroriy kalit","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"Nima chiqadi?","o":["2 language","1 tongue","2 tongue","Ошибка"],"a":1},"result":"<code>1 tongue</code>","why":"Ключ уникален в хэш-таблице. присвоить новое значение каждому ключу <b>обновление</b>не добавлять новый элемент.","more":"Bitta so‘zning bir nechta ma’nosini saqlash uchun qiymat sifatida ro‘yxat ishlating: <code>{\"til\": [\"language\", \"tongue\"]}</code>."},
-   {"t":"Yo‘q kalit","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","Bo‘sh satr","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> возвращает ошибку без ключа.","more":"Xavfsiz usul: <code>d.get(\"nok\", \"topilmadi\")</code> yoki avval <code>if \"nok\" in d:</code>."},
-   {"t":"Список как ключ","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ishlaydi","TypeError: необратимо type","KeyError","Преобразовать ключ в строку"],"a":1},"result":"<b>Ошибка типа</b>: unhashable type: &amp; apos; list &amp; apos;","why":"Ключ должен быть неизменным. Если список меняется, изменяется и хэширование, что делает ключ заменившимся.","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
-   {"t":"скорость оператора in","task":"<p>1 000 000 so‘zli ro‘yxat <code>L</code> va xuddi shu so‘zlardan to‘plam <code>S</code> bor. <code>\"zebra\" in L</code> va <code>\"zebra\" in S</code> ni solishtiramiz.</p>","predict":{"q":"Что быстрее?","o":["Bir xil","L tezroq","S ancha tezroq","Bilib bo‘lmaydi"],"a":2},"result":"<code>in S</code> — o‘rtacha O(1), <code>in L</code> — O(n)","why":"set - это также хешированная таблица: слово \"set\" относится к одному месту, а в списке элементы сопоставляются друг с другом.","more":"Всегда используйте строку для лингвистических задач, таких как выявление повторяющихся слов и удаление запятых."}]
+  [{"t":"Повторный ключ","task":"<pre class=\"code\">d = {\"til\": \"language\"}\nd[\"til\"] = \"tongue\"\nprint(len(d), d[\"til\"])</pre>","predict":{"q":"Что выведет?","o":["2 language","1 tongue","2 tongue","Ошибка"],"a":1},"result":"<code>1 tongue</code>","why":"Ключ в хеш-таблице уникален. Присвоение нового значения существующему ключу — это <b>обновление</b>, а не добавление элемента.","more":"Чтобы хранить несколько значений одного слова, используйте список как значение: <code>{\"til\": [\"language\", \"tongue\"]}</code>."},
+   {"t":"Отсутствующий ключ","task":"<pre class=\"code\">d = {\"olma\": \"apple\"}\nprint(d[\"nok\"])</pre>","predict":{"q":"Natija?","o":["None","KeyError","Пустая строка","\"nok\""],"a":1},"result":"<b>KeyError</b>: 'nok'","why":"<code>d[k]</code> выдаёт ошибку, если ключа нет.","more":"Безопасный способ: <code>d.get(\"nok\", \"topilmadi\")</code> или сначала <code>if \"nok\" in d:</code>."},
+   {"t":"Список в качестве ключа","task":"<pre class=\"code\">d = {}\nd[[\"ona\", \"tili\"]] = 1</pre>","predict":{"q":"Что произойдёт?","o":["Работает","TypeError: unhashable type","KeyError","Ключ превратится в строку"],"a":1},"result":"<b>TypeError</b>: unhashable type: 'list'","why":"Ключ должен быть хешируемым (неизменяемым). Если бы список менялся, менялся бы и хеш, и ключ «потерялся» бы.","more":"Kortej ishlating: <code>d[(\"ona\", \"tili\")] = 1</code>."},
+   {"t":"Скорость оператора in","task":"<p>Есть список <code>L</code> из 1 000 000 слов и множество <code>S</code> из тех же слов. Сравним <code>\"zebra\" in L</code> и <code>\"zebra\" in S</code>.</p>","predict":{"q":"Что быстрее?","o":["Такой же","L быстрее","S намного быстрее","Узнать невозможно"],"a":2},"result":"<code>in S</code> — в среднем O(1), <code>in L</code> — O(n)","why":"set — тоже хеш-таблица: вычисляется хеш слова и проверяется одно место. В списке же элементы сравниваются по одному.","more":"В лингвистических задачах вроде поиска повторов или удаления стоп-слов всегда используйте set."}]
   </script></div>
 </section>
 
@@ -1124,7 +1124,7 @@ print(chastota)
 }
 <span class="tb">print</span>(lugat[<span class="ts">"kitob"</span>][<span class="ts">"turkum"</span>])        <span class="tc"># ot</span></pre>
   <div class="w-order" data-title="Алгоритм поиска слова в электронном словаре" data-desc="Расставьте шаги в правильном порядке."><script type="application/json">
-  ["Пользователь вводит слово","Нормализация слов (стрипы, нижние строки, апострофы)","Нормированное слово считается хешем","Открыть корзину , соответствующую этому хешу","Сравнение ключей в корзине со словами","Если найден будет показана запись (перевод, комментарий), если нет сообщение отсутствует в каталоге"]
+  ["Пользователь вводит слово","Слово нормализуется (strip, lower, апострофы)","Вычисляется хеш нормализованного слова","Открывается корзина, соответствующая хешу","Ключи в корзине сравниваются со словом","Если найдено — показывается запись (перевод, толкование), иначе — сообщение «нет в словаре»"]
   </script></div>
   <div class="boss">
     <h3>Мини-задание: бот-переводчик</h3>
@@ -1193,14 +1193,14 @@ for s in ch:
     <div><span class="e">📖</span><b>Проверка орфографии</b>Word или клавиатура телефона за O(1) проверяет, есть ли слово в словарном множестве (set), — если нет, появляется красная черта.</div>
   </div>
   <div class="w-match" data-title="Понятие и пример"><script type="application/json">
-  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","savatchada [\"sut\", \"tus\"] ro‘yxati"],["Chiziqli zondlash","в ячейку m mod (h+1) если она пустая"],["Qabr toshi","специальный знак в выключенной ячейке"],["To‘lish koeffitsiyenti","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
+  [["Kolliziya","h(\"sut\") = h(\"tus\")"],["Zanjirlash","список [\"sut\", \"tus\"] в корзине"],["Линейное зондирование","если занято — в ячейку (h+1) mod m"],["Qabr toshi","специальная метка в удалённой ячейке"],["Коэффициент заполнения","α = 8 / 11 ≈ 0.73"],["Normallashtirish","\"O'qimoq\" → \"o‘qimoq\""]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Xesh-jadvalda qidiruv eng yomon holatda ham O(1).","a":false,"e":"Hamma kalit bitta savatchaga tushsa — O(n). O(1) — o‘rtacha holat."},
-   {"s":"В цепочке α может быть больше 1.","a":true,"e":"Поскольку корзины являются списками , элементов может быть больше чем в корзинах (но они замедляются)."},
-   {"s":"Набор в Python также работает на основе хэш-таблицы.","a":true,"e":"set - это бесценная хэш-таблица, состоящая только из ключей."},
-   {"s":"Схема автоматически сохраняет слова в алфавитном порядке.","a":false,"e":"Хэш перемещает порядок. Вы должны отсортировать по алфавиту."},
-   {"s":"Если мы изменим m, нам придется переписать старые слова.","a":true,"e":"h(k) = ... mod m — m o‘zgarsa, savatcha raqamlari ham o‘zgaradi."}]
+  [{"s":"Поиск в хеш-таблице — O(1) даже в худшем случае.","a":false,"e":"Если все ключи попадут в одну корзину — O(n). O(1) — средний случай."},
+   {"s":"При методе цепочек α может быть больше единицы.","a":true,"e":"Поскольку корзины — списки, элементов может быть больше, чем корзин (но работа замедлится)."},
+   {"s":"set в Python тоже основан на хеш-таблице.","a":true,"e":"set — это хеш-таблица из одних ключей (без значений)."},
+   {"s":"Хеш-таблица автоматически хранит слова в алфавитном порядке.","a":false,"e":"Хеш «перемешивает» порядок. Для алфавитного порядка нужна сортировка."},
+   {"s":"Если изменить m, старые слова придётся перехешировать.","a":true,"e":"h(k) = ... mod m — при изменении m меняются и номера корзин."}]
   </script></div>
 </section>
 
@@ -1281,16 +1281,16 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 10"><script type="application/json">
-  [{"q":"В чем суть этой идеи?","o":["Вычислить пространство для сохранения ключа","Отсортировать и искать по центру данных","Сопоставление элементов в один ряд","Ma’lumotlarni siqish"],"a":0,"e":"Qidirish o‘rniga hisoblash: i = h(kalit)."},
-   {"q":"Kolliziya nima?","o":["Одинаковые hash- значения для двух ключей","Заполненность таблицы","Возврат ошибки хеширующей функции","Двойной набор ключей"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
-   {"q":"Какая хеш-функция может разделить sut и tus на различные корзины?","o":["Polinomial xesh","Сумма кодов","Код первой буквы","So‘z uzunligi"],"a":0,"e":"Только многочленный хеш учитывает местоположение букв."},
-   {"q":"m = 10 ta savatchali jadvalda 8 ta so‘z bor. To‘lish koeffitsiyenti α = ?","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
-   {"q":"Что представляет собой корзина в цепочке?","o":["Из списка ключей с этим хэшем","Только один ключ","От следующего номера пустой ячейки","Ikkilik daraxtdan"],"a":0,"e":"Каждая корзина список (цепочка)."},
-   {"q":"Почему в вычеркнутую ячейку линейного зондирования помещают гробный камень?","o":["Следующие ключи не должны быть потеряны в поиске","Для экономии памяти","Ограничить использование ячейки","Для ускорения хеша"],"a":0,"e":"Bo‘sh katak qidiruvni to‘xtatadi; qabr toshi esa «davom et» degan belgi."},
-   {"q":"Средняя и худшая сложность поиска в хэш-таблице:","o":["O(1) va O(n)","O(log n) va O(n)","O(1) va O(1)","O(n) va O(n²)"],"a":0,"e":"Yaxshi xesh va kichik α da O(1); hammasi bitta savatchada bo‘lsa O(n)."},
-   {"q":"Что не может быть ключом dict в Python?","o":["[\"ona\", \"tili\"]","\"ona tili\"","(\"ona\", \"tili\")","42"],"a":0,"e":"Переменная списка unhashable."},
-   {"q":"Что нужно сделать, чтобы в электронном словаре Отрывок и отрывок нашли одну запись?","o":["Нормирование ключа (ниже, апострофы)","Оба варианта хранятся отдельно","Xesh-jadval kattalashtiriladi","Поддержка двоичного поиска"],"a":0,"e":"Qo‘shishda ham, qidirishda ham bir xil normal() funksiyasi."},
-   {"q":"Для какой задачи сам по себе хэш-таблица НЕ ПОЛНА?","o":["Найти все слова , начинающиеся на kit","Поиск перевода слова","Проверить , есть ли слово в словаре","Подсчет частоты слов"],"a":0,"e":"Хеш не поддерживает поиск по префиксу требуется выбранный список или дерево префиксов."}]
+  [{"q":"В чём основная идея хеширования?","o":["Вычислить место хранения по ключу","Отсортировать данные и искать с середины","Сравнивать элементы по одному","Сжимать данные"],"a":0,"e":"Вычисление вместо поиска: i = h(ключ)."},
+   {"q":"Что такое коллизия?","o":["Совпадение хеш-значений двух разных ключей","Переполнение таблицы","Ошибка, возвращаемая хеш-функцией","Двойное добавление ключа"],"a":0,"e":"h(k1) = h(k2), k1 ≠ k2."},
+   {"q":"Какая хеш-функция сможет развести «sut» и «tus» по разным корзинам?","o":["Polinomial xesh","Сумма кодов","Код первой буквы","Длина слова"],"a":0,"e":"Только полиномиальный хеш учитывает позиции букв."},
+   {"q":"В таблице из m = 10 корзин 8 слов. Чему равен коэффициент заполнения α?","o":["0.8","1.25","8","0.08"],"a":0,"e":"α = n/m = 8/10."},
+   {"q":"Из чего состоит корзина при методе цепочек?","o":["Из списка ключей с этим хешем","Только из одного ключа","Из номера следующей свободной ячейки","Из двоичного дерева"],"a":0,"e":"Каждая корзина — список (цепочка)."},
+   {"q":"Зачем при линейном зондировании в удалённую ячейку ставят «надгробие»?","o":["Чтобы поиск не потерял ключи, расположенные после неё","Чтобы сэкономить память","Чтобы ячейку нельзя было использовать повторно","Чтобы ускорить хеш-функцию"],"a":0,"e":"Пустая ячейка останавливает поиск, а надгробие — знак «продолжай»."},
+   {"q":"Средняя и худшая сложность поиска в хеш-таблице:","o":["O(1) и O(n)","O(log n) и O(n)","O(1) и O(1)","O(n) и O(n²)"],"a":0,"e":"O(1) при хорошем хеше и малом α; O(n), если всё в одной корзине."},
+   {"q":"Что из этого не может быть ключом dict в Python?","o":["[\"ona\", \"tili\"]","\"ona tili\"","(\"ona\", \"tili\")","42"],"a":0,"e":"Список изменяемый — unhashable."},
+   {"q":"Что делают, чтобы в электронном словаре «O'qimoq» и «o‘qimoq» находили одну запись?","o":["Ключ нормализуют (lower, апострофы)","Оба варианта хранят отдельно","Увеличивают хеш-таблицу","Применяют бинарный поиск"],"a":0,"e":"Одна и та же функция normal() и при добавлении, и при поиске."},
+   {"q":"Для какой задачи одной хеш-таблицы НЕДОСТАТОЧНО?","o":["Найти все слова, начинающиеся с «kit»","Найти перевод слова","Проверить, есть ли слово в словаре","Подсчитать частоту слова"],"a":0,"e":"Хеш не поддерживает поиск по префиксу — нужен отсортированный список или префиксное дерево."}]
   </script></div>
 </section>
 
@@ -1314,18 +1314,18 @@ print("Eng uzun zanjir:", max(len(b) for b in jadval))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Работа со словарной базой данных и разработка алгоритмов электронного словаря»</b> (6 часов). По своему варианту создайте на Python небольшой электронный словарь: не менее 30 записей, нормализация ключа, поиск, понятное сообщение для отсутствующего слова. Добавьте в отчёт обоснование выбора хеш-функции и таблицу не менее чем из 5 тестов (запрос → результат).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["O‘zbekcha–inglizcha lug‘at: «Ta’lim» mavzusidagi 30 so‘z; ko‘p ma’noli so‘zlar uchun tarjimalar ro‘yxati.",
-   "O‘zbekcha–ruscha lug‘at: «Oila va qarindoshlik» mavzusi; teskari (ruscha–o‘zbekcha) lug‘atni avtomatik yasang.",
-   "Словарь с комментариями: 30 терминов информатики (алгоритм, массив, хеш...) с категориями, комментариями и примерами.",
-   "Sinonimlar lug‘ati: har bir so‘zga sinonimlar ro‘yxati; so‘rov sinonim bo‘lsa ham asosiy so‘zni toping.",
-   "Словарь шива: слово на шиве Андижана/Фергана → литературный языковой эквивалент (30 пар).",
-   "Chastota lug‘ati: tanlagan matningiz (kamida 300 so‘z) bo‘yicha so‘z → soni; eng ko‘p uchragan 10 ta so‘z.",
-   "Imlo tekshiruvchi: 50 so‘zli to‘plam (set); gapdagi lug‘atda yo‘q so‘zlarni belgilab chiqaring.",
-   "Kirill → lotin lug‘ati: 30 ta so‘zning kirillcha va lotincha yozilishi; ikkala yo‘nalishda qidirish.",
-   "Antonimlar lug‘ati: 30 juftlik (katta–kichik…); so‘rovga antonimini chiqaring, ikki tomonlama.",
-   "Ваш собственный хэш-таблица: словарь слова → перевод (добавить, найти, удалить) в цепочке без использования диктантов.",
-   "Ochiq adreslash: chiziqli zondlash va qabr toshi bilan o‘z xesh-jadvalingizni yozing; 30 so‘z, m = 53.",
-   "Анализ коллизий: сравните результаты 3 различных хеш-функций (первая буква, сумма, полиномия) для 50 слов в таблице."]
+  ["Узбекско-английский словарь: 30 слов по теме «Образование»; список переводов для многозначных слов.",
+   "Узбекско-русский словарь: тема «Семья и родство»; автоматически постройте обратный (русско-узбекский) словарь.",
+   "Толковый словарь: 30 терминов информатики (алгоритм, массив, хеш…) с полями «часть речи», «толкование» и «пример».",
+   "Словарь синонимов: у каждого слова список синонимов; находите основное слово, даже если запрос — синоним.",
+   "Словарь говоров: слово андижанского/ферганского говора → эквивалент литературного языка (30 пар).",
+   "Частотный словарь: слово → количество по выбранному вами тексту (не менее 300 слов); 10 самых частых слов.",
+   "Проверка орфографии: множество (set) из 50 слов; отметьте в предложении слова, которых нет в словаре.",
+   "Словарь кириллица → латиница: написание 30 слов на кириллице и латинице; поиск в обоих направлениях.",
+   "Словарь антонимов: 30 пар (большой–маленький…); по запросу выводите антоним, в обе стороны.",
+   "Своя хеш-таблица: словарь «слово → перевод» методом цепочек без dict (добавление, поиск, удаление).",
+   "Открытая адресация: напишите свою хеш-таблицу с линейным зондированием и надгробиями; 30 слов, m = 53.",
+   "Анализ коллизий: сравните в таблице результаты 3 хеш-функций (первая буква, сумма, полином) для 50 слов."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1669,7 +1669,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

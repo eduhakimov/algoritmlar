@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Andoza (pattern)","d":"String length to search <b>and m</b>The length of the text is equal to the width of the page. <b>and n</b>."},
-   {"t":"Siljish (shift)","d":"The default position relative to the text: in s-slicing, the default is t[s..s+m−1]."},
-   {"t":"Brute force search","d":"Har bir siljishda andozani boshidan solishtirib, keyin 1 ga surish. Eng yomon holatda O(n·m)."},
-   {"t":"Prefiks-funksiya π","d":"π[i] — andozaning p[0..i] qismidagi eng uzun xos prefiks, ayni paytda suffiks ham bo‘lgani uzunligi. «abab» uchun π = 0 0 1 2."},
-   {"t":"KMP (Knut Morris Pratt) is","d":"π yordamida matnda hech qachon orqaga qaytmaydigan qidiruv. Har doim O(n + m)."},
-   {"t":"Horspool (Boyer Moore Horspool)","d":"The default is aligned from right to left, and if it doesn't match, it scrolls to several positions depending on the last character in the window."},
-   {"t":"Search by Whole Word","d":"It finds the book, but it doesn't find the book inside the book."},
-   {"t":"Konkordans (KWIC)","d":"Key Word In Context Displays each entry of a word with its left and right context."}
+   {"t":"Pattern","d":"The sought string, of length <b>m</b>, e.g. “kitob”. The text length is <b>n</b>."},
+   {"t":"Shift","d":"The position of the pattern relative to the text: at shift s the pattern is compared with t[s..s+m−1]."},
+   {"t":"Naive search (brute force)","d":"Comparing the pattern from its start at every shift, then moving by 1. O(n·m) in the worst case."},
+   {"t":"Prefix function π","d":"π[i] is the length of the longest proper prefix of p[0..i] that is also a suffix. For “abab” π = 0 0 1 2."},
+   {"t":"KMP (Knuth–Morris–Pratt)","d":"A search that, using π, never goes back in the text. Always O(n + m)."},
+   {"t":"Horspool (Boyer–Moore–Horspool)","d":"The pattern is compared right to left; on a mismatch it jumps several positions based on the window's last character."},
+   {"t":"Whole-word search","d":"Finds “kitob” but not the “kitob” inside “kitoblar”. The word boundary is checked."},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context — showing each occurrence of a word with its left and right context. Linguists' main tool."}
   ]
   </script></div>
 </section>
@@ -698,10 +698,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><b>And in Python?</b> Behind <code>"ana" in s</code>, <code>s.find()</code> and <code>s.count()</code> is an optimized search written in C and based on the Boyer–Moore and Horspool ideas. In practice, use those — but today we will open them up and look “inside”. Note: <code>s.count("ana")</code> counts non-overlapping occurrences: <code>"ananas".count("ana")</code> → 1, although «ana» occurs at both position 0 and position 2.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"n = 10, m = 3 bo‘lsa, sodda qidiruvda 8 ta siljish tekshiriladi.","a":true,"e":"s = 0, 1, …, n − m: jami n − m + 1 = 8 ta siljish."},
-   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() birinchi kirishni qaytaradi — 0."},
-   {"s":"In the KMP algorithm, a text index is never backward-compatible.","a":true,"e":"The only inconsistency is that the default decreases by pi."},
-   {"s":"The Horseshoe algorithm compares the standard from left to right.","a":false,"e":"From right to left: starting from the last character. jumping is also defined by the last character in the window."}]
+  [{"s":"If n = 10 and m = 3, naive search checks 8 shifts.","a":true,"e":"s = 0, 1, …, n − m: n − m + 1 = 8 shifts in total."},
+   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() returns the first occurrence — 0."},
+   {"s":"In KMP the text pointer never goes back.","a":true,"e":"On a mismatch only the pattern pointer decreases according to π."},
+   {"s":"The Horspool algorithm compares the pattern left to right.","a":false,"e":"Right to left: from the last character. The jump is also determined by the window's last character."}]
   </script></div>
 </section>
 
@@ -785,23 +785,23 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     var tI=w.querySelector('.a19-t'), pI=w.querySelector('.a19-p'), alg=w.querySelector('.a19-alg'), ix=w.querySelector('.a19-ix'), tx=w.querySelector('.a19-txt'), pt=w.querySelector('.a19-pat'), st=w.querySelector('.a19-st'), log=w.querySelector('.a19-log'), race=w.querySelector('.a19-race');
     var CW=26, T=[], P=[], EV=[], k=-1, timer=null;
     function pre(p){ var m=p.length, pi=[], q=0; pi[0]=0; for(var i=1;i<m;i++){ while(q>0&&p[i]!==p[q]) q=pi[q-1]; if(p[i]===p[q]) q++; pi[i]=q; } return pi; }
-    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'Move the → default to 1 position'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'-position! → We are drawing to 1.'; } } return ev; }
+    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'” → shift the pattern by 1 position'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'-position! → shift by 1'; } } return ev; }
     function kmp(t,p){ var n=t.length,m=p.length,pi=pre(p),q=0,ev=[]; if(m>n) return ev;
       for(var i=0;i<n;i++){
-        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': andoza '+(q-pi[q-1])+' ga sakraydi, '+pi[q-1]+' the sign is not reconciled'}); q=pi[q-1]; }
-        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'Move to the next character in → text'});
-        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' we continue with'; q=pi[m-1]; }
+        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': pattern '+(q-pi[q-1])+' jumps to, '+pi[q-1]+' characters are not compared again'}); q=pi[q-1]; }
+        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'” → move to the next character of the text'});
+        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' and continue'; q=pi[m-1]; }
       } return ev; }
     function hors(t,p){ var n=t.length,m=p.length,sh={},ev=[]; for(var a=0;a<m-1;a++) sh[p[a]]=m-1-a; var s=0;
       while(s<=n-m){ var j=m-1; while(j>=0 && t[s+j]===p[j]){ ev.push({s:s,j:j,ok:true}); j--; }
         var c=t[s+m-1], d=Object.prototype.hasOwnProperty.call(sh,c)?sh[c]:m;
-        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'! Oxirgi belgi «'+c+'» → '+d+' ga sakraymiz'; }
-        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'. the character at the end of the window'+c+'» → jadval bo‘yicha '+d+' ga sakraymiz'});
+        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'! Last character «'+c+'» → '+d+' ga sakraymiz'; }
+        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'”. The last character of the window is “'+c+'” → from the table '+d+' ga sakraymiz'});
         s+=d; } return ev; }
     var F={naive:naive,kmp:kmp,hors:hors}, NOM={naive:'Sodda',kmp:'KMP',hors:'Xorspul'};
     function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c===' '?'·':c; }
     function cells(a,cls){ return a.map(function(c,i){ return '<div class="a19-c'+(cls&&cls[i]?' '+cls[i]:'')+'">'+esc(c)+'</div>'; }).join(''); }
-    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'There is no entry longer than the default text.':'Click on Step. In this example '+NOM[alg.value]+' jami '+EV.length+' And then you\'re going to say, "Well, I don\'t know.'; }
+    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'The pattern is longer than the text — no occurrences.':'Press “Step”. In this example it makes '+NOM[alg.value]+' jami '+EV.length+' comparisons — count along!'; }
     function draw(){
       var tc=T.map(function(){return '';}), pc=P.map(function(){return '';}), found=[], s=0;
       for(var a=0;a<=k;a++) if(EV[a].found!==undefined) found.push(EV[a].found);
@@ -809,18 +809,18 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       if(k>=0){ var e=EV[k]; s=e.s; for(var a2=k;a2>=0 && EV[a2].s===s;a2--){ var e2=EV[a2]; var cl=e2.ok?'ok':'bad'; if(a2!==k && !e2.ok) continue; pc[e2.j]=cl; tc[s+e2.j]=(tc[s+e2.j]?tc[s+e2.j]+' ':'')+cl; } }
       ix.innerHTML=T.map(function(c,i){ return '<div class="a19-c">'+i+'</div>'; }).join('');
       tx.innerHTML=cells(T,tc); pt.innerHTML=cells(P,pc); pt.style.paddingLeft=(s*CW)+'px';
-      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>siljish s = '+s+'</span><span>taqqoslash: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
+      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>shift s = '+s+'</span><span>comparisons: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
       if(k>=0){ var e3=EV[k]; log.textContent=e3.note || ('t['+(e3.s+e3.j)+'] = «'+T[e3.s+e3.j]+'» = p['+e3.j+'] ✓'); }
     }
-    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('Tamom')<0) log.textContent+='\n🏆 Tamom. Jami taqqoslashlar: '+EV.length+'.'; return; } k++; draw(); }
+    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('🏆')<0) log.textContent+='\n🏆 Done. Total comparisons: '+EV.length+'.'; return; } k++; draw(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-auto').textContent='⏩ Avto'; }
     w.querySelector('.a19-step').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,380); });
+    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,380); });
     w.querySelector('.a19-rst').addEventListener('click',reset);
     w.querySelector('.a19-go').addEventListener('click',function(){
       var t=Array.from(tI.value), p=Array.from(pI.value); if(!p.length) return;
       var r=['naive','kmp','hors'].map(function(a){ return [a,F[a](t,p).length]; }), mx=Math.max.apply(null,r.map(function(x){return x[1];}))||1;
-      race.innerHTML='<p class="a19-h" style="margin:6px 0">POYGA RESULT (less than better)</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
+      race.innerHTML='<p class="a19-h" style="margin:6px 0">RACE RESULT (less is better)</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
       setTimeout(function(){ race.querySelectorAll('i').forEach(function(i){ i.style.width=i.dataset.w+'%'; }); },30);
     });
     w.querySelectorAll('.a19-pr').forEach(function(b){ b.addEventListener('click',function(){ tI.value=b.dataset.t; pI.value=b.dataset.p; reset(); }); });
@@ -862,7 +862,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   (function(){
     var w=document.getElementById('a19-pi'); if(!w) return;
     var inp=w.querySelector('input'), tb=w.querySelector('table'), log=w.querySelector('.a19-log'), P=[], EV=[], k=-1;
-    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — bitta belgining xos prefiksi bo‘sh.'});
+    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — the proper prefix of a single character is empty.'});
       for(var i=1;i<m;i++){
         while(q>0 && P[i]!==P[q]){ EV.push({i:i,k:q,pi:pi.slice(),note:'p['+i+'] = «'+P[i]+'» ≠ p['+q+'] = «'+P[q]+'» → k = π['+(q-1)+'] = '+pi[q-1]+' (qisqaroq moslikka tushamiz)'}); q=pi[q-1]; }
         var eq=P[i]===P[q], old=q; if(eq) q++; pi[i]=q;
@@ -872,8 +872,8 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       h+='<tr><th>p[i]</th>'+P.map(function(c,i){ var cl=e&&e.i===i?'i':(e&&e.k===i?'k':''); return '<td class="'+cl+'">'+(c===' '?'·':c.replace(/</g,'&lt;'))+'</td>'; }).join('')+'</tr>';
       h+='<tr><th>π[i]</th>'+P.map(function(c,i){ var v=e&&e.pi[i]!==undefined?e.pi[i]:''; return '<td class="'+(v!==''?'v':'')+'">'+v+'</td>'; }).join('')+'</tr>';
       tb.innerHTML=h; if(e) log.textContent=e.note; }
-    function reset(){ build(); k=-1; draw(); log.textContent='Yellow current i, blue p[k] (the end of the prefix being compared).'; }
-    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π tayyor: '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
+    function reset(){ build(); k=-1; draw(); log.textContent='Yellow — current i, blue — p[k] (end of the prefix being compared). Press Step.'; }
+    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π ready: '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
     w.querySelector('.a19-a').addEventListener('click',function(){ k=EV.length-1; draw(); log.textContent='✅ π = '+(EV.length?EV[k].pi.join(' '):''); });
     w.querySelector('.a19-r').addEventListener('click',reset); inp.addEventListener('input',reset); reset();
   })();
@@ -931,11 +931,11 @@ print("Taqqoslashlar:", taqq)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"count() va kesishuv","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"Nima chiqadi?","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() kesishmaydigan kirishlarni sanaydi: 0-pozitsiyadagi «ana» topilgach, qidiruv 3-pozitsiyadan davom etadi.","more":"A simple search or CPC is needed to count the denominators: they'll find 0 and 2."},
-   {"t":"π qiymati","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"π massivi qanday?","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"The characteristic prefix-suffix of aa is a (1), aaa niki aa (2), aaaa niki aaa (3).","more":"This default is the worst case scenario for a simple search, but not a problem for KMP."},
-   {"t":"Simple search: poor state","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"Javob?","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 ta siljish (10 − 3 + 1), har birida 3 ta taqqoslash (a=a, a=a, a≠b): 8 · 3 = 24.","more":"In the same example, KMP compares 18 and Horspool compares 8. Check it out in a race!"},
-   {"t":"Xorspul sakrashi","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"Javob?","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"«z» andozada umuman yo‘q — demak, bu oynani qamrab oluvchi hech bir siljish mos kelmaydi; andoza butun uzunligi (m = 5) ga sakraydi.","more":"That's why Horspool is so fast on long defaults: the number of comparisons in most cases are close to n/m."},
-   {"t":"range chegarasi","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"Nima chiqadi?","o":["Hech narsa","3","2","4"],"a":0},"result":"<i>nothing is output</i>","why":"range(3) → 0, 1, 2. «om» esa 3-pozitsiyada — oxirgi siljish tekshirilmadi.","more":"To‘g‘risi: <code>range(len(t) - len(p) + 1)</code>."}]
+  [{"t":"count() and overlapping","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"What will be output?","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() counts non-overlapping occurrences: after finding “ana” at position 0, the search resumes from position 3.","more":"To count overlapping ones you need naive search or KMP: they find 0 and 2."},
+   {"t":"The value of π","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"What is the π array?","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"The proper prefix-suffix of “aa” is “a” (1), of “aaa” it is “aa” (2), of “aaaa” it is “aaa” (3).","more":"Such a pattern is the worst case for naive search but no problem for KMP."},
+   {"t":"Naive search: a bad case","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"Answer?","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 shifts (10 − 3 + 1), each with 3 comparisons (a=a, a=a, a≠b): 8 · 3 = 24.","more":"In the same example KMP makes 18 comparisons and Horspool 8 — check it in the race!"},
+   {"t":"Horspool shift","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"Answer?","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"“z” is not in the pattern at all, so no shift covering this window can match; the pattern jumps its full length (m = 5).","more":"That is why Horspool is very fast on long patterns: often the number of comparisons is close to n/m."},
+   {"t":"The range bound","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"What will be output?","o":["Nothing","3","2","4"],"a":0},"result":"<i>nothing is output</i>","why":"range(3) → 0, 1, 2. But “om” is at position 3 — the last shift was not checked.","more":"The right way: <code>range(len(t) - len(p) + 1)</code>."}]
   </script></div>
 </section>
 
@@ -1019,16 +1019,16 @@ print("Birikma topilgan token raqamlari:", topildi)
     var P=[], W=[], dp=[], ord=[], k=0, timer=null;
     function reset(){ stop(); P=Array.from(pI.value); W=Array.from(wI.value); dp=[]; ord=[]; k=0; res.textContent='';
       for(var i=0;i<=W.length;i++){ dp.push([]); for(var j=0;j<=P.length;j++){ dp[i].push(null); ord.push([i,j]); } }
-      draw(-1,-1,[]); log.textContent='Satrlar — so‘z belgilari (i), ustunlar — andoza belgilari (j). Yashil = True. «Katak» ni bosing.'; }
+      draw(-1,-1,[]); log.textContent='Rows are the word\'s characters (i), columns the pattern\'s (j). Green = True. Press “Cell”.'; }
     function calc(i,j){
-      if(i===0&&j===0) return [true,[],'dp[0][0] = True: bo‘sh so‘z bo‘sh andozaga mos.'];
-      if(j===0) return [false,[],'dp['+i+'][0] = False: bo‘sh andoza bo‘sh bo‘lmagan so‘zga mos emas.'];
+      if(i===0&&j===0) return [true,[],'dp[0][0] = True: an empty word matches an empty pattern.'];
+      if(j===0) return [false,[],'dp['+i+'][0] = False: an empty pattern does not match a non-empty word.'];
       var c=P[j-1];
       if(c==='*'){ var a=dp[i][j-1], b=i>0?dp[i-1][j]:false, src=[[i,j-1]]; if(i>0) src.push([i-1,j]);
-        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+'] (* bo‘sh) = '+(a?'T':'F')+(i>0?' yoki dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'» ni yutadi) = '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
-      if(i===0) return [false,[],'dp[0]['+j+'] = False: bo‘sh so‘z «'+c+'It doesn\'t match .'];
-      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'? matches any single character':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
-      return [false,[],'«'+W[i-1]+'» ≠ «'+c+'» → False'];
+        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+'] (* empty) = '+(a?'T':'F')+(i>0?' or dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'” consumes it) = '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
+      if(i===0) return [false,[],'dp[0]['+j+'] = False: the empty word does not match “'+c+'”.'];
+      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'“?” matches any one character':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
+      return [false,[],'«'+W[i-1]+'» ≠ «'+c+'” → False'];
     }
     function draw(ci,cj,src){
       var h='<tr><th></th><th>ε</th>'+P.map(function(c){return '<th>'+c.replace(/</g,'&lt;')+'</th>';}).join('')+'</tr>';
@@ -1037,10 +1037,10 @@ print("Birikma topilgan token raqamlari:", topildi)
         h+='</tr>'; }
       tb.innerHTML=h; }
     function step(){ if(k>=ord.length){ stop(); return; } var c=ord[k++], r=calc(c[0],c[1]); dp[c[0]][c[1]]=r[0]; draw(c[0],c[1],r[1]); log.textContent=r[2];
-      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ MOS EMAS</span>'; } }
+      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ NO MATCH</span>'; } }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-a').textContent='⏩ Avto'; }
     w.querySelector('.a19-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,160); });
+    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,160); });
     w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
   })();
   </script>
@@ -1421,11 +1421,11 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the mass of pi for the abcab norm?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
-   {"q":"What is the worst-case time complexity of the KMP algorithm?","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"π ni qurish O(m), qidiruv O(n): matn ko‘rsatkichi hech qachon orqaga qaytmaydi."},
-   {"q":"In Horseshoe's algorithm, how much does the default delete if the character at the end of the window is not present by default?","o":["m (for the entire length)","1 ga","m − 1 ga","0 ga"],"a":0,"e":"Any shift that would involve this character is inconsistent, so it's going to be a full m."},
-   {"q":"Which of the following is found when searching for book as a whole word?","o":["«Kitob, daftar»","«kitoblar»","«kitobxon»","«kitobim»"],"a":0,"e":"Butun so‘z qidiruvida token aynan «kitob» bo‘lishi kerak; vergul tokenizatsiyada tashlab yuboriladi."},
-   {"q":"Joker andoza DP sida <code>p[j-1] == '*'</code> bo‘lsa, dp[i][j] qanday hisoblanadi?","o":["dp[i][j-1] or dp[i-1]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","always True"],"a":0,"e":"* yoki bo‘sh ketma-ketlikni bildiradi (chapdagi katak), yoki yana bitta belgini yutadi (yuqoridagi katak)."}]
+  [{"q":"Which is the π array for the pattern “abcab”?","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
+   {"q":"What is the worst-case time complexity of KMP?","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"Building π is O(m), searching O(n): the text pointer never goes back."},
+   {"q":"In Horspool, if the window's last character is not in the pattern at all, how far does the pattern move?","o":["By m (its whole length)","1 ga","m − 1 ga","0 ga"],"a":0,"e":"No shift covering this character can match, so it jumps by the full m."},
+   {"q":"When searching “kitob” as a whole word, which of these is found?","o":["«Kitob, daftar»","“kitoblar”","«kitobxon»","«kitobim»"],"a":0,"e":"In whole-word search the token must be exactly “kitob”; the comma is discarded by tokenisation."},
+   {"q":"In the wildcard DP, how is dp[i][j] computed if <code>p[j-1] == '*'</code>?","o":["dp[i][j-1] or dp[i-1]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","always True"],"a":0,"e":"* either denotes an empty sequence (the left cell) or consumes one more character (the cell above)."}]
   </script></div>
 </section>
 
@@ -1448,18 +1448,18 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Algorithms for plagiarism detection and text search in search engines”</b> (6 hours). Write a program for your variant, compare the efficiency of at least 2 algorithms by the number of comparisons (or by time), and present the results as a table and a short conclusion.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Find the total number of five-word phrases in two texts and calculate their plagiarism rate.",
-   "Write down the Rabin-Carp algorithm and compare it to a simple search on 10,000 characters of text.",
-   "Fully implement the Boyer-Murry algorithm's \"bad sign\" rule and compare it to Horspool.",
-   "Multiple default searches: A program that finds up to 20 keywords in text (based on KMP or hash for each).",
-   "A search engine for an electronic dictionary that supports joker queries such as book*, *lar, ?ul (a dictionary of at least 200 words).",
-   "Concordance constructor: a KWIC table with ±3 contexts for the given word and a list of most frequently occurring neighboring words (collocations).",
-   "A program that finds sentences repeated in student essays (normalize the sentences and find common phrases of two texts).",
-   "Intersecting and non-intersecting inputs: functions that give two different counts, and 10 tests showing the difference.",
-   "Registrga va apostrofga befarq qidiruv: «O'zbekiston», «Oʻzbekiston», «o‘zbekiston» bir xil topilsin; topilgan joylarni [ ] bilan belgilab chiqaring.",
-   "Graph the number of comparisons for simple search, KMP and Horspool in 5 different types of text (natural text, DNA string ACGT, binary string, repeating string, random string).",
-   "Search by word form: the query book also finds forms such as books, my book, to a book... (based on list of affixes).",
-   "Two search engines: compare the results for whole words and parts of three searches, calculate precision and recall."]
+  ["Find the number of common 5-word combinations (shingles) of two texts and compute the plagiarism percentage.",
+   "Write the Rabin–Karp algorithm and compare it with naive search on a 10,000-character text.",
+   "Fully implement the “bad character” rule of Boyer–Moore and compare it with Horspool.",
+   "Searching several patterns at once: a program finding 20 keywords in a text (KMP for each or hash-based).",
+   "Search for an electronic dictionary supporting wildcard queries like “kitob*”, “*lar”, “?ul” (a dictionary of at least 200 words).",
+   "A concordancer: a KWIC table with ±3 context for a given word and a list of the most frequent neighbours (collocations).",
+   "A program finding repeated sentences in student essays (normalise sentences and find those two texts share).",
+   "Overlapping and non-overlapping occurrences: functions giving the two counts and 10 tests showing the difference.",
+   "Case- and apostrophe-insensitive search: “O'zbekiston”, “Oʻzbekiston”, “o‘zbekiston” should all match; mark the matches with [ ].",
+   "Compare the comparison counts of naive search, KMP and Horspool on 5 kinds of text (natural text, DNA “ACGT”, binary, repetitive, random) and plot them.",
+   "Search by word forms: the query “kitob” should also find kitoblar, kitobim, kitobga… (based on an affix list).",
+   "Two search systems: compare whole-word and substring results on 3 queries and compute precision and recall."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1691,7 +1691,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1802,7 +1802,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

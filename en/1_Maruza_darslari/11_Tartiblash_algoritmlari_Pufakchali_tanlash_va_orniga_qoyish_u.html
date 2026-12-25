@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Tartiblash (sorting)","d":"Sorting is the process of arranging elements in order of increasing or decreasing size."},
-   {"t":"Kalit (key)","d":"Elementning taqqoslanadigan qismi: son qiymati, so‘zning o‘zi, uzunligi, chastotasi. Python: <code>sorted(a, key=len)</code>."},
-   {"t":"Taqqoslash (comparison)","d":"Determine which of the two elements is first: <code>a[j] &gt; a[j+1]</code>. The basic measure of an algorithm's speed."},
-   {"t":"Almashtirish (swap)","d":"Ikki elementning o‘rnini almashtirish: <code>a[i], a[j] = a[j], a[i]</code>."},
-   {"t":"O‘tish (pass)","d":"The algorithm completes a single pass through the array, and then subtracts from the largest element after each pass."},
-   {"t":"Stable sorting","d":"The original order of interaction between elements of equal quality is preserved."},
-   {"t":"In-place sorting","d":"Qo‘shimcha massivsiz, O(1) qo‘shimcha xotira bilan tartiblash. Bugungi uchala algoritm ham joyida."},
-   {"t":"Inversiya","d":"Noto‘g‘ri tartibdagi juftlik: i &lt; j, lekin a[i] &gt; a[j]. Pufakchali almashtirishlar soni = inversiyalar soni."},
-   {"t":"Bubble sort","d":"Qo‘shni elementlarni taqqoslab, noto‘g‘ri tartibdagilarini almashtirish; o‘tishlar takrorlanadi."},
-   {"t":"Replace (insertion sort)","d":"Putting the next item in the correct position on the previous selected part as in a card game."}
+   {"t":"Sorting","d":"Arranging elements in ascending or descending order of a key. In Russian: сортировка."},
+   {"t":"Key","d":"The part of an element that is compared: a numeric value, the word itself, its length, its frequency. Python: <code>sorted(a, key=len)</code>."},
+   {"t":"Comparison","d":"Determining which of two elements comes first: <code>a[j] &gt; a[j+1]</code>. The main measure of an algorithm's speed."},
+   {"t":"Swap","d":"Exchanging the places of two elements: <code>a[i], a[j] = a[j], a[i]</code>."},
+   {"t":"Pass","d":"One complete run of the algorithm through the array. In bubble sort, after each pass the largest element “floats” to the end."},
+   {"t":"Stable sorting","d":"The original relative order of elements with equal keys is kept. Bubble and insertion sort are stable, selection sort is not."},
+   {"t":"In-place sorting","d":"Sorting without an extra array, with O(1) extra memory. All three of today's algorithms are in place."},
+   {"t":"Inversiya","d":"A pair in the wrong order: i &lt; j but a[i] &gt; a[j]. The number of bubble sort swaps = the number of inversions."},
+   {"t":"Bubble sort","d":"Comparing neighbouring elements and swapping those in the wrong order; the passes are repeated."},
+   {"t":"Insertion sort","d":"Putting the next element into its correct place in the already sorted part — just like in a card game."}
   ]
   </script></div>
 </section>
@@ -719,10 +719,10 @@ for ism, ball in sorted(talabalar, key=lambda t: t[1], reverse=True):
     <tr><td>Adaptivity (adaptive)</td><td>Does it speed up on nearly sorted data?</td><td>Real data is often “nearly ordered”</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Quick check: Topic 11.1"><script type="application/json">
-  [{"s":"Binary search also works well in an unordered list.","a":false,"e":"Binary search compares to the middle element and discards half of it this is only true in a sorted list."},
-   {"s":"<code>sorted(sozlar, key=len)</code> so‘zlarni uzunligi bo‘yicha tartiblaydi.","a":true,"e":"key is the function that generates a comparison key from each element."},
-   {"s":"Elements with the same key can be randomly swapped in a stable sort.","a":false,"e":"On the contrary: stability is a guarantee that an original order of equal elements will be preserved."},
-   {"s":"Python <code>sorted()</code> o‘zbek alifbosidagi «Sh» va «Ch» harflarini avtomatik to‘g‘ri joyga qo‘yadi.","a":false,"e":"Python compares it to the Unicode character ch → c, which is considered a letter of type sh → s."}]
+  [{"s":"Binary search also works correctly on an unsorted list.","a":false,"e":"Binary search compares with the middle element and discards half — this is valid only in a sorted list."},
+   {"s":"<code>sorted(sozlar, key=len)</code> sorts the words by length.","a":true,"e":"key is a function that produces a comparison key from each element."},
+   {"s":"In a stable sort elements with equal keys may swap places at random.","a":false,"e":"On the contrary: stability guarantees that equal elements keep their original order."},
+   {"s":"Python's <code>sorted()</code> automatically puts the Uzbek letters “Sh” and “Ch” in the right place.","a":false,"e":"Python compares by code (Unicode): “ch” is treated as the letter c and “sh” as the letter s."}]
   </script></div>
 </section>
 
@@ -776,7 +776,7 @@ for ism, ball in sorted(talabalar, key=lambda t: t[1], reverse=True):
     function q(s){return w.querySelector(s);}
     var POOL=["olma","anor","behi","uzum","nok","gilos","shaftoli","qovun","tarvuz","limon","xurmo","banan","pista","daftar","kitob","ruchka"];
     var a,i,j,sw,cmp,sws,pts,done;
-    function init(){ var p=POOL.slice(); for(var k=p.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=p[k];p[k]=p[r];p[r]=t;} a=p.slice(0,6); i=0;j=0;sw=false;cmp=0;sws=0;pts=0;done=false; draw(); msg('Compare the yellow pair:'+a[0]+'» va «'+a[1]+'».'); }
+    function init(){ var p=POOL.slice(); for(var k=p.length-1;k>0;k--){var r=Math.floor(Math.random()*(k+1));var t=p[k];p[k]=p[r];p[r]=t;} a=p.slice(0,6); i=0;j=0;sw=false;cmp=0;sws=0;pts=0;done=false; draw(); msg('Compare the yellow pair: “'+a[0]+'” and “'+a[1]+'».'); }
     function msg(t){q('.m11-msg').textContent=t;}
     function draw(bad){
       var h=''; for(var k=0;k<a.length;k++){ var c='m11-w'; if(done||k>=a.length-i)c+=' fin'; else if(k===j||k===j+1)c+=' cur'; if(bad&&(k===j||k===j+1))c+=' bad'; h+='<span class="'+c+'">'+a[k]+'</span>'; }
@@ -786,15 +786,15 @@ for ism, ball in sorted(talabalar, key=lambda t: t[1], reverse=True):
       if(done) return;
       var need=a[j]>a[j+1]; cmp++;
       if(doSwap===need){ pts+=10; if(need){ var t=a[j];a[j]=a[j+1];a[j+1]=t; sws++; sw=true; } }
-      else { pts=Math.max(0,pts-5); draw(true); msg('✕ Xato! «'+a[j]+'» '+(need?'alifboda «'+a[j+1]+'We had to replace with .':'«'+a[j+1]+'It comes before and stays in place of .')+' Please try again.'); cmp--; return; }
+      else { pts=Math.max(0,pts-5); draw(true); msg('✕ Wrong! “'+a[j]+'» '+(need?'alifboda «'+a[j+1]+'” — the first comes after the second, so you should have swapped.':'«'+a[j+1]+'” — the first comes before the second, so they stay in place.')+' Try again.'); cmp--; return; }
       j++;
       if(j>=a.length-1-i){
-        if(!sw){ done=true; draw(); msg('🏆 G‘ALABA! '+(i+1)+'-o‘tishda birorta ham almashtirish bo‘lmadi — demak massiv tartibli, algoritm to‘xtaydi.\nJami: '+cmp+' taqqoslash, '+sws+' almashtirish. Ochko: '+pts); return; }
+        if(!sw){ done=true; draw(); msg('🏆 VICTORY! '+(i+1)+'— this pass had no swaps at all, so the array is sorted and the algorithm stops.\nTotal: '+cmp+' comparisons, '+sws+' swap(s). Score: '+pts); return; }
         i++; j=0; sw=false;
-        if(i>=a.length-1){ done=true; draw(); msg('🏆 Tayyor! Jami '+cmp+' taqqoslash, '+sws+' almashtirish. Ochko: '+pts); return; }
-        draw(); msg('✓ '+i+'-transition is over: the longest word'+a[a.length-i]+'has flown to the end (green).'); return;
+        if(i>=a.length-1){ done=true; draw(); msg('🏆 Done! Total '+cmp+' comparisons, '+sws+' swap(s). Score: '+pts); return; }
+        draw(); msg('✓ '+i+'— pass finished: the “largest” word “'+a[a.length-i]+'” floated to the end (green). A new pass begins.'); return;
       }
-      draw(); msg('✓ To‘g‘ri! Endi «'+a[j]+'» va «'+a[j+1]+'».');
+      draw(); msg('✓ Correct! Now “'+a[j]+'” and “'+a[j+1]+'».');
     }
     q('.m11-sw').addEventListener('click',function(){act(true);});
     q('.m11-sk').addEventListener('click',function(){act(false);});
@@ -941,7 +941,7 @@ for i in range(1, len(sozlar)):
   (function(){
     var w=document.getElementById('m11-race'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var ALG=[{id:'bub',nom:'PUFAKCHALI',col:'#FF77A8',s:'almashtirish'},{id:'sel',nom:'TANLASH',col:'#FFA300',s:'almashtirish'},{id:'ins',nom:'O‘RNIGA QO‘YISH',col:'#29ADFF',s:'surish'}];
+    var ALG=[{id:'bub',nom:'PUFAKCHALI',col:'#FF77A8',s:'almashtirish'},{id:'sel',nom:'SELECTION',col:'#FFA300',s:'almashtirish'},{id:'ins',nom:'INSERTION SORT',col:'#29ADFF',s:'surish'}];
     function* bub(a,st){var n=a.length;for(var i=0;i<n-1;i++){var sw=false;for(var j=0;j<n-1-i;j++){st.c++;yield {h:[j,j+1]};if(a[j]>a[j+1]){var t=a[j];a[j]=a[j+1];a[j+1]=t;st.s++;sw=true;yield {h:[j,j+1],x:1};}}st.f0=n-1-i;if(!sw)break;}st.f0=0;}
     function* sel(a,st){var n=a.length;for(var i=0;i<n-1;i++){var m=i;for(var j=i+1;j<n;j++){st.c++;yield {h:[m,j]};if(a[j]<a[m])m=j;}if(m!==i){var t=a[i];a[i]=a[m];a[m]=t;st.s++;yield {h:[i,m],x:1};}st.f1=i+1;}st.f1=n;}
     function* ins(a,st){var n=a.length;for(var i=1;i<n;i++){st.p=i;var j=i;while(j>0){st.c++;yield {h:[j-1,j]};if(a[j-1]>a[j]){var t=a[j];a[j]=a[j-1];a[j-1]=t;st.s++;yield {h:[j-1,j],x:1};j--;}else break;}}st.p=n;st.f1=n;}
@@ -960,7 +960,7 @@ for i in range(1, len(sozlar)):
     function setup(newData){
       stop(); if(newData||!base.length)base=data(); tick=0; place=0;
       L=ALG.map(function(g,k){var a=base.slice(),st={c:0,s:0,f0:a.length,f1:0,p:0};return {g:g,a:a,st:st,it:GEN[g.id](a,st),ev:null,done:false,cv:lanes.querySelectorAll('canvas')[k],hd:lanes.querySelectorAll('.m11-lh')[k]};});
-      L.forEach(draw); q('.m11-res').textContent='Tayyor. n = '+base.length+'. ▶ Start yoki ⏭ 1 tik.';
+      L.forEach(draw); q('.m11-res').textContent='Tayyor. n = '+base.length+'. ▶ Start or ⏭ 1 tick.';
     }
     function draw(l){
       var cv=l.cv,c=cv.getContext('2d'),W=cv.width,Hh=cv.height,n=l.a.length,mx=Math.max.apply(null,base),bw=W/n,blk=4;
@@ -979,12 +979,12 @@ for i in range(1, len(sozlar)):
       var alive=false; tick++;
       L.forEach(function(l){
         if(l.done)return; var r=l.it.next();
-        if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇 1-o‘rin':place===2?'🥈 2-o‘rin':'🥉 3-o‘rin')+' · '+(tick-1)+' tik';}
+        if(r.done){l.done=true;l.ev=null;place++;l.hd.querySelector('.r').textContent=(place===1?'🥇 1st place':place===2?'🥈 2nd place':'🥉 3rd place')+' · '+(tick-1)+' tik';}
         else {l.ev=r.value;alive=true;}
         draw(l);
       });
-      if(!alive){stop();var s='🏁 Poyga tugadi ('+({r:'tasodifiy',n:'nearly sorted',v:'reverse order',f:'many duplicates'})[q('.m11-d').value]+', n = '+base.length+'):\n';
-        L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' taqqoslash + '+l.st.s+' '+l.g.s+' = '+(l.st.c+l.st.s)+' tik\n';});
+      if(!alive){stop();var s='🏁 The race is over ('+({r:'tasodifiy',n:'nearly sorted',v:'reverse order',f:'many duplicates'})[q('.m11-d').value]+', n = '+base.length+'):\n';
+        L.forEach(function(l){s+='  '+l.g.nom+': '+l.st.c+' comparisons + '+l.st.s+' '+l.g.s+' = '+(l.st.c+l.st.s)+' tik\n';});
         q('.m11-res').textContent=s+'Change the data type and try again.';}
       return alive;
     }
@@ -992,7 +992,7 @@ for i in range(1, len(sozlar)):
     q('.m11-go').addEventListener('click',function(){
       if(timer){stop();return;}
       if(L.every(function(l){return l.done;}))setup(false);
-      var sp=parseInt(q('.m11-sp').value,10); q('.m11-go').textContent='⏸ Pauza'; q('.m11-res').textContent='Poyga ketmoqda…';
+      var sp=parseInt(q('.m11-sp').value,10); q('.m11-go').textContent='⏸ Pause'; q('.m11-res').textContent='The race is on…';
       timer=setInterval(function(){for(var k=0;k<Math.max(1,sp-5)*2;k++){if(!step())break;}},Math.max(15,220-sp*35));
     });
     q('.m11-st').addEventListener('click',function(){stop();if(L.every(function(l){return l.done;}))setup(false);step();});
@@ -1010,9 +1010,9 @@ for i in range(1, len(sozlar)):
     <div><span class="e">💬</span><b>Message queue</b>Messages arriving late over the network are nearly ordered by time, and insertion sort fixes them quickly.</div>
   </div>
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Tartibli massiv","task":"<p>[1, 2, 3, 4, 5, 6, 7, 8] massivini o‘rniga qo‘yish bilan tartiblaymiz.</p>","predict":{"q":"How many comparisons are there?","o":["7","28","0","64"],"a":0},"result":"<b>7</b> taqqoslash, 0 surish","why":"Har bir yangi element faqat chap qo‘shnisi bilan bir marta taqqoslanadi va joyida qoladi: n−1 = 7.","more":"And the selection algorithm does 28 comparisons on this array -- it's not \"flexible\"."},
-   {"t":"Teskari massiv","task":"<p>[5, 4, 3, 2, 1] ni pufakchali algoritm bilan tartiblaymiz.</p>","predict":{"q":"How many replacements are there?","o":["4","5","10","25"],"a":2},"result":"<b>10</b> almashtirish","why":"Teskari massivda har bir juftlik — inversiya: 5·4/2 = 10. Pufakchali almashtirishlar soni = inversiyalar soni.","more":"The selection algorithm will sort this array with just 2 substitutions (51, 42)."},
-   {"t":"Replacing condition mark","task":"<pre class=\"code\">while j &gt;= 0 and a[j] &gt;= joriy:</pre><p>O‘rniga qo‘yishda <code>&gt;</code> o‘rniga <code>&gt;=</code> yozildi.</p>","predict":{"q":"Nima o‘zgaradi?","o":["Sorting is a mistake","The result is orderly, but the algorithm loses stability","Cheksiz sikl","Hech narsa"],"a":1},"result":"The result is that ordered but equal elements swap.","why":"<code>&gt;=</code> bilan yangi element o‘ziga teng elementlardan ham chapga o‘tib ketadi — asl tartib buziladi.","more":"Committed to Sustainability <code>&gt;</code> Please use it."}]
+  [{"t":"Sorted array","task":"<p>We sort the array [1, 2, 3, 4, 5, 6, 7, 8] with insertion sort.</p>","predict":{"q":"How many comparisons are made?","o":["7","28","0","64"],"a":0},"result":"<b>7</b> comparisons, 0 shifts","why":"Each new element is compared only once with its left neighbour and stays in place: n−1 = 7.","more":"Selection sort, however, makes 28 comparisons even on this array — it is not “adaptive”."},
+   {"t":"Reversed array","task":"<p>We sort [5, 4, 3, 2, 1] with bubble sort.</p>","predict":{"q":"How many swaps will there be?","o":["4","5","10","25"],"a":2},"result":"<b>10</b> swaps","why":"In a reversed array every pair is an inversion: 5·4/2 = 10. Bubble sort swaps = number of inversions.","more":"Selection sort, however, sorts this array with just 2 swaps (5⇄1, 4⇄2)."},
+   {"t":"Changing the comparison sign","task":"<pre class=\"code\">while j &gt;= 0 and a[j] &gt;= joriy:</pre><p>In insertion sort <code>&gt;=</code> was written instead of <code>&gt;</code>.</p>","predict":{"q":"What changes?","o":["The sorting becomes wrong","The result is sorted, but the algorithm loses stability","Infinite loop","Nothing"],"a":1},"result":"The result is sorted, but equal elements swap places","why":"With <code>&gt;=</code> the new element also moves left past elements equal to it — the original order is broken.","more":"For stability use the strict <code>&gt;</code>."}]
   </script></div>
 </section>
 
@@ -1059,14 +1059,14 @@ print(*a)
     <li>All three are in place, and the worst-case scenario is that O{\displaystyle O} n^2 big data requires the algorithms of Proposition 12.</li>
   </ol></div>
   <div class="w-match" data-title="The algorithm and its properties"><script type="application/json">
-  [["Pufakchali","Almashtirishlar soni = inversiyalar soni"],["Tanlash","Replacing at most n−1"],["Insertion sort","n−1 comparisons in an ordered array"],["Timsort","Python sorted() ichidagi gibrid algoritm"],["Barqarorlik","Maintains the original sequence of equal keys"],["Joyida tartiblash","O(1) qo‘shimcha xotira"]]
+  [["Pufakchali","Number of swaps = number of inversions"],["Tanlash","At most n−1 swaps"],["Insertion sort","n−1 comparisons on a sorted array"],["Timsort","Python sorted() ichidagi gibrid algoritm"],["Barqarorlik","The original order of equal keys is kept"],["In-place sorting","O(1) extra memory"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"The largest element comes to the end after each pass of the word order.","a":true,"e":"So we're not going to check the last i in this next pass."},
-   {"s":"Tanlash algoritmi tartibli massivni O(n) vaqtda tekshirib chiqadi.","a":false,"e":"U har doim minimumni butun qolgan qismda qidiradi: n(n−1)/2 taqqoslash."},
-   {"s":"The replacement algorithm is stable.","a":true,"e":"Definitely <code>&gt;</code> It doesn't go through an element that is equal to it."},
-   {"s":"In a reverse-ordered array, substitution works the fastest.","a":false,"e":"This is the worst case scenario: every single element gets squeezed all the way to the top of the sorted part."},
-   {"s":"Neither of the three simple algorithms requires any additional array.","a":true,"e":"Hammasi joyida (in-place), O(1) qo‘shimcha xotira."}]
+  [{"s":"After each pass of bubble sort the largest element reaches the end.","a":true,"e":"So in the next pass we do not check the last i elements."},
+   {"s":"Selection sort checks a sorted array in O(n) time.","a":false,"e":"It always searches for the minimum in the whole remaining part: n(n−1)/2 comparisons."},
+   {"s":"Insertion sort is stable.","a":true,"e":"With the strict <code>&gt;</code> condition it does not pass an equal element."},
+   {"s":"Insertion sort is fastest on a reversed array.","a":false,"e":"That is its worst case: every element is shifted to the start of the sorted part."},
+   {"s":"None of the three simple algorithms needs an extra array.","a":true,"e":"All are in place, with O(1) extra memory."}]
   </script></div>
 </section>
 
@@ -1165,16 +1165,16 @@ for s, k in sorted(ch.items(), key=lambda t: (-t[1], t[0])):
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 11"><script type="application/json">
-  [{"q":"What is a stable arrangement?","o":["Equal-quality elements retain their original order","The algorithm never makes a mistake","No extra memory used","Har doim O(n log n) vaqtda ishlaydi"],"a":0,"e":"Stability Maintaining the order of elements with equal keys."},
-   {"q":"What's guaranteed after one pass of verbal sorting?","o":["The largest element is at the end","The smallest element is at the beginning","The array is half-ordered","Hech narsa"],"a":0,"e":"The larger element is exchanged with its neighbors, and eventually sucks out."},
-   {"q":"How many comparisons does the sorting algorithm perform on an array of n elements?","o":["Doim n(n−1)/2","Doim n−1","In the best case , n−1","n log n"],"a":0,"e":"The minimum is always subtracted from all of the remainder."},
-   {"q":"Which algorithm has the most n−1 substitutions?","o":["Tanlash","Pufakchali","Insertion sort","Hammasida"],"a":0,"e":"No more than one swap per pass."},
-   {"q":"For a large array that is almost ordered, which of the following simple algorithms works best?","o":["Insertion sort","Tanlash","Pufakchali (bayroqsiz)","Farqi yo‘q"],"a":0,"e":"Har bir element bir-ikki qadam suriladi — O(n) ga yaqin."},
-   {"q":"[3, 1, 2] da nechta inversiya bor?","o":["2","1","3","0"],"a":0,"e":"(3,1) va (3,2)."},
-   {"q":"<code>a = [3, 1, 2]; b = a.sort()</code>. b ning qiymati?","o":["None","[1, 2, 3]","[3, 1, 2]","Error"],"a":0,"e":"list.sort() joyida tartiblaydi va None qaytaradi."},
-   {"q":"Why is the selection algorithm not stable?","o":["Long-distance swapping can skip equal elements","It performs the comparison incorrectly","It uses additional arrays","It only works with numbers"],"a":0,"e":"Masalan, [4ᵃ, 4ᵇ, 1] → [1, 4ᵇ, 4ᵃ]."},
-   {"q":"Python sorted() ichida qaysi algoritm ishlaydi?","o":["Timsort (hybrid of merge and replace)","Pufakchali","Tanlash","Quick sort only"],"a":0,"e":"Timsort is a hybrid algorithm that uses pre-ordered chunks."},
-   {"q":"What is the correct order of choy, daftar, zebra in the Uzbek alphabet?","o":["notebook, zebra and tea","tea, notebook and zebra","zebra, notebook and tea","notebook, tea and zebra"],"a":0,"e":"In the Uzbek alphabet, Ch is written at the end of (... Z, Oʻ, Gʻ, Sh, Ch)."}]
+  [{"q":"What is meant by stable sorting?","o":["The original relative order of elements with equal keys is kept","The algorithm never fails","No extra memory is used","It always runs in O(n log n) time"],"a":0,"e":"Stability is keeping the order of elements with equal keys."},
+   {"q":"What is guaranteed after one pass of bubble sort?","o":["The largest element is at the end","The smallest element is at the start","Half of the array is sorted","Nothing"],"a":0,"e":"A large element swaps with its neighbours and “floats” to the end."},
+   {"q":"How many comparisons does selection sort make on an array of n elements?","o":["Doim n(n−1)/2","Always n−1","n−1 in the best case","n log n"],"a":0,"e":"The minimum is searched for in the whole remaining part every time."},
+   {"q":"In which algorithm is the number of swaps at most n−1?","o":["Tanlash","Pufakchali","Insertion sort","Hammasida"],"a":0,"e":"There is no more than one swap per pass."},
+   {"q":"Which of the simple algorithms suits a large, nearly sorted array best?","o":["Insertion sort","Tanlash","Bubble (without a flag)","It makes no difference"],"a":0,"e":"Each element shifts one or two steps — close to O(n)."},
+   {"q":"[3, 1, 2] da nechta inversiya bor?","o":["2","1","3","0"],"a":0,"e":"(3,1) and (3,2)."},
+   {"q":"<code>a = [3, 1, 2]; b = a.sort()</code>. What is the value of b?","o":["None","[1, 2, 3]","[3, 1, 2]","Error"],"a":0,"e":"list.sort() sorts in place and returns None."},
+   {"q":"Why is selection sort not stable?","o":["A long-distance swap can carry equal elements past each other","It compares incorrectly","It uses an extra array","It works only with numbers"],"a":0,"e":"For example, [4ᵃ, 4ᵇ, 1] → [1, 4ᵇ, 4ᵃ]."},
+   {"q":"Which algorithm works inside Python's sorted()?","o":["Timsort (a hybrid of merge and insertion sort)","Pufakchali","Tanlash","Only quicksort"],"a":0,"e":"Timsort is a hybrid algorithm that exploits already sorted runs."},
+   {"q":"What is the correct order of the words “choy”, “daftar”, “zebra” by the Uzbek alphabet?","o":["daftar, zebra, choy","choy, daftar, zebra","zebra, daftar, choy","daftar, choy, zebra"],"a":0,"e":"In the Uzbek alphabet the letter Ch is at the end (… Z, O‘, G‘, Sh, Ch)."}]
   </script></div>
 </section>
 
@@ -1198,18 +1198,18 @@ for s, k in sorted(ch.items(), key=lambda t: (-t[1], t[0])):
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Comparing data sorting algorithms: bubble, selection, insertion and quicksort”</b> (6 hours). In this lesson you learn three simple algorithms, and in the next one quicksort. For your variant, write the algorithms in Python, add counters that <b>count comparisons and swaps</b>, and compare the results in a table (for n = 10, 100, 1000).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A matrix of random 3-digit numbers: bubble, compare selection and replacement.",
-   "Talabalar ro‘yxati (ism, ball): ball bo‘yicha kamayish tartibida; qaysi algoritm barqarorligini misolda ko‘rsating.",
-   "O‘zbekcha so‘zlar ro‘yxati (kamida 50 ta): alifbo tartibida; katta-kichik harfni hisobga olmang.",
-   "Deyarli tartiblangan massiv (5% element joyi almashgan): uchala algoritm va Python sorted() ni vaqt bo‘yicha taqqoslang.",
-   "The inverse-order array: Prove that the number of substitutions is equal to the number of inversions.",
-   "Quotation dictionary: arrange the words from a poem in alphabetical order, starting at the end (in reverse).",
-   "Arrange the words in order of length, alphabetically (with substitution) if they are equal.",
-   "Telefon kontaktlari (ism, raqam): ism bo‘yicha; takroriy ismlarni toping.",
-   "Mahsulotlar (nomi, narxi): narx bo‘yicha o‘sish tartibida tanlash algoritmi bilan; almashtirishlar sonini chiqaring.",
-   "Ko‘p takroriy qiymatli massiv (faqat 1–5 sonlari, n = 1000): algoritmlar xatti-harakatini tahlil qiling.",
-   "Word frequencies in the text: decrease in frequency, ordered alphabetically by equals.",
-   "Write a two-way shaker sort of the bubble algorithm and compare it to the regular bubble."]
+  ["An array of random 3-digit numbers: compare bubble, selection and insertion sort.",
+   "A list of students (name, score): sort by score in descending order; show with an example which algorithm is stable.",
+   "A list of Uzbek words (at least 50): sort alphabetically, ignoring letter case.",
+   "A nearly sorted array (5% of elements misplaced): compare the running time of all three algorithms and Python's sorted().",
+   "A reversed array: prove experimentally that the number of swaps equals the number of inversions.",
+   "Rhyming dictionary: arrange words taken from a poem in alphabetical order read from the end (reversed).",
+   "Sort words by length and words of equal length alphabetically (with insertion sort).",
+   "Phone contacts (name, number): sort by name; find repeated names.",
+   "Products (name, price): sort by price ascending with selection sort; output the number of swaps.",
+   "An array with many repeated values (only the numbers 1–5, n = 1000): analyse the behaviour of the algorithms.",
+   "Word frequencies in a text: sort by frequency descending, ties alphabetically.",
+   "Write the two-way variant of bubble sort (shaker sort) and compare it with plain bubble sort."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1553,7 +1553,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

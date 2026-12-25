@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Tokenizatsiya","d":"Разделение текста на токены слова, цифры, знаки препинания ."},
-   {"t":"Normallashtirish","d":"Однообразие токенов: малые буквы, унификация апострофов, удаление тиснения."},
-   {"t":"Выражение списка (list comprehension)","d":"Yangi ro‘yxatni bir qatorda yasash: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
-   {"t":"enumerate()","d":"Ro‘yxat bo‘ylab yurganda indeks va qiymatni birga beradi: <code>for i, s in enumerate(sozlar)</code>."},
-   {"t":"zip()","d":"Bir nechta ro‘yxatni «tishli» qilib juftlaydi: <code>zip(sozlar, sozlar[1:])</code> — qo‘shni so‘zlar."},
-   {"t":"N-грамма (биграмм, триграмм)","d":"Сочетание n последовательных слов в тексте. я читаю книгу Биграммы: я книга, книга читаю."},
-   {"t":"Konkordans (KWIC)","d":"Key Word In Context Таблица со всеми встречающимися ключевыми словами в тексте с левым и правым контекстом."},
-   {"t":"Оригинальные и дополнительные","d":"«kitoblarimiz» = kitob (o‘zak) + -lar + -imiz. Qo‘shimchani ajratish — eng sodda morfologik tahlil."}
+   {"t":"Tokenizatsiya","d":"Разбиение текста на токены — слова, числа, знаки препинания."},
+   {"t":"Normallashtirish","d":"Приведение токенов к единому виду: нижний регистр, унификация апострофов, удаление знаков препинания."},
+   {"t":"Генератор списка (list comprehension)","d":"Создание нового списка в одну строку: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
+   {"t":"enumerate()","d":"При обходе списка даёт сразу индекс и значение: <code>for i, s in enumerate(sozlar)</code>."},
+   {"t":"zip()","d":"Соединяет несколько списков «молнией»: <code>zip(sozlar, sozlar[1:])</code> — соседние слова."},
+   {"t":"N-грамма (биграмма, триграмма)","d":"Сочетание из n идущих подряд слов. Биграммы «men kitob o‘qiyman»: «men kitob», «kitob o‘qiyman»."},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context — таблица всех вхождений ключевого слова в тексте с левым и правым контекстом."},
+   {"t":"Основа и аффикс","d":"«kitoblarimiz» = kitob (основа) + -lar + -imiz. Отделение аффикса — простейший морфологический анализ."}
   ]
   </script></div>
 </section>
@@ -711,10 +711,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Апострофный «зоопарк» в узбекском тексте</span><p>Одна и та же буква «o‘» на разных клавиатурах набирается по-разному: <code>o'</code> (обычный апостроф), <code>o`</code> (обратный апостроф, гравис), <code>oʻ</code> (U+02BB — официальный знак), <code>o‘</code> (U+2018). Для компьютера это <b>четыре разных</b> слова: <code>"o'qish" == "o‘qish"</code> → False! Поэтому первый шаг нормализации — привести апострофы к единому виду. В этом учебнике для «o‘, g‘» используется ‘ (U+2018), а для знака тутук — ’ (U+2019).</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>\"a  b\".split()</code> va <code>\"a  b\".split(\" \")</code> bir xil natija beradi.","a":false,"e":"split() ketma-ket bo‘sh joylarni bitta deb oladi: ['a','b']; split(\" \") esa bo‘sh token qoldiradi: ['a','','b']."},
-   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip будет спариваться до самого короткого списка."},
-   {"s":"<code>\"o'qish\" == \"o‘qish\"</code> natijasi True.","a":false,"e":"' (U+0027) и ʻ (U+2018) разные знаки."},
-   {"s":"<code>[x for x in s if x]</code> bo‘sh satrlarni olib tashlaydi.","a":true,"e":"Пустая строка в логическом контексте False."}]
+  [{"s":"<code>\"a  b\".split()</code> и <code>\"a  b\".split(\" \")</code> дают одинаковый результат.","a":false,"e":"split() считает пробелы подряд за один: ['a','b']; а split(\" \") оставляет пустой токен: ['a','','b']."},
+   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip соединяет пары, пока не закончится самый короткий список."},
+   {"s":"Результат <code>\"o'qish\" == \"o‘qish\"</code> — True.","a":false,"e":"' (U+0027) и ‘ (U+2018) — разные символы."},
+   {"s":"<code>[x for x in s if x]</code> удаляет пустые строки.","a":true,"e":"Пустая строка в логическом контексте — False."}]
   </script></div>
 </section>
 
@@ -790,10 +790,10 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Ловушки списков"><script type="application/json">
-  [{"t":"Два имени Один список","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"Nima chiqadi?","o":["3","2","Ошибка","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> nusxa emas — ikkala nom bitta ro‘yxatga ishora qiladi.","more":"Nusxa: <code>b = a.copy()</code> yoki <code>b = a[:]</code>."},
-   {"t":"[[]] * 3 tuzog‘i","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Ошибка","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yasaydi.","more":"To‘g‘risi: <code>[[] for _ in range(3)]</code> — har biri alohida ro‘yxat."},
-   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"Nechta element?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"Каждый пробел является разделителем: между двумя рядами образуется пустая строка.","more":"Matn uchun deyarli doim argumentsiz <code>split()</code> kerak."},
-   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Nima chiqadi?","o":["Никакого [a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Ошибка"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() joyida saralaydi va None qaytaradi.","more":""}]
+  [{"t":"Два имени — один список","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"Что выведет?","o":["3","2","Ошибка","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> — не копия: оба имени указывают на один список.","more":"Копия: <code>b = a.copy()</code> или <code>b = a[:]</code>."},
+   {"t":"Ловушка [[]] * 3","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","Ошибка","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> создаёт 3 ссылки на один вложенный список.","more":"Правильно так: <code>[[] for _ in range(3)]</code> — каждый список отдельный."},
+   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"Сколько элементов?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"Каждый пробел — разделитель: между двумя подряд возникает пустая строка.","more":"Для текста почти всегда нужен <code>split()</code> без аргументов."},
+   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Что выведет?","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","Ошибка"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() сортирует на месте и возвращает None.","more":""}]
   </script></div>
 </section>
 
@@ -819,7 +819,7 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
       #a06-tok pre{margin-top:10px}
     </style>
     <h4 style="margin-top:0">🏭 Конвейер токенизатора</h4>
-    <textarea class="a06-in" aria-label="matn">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
+    <textarea class="a06-in" aria-label="текст">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
     <div class="a06-sw">
       <label class="on"><input type="checkbox" data-k="low" checked>1 НИЖНИЙ РЕГИСТР</label>
       <label class="on"><input type="checkbox" data-k="apo" checked>2 АПОСТРОФЫ</label>
@@ -844,11 +844,11 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
       function st(n,arr,prev,cls){ return '<div class="a06-st"><h5>'+n+' → <b>'+arr.length+'</b> TOKEN</h5>'+chips(arr,prev,cls)+'</div>'; }
       var p;
       if(on.low){ p=t; t=t.map(function(x){return x.toLowerCase();}); out+=st('1 · lower()',t,p); code.push('tokenlar = [t.lower() for t in tokenlar]'); }
-      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · apostroflar → ‘ va ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
-      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · знаки нагрузки (из чехлов)',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
-      if(on.stop){ var pre=t; out+=st('4 · стоп-слова (красный удаляется)',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
+      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · апострофы → ‘ и ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
+      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · знаки препинания (по краям)',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
+      if(on.stop){ var pre=t; out+=st('4 · стоп-слова (красные удаляются)',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
       if(on.uniq){ p=t; t=Array.from(new Set(t)).sort(); out+=st('5 · sorted(set(…))',t,p); code.push('tokenlar = sorted(set(tokenlar))'); }
-      out+='<div class="a06-st"><h5>NATIJA → <b>'+t.length+'</b> TOKEN · noyob: <b>'+new Set(t).size+'</b></h5></div>';
+      out+='<div class="a06-st"><h5>РЕЗУЛЬТАТ → <b>'+t.length+'</b> ТОКЕНОВ · уникальных: <b>'+new Set(t).size+'</b></h5></div>';
       code.push('print(len(tokenlar), tokenlar)');
       w.querySelector('.a06-out').innerHTML=out; w.querySelector('.a06-code').textContent=code.join('\n');
     }
@@ -1109,11 +1109,11 @@ else:
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>. <code>list(zip(t, t[1:]))</code> nechta element qaytaradi?","o":["2","3","1","6"],"a":0,"e":"Из n токенов - 1 биграмм."},
-   {"q":"Что используется для того, чтобы убрать внешний значок остановки от символа и сохранить среднюю стрелку?","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() faqat chetlardagi belgilarni olib tashlaydi."},
-   {"q":"<code>[s for s in t if len(s) &gt; 3]</code> nima qiladi?","o":["Разделяет слова длиной более 3 символов","Занимает по 3 буквы от каждого слова","Первые 3 слова","Сортировать слова по длине"],"a":0,"e":"Это - фильтрующее списочное выражение."},
-   {"q":"Почему нужно нормализовать токены обучение и обучение?","o":["Компьютер считает их разными словами","Python не может их прочитать","Они на разных языках","Нормирование необязательно"],"a":0,"e":"Различные символы ' (U+0027) и ʻ (U+2018) токены не равны."},
-   {"q":"Что означает KWIC?","o":["Определять каждое встречание ключевого слова в тексте с контекстом","Найти наиболее часто встречающиеся слова в тексте","So‘zlarning tarjimasini","Gaplar sonini"],"a":0,"e":"Key Word In Context - инструмент для изучения значения и употребления слов."}]
+  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>. Сколько элементов вернёт <code>list(zip(t, t[1:]))</code>?","o":["2","3","1","6"],"a":0,"e":"Из n токенов получается n − 1 биграмм."},
+   {"q":"Чем убрать знак препинания с края токена «ko‘p-ko‘p,», сохранив дефис в середине?","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() удаляет символы только по краям."},
+   {"q":"Что делает <code>[s for s in t if len(s) &gt; 3]</code>?","o":["Отбирает слова длиннее 3 символов","Берёт по 3 буквы из каждого слова","Берёт первые 3 слова","Сортирует слова по длине"],"a":0,"e":"Это фильтрующий генератор списка."},
+   {"q":"Зачем нормализовать токены «o'qish» и «o‘qish»?","o":["Компьютер считает их разными словами","Python не может их прочитать","Они на разных языках","Нормализация не нужна"],"a":0,"e":"' (U+0027) и ‘ (U+2018) — разные символы: токены не равны."},
+   {"q":"Что показывает конкорданс (KWIC)?","o":["Каждое вхождение ключевого слова в тексте с контекстом","Самые частые слова текста","Переводы слов","Количество предложений"],"a":0,"e":"Key Word In Context — инструмент изучения значения и употребления слов."}]
   </script></div>
 </section>
 
@@ -1135,18 +1135,18 @@ else:
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы выделения ключевых слов из текста и определения частоты слов»</b> (6 часов). Выберите узбекский текст не менее 300 слов (новость, статья, рассказ). Обработайте его сегодняшним токенизатором и выполните задание своего варианта.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Выставьте в виде таблицы 10 наиболее часто встречающихся слов без остановок с указанием их частоты и процента.",
-   "Eng ko‘p uchragan 10 ta bigramni toping; ulardan qaysilari barqaror birikma ekanini izohlang.",
-   "Tanlagan 3 ta kalit so‘z uchun konkordans tuzing (k = 3) va har birining ishlatilishini tahlil qiling.",
-   "Разделяйте текст на предложения и слова, подсчитайте долю ключевых слов в каждом предложении.",
-   "-lar, отделить добавки к -у, -а, -да, и сосчитать количество случаев появления каждого дополнения.",
-   "Выделяйте наиболее известные слова в тексте (слова, начинающиеся с заглавной буквы).",
-   "Сравните 20 наиболее часто встречающихся слов в двух текстах: общие и различные ключевые слова.",
-   "Вычислите распределение (гистограмму) каждого слова в тексте по длине и найдите среднюю длину слова.",
-   "Составьте триграммы (3 словосочетания), исключите дублирующие.",
-   "Расширьте нормализатор апострофа: отделите ʻ-ы в конце слова и в начале.",
-   "Частота документа на каждое слово: разделите текст на 5 частей и найдите, сколько слов встречается в них.",
-   "Определите кандидатов по ключевым словам по шкале частота × длина, выберите топ-10 и оценивайте результат."]
+  ["Выведите таблицу 10 самых частых слов без стоп-слов с их частотой и процентом.",
+   "Найдите 10 самых частых биграмм и поясните, какие из них являются устойчивыми сочетаниями.",
+   "Составьте конкорданс (k = 3) для 3 выбранных ключевых слов и проанализируйте употребление каждого.",
+   "Разбейте текст на предложения и слова и вычислите долю ключевых слов в каждом предложении.",
+   "Выделите аффиксы -lar, -ning, -ga, -da, -dan и посчитайте, сколько раз встречается каждый.",
+   "Выделите имена собственные в тексте (слова с заглавной не в начале предложения) и выведите с частотой.",
+   "Сравните 20 самых частых слов двух текстов: общие и различающиеся ключевые слова.",
+   "Выведите распределение (гистограмму) слов текста по длине и найдите среднюю длину слова.",
+   "Составьте триграммы (сочетания из 3 слов) и выведите повторяющиеся.",
+   "Расширьте нормализатор апострофов: отделяйте ‘ ’, служащие кавычками в начале и конце слова.",
+   "«Документная частота» слова: разделите текст на 5 частей и найдите, в скольких частях встречается слово.",
+   "Отсортируйте кандидатов в ключевые слова по баллу «частота × длина», выведите топ-10 и оцените результат."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1489,7 +1489,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

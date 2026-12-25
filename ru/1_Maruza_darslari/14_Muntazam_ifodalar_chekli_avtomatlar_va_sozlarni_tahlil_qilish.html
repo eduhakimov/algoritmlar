@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Регулярное выражение (regular expression, regex)","d":"Satrlar to‘plamini (tilni) tavsiflovchi andoza tili. Masalan, <code>\\d+</code> — «bir yoki undan ko‘p raqam»."},
+   {"t":"Регулярное выражение (regular expression, regex)","d":"Язык шаблонов, описывающий множество строк (язык). Например, <code>\\d+</code> — «одна или несколько цифр»."},
    {"t":"Metabelgi","d":"Maxsus ma’noli belgi: <code>. * + ? ^ $ [ ] ( ) { } | \\</code>. Oddiy belgi sifatida ishlatish uchun oldiga <code>\\</code> qo‘yiladi: <code>\\.</code>."},
-   {"t":"Belgilar sinfi","d":"Bir pozitsiyadagi mumkin bo‘lgan belgilar: <code>[aeiou]</code> — unli, <code>[^0-9]</code> — raqam emas, <code>\\d</code>, <code>\\w</code>, <code>\\s</code>."},
-   {"t":"Kvantifikator","d":"Takrorlanish soni: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 yoki 1), <code>{n,m}</code> (n dan m gacha)."},
-   {"t":"Langar (anchor)","d":"Pozitsiyani bildiradi, belgi «yemaydi»: <code>^</code> — boshi, <code>$</code> — oxiri, <code>\\b</code> — so‘z chegarasi."},
-   {"t":"Guruh","d":"<code>( )</code> ichidagi qism: kvantifikatorni butun guruhga qo‘llash va topilgan bo‘lakni alohida olish uchun. Nomli guruh: <code>(?P&lt;yil&gt;\\d{4})</code>."},
-   {"t":"Конечный автомат (finite automaton)","d":"Машина с ограниченным количеством состояний: читает знак и переходит в новое состояние по правилу прохождения. принимается, если она находится в приемном положении в конце слова."},
-   {"t":"ГФР и НФР","d":"В детерминированном автомате есть только один переход для каждого (состояние, символ). В недетерминированном может быть несколько или ε-переходов. Оба распознают одинаковые языки."},
-   {"t":"Klini teoremasi","d":"Совокупность языков, описываемых регулярным выражением, точно равна совокупности языков, которые могут быть распознаны с помощью конечных машин (С. Клини, 1956)."},
-   {"t":"Morfotaktika","d":"Правила, определяющие порядок появления в слове морфемы (узак, прибавки)."}
+   {"t":"Класс символов","d":"Возможные символы в одной позиции: <code>[aeiou]</code> — гласная, <code>[^0-9]</code> — не цифра, <code>\\d</code>, <code>\\w</code>, <code>\\s</code>."},
+   {"t":"Kvantifikator","d":"Число повторений: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 или 1), <code>{n,m}</code> (от n до m)."},
+   {"t":"Langar (anchor)","d":"Обозначает позицию и не «съедает» символ: <code>^</code> — начало, <code>$</code> — конец, <code>\\b</code> — граница слова."},
+   {"t":"Группа","d":"Часть внутри <code>( )</code>: чтобы применить квантификатор ко всей группе и получить найденный фрагмент отдельно. Именованная группа: <code>(?P&lt;yil&gt;\\d{4})</code>."},
+   {"t":"Конечный автомат (finite automaton)","d":"Машина с конечным числом состояний: читает символ и по правилу перехода переходит в новое состояние. Если в конце слова она в принимающем состоянии — слово принимается."},
+   {"t":"DFA и NFA","d":"В детерминированном автомате для каждой пары (состояние, символ) ровно один переход. В недетерминированном их может быть несколько или ε-переходы. Оба распознают одни и те же языки."},
+   {"t":"Klini teoremasi","d":"Множество языков, описываемых регулярными выражениями, в точности совпадает с множеством языков, распознаваемых конечными автоматами (С. Клини, 1956)."},
+   {"t":"Morfotaktika","d":"Правила, определяющие порядок морфем (основы, аффиксов) в слове. У узбекских существительных: основа → множественное число → принадлежность → падеж."}
   ]
   </script></div>
 </section>
@@ -741,8 +741,8 @@ code{color:var(--accent)}
     function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function run(){
       var re, t=txt.value; err.textContent='';
-      try{ re=new RegExp(pat.value,'gu'+(ci.checked?'i':'')); }catch(e){ err.textContent='✕ Andozada xato: '+e.message; out.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
-      if(!pat.value){ out.textContent=t; st.textContent='Andoza bo‘sh'; tb.innerHTML=''; return; }
+      try{ re=new RegExp(pat.value,'gu'+(ci.checked?'i':'')); }catch(e){ err.textContent='✕ Ошибка в шаблоне: '+e.message; out.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
+      if(!pat.value){ out.textContent=t; st.textContent='Шаблон пуст'; tb.innerHTML=''; return; }
       var html='', last=0, n=0, rows='', m;
       while((m=re.exec(t))){
         if(m[0]===''){ re.lastIndex++; continue; }
@@ -750,7 +750,7 @@ code{color:var(--accent)}
         if(n<=40){ var g=m.slice(1).map(function(x,i){ return (i+1)+': '+(x===undefined?'—':'«'+esc(x)+'»'); }).join('  '); rows+='<tr><td>'+n+'</td><td><code>'+esc(m[0])+'</code></td><td>'+m.index+'</td><td>'+(g||'—')+'</td></tr>'; }
         if(n>2000) break;
       }
-      html+=esc(t.slice(last)); out.innerHTML=html; tb.innerHTML=rows||'<tr><td colspan="4">Отсутствует совпадение</td></tr>';
+      html+=esc(t.slice(last)); out.innerHTML=html; tb.innerHTML=rows||'<tr><td colspan="4">Совпадений нет</td></tr>';
       st.textContent=n?('MATCH x'+n):'NO MATCH';
     }
     pat.addEventListener('input',run); txt.addEventListener('input',run); ci.addEventListener('change',run);
@@ -790,9 +790,9 @@ print(re.split(r"(?<=[.!?])\s+", matn))
   <div class="callout warn"><span class="ct">Внимание: r"…" и апострофы</span><p>Всегда записывайте regex в <b>сырой строке</b> <code>r"…"</code>: иначе <code>"\b"</code> останется для Python символом «backspace». Ещё одна ловушка: в Python <code>\w</code> распознаёт буквы Unicode и считает буквой даже <code>ʻ</code> (U+02BB), но <code>‘</code> (U+2018) и <code>'</code> — нет. Поэтому результат <code>re.findall(r"\w+", "o‘zbek")</code> — <code>['o', 'zbek']</code>! Для узбекских слов добавьте апострофы в класс: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
 
   <div class="w-quiz" data-title="Прочитайте regex"><script type="application/json">
-  [{"q":"<code>^\\d{3}$</code> qaysi satrga to‘liq mos keladi?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"От начала до конца - три цифры."},
-   {"q":"<code>kitob(lar)?(ni)?</code> qaysi so‘zni <b>to‘liq</b> tavsiflamaydi?","o":["kitobnilar","kitob","kitoblarni","kitobni"],"a":0,"e":"Порядок групп строгий: сначала lar, затем ni."},
-   {"q":"Какой стандарт правильный для слов, начинающихся на букву ун?","o":["<code>\\b[aeiou]\\w*</code>","<code>[aeiou]$</code>","<code>\\b[^aeiou]\\w*</code>","<code>aeiou+</code>"],"a":0,"e":"Граница слов, минус один, затем сколько угодно букв."}]
+  [{"q":"Какой строке полностью соответствует <code>^\\d{3}$</code>?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"Ровно 3 цифры от начала до конца."},
+   {"q":"Какое слово <code>kitob(lar)?(ni)?</code> <b>не</b> описывает полностью?","o":["kitobnilar","kitob","kitoblarni","kitobni"],"a":0,"e":"Порядок групп строгий: сначала «lar», потом «ni»."},
+   {"q":"Какой шаблон верен для слов, начинающихся с гласной?","o":["<code>\\b[aeiou]\\w*</code>","<code>[aeiou]$</code>","<code>\\b[^aeiou]\\w*</code>","<code>aeiou+</code>"],"a":0,"e":"Граница слова, гласная, затем сколько угодно букв."}]
   </script></div>
 </section>
 
@@ -865,19 +865,19 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     function isV(c){ return 'aeiou'.indexOf(c)>=0; }
     function isC(c){ return /[a-z]/.test(c)&&!isV(c); }
     var A={
-      lar:{desc:'Язык: все строки, заканчивающиеся на lar (.*s). Это фактически автоматический KMP для стандарта lar: q1 l был замечен, q2 la, q3 lar.',
+      lar:{desc:'Язык: все строки, оканчивающиеся на «lar» (.*lar). По сути это KMP-автомат для шаблона «lar»: q1 — увидели «l», q2 — «la», q3 — «lar».',
         st:[{id:'q0',x:70,y:120},{id:'q1',x:230,y:120},{id:'q2',x:390,y:120},{id:'q3',x:550,y:120,acc:1}],
         cols:['l','a','r','boshqa'], cl:function(c){ return c==='l'?'l':c==='a'?'a':c==='r'?'r':'boshqa'; },
         d:{q0:{l:'q1',a:'q0',r:'q0',boshqa:'q0'},q1:{l:'q1',a:'q2',r:'q0',boshqa:'q0'},q2:{l:'q1',a:'q0',r:'q3',boshqa:'q0'},q3:{l:'q1',a:'q0',r:'q0',boshqa:'q0'}},
         ed:[['q0','q1','l'],['q1','q2','a'],['q2','q3','r'],['q0','q0','≠l'],['q1','q1','l'],['q1','q0','boshqa',-50],['q2','q0','boshqa',-85],['q3','q0','≠l',-120],['q2','q1','l',45],['q3','q1','l',75]],
         quick:['kitoblar','lola','daftarlarni','talabalar','lar','alar']},
-      son:{desc:'Til: ixtiyoriy ishorali butun yoki o‘nli son: [+-]?\\d+(\\.\\d+)?  — masalan, 42, -7, 3.14. Jadvalda «—» — o‘tish yo‘q (so‘z rad etiladi).',
+      son:{desc:'Язык: целое или десятичное число с необязательным знаком: [+-]?\\d+(\\.\\d+)?  — например, 42, -7, 3.14. В таблице «—» — перехода нет (слово отвергается).',
         st:[{id:'q0',x:60,y:120},{id:'q1',x:180,y:60},{id:'q2',x:300,y:120,acc:1},{id:'q3',x:440,y:120},{id:'q4',x:570,y:120,acc:1}],
         cols:['+ -','raqam','.','boshqa'], cl:function(c){ return (c==='+'||c==='-')?'+ -':isD(c)?'raqam':c==='.'?'.':'boshqa'; },
         d:{q0:{'+ -':'q1',raqam:'q2'},q1:{raqam:'q2'},q2:{raqam:'q2','.':'q3'},q3:{raqam:'q4'},q4:{raqam:'q4'}},
         ed:[['q0','q1','+ -'],['q1','q2','raqam'],['q0','q2','raqam',-20],['q2','q2','raqam'],['q2','q3','.'],['q3','q4','raqam'],['q4','q4','raqam']],
         quick:['42','-7','3.14','+0.5','3.','.5','12a']},
-      cv:{desc:'Язык: слова, состоящие только из соединений undosh + unli: (CV)+, например, bo-la, ki-ta-bi.',
+      cv:{desc:'Язык: слова только из слогов «согласная + гласная»: (CV)+, например bo-la, ki-ta-bi. Гласные: a, e, i, o, u.',
         st:[{id:'q0',x:110,y:120},{id:'q1',x:320,y:120},{id:'q2',x:530,y:120,acc:1}],
         cols:['undosh','unli','boshqa'], cl:function(c){ return isV(c)?'unli':isC(c)?'undosh':'boshqa'; },
         d:{q0:{undosh:'q1'},q1:{unli:'q2'},q2:{undosh:'q1'}},
@@ -915,9 +915,9 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     }
     function drawTape(){ tape.innerHTML=''; Array.from(word).forEach(function(c,i){ var s=document.createElement('span'); s.textContent=c; s.className=i<pos?'done':(i===pos?'cur':''); tape.appendChild(s); }); }
     function verdict(){
-      if(dead){ v.className='m14-v no'; v.textContent='RAD ✕  δ('+state+', «'+word[pos-1]+'») aniqlanmagan'; return; }
-      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'QABUL ✓':'RAD ✕')+'  yakuniy holat: '+state+(acc?' ∈ F':' ∉ F'); }
-      else { v.className='m14-v'; v.textContent='HOLAT: '+state+'  |  O‘QILDI: '+pos+'/'+word.length; }
+      if(dead){ v.className='m14-v no'; v.textContent='ОТВЕРГНУТО ✕  δ('+state+', «'+word[pos-1]+'») aniqlanmagan'; return; }
+      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'QABUL ✓':'ОТВЕРГНУТО ✕')+'  конечное состояние: '+state+(acc?' ∈ F':' ∉ F'); }
+      else { v.className='m14-v'; v.textContent='HOLAT: '+state+'  |  ПРОЧИТАНО: '+pos+'/'+word.length; }
     }
     function all(){ drawSvg(); drawTab(); drawTape(); verdict(); }
     function reset(){ stop(); cur=A[sel.value]; word=Array.from(inp.value.toLowerCase()); pos=0; state=cur.st[0].id; dead=false; used=null;
@@ -927,7 +927,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     function step(){ if(dead||pos>=word.length){ stop(); return; } var c=word[pos], col=cur.cl(c), nx=(cur.d[state]||{})[col]; used=[state,col]; pos++; if(!nx) dead=true; else state=nx; all(); if(dead||pos>=word.length) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m14-au').textContent='⏩ Avto'; } }
     w.querySelector('.m14-st').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.m14-au').addEventListener('click',function(){ if(timer){ stop(); return; } if(dead||pos>=word.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,550); });
+    w.querySelector('.m14-au').addEventListener('click',function(){ if(timer){ stop(); return; } if(dead||pos>=word.length) reset(); this.textContent='⏸ Пауза'; timer=setInterval(step,550); });
     w.querySelector('.m14-rs').addEventListener('click',reset);
     sel.addEventListener('change',function(){ inp.value=A[sel.value].quick[0]; reset(); });
     inp.addEventListener('change',reset);
@@ -1056,7 +1056,7 @@ for soz in ["kitoblarimizdan", "talabalarning", "onamga", "uyda",
   <div class="callout warn"><span class="ct">Проблема: многозначность</span><p>«bilim» → «bil + im» (это не «mening bilim», «мой bil»!), «olim» → «ol + im». Regex смотрит только на <b>форму</b> и не знает смысла. Решение — <b>словарь корней</b>: если слово целиком есть в словаре, не разбивать его; если разборов несколько, выбирать тот, чей корень есть в словаре. Кроме того, в узбекском языке есть чередования звуков: «shahar» → «shah<b>ri</b>», «og‘iz» → «og‘<b>zi</b>», «burun» → «bur<b>ni</b>» — их решает таблица исключений. Профессиональные морфологические анализаторы (например, для тюркских языков в проекте Apertium) строятся на <b>конечных преобразователях</b> (FST) — автоматах с выходом. Эту тему продолжим на 15-й лекции.</p></div>
 
   <div class="w-order" data-title="Соберите слово «Daftarlaringizdagi»" data-desc="Расположите морфемы в правильном порядке слова."><script type="application/json">
-  ["<b>daftar</b> — o‘zak","<b>lar</b> — ko‘plik","<b>входящий</b> владение (II лицевое, множественное число)","<b>в декабре</b> совпадение","<b>gi</b> создатель качества"]
+  ["<b>daftar</b> — основа","<b>lar</b> — множественное число","<b>ingiz</b> — принадлежность (2-е лицо, мн. ч.)","<b>da</b> — местно-временной падеж","<b>gi</b> — аффикс, образующий прилагательное"]
   </script></div>
 </section>
 
@@ -1169,29 +1169,29 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
     <div><span class="e">🤖</span><b>Telegram-бот</b>Команды «/start», «/help» и этапы диалога — это состояния автомата.</div>
   </div>
   <div class="w-match" data-title="Regex и его значение"><script type="application/json">
-  [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","dd.mm.yyyy ko‘rinishidagi sana"],["<code>^[A-Z]</code>","строка , начинающаяся с заглавной буквы"],["<code>(lar)?</code>","произвольная множественная сумма"],["<code>\\s+</code>","один или несколько знаков пробела"],["<code>ga|ka|qa</code>","варианты прибытия маршрута"]]
+  [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","дата в виде dd.mm.yyyy"],["<code>^[A-Z]</code>","строка, начинающаяся с заглавной буквы"],["<code>(lar)?</code>","необязательный аффикс множественного числа"],["<code>\\s+</code>","один или несколько пробельных символов"],["<code>ga|ka|qa</code>","варианты аффикса дательного падежа"]]
   </script></div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Для любого регулярного выражения существует автомат с его равной мощностью.","a":true,"e":"Klini teoremasi."},
-   {"s":"В DFA можно перейти из одного состояния в два разных по одному знаку.","a":false,"e":"Это особенность NFA."},
-   {"s":"<code>a*</code> встроенная строка также может быть пустой.","a":true,"e":"* — nol yoki ko‘p marta."},
-   {"s":"Автомат с границей может проверять правильность скобки на произвольной глубине.","a":false,"e":"Buning uchun cheksiz xotira (stek) kerak; chekli avtomat faqat chekli holat eslay oladi."}]
+  [{"s":"Для любого регулярного выражения существует равносильный ему конечный автомат.","a":true,"e":"Klini teoremasi."},
+   {"s":"В DFA из одного состояния по одному символу можно перейти в два разных состояния.","a":false,"e":"Это свойство NFA. В DFA переход единственный."},
+   {"s":"Шаблон <code>a*</code> подходит и для пустой строки.","a":true,"e":"* — ноль или более раз."},
+   {"s":"Конечный автомат может проверить правильность скобок произвольной глубины.","a":false,"e":"Для этого нужна неограниченная память (стек); конечный автомат помнит лишь конечное число состояний."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 14"><script type="application/json">
-  [{"q":"<code>re.findall(r\"\\d+\", \"12 ta olma, 7 ta nok\")</code> natijasi?","o":["['12', '7']","[12, 7]","['1', '2', '7']","19"],"a":0,"e":"findall возвращает список строк."},
-   {"q":"Какой стандарт полностью описывает книгу, книги, книг, но не книгу?","o":["<code>kitob(lar(ni)?)?</code>","<code>kitob(lar)?(ni)?</code>","<code>kitob.*</code>","<code>kitob(lar|ni)</code>"],"a":0,"e":"ni может следовать только за lar, группой drink."},
-   {"q":"<code>?</code> Что означает коэффициент?","o":["0 yoki 1 marta","1 yoki ko‘p","0 yoki ko‘p","aynan 1 marta"],"a":0,"e":"Ixtiyoriy element."},
-   {"q":"<code>\\b</code> nima?","o":["So‘z chegarasi","Bo‘shliq belgisi","Любой символ","Satr oxiri"],"a":0,"e":"Позиция на нулевой длине между буквой/цифрой и другим символом."},
-   {"q":"Что означает F в пятерке DFA?","o":["Набор допустимых состояний","O‘tish funksiyasi","Alifbo","Boshlang‘ich holat"],"a":0,"e":"F ⊆ Q."},
-   {"q":"В скольких шагах DFA проверяет слово длиной n?","o":["n","n²","2ⁿ","log n"],"a":0,"e":"Один переход для каждого символа."},
-   {"q":"Что доказывает теорема Клин?","o":["Regex и граничные автоматы описывают один класс языков","Любые вопросы решаются автоматически","NFA сильнее DFA","Regex всегда будет работать в линейное время"],"a":0,"e":"Регулярный языковой класс."},
-   {"q":"<code>«.*?»</code> по умолчанию <code>*?</code> как это работает?","o":["Получает кратчайшую совместимость (позвонки)","Получить максимальную совместимость","Повторяется нулевой раз","Xato beradi"],"a":0,"e":"Lazy kvantifikator."},
-   {"q":"Правильный порядок дополнений в узбекском языке:","o":["одно + множественное + собственное + единственное","одно + одно + множественное + собственность","собственное + принадлежащее + множественное + единственное","tartib erkin"],"a":0,"e":"Книга + книги + мы + дан."},
-   {"q":"Почему regex-морфоанализатор ошибочно распределяет слово bilim как bil + im?","o":["Он смотрит только на фигуры, не знает словарь узков","Ошибка Regex","Приставка im отсутствует","fullmatch не работает"],"a":0,"e":"Многозначность решает словарь и дополнительные правила."}]
+  [{"q":"Каков результат <code>re.findall(r\"\\d+\", \"12 ta olma, 7 ta nok\")</code>?","o":["['12', '7']","[12, 7]","['1', '2', '7']","19"],"a":0,"e":"findall возвращает список строк."},
+   {"q":"Какой шаблон полностью описывает «kitob», «kitoblar», «kitoblarni», но не «kitobni»?","o":["<code>kitob(lar(ni)?)?</code>","<code>kitob(lar)?(ni)?</code>","<code>kitob.*</code>","<code>kitob(lar|ni)</code>"],"a":0,"e":"«ni» может идти только после «lar» — вложенная группа."},
+   {"q":"Что означает квантификатор <code>?</code>?","o":["0 или 1 раз","1 или более","0 или более","ровно 1 раз"],"a":0,"e":"Произвольный элемент."},
+   {"q":"Что такое <code>\\b</code>?","o":["Граница слова","Пробельный символ","Любая буква","Конец строки"],"a":0,"e":"Позиция нулевой длины между буквой/цифрой и другим символом."},
+   {"q":"Что обозначает F в пятёрке DFA?","o":["Множество принимающих состояний","Функция переходов","Алфавит","Начальное состояние"],"a":0,"e":"F ⊆ Q."},
+   {"q":"За сколько шагов DFA проверяет слово длины n?","o":["n","n²","2ⁿ","log n"],"a":0,"e":"По одному переходу на каждый символ."},
+   {"q":"Что утверждает теорема Клини?","o":["Regex и конечные автоматы описывают один и тот же класс языков","Автомат решает любую задачу","NFA мощнее, чем DFA","Regex всегда работает за линейное время"],"a":0,"e":"Класс регулярных языков."},
+   {"q":"Как работает <code>*?</code> в шаблоне <code>«.*?»</code>?","o":["Берёт самое короткое совпадение (ленивый)","Берёт самое длинное совпадение","Повторяется ноль раз","Выдаст ошибку"],"a":0,"e":"Lazy kvantifikator."},
+   {"q":"Правильный порядок аффиксов в узбекском существительном:","o":["основа + мн. число + принадлежность + падеж","основа + падеж + мн. число + принадлежность","основа + принадлежность + мн. число + падеж","порядок любой"],"a":0,"e":"kitob + lar + imiz + dan."},
+   {"q":"Почему морфоанализатор на regex ошибочно разбивает слово «bilim» как «bil + im»?","o":["Он смотрит только на форму и не знает словаря основ","В регулярном выражении есть ошибка","Аффикса «im» не существует","fullmatch работает неправильно"],"a":0,"e":"Многозначность разрешают словарь и дополнительные правила."}]
   </script></div>
 </section>
 
@@ -1215,18 +1215,18 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Особенности алгоритмов обработки текстов на узбекском языке»</b> (6 часов). Напишите по своему варианту программу на основе regex или конечного автомата и объясните в отчёте, какая особенность узбекского языка (апострофы, звуки из двух букв, агглютинация, латиница и кириллица, чередования звуков) учтена.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Matndan barcha sanalarni (dd.mm.yyyy, «15-mart», «2026-yil 1-sentabr») ajratib, yagona yyyy-mm-dd formatga keltiruvchi regex yozing.",
-   "Найдите телефонные номера (разных форматов) и приставьте их в формат +998XXXXXXX, а затем сгруппируйте по кодам оператора.",
-   "Найдите все слова с множественным сочетанием -lar и вычеркните их (регексные группы).",
-   "Напишите программу, которая будет вычислять слова с личным сложением (персона I, II, III) и считать по личности.",
-   "Напишите в виде словаря автомат с гранями для выявления несовместимых дополнений и испытайте его на 20 словах.",
-   "Морфотактический автомат: программа для проверки порядка записей в виде озак+дополнительный+... (указать место ошибки).",
-   "Выделите адреса электронной почты и веб-сайты в тексте, чтобы получить статистику по доменам.",
-   "Gaplarga ajratuvchi regex: qisqartmalar («va h.k.», «t.y.») ni hisobga olgan holda matnni gaplarga bo‘ling.",
-   "Напишите регекс, разделяющий слова по-кириллическому от латинского и вычислите число для каждого из них.",
-   "Pul summalarini («12 500 so‘m», «3,5 mln so‘m», «$20») topib, so‘mga keltirib yig‘indisini hisoblang.",
-   "Напишите автомат/регекс, разделяющий узбекские слова на буквы (например, ки-тобы).",
-   "Выделите наиболее часто используемые хэштеги (#...) и комментарии (@...) из сообщений в социальных сетях."]
+  ["Напишите regex, выделяющий из текста все даты (dd.mm.yyyy, «15-mart», «2026-yil 1-sentabr») и приводящий их к единому формату yyyy-mm-dd.",
+   "Найдите телефонные номера (в разных форматах), приведите к виду +998XXXXXXXXX и сгруппируйте по кодам операторов.",
+   "Найдите все слова с аффиксом множественного числа «-lar» и выведите их основы (группы regex).",
+   "Напишите программу, определяющую слова с аффиксами принадлежности (I, II, III лицо) и считающую их по лицам.",
+   "Напишите в виде словаря конечный автомат, определяющий падежные аффиксы, и проверьте на 20 словах.",
+   "Морфотактический автомат: программа, проверяющая порядок в записях вида «основа+аффикс+…» (пусть показывает место ошибки).",
+   "Выделите из текста email-адреса и веб-сайты и выведите статистику по доменам.",
+   "Regex для разбиения на предложения: разделите текст на предложения с учётом сокращений («va h.k.», «t.y.»).",
+   "Напишите regex, отделяющий слова на кириллице от слов на латинице, и выведите число тех и других.",
+   "Найдите денежные суммы («12 500 so‘m», «3,5 mln so‘m», «$20»), переведите в сумы и посчитайте итог.",
+   "Напишите автомат/regex, разбивающий узбекские слова на слоги (например, ki-tob-lar).",
+   "Выделите из поста в соцсети хештеги (#…) и упоминания (@…) и выведите самые частые."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1570,7 +1570,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

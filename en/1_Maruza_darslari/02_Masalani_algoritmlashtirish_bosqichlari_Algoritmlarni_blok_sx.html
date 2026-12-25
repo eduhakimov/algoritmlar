@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Before clicking the card, try saying the meaning yourself.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Problem statement","d":"Be clear about what is given (input), what needs to be found (outcome) and what constraints are there."},
-   {"t":"Input of the input data","d":"The values that are externally assigned to the algorithm for its operation: word, sentence, text, number."},
-   {"t":"Output of data","d":"The result of the algorithm: a number, a word, a yes/no answer, a list."},
-   {"t":"Mathematical model","d":"Masalaning formula, munosabat yoki qoidalar ko‘rinishidagi aniq tavsifi. Masalan: o‘qish vaqti = ⌈so‘zlar soni / 200⌉."},
-   {"t":"Blok-sxema (flowchart)","d":"A graphical representation of the algorithm using geometric shapes (blocks) and connecting arrows."},
-   {"t":"Psevdokod (pseudocode)","d":"A textual description of the algorithm written in words that are close to natural language but structured (AGAR, TOKI, EVERY)."},
-   {"t":"Block of conditions (romb)","d":"There are two outputs: ha and no."},
-   {"t":"Testlash (testing)","d":"Run the program with examples of known outcomes and check for accuracy."},
-   {"t":"Sozlash (debugging)","d":"The process of identifying and correcting the cause of errors found in testing."},
-   {"t":"Tokenizatsiya","d":"The first step in text processing is to decompose the text into units (tokens), such as words, numbers, and punctuation."}
+   {"t":"Problem statement","d":"Stating precisely what is given (the input data), what must be found (the result) and what constraints apply."},
+   {"t":"Input data","d":"Values supplied from outside for the algorithm to work: a word, a sentence, a text, a number."},
+   {"t":"Output data","d":"The result of the algorithm: a number, a word, a “Yes/No” answer, a list."},
+   {"t":"Mathematical model","d":"A precise description of a problem as a formula, relation or rules. For example: reading time = ⌈number of words / 200⌉."},
+   {"t":"Flowchart","d":"A graphical representation of an algorithm using geometric shapes (blocks) and the arrows that connect them."},
+   {"t":"Psevdokod (pseudocode)","d":"A textual description of an algorithm close to natural language but written with structured words (IF, WHILE, FOR EACH)."},
+   {"t":"Decision block (diamond)","d":"The block where a question is written. It has two exits: “yes” and “no”."},
+   {"t":"Testlash (testing)","d":"Running a program on examples with known results to check that it is correct."},
+   {"t":"Debugging","d":"The process of finding the causes of errors discovered in testing and fixing them."},
+   {"t":"Tokenizatsiya","d":"Splitting a text into units (tokens) such as words, numbers and punctuation marks — the first step of text processing."}
   ]
   </script></div>
 </section>
@@ -714,11 +714,11 @@ for n in (200, 201):
   <div class="callout tip"><span class="ct">Why does the model matter?</span><p>If we had not written down the “round up” convention at stage 2, someone would have written <code>N // 200</code> and got “0 minutes” for a 150-word article. Most errors are born not in the code but in <b>stating the problem vaguely</b>.</p></div>
 
   <div class="w-order" data-title="Put the steps in order" data-desc="Put the stages of solving a problem on a computer in the correct order."><script type="application/json">
-  ["Example: what is given, what is found","Building a mathematical model","Development of the algorithm in a block-scheme or pseudo","Write the algorithm in a programming language","Testing and debugging","Analysing the results","Hujjatlashtirish"]
+  ["Problem statement: what is given and what must be found","Building a mathematical model","Developing the algorithm as a flowchart or pseudocode","Writing the algorithm in a programming language","Testing and fixing errors","Analysing the results","Hujjatlashtirish"]
   </script></div>
 
   <div class="w-match" data-title="Match the input and the output" data-desc="For each problem, choose the result that corresponds to the input data."><script type="application/json">
-  [["Is the given a palindrome?","Yes or No"],["Number of sentences in the given text","butun son"],["The longest word in a sentence","so‘z (satr)"],["The number of times each character appears in the given text","table of pairs of letters → numbers"],["List of words in alphabetical order","tartiblangan ro‘yxat"]]
+  [["A word is given — is it a palindrome?","“Yes” or “No”"],["A text is given — the number of sentences in it","integer"],["A sentence is given — its longest word","a word (string)"],["A text is given — how many times each letter occurs","a table of letter → count pairs"],["A list of words — in alphabetical order","a sorted list"]]
   </script></div>
 </section>
 
@@ -806,22 +806,22 @@ for n in (200, 201):
     function build(s){
       var T=[], V='aeiouAEIOU', k=0, i;
       T.push({n:0,i:null,k:null,c:'Algoritm boshlandi.'});
-      T.push({n:1,i:null,k:null,c:'Foydalanuvchi «'+s+'» so‘zini kiritdi.'});
-      T.push({n:2,i:0,k:0,c:'The counters are set to zero.'});
+      T.push({n:1,i:null,k:null,c:'Foydalanuvchi «'+s+'” has been entered.'});
+      T.push({n:2,i:0,k:0,c:'The counters have been set to zero.'});
       for(i=0;;i++){
         if(i<s.length){
-          T.push({n:3,i:i,k:k,c:i+' &lt; '+s.length+' right, so this way.'});
+          T.push({n:3,i:i,k:k,c:i+' &lt; '+s.length+' — true, so take the “yes” branch.'});
           var u=V.indexOf(s[i])>=0;
-          T.push({n:4,i:i,k:k,c:'«'+s[i]+'» '+(u?'And then it\'s going to go in the ha direction.':'It\'s not going to be the same.')});
+          T.push({n:4,i:i,k:k,c:'«'+s[i]+'» '+(u?'a vowel — take the “yes” branch.':'not a vowel — take the “no” branch.')});
           if(u){ k++; T.push({n:5,i:i,k:k,c:'Unli topildi: k = '+k+'.'}); }
-          T.push({n:6,i:i+1,k:k,c:'Keyingi harfga o‘tamiz: i = '+(i+1)+'. Strelka shart blokiga qaytadi (sikl!).'});
+          T.push({n:6,i:i+1,k:k,c:'Moving to the next letter: i = '+(i+1)+'. The arrow goes back to the decision block (a loop!).'});
         } else {
-          T.push({n:3,i:i,k:k,c:i+' &lt; '+s.length+' false: the letters are gone, towards not.'});
+          T.push({n:3,i:i,k:k,c:i+' &lt; '+s.length+' — false: there are no more letters, take the “no” branch.'});
           break;
         }
       }
-      T.push({n:7,i:i,k:k,c:'Natija chiqariladi: '+k+'.',o:true});
-      T.push({n:8,i:i,k:k,c:'The algorithm is done. '+(T.length+1)+'.'});
+      T.push({n:7,i:i,k:k,c:'The result is output: '+k+'.',o:true});
+      T.push({n:8,i:i,k:k,c:'The algorithm has finished. Total steps: '+(T.length+1)+'.'});
       return T;
     }
     function show(){
@@ -854,10 +854,10 @@ for n in (200, 201):
   </div>
 
   <div class="w-quiz" data-title="Questions on flowcharts"><script type="application/json">
-  [{"q":"In which block is the Enter text operation written?","o":["Parallelogram (input / output) is","To‘rtburchak (jarayon)","Romb (shart)","Oval (terminator)"],"a":0,"e":"Input and output parallelogram."},
-   {"q":"How many exits from the condition block are there?","o":["2 of them: yes and no","1 ta","3 ta","Istalgancha"],"a":0,"e":"Condition true or false two outputs."},
-   {"q":"In a block diagram, what creates the loop?","o":["Arrow that returns to the condition block","Ikkita oval","Parallelogramm","Bog‘lovchi doira"],"a":0,"e":"A backward arrow will make blocks over and over again."},
-   {"q":"<code>k ← k + 1</code> What block is it in?","o":["Jarayon (to‘rtburchak)","Romb","Parallelogramm","Oval"],"a":0,"e":"Valuation and calculation process block."}]
+  [{"q":"In which block is the action “Enter the text” written?","o":["Parallelogram (input/output)","Rectangle (process)","Diamond (condition)","Oval (terminator)"],"a":0,"e":"Input and output use a parallelogram."},
+   {"q":"How many exits does a decision block have?","o":["2 of them: yes and no","1 ta","3 ta","As many as you like"],"a":0,"e":"The condition is true or false — two exits."},
+   {"q":"What creates a loop in a flowchart?","o":["An arrow returning to the decision block","Two ovals","Parallelogramm","A connector circle"],"a":0,"e":"An arrow pointing back makes the blocks execute again and again."},
+   {"q":"In which block is <code>k ← k + 1</code> written?","o":["Process (rectangle)","Romb","Parallelogramm","Oval"],"a":0,"e":"Assignment and calculation belong to the process block."}]
   </script></div>
 </section>
 
@@ -902,26 +902,26 @@ for n in (200, 201):
     var w=document.getElementById('m02-pp'); if(!w) return;
     var R=[
       ['START','',''],
-      ['  KIRITISH soz','soz = input().lower()','So‘zni o‘qiymiz; katta-kichik harf farqini yo‘qotish uchun kichik harfga o‘tkazamiz.'],
-      ['  chap ← 0','chap = 0','The left index is the first letter.'],
-      ['  o‘ng ← uzunlik(soz) − 1','ong = len(soz) - 1','The right index is the last letter (indices start at 0).'],
-      ['  palindrom ← ROST','palindrom = True','So let\'s assume that this is a palindrome.'],
-      ['  TOKI chap < o‘ng BAJAR','while chap < ong:','We\'ll repeat until they meet.'],
-      ['    IF the word[left] ≠ the word[right] It HOLDA','    if soz[chap] != soz[ong]:','Let\'s compare the pairs of letters.'],
-      ['      palindrom ← YOLG‘ON','        palindrom = False','One difference is not enough palindrome.'],
-      ['      TO‘XTATISH','        break','You don\'t have to check the rest.'],
+      ['  INPUT soz','soz = input().lower()','We read the word and convert it to lower case so that letter case does not matter.'],
+      ['  left ← 0','chap = 0','The left pointer is the first letter.'],
+      ['  o‘ng ← uzunlik(soz) − 1','ong = len(soz) - 1','The right pointer is the last letter (indexes start from 0).'],
+      ['  palindrome ← TRUE','palindrom = True','For now we assume it is a palindrome.'],
+      ['  WHILE chap < o‘ng DO','while left < right:','We repeat until the pointers meet.'],
+      ['    IF soz[chap] ≠ soz[o‘ng] THEN','    if soz[chap] != soz[ong]:','We compare the pair of letters.'],
+      ['      palindrom ← FALSE','        palindrom = False','One difference is enough — it is not a palindrome.'],
+      ['      BREAK','        break','There is no need to check the rest.'],
       ['    TAMOM','',''],
-      ['    chap ← chap + 1','    chap = chap + 1','The left cursor moves to the right.'],
-      ['    o‘ng ← o‘ng − 1','    ong = ong - 1','The right cursor moves to the left.'],
+      ['    left ← left + 1','    chap = chap + 1','The left pointer moves to the right.'],
+      ['    o‘ng ← o‘ng − 1','    ong = ong - 1','The right pointer moves to the left.'],
       ['  TAMOM','',''],
-      ['  CHIQARISH palindrom','print(palindrom)','The result is True or False.'],
+      ['  OUTPUT palindrom','print(palindrom)','The result: True or False.'],
       ['TUGASH','','']
     ];
     var A=w.querySelector('.m02p-a'), B=w.querySelector('.m02p-b'), E=w.querySelector('.m02p-e'), ra=[], rb=[];
     R.forEach(function(r,i){ var a=document.createElement('div'); a.textContent=r[0]; A.appendChild(a); ra.push(a);
       if(r[1]){ var b=document.createElement('div'); b.textContent=r[1]; B.appendChild(b); rb[i]=b; }
       a.addEventListener('click',function(){ ra.forEach(function(x){x.classList.remove('on');}); rb.forEach(function(x){ if(x) x.classList.remove('on');});
-        a.classList.add('on'); if(rb[i]){ rb[i].classList.add('on'); E.innerHTML='💡 '+r[2]; } else E.innerHTML='This string has no Python counterpart: '+(r[0].trim()==='TAMOM'?'the block boundary with Python indentation.':'The application starts at the beginning and ends at the end of a file.'); });
+        a.classList.add('on'); if(rb[i]){ rb[i].classList.add('on'); E.innerHTML='💡 '+r[2]; } else E.innerHTML='This line has no separate equivalent in Python: '+(r[0].trim()==='TAMOM'?'Python marks block boundaries by indentation.':'the program starts at the beginning of the file and ends at its end.'); });
     });
   })();
   </script>
@@ -971,7 +971,7 @@ print(gaplar)
   </script></div>
 
   <div class="w-order" data-title="Assemble the pseudocode: the longest word in a sentence" data-desc="Put the lines in the correct order."><script type="application/json">
-  ["KIRITISH gap","eng_uzun ← \"\"","HAR BIR soz ∈ gap.so‘zlari UCHUN","  AGAR uzunlik(soz) > uzunlik(eng_uzun) U HOLDA eng_uzun ← soz","TAMOM","EXIT is the longest"]
+  ["INPUT gap","eng_uzun ← \"\"","FOR EACH soz ∈ gap.so‘zlari","  IF uzunlik(soz) > uzunlik(eng_uzun) THEN eng_uzun ← soz","TAMOM","OUTPUT eng_uzun"]
   </script></div>
 
   <div class="boss">
@@ -1044,27 +1044,27 @@ print(T, "daqiqa")
     <div><span class="e">🧑‍💻</span><b>Technical interview</b>In big IT companies a problem is often solved first on a whiteboard in pseudocode.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Mathematical modeling is done before the development of an algorithm.","a":true,"e":"Model — nimani hisoblash kerakligi; algoritm — qanday hisoblash."},
-   {"s":"Pseudocode can be executed directly by a computer.","a":false,"e":"Pseudocode is for humans. For computers, it needs to be translated into a programming language."},
-   {"s":"It is recommended that a block diagram have several Tugash blocks.","a":false,"e":"One start block and one end block per rule."},
-   {"s":"It's important to check the threshold values (e.g., 200 and 201 words) when testing.","a":true,"e":"It's at the edge that we see errors of approximation and comparison."},
-   {"s":"You write k ← k + 1 in the rhombus.","a":false,"e":"A rhombus is for the condition (question)."}]
+  [{"s":"The mathematical model is built before the algorithm is developed.","a":true,"e":"Model — nimani hisoblash kerakligi; algoritm — qanday hisoblash."},
+   {"s":"A computer can execute pseudocode directly.","a":false,"e":"Pseudocode is for people. For a computer it must be translated into a programming language."},
+   {"s":"It is recommended to have several “End” blocks in a flowchart.","a":false,"e":"As a rule, there is one start block and one end block."},
+   {"s":"In testing it is important to check boundary values (for example, 200 and 201 words).","a":true,"e":"Rounding and comparison errors show up exactly at the boundary."},
+   {"s":"“k ← k + 1” is written inside a diamond.","a":false,"e":"A diamond is for a condition (question). Calculations go in a rectangle."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 2"><script type="application/json">
-  [{"q":"What's the first step in solving a computer problem?","o":["Problem statement","Dasturlash","Testlash","Blok-sxema chizish"],"a":0,"e":"First, we determine what is given and what needs to be found."},
-   {"q":"What is the output of Find the number of sentences in a text?","o":["Butun son","Matn","So‘zlar ro‘yxati","Ha/Yo‘q"],"a":0,"e":"The number of sentences is an integer."},
-   {"q":"O‘qish vaqti modeli T = ⌈N/200⌉ da N = 401 bo‘lsa, T = ?","o":["3","2","2,005","4"],"a":0,"e":"401/200 = 2,005; yuqoriga yaxlitlash → 3."},
-   {"q":"In a block diagram, how is the output represented?","o":["Parallelogramm","Romb","Oval","Doira"],"a":0,"e":"The input and output block is parallelogram."},
-   {"q":"What's written in the Romb?","o":["The question (condition), for example letter unity?","Hisoblash formulasi","Algoritm nomi","Chiqariladigan qiymat"],"a":0,"e":"Romb is the choice location."},
-   {"q":"How does the TOKI condition in pseudo code BEYOND this be written in Python?","o":["<code>while shart:</code>","<code>for shart:</code>","<code>if shart:</code>","<code>do shart</code>"],"a":0,"e":"Conditional loop while."},
-   {"q":"What is the advantage of pseudo-code over block diagrams?","o":["Write large algorithms compactly and easily translate them into applications","The computer executes it directly","Rangli bo‘ladi","Multiple standard shapes"],"a":0,"e":"Pseudocode is textual and compact."},
-   {"q":"What's the purpose of testing and tuning?","o":["Finding and fixing errors in the application","Blok-sxema chizish","Building a mathematical model","Write a user manual"],"a":0,"e":"Testing finds the error, debugging fixes it."},
-   {"q":"What does a cycle look like in the block diagram?","o":["Arrow that returns to the condition block","Two parallel arrows","Bog‘lovchi doira","Ikki oval"],"a":0,"e":"The return arrow repeats the action."},
-   {"q":"How many pairs does the palindromic algorithm compare for whale?","o":["2","5","3","1"],"a":0,"e":"k–k, i–i; o‘rtadagi «y» bilan solishtirish shart emas (chap = o‘ng)."}]
+  [{"q":"What is the first stage of solving a problem on a computer?","o":["Problem statement","Dasturlash","Testlash","Drawing a flowchart"],"a":0,"e":"First you determine what is given and what must be found."},
+   {"q":"In the problem “Find the number of sentences in a text”, what is the output data?","o":["Integer","Matn","A list of words","Yes/No"],"a":0,"e":"The number of sentences — an integer."},
+   {"q":"In the reading time model T = ⌈N/200⌉, if N = 401, then T = ?","o":["3","2","2,005","4"],"a":0,"e":"401/200 = 2,005; yuqoriga yaxlitlash → 3."},
+   {"q":"Which shape represents outputting the result in a flowchart?","o":["Parallelogramm","Romb","Oval","A circle"],"a":0,"e":"The input and output block is a parallelogram."},
+   {"q":"What is written inside a diamond (decision block)?","o":["A question (condition), for example “is the letter a vowel?”","Calculation formula","Algoritm nomi","Chiqariladigan qiymat"],"a":0,"e":"A diamond is the place of choice."},
+   {"q":"How is “WHILE condition DO” from pseudocode written in Python?","o":["<code>while condition:</code>","<code>for condition:</code>","<code>if condition:</code>","<code>do condition</code>"],"a":0,"e":"A conditional loop is while."},
+   {"q":"What is the advantage of pseudocode over a flowchart?","o":["Large algorithms can be written compactly and easily turned into a program","A computer executes it directly","It is in colour","It has many standard shapes"],"a":0,"e":"Pseudocode is textual and compact."},
+   {"q":"What is the goal of the testing and debugging stage?","o":["To find and fix errors in the program","Drawing a flowchart","Building a mathematical model","To write a user manual"],"a":0,"e":"Testing finds an error, debugging fixes it."},
+   {"q":"What does a loop look like in a flowchart?","o":["An arrow returning to the decision block","Two parallel arrows","A connector circle","Two ovals"],"a":0,"e":"A returning arrow makes the actions repeat."},
+   {"q":"How many pairs does the palindrome algorithm compare for the word “kiyik”?","o":["2","5","3","1"],"a":0,"e":"k–k and i–i; the middle “y” need not be compared (left = right)."}]
   </script></div>
 </section>
 
@@ -1093,7 +1093,7 @@ print(T, "daqiqa")
     <li>Write a Python program and draw up a table of at least 4 tests (at least one of them a boundary case).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Reading time (130 words per minute, rounded up).","SMS cost: the number of messages per text length (each 160 characters 1 SMS) and the total price.","Average length of words in a sentence (one room accurate).","Total number of punctuation marks in the text and their percentage (%)","The ratio of unli to stress in a word.","Telegram post: Determine how many messages to divide into if it exceeds 4096 characters.","Time to type a text (at the rate of 40 words per minute).","Book pages: word count given, 250 words per page how many pages.","Percentage of words in a sentence that begin with an uppercase letter","The difference between the lengths of two words and which one is longer.","Finding the number of occurrences of va in a text.","Create a login from your first and last name: last name (in lower case) + the first letter of your first name + the last 2 digits of your birth year."]
+  ["Time needed to read a text aloud (130 words per minute, rounded up).","SMS cost: the number of messages by text length (1 SMS per 160 characters) and the total price.","The average word length in a sentence (to one decimal place).","The total number of punctuation marks in a text and their share of the text (%).","The ratio of vowels to consonants in a word.","A Telegram post: determine how many messages it is split into if it exceeds 4096 characters.","Time needed to type a text (at 40 words per minute).","Book pages: the word count is given, 250 words per page — how many pages.","The share of words starting with a capital letter in a sentence (%).","Find the difference between the lengths of two words and which one is longer.","Find how many times the conjunction “va” occurs in a text.","Make a login from a first name and a surname: surname (lower case) + first letter of the first name + last 2 digits of the birth year."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1437,7 +1437,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

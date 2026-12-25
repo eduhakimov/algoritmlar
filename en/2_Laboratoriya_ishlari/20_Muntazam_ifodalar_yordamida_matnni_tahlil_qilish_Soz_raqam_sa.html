@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Regular expression (regex)","d":"Satrlar to‘plamini tavsiflovchi andoza. <code>\\d{4}</code> — «ketma-ket 4 ta raqam»."},
-   {"t":"Belgi sinfi","d":"Kvadrat qavsdagi to‘plam: <code>[aeiou]</code>, <code>[0-9]</code>, inkor: <code>[^0-9]</code>. Qisqa shakllar: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
-   {"t":"Kvantifikator","d":"Takrorlanish soni: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 yoki 1), <code>{n}</code>, <code>{n,m}</code>."},
-   {"t":"Guruh (group)","d":"Qavs ichidagi qism: <code>(\\d{2})\\.(\\d{2})</code>. Topilgan bo‘lakni alohida olish (<code>m.group(1)</code>) va <code>\\1</code> bilan qayta ishlatish mumkin."},
-   {"t":"Langar (anchor)","d":"Pozitsiyani bildiradi, belgini emas: <code>^</code> — boshi, <code>$</code> — oxiri, <code>\\b</code> — so‘z chegarasi."},
-   {"t":"Ochko‘z / dangasa","d":"<code>.+</code> imkon qadar ko‘p belgini oladi (greedy), <code>.+?</code> — imkon qadar kam (lazy)."},
-   {"t":"Automatic with limits (FA)","d":"A machine of states and transitions. Every regular expression has an automaton with its equivalent boundary (Kline's theorem)."},
-   {"t":"Parser","d":"A program that separates structured data (fields) from free text: SMS → date, sum, balance."}
+   {"t":"Regular expression (regex)","d":"A pattern describing a set of strings. <code>\\d{4}</code> is “4 digits in a row”."},
+   {"t":"Belgi sinfi","d":"A set in square brackets: <code>[aeiou]</code>, <code>[0-9]</code>, negation: <code>[^0-9]</code>. Shorthands: <code>\\d</code>, <code>\\s</code>, <code>\\w</code>."},
+   {"t":"Kvantifikator","d":"Number of repetitions: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 or 1), <code>{n}</code>, <code>{n,m}</code>."},
+   {"t":"Guruh (group)","d":"A part in parentheses: <code>(\\d{2})\\.(\\d{2})</code>. The found piece can be taken separately (<code>m.group(1)</code>) and reused with <code>\\1</code>."},
+   {"t":"Langar (anchor)","d":"Denotes a position, not a character: <code>^</code> — start, <code>$</code> — end, <code>\\b</code> — word boundary."},
+   {"t":"Greedy / lazy","d":"<code>.+</code> takes as many characters as possible (greedy), <code>.+?</code> as few as possible (lazy)."},
+   {"t":"Finite automaton (FA)","d":"A machine of states and transitions. For every regular expression there is an equivalent finite automaton (Kleene's theorem)."},
+   {"t":"Parser","d":"A program extracting structured data (fields) from free text: SMS → date, amount, balance."}
   ]
   </script></div>
 </section>
@@ -715,11 +715,11 @@ code{color:var(--accent)}
   </div>
   <div class="callout warn"><b>Always write r"…" (a raw string)!</b> In an ordinary string <code>"\b"</code> is the “backspace” character, whereas <code>r"\b"</code> is a word boundary. In a raw string Python does not “eat” the backslash, so it reaches the regex directly.</div>
   <div class="w-tf" data-title="Warm-up: 5 ideas"><script type="application/json">
-  [{"s":"<code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> natijasi <code>['5', '12']</code>.","a":true,"e":"findall satrlar ro‘yxatini qaytaradi — sonlar emas! Kerak bo‘lsa, <code>int()</code> ga o‘giring."},
-   {"s":"<code>.</code> belgisi andozada nuqtaning o‘zini bildiradi.","a":false,"e":"<code>.</code> — istalgan belgi. Nuqtaning o‘zi — <code>\\.</code>."},
-   {"s":"<code>re.search</code> moslik topmasa <code>None</code> qaytaradi.","a":true,"e":"Shuning uchun <code>m = re.search(...)</code> dan keyin <code>if m:</code> tekshiruvi shart."},
-   {"s":"<code>\\d{2,4}</code> andozasi «12345» satrida avval «12» ni topadi.","a":false,"e":"The quantifiers are greedy: they get as many 1234 as possible first."},
-   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch butun satr andozaga mos bo‘lishini talab qiladi; «-yil» ortiqcha."}]
+  [{"s":"The result of <code>re.findall(r\"\\d+\", \"5 ta olma, 12 ta nok\")</code> is <code>['5', '12']</code>.","a":true,"e":"findall returns a list of strings, not numbers! Convert with <code>int()</code> if needed."},
+   {"s":"In a pattern the <code>.</code> character means the dot itself.","a":false,"e":"<code>.</code> is any character. The dot itself is <code>\\.</code>."},
+   {"s":"<code>re.search</code> returns <code>None</code> if there is no match.","a":true,"e":"So after <code>m = re.search(...)</code> an <code>if m:</code> check is mandatory."},
+   {"s":"The pattern <code>\\d{2,4}</code> first finds “12” in the string “12345”.","a":false,"e":"Quantifiers are greedy: as many as possible first — it takes “1234”."},
+   {"s":"<code>re.fullmatch(r\"\\d{4}\", \"2025-yil\")</code> natijasi None.","a":true,"e":"fullmatch requires the whole string to match the pattern; “-yil” is extra."}]
   </script></div>
 </section>
 
@@ -776,14 +776,14 @@ code{color:var(--accent)}
     function run(){
       var src=pI.value.replace(/\(\?P</g,'(?<'), t=tI.value, re;
       try{ re=new RegExp(src,'gu'+(iI.checked?'i':'')); pI.classList.remove('err'); }
-      catch(e){ pI.classList.add('err'); view.textContent=t; st.innerHTML='<span style="color:#FB7185">✘ ANDOZADA XATO</span>'; tb.innerHTML='<tr><td colspan="4">'+esc(e.message)+'</td></tr>'; return; }
+      catch(e){ pI.classList.add('err'); view.textContent=t; st.innerHTML='<span style="color:#FB7185">✘ PATTERN ERROR</span>'; tb.innerHTML='<tr><td colspan="4">'+esc(e.message)+'</td></tr>'; return; }
       if(!src){ view.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
       var h='', last=0, n=0, rows='';
       for(var m of t.matchAll(re)){ if(m[0]==='') continue; h+=esc(t.slice(last,m.index))+'<mark class="m'+(n%2)+'">'+esc(m[0])+'</mark>'; last=m.index+m[0].length;
         if(n<60) rows+='<tr><td>'+n+'</td><td>'+esc(m[0])+'</td><td>'+m.index+'</td><td>'+(m.length>1?esc(JSON.stringify(Array.prototype.slice.call(m,1).map(function(x){return x===undefined?null:x;}))):'—')+'</td></tr>';
         n++; }
       h+=esc(t.slice(last)); view.innerHTML=h;
-      st.innerHTML=n?'<span style="color:#34D399">★ MOSLIKLAR: '+n+'</span>':'<span style="color:#FB7185">MOSLIK YO‘Q</span>';
+      st.innerHTML=n?'<span style="color:#34D399">★ MATCHES: '+n+'</span>':'<span style="color:#FB7185">NO MATCH</span>';
       tb.innerHTML=rows;
     }
     w.querySelectorAll('.a20-b').forEach(function(b){ b.addEventListener('click',function(){ pI.value=b.dataset.p; run(); }); });
@@ -895,7 +895,7 @@ for m in SANA.finditer(input()):
     var w=document.getElementById('a20-fa'); if(!w) return;
     var inp=w.querySelector('input'), tape=w.querySelector('.a20-tape'), log=w.querySelector('.a20-log'), ver=w.querySelector('.a20-v');
     var S=[], i=0, q='q0', timer=null, edge='a20-es';
-    var IZOH={q0:'boshlang‘ich',q1:'ishora o‘qildi',q2:'whole part (ACCEPT)',q3:'ajratgich o‘qildi',q4:'fraction (ACCEPT) is'};
+    var IZOH={q0:'start',q1:'sign read',q2:'integer part (ACCEPT)',q3:'separator read',q4:'fraction part (ACCEPT)'};
     function d(q,c){ var dig=/[0-9]/.test(c);
       if(q==='q0'){ if(c==='-'||c==='+') return ['q1','a20-e01']; if(dig) return ['q2','a20-e02']; }
       if(q==='q1'&&dig) return ['q2','a20-e12'];
@@ -907,18 +907,18 @@ for m in SANA.finditer(input()):
       w.querySelectorAll('.ed').forEach(function(e){ e.classList.toggle('on',e.id===edge); });
       tape.innerHTML=S.map(function(c,k){ return '<span class="'+(k<i?'done':(k===i?'cur':''))+'">'+c.replace(/</g,'&lt;')+'</span>'; }).join('');
     }
-    function reset(){ stop(); S=Array.from(inp.value); i=0; q='q0'; edge='a20-es'; ver.textContent=''; draw(); log.textContent='q0 initial state. q2 and q4 accepting (double-lined) states. Click on Signature'; }
-    function fin(ok,msg){ stop(); ver.innerHTML=ok?'<span style="color:#34D399">✔ QABUL QILINDI</span>':'<span style="color:#FB7185">✘ RAD ETILDI</span>'; log.textContent=msg; }
+    function reset(){ stop(); S=Array.from(inp.value); i=0; q='q0'; edge='a20-es'; ver.textContent=''; draw(); log.textContent='q0 — the start state. q2 and q4 — accepting (double-line) states. Press “Character”.'; }
+    function fin(ok,msg){ stop(); ver.innerHTML=ok?'<span style="color:#34D399">✔ ACCEPTED</span>':'<span style="color:#FB7185">✘ REJECTED</span>'; log.textContent=msg; }
     function step(){
       if(q===null) return;
-      if(i>=S.length){ var ok=(q==='q2'||q==='q4'); edge=''; draw(); fin(ok,'End of line. Final state: '+q+' ('+IZOH[q]+'). '+(ok?'This accepts the default state → row MOS.':'This is not the acceptable state → The row does NOT conform to the default.')); q=null; return; }
+      if(i>=S.length){ var ok=(q==='q2'||q==='q4'); edge=''; draw(); fin(ok,'The string ended. Final state: '+q+' ('+IZOH[q]+'). '+(ok?'This is an accepting state → the string MATCHES the pattern.':'This is not an accepting state → the string does NOT match the pattern.')); q=null; return; }
       var c=S[i], r=d(q,c);
-      if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'» belgisi uchun '+old+' no transition → automated accident. row matches NOT'); q=null; return; }
+      if(!r){ var old=q; i++; edge=''; draw(); fin(false,'«'+c+'” — no transition for this character from state '+old+' → the automaton fell into a “dead” state. The string does NOT match.'); q=null; return; }
       log.textContent=q+' —«'+c+'»→ '+r[0]+'   ('+IZOH[r[0]]+')'; q=r[0]; edge=r[1]; i++; draw();
     }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a20-a').textContent='⏩ Avto'; }
     w.querySelector('.a20-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,650); });
+    w.querySelector('.a20-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(q===null) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,650); });
     w.querySelector('.a20-r').addEventListener('click',reset);
     w.querySelectorAll('.a20-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.dataset.v; reset(); }); });
     inp.addEventListener('input',reset); reset();
@@ -952,11 +952,11 @@ print("re.fullmatch:", "MOS" if re.fullmatch(r"[-+]?\d+(?:[.,]\d+)?", s) else "M
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Ochko‘z kvantifikator","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"How many elements does that make?","o":["1 whole row","4 ta teg","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> ochko‘z: birinchi &lt; dan boshlab imkon qadar uzoqqa — oxirgi &gt; gacha boradi.","more":"Other Options <code>&lt;.+?&gt;</code> It finds 4 tags separately."},
-   {"t":"findall and groups","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"If there are groups in the array, findall returns a group cortex instead of an entire match.","more":"Butun moslik kerak bo‘lsa — <code>(?:…)</code> yoki <code>finditer</code> va <code>m.group(0)</code>."},
-   {"t":"\\w va o‘zbek harfi","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘ (U+2018) so‘z belgisi emas — \\w unga mos kelmaydi.","more":"Agar matnda ʻ (U+02BB) ishlatilsa, Python’dagi \\w uni harf deb oladi: «Bogʻbon» bitta so‘z bo‘ladi."},
-   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[] — hech narsa","['on']","['on', 'on']","Error"],"a":0},"result":"<code>[]</code>","why":"Oddiy satrda <code>\"\\b\"</code> — backspace belgisi (kodi 8). Regex «backspace + on + backspace» ni qidiradi.","more":"<code>r\"\\bon\\b\"</code> yozilsa, <code>['on']</code> chiqadi."},
-   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","Error"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"Divide after the last dot, and leaves a blank at the end.","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
+  [{"t":"Greedy quantifier","task":"<pre class=\"code\">import re\nprint(re.findall(r\"&lt;.+&gt;\", \"&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;\"))</pre>","predict":{"q":"How many elements are printed?","o":["1 — the whole string","4 tags","2 ta","0 ta"],"a":0},"result":"<code>['&lt;b&gt;muhim&lt;/b&gt; va &lt;i&gt;e’lon&lt;/i&gt;']</code>","why":"<code>.+</code> is greedy: from the first &lt; it goes as far as it can — to the last &gt;.","more":"The lazy variant <code>&lt;.+?&gt;</code> finds the 4 tags separately."},
+   {"t":"findall and groups","task":"<pre class=\"code\">print(re.findall(r\"(\\d{2})\\.(\\d{2})\", \"12.05 va 01.09\"))</pre>","predict":{"q":"Natija?","o":["[('12', '05'), ('01', '09')]","['12.05', '01.09']","['12', '05', '01', '09']","[]"],"a":0},"result":"<code>[('12', '05'), ('01', '09')]</code>","why":"If a pattern has groups, findall returns tuples of the groups, not the whole match.","more":"If you need the whole match, use <code>(?:…)</code> or <code>finditer</code> with <code>m.group(0)</code>."},
+   {"t":"\\w and the Uzbek letter","task":"<pre class=\"code\">print(re.findall(r\"\\w+\", \"Bog‘bon\"))</pre>","predict":{"q":"Natija?","o":["['Bog', 'bon']","['Bog‘bon']","['B', 'o', 'g']","[]"],"a":0},"result":"<code>['Bog', 'bon']</code>","why":"‘ (U+2018) is not a word character — \\w does not match it.","more":"If the text uses ʻ (U+02BB), Python's \\w treats it as a letter: “Bogʻbon” is one word."},
+   {"t":"Raw string","task":"<pre class=\"code\">print(re.findall(\"\\bon\\b\", \"on yoki o‘n\"))</pre>","predict":{"q":"Natija?","o":["[] — nothing","['on']","['on', 'on']","Error"],"a":0},"result":"<code>[]</code>","why":"In a normal string <code>\"\\b\"</code> is the backspace character (code 8). The regex looks for “backspace + on + backspace”.","more":"If written as <code>r\"\\bon\\b\"</code>, the result is <code>['on']</code>."},
+   {"t":"re.split","task":"<pre class=\"code\">print(re.split(r\"[.!?]\\s*\", \"Salom! Qalaysiz? Yaxshi.\"))</pre>","predict":{"q":"Natija?","o":["['Salom', 'Qalaysiz', 'Yaxshi', '']","['Salom', 'Qalaysiz', 'Yaxshi']","['Salom!', 'Qalaysiz?', 'Yaxshi.']","Error"],"a":0},"result":"<code>['Salom', 'Qalaysiz', 'Yaxshi', '']</code>","why":"A split also happens after the last dot — an empty string remains at the end.","more":"Tozalash: <code>[g for g in … if g]</code>. Tinish belgisini saqlash uchun: <code>re.split(r\"(?&lt;=[.!?])\\s+\", s)</code>."}]
   </script></div>
 </section>
 
@@ -1227,11 +1227,11 @@ else:
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Qaysi andoza «25.09.2025» ga mos, lekin «25-09-2025» ga mos emas?","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"Ekranlangan nuqta faqat nuqtaga mos; ekranlanmagan . esa defisga ham mos keladi."},
-   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"Findall returns a list of values for that group, if there is only one."},
-   {"q":"Which function correctly checks that the user's email address is 6 digits long?","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"returns True (1234567 or 170100a) even if the search and match matches part of the string ."},
-   {"q":"What is the device that recognizes any regular expression?","o":["Chekli avtomat","Stek","Ikkilik daraxt","Xesh-jadval"],"a":0,"e":"Kline's theorem: The class of regular languages is exactly the same as that of those recognized by finite machines."},
-   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 va \\2 — birinchi va ikkinchi guruhga havola; ular o‘rin almashadi."}]
+  [{"q":"Which pattern matches “25.09.2025” but not “25-09-2025”?","o":["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","<code>\\d{2}.\\d{2}.\\d{4}</code>","<code>\\d+\\D\\d+\\D\\d+</code>","<code>[\\d.]+</code>"],"a":0,"e":"An escaped dot matches only a dot; an unescaped . also matches a hyphen."},
+   {"q":"<code>re.findall(r\"a(b)\", \"ab ab\")</code> natijasi?","o":["<code>['b', 'b']</code>","<code>['ab', 'ab']</code>","<code>[('a','b'), ('a','b')]</code>","<code>['a', 'a']</code>"],"a":0,"e":"With a single group, findall returns a list of that group's values."},
+   {"q":"Which function correctly checks that a user-entered postal code is exactly 6 digits?","o":["<code>re.fullmatch(r\"\\d{6}\", s)</code>","<code>re.search(r\"\\d{6}\", s)</code>","<code>re.findall(r\"\\d\", s)</code>","<code>re.match(r\"\\d{6}\", s)</code>"],"a":0,"e":"search and match return True even when only part of the string matches (“1234567” or “170100a”)."},
+   {"q":"Which device recognises any regular expression?","o":["Chekli avtomat","Stack","Binary tree","Xesh-jadval"],"a":0,"e":"Kleene's theorem: the class of regular languages is exactly the class recognised by finite automata."},
+   {"q":"<code>re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"Ali Valiyev\")</code> natijasi?","o":["Valiyev Ali","Ali Valiyev","\\2 \\1","Valiyev"],"a":0,"e":"\\1 and \\2 refer to the first and second groups; they swap places."}]
   </script></div>
 </section>
 
@@ -1253,18 +1253,18 @@ else:
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Specific features of algorithms for processing Uzbek-language texts”</b> (6 hours). Write a program based on regular expressions for your variant, compose a test table of at least 10 “must be found” and 5 “trap” examples, and analyze the difficulties specific to Uzbek writing.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["The standards for separating Uzbek words in Latin and Cyrillic script, and the transliterator of Cyrillic → Latin (sh → sh, у → oʻ, ғ → gʻ...).",
-   "All forms of textual dates include: 5 September, 5 September 2025, 5 September 2025, the 5th day of September → Unified format.",
-   "Dividing numbers by the word: fifteen, two hundred thirty → 15, 230 (regex + dictionary).",
-   "Distinguishing the Uzbek name: surname (-ov, -ova, -yev, -yeva), first name, father's name (son, daughter).",
-   "Distribution of addresses: region, district, street, house number (Andijan city, Navoiy Street, 12th house).",
-   "Pul summalari: «15 ming so‘m», «1,5 mln so‘m», «2 500 000 so‘m», «$120» → so‘mdagi yagona son.",
-   "Telegram post analysis: statistics for each type, separating the hashtags, mentions, links, emojis and calls.",
-   "Documentary requirements: identification and verification of the order number (No 125-Q), date, passport series (AB 1234567) and IDR (14 digits).",
-   "Separating vowels from adjectives: -lar, finding the suffixes of to , to, in , and out of with regex.",
-   "Finding spelling mistakes: o' instead of o (Uzbek), dropping the lid (Talim), defaults for conjugation errors.",
-   "A universal parser for 5 different formats of bank and operator SMS, and output results in CSV format.",
-   "Ob-havo matnidan harorat (+12°C, -3 daraja), vaqt oralig‘i (12:00–15:00) va hodisalar (yomg‘ir, qor) ni ajratish."]
+  ["Patterns separating Uzbek words in Latin and Cyrillic, and a Cyrillic → Latin transliterator (ш → sh, ў → o‘, ғ → g‘…).",
+   "All textual date forms: “5-sentabr”, “2025-yil 5-sentabr”, “5 sentabr 2025”, “sentabrning 5-kuni” → one format.",
+   "Extracting numbers written in words: “o‘n besh”, “ikki yuz o‘ttiz” → 15, 230 (regex + dictionary).",
+   "Parsing Uzbek full names: surname (-ov, -ova, -yev, -yeva), first name, patronymic (o‘g‘li, qizi).",
+   "Parsing addresses: region, district, street, house number (“Andijon sh., Navoiy ko‘chasi, 12-uy”).",
+   "Money amounts: “15 ming so‘m”, “1,5 mln so‘m”, “2 500 000 so‘m”, “$120” → a single number in soums.",
+   "Telegram post analysis: extract hashtags, mentions, links, emoji and phones, with statistics per type.",
+   "Document details: extract and check the order number (“№ 125-Q”), date, passport series (“AB 1234567”) and PINFL (14 digits).",
+   "Separating the stem from suffixed words: find the suffixes “-lar”, “-ning”, “-ga”, “-da”, “-dan” with regex.",
+   "Finding spelling errors: patterns for “o” instead of “o'” (ozbek), a missing apostrophe (talim), double-consonant errors.",
+   "A universal parser for 5 formats of bank and operator SMS, outputting the results as CSV.",
+   "From weather text extract temperature (+12°C, -3 daraja), time ranges (12:00–15:00) and events (yomg‘ir, qor)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1607,7 +1607,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

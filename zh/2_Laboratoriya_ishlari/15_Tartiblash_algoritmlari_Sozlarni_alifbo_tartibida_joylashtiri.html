@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "alg", "title": "排序算法。按字母顺序排列词语", "lead": "如果让 Python 对单词 «choy, daftar, o‘rik, shaftoli, zebra» 排序，它会把 «choy» 排在第一个。而在乌兹别克语词典中，«choy» 应当排在最后：我们的字母表以 <b>… X, Y, Z, O‘, G‘, Sh, Ch</b> 结尾。本实验中你将编写单词排序算法，然后创建一个<b>符合乌兹别克语字母表的排序键</b>：处理字母组合（sh、ch）、字母 o‘ 和 g‘、各种撇号以及分隔符号（tutuq belgisi）。", "duration": "2 个学时（80 分钟）", "goals": ["为单词列表编写冒泡、选择和插入排序算法", "在算法中应用排序键（长度、倒序拼写、元组）", "解释为什么 Python 的默认字符串顺序与乌兹别克语字母表不一致", "编写按乌兹别克语字母（含 sh、ch、o‘、g‘）切分单词的函数", "对撇号的各种写法进行规范化，并构造按乌兹别克语字母表排序的键", "按字母顺序并带字母标题输出词典单词"], "plan": ["排序算法", "按字母顺序排列单词"], "file": "15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A15", "kind": "laboratoriya", "num": 15, "prog": "alg", "title": "排序算法。按字母顺序排列词语", "lead": "如果让 Python 对单词 «choy, daftar, o‘rik, shaftoli, zebra» 排序，它会把 «choy» 排在第一个。而在乌兹别克语词典中，«choy» 应当排在最后：我们的字母表以 <b>… X, Y, Z, O‘, G‘, Sh, Ch</b> 结尾。本实验中你将编写单词排序算法，然后创建一个<b>符合乌兹别克语字母表的排序键</b>：处理字母组合（sh、ch）、字母 o‘ 和 g‘、各种撇号以及分隔符号（tutuq belgisi）。", "duration": "2课时（80分钟）", "goals": ["为单词列表编写冒泡、选择和插入排序算法", "在算法中应用排序键（长度、倒序拼写、元组）", "解释为什么 Python 的默认字符串顺序与乌兹别克语字母表不一致", "编写按乌兹别克语字母（含 sh、ch、o‘、g‘）切分单词的函数", "对撇号的各种写法进行规范化，并构造按乌兹别克语字母表排序的键", "按字母顺序并带字母标题输出词典单词"], "plan": ["排序算法", "按字母顺序排列单词"], "file": "15_Tartiblash_algoritmlari_Sozlarni_alifbo_tartibida_joylashtiri.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Leksikografik tartib","d":"So‘zlarni birinchi farq qiluvchi harf bo‘yicha taqqoslash; biri ikkinchisining boshi bo‘lsa, qisqasi oldin («kit» &lt; «kitob»)."},
-   {"t":"编码顺序 （Unicode）","d":"Python satrlarni harflarning Unicode kodlari bo‘yicha taqqoslaydi: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
-   {"t":"设置密钥","d":"Har bir elementdan taqqoslanadigan qiymat yasovchi funksiya: <code>sorted(sozlar, key=kalit)</code>."},
-   {"t":"字符组合 （图）","d":"一个字母用两个符号： <b>在</b>, <b>在</b>, <b>没有</b>. 在词典中，sh和ch被视为单独的字母."},
-   {"t":"O 和 G","d":"乌兹别克语字母表的第25和26个字. 在文字中，字母+符号 （o， g）. 在字母表中，Z之后."},
-   {"t":"Tutuq belgisi (’)","d":"不是字母，而是区分符： <i>意思</i>, <i>诗歌</i>, <i>这样 ，</i>. 接下来的s和h不是sh！"},
-   {"t":"Normallashtirish","d":"Turli yozilishlarni (o', oʻ, o`, o’) bitta ko‘rinishga (o‘) keltirish — taqqoslashdan oldingi majburiy qadam."},
-   {"t":"Barqaror tartiblash","d":"具有相同质量的元素的原始顺序被保留，这对于多级排序来说是必要的."}
+   {"t":"字典序","d":"按第一个不同的字母比较单词；若一个是另一个的开头，短的在前（“kit” &lt; “kitob”）。"},
+   {"t":"编码顺序（Unicode）","d":"Python 按字母的 Unicode 编码比较字符串：<code>ord(\"a\") = 97</code>，<code>ord(\"‘\") = 8216</code>。"},
+   {"t":"排序键（key）","d":"从每个元素生成比较值的函数：<code>sorted(sozlar, key=kalit)</code>。"},
+   {"t":"字母组合（二合字母）","d":"用两个字符书写的一个字母：<b>sh</b>、<b>ch</b>、<b>ng</b>。词典顺序中 sh、ch 视为独立字母。"},
+   {"t":"O 和 G","d":"乌兹别克语字母表的第 25、26 个字母。书写为字母 + 符号（o‘、g‘）。排在 Z 之后。"},
+   {"t":"隔音符号（’）","d":"它不是字母，而是分隔符号：<i>ma’no</i>、<i>she’r</i>、<i>is’hoq</i>。被它隔开的 s 和 h 不是“sh”！"},
+   {"t":"Normallashtirish","d":"把不同写法（o'、oʻ、o`、o’）统一为一种形式（o‘）——比较前的必要步骤。"},
+   {"t":"稳定排序","d":"键相等的元素保持原有顺序。多级排序必需。"}
   ]
   </script></div>
 </section>
@@ -705,10 +705,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <p>算法中唯一“依赖语言”的地方是<b>比较</b>：<code>a[j] &gt; a[j+1]</code>。如果把它换成 <code>kalit(a[j]) &gt; kalit(a[j+1])</code>，算法本身不变，就能按任意顺序工作。在 Python 中，键函数的结果可以是列表或元组，它们同样按字典序比较：<code>[26, 0] &gt; [18, 5]</code>。</p>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> Python’da True.","a":true,"e":"c (99) &lt; d （100）. 在乌兹别克的字母表中，Ch是最后一个字母."},
-   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> Python’da True.","a":true,"e":"Katta harflar kodi (65–90) kichik harflardan (97–122) kichik. Shuning uchun avval <code>lower()</code>."},
-   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> Python’da True.","a":true,"e":"列表也可以进行词汇对比：如果一个是另一个的头，那个就小了."},
-   {"s":"伊萨克的s和h是单个sh.","a":false,"e":"这两个字母分别为s和h."}]
+  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> 在 Python 中为 True。","a":true,"e":"“c”（99）&lt;“d”（100）。而在乌兹别克语字母表中 Ch 是最后几个字母之一。"},
+   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> 在 Python 中为 True。","a":true,"e":"大写字母编码（65–90）小于小写字母（97–122）。所以应先 <code>lower()</code>。"},
+   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> 在 Python 中为 True。","a":true,"e":"列表也按字典序比较：若一个是另一个的开头，短的更小。"},
+   {"s":"单词“is’hoq”中的 s 和 h 是一个字母 Sh。","a":false,"e":"撇号将它们隔开：这是两个独立的字母（s、h）。"}]
   </script></div>
 </section>
 
@@ -746,9 +746,9 @@ print(orniga_qoy(sozlar, key=lambda s: s[::-1]))   # qofiya lug‘ati
 
   <h3>测试</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"大写的字","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","错误"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"这次是正确的，但巧合的是： A （65） 是最小的小字母.","more":"Ishonchli usul: <code>key=str.lower</code>."},
-   {"t":"长度稳定性","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"长度为3的字是以什么顺序出现的？","o":["语言，母语和话语 （原序）","语，母语，语言 （字母）","tasodifiy","一个母语"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() barqaror: kaliti teng (3) so‘zlar asl tartibida qoladi. «so‘z» — 4 belgi (‘ ham belgi!).","more":"Uzunlik, so‘ng alifbo kerak bo‘lsa: <code>key=lambda s: (len(s), s)</code>."},
-   {"t":"符号和字母的数量","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"Nima chiqadi?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"字母数量为： o， ʻ， q， i， t， u， v， c， h， i. 而在乌兹别克的字母表中，字母是8个： u-q-i-t-u-v-ch.","more":"Shuning uchun so‘zni avval alifbo harflariga ajratish funksiyasi kerak — 15.2 da yozamiz."}]
+  [{"t":"大写开头的单词","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","错误"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"这次结果正确，但纯属偶然：“A”（65）小于所有小写字母。换成“Zafar”也会排在第一。","more":"Ishonchli usul: <code>key=str.lower</code>."},
+   {"t":"按长度排序的稳定性","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"长度为 3 的单词按什么顺序输出？","o":["til、ona、gap（原顺序）","gap、ona、til（字母顺序）","tasodifiy","ona, gap, til"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() 是稳定的：键相同（3）的单词保持原顺序。“so‘z”有 4 个字符（‘ 也是字符！）。","more":"若需先按长度、再按字母排序：<code>key=lambda s: (len(s), s)</code>。"},
+   {"t":"字符数与字母数","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"输出什么？","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python 数的是字符：o、‘、q、i、t、u、v、c、h、i。而按乌兹别克语字母表只有 8 个字母：o‘-q-i-t-u-v-ch-i。","more":"因此需要先把单词切分为字母表字母的函数——我们在 15.2 中编写。"}]
   </script></div>
 
   <h3>自主任务（1–3）</h3>
@@ -867,7 +867,7 @@ print(*a)
       #a15-ab .a15-tok{display:inline-block;padding:1px 6px;margin:1px;border:2px solid #FFEC27;color:#FFEC27}
     </style>
     <p class="a15-h">▶ 字母表游戏厅 · PYTHON vs 乌兹别克语字母表</p>
-    <textarea class="a15-in" aria-label="so‘zlar">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
+    <textarea class="a15-in" aria-label="单词">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
     <div class="row" style="margin-top:8px"><button class="btn sm primary a15-go" type="button">⇅ 比较</button><button class="btn sm a15-anim" type="button">▶ 动画（插入排序）</button></div>
     <div class="a15-g">
       <div class="a15-col"><p class="a15-lab" style="color:#FF77A8">PYTHON sorted()</p><div class="a15-L"></div></div>
@@ -885,17 +885,17 @@ print(*a)
     function harflar(s){ s=normal(s); var res=[],i=0; while(i<s.length){ var d=s.substr(i,2); if(d==='sh'||d==='ch'||d==='o‘'||d==='g‘'){res.push(d);i+=2;} else {res.push(s.charAt(i));i++;} } return res; }
     function kalit(s){ return harflar(s).filter(function(h){return h!=='’';}).map(function(h){var k=ALF.indexOf(h);return k>=0?k:100+h.charCodeAt(0);}); }
     function cmp(a,b){ var x=kalit(a),y=kalit(b); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return x[i]-y[i]; } return x.length-y.length; }
-    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') va «'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return '一个在另一个的头前'; }
+    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+'）和“'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return '一个是另一个的开头——短的在前'; }
     function words(){ return q('.a15-in').value.split(/[\s,;]+/).filter(Boolean).map(function(s){return normal(s);}); }
     function row(s,i,cls){ return '<div class="a15-w'+(cls?' '+cls:'')+'" data-s="'+s+'"><i>'+(i+1)+'</i>'+s+'</div>'; }
     function bind(){ w.querySelectorAll('.a15-w').forEach(function(d){d.addEventListener('click',function(){var s=d.getAttribute('data-s');
-      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  (tutuq belgisi kalitda hisobga olinmaydi)':'');});}); }
+      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  （排序键中忽略隔音符号）':'');});}); }
     function compare(){
       if(timer){clearTimeout(timer);timer=null;}
       var a=words(), py=a.slice().sort(), uz=a.slice().sort(cmp), d=0;
       q('.a15-L').innerHTML=py.map(function(s,i){var f=uz[i]!==s;if(f)d++;return row(s,i,f?'diff':'');}).join('');
       q('.a15-R').innerHTML=uz.map(function(s,i){return row(s,i,py[i]!==s?'diff':'');}).join('');
-      q('.a15-info').textContent=d?('⚠ '+d+' 按下红色字母，然后找出原因.'):'✅ 在这个列表中，两个排名是相同的.';
+      q('.a15-info').textContent=d?('⚠ '+d+' 处顺序不同。点击红色单词，找出原因。'):'✅ 此列表的两种顺序相同——试着加入含 sh、ch、o‘、g‘ 的单词。';
       bind();
     }
     function anim(){
@@ -904,11 +904,11 @@ print(*a)
       q('.a15-L').innerHTML=a.slice().sort().map(function(s,k){return row(s,k,'');}).join('');
       function draw(hl){ R.innerHTML=a.map(function(s,k){var c='';if(k<i)c='ok';if(hl&&hl[k])c=hl[k];return row(s,k,c);}).join(''); }
       (function step(){
-        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 Tayyor: '+n+' 每次比较都只能通过关键进行，而算法本身没有改变！'; bind(); timer=null; return; }
-        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'我们将置于被排序的部分.'; timer=setTimeout(step,700); return; }
+        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 完成： '+n+' 次比较。每次比较都只通过键进行——算法本身没有改变！'; bind(); timer=null; return; }
+        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'”放入已排序部分。'; timer=setTimeout(step,700); return; }
         if(j>=0){ n++; var c=cmp(a[j],cur), h2={}; h2[j]='cmp'; h2[j+1]='cur';
-          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → chapga suramiz.'; j--; draw(h2); timer=setTimeout(step,700); return; }
-          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → joyi topildi.'; draw(h2); }
+          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → 向左移动。'; j--; draw(h2); timer=setTimeout(step,700); return; }
+          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → 已找到位置。'; draw(h2); }
         i++; phase='pick'; timer=setTimeout(step,700);
       })();
     }
@@ -1199,11 +1199,11 @@ for bosh, ro in guruh.items():
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"什么是乌兹别克字母的正确顺序？","o":["胡，斑马，乌里克斯，红杉，茶","茶叶，白菜，番茄，鱼，斑马","，茶叶，胡桃，黄瓜，斑马","果，茶叶，胡桃，乌里克，斑马"],"a":0,"e":"… T, … Z, O‘, G‘, Sh, Ch."},
-   {"q":"在乌兹别克语字母表中\"，老师\"有多少个字母？","o":["8","10","9","7"],"a":0,"e":"字母 o-q-i-t-u-v-ch：o 和 ch 是一个字母."},
-   {"q":"为了使排序算法适应汉字，我们需要改变什么？","o":["通过键进行比较","完全重写算法","Faqat reverse=True qo‘shish","将字母变成大写"],"a":0,"e":"算法没有改变，只是一个关键告诉我们什么是最重要的."},
-   {"q":"在\"she'r\"中，我们如何将副词规范化？","o":["’ (tutuq belgisi)","图形表示","olib tashlanadi","o‘zgarmaydi"],"a":0,"e":"字不是一个o或g，而是一个e."},
-   {"q":"为什么我们先检查双？","o":["否则它会分成两个单独的字母：sh，ch，o，g.","需要 Python","Tezlik uchun","没有必要"],"a":0,"e":"如果我们先取一个符号，那么sh → s + h."}]
+  [{"q":"按乌兹别克语字母表，哪种顺序正确？","o":["tarvuz, zebra, o‘rik, shaftoli, choy","choy, o‘rik, shaftoli, tarvuz, zebra","o‘rik, choy, shaftoli, tarvuz, zebra","shaftoli, choy, tarvuz, o‘rik, zebra"],"a":0,"e":"… T, … Z, O‘, G‘, Sh, Ch."},
+   {"q":"按乌兹别克语字母表，单词“o‘qituvchi”有几个字母？","o":["8","10","9","7"],"a":0,"e":"o‘-q-i-t-u-v-ch-i：o‘ 和 ch 各算一个字母。"},
+   {"q":"要让排序算法适应乌兹别克语字母表，只需改变什么？","o":["通过键进行比较","彻底重写算法","只加上 reverse=True","把单词转为大写"],"a":0,"e":"算法不变——只需改变决定先后顺序的键。"},
+   {"q":"单词“she'r”中的撇号如何归一化？","o":["’（隔音符号）","‘（o‘/g‘ 的符号）","删去","保持不变"],"a":0,"e":"撇号前不是 o 或 g 而是 e——所以它是分隔撇号。"},
+   {"q":"切分字母时为什么要先检查双字符字母？","o":["否则 sh、ch、o‘、g‘ 会拆成两个独立字母","Python 要求这样","为了速度","没有必要"],"a":0,"e":"如果先取单个字符，“sh”就会变成 s + h。"}]
   </script></div>
 </section>
 
@@ -1225,18 +1225,18 @@ for bosh, ro in guruh.items():
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“数据排序算法比较：冒泡、选择、插入和快速排序”</b>（6 学时）。用四种算法、以<b>乌兹别克语字母表键</b>对你题号的单词列表（至少 50 个）排序，测量比较次数和时间，用表格比较结果，并与纸质词典的顺序对照。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["水果和蔬菜的名称 （50+）：四个算法，乌兹别克字母表.",
-   "您的团队学生的名字：姓名，然后是姓氏 （cortej键）.",
-   "乌兹别克斯坦的城市和地区名称：字母顺序和字母标题.",
-   "职业名称 （-chi， -kor， -dor附加词）：字母辞典 （反序）.",
-   "信息学术语 （乌兹别克文）：长度，然后按字母顺序.",
-   "30个字以S和C开始，加上另外20个字：比较Python与乌兹别克语的排序.",
-   "50个单词的列表 （来自互联网）：规范化和排序.",
-   "文章列表：按第一单词的乌兹别克字母顺序.",
-   "通过一个简单的表格将30个西里尔字母词汇翻译成拉丁语，并按照乌兹别克文字排列.",
-   "问题：以两种方式排列出 20 个单词 （一个字母/n+g），并分析差异.",
-   "文字中的单词频率：下降和等于，根据乌兹别克字母表.",
-   "大列表 （1000字以上）： 按时间顺序对比安装和快速排序."]
+  ["水果和蔬菜名称（50 个以上）：四种算法，乌兹别克语字母表键。",
+   "本班学生姓名：先按姓、再按名排序（元组键）。",
+   "乌兹别克斯坦城市和区的名称：字母顺序及字母标题。",
+   "职业名称（带 -chi、-kor、-dor）：押韵词典（逆序）。",
+   "信息学术语（乌兹别克语）：先按长度、再按字母。",
+   "30 个以 Sh、Ch 开头的单词 + 另外 20 个：比较 Python 顺序与乌兹别克语顺序。",
+   "一个撇号写法混杂的 50 词列表（取自网络）：归一化并排序。",
+   "谚语列表：按首词的乌兹别克语字母顺序排列。",
+   "将 30 个基里尔字母单词转写为拉丁字母（用简单对照表），按乌兹别克语字母表排序。",
+   "Ng 问题：用两种方式（ng 视为一个字母 / n+g）对 20 个含 ng 的单词排序，并分析差异。",
+   "文本词频：按频次降序，相同时按乌兹别克语字母表排序。",
+   "大列表（1000 词以上）：用乌兹别克语排序键比较插入排序和快速排序的耗时。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1433,7 +1433,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1447,7 +1447,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1468,7 +1468,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1579,7 +1579,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "alg", "title": "字符串与文本处理。切分词语、句子和字符", "lead": "在第 13 讲中你了解了字符串和文本的结构。今天在实验课上，你将编写自己的分词器，把文本“切分”成<b>字符、单词和句子</b>——并亲眼看到为什么简单的 <code>split()</code> 和 <code>title()</code> 在乌兹别克语文本上会出错。", "duration": "2 个学时（80 分钟）", "goals": ["用字符串基本操作（索引、切片、方法、ord/chr）在字符层面分析文本", "编写规范化算法，把乌兹别克语文本中的各种撇号变体（‘ ’ ' ʻ `）统一为一种形式", "利用“单词内 / 单词外”状态构造将文本切分为单词的分词器", "在考虑缩写和小数的情况下将文本切分为句子", "在边界情况（空字符串、连续空格、省略号）下测试算法，并撰写实验报告"], "plan": ["字符串与文本处理", "单词、句子和字符的切分"], "file": "18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "alg", "title": "字符串与文本处理。切分词语、句子和字符", "lead": "在第 13 讲中你了解了字符串和文本的结构。今天在实验课上，你将编写自己的分词器，把文本“切分”成<b>字符、单词和句子</b>——并亲眼看到为什么简单的 <code>split()</code> 和 <code>title()</code> 在乌兹别克语文本上会出错。", "duration": "2课时（80分钟）", "goals": ["用字符串基本操作（索引、切片、方法、ord/chr）在字符层面分析文本", "编写规范化算法，把乌兹别克语文本中的各种撇号变体（‘ ’ ' ʻ `）统一为一种形式", "利用“单词内 / 单词外”状态构造将文本切分为单词的分词器", "在考虑缩写和小数的情况下将文本切分为句子", "在边界情况（空字符串、连续空格、省略号）下测试算法，并撰写实验报告"], "plan": ["字符串与文本处理", "单词、句子和字符的切分"], "file": "18_Satr_va_matnlarni_qayta_ishlash_Soz_gap_va_belgilarni_ajratis.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Satr (string)","d":"在Python中，一个有序的不变符号串. <code>str</code>. <code>s[0]</code> 第一个符号， <code>s[-1]</code> 最后一个."},
-   {"t":"Belgi (character)","d":"Satrning bitta elementi: harf, raqam, bo‘sh joy, tinish belgisi. Har bir belgining Unicode kod nuqtasi bor: <code>ord('a') = 97</code>."},
-   {"t":"唯一代码点","d":"标志在世界图表中的编号是： ʻ U+2018， ʻ  U+02BB， '  U+0027.对眼睛来说看起来是一样的，而对于计算机来说，这是完全不同的符号."},
-   {"t":"Normalizatsiya","d":"整合文字：将字母组合在一起，删除多余的空格，使用小写."},
-   {"t":"Tokenizatsiya (tokenization)","d":"将文本分解成有意义的单位 （字，数字和句号） 是任何NLP系统的第一步."},
-   {"t":"Token","d":"标记化结果中的一块：乌兹别克斯坦，2025年，！"},
-   {"t":"句子边界 （sentence boundary）","d":"Bir gap tugab, keyingisi boshlanadigan joy. Odatda . ! ? dan keyin, lekin «prof.» yoki «3.5» da emas."},
-   {"t":"Tutuq belgisi","d":"乌兹别克文字中的 ʼ符号 （意义，艺术，教育）.它与 u 和 g 的 ʻ 不同：表示单独的声音停止."}
+   {"t":"字符串（string）","d":"有序且不可变（immutable）的字符序列。Python 中为 <code>str</code>。<code>s[0]</code> 是第一个字符，<code>s[-1]</code> 是最后一个。"},
+   {"t":"Belgi (character)","d":"字符串的单个元素：字母、数字、空格、标点。每个字符都有 Unicode 码点：<code>ord('a') = 97</code>。"},
+   {"t":"Unicode 码点","d":"字符在世界编码表中的编号：‘ 是 U+2018，ʻ 是 U+02BB，' 是 U+0027。肉眼看似相同，对计算机却完全不同。"},
+   {"t":"Normalizatsiya","d":"把文本统一形式：统一撇号、删除多余空格、转为小写。"},
+   {"t":"Tokenizatsiya (tokenization)","d":"把文本切分为有意义的单位——词元（单词、数字、标点）。任何 NLP 系统的第一步。"},
+   {"t":"Token","d":"分词结果中的一个片段：“O‘zbekiston”“2025-yil”“!”。"},
+   {"t":"句子边界（sentence boundary）","d":"一句结束、下一句开始的位置。通常在 . ! ? 之后，但“prof.”或“3.5”中不是。"},
+   {"t":"隔音符号","d":"乌兹别克语书写中的 ’ 号（ma’no、san’at、ta’lim）。与 o‘、g‘ 中的 ‘ 不同，它表示单独的喉塞停顿。"}
   ]
   </script></div>
 </section>
@@ -704,11 +704,11 @@ code{color:var(--accent)}
   <div class="callout warn"><b>乌兹别克语文本的 3 个“陷阱”。</b>1) <code>"o‘".isalpha()</code> → <code>False</code>，因为 ‘ 是标点符号。2) <code>"o‘zbekiston".title()</code> → <code>"O‘Zbekiston"</code>：title() 把 ‘ 后面的字母也变成了大写。3) 同一篇文本中字母 o‘ 可能有四种写法：<code>o‘</code>、<code>oʻ</code>、<code>o'</code>、<code>o`</code>，而计算机会把它们当成四个不同的单词。</div>
   <div class="callout info"><b>你知道吗？</b>对乌兹别克语的 o‘ 和 g‘，Unicode 标准推荐使用专门的字符 <b>ʻ</b>（U+02BB，“modifier letter turned comma”）。它属于<b>字母</b>类别，所以 <code>"ʻ".isalpha()</code> → <code>True</code>。但实际上键盘上没有它，多数人输入的是 ' 或 ‘。本教材中 o‘ 和 g‘ 用 ‘，隔音符号用 ’。</div>
   <div class="w-tf" data-title="热身：5 个想法"><script type="application/json">
-  [{"s":"<code>len(\"g‘isht\")</code> natijasi 6 ga teng.","a":true,"e":"在语言上，它有4个字母 （g，i，sh，t）！"},
-   {"s":"<code>s.replace(\"a\", \"o\")</code> chaqirilgandan keyin <code>s</code> ning o‘zi o‘zgaradi.","a":false,"e":"Satr o‘zgarmas: replace yangi satr qaytaradi. <code>s = s.replace(...)</code> deb yozish kerak."},
-   {"s":"<code>\"Salom  dunyo\".split(\" \")</code> natijasida bo‘sh satr ham paydo bo‘ladi.","a":true,"e":"Ikki bo‘sh joy orasida «hech narsa» bor: <code>['Salom', '', 'dunyo']</code>. Argumentsiz <code>split()</code> esa bo‘sh joylar guruhini bitta ajratgich deb oladi."},
-   {"s":"<code>\"o‘zbek\".isalpha()</code> natijasi True.","a":false,"e":"（U+2018） 是一个分号，所以整行不仅仅是字母."},
-   {"s":"<code>\"Kitob\".find(\"x\")</code> xato (exception) chiqaradi.","a":false,"e":"find() topilmasa −1 qaytaradi. Xato chiqaradigani — <code>index()</code>."}]
+  [{"s":"<code>len(\"g‘isht\")</code> 的结果是 6。","a":true,"e":"g、‘、i、s、h、t——6 个字符。而从语言学看是 4 个字母（g‘、i、sh、t）！"},
+   {"s":"调用 <code>s.replace(\"a\", \"o\")</code> 后，<code>s</code> 本身会改变。","a":false,"e":"字符串不可变：replace 返回新字符串。应写成 <code>s = s.replace(...)</code>。"},
+   {"s":"<code>\"Salom  dunyo\".split(\" \")</code> 的结果中还会出现空字符串。","a":true,"e":"两个空格之间是“空”：<code>['Salom', '', 'dunyo']</code>。而不带参数的 <code>split()</code> 把一组空格视为一个分隔符。"},
+   {"s":"<code>\"o‘zbek\".isalpha()</code> 的结果是 True。","a":false,"e":"‘（U+2018）是标点符号，因此整个字符串并非“仅由字母组成”。"},
+   {"s":"<code>\"Kitob\".find(\"x\")</code> 会抛出错误（异常）。","a":false,"e":"find() 找不到时返回 −1。会报错的是 <code>index()</code>。"}]
   </script></div>
 </section>
 
@@ -755,7 +755,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a18-xr'); if(!w) return;
     var ta=w.querySelector('textarea'), tl=w.querySelector('.a18-tl'), st=w.querySelector('.a18-st'), inf=w.querySelector('.a18-inf');
     var APO="'`‘’ʻʼ";
-    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE 引用标记","’":"引用标记是单一的","ʻ":"转换过的函数","ʼ":"修改字母后记"};
+    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
     function tur(c){ if(APO.indexOf(c)>=0) return 'A'; if(/\p{L}/u.test(c)) return 'L'; if(/\p{N}/u.test(c)) return 'D'; if(/\s/.test(c)) return 'S'; return 'P'; }
     function hex(c){ var h=c.codePointAt(0).toString(16).toUpperCase(); while(h.length<4) h='0'+h; return 'U+'+h; }
     function alpha(c){ return /\p{L}/u.test(c); }
@@ -763,21 +763,21 @@ code{color:var(--accent)}
       var s=Array.from(ta.value), cnt={L:0,D:0,S:0,P:0,A:0}, h='';
       s.forEach(function(c,i){ var t=tur(c); cnt[t]++; h+='<div class="a18-t '+t+'" data-i="'+i+'"><b>'+(c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+hex(c)+'</small></div>'; });
       tl.innerHTML=h;
-      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>bo‘sh joy: '+cnt.S+'</span><span style="color:#FB7185">tinish: '+cnt.P+'</span><span style="color:#34D399">apostrof: '+cnt.A+'</span>';
+      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>空格： '+cnt.S+'</span><span style="color:#FB7185">标点： '+cnt.P+'</span><span style="color:#34D399">撇号： '+cnt.A+'</span>';
       var v={}; s.forEach(function(c){ if(APO.indexOf(c)>=0) v[c]=1; });
       var k=Object.keys(v).length;
-      inf.textContent = k>1 ? '⚠ Matnda '+k+' 有不同的尾： '+Object.keys(v).join(' ')+'\nKompyuter uchun «o\'zbek» va «o‘zbek» — ikki xil so‘z. Normallash kerak!' : '按一下，你会看到Python中的属性.';
+      inf.textContent = k>1 ? '⚠ 文本中 '+k+' 种撇号： '+Object.keys(v).join(' ')+'\n对计算机来说“o\'zbek”和“o‘zbek”是两个不同的单词。需要归一化！' : '点击方块可查看该字符在 Python 中的属性。';
     }
     tl.addEventListener('click',function(e){
       var t=e.target.closest('.a18-t'); if(!t) return;
       tl.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');}); t.classList.add('sel');
       var c=Array.from(ta.value)[+t.dataset.i];
-      inf.textContent='belgi: '+(c===' '?'(bo‘sh joy)':c)+'   indeks: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
+      inf.textContent='belgi: '+(c===' '?'（空格）':c)+'   索引： '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
     });
     w.querySelector('.a18-norm').addEventListener('click',function(){
       var s=Array.from(ta.value), r='';
       for(var i=0;i<s.length;i++){ var c=s[i]; if(APO.indexOf(c)>=0){ var p=i>0?s[i-1]:''; r+= 'oOgG'.indexOf(p)>=0 && p!=='' ? '‘' : '’'; } else r+=c; }
-      ta.value=r; draw(); inf.textContent='✅ 正常： o和g之后的分词 → ʻ （U+2018），其余部分 → 子 ʼ （U+2019）.';
+      ta.value=r; draw(); inf.textContent='✅ 归一化完成：o、g 后的撇号 → ‘（U+2018），其余 → 分隔撇号 ’（U+2019）。';
     });
     w.querySelectorAll('.a18-pr').forEach(function(b){ b.addEventListener('click',function(){ ta.value=b.dataset.t; draw(); }); });
     ta.addEventListener('input',draw); draw();
@@ -844,11 +844,11 @@ print(normallash(matn))
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"title() va o‘zbek harfi","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"Nima chiqadi?","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","错误"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() har bir «harf bo‘lmagan» belgidan keyingi harfni katta qiladi. ‘ harf emas — demak, z «yangi so‘z boshi» bo‘lib qoladi.","more":"Yechim: har bir so‘zga <code>w[0].upper() + w[1:].lower()</code> yoki <code>w.capitalize()</code>."},
-   {"t":"split(\" \") va split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"Nima chiqadi?","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") har bir bo‘sh joyda kesadi: <code>['', '', 'Andijon', '', '', 'shahri', '']</code> — 7 ta. split() esa chetdagi va ketma-ket bo‘sh joylarni e’tiborsiz qoldiradi.","more":"So‘z sanashda deyarli har doim argumentsiz split() kerak."},
-   {"t":"Satr o‘zgarmas","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>错误类型</b>： ' str' 对象不支持项目分配","why":"不能将该行中的符号替换为其位置.","more":"<code>s = \"S\" + s[1:]</code> — yangi satr yasash."},
-   {"t":"Teskari satr","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"Nima chiqadi?","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code> — belgilar: z, o, ‘, g","why":"字符的顺序是相反的： z， o， ʻ， g. 在屏幕上可以看到zoeg，但它不再与ʼg相关，而是与有关，这是一种语言上的失败.","more":"为了把乌兹别克语单词按字母倒置 ，首先要用 <b>在字母</b> 需要在21号实验室做."},
-   {"t":"Belgi kodi","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"Nima chiqadi?","o":["True","False","错误","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"它们看起来像眼睛，但在Unicode表中不同.","more":"因此，规范化是必不可少的一步."}]
+  [{"t":"title() 与乌兹别克语字母","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"输出什么？","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","错误"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() 会把每个“非字母”字符后的字母大写。‘ 不是字母，所以 z 被当成“新单词开头”。","more":"解决办法：对每个单词用 <code>w[0].upper() + w[1:].lower()</code> 或 <code>w.capitalize()</code>。"},
+   {"t":"split(\" \") 与 split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"输出什么？","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") 在每个空格处切分：<code>['', '', 'Andijon', '', '', 'shahri', '']</code>——共 7 个。split() 忽略两端和连续的空格。","more":"统计单词时几乎总是需要不带参数的 split()。"},
+   {"t":"字符串不可变","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"会发生什么？","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>TypeError</b>: 'str' object does not support item assignment","why":"字符串中的字符不能原地替换。","more":"<code>s = \"S\" + s[1:]</code>——构造新字符串。"},
+   {"t":"反转字符串","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"输出什么？","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code>——字符：z、o、‘、g","why":"字符反序为：z、o、‘、g。屏幕显示“zo‘g”，但 ‘ 现在“粘”在 o 而非 g 上——从语言学看单词被破坏了。","more":"要按字母反转乌兹别克语单词，须先把它拆成<b>字母</b>（g‘、o、z）——实验 21 中会用到。"},
+   {"t":"字符编码","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"输出什么？","o":["True","False","错误","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"肉眼相似，但在 Unicode 表中是不同的字符。","more":"因此归一化是必不可少的步骤。"}]
   </script></div>
 </section>
 
@@ -905,7 +905,7 @@ print(normallash(matn))
     var JOIN="'`‘’ʻʼ-", QISQ=['prof.','dots.','akad.','mas.'];
     var mode='soz', s=[], i=0, buf='', toks=[], owner=[], bosh=0, timer=null, done=false;
     function an(c){ return c!==undefined && /[\p{L}\p{N}]/u.test(c); }
-    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='点击"步骤". 模式： '+(mode==='soz'?'so‘zlar':'gaplar')+'.'; }
+    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='请按“单步”。模式： '+(mode==='soz'?'单词':'gaplar')+'.'; }
     function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c; }
     function draw(){
       var h='';
@@ -913,30 +913,30 @@ print(normallash(matn))
       tape.innerHTML=h;
       out.innerHTML=toks.map(function(t,k){ return '<span class="a18-chip" style="background:'+COL[k%COL.length]+'">'+t.replace(/</g,'&lt;')+'</span>'; }).join('');
       bufEl.textContent='"'+buf+'"';
-      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'SO‘Z ICHIDA':'TASHQARIDA'):(inW?'GAP ICHIDA':'GAP KUTILMOQDA');
+      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'单词内部':'TASHQARIDA'):(inW?'在句子内部':'GAP KUTILMOQDA');
       cnt.textContent=(mode==='soz'?'tokenlar: ':'gaplar: ')+toks.length;
     }
     function flushWord(){ if(buf){ toks.push(buf); for(var k=i-buf.length;k<i;k++) owner[k]=toks.length-1; buf=''; } }
     function stepSoz(){
-      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'已结束 → 在缓冲区中'+had+'» token bo‘ldi. ':'Matn tugadi. ')+'Jami '+toks.length+' ta token. 🏆'; return; }
+      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'文本结束 → 缓冲区中的“'+had+'”成为一个词元。 ':'文本结束。 ')+'Jami '+toks.length+' 个词元。🏆'; return; }
       var c=s[i], ok=an(c) || (JOIN.indexOf(c)>=0 && an(s[i-1]) && an(s[i+1]));
-      if(ok){ buf+=c; log.textContent='«'+c+'» — so‘z belgisi'+(JOIN.indexOf(c)>=0?' (ikki tomonida harf/raqam bor, shuning uchun so‘z ichida qoladi)':'')+' → buferga qo‘shildi.'; i++; }
-      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'» — ajratgich. '+(had?'Bufer «'+had+'» → yangi token!':'缓冲区是空的，没有任何操作.'); i++; }
+      if(ok){ buf+=c; log.textContent='«'+c+'”是单词字符'+(JOIN.indexOf(c)>=0?' （两侧都是字母/数字，因此保留在单词内部）':'')+' → 已加入缓冲区。'; i++; }
+      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'空格':c)+'» — 分隔符。 '+(had?'缓冲区 «'+had+'” → 新词元！':'缓冲区为空——不做任何操作。'); i++; }
     }
     function stepGap(){
       var n=s.length;
-      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Matn tugadi. '+(q?'Qoldiq «'+q+'也被保存为一个句子. ':'')+'Jami '+toks.length+' ta gap. 🏆'; return; }
+      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='文本结束。 '+(q?'Qoldiq «'+q+'”也作为句子保存。 ':'')+'Jami '+toks.length+' 个句子。🏆'; return; }
       var c=s[i];
-      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'，这是一段很长的时间.'; return; }
+      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'空格':c)+'”——句子继续。'; return; }
       var j=i; while(j+1<n && '.!?'.indexOf(s[j+1])>=0) j++;
       var gap=s.slice(bosh,j+1).join(''), sozlar=gap.trim().split(/\s+/), oxirgi=sozlar[sozlar.length-1].toLowerCase();
       var keyingi=s.slice(j+1).join(''), kl=keyingi.replace(/^\s+/,'');
       var sabab='', tugadi=false;
-      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'是个缩写，还没有结束.';
-      else if(kl==='') { tugadi=true; sabab='句子结束了.'; }
-      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'没有空格 （）'+s[j+1]+'是一个小数，或者一个缩写.';
-      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='空格 + 大写'+kl[0]+'开始一个新的句子！'; }
-      else sabab='下一个字是小写的，并没有结束句子.';
+      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'”——缩写，句子未结束。';
+      else if(kl==='') { tugadi=true; sabab='文本末尾——句子结束。'; }
+      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'”之后没有空格（“'+s[j+1]+'”）——这是小数或缩写，句子未结束。';
+      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='空格 + 大写字母“'+kl[0]+'”——新句子开始！'; }
+      else sabab='下一个单词以小写字母开头——句子未结束。';
       if(tugadi){ toks.push(gap.trim()); for(var k=bosh;k<=j;k++) owner[k]=toks.length-1; bosh=j+1; buf=''; }
       else buf=gap.trim();
       log.textContent='«'+s.slice(i,j+1).join('')+'» topildi → '+sabab; i=j+1;
@@ -944,7 +944,7 @@ print(normallash(matn))
     function step(){ if(done) return; if(mode==='soz') stepSoz(); else stepGap(); draw(); if(done) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Avto'; }
     w.querySelector('.a18-step').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step, mode==='soz'?170:120); });
+    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step, mode==='soz'?170:120); });
     w.querySelector('.a18-rst').addEventListener('click',reset);
     w.querySelectorAll('.a18-mode').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a18-mode').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
     inp.addEventListener('input',reset); reset();
@@ -1323,11 +1323,11 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"<code>\"  a  b \".split()</code> natijasi qaysi?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"Argumentsiz split() bo‘sh joylar guruhini bitta ajratgich deb oladi va chetdagilarni tashlab yuboradi."},
-   {"q":"在状态代币化器中，在循环结束时需要做些什么？","o":["在缓冲区中添加剩余的字符","Tokenlarni saralash","打印缓冲区","Hech narsa"],"a":0,"e":"如果文本以字母结尾，最后一个单词将没有分符，只能在循环结束时保存."},
-   {"q":"Nima uchun «3.5 kg» dagi nuqta gap chegarasi emas?","o":["这是一个数字，而不是一个空格.","数字后面的点","这个句子太短了","Python 自动识别小数值"],"a":0,"e":"句子界限规则：符号 + 空格 + 大写 （或文末）."},
-   {"q":"什么是词汇的意思和含义 （没有标准化）？","o":["两个不同的单词","Bitta so‘z","Xato chiqadi","Hisobga olinmaydi"],"a":0,"e":"' （U+0027） 和' （U+2019） 是不同的符号，所以行也不同.因此规范化是第一步."},
-   {"q":"如果n是文本长度，那么这个状态符号的时间复杂性如何？","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"Har bir belgi bir marta ko‘riladi va O(1) amal bajariladi (buferga qo‘shish ham amortizatsiyalangan O(1) deb olinadi)."}]
+  [{"q":"<code>\"  a  b \".split()</code> 的结果是什么？","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"不带参数的 split() 把一组空格当作一个分隔符，并丢弃两端空格。"},
+   {"q":"状态分词器中，循环结束后必须做什么？","o":["把缓冲区中剩下的单词加入词元","词元排序","打印缓冲区","什么都没有"],"a":0,"e":"若文本以字母结尾，最后一个单词没有分隔符，只能在循环后保存。"},
+   {"q":"为什么“3.5 kg”中的点不是句子边界？","o":["点后面是数字而不是空格","点位于数字之后","句子太短","Python 会自动识别小数"],"a":0,"e":"句子边界规则：标点 + 空格 + 大写字母（或文本末尾）。"},
+   {"q":"在频次词典中（不做归一化），“ma'no”和“ma’no”如何计数？","o":["算两个不同的单词","算一个单词","会报错","不计入"],"a":0,"e":"' (U+0027) 和 ’ (U+2019) 是不同字符，因此字符串不同。所以归一化是第一步。"},
+   {"q":"文本长度为 n 时，状态分词器的时间复杂度是多少？","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"每个字符只查看一次并执行 O(1) 操作（向缓冲区追加也视为均摊 O(1)）。"}]
   </script></div>
 </section>
 
@@ -1350,18 +1350,18 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“从文本中自动切分句子和单词的算法”</b>（6 学时）。针对你所在变体的文本类型，编写归一化 + 分词 + 分句程序。至少用 3 篇真实文本（注明来源）进行测试，把结果填入表格，并分析算法出错的地方。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["在 Telegram 新闻频道的帖子中：将表情符号，标签 （#Andijon） 和链接分为单独的代币.",
-   "Gazeta maqolasi: qisqartmalar ro‘yxatini (prof., dots., t.f.n., va b.) kengaytiring va gaplarni to‘g‘ri ajrating.",
-   "SMS xabarlar: raqamlar (summa, sana, vaqt) bitta token bo‘lib qolsin — «12.05.2025», «14:30», «15 000».",
-   "艺术文本 （hekiya）：直言不讳的语句： 来吧，她说了.",
-   "She’r: misralar (qatorlar) va bandlarni ajrating; har bir misradagi so‘zlar va bo‘g‘inlar (unlilar soni) ni sanang.",
-   "Rasmiy hujjat (buyruq): «1.», «2.1.» kabi band raqamlari gap chegarasi emasligini hisobga oling.",
-   "比较乌兹别克文的西里尔文字和符号化字体，如： Ў， Қ， Ғ， Ҳ.",
-   "Ilmiy maqola annotatsiyasi: formulalar (x=3.5), foizlar (12%) va iqtiboslar [1,2] ni alohida token qiling.",
-   "Internet sharhlari (Uzum, Telegram izohlari): apostrof va harflar turli-tuman yozilgan matnni to‘liq normallang (o'/oʻ/o`, takrorlangan harflar «zooor»).",
-   "双语文本 （乌兹别克 + 俄语/英语词汇混合）：确定每个令牌的写法 （拉丁语/西里尔语）.",
-   "法律文本 （宪法条款）：将条款，部分和句子分为等级.",
-   "学校教科文本：找出平均句子长度和最长的句子，并评估文本的阅读难度."]
+  ["Telegram 新闻频道帖子：将表情符号、话题标签（#Andijon）和链接作为单独的词元类型分离。",
+   "报纸文章：扩充缩写列表（prof.、dots.、t.f.n.、va b.）并正确切分句子。",
+   "短信：数字（金额、日期、时间）应保持为一个词元——“12.05.2025”“14:30”“15 000”。",
+   "文学文本（故事）：设计把直接引语——“Keling, — dedi u.”——切分为句子的规则。",
+   "诗歌：分出诗行和诗节；统计每行的单词数和音节数（元音数）。",
+   "正式文件（命令）：请注意，“1.”“2.1.”之类的条款编号不是句子边界。",
+   "基里尔字母的乌兹别克语文本：编写能处理 Ў、Қ、Ғ、Ҳ 的分词器，并与拉丁版比较。",
+   "学术论文摘要：把公式（x=3.5）、百分数（12%）和引文 [1,2] 作为单独词元。",
+   "网络评论（Uzum、Telegram 评论）：对撇号和字母写法混乱的文本做完整归一化（o'/oʻ/o`、重复字母“zooor”）。",
+   "双语文本（乌兹别克语混有俄语/英语单词）：判断每个词元的文字（拉丁/基里尔）。",
+   "法律文本（宪法条款）：按层级划分条、款和句子。",
+   "中小学教材文本：求平均句长和最长句子，评估阅读难度。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1558,7 +1558,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1572,7 +1572,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1593,7 +1593,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1704,7 +1704,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

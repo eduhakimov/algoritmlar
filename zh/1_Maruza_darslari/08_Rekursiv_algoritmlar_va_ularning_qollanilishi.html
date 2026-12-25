@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "alg", "title": "递归算法及其应用", "lead": "两面镜子相对，里面就会出现一条无尽的“隧道”。套娃里还有套娃，里面又还有……在编程中，函数也可以<b>调用自己</b>——这就是<b>递归</b>。今天你将看到递归算法如何构成、为什么它一定需要“终止条件”、调用栈内部如何运作，以及递归如何优雅地解决从单词分音节到汉诺塔的各类问题。", "duration": "2 个学时（80 分钟）", "goals": ["阐释递归、递归函数、基本（终止）情形和递归情形的概念", "逐步描述调用栈（call stack）如何入栈、随后又如何出栈", "把问题归结为“规模更小的同类问题”，从而构造递归解法", "用递归方法解决阶乘、各位数字之和、单词反转、回文等问题", "画出递归树，解释朴素递归求斐波那契数为何很慢，以及记忆化如何使其加速", "运用递归分析词的构成（词干 + 词缀）和嵌套结构"], "plan": ["递归的概念与递归算法的结构", "递归算法中基本情形与递归情形的组织", "递归在解决实际问题中的应用"], "file": "08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M08", "kind": "maruza", "num": 8, "prog": "alg", "title": "递归算法及其应用", "lead": "两面镜子相对，里面就会出现一条无尽的“隧道”。套娃里还有套娃，里面又还有……在编程中，函数也可以<b>调用自己</b>——这就是<b>递归</b>。今天你将看到递归算法如何构成、为什么它一定需要“终止条件”、调用栈内部如何运作，以及递归如何优雅地解决从单词分音节到汉诺塔的各类问题。", "duration": "2课时（80分钟）", "goals": ["阐释递归、递归函数、基本（终止）情形和递归情形的概念", "逐步描述调用栈（call stack）如何入栈、随后又如何出栈", "把问题归结为“规模更小的同类问题”，从而构造递归解法", "用递归方法解决阶乘、各位数字之和、单词反转、回文等问题", "画出递归树，解释朴素递归求斐波那契数为何很慢，以及记忆化如何使其加速", "运用递归分析词的构成（词干 + 词缀）和嵌套结构"], "plan": ["递归的概念与递归算法的结构", "递归算法中基本情形与递归情形的组织", "递归在解决实际问题中的应用"], "file": "08_Rekursiv_algoritmlar_va_ularning_qollanilishi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想一下这个术语的含义，然后点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"函数是对象或过程本身的定义. 在编程中，就是函数调用自身. 在俄语中，是递归式."},
-   {"t":"Rekursiv funksiya","d":"Tanasida o‘zining chaqiruvi bo‘lgan funksiya: <code>def f(n): ... f(n - 1) ...</code>"},
-   {"t":"基本情况 （base case）","d":"Rekursiya to‘xtaydigan, javobi to‘g‘ridan-to‘g‘ri ma’lum bo‘lgan eng oddiy holat: <code>if n == 0: return 1</code>."},
-   {"t":"递归情况 （recursive case）","d":"Masala o‘zidan kichikroq xuddi shunday masalaga keltiriladigan qism: <code>return n * f(n - 1)</code>."},
-   {"t":"调用栈（call stack）","d":"每个函数调用都会在内存中打开一个frame. 功能结束后，它将被删除."},
-   {"t":"Rekursiya chuqurligi","d":"存储在stech上的通话数. 在Python中，默无声的限制是1000个"},
-   {"t":"RecursionError","d":"当重复深度超过该值时 ，Python会产生错误 （通常是因为忘记了基本情况）."},
-   {"t":"Rekursiya daraxti","d":"每个调用都是节点，它所调用的调用是子. 递归算法可以帮助我们评估复杂度."},
-   {"t":"Memoizatsiya","d":"在字典中存储一次计算结果，并在重新调用时返回预备好的答案. <code>@lru_cache</code>."},
-   {"t":"分散并统治","d":"分割与征服：将一个问题分成几个小部分，然后循环地解决每一部分并把结果结合起来 （比如组合和排序）."}
+   {"t":"Rekursiya (recursion)","d":"用对象或过程自身来定义它。在编程中指函数调用自身。俄语称 рекурсия。"},
+   {"t":"递归函数","d":"函数体中含有对自身调用的函数：<code>def f(n): ... f(n - 1) ...</code>"},
+   {"t":"基本情况（base case）","d":"递归停止、答案可直接得知的最简单情况：<code>if n == 0: return 1</code>。"},
+   {"t":"递归情况（recursive case）","d":"把问题归结为规模更小的同类问题的部分：<code>return n * f(n - 1)</code>。"},
+   {"t":"调用栈（call stack）","d":"每次函数调用都会在内存中开辟一个“栈帧”（frame）的栈。函数结束时其栈帧被移除。"},
+   {"t":"递归深度","d":"同时位于栈中的嵌套调用数量。Python 的默认上限约为 1000。"},
+   {"t":"RecursionError","d":"递归深度超过上限时 Python 抛出的错误（通常是忘了基本情况）。"},
+   {"t":"递归树","d":"每次调用是一个结点，它发起的调用是它的子结点。有助于估计递归算法的复杂度。"},
+   {"t":"Memoizatsiya","d":"把算过一次的结果存入字典，再次调用时直接返回现成答案。<code>@lru_cache</code>。"},
+   {"t":"“分而治之”","d":"Divide and conquer：把问题分成若干部分，递归求解各部分，再合并结果（如归并排序）。"}
   ]
   </script></div>
 </section>
@@ -747,8 +747,8 @@ print(fakt(4))
       function call(lbl){d++;maxd=Math.max(maxd,d);ev.push({t:'c',l:lbl});}
       function ret(lbl,v,why){ev.push({t:'r',l:lbl,v:v,why:why});d--;}
       function fakt(n){var l='fakt('+n+')';call(l); if(n<=0){ret(l,1,'asosiy holat: n == 0 → 1');return 1;} var r=fakt(n-1),v=n*r; ret(l,v,n+' * '+r+' = '+v); return v;}
-      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','基本情况：空行');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
-      function yig(n){var l='yig('+n+')';call(l); if(n<10){ret(l,n,'基本情况： 一位数');return n;} var r=yig(Math.floor(n/10)),v=n%10+r; ret(l,v,(n%10)+' + '+r+' = '+v); return v;}
+      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','基本情况：空字符串');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
+      function yig(n){var l='yig('+n+')';call(l); if(n<10){ret(l,n,'基本情况：一位数');return n;} var r=yig(Math.floor(n/10)),v=n%10+r; ret(l,v,(n%10)+' + '+r+' = '+v); return v;}
       if(f==='fakt'){var n=Math.max(0,Math.min(10,parseInt(a,10)||0));fakt(n);}
       else if(f==='tes'){tes(String(a).slice(0,10));}
       else {var m=Math.abs(parseInt(a,10)||0); yig(Math.min(m,999999999));}
@@ -756,10 +756,10 @@ print(fakt(4))
     function draw(){var st=[],log=[];
       for(var k=0;k<i;k++){var e=ev[k]; if(e.t==='c'){st.push({l:e.l});log.push('→ CHAQIRUV '+e.l);} else {st.pop();log.push('← QAYTDI '+e.l+' = '+e.v+'   ('+e.why+')');}}
       var last=i>0?ev[i-1]:null, box=w.querySelector('.m08-stack'); box.innerHTML='';
-      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>kutmoqda…</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
+      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>等待中……</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
       if(last&&last.t==='r'){var d=document.createElement('div');d.className='m08-fr ret';d.innerHTML='<span>'+last.l+'</span><span>= '+last.v+'</span>';box.appendChild(d);}
-      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'点击开始▶';
-      w.querySelector('.m08-dep').textContent='CHUQURLIK: '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ TUGADI':'');}
+      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'请点击“▶ 开始”。';
+      w.querySelector('.m08-dep').textContent='深度： '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ 完成':'');}
     function go(){if(timer){clearInterval(timer);timer=null;} var f=w.querySelector('.m08-f').value; w.querySelector('.m08-code').textContent=CODE[f]; run(f,w.querySelector('.m08-a').value); draw();}
     w.querySelector('.m08-f').addEventListener('change',function(){w.querySelector('.m08-a').value=DEF[this.value];go();});
     w.querySelector('.m08-go').addEventListener('click',go);
@@ -783,10 +783,10 @@ print(fakt(4))
   </tbody></table></div>
 
   <div class="w-tf" data-title="快速检测：主题 8.1"><script type="application/json">
-  [{"s":"一个递归函数虽然没有基本状态，但它总是会停止.","a":false,"e":"如果没有停止条件，调用将无限持续，Python会返回 RecursionError."},
-   {"s":"每个递归调用都有自己的局部变量.","a":true,"e":"Har chaqiruv stekda alohida kadr ochadi — fakt(4) dagi n va fakt(3) dagi n turli o‘zgaruvchilar."},
-   {"s":"调用堆使用LIFO原则.","a":true,"e":"最后调用的函数是第一个结束的."},
-   {"s":"循环解决方法总是比循环快.","a":false,"e":"Python’da funksiya chaqiruvi qimmat; rekursiya odatda biroz sekinroq va ko‘proq xotira oladi. Uning afzalligi — soddalik va tushunarlilik."}]
+  [{"s":"即使没有基本情况，递归函数迟早也会停下来。","a":false,"e":"没有终止条件，调用会无限进行下去，Python 会抛出 RecursionError。"},
+   {"s":"每次递归调用都有自己的局部变量。","a":true,"e":"每次调用都在栈中开辟单独的栈帧——fakt(4) 中的 n 和 fakt(3) 中的 n 是不同的变量。"},
+   {"s":"调用栈按 LIFO 原则工作。","a":true,"e":"最后调用的函数最先结束。"},
+   {"s":"递归解法总是比循环运行得快。","a":false,"e":"Python 中函数调用开销大；递归通常稍慢、占内存更多。它的优点是简洁易懂。"}]
   </script></div>
 </section>
 
@@ -854,10 +854,10 @@ except RecursionError as e:
   <div class="callout warn"><span class="ct">两个“隐蔽”的错误</span><p>1）<b>无法到达基本情况：</b>代码写的是 <code>if n == 0</code>，但调用的是 <code>f(n - 2)</code>，而 n 是奇数：5、3、1、−1、−3……永远不会正好等于 0。写成 <code>n &lt;= 0</code> 更安全。2）<b>结果没有返回：</b>调用了 <code>f(n - 1)</code>，但前面没有 <code>return</code>，函数返回的是 <code>None</code>。</p></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"Kadrlar tartibi","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","3 2 1 0","错误"],"a":0},"result":"<code>3 2 1</code>","why":"在 print 递归调用中 <b>在此之前</b> 下降阶段完成.","more":"Laboratoriyada sinang: <code>print</code> ni <code>f(n - 1)</code> dan keyinga o‘tkazsangiz, nima o‘zgaradi?"},
-   {"t":"在 print 调用后","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","0 1 2 3","Hech narsa"],"a":1},"result":"<code>1 2 3</code>","why":"Endi print «ko‘tarilish» bosqichida ishlaydi: avval eng ichki g(1) tugaydi.","more":"通过这个技巧，可以反复排列出列表."},
-   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) hech narsa qaytarmaydi (None). Keyin yig(2) da 2 + None hisoblanadi — xato.","more":"Rekursiv qatorga <code>return</code> qo‘shing: <code>return n + yig(n - 1)</code>."},
-   {"t":"跳过基本状态","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"Nima bo‘ladi?","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3 ... n永远不会是0.","more":"Asosiy holatni <code>if n &lt;= 0</code> qiling — shunda h(5) = 3."}]
+  [{"t":"栈帧的顺序","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"输出什么？","o":["3 2 1","1 2 3","3 2 1 0","错误"],"a":0},"result":"<code>3 2 1</code>","why":"print 在递归调用<b>之前</b>执行——在“向下递推”阶段。","more":"在实验区试一试：如果把<code>print</code>移到<code>f(n - 1)</code>之后，会有什么变化？"},
+   {"t":"print 在调用之后","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"输出什么？","o":["3 2 1","1 2 3","0 1 2 3","什么都没有"],"a":1},"result":"<code>1 2 3</code>","why":"现在 print 在“向上回归”阶段执行：最内层的 g(1) 最先结束。","more":"利用这个技巧可以倒序输出列表。"},
+   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) 什么也不返回（None）。于是在 yig(2) 中要计算 2 + None——出错。","more":"给递归那一行加上<code>return</code>：<code>return n + yig(n - 1)</code>。"},
+   {"t":"跳过了基本情况","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"会发生什么？","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3……n 永远不会等于 0。","more":"把基本情况改为<code>if n &lt;= 0</code>——这样 h(5) = 3。"}]
   </script></div>
   <div class="w-py" id="py-3" data-title="实验课：请在此处完成测试" data-rows="8">
   <script type="text/plain" class="kod">
@@ -982,13 +982,13 @@ print(fib_tez.cache_info())
     var w=document.getElementById('m08-hn'); if(!w) return;
     var C=['#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#FF77A8'], P, k, mv, sel=-1, timer=null;
     var pegs=w.querySelectorAll('.m08-peg');
-    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('按一下列，选择顶部磁盘，然后再点击另一列.'); draw(); }
+    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('点击一根柱子——选中最上面的圆盘，然后点击另一根柱子。'); draw(); }
     function msg(t){w.querySelector('.m08-msg').textContent=t;}
     function draw(){ for(var i=0;i<3;i++){ var el=pegs[i]; el.innerHTML=''; el.className='m08-peg'+(i===sel?' sel':''); P[i].forEach(function(d){ var b=document.createElement('div'); b.className='m08-d'; b.style.width=(18+d*13)+'%'; b.style.background=C[d-1]; el.appendChild(b); }); }
       w.querySelector('.m08-mv').textContent=mv;
-      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' yurishda — aynan 2^'+k+' − 1.':'✔ Yechildi! Lekin '+mv+' yurish — minimum '+mn+'. Yana urinib ko‘ring.'); } }
-    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('不能将大盘叠加在小盘上！'); return false;} P[b].push(P[a].pop()); mv++; return true; }
-    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('已选取磁盘. 在哪个列？');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
+      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' 步——正好是 2^'+k+' − 1.':'✔ 解出来了！不过用了 '+mv+' 步，而最少是 '+mn+'。再试一次。'); } }
+    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('✕ 不能把大圆盘放在小圆盘上面！'); return false;} P[b].push(P[a].pop()); mv++; return true; }
+    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('已选中圆盘。移到哪根柱子？');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
     w.querySelector('.m08-k').addEventListener('change',reset);
     w.querySelector('.m08-rs').addEventListener('click',reset);
     w.querySelector('.m08-solve').addEventListener('click',function(){ reset(); var seq=[]; (function h(n,a,b,c){ if(n===0) return; h(n-1,a,c,b); seq.push([a,b]); h(n-1,c,b,a); })(k,0,2,1);
@@ -1074,7 +1074,7 @@ print(len(almashtirishlar("kitob")), "ta o‘rin almashtirish (5! = 120)")
   </script></div>
 
   <div class="w-match" data-title="问题及其基本情况"><script type="application/json">
-  [["循环计算行长","bo‘sh satr → 0"],["Palindrom tekshiruvi","长度为0或1 → True"],["各位数字之和","一位数 → 自身"],["Xanoy minorasi","没有磁盘 → 无操作"],["Qo‘shimchalarni ajratish","没有相应的附加词 → 一个单词本身 （字母）"]]
+  [["递归计算字符串长度","空字符串 → 0"],["回文判断","长度为 0 或 1 → True"],["各位数字之和","一位数 → 它本身"],["Xanoy minorasi","0 个圆盘 → 什么也不做"],["切分词缀","没有匹配的词缀 → 单词本身（词干）"]]
   </script></div>
 </section>
 
@@ -1127,11 +1127,11 @@ print(unli(input()))
     <div><span class="e">🖼</span><b>分形</b>科赫雪花、谢尔宾斯基三角形，都是用递归画出来的图形。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\", so‘ng \"b\" + \"a\"."},
-   {"s":"Sodda rekursiv fib(n) ning chaqiruvlar soni n ga chiziqli bog‘liq.","a":false,"e":"几乎是指数级的增长 （每一步 ~ 1.6倍）."},
-   {"s":"@ lru_cache 格子将函数的结果存储在参数中.","a":true,"e":"如果用相同的参数再次调用，它将返回未计算的现成结果."},
-   {"s":"这座5盘的哈诺伊塔能在至少31步内完成.","a":true,"e":"2⁵ − 1 = 31."},
-   {"s":"一个递归函数只能有一个基本状态.","a":false,"e":"Bir nechta bo‘lishi mumkin: masalan, fib da n == 0 va n == 1."}]
+  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\"，然后 \"b\" + \"a\"。"},
+   {"s":"朴素递归 fib(n) 的调用次数与 n 成线性关系。","a":false,"e":"大致呈指数增长（每一步约为 1.6 倍）。"},
+   {"s":"@lru_cache 装饰器按参数记住函数的结果。","a":true,"e":"用同样的参数再次调用时，不再计算，直接返回现成结果。"},
+   {"s":"5 个圆盘的汉诺塔最少需要 31 步。","a":true,"e":"2⁵ − 1 = 31."},
+   {"s":"递归函数只能有一个基本情况。","a":false,"e":"可以有多个：例如 fib 中的 n == 0 和 n == 1。"}]
   </script></div>
 </section>
 
@@ -1245,16 +1245,16 @@ print("+".join(ajrat(input())))
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 8 结业测试"><script type="application/json">
-  [{"q":"什么函数被称为递归函数？","o":["调用一个函数","在循环函数中","返回无值的函数","导入其他模块的函数"],"a":0,"e":"函数在它的体内调用它自己."},
-   {"q":"基本情况是什么？","o":["为了停止重复","为了提高速度","清除内存","放大参数"],"a":0,"e":"没有它，通话就会持续无止境."},
+  [{"q":"什么样的函数称为递归函数？","o":["调用自身的函数","含有循环的函数","不返回任何值的函数","导入其他模块的函数"],"a":0,"e":"递归就是函数在自己的函数体内调用自身。"},
+   {"q":"基本情况有什么用？","o":["用来停止递归","为了提高速度","用来清理内存","用来增大参数"],"a":0,"e":"没有它，调用会无限进行下去。"},
    {"q":"<code>def f(n): return 1 if n == 0 else n * f(n - 1)</code>. <code>f(5)</code> = ?","o":["120","24","5","720"],"a":0,"e":"5! = 120."},
-   {"q":"什么样的结构可以存储回归调用？","o":["Chaqiruvlar stekida","Navbatda","Xesh-jadvalda","Grafda"],"a":0,"e":"Har chaqiruv — stek kadri; LIFO."},
-   {"q":"在Python中，如果忘记了基本条件时通常会出现什么错误？","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"已经超过了最大的回归深度."},
-   {"q":"<code>teskari(\"non\")</code> qaysi chaqiruv bilan boshlanadi (teskari(s) = teskari(s[1:]) + s[0])?","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1：] 是第一个字母之后的部分."},
-   {"q":"简单的复制式斐波纳奇数为什么会慢？","o":["同样的值被重复计算","在Python中禁止递归","没有基本状态","整数太大了"],"a":0,"e":"Rekursiya daraxtida fib(n-2), fib(n-3)… ko‘p marta uchraydi; memoizatsiya bu takrorlarni yo‘qotadi."},
-   {"q":"对于一个4盘的哈诺伊塔，最小步数是多少？","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
-   {"q":"哪个函数不会接近基本状态？","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"字符串每次扩展都会变长，它永远不会到达空白."},
-   {"q":"什么是指代\"书籍\"和\"附录\"的基本情况？","o":["返回一个字末没有合适的补充词","没有空白","首个字母是英文字体","字长超过10个"],"a":0,"e":"如果没有分离子，剩余部分是."}]
+   {"q":"递归调用保存在内存中的哪种结构里？","o":["在调用栈中","排队中","Xesh-jadvalda","Grafda"],"a":0,"e":"每次调用是一个栈帧；LIFO。"},
+   {"q":"在 Python 中忘写基本情况时，通常出现什么错误？","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded。"},
+   {"q":"<code>teskari(\"non\")</code>首先进行哪个调用（teskari(s) = teskari(s[1:]) + s[0]）？","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] 是第一个字母之后的部分。"},
+   {"q":"朴素的递归斐波那契为什么慢？","o":["同样的值被反复计算","Python 禁止使用递归","它没有基本情况","整数太大"],"a":0,"e":"在递归树中 fib(n-2)、fib(n-3)……多次出现；记忆化能消除这些重复。"},
+   {"q":"4 个圆盘的汉诺塔最少需要多少步？","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
+   {"q":"哪个函数不会逼近基本情况？","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"字符串每次都变长——永远到不了空字符串。"},
+   {"q":"递归地把单词“kitoblarga”切分出词缀时，基本情况是什么？","o":["词尾已没有匹配的词缀——返回词干","单词为空","首字母是元音","单词长度超过 10"],"a":0,"e":"如果找不到可切分的词缀，剩下的部分就是词干。"}]
   </script></div>
 </section>
 
@@ -1283,7 +1283,7 @@ print("+".join(ajrat(input())))
     <li>用 Python 编写递归函数，用 4～5 组测试数据检验；如有可能，与循环版本进行比较。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["循环计算一行中某个字母出现的次数 （例如，图书馆中的k）.","Ikki sonning EKUBini Yevklid algoritmi bo‘yicha rekursiv toping: ekub(a, b) = ekub(b, a % b).","将数字递归转换为二进制数 （结果是行）.","在列表中找到最长的词.","将内在列表 （例如[1， [2， [3， 4]]， 5]） 递归转换为一个平面列表.","在句子中，反复倒置单词的顺序： 我在读书 → 我在读書我是.","计算帕斯卡三角形的n边.","递归地删除行中的所有字母 （书 → ktb）.","1 dan n gacha sonlar kvadratlari yig‘indisini rekursiv hisoblang va formulasi n(n+1)(2n+1)/6 bilan solishtiring.","在单词中找到所有反复的字符交换 （没有重复），并计算它们的数量.","在这个数字的反向顺序中，递归地取出数字 （1234 → 4321），并将结果返回为一个数.","给出一个小字典 （10个单词） 和一个单词. 请循环函数从这个单词中分别取出一个连接，然后运行到该字典中的自动符号."]
+  ["递归统计给定字母在字符串中出现的次数（例如“kitobxonlik”中的“k”）。","用欧几里得算法递归求两个数的最大公约数：ekub(a, b) = ekub(b, a % b)。","递归地把一个数转换为二进制（结果为字符串）。","递归查找列表中最长的单词。","递归地把嵌套列表（例如 [1, [2, [3, 4]], 5]）展平。","递归地颠倒句子中的单词顺序：“Men kitob o‘qiyman” → “o‘qiyman kitob Men”。","递归计算杨辉三角（帕斯卡三角）的第 n 行。","递归删除字符串中的所有元音字母（“kitob” → “ktb”）。","递归计算 1 到 n 的平方和，并与公式 n(n+1)(2n+1)/6 比较。","递归求出单词字母的所有排列（不重复）并计算其个数。","递归地倒序输出一个数的各位数字（1234 → 4321），并把结果作为数返回。","给定一个小词典（10 个词）和一个单词。让递归函数每次切掉一个词缀，直到得到词典中的词干。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1481,7 +1481,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1495,7 +1495,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1627,7 +1627,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

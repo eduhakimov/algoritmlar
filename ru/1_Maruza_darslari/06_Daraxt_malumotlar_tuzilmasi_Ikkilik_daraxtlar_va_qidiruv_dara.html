@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Daraxt (tree)","d":"Иерархическая структура, состоящая из вершин и соединяющих их краев, не образующая циклов."},
-   {"t":"Ildiz (root)","d":"Высочайший из деревьев, единственный сын без отца."},
-   {"t":"Barg (leaf)","d":"Узел без детей - это последний узел дерева."},
-   {"t":"Отец и ребенок (parent, child)","d":"Из двух стержней, связанных по краю, выше - отец, ниже - ребенок."},
-   {"t":"Chuqurlik (depth)","d":"Число краев от корня до этого конца."},
-   {"t":"Balandlik (height)","d":"Высота дерева высота корня."},
-   {"t":"Подраздел дерева","d":"Дерево, состоящее из узла и всех его потомков."},
-   {"t":"Двойное дерево","d":"Дерево, в котором каждое узло имеет как минимум 2 ребенка левое и правое ."},
-   {"t":"Двойное дерево поиска (BQD, BST)","d":"На каждом узле: все ключи в левом дереве меньше, а все ключи справа больше."},
-   {"t":"Обход дерева (traversal)","d":"Смотрите на все узлы дерева одновременно в определенном порядке: прямой, симметричный, обратный, горизонтальный."}
+   {"t":"Дерево (tree)","d":"Иерархическая структура из узлов и соединяющих их рёбер, не образующая циклов. У неё один корень."},
+   {"t":"Корень (root)","d":"Единственный самый верхний узел дерева, не имеющий родителя."},
+   {"t":"Barg (leaf)","d":"Узел без потомков — «конечные» узлы дерева."},
+   {"t":"Родитель и потомок (parent, child)","d":"Из двух узлов, соединённых ребром, верхний — родитель, нижний — потомок. Дети одного родителя — братья (siblings)."},
+   {"t":"Глубина (depth)","d":"Число рёбер от корня до данного узла. Глубина корня равна 0."},
+   {"t":"Высота (height)","d":"Число рёбер от узла до самого дальнего листа. Высота дерева — высота корня."},
+   {"t":"Поддерево (subtree)","d":"Дерево из какого-либо узла и всех его потомков."},
+   {"t":"Двоичное дерево (binary tree)","d":"Дерево, у каждого узла которого не более 2 потомков — левого и правого."},
+   {"t":"Двоичное дерево поиска (ДДП, BST)","d":"В каждом узле все ключи левого поддерева меньше его ключа, а правого — больше."},
+   {"t":"Обход дерева (traversal)","d":"Обход всех узлов дерева по одному разу в определённом порядке: прямой, симметричный, обратный, по уровням."}
   ]
   </script></div>
 </section>
@@ -726,7 +726,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('m06-atama'); if(!w) return;
     var P={G:null,E:'G',K:'G',T:'K',O:'K',A:'T',L:'T'};
-    var NOM={G:'GAP',E:'Подлежащее: Студент',K:'Группа сказуемого',T:'To‘ldiruvchi guruhi',O:'Сказуемое: прочитал',A:'Определение: новую',L:'Дополнение: книгу'};
+    var NOM={G:'GAP',E:'Подлежащее: Студент',K:'Группа сказуемого',T:'Группа дополнения',O:'Сказуемое: прочитал',A:'Определение: новую',L:'Дополнение: книгу'};
     function bolalar(x){ return Object.keys(P).filter(function(k){return P[k]===x;}); }
     function chuqur(x){ var d=0; while(P[x]){ x=P[x]; d++; } return d; }
     function baland(x){ var b=bolalar(x); if(!b.length) return 0; return 1+Math.max.apply(null,b.map(baland)); }
@@ -736,11 +736,11 @@ code{color:var(--accent)}
       var x=el.getAttribute('data-id'), b=bolalar(x), sub=avlod(x);
       g.forEach(function(e){ var id=e.getAttribute('data-id'); e.setAttribute('class','m06n'+(id===x?' sel':sub.indexOf(id)>=0?' sub':'')+(id===P[x]?' par':'')+(b.indexOf(id)>=0?' ch':'')); });
       w.querySelector('.m06-i1').textContent=NOM[x];
-      w.querySelector('.m06-i2').textContent=P[x]?NOM[P[x]]:'нет это HOLD';
-      w.querySelector('.m06-i3').textContent=b.length?b.map(function(c){return NOM[c];}).join('; '):'нет это СТРАНКА';
-      w.querySelector('.m06-i4').textContent=chuqur(x)+' (ildizdan '+chuqur(x)+' ta qirra)';
+      w.querySelector('.m06-i2').textContent=P[x]?NOM[P[x]]:'нет — это КОРЕНЬ';
+      w.querySelector('.m06-i3').textContent=b.length?b.map(function(c){return NOM[c];}).join('; '):'нет — это ЛИСТ';
+      w.querySelector('.m06-i4').textContent=chuqur(x)+' (от корня: '+chuqur(x)+' реб.)';
       w.querySelector('.m06-i5').textContent=baland(x)+(x==='G'?' = butun daraxt balandligi':'');
-      w.querySelector('.m06-i6').textContent=(!P[x]?'ildiz':b.length?'ichki tugun':'barg')+' · qism daraxtida '+sub.length+' ta tugun';
+      w.querySelector('.m06-i6').textContent=(!P[x]?'ildiz':b.length?'внутренний узел':'barg')+' · в поддереве '+sub.length+' узл.';
     }); });
   })();
   </script>
@@ -789,10 +789,10 @@ print("Balandlik:", balandlik(soz))
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 6.1"><script type="application/json">
-  [{"s":"Каждый узел на дереве, за исключением корня, имеет родоначальника.","a":true,"e":"Bu daraxtning asosiy xossasi; ikki otali tugun bo‘lsa — bu endi graf."},
-   {"s":"Дерево с 10 узлами имеет 10 краев.","a":false,"e":"n ta tugunli daraxtda n − 1 = 9 ta qirra."},
-   {"s":"Глубина корня равна 0.","a":true,"e":"Chuqurlik — ildizdan tugungacha qirralar soni; ildiz uchun 0."},
-   {"s":"Лист - узел с наибольшим количеством детей.","a":false,"e":"Лист бездетный узел."}]
+  [{"s":"В дереве у каждого узла, кроме корня, ровно один родитель.","a":true,"e":"Это основное свойство дерева; если у узла два родителя — это уже граф."},
+   {"s":"В дереве из 10 узлов 10 рёбер.","a":false,"e":"В дереве из n узлов n − 1 = 9 рёбер."},
+   {"s":"Глубина корня равна 0.","a":true,"e":"Глубина — число рёбер от корня до узла; для корня 0."},
+   {"s":"Лист — это узел с наибольшим числом потомков.","a":false,"e":"Лист — узел без потомков."}]
   </script></div>
 </section>
 
@@ -887,10 +887,10 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
   <div class="callout note"><span class="ct">Соглашение</span><p>На этом занятии высота измеряется в <b>рёбрах</b>: высота дерева из одного узла равна 0, пустого дерева — −1. В некоторых книгах её измеряют числом узлов (результат на 1 больше) — всегда обращайте внимание, какое определение используется.</p></div>
 
   <div class="w-quiz" data-title="Вопросы по обходам"><script type="application/json">
-  [{"q":"Корень B, левое потомство A, правое потомство C.","o":["B A C","A B C","A C B","C B A"],"a":0,"e":"Сначала сам узел (B), затем слева (A), потом справа (C)."},
-   {"q":"Постордерное вращение для этого дерева?","o":["A C B","B A C","A B C","B C A"],"a":0,"e":"Слева, справа, затем узел: А, С, В."},
-   {"q":"Какая вспомогательная конструкция используется для параллельного вращения?","o":["Navbat","Stek","To‘plam","Lug‘at"],"a":0,"e":"Очередь ставит узлы по шкале, слева направо."},
-   {"q":"Какой индекс у отца 4-го узла в целом дереве, хранящемся в массиве?","o":["1","2","3","8"],"a":0,"e":"(4 − 1) // 2 = 1."}]
+  [{"q":"Корень «B», левый потомок «A», правый «C». Каков результат прямого (preorder) обхода?","o":["B A C","A B C","A C B","C B A"],"a":0,"e":"Сначала сам узел (B), потом левый (A), затем правый (C)."},
+   {"q":"А обратный (postorder) обход для этого же дерева?","o":["A C B","B A C","A B C","B C A"],"a":0,"e":"Левый, правый, потом узел: A C B."},
+   {"q":"Какая вспомогательная структура используется при обходе по уровням?","o":["Очередь","Стек","Множество","Словарь"],"a":0,"e":"Очередь выдаёт узлы по уровням, слева направо."},
+   {"q":"В полном дереве, хранящемся в массиве, под каким индексом родитель узла с индексом 4?","o":["1","2","3","8"],"a":0,"e":"(4 − 1) // 2 = 1."}]
   </script></div>
 </section>
 
@@ -962,9 +962,9 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
     function minN(t){ while(t.l) t=t.l; return t; }
     var delInfo='';
     function del(t,k){ if(!t) return null; if(k<t.k) t.l=del(t.l,k); else if(k>t.k) t.r=del(t.r,k); else {
-        if(!t.l&&!t.r){ delInfo=delInfo||'Случай 1: лист просто удален.'; return null; }
-        if(!t.l||!t.r){ var c=t.l||t.r; delInfo=delInfo||'Случай 2: один ребенок'+c.k+'» yuqoriga ko‘tarildi.'; return c; }
-        var v=minN(t.r); delInfo='Случай 3: двое детей самый маленький в правой части дерева'+v.k+'Вставил (наследник), затем убрал его старый узел.'; t.k=v.k; t.r=del(t.r,v.k); }
+        if(!t.l&&!t.r){ delInfo=delInfo||'Случай 1: лист — просто убрали.'; return null; }
+        if(!t.l||!t.r){ var c=t.l||t.r; delInfo=delInfo||'Случай 2: один потомок — «'+c.k+'» поднят наверх.'; return c; }
+        var v=minN(t.r); delInfo='Случай 3: два потомка — наименьший в правом поддереве «'+v.k+'» (преемник) поставлен на место, затем его старый узел удалён.'; t.k=v.k; t.r=del(t.r,v.k); }
       return t; }
     function h(t){ return t?1+Math.max(h(t.l),h(t.r)):-1; }
     function cnt(t){ return t?1+cnt(t.l)+cnt(t.r):0; }
@@ -978,32 +978,32 @@ print("Tugunlar:", soni(d), "| Barglar:", barglar(d), "| Balandlik:", balandlik(
       pos.forEach(function(p){ var a=m.get(p.t); [p.t.l,p.t.r].forEach(function(c){ if(c){ var b=m.get(c); s+='<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="#80808F" stroke-width="2"/>'; } }); });
       pos.forEach(function(p){ var a=m.get(p.t), on=hl&&hl.indexOf(p.t)>=0, f=on?(cls||'#FFA300'):'#18181F', tc=on?'#101014':'#F2F2F7', wd=Math.max(44,p.t.k.length*8+14);
         s+='<rect x="'+(a.x-wd/2)+'" y="'+(a.y-14)+'" width="'+wd+'" height="28" fill="'+f+'" stroke="'+(on?'#FFEC27':'#29ADFF')+'" stroke-width="2"/><text x="'+a.x+'" y="'+(a.y+5)+'" fill="'+tc+'" font-family="IBM Plex Mono,monospace" font-size="12" font-weight="600" text-anchor="middle">'+p.t.k.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</text>'; });
-      if(!n) s='<text x="350" y="160" fill="#80808F" font-family="IBM Plex Mono,monospace" text-anchor="middle">daraxt bo‘sh</text>';
+      if(!n) s='<text x="350" y="160" fill="#80808F" font-family="IBM Plex Mono,monospace" text-anchor="middle">дерево пусто</text>';
       svg.innerHTML=s;
       w.querySelector('.m06b-n').textContent=n; w.querySelector('.m06b-h').textContent=n?h(root):'-'; w.querySelector('.m06b-l').textContent=n?(Math.log2(n+1)).toFixed(1):'-';
     }
     function anim(list,cls,msgs,fin){ busy=true; var k=0; (function nx(){ if(k>=list.length){ busy=false; if(fin) fin(); return; } draw(list.slice(0,k+1),cls); if(msgs) log.textContent=msgs[k]; k++; setTimeout(nx,520); })(); }
-    function pathMsgs(p,k){ return p.map(function(t,i){ return (i+1)+'-taqqoslash: «'+k+'» '+(k===t.k?'= «'+t.k+'» ✔':(k<t.k?'< «'+t.k+'» → CHAPGA':'> «'+t.k+'» → O‘NGGA')); }); }
+    function pathMsgs(p,k){ return p.map(function(t,i){ return (i+1)+'-е сравнение: «'+k+'» '+(k===t.k?'= «'+t.k+'» ✔':(k<t.k?'< «'+t.k+'» → ВЛЕВО':'> «'+t.k+'» → ВПРАВО')); }); }
     function trav(op){ var r=[];
       if(op==='lvl'){ if(root){ var q=[root]; while(q.length){ var x=q.shift(); r.push(x); if(x.l) q.push(x.l); if(x.r) q.push(x.r);} } }
       else (function go(t){ if(!t) return; if(op==='pre') r.push(t); go(t.l); if(op==='in') r.push(t); go(t.r); if(op==='post') r.push(t); })(root);
       return r; }
-    var NOM={pre:'To‘g‘ri (A L R)',in:'Simmetrik (L A R)',post:'Teskari (L R A)',lvl:'Строка-строка (по очереди)'};
+    var NOM={pre:'Прямой (A L R)',in:'Simmetrik (L A R)',post:'Обратный (L R A)',lvl:'По уровням (с очередью)'};
     w.addEventListener('click',function(e){
       var b=e.target.closest('button[data-op]'); if(!b||busy) return;
       var op=b.getAttribute('data-op'), k=(w.querySelector('.m06b-w').value||'').trim().toLowerCase().slice(0,12);
       if(op==='demo'||op==='sorted'){ root=null; var arr=op==='demo'?DEMO.slice():DEMO.slice().sort(); arr.slice(0,op==='sorted'?8:12).forEach(function(x){ ins(x); }); draw(); seq.textContent='';
-        log.textContent=op==='demo'?'12 слов добавлены в смешанном порядке. '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'Добавлено 8 новых слов в алфавитном порядке: каждое новое слово больше предыдущего → всегда НАДЛЕ. Древо стало цепочкой! Высота '+h(root)+' = n − 1. Endi izlash ro‘yxatdagidek O(n). Yechim — o‘zini muvozanatlovchi daraxtlar (AVL, qizil-qora).'; return; }
-      if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Daraxt tozalandi.'; return; }
-      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='Daraxt bo‘sh.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Примечание: симметричный оборот дает слова в порядке АЛИФБО это результат свойства BQD!':'Aylanish tugadi: '+r.length+' ta tugun.'; }); return; }
-      if(!k){ log.textContent='Сначала напишите слово.'; return; }
-      if(op==='ins'){ if(cnt(root)>=15){ log.textContent='Пределы для экрана 15 узлов. сначала выключите или очистите их.'; return; }
+        log.textContent=op==='demo'?'12 слов добавлены вперемешку. Высота '+h(root)+' — log₂(13) ≈ 3.7 ga yaqin: daraxt «butali», izlash tez.':'8 слов добавлены в алфавитном порядке: каждое новое больше предыдущего → всегда ВПРАВО. Дерево превратилось в «цепочку»! Высота '+h(root)+' = n − 1. Теперь поиск O(n), как в списке. Решение — самобалансирующиеся деревья (АВЛ, красно-чёрные).'; return; }
+      if(op==='clr'){ root=null; draw(); seq.textContent=''; log.textContent='Дерево очищено.'; return; }
+      if(NOM[op]){ var r=trav(op); if(!r.length){ log.textContent='Дерево пусто.'; return; } seq.textContent=''; anim(r,'#00E436',r.map(function(t,i){ return NOM[op]+': '+(i+1)+'-tugun «'+t.k+'»'; }),function(){ seq.textContent=NOM[op]+': '+r.map(function(t){return t.k;}).join(' → '); log.textContent=op==='in'?'Внимание: симметричный обход выдал слова в АЛФАВИТНОМ порядке — это следствие свойства ДДП!':'Обход завершён: '+r.length+' узл.'; }); return; }
+      if(!k){ log.textContent='Сначала введите слово.'; return; }
+      if(op==='ins'){ if(cnt(root)>=15){ log.textContent='Ограничение экрана — 15 узлов. Сначала удалите или очистите.'; return; }
         var f=find(k); var p=f.p; w.querySelector('.m06b-c').textContent=p.length;
-        anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'» ning '+(k<p[p.length-1].k?'CHAP':'O‘NG')+' bolasi sifatida':'ILDIZ sifatida')+' qo‘shildi ('+p.length+' Новый узел всегда будет листьем.':'«'+k+'был в дереве не повторяется.'; });
+        anim(p,'#FFA300',pathMsgs(p,k),function(){ var r=ins(k); draw(); var nd=find(k).p; draw([nd[nd.length-1]],'#FF77A8'); log.textContent=r.ok?'✅ «'+k+'» '+(p.length?'«'+p[p.length-1].k+'»: '+(k<p[p.length-1].k?'CHAP':'ВПРАВО')+' (как потомок)':'в качестве КОРНЯ')+' добавлено ('+p.length+' сравн.). Новый узел всегда становится листом.':'«'+k+'» уже есть в дереве — повторно не добавляется.'; });
       } else if(op==='find'){ var f2=find(k); w.querySelector('.m06b-c').textContent=f2.p.length;
-        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' глубины сравнения '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'» yo‘q: '+f2.p.length+' После сравнения мы достигли нулевой точки (None).'; } });
-      } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'отсутствует в дереве не удаляется.'; return; }
-        anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'» o‘chirildi. '+delInfo; });
+        anim(f2.p,'#FFA300',pathMsgs(f2.p,k),function(){ if(f2.t){ draw([f2.t],'#00E436'); log.textContent='🎯 «'+k+'» topildi: '+f2.p.length+' сравн., глубина '+(f2.p.length-1)+'.'; } else { draw(); log.textContent='❌ «'+k+'» нет: '+f2.p.length+' сравн. — и мы дошли до пустого места (None).'; } });
+      } else if(op==='del'){ var f3=find(k); if(!f3.t){ log.textContent='«'+k+'» нет в дереве — удалить нельзя.'; return; }
+        anim(f3.p,'#FF004D',pathMsgs(f3.p,k),function(){ delInfo=''; root=del(root,k); draw(); log.textContent='✖ «'+k+'» удалено. '+delInfo; });
       }
     });
     root=null; DEMO.forEach(function(x){ ins(x); }); draw();
@@ -1084,9 +1084,9 @@ print("«kitob» o‘chirildi:", simmetrik(ildiz), "| ildiz:", ildiz.kalit)
   </script></div>
 
   <div class="w-trials" data-title="Предскажите: ДДП"><script type="application/json">
-  [{"t":"Кто является корнем?","task":"<p>В пустую КТД слова добавляются в следующем порядке: <code>olma, behi, uzum, anor</code>.</p>","predict":{"q":"Где находится анор?","o":["Левый сын behi","Левое дитя ольма","Левый сын uzum","ildiz bo‘ladi"],"a":0},"result":"«anor» &lt; «olma» → chapga («behi»); «anor» &lt; «behi» → chapga — bo‘sh joy, shu yerga.","why":"Новый ключ сравнивается с корнем и вставляется как лист на первое свободное место.","more":"Ildiz — birinchi qo‘shilgan so‘z («olma»); u o‘chirilmaguncha ildiz bo‘lib qoladi."},
-   {"t":"Zanjir","task":"<p>В пустую ПКД <code>a, b, c, d, e</code> добавилась.</p>","predict":{"q":"Какова высота дерева?","o":["4","2","5","1"],"a":0},"result":"Высота 4 каждое слово - это правое дитя предыдущего.","why":"Saralangan kiritish daraxtni zanjirga aylantiradi: h = n − 1.","more":"Если те же 5 букв c, a, d, b, e в порядке, высота всего 2."},
-   {"t":"Удалить узел с двумя детьми","task":"<p>Ildiz «m», chap bolasi «d», o‘ng bolasi «t»; «t» ning chap bolasi «p», «p» ning chap bolasi «n».</p>","predict":{"q":"Какой ключ приходит к корню, когда m удаляется?","o":["n","p","t","d"],"a":0},"result":"n Правая часть - самая маленькая (самая левая) часть дерева .","why":"Преемник: шаг вправо по дереву, затем налево до конца: t → p → n.","more":"Альтернативно, левая часть также будет самой большой (salaf) в дереве где d."}]
+  [{"t":"Кто станет корнем?","task":"<p>Слова добавляют в пустое ДДП в таком порядке: <code>olma, behi, uzum, anor</code>.</p>","predict":{"q":"Куда встанет «anor»?","o":["левый потомок «behi»","левый потомок «olma»","левый потомок «uzum»","станет корнем"],"a":0},"result":"«anor» &lt; «olma» → влево («behi»); «anor» &lt; «behi» → влево — пустое место, сюда.","why":"Новый ключ сравнивают начиная с корня и помещают листом на первое свободное место.","more":"Корень — первое добавленное слово («olma»); оно остаётся корнем, пока его не удалят."},
+   {"t":"Цепочка","task":"<p>В пустое ДДП добавили <code>a, b, c, d, e</code>.</p>","predict":{"q":"Какова высота дерева?","o":["4","2","5","1"],"a":0},"result":"Высота 4 — каждое слово правый потомок предыдущего.","why":"Отсортированный ввод превращает дерево в цепочку: h = n − 1.","more":"Если те же 5 букв придут в порядке «c, a, d, b, e», высота будет всего 2."},
+   {"t":"Удаление узла с двумя потомками","task":"<p>Корень «m», левый потомок «d», правый «t»; левый потомок «t» — «p», левый потомок «p» — «n».</p>","predict":{"q":"Если удалить «m», какой ключ встанет в корень?","o":["n","p","t","d"],"a":0},"result":"«n» — наименьший (самый левый) в правом поддереве.","why":"Преемник: шаг в правое поддерево, затем влево до конца: t → p → n.","more":"Альтернатива — наибольший в левом поддереве (предшественник), здесь это «d»."}]
   </script></div>
 </section>
 
@@ -1169,11 +1169,11 @@ print("Topildi" if izla(ildiz, input()) else "Topilmadi")
     <div><span class="e">🧬</span><b>Родословная языков</b>Семья тюркских языков — дерево: узбекский и уйгурский на одной «ветви».</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Самый маленький ключ в СКД находится на самом левом узле.","a":true,"e":"Слева от корня, слева... идите до нуля последний узел - минимум."},
-   {"s":"Преордерный обход БКД выдает ключи в выбранном порядке.","a":false,"e":"Выбранный порядок дает симметричное (инордерное, L A R) вращение."},
-   {"s":"Новый ключ всегда добавляется в БКД как лист.","a":true,"e":"Когда поиск достигает None, создается новая узла у нее нет детей."},
-   {"s":"Har qanday BQD da izlash O(log n) vaqt oladi.","a":false,"e":"Faqat muvozanatlangan daraxtda. Zanjir shaklida — O(n)."},
-   {"s":"В круговороте используется стек.","a":false,"e":"Используется очередь (FIFO). Если использовать стек, получится вращение по глубине."}]
+  [{"s":"В ДДП наименьший ключ находится в самом левом узле.","a":true,"e":"Идите от корня влево, влево… до None — последний узел и есть минимум."},
+   {"s":"Прямой (preorder) обход ДДП выдаёт ключи в отсортированном порядке.","a":false,"e":"Отсортированный порядок даёт симметричный (inorder, L A R) обход."},
+   {"s":"Новый ключ всегда добавляется в ДДП как лист.","a":true,"e":"Новый узел создаётся там, где поиск дошёл до None, — потомков у него нет."},
+   {"s":"Поиск в любом ДДП занимает O(log n).","a":false,"e":"Только в сбалансированном дереве. В форме цепочки — O(n)."},
+   {"s":"При обходе по уровням используется стек.","a":false,"e":"Используется очередь (FIFO). Если взять стек — получится обход в глубину."}]
   </script></div>
 </section>
 
@@ -1344,16 +1344,16 @@ print("Barglar:", barglar(ildiz))
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 6"><script type="application/json">
-  [{"q":"Как называется единственный узел на дереве, у которого нет отца?","o":["Корень","Barg","Ichki tugun","Qism daraxt"],"a":0,"e":"Ildiz (root)."},
-   {"q":"Сколько краев на дереве с 15 узлами?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
-   {"q":"Сколько детей может иметь каждый узел двойного дерева?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Левый и правый - два."},
-   {"q":"Какой оборот требуется, чтобы получить ключи от БД в выбранном порядке?","o":["Simmetrik (inorder)","Прямой (preorder)","Обратный (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: сначала малыши, затем узлы, потом взрослые."},
-   {"q":"Что мы получим, если обратимся в обратном порядке по дереву полезности?","o":["Польская обратная надпись (2 3 + 4 *)","Oddiy yozuvni ((2 + 3) * 4)","Faqat sonlarni","Faqat amallarni"],"a":0,"e":"Сначала операнды, затем действие постфиксная запись."},
-   {"q":"К пустому ПДК добавлены m, c, x, a. Чей ребенок?","o":["Левое дитя c","Левое дитя m","Левое дитя x","Правое дитя c"],"a":0,"e":"a &lt; m → chapga (c); a &lt; c → chapga — bo‘sh."},
-   {"q":"Что обычно заменяется, когда у КПД удаляется двойное узло?","o":["Малый ключ в дереве правой части","Корень","Левый ребенок всегда","Самый глубокий лист"],"a":0,"e":"Симметричный преемник минимум (или максимум) левой части дерева ."},
-   {"q":"Сколько будет высота, если 1000 выбранных слов прибавить к последовательности СКД?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
-   {"q":"Сложность поиска в сбалансированном СКД?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Высота ≈ log2n, одно сравнение на каждом уровне."},
-   {"q":"В полном двоичном дереве, хранящемся в массиве, на каком индексе левый ребенок 3-го индекса?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
+  [{"q":"Как называется единственный узел дерева без родителя?","o":["Корень","Barg","Внутренний узел","Поддерево"],"a":0,"e":"Корень (root)."},
+   {"q":"Сколько рёбер в дереве из 15 узлов?","o":["14","15","16","30"],"a":0,"e":"n − 1 = 14."},
+   {"q":"Сколько потомков максимум может быть у узла двоичного дерева?","o":["2","1","3","Cheklanmagan"],"a":0,"e":"Левый и правый — не более двух."},
+   {"q":"Какой обход нужен, чтобы получить ключи ДДП в отсортированном порядке?","o":["Simmetrik (inorder)","Прямой (preorder)","Обратный (postorder)","Sathma-sath"],"a":0,"e":"L → A → R: сначала меньшие, потом узел, затем большие."},
+   {"q":"Что даёт обратный (postorder) обход дерева выражения?","o":["Обратную польскую запись (2 3 + 4 *)","Обычную запись ((2 + 3) * 4)","Только числа","Только операции"],"a":0,"e":"Сначала операнды, потом операция — постфиксная запись."},
+   {"q":"В пустое ДДП добавили «m», «c», «x», «a». Чей потомок «a»?","o":["левый потомок «c»","левый потомок «m»","левый потомок «x»","правый потомок «c»"],"a":0,"e":"a &lt; m → влево (c); a &lt; c → влево — пусто."},
+   {"q":"Что обычно ставят на место узла с двумя потомками при его удалении из ДДП?","o":["Наименьший ключ правого поддерева","Корень","Всегда левый потомок","Самый глубокий лист"],"a":0,"e":"Симметричный преемник — минимум правого поддерева (или максимум левого)."},
+   {"q":"Если добавить в ДДП подряд 1000 отсортированных слов, какой будет высота?","o":["999","≈ 10","500","1"],"a":0,"e":"Zanjir: h = n − 1."},
+   {"q":"Какова сложность поиска в сбалансированном ДДП?","o":["O(log n)","O(n)","O(1)","O(n²)"],"a":0,"e":"Высота ≈ log₂n, на каждом уровне одно сравнение."},
+   {"q":"В полном двоичном дереве в массиве под каким индексом левый потомок узла с индексом 3?","o":["7","6","4","8"],"a":0,"e":"2·3 + 1 = 7."}]
   </script></div>
 </section>
 
@@ -1382,18 +1382,18 @@ print("Barglar:", barglar(ildiz))
     <li>В отчёте обоснуйте сложность алгоритмов (O(h), O(log n), O(n)).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Создайте синтаксическое дерево для выбранного вами 5-словесного предложения и представьте его в Python классе Tugun с правильным вращением.",
-   "«o‘qituvchilarimizga» so‘zining morfologik daraxtini tuzing; barcha barglarini va balandligini hisoblang.",
-   "Напишите функцию, которая будет искать слово в алфавитном порядке (предыдущее и последующее) из данного слова в КПК .",
-   "Выделите все слова в КПК, которые попадают между [a, b], в алфавитном порядке (например, от k до o).",
-   "Напишите функцию , которая проверяет , сохраняют ли две КБД одинаковые наборы ключей (может иметь разную форму).",
-   "Проверьте , имеет ли данное двоичное дерево свойства КПД (не только родительскую пару!).",
-   "Выделите слова на каждом уровне СКБ в отдельной строке (с помощью очереди).",
-   "So‘zlar chastota lug‘ati: BQD tugunida so‘z va uning matnda uchrash sonini saqlang; matnni o‘qib, natijani alifbo tartibida chiqaring.",
-   "Создайте арифметическое дерево выражения и рассчитайте его с помощью обратного обращения: (8 − 3) * (2 + 4).",
-   "Напишите сбалансированную конструкторскую функцию СКД из списка выбранных слов (среднее слово корень).",
-   "Продемонстрируйте три варианта удаления из БД с помощью отдельных тестов и нарисуйте дерево после каждого.",
-   "Сделайте триа префиксов: добавьте 10 слов и исключите все слова, начинающиеся с данного префикса."]
+  ["Постройте синтаксическое дерево предложения из 5 слов на ваш выбор, опишите его в Python классом Tugun и выведите прямым обходом.",
+   "Постройте морфологическое дерево слова «o‘qituvchilarimizga»; подсчитайте все его листья и высоту.",
+   "Напишите функцию, находящую в ДДП предыдущее и следующее по алфавиту слово для заданного (предшественник и преемник).",
+   "Выведите по алфавиту все слова ДДП из диапазона [a, b] (например, от «k» до «o»).",
+   "Напишите функцию, проверяющую, хранят ли два ДДП один и тот же набор ключей (форма может различаться).",
+   "Проверьте, обладает ли данное двоичное дерево свойством ДДП (не только для пар родитель–потомок!).",
+   "Выведите слова каждого уровня ДДП на отдельной строке (с помощью очереди).",
+   "Частотный словарь слов: храните в узле ДДП слово и число его вхождений; прочитайте текст и выведите результат по алфавиту.",
+   "Постройте дерево арифметического выражения и вычислите его обратным обходом: (8 − 3) * (2 + 4).",
+   "Напишите функцию, строящую сбалансированное ДДП из отсортированного списка слов (среднее слово — корень).",
+   "Продемонстрируйте три случая удаления из ДДП отдельными тестами и после каждого нарисуйте дерево.",
+   "Постройте префиксное дерево (trie): добавьте 10 слов и выведите все слова, начинающиеся с заданного префикса."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1737,7 +1737,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

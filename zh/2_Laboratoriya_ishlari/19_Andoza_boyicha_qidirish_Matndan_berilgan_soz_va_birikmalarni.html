@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "alg", "title": "模式匹配。在文本中查找给定的词语和词组", "lead": "Ctrl+F、Google、反抄袭系统、电子词典——它们的核心都是同一个问题：<b>在文本中查找模式</b>。今天你将亲手编写三种算法——朴素查找、<b>KMP</b> 和 <b>Boyer–Moore–Horspool</b>，让它们“赛跑”比较，并在文本中查找整词、词组以及 «kitob*» 这样的通配符模式。", "duration": "2 个学时（80 分钟）", "goals": ["编写朴素（直接匹配）查找算法并统计比较次数", "为模式串构造前缀函数（π），并用 KMP 算法找出所有匹配位置", "构造 Horspool 移动表，并解释它为何运行速度快", "编写在文本中按全词、词组和语境索引（KWIC）查找的程序", "用动态规划表匹配带 * 和 ? 通配符的模式"], "plan": ["模式匹配", "在文本中查找给定的单词和词组"], "file": "19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "alg", "title": "模式匹配。在文本中查找给定的词语和词组", "lead": "Ctrl+F、Google、反抄袭系统、电子词典——它们的核心都是同一个问题：<b>在文本中查找模式</b>。今天你将亲手编写三种算法——朴素查找、<b>KMP</b> 和 <b>Boyer–Moore–Horspool</b>，让它们“赛跑”比较，并在文本中查找整词、词组以及 «kitob*» 这样的通配符模式。", "duration": "2课时（80分钟）", "goals": ["编写朴素（直接匹配）查找算法并统计比较次数", "为模式串构造前缀函数（π），并用 KMP 算法找出所有匹配位置", "构造 Horspool 移动表，并解释它为何运行速度快", "编写在文本中按全词、词组和语境索引（KWIC）查找的程序", "用动态规划表匹配带 * 和 ? 通配符的模式"], "plan": ["模式匹配", "在文本中查找给定的单词和词组"], "file": "19_Andoza_boyicha_qidirish_Matndan_berilgan_soz_va_birikmalarni.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Andoza (pattern)","d":"搜索的行长 <b>m 在</b>文字的长度是： <b>在</b>."},
-   {"t":"Siljish (shift)","d":"默认的位置与文本相对应：在s-line中，默认将被匹配为t[s..s+m−1]."},
-   {"t":"简单的搜索","d":"Har bir siljishda andozani boshidan solishtirib, keyin 1 ga surish. Eng yomon holatda O(n·m)."},
-   {"t":"Prefiks-funksiya π","d":"π[i] — andozaning p[0..i] qismidagi eng uzun xos prefiks, ayni paytda suffiks ham bo‘lgani uzunligi. «abab» uchun π = 0 0 1 2."},
-   {"t":"KMP （克努特莫里斯普拉特）","d":"π yordamida matnda hech qachon orqaga qaytmaydigan qidiruv. Har doim O(n + m)."},
-   {"t":"霍斯普尔 （波耶莫雷霍斯普尔）","d":"默认是从右到左，如果不匹配的话会向窗口的最后一个符号移动."},
-   {"t":"通过全字搜索","d":"它可以找到书，但不能找到书中的书. 检查字的边界."},
-   {"t":"Konkordans (KWIC)","d":"关键词在语境中 是语言学家们的一个基本工具，可以将每个单词的输入与其背景显示."}
+   {"t":"模式串（pattern）","d":"被查找的字符串，长度为 <b>m</b>，例如“kitob”。文本（text）长度为 <b>n</b>。"},
+   {"t":"位移（shift）","d":"模式相对文本的位置：位移为 s 时，模式与 t[s..s+m−1] 比较。"},
+   {"t":"朴素查找（brute force）","d":"每个位移处从头比较模式，然后移动 1 位。最坏 O(n·m)。"},
+   {"t":"前缀函数 π","d":"π[i] 是 p[0..i] 中既为真前缀又为后缀的最长串的长度。“abab”的 π = 0 0 1 2。"},
+   {"t":"KMP（Knuth–Morris–Pratt）","d":"借助 π 在文本中从不回退的查找。总是 O(n + m)。"},
+   {"t":"Horspool（Boyer–Moore–Horspool）","d":"模式从右向左比较；失配时根据窗口最后一个字符跳过若干位置。"},
+   {"t":"全词查找","d":"能找到“kitob”，但不匹配“kitoblar”中的“kitob”。会检查单词边界。"},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context——展示单词每次出现及其左右上下文。语言学家的主要工具。"}
   ]
   </script></div>
 </section>
@@ -698,10 +698,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><b>那 Python 呢？</b> <code>"ana" in s</code>、<code>s.find()</code>、<code>s.count()</code> 内部运行的是用 C 语言编写、基于 Boyer–Moore 和 Horspool 思想的优化搜索。实际开发中请直接使用它们——而今天我们要打开看看它们的“内部”。注意：<code>s.count("ana")</code> 统计的是不重叠的出现次数：<code>"ananas".count("ana")</code> → 1，尽管“ana”在位置 0 和 2 都出现了。</div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"n = 10, m = 3 bo‘lsa, sodda qidiruvda 8 ta siljish tekshiriladi.","a":true,"e":"s = 0, 1, …, n − m: jami n − m + 1 = 8 ta siljish."},
-   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() birinchi kirishni qaytaradi — 0."},
-   {"s":"在KMP算法中，文本索引永远不会倒退.","a":true,"e":"在不一致的情况下，只有默认的数值是π."},
-   {"s":"霍斯普尔的算法将标准从左向右进行比较.","a":false,"e":"从右到左：从最后一个字符开始.跳转也取决于窗口的最后一个字符."}]
+  [{"s":"若 n = 10、m = 3，朴素查找要检查 8 个位移。","a":true,"e":"s = 0, 1, …, n − m：共 n − m + 1 = 8 个位移。"},
+   {"s":"<code>\"ananas\".find(\"ana\")</code> natijasi 2.","a":false,"e":"find() 返回第一次出现的位置——0。"},
+   {"s":"在 KMP 算法中，文本指针从不回退。","a":true,"e":"失配时只有模式指针按 π 回退。"},
+   {"s":"Horspool 算法从左向右比较模式。","a":false,"e":"从右向左：从最后一个字符开始。跳跃距离也由窗口最后一个字符决定。"}]
   </script></div>
 </section>
 
@@ -785,23 +785,23 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
     var tI=w.querySelector('.a19-t'), pI=w.querySelector('.a19-p'), alg=w.querySelector('.a19-alg'), ix=w.querySelector('.a19-ix'), tx=w.querySelector('.a19-txt'), pt=w.querySelector('.a19-pat'), st=w.querySelector('.a19-st'), log=w.querySelector('.a19-log'), race=w.querySelector('.a19-race');
     var CW=26, T=[], P=[], EV=[], k=-1, timer=null;
     function pre(p){ var m=p.length, pi=[], q=0; pi[0]=0; for(var i=1;i<m;i++){ while(q>0&&p[i]!==p[q]) q=pi[q-1]; if(p[i]===p[q]) q++; pi[i]=q; } return pi; }
-    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'→ 将默认移到1个位置'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'- 位置！ → 我们向1移动.'; } } return ev; }
+    function naive(t,p){ var n=t.length,m=p.length,ev=[]; for(var s=0;s<=n-m;s++){ var j=0; while(j<m){ var ok=t[s+j]===p[j]; ev.push({s:s,j:j,ok:ok}); if(!ok){ ev[ev.length-1].note='«'+t[s+j]+'» ≠ «'+p[j]+'” → 模式右移 1 位'; break; } j++; } if(j===m){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'号位置！→ 右移 1 位'; } } return ev; }
     function kmp(t,p){ var n=t.length,m=p.length,pi=pre(p),q=0,ev=[]; if(m>n) return ev;
       for(var i=0;i<n;i++){
-        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+': andoza '+(q-pi[q-1])+' ga sakraydi, '+pi[q-1]+' 标志不会被重新比较'}); q=pi[q-1]; }
-        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'→ 在文本中转到下一个符号'});
-        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' 继续使用'; q=pi[m-1]; }
+        while(q>0 && p[q]!==t[i]){ ev.push({s:i-q,j:q,ok:false,note:'«'+t[i]+'» ≠ «'+p[q]+'» → π['+(q-1)+'] = '+pi[q-1]+'：模式串 '+(q-pi[q-1])+' 处跳转， '+pi[q-1]+' 个字符无需重新比较'}); q=pi[q-1]; }
+        if(p[q]===t[i]){ ev.push({s:i-q,j:q,ok:true}); q++; } else ev.push({s:i,j:0,ok:false,note:'«'+t[i]+'» ≠ «'+p[0]+'” → 移到文本的下一个字符'});
+        if(q===m){ ev[ev.length-1].found=i-m+1; ev[ev.length-1].note='TOPILDI: '+(i-m+1)+'-pozitsiya! π['+(m-1)+'] = '+pi[m-1]+' 继续'; q=pi[m-1]; }
       } return ev; }
     function hors(t,p){ var n=t.length,m=p.length,sh={},ev=[]; for(var a=0;a<m-1;a++) sh[p[a]]=m-1-a; var s=0;
       while(s<=n-m){ var j=m-1; while(j>=0 && t[s+j]===p[j]){ ev.push({s:s,j:j,ok:true}); j--; }
         var c=t[s+m-1], d=Object.prototype.hasOwnProperty.call(sh,c)?sh[c]:m;
-        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'! Oxirgi belgi «'+c+'» → '+d+' ga sakraymiz'; }
-        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'. 窗口底部的符号是'+c+'» → jadval bo‘yicha '+d+' ga sakraymiz'});
+        if(j<0){ ev[ev.length-1].found=s; ev[ev.length-1].note='TOPILDI: '+s+'！最后一个字符 «'+c+'» → '+d+' ga sakraymiz'; }
+        else ev.push({s:s,j:j,ok:false,note:'«'+t[s+j]+'» ≠ «'+p[j]+'”。窗口末尾字符是“'+c+'” → 按表 '+d+' ga sakraymiz'});
         s+=d; } return ev; }
     var F={naive:naive,kmp:kmp,hors:hors}, NOM={naive:'Sodda',kmp:'KMP',hors:'Xorspul'};
     function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c===' '?'·':c; }
     function cells(a,cls){ return a.map(function(c,i){ return '<div class="a19-c'+(cls&&cls[i]?' '+cls[i]:'')+'">'+esc(c)+'</div>'; }).join(''); }
-    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'没有比默认文本长的条目.':'在这个例子中，点击"步骤". '+NOM[alg.value]+' jami '+EV.length+' 现在，我们来看一下它.'; }
+    function reset(){ stop(); T=Array.from(tI.value); P=Array.from(pI.value); EV=P.length?F[alg.value](T,P):[]; k=-1; race.innerHTML=''; draw(); log.textContent=P.length>T.length?'模式比文本长——没有匹配。':'请按“单步”。本例中要做 '+NOM[alg.value]+' jami '+EV.length+' 次比较——跟着数一数！'; }
     function draw(){
       var tc=T.map(function(){return '';}), pc=P.map(function(){return '';}), found=[], s=0;
       for(var a=0;a<=k;a++) if(EV[a].found!==undefined) found.push(EV[a].found);
@@ -809,18 +809,18 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       if(k>=0){ var e=EV[k]; s=e.s; for(var a2=k;a2>=0 && EV[a2].s===s;a2--){ var e2=EV[a2]; var cl=e2.ok?'ok':'bad'; if(a2!==k && !e2.ok) continue; pc[e2.j]=cl; tc[s+e2.j]=(tc[s+e2.j]?tc[s+e2.j]+' ':'')+cl; } }
       ix.innerHTML=T.map(function(c,i){ return '<div class="a19-c">'+i+'</div>'; }).join('');
       tx.innerHTML=cells(T,tc); pt.innerHTML=cells(P,pc); pt.style.paddingLeft=(s*CW)+'px';
-      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>siljish s = '+s+'</span><span>taqqoslash: '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
+      st.innerHTML='<span>'+NOM[alg.value]+'</span><span>位移 s = '+s+'</span><span>比较次数： '+(k+1)+' / '+EV.length+'</span><span>topildi: '+(found.length?found.join(', '):'—')+'</span><span>n·m = '+(T.length*P.length)+'</span>';
       if(k>=0){ var e3=EV[k]; log.textContent=e3.note || ('t['+(e3.s+e3.j)+'] = «'+T[e3.s+e3.j]+'» = p['+e3.j+'] ✓'); }
     }
-    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('Tamom')<0) log.textContent+='\n🏆 Tamom. Jami taqqoslashlar: '+EV.length+'.'; return; } k++; draw(); }
+    function step(){ if(k+1>=EV.length){ stop(); if(log.textContent.indexOf('🏆')<0) log.textContent+='\n🏆 完成。比较总次数： '+EV.length+'.'; return; } k++; draw(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-auto').textContent='⏩ Avto'; }
     w.querySelector('.a19-step').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,380); });
+    w.querySelector('.a19-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,380); });
     w.querySelector('.a19-rst').addEventListener('click',reset);
     w.querySelector('.a19-go').addEventListener('click',function(){
       var t=Array.from(tI.value), p=Array.from(pI.value); if(!p.length) return;
       var r=['naive','kmp','hors'].map(function(a){ return [a,F[a](t,p).length]; }), mx=Math.max.apply(null,r.map(function(x){return x[1];}))||1;
-      race.innerHTML='<p class="a19-h" style="margin:6px 0">结果 （低好）</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
+      race.innerHTML='<p class="a19-h" style="margin:6px 0">竞赛结果（越少越好）</p>'+r.map(function(x){ return '<div class="a19-bar"><span>'+NOM[x[0]]+'</span><i data-w="'+(x[1]/mx*100)+'"></i><span>'+x[1]+'</span></div>'; }).join('');
       setTimeout(function(){ race.querySelectorAll('i').forEach(function(i){ i.style.width=i.dataset.w+'%'; }); },30);
     });
     w.querySelectorAll('.a19-pr').forEach(function(b){ b.addEventListener('click',function(){ tI.value=b.dataset.t; pI.value=b.dataset.p; reset(); }); });
@@ -862,7 +862,7 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
   (function(){
     var w=document.getElementById('a19-pi'); if(!w) return;
     var inp=w.querySelector('input'), tb=w.querySelector('table'), log=w.querySelector('.a19-log'), P=[], EV=[], k=-1;
-    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0 — bitta belgining xos prefiksi bo‘sh.'});
+    function build(){ P=Array.from(inp.value); EV=[]; var m=P.length, pi=[], q=0; if(!m) return; pi[0]=0; EV.push({i:0,k:-1,pi:pi.slice(),note:'π[0] = 0——单个字符的真前缀为空。'});
       for(var i=1;i<m;i++){
         while(q>0 && P[i]!==P[q]){ EV.push({i:i,k:q,pi:pi.slice(),note:'p['+i+'] = «'+P[i]+'» ≠ p['+q+'] = «'+P[q]+'» → k = π['+(q-1)+'] = '+pi[q-1]+' (qisqaroq moslikka tushamiz)'}); q=pi[q-1]; }
         var eq=P[i]===P[q], old=q; if(eq) q++; pi[i]=q;
@@ -872,8 +872,8 @@ print("Taqqoslashlar:", taqq, " (n·m =", n * m, ")")
       h+='<tr><th>p[i]</th>'+P.map(function(c,i){ var cl=e&&e.i===i?'i':(e&&e.k===i?'k':''); return '<td class="'+cl+'">'+(c===' '?'·':c.replace(/</g,'&lt;'))+'</td>'; }).join('')+'</tr>';
       h+='<tr><th>π[i]</th>'+P.map(function(c,i){ var v=e&&e.pi[i]!==undefined?e.pi[i]:''; return '<td class="'+(v!==''?'v':'')+'">'+v+'</td>'; }).join('')+'</tr>';
       tb.innerHTML=h; if(e) log.textContent=e.note; }
-    function reset(){ build(); k=-1; draw(); log.textContent='黄色是"当前i"，蓝色是"p[k]".'; }
-    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π tayyor: '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
+    function reset(){ build(); k=-1; draw(); log.textContent='黄色为当前 i，蓝色为 p[k]（正在比较的前缀末尾）。请按“单步”。'; }
+    w.querySelector('.a19-s').addEventListener('click',function(){ if(k+1<EV.length){ k++; draw(); } else log.textContent='✅ π 已算出： '+(EV.length?EV[EV.length-1].pi.join(' '):''); });
     w.querySelector('.a19-a').addEventListener('click',function(){ k=EV.length-1; draw(); log.textContent='✅ π = '+(EV.length?EV[k].pi.join(' '):''); });
     w.querySelector('.a19-r').addEventListener('click',reset); inp.addEventListener('input',reset); reset();
   })();
@@ -931,11 +931,11 @@ print("Taqqoslashlar:", taqq)
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"count() va kesishuv","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"Nima chiqadi?","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() kesishmaydigan kirishlarni sanaydi: 0-pozitsiyadagi «ana» topilgach, qidiruv 3-pozitsiyadan davom etadi.","more":"需要一个简单的搜索或CMP来计算分数：它会找到0和2."},
-   {"t":"π qiymati","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"π massivi qanday?","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"aa的特征前和后是a （1），aaa为aa （2），aaaa为aaa （3）.","more":"对于简单的搜索来说，这种默认是最糟糕的情况，而对KMP来说则不是问题."},
-   {"t":"简单的搜索： 情况不好","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"Javob?","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 ta siljish (10 − 3 + 1), har birida 3 ta taqqoslash (a=a, a=a, a≠b): 8 · 3 = 24.","more":"在同一例子中，KMP比较了18个和Horspool比较了8个. 在比赛中检查一下！"},
-   {"t":"Xorspul sakrashi","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"Javob?","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"«z» andozada umuman yo‘q — demak, bu oynani qamrab oluvchi hech bir siljish mos kelmaydi; andoza butun uzunligi (m = 5) ga sakraydi.","more":"因此，霍斯普尔在较长的默认值中非常快：大多数情况下，比较数量接近n/m."},
-   {"t":"range chegarasi","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"Nima chiqadi?","o":["Hech narsa","3","2","4"],"a":0},"result":"<i>什么都不会输出</i>","why":"range(3) → 0, 1, 2. «om» esa 3-pozitsiyada — oxirgi siljish tekshirilmadi.","more":"To‘g‘risi: <code>range(len(t) - len(p) + 1)</code>."}]
+  [{"t":"count() 与重叠匹配","task":"<pre class=\"code\">print(\"ananas\".count(\"ana\"))</pre>","predict":{"q":"输出什么？","o":["1","2","0","3"],"a":0,"e":""},"result":"<code>1</code>","why":"count() 只计不重叠的匹配：在位置 0 找到“ana”后，从位置 3 继续查找。","more":"要统计重叠匹配需用朴素查找或 KMP：它们能找到 0 和 2。"},
+   {"t":"π 的值","task":"<pre class=\"code\">p = \"aaaa\"\n# π = ?</pre>","predict":{"q":"π 数组是什么？","o":["0 1 2 3","0 0 0 0","1 2 3 4","0 1 1 1"],"a":0},"result":"<code>0 1 2 3</code>","why":"“aa”的真前后缀是“a”（1），“aaa”的是“aa”（2），“aaaa”的是“aaa”（3）。","more":"这种模式对朴素查找是最坏情况，对 KMP 则不成问题。"},
+   {"t":"朴素查找：糟糕情况","task":"<pre class=\"code\">t = \"a\" * 10\np = \"aab\"\n# sodda qidiruv nechta taqqoslash qiladi?</pre>","predict":{"q":"答案是？","o":["24","10","30","8"],"a":0},"result":"<code>24</code>","why":"8 个位移（10 − 3 + 1），每个比较 3 次（a=a、a=a、a≠b）：8 · 3 = 24。","more":"同一例子中 KMP 比较 18 次，Horspool 比较 8 次——在竞赛中验证一下！"},
+   {"t":"Horspool 跳转","task":"<pre class=\"code\">p = \"kitob\"\n# oyna oxirida «z» belgisi turibdi.\n# andoza nechtaga sakraydi?</pre>","predict":{"q":"答案是？","o":["5","1","4","0"],"a":0},"result":"<code>5</code>","why":"模式中根本没有“z”——因此任何覆盖该窗口的位移都不会匹配；模式直接跳过整个长度（m = 5）。","more":"因此 Horspool 在长模式上非常快：比较次数常接近 n/m。"},
+   {"t":"range 的边界","task":"<pre class=\"code\">t, p = \"salom\", \"om\"\nfor s in range(len(t) - len(p)):\n    if t[s:s+2] == p:\n        print(s)</pre>","predict":{"q":"输出什么？","o":["什么都没有","3","2","4"],"a":0},"result":"<i>什么都不会输出</i>","why":"range(3) → 0、1、2。而“om”在位置 3——最后一个位移没有检查。","more":"正确写法：<code>range(len(t) - len(p) + 1)</code>。"}]
   </script></div>
 </section>
 
@@ -1019,16 +1019,16 @@ print("Birikma topilgan token raqamlari:", topildi)
     var P=[], W=[], dp=[], ord=[], k=0, timer=null;
     function reset(){ stop(); P=Array.from(pI.value); W=Array.from(wI.value); dp=[]; ord=[]; k=0; res.textContent='';
       for(var i=0;i<=W.length;i++){ dp.push([]); for(var j=0;j<=P.length;j++){ dp[i].push(null); ord.push([i,j]); } }
-      draw(-1,-1,[]); log.textContent='Satrlar — so‘z belgilari (i), ustunlar — andoza belgilari (j). Yashil = True. «Katak» ni bosing.'; }
+      draw(-1,-1,[]); log.textContent='行为单词字符（i），列为模式字符（j）。绿色 = True。请按“单元格”。'; }
     function calc(i,j){
-      if(i===0&&j===0) return [true,[],'dp[0][0] = True: bo‘sh so‘z bo‘sh andozaga mos.'];
-      if(j===0) return [false,[],'dp['+i+'][0] = False: bo‘sh andoza bo‘sh bo‘lmagan so‘zga mos emas.'];
+      if(i===0&&j===0) return [true,[],'dp[0][0] = True：空单词匹配空模式。'];
+      if(j===0) return [false,[],'dp['+i+'][0] = False：空模式不匹配非空单词。'];
       var c=P[j-1];
       if(c==='*'){ var a=dp[i][j-1], b=i>0?dp[i-1][j]:false, src=[[i,j-1]]; if(i>0) src.push([i-1,j]);
-        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+'] (* bo‘sh) = '+(a?'T':'F')+(i>0?' yoki dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'» ni yutadi) = '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
-      if(i===0) return [false,[],'dp[0]['+j+'] = False: bo‘sh so‘z «'+c+'不符合.'];
-      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'适用于任何一个符号':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
-      return [false,[],'«'+W[i-1]+'» ≠ «'+c+'» → False'];
+        return [a||b,src,'p['+(j-1)+'] = «*»: dp['+i+']['+(j-1)+']（* 为空）= '+(a?'T':'F')+(i>0?' 或 dp['+(i-1)+']['+j+'] (* «'+W[i-1]+'”吞掉该字符）= '+(b?'T':'F'):'')+' → '+((a||b)?'True':'False')]; }
+      if(i===0) return [false,[],'dp[0]['+j+'] = False：空单词不匹配“'+c+'”。'];
+      if(c==='?'||c===W[i-1]){ var d=dp[i-1][j-1]; return [d,[[i-1,j-1]],(c==='?'?'“?”匹配任意一个字符':'«'+W[i-1]+'» = «'+c+'»')+' → diagonal dp['+(i-1)+']['+(j-1)+'] = '+(d?'True':'False')]; }
+      return [false,[],'«'+W[i-1]+'» ≠ «'+c+'” → False'];
     }
     function draw(ci,cj,src){
       var h='<tr><th></th><th>ε</th>'+P.map(function(c){return '<th>'+c.replace(/</g,'&lt;')+'</th>';}).join('')+'</tr>';
@@ -1037,10 +1037,10 @@ print("Birikma topilgan token raqamlari:", topildi)
         h+='</tr>'; }
       tb.innerHTML=h; }
     function step(){ if(k>=ord.length){ stop(); return; } var c=ord[k++], r=calc(c[0],c[1]); dp[c[0]][c[1]]=r[0]; draw(c[0],c[1],r[1]); log.textContent=r[2];
-      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ MOS EMAS</span>'; } }
+      if(k>=ord.length){ stop(); var ok=dp[W.length][P.length]; res.innerHTML=ok?'<span style="color:#34D399">✔ «'+wI.value+'» ANDOZAGA MOS</span>':'<span style="color:#FB7185">✘ 不匹配</span>'; } }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a19-a').textContent='⏩ Avto'; }
     w.querySelector('.a19-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,160); });
+    w.querySelector('.a19-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k>=ord.length) reset(); this.textContent='⏸ 暂停'; timer=setInterval(step,160); });
     w.querySelector('.a19-r').addEventListener('click',reset); pI.addEventListener('input',reset); wI.addEventListener('input',reset); reset();
   })();
   </script>
@@ -1421,11 +1421,11 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"abcab的质量是多少？","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
-   {"q":"在最糟糕的情况下，KMP算法的时间复杂性是多少？","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"π ni qurish O(m), qidiruv O(n): matn ko‘rsatkichi hech qachon orqaga qaytmaydi."},
-   {"q":"在Horspool算法中，如果窗口末端的标记是默认不存在的，那么默认会被删除多长时间？","o":["m （整个长度）","1 ga","m − 1 ga","0 ga"],"a":0,"e":"没有一个包含这个符号的移动是合适的，所以它被切换成完整的m."},
-   {"q":"如果我们把\"书籍\"作为一个单词来搜索，会找到哪个？","o":["«Kitob, daftar»","«kitoblar»","«kitobxon»","«kitobim»"],"a":0,"e":"Butun so‘z qidiruvida token aynan «kitob» bo‘lishi kerak; vergul tokenizatsiyada tashlab yuboriladi."},
-   {"q":"Joker andoza DP sida <code>p[j-1] == '*'</code> bo‘lsa, dp[i][j] qanday hisoblanadi?","o":["dp[i][j-1] 或dp[i-1][j]","dp[i-1][j-1]","dp[i-1][j-1] 和 dp[i][j-1] 在线","总是True"],"a":0,"e":"* yoki bo‘sh ketma-ketlikni bildiradi (chapdagi katak), yoki yana bitta belgini yutadi (yuqoridagi katak)."}]
+  [{"q":"模式“abcab”的 π 数组是哪个？","o":["0 0 0 1 2","0 1 2 3 4","0 0 0 0 0","0 0 1 1 2"],"a":0,"e":"«abca» → «a» (1), «abcab» → «ab» (2); qolganlari 0."},
+   {"q":"KMP 算法最坏情况的时间复杂度是多少？","o":["O(n + m)","O(n·m)","O(n log m)","O(m²)"],"a":0,"e":"构造 π 为 O(m)，查找为 O(n)：文本指针从不回退。"},
+   {"q":"在 Horspool 中，若窗口末字符在模式中完全不存在，模式移动多少？","o":["移动 m（整个长度）","1 ga","m − 1 ga","0 ga"],"a":0,"e":"任何覆盖该字符的位移都不可能匹配，因此直接跳 m 位。"},
+   {"q":"把“kitob”作为全词查找时，哪个会被找到？","o":["“Kitob, daftar”","“kitoblar”","«kitobxon»","«kitobim»"],"a":0,"e":"全词查找中词元必须恰为“kitob”；逗号在分词时被丢弃。"},
+   {"q":"在通配符 DP 中，若 <code>p[j-1] == '*'</code>，dp[i][j] 如何计算？","o":["dp[i][j-1] 或dp[i-1][j]","dp[i-1][j-1]","dp[i-1][j-1] and dp[i][j-1]","总是 True"],"a":0,"e":"* 要么表示空序列（左侧单元格），要么再吞掉一个字符（上方单元格）。"}]
   </script></div>
 </section>
 
@@ -1448,18 +1448,18 @@ for k, soni in sorted(natija, key=lambda x: (-x[1], x[0])):
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“抄袭检测与搜索引擎中的文本查找算法”</b>（6 学时）。按你的变体编写程序，从比较次数（或时间）上对比至少 2 种算法的效率，并把结果整理成表格和简短结论。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["找出这两个文本中共有多少5个字的句子，然后计算抄袭率.",
-   "写下 Rabin-Karp 的算法，并将其与 10，000 个字符的简单搜索结果进行比较.",
-   "完全运用Boyer-Mur算法的\"坏标志法则\"，并与Horspoole进行比较.",
-   "同时搜索多个默认字符： 在文本中查找 20 个关键词 （基于 KMP 或每个字符的哈希）.",
-   "电子字典的搜索支持书*，*lar，？ul等小丑查询 （至少200个单词）.",
-   "协和器：给定单词的KWIC表，其中包含 ±3个语境以及最常见的邻近单词 （拼音）.",
-   "软件可以查找学生作文中重复出现的句子 （将句子进行整顿，找到两个文本的共同点）.",
-   "切入和不切入：两个不同的函数，以及10个测试来区分它们.",
-   "Registrga va apostrofga befarq qidiruv: «O'zbekiston», «Oʻzbekiston», «o‘zbekiston» bir xil topilsin; topilgan joylarni [ ] bilan belgilab chiqaring.",
-   "绘制图表，比较 5 种不同的文本类型 （自然文字，DNA 行ACGT，二进制行，重复行，随机行） 中的简单搜索，KMP 和 Horspool 的对照数.",
-   "单词形式搜索：根据字符串列表，查询\"书籍\"也可以找到\"书\"， \"我的书\"， \"对书\"等类型.",
-   "两个不同的搜索引擎：比较3个查询中的全词和分行结果，计算精度和回忆."]
+  ["求两个文本共有的 5 词组合（shingle）数量，并计算抄袭百分比。",
+   "编写 Rabin–Karp 算法，并在 10 000 字符文本上与朴素查找比较。",
+   "完整实现 Boyer–Moore 的“坏字符”规则，并与 Horspool 比较。",
+   "同时查找多个模式：在文本中查找 20 个关键词的程序（逐个用 KMP 或基于哈希）。",
+   "支持“kitob*”“*lar”“?ul”等通配查询的电子词典搜索（词典至少 200 词）。",
+   "索引生成器：给定单词的 ±3 上下文 KWIC 表，以及最常见邻词（搭配）列表。",
+   "查找学生作文中重复句子的程序（将句子归一化，找出两个文本的共同句子）。",
+   "重叠与不重叠匹配：给出两种计数的函数，以及展示差异的 10 个测试。",
+   "忽略大小写和撇号的搜索：“O'zbekiston”“Oʻzbekiston”“o‘zbekiston”应视为相同；用 [ ] 标出匹配处。",
+   "在 5 类文本（自然文本、DNA 串“ACGT”、二进制串、重复串、随机串）上比较朴素查找、KMP、Horspool 的比较次数并作图。",
+   "按词形搜索：查询“kitob”应同时找到 kitoblar、kitobim、kitobga 等（基于词缀表）。",
+   "两种搜索系统：用 3 个查询比较全词与子串匹配结果，并计算精确率（precision）和召回率（recall）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1656,7 +1656,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1670,7 +1670,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1691,7 +1691,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1802,7 +1802,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

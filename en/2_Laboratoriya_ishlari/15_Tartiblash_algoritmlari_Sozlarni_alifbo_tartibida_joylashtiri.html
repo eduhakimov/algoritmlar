@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Leksikografik tartib","d":"So‘zlarni birinchi farq qiluvchi harf bo‘yicha taqqoslash; biri ikkinchisining boshi bo‘lsa, qisqasi oldin («kit» &lt; «kitob»)."},
-   {"t":"Unicode code sequence","d":"Python satrlarni harflarning Unicode kodlari bo‘yicha taqqoslaydi: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
-   {"t":"Configuration key (key)","d":"Har bir elementdan taqqoslanadigan qiymat yasovchi funksiya: <code>sorted(sozlar, key=kalit)</code>."},
-   {"t":"Character combinations (graph)","d":"A single letter written with two characters: <b>sh</b>, <b>and ch</b>, <b>and ng</b>. In the dictionary, sh and ch are treated as separate letters."},
-   {"t":"O and G","d":"The 25th and 26th letters of the Uzbek alphabet."},
-   {"t":"Tutuq belgisi (’)","d":"A separator not a letter: <i>meaning</i>, <i>poetry</i>, <i>and Isaac</i>The s and the h after that are not sh!"},
-   {"t":"Normallashtirish","d":"Turli yozilishlarni (o', oʻ, o`, o’) bitta ko‘rinishga (o‘) keltirish — taqqoslashdan oldingi majburiy qadam."},
-   {"t":"Barqaror tartiblash","d":"The original order of elements with the same quality is preserved, which is necessary for multi-step sorting."}
+   {"t":"Lexicographic order","d":"Comparing words by the first differing letter; if one is the start of the other, the shorter comes first (“kit” &lt; “kitob”)."},
+   {"t":"Code order (Unicode)","d":"Python compares strings by the Unicode codes of letters: <code>ord(\"a\") = 97</code>, <code>ord(\"‘\") = 8216</code>."},
+   {"t":"Sort key (key)","d":"A function producing the value to compare from each element: <code>sorted(sozlar, key=kalit)</code>."},
+   {"t":"Letter combination (digraph)","d":"A single letter written with two characters: <b>sh</b>, <b>ch</b>, <b>ng</b>. In dictionary order sh and ch count as separate letters."},
+   {"t":"O and G","d":"The 25th and 26th letters of the Uzbek alphabet. Written as letter + mark (o‘, g‘). They come after Z."},
+   {"t":"Tutuq belgisi (’)","d":"Not a letter but a separating mark: <i>ma’no</i>, <i>she’r</i>, <i>is’hoq</i>. The s and h around it are not “sh”!"},
+   {"t":"Normallashtirish","d":"Bringing different spellings (o', oʻ, o`, o’) to one form (o‘) — a mandatory step before comparing."},
+   {"t":"Stable sorting","d":"Elements with equal keys keep their original order. Needed for multi-level sorting."}
   ]
   </script></div>
 </section>
@@ -705,10 +705,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <p>The only “language-dependent” place inside the algorithm is the <b>comparison</b>: <code>a[j] &gt; a[j+1]</code>. If we replace it with <code>kalit(a[j]) &gt; kalit(a[j+1])</code>, the unchanged algorithm starts working in any order we like. In Python the result of a key function can be a list or a tuple, which are also compared lexicographically: <code>[26, 0] &gt; [18, 5]</code>.</p>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> Python’da True.","a":true,"e":"c (99) &lt; d (100). Ch is one of the last letters in the Uzbek alphabet."},
-   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> Python’da True.","a":true,"e":"Katta harflar kodi (65–90) kichik harflardan (97–122) kichik. Shuning uchun avval <code>lower()</code>."},
-   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> Python’da True.","a":true,"e":"Lists are also compared lexicographically: one is larger than the other, and the shortest is smaller."},
-   {"s":"The s and the h in \"Isaac\" are one S.","a":false,"e":"The hyphen separates them: these are two separate letters (s, h)."}]
+  [{"s":"<code>\"choy\" &lt; \"daftar\"</code> is True in Python.","a":true,"e":"“c” (99) &lt; “d” (100). But in the Uzbek alphabet Ch is one of the last letters."},
+   {"s":"<code>\"Zafar\" &lt; \"anor\"</code> is True in Python.","a":true,"e":"Uppercase codes (65–90) are lower than lowercase ones (97–122). So apply <code>lower()</code> first."},
+   {"s":"<code>[1, 5] &lt; [1, 5, 0]</code> is True in Python.","a":true,"e":"Lists are compared lexicographically too: if one is the start of the other, the shorter is smaller."},
+   {"s":"The s and h in the word “is’hoq” are one letter Sh.","a":false,"e":"The apostrophe mark separates them: these are two separate letters (s, h)."}]
   </script></div>
 </section>
 
@@ -746,9 +746,9 @@ print(orniga_qoy(sozlar, key=lambda s: s[::-1]))   # qofiya lug‘ati
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Capitalized word","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Error"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"This time it was correct, but coincidentally: A (65) is the smallest of all lowercase letters.","more":"Ishonchli usul: <code>key=str.lower</code>."},
-   {"t":"Length stability","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"What is the order of occurrence for words that are 3 in length?","o":["language, mother tongue, speech (original order)","language (alphabet)","tasodifiy","mother, speech, language"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() barqaror: kaliti teng (3) so‘zlar asl tartibida qoladi. «so‘z» — 4 belgi (‘ ham belgi!).","more":"Uzunlik, so‘ng alifbo kerak bo‘lsa: <code>key=lambda s: (len(s), s)</code>."},
-   {"t":"Number of characters and number of letters","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"Nima chiqadi?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python counts the characters: o, ʻ, q, i, t, u, v, c, h, i. The Uzbek alphabet has eight letters: o-q-i-t-u-v-ch.","more":"Shuning uchun so‘zni avval alifbo harflariga ajratish funksiyasi kerak — 15.2 da yozamiz."}]
+  [{"t":"A capitalised word","task":"<pre class=\"code\">print(sorted([\"olma\", \"Anor\", \"behi\"]))</pre>","predict":{"q":"Natija?","o":["['Anor', 'behi', 'olma']","['behi', 'olma', 'Anor']","['olma', 'behi', 'Anor']","Error"],"a":0},"result":"<code>['Anor', 'behi', 'olma']</code>","why":"This time it came out right, but by chance: “A” (65) is lower than all lowercase letters. With “Zafar” it would also come first.","more":"Ishonchli usul: <code>key=str.lower</code>."},
+   {"t":"Stability by length","task":"<pre class=\"code\">print(sorted([\"til\", \"ona\", \"gap\", \"so‘z\"], key=len))</pre>","predict":{"q":"In what order do the words of length 3 come out?","o":["til, ona, gap (original order)","gap, ona, til (alphabetical)","tasodifiy","ona, gap, til"],"a":0},"result":"<code>['til', 'ona', 'gap', 'so‘z']</code>","why":"sorted() is stable: words with equal key (3) keep their original order. “so‘z” has 4 characters (‘ is a character too!).","more":"If you need length, then alphabet: <code>key=lambda s: (len(s), s)</code>."},
+   {"t":"Number of characters and number of letters","task":"<pre class=\"code\">print(len(\"o‘qituvchi\"))</pre>","predict":{"q":"What will be output?","o":["8","10","9","7"],"a":1},"result":"<code>10</code>","why":"Python counts characters: o, ‘, q, i, t, u, v, c, h, i. By the Uzbek alphabet there are 8 letters: o‘-q-i-t-u-v-ch-i.","more":"So we need a function that first splits a word into alphabet letters — we write it in 15.2."}]
   </script></div>
 
   <h3>Independent tasks (1–3)</h3>
@@ -867,7 +867,7 @@ print(*a)
       #a15-ab .a15-tok{display:inline-block;padding:1px 6px;margin:1px;border:2px solid #FFEC27;color:#FFEC27}
     </style>
     <p class="a15-h">▶ ALPHABET ARCADE · PYTHON vs UZBEK ALPHABET</p>
-    <textarea class="a15-in" aria-label="so‘zlar">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
+    <textarea class="a15-in" aria-label="words">choy shaftoli olma o‘rik g‘isht zebra yulduz daftar anor bodring sabzi tarvuz xurmo qovun ma’no she’r</textarea>
     <div class="row" style="margin-top:8px"><button class="btn sm primary a15-go" type="button">⇅ Compare</button><button class="btn sm a15-anim" type="button">▶ Animation (insertion sort)</button></div>
     <div class="a15-g">
       <div class="a15-col"><p class="a15-lab" style="color:#FF77A8">PYTHON sorted()</p><div class="a15-L"></div></div>
@@ -885,17 +885,17 @@ print(*a)
     function harflar(s){ s=normal(s); var res=[],i=0; while(i<s.length){ var d=s.substr(i,2); if(d==='sh'||d==='ch'||d==='o‘'||d==='g‘'){res.push(d);i+=2;} else {res.push(s.charAt(i));i++;} } return res; }
     function kalit(s){ return harflar(s).filter(function(h){return h!=='’';}).map(function(h){var k=ALF.indexOf(h);return k>=0?k:100+h.charCodeAt(0);}); }
     function cmp(a,b){ var x=kalit(a),y=kalit(b); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return x[i]-y[i]; } return x.length-y.length; }
-    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') va «'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'one before the first of the other'; }
+    function why(a,b){ var x=harflar(a).filter(function(h){return h!=='’';}),y=harflar(b).filter(function(h){return h!=='’';}); for(var i=0;i<Math.min(x.length,y.length);i++){ if(x[i]!==y[i]) return (i+1)+'-harf: «'+x[i]+'» ('+ALF.indexOf(x[i])+') and “'+y[i]+'» ('+ALF.indexOf(y[i])+')'; } return 'one is the start of the other — the shorter comes first'; }
     function words(){ return q('.a15-in').value.split(/[\s,;]+/).filter(Boolean).map(function(s){return normal(s);}); }
     function row(s,i,cls){ return '<div class="a15-w'+(cls?' '+cls:'')+'" data-s="'+s+'"><i>'+(i+1)+'</i>'+s+'</div>'; }
     function bind(){ w.querySelectorAll('.a15-w').forEach(function(d){d.addEventListener('click',function(){var s=d.getAttribute('data-s');
-      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  (tutuq belgisi kalitda hisobga olinmaydi)':'');});}); }
+      q('.a15-info').innerHTML=s+' → '+harflar(s).map(function(h){return '<span class="a15-tok">'+h+'</span>';}).join('')+'\nkalit: ['+kalit(s).join(', ')+']'+(s.indexOf('’')>=0?'  (the tutuq belgisi is ignored in the key)':'');});}); }
     function compare(){
       if(timer){clearTimeout(timer);timer=null;}
       var a=words(), py=a.slice().sort(), uz=a.slice().sort(cmp), d=0;
       q('.a15-L').innerHTML=py.map(function(s,i){var f=uz[i]!==s;if(f)d++;return row(s,i,f?'diff':'');}).join('');
       q('.a15-R').innerHTML=uz.map(function(s,i){return row(s,i,py[i]!==s?'diff':'');}).join('');
-      q('.a15-info').textContent=d?('⚠ '+d+' Click on the red words and find out why.'):'✅ The two rows in this list are the same add sh, ch, o, gli.';
+      q('.a15-info').textContent=d?('⚠ '+d+' positions differ in order. Click the red words and find out why.'):'✅ The two orders came out the same for this list — try adding words with sh, ch, o‘, g‘.';
       bind();
     }
     function anim(){
@@ -904,11 +904,11 @@ print(*a)
       q('.a15-L').innerHTML=a.slice().sort().map(function(s,k){return row(s,k,'');}).join('');
       function draw(hl){ R.innerHTML=a.map(function(s,k){var c='';if(k<i)c='ok';if(hl&&hl[k])c=hl[k];return row(s,k,c);}).join(''); }
       (function step(){
-        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 Tayyor: '+n+' Each comparison is just a key the algorithm itself didn\'t change!'; bind(); timer=null; return; }
-        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'We put in the sorted part.'; timer=setTimeout(step,700); return; }
+        if(i>=a.length){ R.innerHTML=a.map(function(s,k){return row(s,k,'ok');}).join(''); q('.a15-info').textContent='🏁 Done: '+n+' comparisons. Every comparison goes only through the key — the algorithm itself did not change!'; bind(); timer=null; return; }
+        if(phase==='pick'){ cur=a[i]; j=i-1; phase='cmp'; var h={}; h[i]='cur'; draw(h); q('.a15-info').textContent='«'+cur+'” goes into the sorted part.'; timer=setTimeout(step,700); return; }
         if(j>=0){ n++; var c=cmp(a[j],cur), h2={}; h2[j]='cmp'; h2[j+1]='cur';
-          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → chapga suramiz.'; j--; draw(h2); timer=setTimeout(step,700); return; }
-          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → joyi topildi.'; draw(h2); }
+          if(c>0){ a[j+1]=a[j]; a[j]=cur; q('.a15-info').textContent='«'+a[j+1]+'» > «'+cur+'» ('+why(a[j+1],cur)+') → shift left.'; j--; draw(h2); timer=setTimeout(step,700); return; }
+          q('.a15-info').textContent='«'+a[j]+'» ≤ «'+cur+'» → its place is found.'; draw(h2); }
         i++; phase='pick'; timer=setTimeout(step,700);
       })();
     }
@@ -1199,11 +1199,11 @@ for bosh, ro in guruh.items():
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the correct order of the Uzbek alphabet?","o":["the turnip, the zebra, the oak, the saffron, the tea","tea, watercress, saffron, turnip and zebra","oak, tea, saffron, watercress and zebra","saffron, tea, watermelon, oak and zebra"],"a":0,"e":"... T, ... Z, O, G, S, and Ch."},
-   {"q":"How many letters of the Uzbek alphabet are there in the word \"teacher\"?","o":["8","10","9","7"],"a":0,"e":"o-q-i-t-u-v-ch: o and ch are one letter each."},
-   {"q":"What do we need to change in order for the sorting algorithm to be aligned with the Uzbek alphabet?","o":["Perform key comparison","Rewrite the algorithm completely","Faqat reverse=True qo‘shish","Capitalize the words"],"a":0,"e":"The algorithm doesn't change -- it's just a key that tells you what comes first."},
-   {"q":"How is the apostrophe in she'r normalized?","o":["’ (tutuq belgisi)","ʻ (symbol of o/g)","olib tashlanadi","o‘zgarmaydi"],"a":0,"e":"The apostrophe is preceded by an e , not an o or a g."},
-   {"q":"Why do we check for double quotes when sorting letters?","o":["Otherwise, it's going to be sh, ch, o, g.","Python requires","Tezlik uchun","No need to"],"a":0,"e":"If we take one character first, sh → s + h."}]
+  [{"q":"Which is the correct order by the Uzbek alphabet?","o":["tarvuz, zebra, o‘rik, shaftoli, choy","choy, o‘rik, shaftoli, tarvuz, zebra","o‘rik, choy, shaftoli, tarvuz, zebra","shaftoli, choy, tarvuz, o‘rik, zebra"],"a":0,"e":"... T, ... Z, O, G, S, and Ch."},
+   {"q":"How many letters does the word “o‘qituvchi” have by the Uzbek alphabet?","o":["8","10","9","7"],"a":0,"e":"o‘-q-i-t-u-v-ch-i: o‘ and ch are one letter each."},
+   {"q":"What is it enough to change to adapt a sorting algorithm to the Uzbek alphabet?","o":["Do the comparison through a key","Rewrite the whole algorithm","Just add reverse=True","Convert the words to uppercase"],"a":0,"e":"The algorithm does not change — only the key saying what comes first."},
+   {"q":"How is the apostrophe in “she'r” normalised?","o":["’ (tutuq belgisi)","‘ (the o‘/g‘ mark)","it is removed","It does not change"],"a":0,"e":"Before the apostrophe there is e, not o or g — so it is the apostrophe mark."},
+   {"q":"Why are two-character letters checked first when splitting into letters?","o":["Otherwise sh, ch, o‘, g‘ break into two separate letters","Python requires it","For speed","There is no need for this"],"a":0,"e":"If we took one character first, “sh” would become s + h."}]
   </script></div>
 </section>
 
@@ -1225,18 +1225,18 @@ for bosh, ro in guruh.items():
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Comparing data sorting algorithms: bubble, selection, insertion and quick sort”</b> (6 hours). Sort your variant's word list (at least 50 words) with the <b>Uzbek alphabet key</b> using the four algorithms, measure the number of comparisons and the time, compare the results in a table and check them against the order of a printed dictionary.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Names of fruits and vegetables (50+): four algorithms, a key to the Uzbek alphabet.",
-   "Names and surnames of your group's students: first name, then last name (cortex key).",
+  ["Names of fruit and vegetables (50+): four algorithms, an Uzbek alphabet key.",
+   "Names and surnames of your group's students: by surname, then first name (tuple key).",
    "Names of cities and districts of Uzbekistan: alphabetical order and letter headings.",
-   "Occupational names (with the suffix -chi, -kor, -dor): a dictionary of adjectives (reverse order).",
-   "Computer science terms (in Uzbek): by length, then alphabetically.",
-   "30 words starting with S and C + 20 more: Compare the order of Python and Uzbek.",
-   "A 50-word list with a mix of apostrophes (from the Internet): normalization and sorting.",
-   "List of articles: in alphabetical order by first word.",
-   "Translate 30 Cyrillic words into Latin (with a simple table) and then arrange them according to the Uzbek alphabet.",
-   "Ng problem: sort the ngli 20 words in two ways (ng one letter / n+g) and analyze the difference.",
-   "The frequency of words in the text: decreasing, equal to according to Uzbek alphabet.",
-   "Large list (1000+ words): Compare the placement and quick sorting with the English key in time."]
+   "Names of professions (with -chi, -kor, -dor): a rhyming dictionary (reverse order).",
+   "Informatics terms (in Uzbek): by length, then alphabetically.",
+   "30 words starting with Sh and Ch + 20 others: compare Python order and Uzbek order.",
+   "A 50-word list with mixed apostrophes (from the internet): normalise and sort.",
+   "A list of proverbs: ordered by first word according to the Uzbek alphabet.",
+   "Transliterate 30 Cyrillic words into Latin (with a simple table) and sort by the Uzbek alphabet.",
+   "The Ng question: sort 20 words with ng in two ways (ng as one letter / n+g) and analyse the difference.",
+   "Word frequencies in a text: by decreasing frequency, ties by the Uzbek alphabet.",
+   "A large list (1000+ words): time insertion sort and quick sort with the Uzbek key."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1468,7 +1468,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1579,7 +1579,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

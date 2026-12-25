@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Буфер круговой последовательности","d":"Очередь, построенная на массиве фиксированного размера: если хвост достигает конца, он продолжается с начала (индекс % емкости)."},
-   {"t":"Глава и хвост (head, tail)","d":"Индексы точек выхода (главный) и входа (задний) очереди."},
-   {"t":"Infiks yozuv","d":"Действие может быть выполнено между двумя операндами: <code>3 + 4</code>(Смех) Удобный для людей, но с запятыми и приоритетом."},
-   {"t":"Постфикс (обратная польская)","d":"Действие после операндов: <code>3 4 +</code>. Не требуется запястье и приоритеты считаются в одном прохождении со стеком."},
-   {"t":"Сортировочная станция (шунтинг-ярд)","d":"Алгоритм Дейкстры: преобразует инфиксное выражение в постфикс с помощью стека действий."},
-   {"t":"Teg (tag)","d":"Знак HTML/XML: открыватель <code>&lt;b&gt;</code> и закрывающие <code>&lt;/b&gt;</code>. Внутренние теги должны закрываться по принципу стека ."},
-   {"t":"deque(maxlen=k)","d":"Ограниченная длиной k очередь: при добавлении нового элемента самый старый автоматически выходит из строя всплывающее окно."},
-   {"t":"rotate()","d":"<code>deque.rotate(-1)</code> — boshdagi elementni oxiriga o‘tkazadi. Navbatma-navbat (doiraviy) aylanish uchun."}
+   {"t":"Кольцевая очередь (circular buffer)","d":"Очередь на массиве фиксированного размера: дойдя до конца, хвост продолжает с начала (индекс % ёмкость)."},
+   {"t":"Голова и хвост (head, tail)","d":"Индексы точек выхода (голова) и входа (хвост) очереди."},
+   {"t":"Инфиксная запись","d":"Операция между двумя операндами: <code>3 + 4</code>. Удобно людям, но нужны скобки и приоритеты."},
+   {"t":"Постфиксная (обратная польская) запись","d":"Операция после операндов: <code>3 4 +</code>. Скобки и приоритеты не нужны — вычисляется за один проход со стеком."},
+   {"t":"Сортировочная станция (shunting-yard)","d":"Алгоритм Дейкстры: переводит инфиксное выражение в постфиксное с помощью стека операций."},
+   {"t":"Teg (tag)","d":"Метка HTML/XML: открывающая <code>&lt;b&gt;</code> и закрывающая <code>&lt;/b&gt;</code>. Вложенные теги должны закрываться по принципу стека."},
+   {"t":"deque(maxlen=k)","d":"Очередь с ограничением длины k: при добавлении нового самый старый элемент автоматически выходит — «скользящее окно»."},
+   {"t":"rotate()","d":"<code>deque.rotate(-1)</code> переносит первый элемент в конец. Для поочерёдного (кругового) обхода."}
   ]
   </script></div>
 </section>
@@ -751,26 +751,26 @@ code{color:var(--accent)}
     function setMode(m){ mode=m; if(tm) clearTimeout(tm); S=[]; Q=[]; draw(); tokEl.innerHTML=''; w.querySelector('.a07-o1').textContent=''; w.querySelector('.a07-o2').textContent='';
       w.querySelectorAll('[data-m]').forEach(function(b){ b.classList.toggle('primary',b.getAttribute('data-m')===m); });
       w.querySelector('.a07-qbox').querySelectorAll('.a07-lbl,.a07-q,.a07-out').forEach(function(e){ e.style.display=m==='io'?'':'none'; });
-      inp.value=m==='io'?'KITOB':'5 1 2 + 4 * + 3 -'; log.textContent=m==='io'?'Запишите последовательность символов (например, слово).':'Напишите постфиксное выражение, разделенное пробелом: числа и действия + - * / .'; }
+      inp.value=m==='io'?'KITOB':'5 1 2 + 4 * + 3 -'; log.textContent=m==='io'?'Введите последовательность символов (например, слово).':'Введите постфиксное выражение через пробел: числа и операции + - * /.'; }
     function io(){ var cs=Array.from(inp.value.replace(/\s+/g,'')).slice(0,10), k=0, o1='', o2='';
       S=[]; Q=[]; draw(); w.querySelector('.a07-o1').textContent=''; w.querySelector('.a07-o2').textContent='';
-      (function kir(){ if(k<cs.length){ S.push(cs[k]); Q.push(cs[k]); draw(); log.textContent='«'+cs[k]+'→ нажимать на столбец и присоединять к очереди'; k++; tm=setTimeout(kir,500); return; }
-        (function chiq(){ if(!S.length){ log.textContent='Tayyor! Stek: «'+o1+'» (teskari), navbat: «'+o2+'» (asl tartib).'+(o1===o2?'\nIkkalasi bir xil — bu ketma-ketlik PALINDROM!':''); return; }
+      (function kir(){ if(k<cs.length){ S.push(cs[k]); Q.push(cs[k]); draw(); log.textContent='«'+cs[k]+'» → push в стек и append в очередь'; k++; tm=setTimeout(kir,500); return; }
+        (function chiq(){ if(!S.length){ log.textContent='Готово! Стек: «'+o1+'» (в обратном порядке), очередь: «'+o2+'» (исходный порядок).'+(o1===o2?'\nОба одинаковы — эта последовательность ПАЛИНДРОМ!':''); return; }
           var a=S.pop(), b=Q.shift(); o1+=a; o2+=b; draw(); w.querySelector('.a07-o1').textContent=o1; w.querySelector('.a07-o2').textContent=o2; log.textContent='pop() → «'+a+'»   |   popleft() → «'+b+'»'; tm=setTimeout(chiq,550); })();
       })(); }
     function rpn(){ var t=inp.value.trim().split(/\s+/).filter(Boolean), k=0; S=[]; draw();
       tokEl.innerHTML=t.map(function(x,i){return '<span class="a07-tok" data-i="'+i+'">'+esc(x)+'</span>';}).join('');
       (function nx(){
         tokEl.querySelectorAll('.a07-tok').forEach(function(e){ var i=+e.getAttribute('data-i'); e.className='a07-tok'+(i===k?' cur':i<k?' done':''); });
-        if(k>=t.length){ if(S.length===1) log.textContent='✅ Ifoda tugadi, stekda bitta qiymat qoldi → NATIJA = '+S[0]; else log.textContent='В прошлом, но в стеке '+S.length+' выражение , имеющее значение ta , неверно (не хватает значений).'; return; }
+        if(k>=t.length){ if(S.length===1) log.textContent='✅ Выражение закончилось, в стеке осталось одно значение → РЕЗУЛЬТАТ = '+S[0]; else log.textContent='❌ Выражение закончилось, но в стеке значений: '+S.length+' — выражение неверное (не хватает операции).'; return; }
         var x=t[k];
         if(/^-?\d+$/.test(x)){ S.push(+x); draw(); log.textContent='«'+x+'» — son → PUSH'; }
         else if('+-*/'.indexOf(x)>=0&&x.length===1){
-          if(S.length<2){ log.textContent='❌ «'+x+'В стеке нет двух чисел для функции . Выражение неверно!'; return; }
+          if(S.length<2){ log.textContent='❌ «'+x+'» требуется 2 числа в стеке, а их нет — выражение неверное!'; return; }
           var b=S.pop(), a=S.pop(), r=x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:(b===0?NaN:Math.trunc(a/b));
-          if(isNaN(r)){ log.textContent='❌ Nolga bo‘lish!'; draw(); return; }
+          if(isNaN(r)){ log.textContent='❌ Деление на ноль!'; draw(); return; }
           S.push(r); draw(); log.textContent='«'+x+'» — amal: POP '+b+', POP '+a+' → '+a+' '+x+' '+b+' = '+r+' → PUSH';
-        } else { log.textContent='❌ «'+x+'» — noma’lum token.'; return; }
+        } else { log.textContent='❌ «'+x+'» — неизвестный токен.'; return; }
         k++; tm=setTimeout(nx,800);
       })(); }
     w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); }); });
@@ -779,10 +779,10 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Одинаковая последовательность получается при вычитании слова KIYIK из стека и в очереди.","a":true,"e":"Обратное прочтение палиндрома также дает исходную последовательность."},
-   {"s":"В постфиксах нужны скобки.","a":false,"e":"В постфиксной записи порядок действий определяется самим порядком токенов скобки не нужны."},
-   {"s":"<code>3 4 - </code> значение постфикса -1.","a":true,"e":"Birinchi pop — 4 (o‘ng operand), ikkinchisi — 3 (chap): 3 − 4 = −1."},
-   {"s":"<code>deque(maxlen=3)</code> ga 5 ta element qo‘shilsa, unda birinchi 3 tasi qoladi.","a":false,"e":"Последние 3 останутся старые выпадут из головы."}]
+  [{"s":"Извлекая слово «KIYIK» из стека и из очереди, получим одну и ту же последовательность.","a":true,"e":"Палиндром при чтении наоборот даёт исходную последовательность."},
+   {"s":"В постфиксной записи нужны скобки.","a":false,"e":"В постфиксной записи порядок операций задаётся самим порядком токенов — скобки не нужны."},
+   {"s":"Значение постфиксного выражения <code>3 4 - </code> равно −1.","a":true,"e":"Первый pop — 4 (правый операнд), второй — 3 (левый): 3 − 4 = −1."},
+   {"s":"Если добавить 5 элементов в <code>deque(maxlen=3)</code>, в нём останутся первые 3.","a":false,"e":"Остаются последние 3 — старые выходят с начала."}]
   </script></div>
 </section>
 
@@ -884,10 +884,10 @@ print(q.ol(), q.ol(), q.ol(), q.ol())
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Стек и очередь: назовите результат"><script type="application/json">
-  [{"t":"Aralash amallar","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"С - вершина, заменена на Д.","more":""},
-   {"t":"Очередь и макслен","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","Ошибка"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"Если вы добавляете новый элемент, когда макслен заполнен, то старый (начальный) будет удален.","more":"Это окно с последними словами в потоке слов."},
-   {"t":"Halqa indeksi","task":"<p>Sig‘imi 5 bo‘lgan halqali navbatda <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"В какой индекс будет записан следующий элемент?","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
-   {"t":"Ichma-ich qatlamlar","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"Когда ] доходит до [, она сворачивается из стека и повторяется в последний раз.","more":"Внутреннее состояние (2[a3[b]]) работает с тем же алгоритмом стек запоминает слои."}]
+  [{"t":"Смешанные операции","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"Что выведет?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"C (вершину) сняли, на её место положили D.","more":""},
+   {"t":"Очередь и maxlen","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","Ошибка"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"Когда maxlen заполнен и добавляется новый элемент, самый старый (первый) выходит.","more":"Это окно «последние k слов» в потоке слов."},
+   {"t":"Кольцевой индекс","task":"<p>В кольцевой очереди ёмкостью 5: <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"В какой индекс запишется следующий элемент?","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
+   {"t":"Вложенные слои","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"Что выведет?","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"При «]» часть до «[» собирается из стека и повторяется указанное число раз.","more":"Вложенный случай («2[a3[b]]») обрабатывается тем же алгоритмом — стек запоминает слои."}]
   </script></div>
 </section>
 
@@ -1230,11 +1230,11 @@ print("Natija:", stek[0])
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"4 2 3 * - значение постфикса?","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
-   {"q":"( 1 + 2 ) * 3 как постфикс?","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"Сначала сумма внутри ячейки, затем умножение."},
-   {"q":"Sig‘imi 4 bo‘lgan halqali navbatda <code>bosh = 2</code>, <code>soni = 2</code>. Bitta element olingandan keyin <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
-   {"q":"Какая структура используется для проверки баланса тегов HTML?","o":["Stek","Navbat","To‘plam","Lug‘at"],"a":0,"e":"Последний открытый тег должен быть закрыт первым LIFO."},
-   {"q":"Какой удобный инструмент для хранения последних 5 слов текста?","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"Когда макслен заполнен, самый старый элемент выпадает."}]
+  [{"q":"Значение постфиксного выражения «4 2 3 * -»?","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
+   {"q":"Постфиксный вид «( 1 + 2 ) * 3»?","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"Сначала сумма в скобках, затем умножение."},
+   {"q":"В кольцевой очереди ёмкостью 4: <code>bosh = 2</code>, <code>soni = 2</code>. После извлечения одного элемента <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
+   {"q":"Какая структура используется для проверки сбалансированности HTML-тегов?","o":["Stek","Очередь","Множество","Словарь"],"a":0,"e":"Последний открытый тег должен закрыться первым — LIFO."},
+   {"q":"Самое удобное средство, чтобы всегда хранить последние 5 слов из потока текста?","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"Когда maxlen заполнен, самый старый элемент выходит сам."}]
   </script></div>
 </section>
 
@@ -1256,18 +1256,18 @@ print("Natija:", stek[0])
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Роль структур данных — список, стек, очередь и дерево — в алгоритмах»</b> (6 часов). Решите задачу своего варианта с помощью стека или очереди, обоснуйте выбор структуры и проверьте не менее чем на 5 тестах (включая некорректный ввод).</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Подсчитайте выражение в префиксе (польской) письменности: * + 3 4 2 → 14 (читая токены справа налево, со стеком).",
-   "Расширяйте выборочную станцию действиями / (полностью) и ^ (увеличение, справа налево).",
-   "«3[ab]2[c]» ko‘rinishidagi siqilgan satrni ochuvchi dastur yozing; ichma-ich holatlarni ham («2[a3[b]]») qo‘llab-quvvatlang.",
-   "Найдите максимальную глубину входа тегов в XML-документе и, если это ошибка, то первый неточный тег.",
-   "Текстовый редактор: Используйте команды пиши, удали k, undo, redo с двумя стеками.",
-   "Ikki stek yordamida navbat yasang va 10 ta amal bilan uning FIFO ekanini ko‘rsating; amortizatsiyalangan murakkablikni tushuntiring.",
-   "Напишите программу, которая будет хранить историю последних 5 поисковых запросов в циклической последовательности.",
-   "Используйте deque, чтобы выделить контекст (в виде потока) из двух слов слева и справа от каждого слова в тексте.",
-   "Переводчик \"round-robin\" с использованием очередности: делите слова между тремя переводчиками по очереди и выясните, кто получил какие слова.",
-   "Satrdagi qavslar ichidagi qismlarni stek bilan teskari o‘giring: «a(bc(de)f)g» → «afdecbg».",
-   "С помощью стека удалите последовательно повторяющиеся слова в тексте (я читаю книгу ).",
-   "Моделируйте историю браузера: команды och URL, orkaga, oldinga с двумя стеками."]
+  ["Вычислите выражение в префиксной (польской) записи: «* + 3 4 2» → 14 (читая токены справа налево, со стеком).",
+   "Расширьте сортировочную станцию операциями «/» (целочисленное деление) и «^» (степень, справа налево).",
+   "Напишите программу, распаковывающую сжатую строку вида «3[ab]2[c]»; поддержите и вложенные случаи («2[a3[b]]»).",
+   "Найдите максимальную глубину вложенности тегов XML-документа, а при ошибке — первый ошибочный тег.",
+   "Текстовый редактор: реализуйте команды «написать», «удалить k», «undo», «redo» на двух стеках.",
+   "Постройте очередь на двух стеках и покажите 10 операциями, что это FIFO; объясните амортизированную сложность.",
+   "Напишите программу, хранящую историю «последних 5 поисковых запросов» на кольцевой очереди.",
+   "С помощью deque выведите контекст из 2 слов слева и справа для каждого слова текста (потоком).",
+   "«Round-robin»-переводчик на очереди: распределяйте слова между 3 переводчиками по очереди и выведите, кому что досталось.",
+   "Переверните с помощью стека части строки внутри скобок: «a(bc(de)f)g» → «afdecbg».",
+   "С помощью стека удалите повторяющиеся подряд слова в тексте («men men kitob kitob o‘qiyman»).",
+   "История браузера: смоделируйте команды «открыть URL», «назад», «вперёд» двумя стеками."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1499,7 +1499,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1610,7 +1610,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

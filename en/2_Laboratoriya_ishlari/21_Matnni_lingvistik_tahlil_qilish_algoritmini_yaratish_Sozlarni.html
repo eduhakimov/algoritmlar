@@ -659,15 +659,15 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="9 terms"><script type="application/json">
   [
-   {"t":"Linguistic analytical pipeline (NLP)","d":"The steps that are applied sequentially to the text: normalization → tokenization → separation into sentences → stop words → morphology → frequency → sorting → report."},
-   {"t":"Chastota lug‘ati","d":"So‘z → necha marta uchragani. Python’da <code>dict</code> (xesh-jadval) bilan O(n) da tuziladi."},
-   {"t":"Stop words","d":"Words that are very common but don't carry meaning: and, with, for, this, also... are excluded when searching keywords."},
-   {"t":"The lexical variety (TTR)","d":"Type-Token Ratio = noyob so‘zshakllar soni / jami tokenlar soni. 1 ga yaqin — so‘zlar kam takrorlanadi."},
-   {"t":"Agglyutinativ til","d":"A language that is made by adding sequential additions to the word itself: Uzbek, Turkish, Kazakh, Finnish, Korean."},
-   {"t":"Stem or root","d":"The main part of the word without adjectives: books-as-us → <b>book</b>."},
-   {"t":"Morfema / affiks","d":"The least significant part, the plural (s), the possessive (i, -ing, -i...), and the conjunctive (of, to, from)."},
-   {"t":"Stemming and lemmatization","d":"Stemming cutting the suffixes by rule . Lemmatization finding the lexical form of a word using a dictionary (more precisely)."},
-   {"t":"Alphabetically ordered (collation)","d":"A rule for comparing strings in a language-specific order. In the Uzbek alphabet, u, g', sh, ch come after separate letters and z."}
+   {"t":"Linguistic analysis pipeline (NLP pipeline)","d":"Stages applied to text in sequence: normalisation → tokenisation → sentence splitting → stop words → morphology → frequency → sorting → report."},
+   {"t":"Frequency dictionary","d":"Word → how many times it occurs. In Python built with a <code>dict</code> (hash table) in O(n)."},
+   {"t":"Stop words","d":"Very frequent words with no content: va, bilan, uchun, bu, ham… They are excluded when finding keywords."},
+   {"t":"Lexical diversity (TTR)","d":"Type-Token Ratio = unique word forms / total tokens. Close to 1 — words are rarely repeated."},
+   {"t":"Agglutinative language","d":"A language where words are formed by adding suffixes to a stem one after another: Uzbek, Turkish, Kazakh, Finnish, Korean."},
+   {"t":"Stem/root","d":"The main part of a word without suffixes: kitob-lar-imiz-da → <b>kitob</b>."},
+   {"t":"Morfema / affiks","d":"The smallest meaningful part. Plural (-lar), possessive (-im, -ing, -i…), case (-ning, -ni, -ga, -da, -dan) suffixes."},
+   {"t":"Stemming and lemmatisation","d":"Stemming is “cutting off” suffixes by rules. Lemmatisation finds the dictionary form with a dictionary (more accurate)."},
+   {"t":"Alphabetical order (collation)","d":"The rule for comparing strings in a language-specific order. In Uzbek o‘, g‘, sh, ch are separate letters and come after z."}
   ]
   </script></div>
 </section>
@@ -701,10 +701,10 @@ code{color:var(--accent)}
       <text x="415" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">imiz</text>
       <rect x="500" y="30" width="120" height="56" rx="4" fill="rgba(255,119,168,.18)" stroke="#FF77A8" stroke-width="3"></rect>
       <text x="560" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">da</text>
-      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘ZAK</text>
-      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">KO‘PLIK</text>
+      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">ROOT</text>
+      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">PLURAL</text>
       <text x="415" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">POSSESSIVE 1st pl.</text>
-      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘RIN-PAYT</text>
+      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">LOCATIVE</text>
       <text x="320" y="142" text-anchor="middle" fill="currentColor" style="font:600 12px var(--f-mono);opacity:.6">direction of analysis: ← from right to left (first case, then possessive, then plural)</text>
     </svg>
     <figcaption>Figure 21.1. Splitting the word «kitoblarimizda» into morphemes</figcaption>
@@ -725,10 +725,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout note"><b>Simplifications.</b> This lab work covers only these noun suffixes. The short forms on stems ending in a vowel (bola<b>m</b>, bola<b>ng</b>, bola<b>miz</b>), word-forming suffixes (-chi, -lik, -dagi), verb forms (keldi, o‘qiyman) and sound changes (shahar → shah<b>ri</b>, og‘iz → og‘<b>zi</b>) are not taken into account — they appear in the independent work variants.</div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"From our schools, the order of addition in a word is: plural → possessive → singular.","a":true,"e":"School + school + our + dan."},
-   {"s":"A morphological analyst should analyze a word from the beginning (left).","a":false,"e":"The addition is at the end of , so from right to left: first the decimal, then the possessive, then the plural."},
-   {"s":"Python’ning <code>sorted()</code> funksiyasi o‘zbek so‘zlarini to‘g‘ri alifbo tartibida saralaydi.","a":false,"e":"sorted() Unicode kodlari bo‘yicha saralaydi: «o‘rik» «olma» dan keyin, lekin «p» dan oldin turadi; o‘zbek alifbosida esa o‘ — z dan keyin."},
-   {"s":"Removing stop words helps you find keywords.","a":true,"e":"va, bilan, and bu are present in almost every sentence."}]
+  [{"s":"The order of suffixes in “maktablarimizdan”: plural → possessive → case.","a":true,"e":"maktab + lar + imiz + dan."},
+   {"s":"A morphological analyser must analyse a word from its start (left).","a":false,"e":"Suffixes are at the end — so analysis goes right to left: first case, then possessive, then plural."},
+   {"s":"Python's <code>sorted()</code> sorts Uzbek words in the correct alphabetical order.","a":false,"e":"sorted() sorts by Unicode codes: “o‘rik” comes after “olma” but before “p”; in the Uzbek alphabet o‘ comes after z."},
+   {"s":"Removing stop words helps to find the keywords.","a":true,"e":"“va”, “bilan”, “bu” are in almost every sentence — they take the top of the frequency list and “hide” the content words."}]
   </script></div>
 </section>
 
@@ -783,7 +783,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a21-pp'); if(!w) return;
     var ta=w.querySelector('textarea'), st=w.querySelectorAll('.a21-st'), pr=w.querySelectorAll('.a21-prog i'), timer=null;
-    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
+    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','word','gap','matn','dictionary','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
     var STOP=new Set(['va','bilan','uchun','ham','bu','u','bir','esa','lekin','yoki','deb','juda','eng','har','shu','men','biz','siz','ular']);
     var GR=[['ning','dan','ga','ka','qa','ni','da'],['ingiz','imiz','ing','im','si','i'],['lar']];
     var ALF=['a','b','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','x','y','z','o‘','g‘','sh','ch'];
@@ -808,12 +808,12 @@ code{color:var(--accent)}
       var O=[
         esc(N),
         T.map(function(t){ return '<span class="a21-chip">'+esc(t)+'</span>'; }).join(''),
-        'Gaplar soni: <b>'+G+'</b><br><small>Qoida: . ! ? guruhi — bitta gap oxiri; oxiridagi tinish belgisisiz qism ham gap.</small>',
-        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>Qoldi: '+M.length+' / '+T.length+'</small>',
+        'Number of sentences: <b>'+G+'</b><br><small>Rule: a group of . ! ? is one sentence end; a final part without punctuation is also a sentence.</small>',
+        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>Left: '+M.length+' / '+T.length+'</small>',
         rows.map(function(r){ return r[1][0]?esc(r[0])+' → <b>'+esc(r[1][0])+'</b>'+(r[1][1].length?' <span class="a21-af">+ '+r[1][1].join(' + ')+'</span>':''):'<span class="a21-chip unk">'+esc(r[0])+' → ?</span>'; }).join('<br>'),
         top.map(function(k){ return '<div class="a21-bar"><span>'+esc(k)+'</span><i style="width:'+(sn[k]/mx*100)+'%"></i><span>'+sn[k]+'</span></div>'; }).join(''),
-        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>sorted() bo‘lganda: '+esc(Object.keys(oz).sort().join(', '))+'</small>',
-        'Tokenlar: '+T.length+'<br>Noyob so‘zshakllar: '+noyob+'<br>Leksik xilma-xillik: '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>Mazmunli so‘zlar: '+M.length+'<br>Tanilgan (lug‘atda): '+tan+' / '+M.length+'<br>Eng ko‘p: '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
+        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>With sorted(): '+esc(Object.keys(oz).sort().join(', '))+'</small>',
+        'Tokens: '+T.length+'<br>Unique word forms: '+noyob+'<br>Lexical diversity: '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>Content words: '+M.length+'<br>Recognised (in dictionary): '+tan+' / '+M.length+'<br>Most frequent: '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
       ];
       var k=0; timer=setInterval(function(){ st[k].classList.add('on'); st[k].querySelector('.a21-o').innerHTML=O[k]; pr[k].classList.add('on'); k++; if(k>=8){ clearInterval(timer); timer=null; } },450);
     }
@@ -881,10 +881,10 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"sorted() va o‘zbek alifbosi","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() belgilarning Unicode kodlarini solishtiradi. olma va o‘rik: birinchi harf bir xil, ikkinchisida «l» (108) &lt; «‘» (8216) — olma oldin. o‘rik va pista: birinchi harfning o‘zi hal qiladi — «o» &lt; «p».","more":"In the Uzbek alphabet, O follows Z: The correct order is apple, pistachio, spinach, oregano."},
-   {"t":"Sorting by Cortege","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"Avval −soni: bilim (−3) birinchi; dars va kitob (−2) teng — ular alifbo bo‘yicha.","more":"The minus sign reverses the numeric key."},
-   {"t":"Rule stamping error","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"The result of the rule?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> That's not true!","why":"bilim uzak (knowledge + my was historically constructed, but is now one word).","more":"Solution dictionary: if the word itself is in a dictionary, it won't be cut."},
-   {"t":"Set and list speeds","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Which is faster?","o":["STOP_SET in t","STOP_LIST in t","bir xil","bog‘liq emas"],"a":0},"result":"<code>t in STOP_SET</code> — o‘rtacha O(1)","why":"In linear searches in the list (up to 200 comparisons), one reference on hashes in the collection.","more":"For a million tokens, the difference could be hundreds of times."}]
+  [{"t":"sorted() and the Uzbek alphabet","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"What will be output?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() compares Unicode codes. olma and o‘rik: same first letter, second «l» (108) &lt; «‘» (8216) — olma first. o‘rik and pista: the first letter decides — «o» &lt; «p».","more":"In the Uzbek alphabet O‘ is after Z: the correct order is olma, pista, zira, o‘rik."},
+   {"t":"Sorting with a tuple","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"First by −count: bilim (−3) is first; dars and kitob (−2) tie — they go alphabetically.","more":"The minus sign turns a numeric key into reverse (descending) order."},
+   {"t":"A rule-stemmer error","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"The result by the rule?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> — wrong!","why":"“bilim” is a stem (historically bil+im, but now one word). The rule does not know that and cuts too much (over-stemming).","more":"The solution is a dictionary: if the word itself is in the dictionary, it is not cut."},
+   {"t":"Set vs list speed","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Which is faster?","o":["t in STOP_SET","t in STOP_LIST","the same","no dependence"],"a":0},"result":"<code>t in STOP_SET</code> is O(1) on average","why":"in on a list is a linear search (up to 200 comparisons), on a set it is one hash lookup.","more":"For a million tokens the difference can be hundreds of times."}]
   </script></div>
 </section>
 
@@ -973,46 +973,46 @@ print("«choy» kaliti:  ", kalit("choy"))
   (function(){
     var w=document.getElementById('a21-mf'); if(!w) return;
     var inp=w.querySelector('input'), box=w.querySelector('.a21-w'), log=w.querySelector('.a21-log'), res=w.querySelector('.a21-res'), lv=w.querySelectorAll('.a21-lv span');
-    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
+    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','word','gap','matn','dictionary','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
     w.querySelector('.a21-lug').textContent=LUG.join(', ');
-    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['KO‘PLIK',['lar'],'#34D399']];
-    var GL={ning:'QARATQICH',dan:'CHIQISH',ga:'JO‘NALISH',ka:'JO‘NALISH',qa:'JO‘NALISH',ni:'TUSHUM',da:'O‘RIN-PAYT',ingiz:'EGALIK is the plural of 2sh.',imiz:'POSSESSIVE 1st pl.',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'KO‘PLIK'};
+    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['PLURAL',['lar'],'#34D399']];
+    var GL={ning:'QARATQICH',dan:'ABLATIVE',ga:'DATIVE',ka:'DATIVE',qa:'DATIVE',ni:'TUSHUM',da:'LOCATIVE',ingiz:'POSSESSIVE 2nd pers. pl.',imiz:'POSSESSIVE 1st pl.',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'PLURAL'};
     var mode='qoida', EV=[], k=-1, timer=null;
     function ends(s,q){ return s.length>=q.length && s.slice(-q.length)===q; }
     function L(s){ return Array.from(s).length; }
-    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return 'the character is shorter than 3 letters'; if(q==='ka'&&!ends(s,'kka')) return '-ka only after k (tilak+ka)'; if(q==='qa'&&!ends(s,'qqa')) return '-qa only after q (qishloq+qa)'; if(q==='i'&&ends(s,'chi')) return 'The part of i in a word ending with -chi'; return ''; }
+    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return 'the stem would be shorter than 3 letters'; if(q==='ka'&&!ends(s,'kka')) return '-ka only after k (tilak+ka)'; if(q==='qa'&&!ends(s,'qqa')) return '-qa only after q (qishloq+qa)'; if(q==='i'&&ends(s,'chi')) return 'in a word ending in “-chi”, the i is part of the stem'; return ''; }
     function build(){
       var s=inp.value.trim().toLowerCase(), parts=[]; EV=[];
       if(!s) return;
-      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'is in the dictionary without an adjective.',fin:'ok'}); return; }
+      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'” is in the dictionary — a stem without suffixes.',fin:'ok'}); return; }
       for(var g=0;g<3;g++){
-        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' qo‘shimchalari ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] sinaladi.'});
+        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' suffixes ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] are tried.'});
         for(var a=0;a<GR[g][1].length;a++){ var q=GR[g][1][a];
-          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' has, but does not cut: '+r+'.'}); continue; } }
+          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' is present, but is not cut: '+r+'.'}); continue; } }
           else { if(!(ends(s,q)&&L(s)>L(q))) continue; }
           s=s.slice(0,-q.length); parts.unshift([q,g]);
-          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'» lug‘atda bor ✓':' «'+s+'is not in the dictionary.'):'';
+          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'” is in the dictionary ✓':' «'+s+'” is not in the dictionary — we continue.'):'';
           EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' topildi ('+GL[q]+') → kesildi.'+lug});
-          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'The word in the dictionary has been found analysis completed.',fin:'ok'}); return; }
+          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'The stem was found in the dictionary — analysis finished.',fin:'ok'}); return; }
           break; }
       }
-      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'The three levels are complete, but no dictionary entry is found → the word NOMA\'LUM (verb, adjective or non-dictionary word).',fin:'unk'});
-      else EV.push({s:s,parts:parts.slice(),lv:2,note:'All three levels are over.'+s+'».',fin:'ok'});
+      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'All three levels are done but no dictionary stem was found → the word is UNKNOWN (verb, adjective or a word not in the dictionary).',fin:'unk'});
+      else EV.push({s:s,parts:parts.slice(),lv:2,note:'All three levels are done. The stem by the rules: “'+s+'».',fin:'ok'});
     }
     function draw(){
       var e=k>=0?EV[k]:{s:inp.value.trim().toLowerCase(),parts:[],lv:-2};
       lv.forEach(function(x,i){ x.className=(i===e.lv?'on':(e.lv>i||e.fin?'ok':'')); });
-      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'O‘ZAK')+'</small></div>';
+      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'ROOT')+'</small></div>';
       e.parts.forEach(function(p){ var c=GR[p[1]][2]; h+='<div class="a21-m"><b style="border-color:'+c+';color:'+c+'">'+p[0]+'</b><small>'+GL[p[0]]+'</small></div>'; });
       box.innerHTML=h;
       if(k>=0) log.textContent=e.note;
-      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? NOMA’LUM SO‘Z</span>':'');
+      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? UNKNOWN WORD</span>':'');
     }
-    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Lug‘at')+'. «Qadam» ni bosing.'; }
+    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Dictionary')+'. Press “Step”.'; }
     function step(){ if(k+1>=EV.length){ stop(); return; } k++; draw(); if(k+1>=EV.length) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Avto'; }
     w.querySelector('.a21-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,700); });
+    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,700); });
     w.querySelector('.a21-r').addEventListener('click',reset);
     w.querySelectorAll('.a21-md').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a21-md').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
     w.querySelectorAll('.a21-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.textContent; reset(); }); });
@@ -1582,11 +1582,11 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the order in which appendages are cut in a morphological analysis?","o":["singular → proper → plural","plural → proper → singular","own → singular → plural","order is not important"],"a":0,"e":"Starting from the end of a word: books-our-<b>in the</b> The last adder is cut first."},
-   {"q":"Why should si i appear before si in the EGALIC list?","o":["So that child → child + si (otherwise child + i)","For alphabetical order","«i» kamroq uchraydi","Python talabi"],"a":0,"e":"The end of i si. The list stops when the first match occurs, so longer additions should be checked before."},
-   {"q":"The word bilim was separated by the rule stemmer as bil + im. What is this error?","o":["Over-cutting (over-stemming) is","Under-stemming","Tokenizatsiya xatosi","Saralash xatosi"],"a":0,"e":"A portion of the vocabulary was omitted as an extra. lexical analysis corrects this error."},
-   {"q":"Which order of the Uzbek alphabet is correct?","o":["zebra, oak, goose, saffron and tea","tea, goose, oregano, saffron and zebra","oak, zebra, goose, tea and saffron","goose, cucumber, tea, saffron and zebra"],"a":0,"e":"The end of the alphabet: ... X Y Z O G U Sh Ch Ng."},
-   {"q":"There are 200 tokens and 150 unique word forms in the text.","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
+  [{"q":"In what order are suffixes cut off in morphological analysis?","o":["case → possessive → plural","plural → possessive → case","possessive → case → plural","the order does not matter"],"a":0,"e":"From the end of the word: kitob-lar-imiz-<b>da</b> — the last suffix (case) is cut first."},
+   {"q":"Why must “si” come before “i” in the POSSESSIVE list?","o":["So that “bolasi” becomes “bola + si” (otherwise “bolas + i”)","For alphabetical order","«i» is less frequent","Python talabi"],"a":0,"e":"“i” is the end of “si”. The list stops at the first match, so the longer suffix must be checked first."},
+   {"q":"A rule stemmer split “bilim” as “bil + im”. What kind of error is this?","o":["Over-stemming","Under-stemming","Tokenization error","Sorting error"],"a":0,"e":"Part of the stem was cut off as a suffix. Dictionary-based analysis fixes this error."},
+   {"q":"Which order is correct by the Uzbek alphabet?","o":["zebra, o‘rik, g‘oz, shaftoli, choy","choy, g‘oz, o‘rik, shaftoli, zebra","o‘rik, zebra, g‘oz, choy, shaftoli","g‘oz, o‘rik, choy, shaftoli, zebra"],"a":0,"e":"The end of the alphabet: … X Y Z O‘ G‘ Sh Ch Ng."},
+   {"q":"A text has 200 tokens and 150 unique word forms. What is the lexical diversity (TTR)?","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
   </script></div>
 </section>
 
@@ -1609,18 +1609,18 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Algorithms for extracting keywords from a text and determining word frequency”</b> (6 hours). Extend the Final boss program for your variant, test it on a real text of at least 1000 words (with its source) and present the results as a table and a chart.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Keyword detection using the TF-IDF method: Top 5 keywords from each of the 5 newsletters in a collection.",
-   "Zipf's Law: Calculate the product of word frequency and rank in a text to see how well it works.",
-   "Create a list of 100 stop words for the Uzbek language automatically and edit it manually on a frequency basis.",
-   "Compare the lexical diversity and top-20 spots of texts by two authors (e.g., two newspapers).",
-   "Frequency of bigrams (two-word combinations): Find the maximum number of 10 word combinations in a text (without stop words).",
-   "Expand the morphological analyzer to include verbs such as -di, -gan, -yapti, -mga, -sa, -ib.",
-   "Add short possessive forms (-m, -ng, -si, -miz, -ngiz) and drop exceptions for vowels that end in unli.",
-   "Translate the Cyrillic text into Latin and then create a conveyor that analyzes it.",
-   "Create an HTML page that displays the top 30 keywords in a size that matches their frequency.",
-   "50 posts on a Telegram channel: compare the most popular hashtags and tweets by month.",
-   "Morphological profile of a piece of artwork (e.g., Abdulla Qodiriy) and a modern novelty text: which consonants are most common?",
-   "Spelling tips for unknown words: Find the closest word in the dictionary by Levenshtein distance and increase your recognition rate."]
+  ["Keywords by TF-IDF: the top-5 keywords of each text in a set of 5 news texts.",
+   "Zipf's law: compute the product of word frequency and rank in a text and check how well the law holds.",
+   "Automatically build a list of 100 Uzbek stop words from frequencies and edit it by hand.",
+   "Compare the lexical diversity and top-20 stems of texts by two authors (e.g. two newspapers).",
+   "Bigram frequency: find the 10 most frequent word combinations in a text (without stop words).",
+   "Extend the morphological analyser to verbs: the suffixes -di, -gan, -yapti, -moqda, -sa, -ib.",
+   "Add short possessive forms for vowel-final stems (-m, -ng, -si, -miz, -ngiz) and sound-dropping exceptions.",
+   "Build a pipeline that transliterates Cyrillic text to Latin and then analyses it.",
+   "A keyword “cloud”: create an HTML page showing the top-30 stems sized by frequency.",
+   "50 posts from a Telegram channel: compare the most frequent stems and hashtags by month.",
+   "Morphological profiles of a literary fragment (e.g. Abdulla Qodiriy) and a modern news text: which cases are frequent?",
+   "Spelling suggestions for unknown words: find the closest dictionary word by Levenshtein distance and raise the recognition rate."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1852,7 +1852,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1963,7 +1963,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

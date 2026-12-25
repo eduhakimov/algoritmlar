@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/1_Maruza_darslari/09_Malumotlarni_qidirish_algoritmlari.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "alg", "title": "数据查找算法", "lead": "你在 Telegram 里找联系人，在 Uzum 上找商品，在电子词典里查单词——计算机很大一部分时间都花在<b>查找</b>上。本讲你将学习两个主要的查找算法：逐个查看全部元素的<b>线性查找</b>，以及每一步都把查找范围减半的<b>二分查找</b>。在百万词的词典中，前者要比较一百万次，后者只要 20 次——你会亲眼看到差别。", "duration": "2 个学时（80 分钟）", "goals": ["准确表述查找问题（关键字、查找范围、结果）", "按特征（前提条件、比较次数、最好/最坏/平均情况）描述查找算法", "用 Python 编写线性查找，并论证其 O(n) 复杂度", "分别用迭代和递归方式编写二分查找，并逐步跟踪边界（low、high、mid）的变化", "计算二分查找的 O(log n) 效率，并为给定问题选择合适的查找方法", "使用 bisect 模块在有序词典中查找单词和前缀"], "plan": ["线性查找与二分查找，", "查找算法及其主要特征", "线性查找算法及其工作原理", "二分查找算法及其效率"], "file": "09_Malumotlarni_qidirish_algoritmlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "alg", "title": "数据查找算法", "lead": "你在 Telegram 里找联系人，在 Uzum 上找商品，在电子词典里查单词——计算机很大一部分时间都花在<b>查找</b>上。本讲你将学习两个主要的查找算法：逐个查看全部元素的<b>线性查找</b>，以及每一步都把查找范围减半的<b>二分查找</b>。在百万词的词典中，前者要比较一百万次，后者只要 20 次——你会亲眼看到差别。", "duration": "2课时（80分钟）", "goals": ["准确表述查找问题（关键字、查找范围、结果）", "按特征（前提条件、比较次数、最好/最坏/平均情况）描述查找算法", "用 Python 编写线性查找，并论证其 O(n) 复杂度", "分别用迭代和递归方式编写二分查找，并逐步跟踪边界（low、high、mid）的变化", "计算二分查找的 O(log n) 效率，并为给定问题选择合适的查找方法", "使用 bisect 模块在有序词典中查找单词和前缀"], "plan": ["线性查找与二分查找，", "查找算法及其主要特征", "线性查找算法及其工作原理", "二分查找算法及其效率"], "file": "09_Malumotlarni_qidirish_algoritmlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想一下这个术语的含义，然后点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Qidiruv (search)","d":"在数据集中查找符合给定的条件的元素 （或其位置）."},
-   {"t":"Kalit (key)","d":"搜索值：一个词，身份证号码，电话号码. 该元素将根据该密钥进行比较."},
-   {"t":"Qidiruv sohasi","d":"查找元素的数据：列表，字典，文本，树，图形."},
-   {"t":"线性搜索","d":"Elementlarni boshidan oxirigacha birma-bir tekshirish. Har qanday ro‘yxatda ishlaydi, O(n)."},
-   {"t":"二进制搜索","d":"Tartiblangan ro‘yxatning o‘rtasini tekshirib, har qadamda qidiruv sohasini ikki barobar qisqartirish. O(log n)."},
-   {"t":"Taqqoslashlar soni","d":"搜索效率的一个主要指标是关键与元素的比较次数."},
-   {"t":"最糟糕的情况","d":"算法是最多的输入. 在线查找中，在元素末尾或根本不存在."},
-   {"t":"Barer (sentinel)","d":"将查找值的副本放到列表末尾，删除了循环中是否超出边界？检查."},
-   {"t":"中低高","d":"在二进制搜索中，搜索域的中间，下边和上边都被指数."},
-   {"t":"bisect","d":"Python 模块：通过二进制查找在排序列表中找到元素的插入位置 （<code>bisect_left</code>, <code>bisect_right</code>)."}
+   {"t":"查找（search）","d":"在数据集合中找出符合给定条件的元素（或其位置）。俄语称 поиск。"},
+   {"t":"键（key）","d":"要查找的值：单词、ID 号、电话号码。元素按这个键进行比较。"},
+   {"t":"查找范围","d":"在其中查找元素的数据：列表、字典、文本、树、图。"},
+   {"t":"线性查找（linear search）","d":"从头到尾逐个检查元素。适用于任何列表，O(n)。"},
+   {"t":"二分查找（binary search）","d":"检查有序列表的中间元素，每一步把查找范围缩小一半。O(log n)。"},
+   {"t":"比较次数","d":"衡量查找效率的主要指标：键与元素比较了多少次。"},
+   {"t":"最坏情况（worst case）","d":"使算法工作量最大的输入。对线性查找来说，即元素在末尾或根本不存在。"},
+   {"t":"Barer (sentinel)","d":"放在列表末尾的待查值副本：它使循环中不再需要“是否越界？”的检查。"},
+   {"t":"mid, low, high","d":"二分查找中查找范围的中点、下界和上界的下标。"},
+   {"t":"bisect","d":"Python 模块：用二分查找确定元素在有序列表中的插入位置（<code>bisect_left</code>、<code>bisect_right</code>）。"}
   ]
   </script></div>
 </section>
@@ -710,15 +710,15 @@ code{color:var(--accent)}
     function draw(msg){ var cells=strip.children; for(var i=0;i<100;i++){ cells[i].className=(i+1===sir&&over)?'hit':((i+1<lo||i+1>hi)?'x':''); }
       w.querySelector('.m09-lives').textContent='❤'.repeat(Math.max(0,7-tries))+'♡'.repeat(Math.min(7,tries));
       if(msg) w.querySelector('.m09-big').textContent=msg; w.querySelector('.m09-hist').textContent=hist.join('  ·  '); }
-    function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('我已经计算出了从1到100的数字！'); }
+    function neu(){ if(timer){clearInterval(timer);timer=null;} sir=1+Math.floor(Math.random()*100); lo=1; hi=100; tries=0; over=false; hist=[]; draw('我想好了一个 1 到 100 之间的数！'); }
     function guess(g){ if(over||isNaN(g)||g<1||g>100) return; tries++;
-      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'Topildi, lekin '+tries+' urinishda'); return; }
-      if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' 小.一个更大的数字！'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' 是个大数.'); }
-      if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' (7 urinish tugadi — davom etavering)'; } }
+      if(g===sir){ over=true; hist.push(g+' ✔'); draw(tries<=7?'🏆 TOPDINGIZ! '+tries+' urinishda':'找到了，不过 '+tries+' urinishda'); return; }
+      if(g<sir){ lo=Math.max(lo,g+1); hist.push(g+' ↑'); draw(g+' ——小了。试试更大的数！'); } else { hi=Math.min(hi,g-1); hist.push(g+' ↓'); draw(g+' ——大了。试试更小的数！'); }
+      if(tries>=7&&!over){ w.querySelector('.m09-big').textContent+=' （7 次尝试已用完——请继续）'; } }
     w.querySelector('.m09-try').addEventListener('click',function(){ var inp=w.querySelector('.m09-in'); guess(parseInt(inp.value,10)); inp.value=''; inp.focus(); });
     w.querySelector('.m09-in').addEventListener('keydown',function(e){ if(e.key==='Enter'){ guess(parseInt(this.value,10)); this.value=''; } });
-    w.querySelector('.m09-bot').addEventListener('click',function(){ neu(); w.querySelector('.m09-big').textContent='机器人正在玩二进制搜索...';
-      timer=setInterval(function(){ if(over){clearInterval(timer);timer=null; w.querySelector('.m09-big').textContent='🤖 Bot '+tries+' 在这个问题上： '+sir+'. log₂100 ≈ 6,6 → har doim ≤ 7'; return;} guess(Math.floor((lo+hi)/2)); },900); });
+    w.querySelector('.m09-bot').addEventListener('click',function(){ neu(); w.querySelector('.m09-big').textContent='🤖 机器人正在用二分查找来玩……';
+      timer=setInterval(function(){ if(over){clearInterval(timer);timer=null; w.querySelector('.m09-big').textContent='🤖 机器人只用了 '+tries+' 个问题就找到了： '+sir+'。log₂100 ≈ 6.6 → 总是 ≤ 7'; return;} guess(Math.floor((lo+hi)/2)); },900); });
     w.querySelector('.m09-new').addEventListener('click',neu);
     neu();
   })();
@@ -730,9 +730,9 @@ code{color:var(--accent)}
     <div class="card"><h4 style="margin-top:0;color:#FFEC27">✂ 二分查找</h4><p>就像从中间翻开一本纸质词典：要找的词在前面或后面，于是扔掉一半。它只适用于<b>有序</b>列表，但速度极快：log₂ n 步。</p></div>
   </div>
   <div class="w-tf" data-title="快速检测：主题 9.1"><script type="application/json">
-  [{"s":"对于未排序的列表，二进制搜索也可以使用.","a":false,"e":"如果小于中位数，那么左边的结论只在排序列表中是正确的."},
-   {"s":"线性搜索不需要任何先决条件.","a":true,"e":"他只能看到一个元素，而不是顺序."},
-   {"s":"通过二进制搜索，你可以在10个问题中找到从1到1000的数值.","a":true,"e":"2¹⁰ = 1024 ≥ 1000."}]
+  [{"s":"二分查找在未排序的列表上也能正确工作。","a":false,"e":"“比中间值小就在左边”这一结论只在有序列表中成立。"},
+   {"s":"线性查找不需要任何前提条件。","a":true,"e":"它逐个查看元素——顺序无关紧要。"},
+   {"s":"用二分查找，10 个问题就能猜出 1 到 1000 之间的数。","a":true,"e":"2¹⁰ = 1024 ≥ 1000."}]
   </script></div>
 </section>
 
@@ -762,7 +762,7 @@ code{color:var(--accent)}
   <div class="callout tip"><span class="ct">选择算法的规则</span><p>对无序数据只查一次：用<b>线性</b>查找。数据要反复查询且很少变化：先<b>排序</b>一次（O(n log n)），之后每次用<b>二分</b>查找（O(log n)）。只问“有没有”且不需要顺序：用<b>哈希</b>（set/dict）。</p></div>
 
   <div class="w-match" data-title="场景与最合适的查找方法"><script type="application/json">
-  [["在一个未排序的短信中搜索单词一次","线性查找"],["在200，000字的字母顺序词典中搜索翻译","二分查找"],["拼写检查器：这个词在字典里吗？ （顺序不重要）","Xesh-to‘plam (set)"],["所有以kito开始的单词 （排序列表）","在 bisect 中的前间隔"],["两个地铁站之间的最短路线","BFS （图表搜索）"]]
+  [["在一条未排序的短信中查找一次单词","线性查找"],["在按字母排序的 20 万词词典中查译文","二分查找"],["拼写检查：单词是否在词典中？（顺序无关）","哈希集合（set）"],["所有以“kito”开头的单词（有序列表）","用 bisect 求前缀区间"],["地铁两站之间经过车站最少的路线","BFS（图搜索）"]]
   </script></div>
 </section>
 
@@ -828,9 +828,9 @@ print("Jami:", topildi)
   </script></div>
 
   <div class="w-quiz" data-title="线性查找问题"><script type="application/json">
-  [{"q":"在一万个元素的列表中，有多少对比可以用于线性搜索一个不存在的元素？","o":["10 000","5 000","14","1"],"a":0,"e":"查看所有元素以验证缺失的元素."},
-   {"q":"在 Python 中 <code>x in royxat</code> 那么，这个实践在做的是什么？","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"对于list <code>in</code> 对于set/dict，我们使用了hash."},
-   {"q":"为什么要设置一个哨兵？","o":["删除每个步骤的\"已完成列表吗？\"检查","用于对列表进行排序","为了节省内存","转到二进制搜索"],"a":0,"e":"由于x必须在最后存在，循环只检查了\"是否找到？\""}]
+  [{"q":"在 10 000 个元素的列表中线性查找不存在的元素，需要比较几次？","o":["10 000","5 000","14","1"],"a":0,"e":"要确认元素不存在，必须查看所有元素。"},
+   {"q":"Python 中的<code>x in royxat</code>执行哪种查找？","o":["Chiziqli","Ikkilik","Xesh","BFS"],"a":0,"e":"对 list，<code>in</code>从头逐个检查；对 set/dict 则使用哈希。"},
+   {"q":"设置哨兵（sentinel）是为了什么？","o":["为了省去每一步“列表到头了吗？”的检查","为了给列表排序","为了节省内存","为了改用二分查找"],"a":0,"e":"因为 x 肯定位于末尾，循环只需检查“找到了吗？”这一个条件。"}]
   </script></div>
 </section>
 
@@ -896,8 +896,8 @@ print("Jami:", topildi)
       w.querySelector('.m09-nl').textContent=nl; w.querySelector('.m09-nb').textContent=Math.min(k,bs.length-1);
       w.querySelector('.m09-lhm').textContent=(st.lo<=st.hi)?'low='+st.lo+' high='+st.hi:'';
       var lDone=k>=ls.length, bDone=k>=bs.length-1, lf=ls.length&&ls[ls.length-1].eq, bf=bs.length>1&&bs[bs.length-2].c===0;
-      var msg=''; if(lDone&&bDone) msg='🏁 Chiziqli: '+ls.length+' taqqoslash ('+(lf?'topildi':'yo‘q')+') · Ikkilik: '+(bs.length-1)+' taqqoslash ('+(bf?'topildi':'yo‘q')+'） log231 ≈ 5 → 二次数永远不会超过5.';
-      else if(k>0&&k<=bs.length-1){ var b2=bs[k-1]; msg='Ikkilik: mid='+b2.m+' «'+A[b2.m]+'» '+(b2.c===0?'= «'+x+'» ✔':(b2.c<0?'< «'+x+'» → o‘ng yarmi':'> «'+x+'» → chap yarmi')); }
+      var msg=''; if(lDone&&bDone) msg='🏁 线性查找： '+ls.length+' 次比较 ('+(lf?'topildi':'否')+'）· 二分： '+(bs.length-1)+' 次比较 ('+(bf?'topildi':'否')+'）。log₂31 ≈ 5 → 二分查找永远不超过 5 次。';
+      else if(k>0&&k<=bs.length-1){ var b2=bs[k-1]; msg='二分：mid='+b2.m+' «'+A[b2.m]+'» '+(b2.c===0?'= «'+x+'» ✔':(b2.c<0?'< «'+x+'” → 右半部分':'> «'+x+'» → 左半部分')); }
       w.querySelector('.m09-log').textContent=msg; }
     function start(){ if(timer){clearInterval(timer);timer=null;} plan(w.querySelector('.m09-x').value.trim().toLowerCase()); draw(); }
     function step(){ if(k<Math.max(ls.length,bs.length-1)){k++;draw();return true;} return false; }
@@ -994,9 +994,9 @@ print(f"Oraliq: [{chap}, {ong}) →", lugat[chap:ong])
   <div class="callout warn"><span class="ct">乌兹别克语字母表与计算机排序</span><p>Python 按字符的 <b>Unicode 编码</b>比较字符串。而在乌兹别克语拉丁字母表中，<b>o‘, g‘, sh, ch, ng</b> 是独立的字母，有各自的位置（例如 “o‘” 和 “g‘” 排在字母表末尾，位于 x、y、z 之后）。因此 <code>sorted()</code> 的结果可能与正式的词典顺序不同。关键在于：要让二分查找正确工作，只需列表是<b>按查找时所用的同一比较规则</b>排好序的。真正的乌兹别克语字母顺序将在实验课 15 中实现。</p></div>
 
   <div class="w-trials" data-title="先预测，再检查"><script type="application/json">
-  [{"t":"Tartiblanmagan ro‘yxat","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# ikkilik qidiruv bilan 1 ni qidiramiz</pre>","predict":{"q":"双元搜索能找到1吗？","o":["Ha, indeks 1","Yo‘q, −1 qaytaradi","Xato chiqaradi","Cheksiz sikl"],"a":1},"result":"<code>-1</code> 元素在列表中存在，但没有找到它！","why":"mid = 2: 9 &gt; 1 → high = 1; mid = 0: 5 &gt; 1 → high = −1; sikl tugadi. Tartiblanmagan ro‘yxatda «kichik bo‘lsa — chapda» degan xulosa noto‘g‘ri.","more":"Ikkilik qidiruvdan oldin <code>sorted()</code> qiling yoki ro‘yxat tartiblanganiga ishonch hosil qiling. Xato xabari chiqmasligi — eng xavfli tomoni."},
-   {"t":"Necha qadam?","task":"<p>在 2048 个元素的排序列表中，我们使用二进制搜索来查找缺失的元素.</p>","predict":{"q":"最多可以做多少次对比？","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → ... → 1 是11次的除法，最后一个1元区间也被检查."},
-   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"有什么风险？","o":["Hech qanday","可以循环无限期","Faqat sekinlashadi","IndexError"],"a":1},"result":"<b>Cheksiz sikl</b> (masalan, low=3, high=4, x katta: mid=3 → low=3 …)","why":"距离不会缩小.每一步，我们从低点或高点的中位移动到 <b>通过</b> 需要.","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
+  [{"t":"未排序的列表","task":"<pre class=\"code\">a = [5, 1, 9, 3, 7]\n# 用二分查找寻找 1</pre>","predict":{"q":"二分查找能找到 1 吗？","o":["是，索引 1","不能，返回 −1","会报错","死循环"],"a":1},"result":"<code>-1</code>——元素明明在列表中，却“没找到”！","why":"mid = 2：9 &gt; 1 → high = 1；mid = 0：5 &gt; 1 → high = −1；循环结束。在未排序的列表中，“较小就在左边”的结论是错误的。","more":"二分查找前先调用<code>sorted()</code>，或确认列表已排序。最危险之处在于不会出现任何错误提示。"},
+   {"t":"需要几步？","task":"<p>在含 2048 个元素的有序列表中，用二分查找一个不存在的元素。</p>","predict":{"q":"最多比较几次？","o":["11","12","1024","2048"],"a":1},"result":"<b>12</b>","why":"⌊log₂ 2048⌋ + 1 = 11 + 1 = 12.","more":"2048 → 1024 → … → 1——共对分 11 次，最后只剩 1 个元素的区间也要检查。"},
+   {"t":"low = mid","task":"<pre class=\"code\">while low &lt;= high:\n    mid = (low + high) // 2\n    if a[mid] &lt; x:\n        low = mid      # +1 unutildi\n    ...</pre>","predict":{"q":"有什么风险？","o":["没有任何","可能出现死循环","只是变慢","IndexError"],"a":1},"result":"<b>死循环</b>（例如 low=3、high=4、x 很大：mid=3 → low=3……）","why":"区间不再缩小。每一步 low 或 high 都必须<b>越过</b> mid。","more":"Qoida: <code>low = mid + 1</code>, <code>high = mid − 1</code>."}]
   </script></div>
 </section>
 
@@ -1064,11 +1064,11 @@ print(natija)
     <div><span class="e">⌨</span><b>自动补全</b>你一输入单词开头，键盘就在有序词典中找出匹配单词所在的区间。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"在二元搜索中，最好的情况是 1 个对比.","a":true,"e":"如果您要查找的元素正好在中间."},
-   {"s":"如果这个列表的数量增加一倍，那么最糟糕的二进制搜索结果也会增加一倍.","a":false,"e":"Faqat 1 ta taqqoslashga oshadi: log₂(2n) = log₂ n + 1."},
-   {"s":"在单个搜索中，先对未经排序的列表进行排序是有用的.","a":false,"e":"Tartiblash O(n log n) — bitta chiziqli qidiruvdan (O(n)) qimmat. Faqat ko‘p so‘rovlarda o‘zini oqlaydi."},
-   {"s":"<code>bisect_left(a, x)</code> x ro‘yxatda bo‘lmasa ham son qaytaradi.","a":true,"e":"U x qo‘yilishi kerak bo‘lgan o‘rinni qaytaradi; topilganini <code>a[i] == x</code> bilan tekshirasiz."},
-   {"s":"线性搜索的平均值大约是n/2个比较.","a":true,"e":"如果存在一个元素，并且在每个位置都有相同的概率： （n + 1） / 2."}]
+  [{"s":"二分查找的最好情况是比较 1 次。","a":true,"e":"当要找的元素正好在中间时。"},
+   {"s":"如果列表扩大到 2 倍，二分查找的最坏情况也增加到 2 倍。","a":false,"e":"只多比较 1 次：log₂(2n) = log₂ n + 1。"},
+   {"s":"只查找一次时，先把无序列表排序是划算的。","a":false,"e":"排序是 O(n log n)——比一次线性查找（O(n)）代价更高。只有查询很多时才划算。"},
+   {"s":"即使 x 不在列表中，<code>bisect_left(a, x)</code>也返回一个数。","a":true,"e":"它返回 x 应插入的位置；是否找到要用<code>a[i] == x</code>来检查。"},
+   {"s":"线性查找的平均情况约比较 n/2 次。","a":true,"e":"如果元素存在且在各位置的概率相等：(n + 1)/2。"}]
   </script></div>
 </section>
 
@@ -1216,16 +1216,16 @@ else:
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"线性搜索最糟糕的时间复杂度？","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"所有的n个元素."},
-   {"q":"二元搜索的主要前提是什么？","o":["清单是否有序","列表长度是否为偶数","Elementlar takrorlanmasligi","只有数值元素"],"a":0,"e":"否则，抛出一半是错误的."},
-   {"q":"在一百万个元素的排序列表中，二进制搜索最多能找到多少对比？","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
+  [{"q":"线性查找最坏情况的时间复杂度是多少？","o":["O(n)","O(log n)","O(1)","O(n²)"],"a":0,"e":"要查看全部 n 个元素。"},
+   {"q":"二分查找的主要前提条件是什么？","o":["列表必须有序","列表长度必须是偶数","元素不能重复","元素只能是数字"],"a":0,"e":"否则“舍弃一半”就是错误的。"},
+   {"q":"在含 1 000 000 个元素的有序列表中，二分查找最多比较几次？","o":["20","1 000","500 000","10"],"a":0,"e":"⌊log₂ 10⁶⌋ + 1 = 19 + 1 = 20."},
    {"q":"a = [2, 4, 6, 8, 10, 12, 14], x = 12. Birinchi mid qiymati (indeks) qancha?","o":["3","4","5","2"],"a":0,"e":"(0 + 6) // 2 = 3 → a[3] = 8 &lt; 12 → low = 4."},
-   {"q":"在这个例子中，第二步是？","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
-   {"q":"线性搜索有什么优势？","o":["在未分类数据中运行","总是更快","Kamroq kod yoziladi va O(log n)","仅适用于数值"],"a":0,"e":"基本条件没有要求."},
-   {"q":"在二进制搜索中 <code>while low &lt; high</code> 如果没有，会怎么样？","o":["最后一个单元的区间可能没有被检查","无限循环一定会发生","什么都不会改变","IndexError chiqadi"],"a":0,"e":"low = high bo‘lgan holat o‘tkazib yuboriladi."},
-   {"q":"在Python中对排序列表进行二进制搜索的标准模块？","o":["bisect","random","collections","itertools"],"a":0,"e":"两侧左，两侧右，插入."},
-   {"q":"什么是Barrer （哨兵） 的方法？","o":["线性查找","二分查找","BFS","Xeshlash"],"a":0,"e":"通过在列表末尾放置密钥，可以避免检查循环边界."},
-   {"q":"一个拥有10万字的词典每天需要搜索一百万次.","o":["一次排序，每次二进制查找 （或哈希）","每次查找线性搜索","在每个查询之前排序","逆转词汇"],"a":0,"e":"每次订单只需支付一次，每次订购约有17个对比."}]
+   {"q":"同一个例子中，第二步的 mid 是多少？","o":["5","4","6","3"],"a":0,"e":"low = 4, high = 6 → mid = 5 → a[5] = 12 — topildi."},
+   {"q":"线性查找相比二分查找有什么优势？","o":["在无序数据上也能工作","总是更快","代码更少且为 O(log n)","只能处理数字"],"a":0,"e":"它不需要任何前提条件。"},
+   {"q":"如果二分查找写成<code>while low &lt; high</code>会怎样？","o":["最后只剩一个元素的区间可能没被检查","一定会发生死循环","什么都不会改变","会抛出 IndexError"],"a":0,"e":"low = high 的情况被跳过了。"},
+   {"q":"Python 中哪个标准模块在有序列表上执行二分查找？","o":["bisect","random","collections","itertools"],"a":0,"e":"bisect_left、bisect_right、insort。"},
+   {"q":"哨兵（sentinel）方法属于哪种查找？","o":["线性查找","二分查找","BFS","Xeshlash"],"a":0,"e":"把键放到列表末尾，循环中就不必检查边界了。"},
+   {"q":"在 10 万词的词典中每天查词一百万次。最合理的做法是什么？","o":["排序一次，之后每次用二分查找（或哈希）","每次都用线性查找","每次查询前都排序","把词典倒过来"],"a":0,"e":"排序的代价只付一次，每次查询约比较 17 次。"}]
   </script></div>
 </section>
 
@@ -1254,7 +1254,7 @@ else:
     <li>写 2～3 段结论：什么情况下哪种方法更合适。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["组日志：在学生姓名清单中查找姓氏 （排序 + 二元搜索）.","乌兹别克语英语小字典 （至少50个单词）：搜索翻译和建议：","电话联系人：以姓名搜索，并按名称的首字母 （前） 来查找所有联系人.","通过线性搜索，查找文本中所有单词的位置并输出对应符 （±2个字）.","Talabalar ID raqamlari (tartiblangan) ichida ID izlash; topilmasa qo‘yilish o‘rnini chiqarish (bisect).","通过二进制搜索，在排序数列中找到小于x的元素.","商店产品价格 （排序）：找到最昂贵的产品，以满足给定的预算.","Kitoblar katalogi: ISBN bo‘yicha chiziqli va ikkilik qidiruvni vaqt bo‘yicha (time.perf_counter) solishtirish.","在排序列表中使用二进制搜索查找x的第一个和最后一个重复 （有重复）.","游戏：计算机通过二进制搜索找到你的数字，然后输出问题数.","拼写字典：如果一个词不存在于字典中，请按顺序提供前后单词.","用二进制搜索 （不使用sqrt） 找到一个整数的平方根"]
+  ["班级点名册：在学生姓氏列表中查找姓氏（排序 + 二分查找）。","乌兹别克语–英语小词典（至少 50 个词）：查译文并给出“你是不是要找：……”提示。","手机通讯录：按姓名查找，并按姓名开头（前缀）列出所有联系人。","用线性查找找出单词在文本中的所有位置，并输出语境索引（前后各 2 个词）。","在学生 ID 号（已排序）中查找某个 ID；找不到则输出插入位置（bisect）。","用二分查找求有序数列中小于 x 的元素个数。","商店商品价格（已排序）：找出给定预算内最贵的商品。","图书目录：比较按 ISBN 线性查找和二分查找的耗时（time.perf_counter）。","用二分查找求有序列表（含重复元素）中 x 第一次和最后一次出现的位置。","“猜数”游戏：计算机用二分查找猜出你的数，并输出提问次数。","拼写词典：若词典中没有该词，按顺序推荐它前后的单词。","用二分查找求一个数的整数平方根（不使用 sqrt）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1452,7 +1452,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1466,7 +1466,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1598,7 +1598,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

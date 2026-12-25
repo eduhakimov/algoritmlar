@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "alg", "title": "动态规划。确定两个词之间的相似度", "lead": "你在手机上输入 «kitbo»，键盘瞬间改成了 «kitob»。Google 会问“你是不是要找……？”。这种“魔法”的名字叫<b>动态规划</b>，它在语言学中最著名的应用就是<b>莱文斯坦距离</b>。今天你将学会 DP 的四步法，把话题标签 «#andijonbahori» 切分成单词，在街机屏幕上逐格填写两个单词的相似度表，并为乌兹别克语编写一个小型拼写纠错器。", "duration": "2 个学时（80 分钟）", "goals": ["举例解释动态规划的两个条件（最优子结构、重叠子问题）", "用记忆化（自顶向下）和制表法（自底向上）编写动态规划解法", "用动态规划解决基于词典将无空格文本切分为单词的问题（word break）", "手工及用 Python 填写最长公共子序列（LCS）表和 Levenshtein 距离表", "通过在表中回溯还原编辑操作序列（替换、删除、插入）", "考虑乌兹别克语字母（o‘、g‘、sh、ch）计算单词相似度百分比，并实现模糊查找和拼写纠错"], "plan": ["动态规划", "确定两个单词之间的相似度"], "file": "17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "alg", "title": "动态规划。确定两个词之间的相似度", "lead": "你在手机上输入 «kitbo»，键盘瞬间改成了 «kitob»。Google 会问“你是不是要找……？”。这种“魔法”的名字叫<b>动态规划</b>，它在语言学中最著名的应用就是<b>莱文斯坦距离</b>。今天你将学会 DP 的四步法，把话题标签 «#andijonbahori» 切分成单词，在街机屏幕上逐格填写两个单词的相似度表，并为乌兹别克语编写一个小型拼写纠错器。", "duration": "2课时（80分钟）", "goals": ["举例解释动态规划的两个条件（最优子结构、重叠子问题）", "用记忆化（自顶向下）和制表法（自底向上）编写动态规划解法", "用动态规划解决基于词典将无空格文本切分为单词的问题（word break）", "手工及用 Python 填写最长公共子序列（LCS）表和 Levenshtein 距离表", "通过在表中回溯还原编辑操作序列（替换、删除、插入）", "考虑乌兹别克语字母（o‘、g‘、sh、ch）计算单词相似度百分比，并实现模糊查找和拼写纠错"], "plan": ["动态规划", "确定两个单词之间的相似度"], "file": "17_Dinamik_dasturlash_Ikki_soz_ortasidagi_oxshashlikni_aniqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"动态编程 （DP）","d":"把这个问题分解成几个小的问题， <b>一次</b> 通过在表中存储结果来解决问题 （R. Bellman，1950年代）."},
-   {"t":"最佳底层结构","d":"这个例子的最佳解由下一个问题的最佳解构成.比如，最短的编辑路径是由较短前的最短路径构建的."},
-   {"t":"重叠的底层问题","d":"Bir xil quyi masala ko‘p marta uchraydi. Oddiy rekursiya ularni qayta-qayta yechadi; DP esa bir marta."},
-   {"t":"记忆 （从上到下）","d":"递归函数 + 结果字典 （缓存）. 首先要查找答案的缓存. 在 Python 中： <code>@lru_cache</code>."},
-   {"t":"表格 （从下到上）","d":"从最小的底层问题开始，按顺序填写表格. 不需要重复和拼接."},
-   {"t":"Levenshtein masofasi","d":"最少的加法，删除和替换次数 （V. Levenshtein，1965年）."},
-   {"t":"LCS","d":"最长的共同子序列 两个行中最长的共同子序 （保留符号顺序，但不一定是连续的）."},
-   {"t":"Fuzzy qidiruv","d":"估计性搜索：找出与查字词不完全相同的，但距离较小 （例如 ≤ 2）."}
+   {"t":"动态规划（DP）","d":"把问题分解为子问题，每个子问题只解<b>一次</b>并将结果存入表格的方法（R. Bellman，20 世纪 50 年代）。"},
+   {"t":"最优子结构","d":"问题的最优解由子问题的最优解构成。例如最短编辑路径由更短前缀的最短路径构成。"},
+   {"t":"重叠子问题","d":"同一个子问题多次出现。普通递归反复求解，DP 只解一次。"},
+   {"t":"记忆化（自顶向下）","d":"递归函数 + 结果字典（缓存）。先在缓存中查找答案。Python 中：<code>@lru_cache</code>。"},
+   {"t":"表格法（自底向上）","d":"从最小子问题开始按顺序填表。不需要递归和栈。"},
+   {"t":"莱文斯坦距离","d":"把一个字符串变为另一个所需插入、删除、替换操作的最少次数（V. Levenshtein，1965）。"},
+   {"t":"LCS","d":"Longest Common Subsequence——两个字符串的最长公共子序列（保持字符顺序，但不要求连续）。"},
+   {"t":"模糊查找","d":"“近似”搜索：在词典中查找与查询词不完全相同但距离较小（如 ≤ 2）的单词。"}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
     <div class="feature"><div class="ic">4</div><h4>顺序与答案</h4><p>单元格按什么顺序填写？答案在哪个单元格？<i>逐行填写；答案是 D[n][m]。</i></p></div>
   </div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"只有当底层问题叠加在一起时，DP才有用.","a":true,"e":"Aks holda (masalan, merge sort’da) har bir quyi masala bir marta uchraydi — keshlashdan foyda yo‘q; bu oddiy «bo‘l va hukmronlik qil»."},
-   {"s":"记忆是从下到上，表化是从上到下.","a":false,"e":"Aksincha: memoizatsiya — rekursiv, yuqoridan pastga; tabulyatsiya — jadval, pastdan yuqoriga."},
-   {"s":"列文斯坦表的尺寸是 （n+1） × （（m+1）.","a":true,"e":"对于空白的前，我们有0行和0列."},
-   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Har bir F(k) bir marta hisoblanadi, qolgan murojaatlar — keshdan."}]
+  [{"s":"只有子问题重叠时 DP 才有用。","a":true,"e":"否则（如归并排序）每个子问题只出现一次——缓存毫无用处；这就是普通的分治。"},
+   {"s":"记忆化是自底向上的方法，表格法是自顶向下的方法。","a":false,"e":"恰好相反：记忆化是递归、自顶向下；表格法是填表、自底向上。"},
+   {"s":"Levenshtein 表的大小为 (n+1)×(m+1)。","a":true,"e":"还有表示空前缀的第 0 行和第 0 列。"},
+   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"每个 F(k) 只计算一次，其余访问来自缓存。"}]
   </script></div>
 </section>
 
@@ -821,9 +821,9 @@ print("LCS uzunligi:", L[-1][-1])
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Chaqiruvlar soni","task":"<p>Oddiy rekursiv <code>fib(5)</code> funksiya o‘zini (birinchi chaqiruv bilan birga) necha marta chaqiradi?</p>","predict":{"q":"Javob:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"17.1-rasmdagi tugunlarni sanang: 1 + 2 + 4 + 6 + 2 = 15. Memoizatsiya bilan — 9 ta chaqiruv (har bir F(k) bir marta hisoblanadi, qolgani keshdan)."},
-   {"t":"LCS","task":"<p>书和 LCS 的长度是多少？</p>","predict":{"q":"Javob:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"书在第二个单词中出现了."},
-   {"t":"Word break","task":"<p>Lug‘at: {«a», «aa»}. Satr «aaa» ni necha xil usulda ajratish mumkin?</p>","predict":{"q":"Javob:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
+  [{"t":"调用次数","task":"<p>普通递归函数 <code>fib(5)</code>（含第一次调用）共调用自身多少次？</p>","predict":{"q":"答案：","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"数一数图 17.1 中的结点：1 + 2 + 4 + 6 + 2 = 15。使用记忆化则为 9 次调用（每个 F(k) 只算一次，其余来自缓存）。"},
+   {"t":"LCS","task":"<p>“kitob”与“kitobxon”的 LCS 长度是？</p>","predict":{"q":"答案：","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"“kitob”按顺序完整出现在第二个单词中。"},
+   {"t":"Word break","task":"<p>词典：{“a”, “aa”}。字符串“aaa”有几种切分方法？</p>","predict":{"q":"答案：","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
   </script></div>
 </section>
 
@@ -896,7 +896,7 @@ print("LCS uzunligi:", L[-1][-1])
         tab.appendChild(tr); cells.push(row); }
       order=[]; for(var i2=1;i2<=n;i2++) for(var j2=1;j2<=m;j2++) order.push([i2,j2]); k=0;
       ops.innerHTML=''; w.querySelector('.a17-d').textContent='DIST ?'; w.querySelector('.a17-s').textContent='SIM ?';
-      msg.textContent='已完成0行和0列：从空格中创建j个字母添加j个，将i个字母转换为空格行删除i个. ▶ 点击下一步';
+      msg.textContent='第 0 行和第 0 列已就绪：从空串得到 j 个字母需 j 次插入，把 i 个字母变为空串需 i 次删除。请按 ▶ 单步。';
       if(!n||!m) finish();
     }
     function clearHl(){ tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('cur','nb','win'); }); }
@@ -907,30 +907,30 @@ print("LCS uzunligi:", L[-1][-1])
       clearHl(); var c=cellAt(i,j); c.textContent=v; c.className='cur';
       cellAt(i-1,j).classList.add('nb'); cellAt(i,j-1).classList.add('nb'); cellAt(i-1,j-1).classList.add('nb');
       (v===dg?cellAt(i-1,j-1):(v===up?cellAt(i-1,j):cellAt(i,j-1))).classList.add('win');
-      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  (almashtirish)':'  (harflar mos — bepul)'):(v===up?'  (o‘chirish)':'  (qo‘shish)'));
+      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  （替换）':'  （字母相同——无代价）'):(v===up?'  （删除）':'  （插入）'));
       if(k>=order.length) finish();
     }
     function finish(){ stop(); var n=A.length,m=B.length,d=D[n][m], mx=Math.max(n,m)||1;
       w.querySelector('.a17-d').textContent='DIST '+d; w.querySelector('.a17-s').textContent='SIM '+Math.round((1-d/mx)*100)+'%';
-      if(order.length) msg.textContent='表已经满了！距离D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'. Endi 🔙 Yo‘l tugmasini bosing.'; }
+      if(order.length) msg.textContent='🏁 表格已填满！距离 D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'。现在请按 🔙 路径按钮。'; }
     function back(){
       if(k<order.length){ while(k<order.length) step(); }
       clearHl(); var i=A.length,j=B.length, list=[];
       cellAt(i,j).classList.add('path');
       while(i>0||j>0){
         if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(A[i-1]===B[j-1]?0:1)){ list.push(A[i-1]===B[j-1]?['=',A[i-1]+' = '+B[j-1],'#80808F']:['~',A[i-1]+' → '+B[j-1]+' almashtirish','#FFEC27']); i--; j--; }
-        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' o‘chirish','#FB7185']); i--; }
-        else { list.push(['+','+ '+B[j-1]+' qo‘shish','#34D399']); j--; }
+        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' 删除','#FB7185']); i--; }
+        else { list.push(['+','+ '+B[j-1]+' 插入','#34D399']); j--; }
         cellAt(i,j).classList.add('path');
       }
       ops.innerHTML=''; list.reverse().forEach(function(o){ var s=document.createElement('span'); s.textContent=o[1]; s.style.borderColor=o[2]; s.style.color=o[2]; ops.appendChild(s); });
       var cnt=list.filter(function(o){return o[0]!=='=';}).length;
-      msg.textContent='绿色路径：从D[n][m]向后走到D[0][0].斜线：匹配或替换，上方：删除，左边：添加. '+cnt+' ta amal.';
+      msg.textContent='绿色路径是从 D[n][m] 回溯到 D[0][0]。对角线：匹配或替换；向上：删除；向左：插入。共 '+cnt+' 个操作。';
     }
     function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Avto'; } }
     PAIRS.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]+' ↔ '+p[1]; b.onclick=function(){ ia.value=p[0]; ib.value=p[1]; reset(); }; w.querySelector('.a17-q').appendChild(b); });
     w.querySelector('.a17-st').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pauza'; timer=setInterval(step,420); });
+    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ 暂停'; timer=setInterval(step,420); });
     w.querySelector('.a17-fill').addEventListener('click',function(){ stop(); while(k<order.length) step(); clearHl(); });
     w.querySelector('.a17-bt').addEventListener('click',function(){ stop(); back(); });
     w.querySelector('.a17-rs').addEventListener('click',reset);
@@ -1268,11 +1268,11 @@ print(" ".join(natija))
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"为了使用动态编程，问题必须具备哪两个特征？","o":["最佳底层结构和重叠的底层问题","排序数据和递归","图和树","Chiziqli vaqt va O(1) xotira"],"a":0,"e":"Bellman tamoyili."},
-   {"q":"书 → 天座莱文斯坦距离：","o":["2","1","3","5"],"a":0,"e":"i → e 和 b → p：两个替换."},
-   {"q":"在列文斯坦表中，从上的D[i][j]进去 （D[i−1][j]+1） 代表什么？","o":["删除字母A","在 B 中添加字母","Almashtirish","Moslik"],"a":0,"e":"一个字母的\"A\"被掉了."},
-   {"q":"对于书和书本，Levenstein 和 OSA 的距离是：","o":["2 va 1","1 va 1","2 va 2","1 va 2"],"a":0,"e":"在OSA中，相邻的字母交替是唯一的一种方法."},
-   {"q":"在模糊搜索中，长度过是基于什么？","o":["|len(a) − len(b)| — masofaning quyi chegarasi","较长的词不常见","字母顺序的词汇","距离等于长度"],"a":0,"e":"为了弥补长度差异，我们需要至少加减这么多."}]
+  [{"q":"问题要能用动态规划，必须具备哪两个性质？","o":["最优子结构和重叠子问题","有序数据和递归","图和树","线性时间和 O(1) 内存"],"a":0,"e":"Bellman tamoyili."},
+   {"q":"“kitob”→“ketop”的 Levenshtein 距离：","o":["2","1","3","5"],"a":0,"e":"i → e 和 b → p：两次替换。"},
+   {"q":"在 Levenshtein 表中，D[i][j] 由“上方”单元格（D[i−1][j] + 1）得到表示什么操作？","o":["删除 A 中的一个字母","插入 B 中的一个字母","替换","匹配"],"a":0,"e":"A 中的一个字母被“丢掉”。"},
+   {"q":"“kitob”与“kitbo”的 Levenshtein 距离和 OSA 距离：","o":["2 和 1","1 和 1","2 和 2","1 和 2"],"a":0,"e":"相邻字母交换在 OSA 中算一次操作。"},
+   {"q":"模糊搜索中的“长度过滤”依据什么？","o":["|len(a) − len(b)| 是距离的下界","长单词很少见","词典按字母顺序排列","距离等于长度"],"a":0,"e":"要弥补长度差，至少需要这么多次插入/删除。"}]
   </script></div>
 </section>
 
@@ -1294,18 +1294,18 @@ print(" ".join(natija))
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“模糊查找算法及其在电子词典中的应用”</b>（6 学时）。按你的题号编写程序，使其在不少于 200 词的乌兹别克语词典上运行，用表格给出测试结果（纠正正确 / 错误 / 未找到），并测量速度。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Levenshtein asosidagi fuzzy qidiruv: k = 1 va k = 2 uchun natijalar sonini va vaqtini taqqoslang.",
-   "达梅劳 （OSA） 和莱文斯坦：在30个真实的拼写错误中，找出哪一个最多地找到正确的单词.",
-   "通过比较乌兹别克字母 （o，g，sh，ch） 的距离和符号的距离.",
-   "Uzunlik filtri va erta to‘xtash bilan fuzzy qidiruvni tezlashtiring; tezlanish koeffitsientini o‘lchang.",
-   "建立一个数据库树，进行模糊搜索并以简单的方式对比.",
-   "编写一个基于trie的自动完成和1个耐错误搜索.",
-   "比格拉姆指数：根据比格拉姆总数对候选人进行选择，然后与莱文斯坦进行测试.",
-   "Imlo tuzatuvchi: chastota lug‘ati + OSA; 5 ta matnda tuzatish aniqligini hisoblang.",
-   "姓氏数据库：一个程序，可以将\"Abdullayev / Abdulaev / Abdullaev\"等字符合并为一个人.",
-   "通过翻译+模糊搜索，将西里尔和拉丁字符匹配起来.",
-   "编写一个基于LCS的程序来检索两个文本的diff （删除/添加单词）.",
-   "一个字符串破解程序：如果有多个分离，请根据单词频率选择最有可能的."]
+  ["基于 Levenshtein 的模糊搜索：比较 k = 1 和 k = 2 时的结果数和耗时。",
+   "Damerau（OSA）与 Levenshtein：用 30 个真实拼写错误判断哪个更常找到正确单词。",
+   "比较按乌兹别克语字母（o‘、g‘、sh、ch）计算与按字符计算的距离。",
+   "用长度过滤和提前终止加速模糊搜索；测量加速倍数。",
+   "构建 BK 树实现模糊搜索，并与普通方法比较。",
+   "基于 trie（前缀树）编写自动补全和容忍 1 个错误的搜索。",
+   "二元组索引：按共有二元组数选候选词，再用 Levenshtein 验证。",
+   "拼写纠正器：频次词典 + OSA；在 5 个文本上计算纠错准确率。",
+   "姓氏库：把“Abdullayev / Abdulaev / Abdullaev”这类写法归并为同一人的程序。",
+   "用转写 + 模糊搜索匹配基里尔与拉丁两种写法的单词。",
+   "编写基于 LCS 输出两个文本“diff”（删除/新增单词）的程序。",
+   "将话题标签切分为单词的程序（word break）：有多种切分时按词频选最可能的。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1503,7 +1503,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1517,7 +1517,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1649,7 +1649,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

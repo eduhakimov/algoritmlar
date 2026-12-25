@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Regular expression (regex)","d":"Satrlar to‘plamini (tilni) tavsiflovchi andoza tili. Masalan, <code>\\d+</code> — «bir yoki undan ko‘p raqam»."},
+   {"t":"Regular expression (regex)","d":"A pattern language that describes a set of strings (a language). For example, <code>\\d+</code> means “one or more digits”."},
    {"t":"Metabelgi","d":"Maxsus ma’noli belgi: <code>. * + ? ^ $ [ ] ( ) { } | \\</code>. Oddiy belgi sifatida ishlatish uchun oldiga <code>\\</code> qo‘yiladi: <code>\\.</code>."},
-   {"t":"Belgilar sinfi","d":"Bir pozitsiyadagi mumkin bo‘lgan belgilar: <code>[aeiou]</code> — unli, <code>[^0-9]</code> — raqam emas, <code>\\d</code>, <code>\\w</code>, <code>\\s</code>."},
-   {"t":"Kvantifikator","d":"Takrorlanish soni: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 yoki 1), <code>{n,m}</code> (n dan m gacha)."},
-   {"t":"Langar (anchor)","d":"Pozitsiyani bildiradi, belgi «yemaydi»: <code>^</code> — boshi, <code>$</code> — oxiri, <code>\\b</code> — so‘z chegarasi."},
-   {"t":"Guruh","d":"<code>( )</code> ichidagi qism: kvantifikatorni butun guruhga qo‘llash va topilgan bo‘lakni alohida olish uchun. Nomli guruh: <code>(?P&lt;yil&gt;\\d{4})</code>."},
-   {"t":"Finite automaton with a limit","d":"A machine with a finite number of states: reads the sign and moves to the new state according to the transition rule. is accepted if it's in the receiving state at the end of the word."},
-   {"t":"MFA and NFA","d":"In a deterministic automaton, there is exactly one transition for each (case, sign). A nondeterministic can have multiple or ε-transitions. Both recognize the same language."},
-   {"t":"Klini teoremasi","d":"The set of languages characterized by regular expressions is exactly equal to the set of languages that are bounded by a finite machine (S. Kline, 1956)."},
-   {"t":"Morfotaktika","d":"The rules governing the order in which morphemes (adjectives, suffixes) appear in a word."}
+   {"t":"Character class","d":"The possible characters at one position: <code>[aeiou]</code> — a vowel, <code>[^0-9]</code> — not a digit, <code>\\d</code>, <code>\\w</code>, <code>\\s</code>."},
+   {"t":"Kvantifikator","d":"Number of repetitions: <code>*</code> (0+), <code>+</code> (1+), <code>?</code> (0 or 1), <code>{n,m}</code> (from n to m)."},
+   {"t":"Langar (anchor)","d":"Denotes a position and does not “consume” a character: <code>^</code> — start, <code>$</code> — end, <code>\\b</code> — word boundary."},
+   {"t":"Group","d":"A part inside <code>( )</code>: used to apply a quantifier to the whole group and to extract the matched piece separately. Named group: <code>(?P&lt;yil&gt;\\d{4})</code>."},
+   {"t":"Finite automaton","d":"A machine with a finite number of states: it reads a character and moves to a new state by a transition rule. If it is in an accepting state at the end of the word, the word is accepted."},
+   {"t":"DFA and NFA","d":"A deterministic automaton has exactly one transition for every (state, character) pair. A nondeterministic one may have several, or ε-transitions. Both recognise the same languages."},
+   {"t":"Klini teoremasi","d":"The set of languages described by regular expressions is exactly the set of languages recognised by finite automata (S. Kleene, 1956)."},
+   {"t":"Morfotaktika","d":"Rules defining the order in which morphemes (stem, affixes) come in a word. For Uzbek nouns: stem → plural → possessive → case."}
   ]
   </script></div>
 </section>
@@ -741,8 +741,8 @@ code{color:var(--accent)}
     function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function run(){
       var re, t=txt.value; err.textContent='';
-      try{ re=new RegExp(pat.value,'gu'+(ci.checked?'i':'')); }catch(e){ err.textContent='✕ Andozada xato: '+e.message; out.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
-      if(!pat.value){ out.textContent=t; st.textContent='Andoza bo‘sh'; tb.innerHTML=''; return; }
+      try{ re=new RegExp(pat.value,'gu'+(ci.checked?'i':'')); }catch(e){ err.textContent='✕ Pattern error: '+e.message; out.textContent=t; st.textContent=''; tb.innerHTML=''; return; }
+      if(!pat.value){ out.textContent=t; st.textContent='The pattern is empty'; tb.innerHTML=''; return; }
       var html='', last=0, n=0, rows='', m;
       while((m=re.exec(t))){
         if(m[0]===''){ re.lastIndex++; continue; }
@@ -790,9 +790,9 @@ print(re.split(r"(?<=[.!?])\s+", matn))
   <div class="callout warn"><span class="ct">Note: r"…" and apostrophes</span><p>Always write a regex inside a <b>raw string</b> <code>r"…"</code>: otherwise <code>"\b"</code> remains a “backspace” character for Python. One more trap: in Python <code>\w</code> recognizes Unicode letters and counts <code>ʻ</code> (U+02BB) as a letter too, but not <code>‘</code> (U+2018) or <code>'</code>. That is why <code>re.findall(r"\w+", "o‘zbek")</code> returns <code>['o', 'zbek']</code>! For Uzbek words, add the apostrophes to the class: <code>r"[\w‘’'ʻ`]+"</code>.</p></div>
 
   <div class="w-quiz" data-title="Read the regex"><script type="application/json">
-  [{"q":"<code>^\\d{3}$</code> qaysi satrga to‘liq mos keladi?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"From start to finish, it's exactly three numbers."},
-   {"q":"<code>kitob(lar)?(ni)?</code> qaysi so‘zni <b>to‘liq</b> tavsiflamaydi?","o":["kitobnilar","kitob","kitoblarni","kitobni"],"a":0,"e":"The order of the groups is fixed: first lar, then ni."},
-   {"q":"What is the correct default for words that begin with a vowel?","o":["<code>\\b[aeiou]\\w*</code>","<code>[aeiou]$</code>","<code>\\b[^aeiou]\\w*</code>","<code>aeiou+</code>"],"a":0,"e":"The word limit, the unli, then any number of letters."}]
+  [{"q":"Which string does <code>^\\d{3}$</code> match completely?","o":["<code>998</code>","<code>9988</code>","<code>a98</code>","<code>99</code>"],"a":0,"e":"Exactly 3 digits from start to end."},
+   {"q":"Which word does <code>kitob(lar)?(ni)?</code> <b>not</b> describe completely?","o":["kitobnilar","kitob","kitoblarni","kitobni"],"a":0,"e":"The order of the groups is strict: “lar” first, then “ni”."},
+   {"q":"Which pattern is correct for words beginning with a vowel?","o":["<code>\\b[aeiou]\\w*</code>","<code>[aeiou]$</code>","<code>\\b[^aeiou]\\w*</code>","<code>aeiou+</code>"],"a":0,"e":"A word boundary, a vowel, then any number of letters."}]
   </script></div>
 </section>
 
@@ -865,19 +865,19 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     function isV(c){ return 'aeiou'.indexOf(c)>=0; }
     function isC(c){ return /[a-z]/.test(c)&&!isV(c); }
     var A={
-      lar:{desc:'Language: All lines ending in lar (.*s). This is actually the KMP-automatic for the lar format: q1 l seen, q2 la, q3 lar.',
+      lar:{desc:'Language: all strings ending in “lar” (.*lar). This is in fact the KMP automaton for the pattern “lar”: q1 — “l” seen, q2 — “la”, q3 — “lar”.',
         st:[{id:'q0',x:70,y:120},{id:'q1',x:230,y:120},{id:'q2',x:390,y:120},{id:'q3',x:550,y:120,acc:1}],
         cols:['l','a','r','boshqa'], cl:function(c){ return c==='l'?'l':c==='a'?'a':c==='r'?'r':'boshqa'; },
         d:{q0:{l:'q1',a:'q0',r:'q0',boshqa:'q0'},q1:{l:'q1',a:'q2',r:'q0',boshqa:'q0'},q2:{l:'q1',a:'q0',r:'q3',boshqa:'q0'},q3:{l:'q1',a:'q0',r:'q0',boshqa:'q0'}},
         ed:[['q0','q1','l'],['q1','q2','a'],['q2','q3','r'],['q0','q0','≠l'],['q1','q1','l'],['q1','q0','boshqa',-50],['q2','q0','boshqa',-85],['q3','q0','≠l',-120],['q2','q1','l',45],['q3','q1','l',75]],
         quick:['kitoblar','lola','daftarlarni','talabalar','lar','alar']},
-      son:{desc:'Til: ixtiyoriy ishorali butun yoki o‘nli son: [+-]?\\d+(\\.\\d+)?  — masalan, 42, -7, 3.14. Jadvalda «—» — o‘tish yo‘q (so‘z rad etiladi).',
+      son:{desc:'Language: an integer or decimal number with an optional sign: [+-]?\\d+(\\.\\d+)?  — for example, 42, -7, 3.14. In the table “—” means no transition (the word is rejected).',
         st:[{id:'q0',x:60,y:120},{id:'q1',x:180,y:60},{id:'q2',x:300,y:120,acc:1},{id:'q3',x:440,y:120},{id:'q4',x:570,y:120,acc:1}],
         cols:['+ -','raqam','.','boshqa'], cl:function(c){ return (c==='+'||c==='-')?'+ -':isD(c)?'raqam':c==='.'?'.':'boshqa'; },
         d:{q0:{'+ -':'q1',raqam:'q2'},q1:{raqam:'q2'},q2:{raqam:'q2','.':'q3'},q3:{raqam:'q4'},q4:{raqam:'q4'}},
         ed:[['q0','q1','+ -'],['q1','q2','raqam'],['q0','q2','raqam',-20],['q2','q2','raqam'],['q2','q3','.'],['q3','q4','raqam'],['q4','q4','raqam']],
         quick:['42','-7','3.14','+0.5','3.','.5','12a']},
-      cv:{desc:'Language: words made up of only undosh + unli conjunctions (CV)+, such as bo-la, ki-ta-bi. Unlials: a, e, i, o, u.',
+      cv:{desc:'Language: words made only of “consonant + vowel” syllables: (CV)+, for example bo-la, ki-ta-bi. Vowels: a, e, i, o, u.',
         st:[{id:'q0',x:110,y:120},{id:'q1',x:320,y:120},{id:'q2',x:530,y:120,acc:1}],
         cols:['undosh','unli','boshqa'], cl:function(c){ return isV(c)?'unli':isC(c)?'undosh':'boshqa'; },
         d:{q0:{undosh:'q1'},q1:{unli:'q2'},q2:{undosh:'q1'}},
@@ -915,9 +915,9 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     }
     function drawTape(){ tape.innerHTML=''; Array.from(word).forEach(function(c,i){ var s=document.createElement('span'); s.textContent=c; s.className=i<pos?'done':(i===pos?'cur':''); tape.appendChild(s); }); }
     function verdict(){
-      if(dead){ v.className='m14-v no'; v.textContent='RAD ✕  δ('+state+', «'+word[pos-1]+'») aniqlanmagan'; return; }
-      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'QABUL ✓':'RAD ✕')+'  yakuniy holat: '+state+(acc?' ∈ F':' ∉ F'); }
-      else { v.className='m14-v'; v.textContent='HOLAT: '+state+'  |  O‘QILDI: '+pos+'/'+word.length; }
+      if(dead){ v.className='m14-v no'; v.textContent='REJECTED ✕  δ('+state+', «'+word[pos-1]+'») aniqlanmagan'; return; }
+      if(pos>=word.length){ var acc=P(state).acc; v.className='m14-v '+(acc?'ok':'no'); v.textContent=(acc?'QABUL ✓':'REJECTED ✕')+'  final state: '+state+(acc?' ∈ F':' ∉ F'); }
+      else { v.className='m14-v'; v.textContent='HOLAT: '+state+'  |  READ: '+pos+'/'+word.length; }
     }
     function all(){ drawSvg(); drawTab(); drawTape(); verdict(); }
     function reset(){ stop(); cur=A[sel.value]; word=Array.from(inp.value.toLowerCase()); pos=0; state=cur.st[0].id; dead=false; used=null;
@@ -927,7 +927,7 @@ print(re.split(r"(?<=[.!?])\s+", matn))
     function step(){ if(dead||pos>=word.length){ stop(); return; } var c=word[pos], col=cur.cl(c), nx=(cur.d[state]||{})[col]; used=[state,col]; pos++; if(!nx) dead=true; else state=nx; all(); if(dead||pos>=word.length) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.m14-au').textContent='⏩ Avto'; } }
     w.querySelector('.m14-st').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.m14-au').addEventListener('click',function(){ if(timer){ stop(); return; } if(dead||pos>=word.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,550); });
+    w.querySelector('.m14-au').addEventListener('click',function(){ if(timer){ stop(); return; } if(dead||pos>=word.length) reset(); this.textContent='⏸ Pause'; timer=setInterval(step,550); });
     w.querySelector('.m14-rs').addEventListener('click',reset);
     sel.addEventListener('change',function(){ inp.value=A[sel.value].quick[0]; reset(); });
     inp.addEventListener('change',reset);
@@ -1056,7 +1056,7 @@ for soz in ["kitoblarimizdan", "talabalarning", "onamga", "uyda",
   <div class="callout warn"><span class="ct">Problem: ambiguity</span><p>«bilim» → «bil + im» (it is not «mening bilim», “my bil”!), «olim» → «ol + im». Regex looks only at the <b>form</b> and knows nothing about meaning. The solution is a <b>dictionary of roots</b>: if the whole word is in the dictionary, do not split it; if there are several analyses, choose the one whose root is in the dictionary. In addition, Uzbek has sound changes: «shahar» → «shah<b>ri</b>», «og‘iz» → «og‘<b>zi</b>», «burun» → «bur<b>ni</b>» — a table of exceptions handles them. Professional morphological analyzers (for example, those for Turkic languages in the Apertium project) are built on <b>finite-state transducers</b> (FST) — automata with output. We continue this topic in Lecture 15.</p></div>
 
   <div class="w-order" data-title="Build the word «Daftarlaringizdagi»" data-desc="Put the morphemes in their correct order in the word."><script type="application/json">
-  ["<b>daftar</b> — o‘zak","<b>lar</b> — ko‘plik","<b>the inside</b> ownership (II person, plural)","<b>in the</b> matching","<b>of the</b> quality maker"]
+  ["<b>daftar</b> — stem","<b>lar</b> — plural","<b>ingiz</b> — possessive (2nd person plural)","<b>da</b> — locative case","<b>gi</b> — adjective-forming suffix"]
   </script></div>
 </section>
 
@@ -1169,29 +1169,29 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
     <div><span class="e">🤖</span><b>Telegram bot</b>The «/start» and «/help» commands and the stages of a dialogue are automaton states.</div>
   </div>
   <div class="w-match" data-title="A regex and its meaning"><script type="application/json">
-  [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","dd.mm.yyyy ko‘rinishidagi sana"],["<code>^[A-Z]</code>","row beginning with a capital letter"],["<code>(lar)?</code>","optional plural addition"],["<code>\\s+</code>","one or more space characters"],["<code>ga|ka|qa</code>","options for the arrival of a destination"]]
+  [["<code>\\d{2}\\.\\d{2}\\.\\d{4}</code>","a date in the dd.mm.yyyy format"],["<code>^[A-Z]</code>","a string beginning with a capital letter"],["<code>(lar)?</code>","an optional plural suffix"],["<code>\\s+</code>","one or more whitespace characters"],["<code>ga|ka|qa</code>","variants of the dative case suffix"]]
   </script></div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"For any regular expression, there is an automaton with a strong edge that matches it.","a":true,"e":"Klini teoremasi."},
-   {"s":"In DFA, you can go from one state to two states for a single character.","a":false,"e":"This is the NFA property."},
-   {"s":"<code>a*</code> the default is also true for a blank line.","a":true,"e":"* — nol yoki ko‘p marta."},
-   {"s":"The automaton can check the correctness of brackets at arbitrary depth.","a":false,"e":"Buning uchun cheksiz xotira (stek) kerak; chekli avtomat faqat chekli holat eslay oladi."}]
+  [{"s":"For every regular expression there is an equivalent finite automaton.","a":true,"e":"Klini teoremasi."},
+   {"s":"In a DFA one state can have transitions to two different states on one character.","a":false,"e":"That is a property of an NFA. In a DFA the transition is unique."},
+   {"s":"The pattern <code>a*</code> also matches the empty string.","a":true,"e":"* — zero or more times."},
+   {"s":"A finite automaton can check the correctness of parentheses of arbitrary depth.","a":false,"e":"That requires unlimited memory (a stack); a finite automaton can remember only finitely many states."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
-  [{"q":"<code>re.findall(r\"\\d+\", \"12 ta olma, 7 ta nok\")</code> natijasi?","o":["['12', '7']","[12, 7]","['1', '2', '7']","19"],"a":0,"e":"findall returns a list of rows."},
-   {"q":"What is the default that fully describes book, books, books but not book?","o":["<code>kitob(lar(ni)?)?</code>","<code>kitob(lar)?(ni)?</code>","<code>kitob.*</code>","<code>kitob(lar|ni)</code>"],"a":0,"e":"ni can only come after lar in the drink-drinking group."},
-   {"q":"<code>?</code> What does the quantifier mean?","o":["0 yoki 1 marta","1 yoki ko‘p","0 yoki ko‘p","aynan 1 marta"],"a":0,"e":"Ixtiyoriy element."},
-   {"q":"<code>\\b</code> nima?","o":["So‘z chegarasi","Bo‘shliq belgisi","Any character","Satr oxiri"],"a":0,"e":"The zero-length position between a letter/number and another character."},
-   {"q":"What does the F in FFA five stand for?","o":["Set of acceptable states","O‘tish funksiyasi","Alifbo","Boshlang‘ich holat"],"a":0,"e":"F ⊆ Q."},
-   {"q":"How many steps does DFA take to check an n-word?","o":["n","n²","2ⁿ","log n"],"a":0,"e":"One transition for each character."},
-   {"q":"What does Kline's theorem prove?","o":["Regex and edge automata describe the same class of languages","Any problem is solved automatically","NFA is stronger than DFA","Regex always runs at linear time"],"a":0,"e":"Regular language class."},
-   {"q":"<code>«.*?»</code> in the default <code>*?</code> How does it work?","o":["Retrieves the shortest match (in seconds)","Retrieves the longest match","Repeated zero times","Xato beradi"],"a":0,"e":"Lazy kvantifikator."},
-   {"q":"The correct sequence of additions in Uzbek is:","o":["singular + plural + possessive + singular","singular + plural + possessive","singular + ownership + plural + singular","tartib erkin"],"a":0,"e":"The book + the books + our + dan."},
-   {"q":"Why does the regex morphoanalyzer mistake bilim for bil + im?","o":["He only looks at the shape, he doesn't know a dictionary of verbs","Regex has an error","The suffix im does not exist","fullmatch does not work correctly"],"a":0,"e":"A dictionary and additional rules will resolve the ambiguity."}]
+  [{"q":"What is the result of <code>re.findall(r\"\\d+\", \"12 ta olma, 7 ta nok\")</code>?","o":["['12', '7']","[12, 7]","['1', '2', '7']","19"],"a":0,"e":"findall returns a list of strings."},
+   {"q":"Which pattern completely describes “kitob”, “kitoblar”, “kitoblarni” but not “kitobni”?","o":["<code>kitob(lar(ni)?)?</code>","<code>kitob(lar)?(ni)?</code>","<code>kitob.*</code>","<code>kitob(lar|ni)</code>"],"a":0,"e":"“ni” may come only after “lar” — a nested group."},
+   {"q":"What does the quantifier <code>?</code> mean?","o":["0 or 1 time","1 or more","0 or more","exactly once"],"a":0,"e":"Any element."},
+   {"q":"What is <code>\\b</code>?","o":["A word boundary","A whitespace character","Any letter","End of line"],"a":0,"e":"A zero-length position between a letter/digit and another character."},
+   {"q":"What does F denote in the DFA quintuple?","o":["The set of accepting states","The transition function","Alphabet","Initial state"],"a":0,"e":"F ⊆ Q."},
+   {"q":"In how many steps does a DFA check a word of length n?","o":["n","n²","2ⁿ","log n"],"a":0,"e":"One transition for each character."},
+   {"q":"What does Kleene's theorem state?","o":["Regexes and finite automata describe the same class of languages","An automaton can solve any problem","An NFA is more powerful than a DFA","A regex always runs in linear time"],"a":0,"e":"The class of regular languages."},
+   {"q":"How does <code>*?</code> work in the pattern <code>«.*?»</code>?","o":["Takes the shortest match (lazy)","Takes the longest match","Repeats zero times","It raises an error"],"a":0,"e":"Lazy kvantifikator."},
+   {"q":"The correct order of suffixes in an Uzbek noun:","o":["stem + plural + possessive + case","stem + case + plural + possessive","stem + possessive + plural + case","any order"],"a":0,"e":"kitob + lar + imiz + dan."},
+   {"q":"Why does a regex morphological analyser wrongly split the word “bilim” as “bil + im”?","o":["It looks only at the form and does not know a dictionary of stems","There is an error in the regex","The suffix “im” does not exist","fullmatch works incorrectly"],"a":0,"e":"Ambiguity is resolved by a dictionary and additional rules."}]
   </script></div>
 </section>
 
@@ -1215,18 +1215,18 @@ print(sum(1 for s in matn.split() if tugaydimi(s)))
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Specific features of algorithms for processing Uzbek-language texts”</b> (6 hours). Write a program for your variant based on regex or a finite automaton and explain in the report which feature of Uzbek (apostrophes, two-letter sounds, agglutination, Latin and Cyrillic scripts, sound changes) was taken into account.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Matndan barcha sanalarni (dd.mm.yyyy, «15-mart», «2026-yil 1-sentabr») ajratib, yagona yyyy-mm-dd formatga keltiruvchi regex yozing.",
-   "Find phone numbers (in various formats) and convert them to +998XXXXXXX, grouped by carrier codes.",
-   "Find all the words that come with the plural suffix -lar, and subtract their roots (the regex groups).",
-   "Write a program that identifies the words with proper consonants (person I, II, III) and counts them by person.",
-   "Write a dictionary of the automated border detector and test it on 20 words.",
-   "Morphotactic automaton: A program that checks the order of entries in the form ozak+qoda +... (show where it is wrong).",
-   "Separate email addresses and websites in the text, extract statistics by domain.",
-   "Gaplarga ajratuvchi regex: qisqartmalar («va h.k.», «t.y.») ni hisobga olgan holda matnni gaplarga bo‘ling.",
-   "Write a regex separating the Cyrillic words from the Latin ones and subtract the number for each one.",
-   "Pul summalarini («12 500 so‘m», «3,5 mln so‘m», «$20») topib, so‘mga keltirib yig‘indisini hisoblang.",
-   "Write an automaton/regex that separates Uzbek words into brackets (for example, ki-tobs).",
-   "Separate the hashtags (#...) and memes (@...) from your social media post to see which ones are most frequently used."]
+  ["Write a regex that extracts all dates from a text (dd.mm.yyyy, “15-mart”, “2026-yil 1-sentabr”) and converts them to the single yyyy-mm-dd format.",
+   "Find phone numbers (in various formats), bring them to the +998XXXXXXXXX form and group them by operator code.",
+   "Find all words with the plural suffix “-lar” and output their stems (regex groups).",
+   "Write a program that identifies words with possessive suffixes (1st, 2nd, 3rd person) and counts them by person.",
+   "Write a finite automaton that identifies case suffixes as a dictionary and test it on 20 words.",
+   "Morphotactic automaton: a program that checks the order of entries of the form “stem+suffix+…” (it should show the place of the error).",
+   "Extract email addresses and websites from a text and output statistics by domain.",
+   "Sentence-splitting regex: split a text into sentences taking abbreviations (“va h.k.”, “t.y.”) into account.",
+   "Write a regex that separates Cyrillic words from Latin ones and output the number of each.",
+   "Find money amounts (“12 500 so‘m”, “3,5 mln so‘m”, “$20”), convert them to soum and compute their sum.",
+   "Write an automaton/regex that splits Uzbek words into syllables (for example, ki-tob-lar).",
+   "Extract hashtags (#…) and mentions (@…) from a social media post and output the most frequent ones."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1570,7 +1570,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

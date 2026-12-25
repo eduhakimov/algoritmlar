@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Rekursiya (recursion)","d":"In programming, is a function that calls itself. in Russian, is recursion."},
-   {"t":"Rekursiv funksiya","d":"Tanasida o‘zining chaqiruvi bo‘lgan funksiya: <code>def f(n): ... f(n - 1) ...</code>"},
-   {"t":"Base case","d":"Rekursiya to‘xtaydigan, javobi to‘g‘ridan-to‘g‘ri ma’lum bo‘lgan eng oddiy holat: <code>if n == 0: return 1</code>."},
-   {"t":"Recursive case","d":"Masala o‘zidan kichikroq xuddi shunday masalaga keltiriladigan qism: <code>return n * f(n - 1)</code>."},
-   {"t":"Call stack","d":"A stack that opens a frame in memory for each function call, and removes the frame when it is terminated."},
-   {"t":"Rekursiya chuqurligi","d":"The number of incoming calls that are on the stack at any one time."},
-   {"t":"RecursionError","d":"A Python error when the recursion depth exceeds a threshold (usually by forgetting the base case)."},
-   {"t":"Rekursiya daraxti","d":"Each call is a node, and the calls it calls are its children."},
-   {"t":"Memoizatsiya","d":"Saves the result of a calculation once in the dictionary and returns a ready answer when recalled. <code>@lru_cache</code>."},
-   {"t":"Divide and Conquer","d":"Divide and conquer: Dividing a problem into pieces, solving each piece recursively, and combining the results (e.g., sort by adding)."}
+   {"t":"Rekursiya (recursion)","d":"Defining an object or process through itself. In programming, a function calling itself. In Russian: рекурсия."},
+   {"t":"Recursive function","d":"A function whose body contains a call to itself: <code>def f(n): ... f(n - 1) ...</code>"},
+   {"t":"Base case","d":"The simplest case where recursion stops and the answer is known directly: <code>if n == 0: return 1</code>."},
+   {"t":"Recursive case","d":"The part where the problem is reduced to a smaller problem of the same kind: <code>return n * f(n - 1)</code>."},
+   {"t":"Call stack","d":"The stack in which a “frame” is opened in memory for each function call. When the function ends, its frame is removed."},
+   {"t":"Recursion depth","d":"The number of nested calls on the stack at the same time. Python's default limit is about 1000."},
+   {"t":"RecursionError","d":"The error Python raises when the recursion depth exceeds the limit (usually when the base case is forgotten)."},
+   {"t":"Recursion tree","d":"Each call is a node, and the calls it makes are its children. It helps estimate the complexity of a recursive algorithm."},
+   {"t":"Memoizatsiya","d":"Storing a computed result in a dictionary and returning the ready answer on a repeat call. <code>@lru_cache</code>."},
+   {"t":"“Divide and conquer”","d":"Divide and conquer: split the problem into parts, solve each recursively and combine the results (for example, merge sort)."}
   ]
   </script></div>
 </section>
@@ -747,7 +747,7 @@ print(fakt(4))
       function call(lbl){d++;maxd=Math.max(maxd,d);ev.push({t:'c',l:lbl});}
       function ret(lbl,v,why){ev.push({t:'r',l:lbl,v:v,why:why});d--;}
       function fakt(n){var l='fakt('+n+')';call(l); if(n<=0){ret(l,1,'asosiy holat: n == 0 → 1');return 1;} var r=fakt(n-1),v=n*r; ret(l,v,n+' * '+r+' = '+v); return v;}
-      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','basic condition: empty row');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
+      function tes(s){var l='teskari('+q(s)+')';call(l); if(s===''){ret(l,'""','base case: the empty string');return '';} var r=tes(s.slice(1)),v=r+s[0]; ret(l,q(v),q(r)+' + '+q(s[0])+' = '+q(v)); return v;}
       function yig(n){var l='yig('+n+')';call(l); if(n<10){ret(l,n,'base case: a one-digit number');return n;} var r=yig(Math.floor(n/10)),v=n%10+r; ret(l,v,(n%10)+' + '+r+' = '+v); return v;}
       if(f==='fakt'){var n=Math.max(0,Math.min(10,parseInt(a,10)||0));fakt(n);}
       else if(f==='tes'){tes(String(a).slice(0,10));}
@@ -756,10 +756,10 @@ print(fakt(4))
     function draw(){var st=[],log=[];
       for(var k=0;k<i;k++){var e=ev[k]; if(e.t==='c'){st.push({l:e.l});log.push('→ CHAQIRUV '+e.l);} else {st.pop();log.push('← QAYTDI '+e.l+' = '+e.v+'   ('+e.why+')');}}
       var last=i>0?ev[i-1]:null, box=w.querySelector('.m08-stack'); box.innerHTML='';
-      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>kutmoqda…</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
+      st.forEach(function(f,ix){var d=document.createElement('div');d.className='m08-fr'+(ix===st.length-1?' top':'');d.innerHTML='<span>'+f.l+'</span><span>waiting…</span>';if(ix===st.length-1)d.lastChild.textContent='ishlamoqda';box.appendChild(d);});
       if(last&&last.t==='r'){var d=document.createElement('div');d.className='m08-fr ret';d.innerHTML='<span>'+last.l+'</span><span>= '+last.v+'</span>';box.appendChild(d);}
-      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'▶ Click on the start button.';
-      w.querySelector('.m08-dep').textContent='CHUQURLIK: '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ TUGADI':'');}
+      w.querySelector('.m08-log').textContent=log.slice(-7).join('\n')||'Press “▶ Start”.';
+      w.querySelector('.m08-dep').textContent='DEPTH: '+st.length+' / MAKS: '+maxd+(i>=ev.length&&ev.length?'  ✔ DONE':'');}
     function go(){if(timer){clearInterval(timer);timer=null;} var f=w.querySelector('.m08-f').value; w.querySelector('.m08-code').textContent=CODE[f]; run(f,w.querySelector('.m08-a').value); draw();}
     w.querySelector('.m08-f').addEventListener('change',function(){w.querySelector('.m08-a').value=DEF[this.value];go();});
     w.querySelector('.m08-go').addEventListener('click',go);
@@ -783,10 +783,10 @@ print(fakt(4))
   </tbody></table></div>
 
   <div class="w-tf" data-title="Quick check: Topic 8.1"><script type="application/json">
-  [{"s":"Even if a recursive function doesn't have an underlying state, it will stop at some point.","a":false,"e":"Without a stop condition, calls will continue indefinitely and Python returns RecursionError."},
-   {"s":"Each recursive call has its own local variable.","a":true,"e":"Har chaqiruv stekda alohida kadr ochadi — fakt(4) dagi n va fakt(3) dagi n turli o‘zgaruvchilar."},
-   {"s":"The call stack is LIFO.","a":true,"e":"The last function you call ends up being the first."},
-   {"s":"A recursive solution always runs faster than the loop.","a":false,"e":"Python’da funksiya chaqiruvi qimmat; rekursiya odatda biroz sekinroq va ko‘proq xotira oladi. Uning afzalligi — soddalik va tushunarlilik."}]
+  [{"s":"Even without a base case, a recursive function will stop at some point.","a":false,"e":"Without a stopping condition the calls go on forever and Python raises RecursionError."},
+   {"s":"Each recursive call has its own local variables.","a":true,"e":"Each call opens a separate frame on the stack — n in fakt(4) and n in fakt(3) are different variables."},
+   {"s":"The call stack works on the LIFO principle.","a":true,"e":"The function called last finishes first."},
+   {"s":"A recursive solution always runs faster than a loop.","a":false,"e":"A function call is expensive in Python; recursion is usually a bit slower and uses more memory. Its advantage is simplicity and clarity."}]
   </script></div>
 </section>
 
@@ -854,10 +854,10 @@ except RecursionError as e:
   <div class="callout warn"><span class="ct">Two “hidden” mistakes</span><p>1) <b>The base case cannot be reached:</b> the code says <code>if n == 0</code>, but it calls <code>f(n - 2)</code> and n is odd: 5, 3, 1, −1, −3… it never lands on 0. It is safer to write <code>n &lt;= 0</code>. 2) <b>The result is not returned:</b> <code>f(n - 1)</code> is called but there is no <code>return</code> in front of it, so the function returns <code>None</code>.</p></div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"Kadrlar tartibi","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","3 2 1 0","Error"],"a":0},"result":"<code>3 2 1</code>","why":"print from recursive call <b>before</b> is done in the step of descending.","more":"Laboratoriyada sinang: <code>print</code> ni <code>f(n - 1)</code> dan keyinga o‘tkazsangiz, nima o‘zgaradi?"},
-   {"t":"after print call","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"Nima chiqadi?","o":["3 2 1","1 2 3","0 1 2 3","Hech narsa"],"a":1},"result":"<code>1 2 3</code>","why":"Endi print «ko‘tarilish» bosqichida ishlaydi: avval eng ichki g(1) tugaydi.","more":"With this trick, you can get the list in reverse order."},
-   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) hech narsa qaytarmaydi (None). Keyin yig(2) da 2 + None hisoblanadi — xato.","more":"Rekursiv qatorga <code>return</code> qo‘shing: <code>return n + yig(n - 1)</code>."},
-   {"t":"Jump from the default state","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"Nima bo‘ladi?","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3 ... n is never equal to 0.","more":"Asosiy holatni <code>if n &lt;= 0</code> qiling — shunda h(5) = 3."}]
+  [{"t":"The order of frames","task":"<pre class=\"code\">def f(n):\n    if n == 0:\n        return\n    print(n, end=\" \")\n    f(n - 1)\nf(3)</pre>","predict":{"q":"What will be output?","o":["3 2 1","1 2 3","3 2 1 0","Error"],"a":0},"result":"<code>3 2 1</code>","why":"print runs <b>before</b> the recursive call — at the “going down” stage.","more":"Try in the lab: what changes if you move <code>print</code> after <code>f(n - 1)</code>?"},
+   {"t":"print after the call","task":"<pre class=\"code\">def g(n):\n    if n == 0:\n        return\n    g(n - 1)\n    print(n, end=\" \")\ng(3)</pre>","predict":{"q":"What will be output?","o":["3 2 1","1 2 3","0 1 2 3","Nothing"],"a":1},"result":"<code>1 2 3</code>","why":"Now print works at the “coming back up” stage: the innermost g(1) finishes first.","more":"With this trick you can print a list in reverse order."},
+   {"t":"return unutildi","task":"<pre class=\"code\">def yig(n):\n    if n == 0:\n        return 0\n    n + yig(n - 1)\nprint(yig(3))</pre>","predict":{"q":"Natija?","o":["6","0","None","TypeError"],"a":3},"result":"<b>TypeError</b>: unsupported operand type(s) for +: 'int' and 'NoneType'","why":"yig(1) returns nothing (None). Then yig(2) computes 2 + None — an error.","more":"Add <code>return</code> to the recursive line: <code>return n + yig(n - 1)</code>."},
+   {"t":"Jumping past the base case","task":"<pre class=\"code\">def h(n):\n    if n == 0:\n        return 0\n    return 1 + h(n - 2)\nprint(h(5))</pre>","predict":{"q":"What happens?","o":["2","3","RecursionError","0"],"a":2},"result":"<b>RecursionError</b>","why":"5 → 3 → 1 → −1 → −3 … n never equals 0.","more":"Make the base case <code>if n &lt;= 0</code> — then h(5) = 3."}]
   </script></div>
   <div class="w-py" id="py-3" data-title="Lab: do the tests here" data-rows="8">
   <script type="text/plain" class="kod">
@@ -982,13 +982,13 @@ print(fib_tez.cache_info())
     var w=document.getElementById('m08-hn'); if(!w) return;
     var C=['#FF004D','#FFA300','#FFEC27','#00E436','#29ADFF','#FF77A8'], P, k, mv, sel=-1, timer=null;
     var pegs=w.querySelectorAll('.m08-peg');
-    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('Click a column to select the top disk, then click another column.'); draw(); }
+    function reset(){ if(timer){clearInterval(timer);timer=null;} k=+w.querySelector('.m08-k').value; P=[[],[],[]]; for(var d=k;d>=1;d--) P[0].push(d); mv=0; sel=-1; w.querySelector('.m08-min').textContent=Math.pow(2,k)-1; msg('Click a peg — its top disk is selected, then click another peg.'); draw(); }
     function msg(t){w.querySelector('.m08-msg').textContent=t;}
     function draw(){ for(var i=0;i<3;i++){ var el=pegs[i]; el.innerHTML=''; el.className='m08-peg'+(i===sel?' sel':''); P[i].forEach(function(d){ var b=document.createElement('div'); b.className='m08-d'; b.style.width=(18+d*13)+'%'; b.style.background=C[d-1]; el.appendChild(b); }); }
       w.querySelector('.m08-mv').textContent=mv;
-      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' yurishda — aynan 2^'+k+' − 1.':'✔ Yechildi! Lekin '+mv+' yurish — minimum '+mn+'. Yana urinib ko‘ring.'); } }
-    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('You can\'t put a large disk on top of a small one!'); return false;} P[b].push(P[a].pop()); mv++; return true; }
-    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('Disk selected. Which column?');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
+      if(P[2].length===k){ var mn=Math.pow(2,k)-1; msg(mv===mn?'🏆 MUKAMMAL! '+mv+' moves — exactly 2^'+k+' − 1.':'✔ Solved! But '+mv+' move(s) — the minimum is '+mn+'. Try again.'); } }
+    function move(a,b){ if(!P[a].length) return false; var d=P[a][P[a].length-1]; if(P[b].length&&P[b][P[b].length-1]<d){ msg('✕ A larger disk cannot be placed on a smaller one!'); return false;} P[b].push(P[a].pop()); mv++; return true; }
+    for(var i=0;i<3;i++)(function(i){ pegs[i].addEventListener('click',function(){ if(timer) return; if(sel<0){ if(P[i].length){sel=i;msg('Disk selected. To which peg?');} } else { if(sel!==i) move(sel,i); sel=-1; } draw(); }); })(i);
     w.querySelector('.m08-k').addEventListener('change',reset);
     w.querySelector('.m08-rs').addEventListener('click',reset);
     w.querySelector('.m08-solve').addEventListener('click',function(){ reset(); var seq=[]; (function h(n,a,b,c){ if(n===0) return; h(n-1,a,c,b); seq.push([a,b]); h(n-1,c,b,a); })(k,0,2,1);
@@ -1074,7 +1074,7 @@ print(len(almashtirishlar("kitob")), "ta o‘rin almashtirish (5! = 120)")
   </script></div>
 
   <div class="w-match" data-title="The problem and its base case"><script type="application/json">
-  [["Recursive row length calculation","bo‘sh satr → 0"],["Palindrom tekshiruvi","length 0 or 1 → True"],["Sum of digits","one-digit number → itself"],["Xanoy minorasi","0 disks → nothing to do"],["Qo‘shimchalarni ajratish","does not have a corresponding prefix → the word itself (self)"]]
+  [["Computing string length recursively","empty string → 0"],["Palindrome check","length 0 or 1 → True"],["Sum of digits","one-digit number → itself"],["Xanoy minorasi","0 disks → nothing to do"],["Splitting off suffixes","no matching suffix → the word itself (the stem)"]]
   </script></div>
 </section>
 
@@ -1127,11 +1127,11 @@ print(unli(input()))
     <div><span class="e">🖼</span><b>Fractals</b>The Koch snowflake and the Sierpinski triangle are pictures drawn recursively.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\", so‘ng \"b\" + \"a\"."},
-   {"s":"Sodda rekursiv fib(n) ning chaqiruvlar soni n ga chiziqli bog‘liq.","a":false,"e":"It grows approximately exponentially (~1.6 times per step)."},
-   {"s":"The @lru_cache cache remembers the results of a function as arguments.","a":true,"e":"Returns a ready result without counting if it is called again with the same argument."},
-   {"s":"The 5-disc Tower of Hanoi can be completed in no less than 31 walks.","a":true,"e":"2⁵ − 1 = 31."},
-   {"s":"A recursive function can have only one primary state.","a":false,"e":"Bir nechta bo‘lishi mumkin: masalan, fib da n == 0 va n == 1."}]
+  [{"s":"teskari(\"ab\") = teskari(\"b\") + \"a\" = \"ba\".","a":true,"e":"teskari(\"b\") = teskari(\"\") + \"b\" = \"b\", then \"b\" + \"a\"."},
+   {"s":"The number of calls of a naive recursive fib(n) depends linearly on n.","a":false,"e":"It grows roughly exponentially (about 1.6 times per step)."},
+   {"s":"The @lru_cache decorator remembers a function's results by its arguments.","a":true,"e":"Called again with the same argument, it returns the ready result without computing."},
+   {"s":"The Tower of Hanoi with 5 disks is solved in at least 31 moves.","a":true,"e":"2⁵ − 1 = 31."},
+   {"s":"A recursive function can have only one base case.","a":false,"e":"There can be several: for example, n == 0 and n == 1 in fib."}]
   </script></div>
 </section>
 
@@ -1245,16 +1245,16 @@ print("+".join(ajrat(input())))
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 8"><script type="application/json">
-  [{"q":"What is a recursive function?","o":["To a function that calls itself","To a function with cycle","To a function that returns nothing","To a function that imports another module"],"a":0,"e":"Recursion is when a function calls itself in its own body."},
-   {"q":"Why do we need a base case?","o":["To stop recursion","To increase speed","To clear the memory","To enlarge the argument"],"a":0,"e":"Without it, the calls go on forever."},
+  [{"q":"What kind of function is called recursive?","o":["A function that calls itself","A function that has a loop","A function that returns nothing","A function that imports another module"],"a":0,"e":"Recursion is a function calling itself in its own body."},
+   {"q":"What is a base case needed for?","o":["To stop the recursion","To increase speed","To clear the memory","To increase the argument"],"a":0,"e":"Without it the calls go on forever."},
    {"q":"<code>def f(n): return 1 if n == 0 else n * f(n - 1)</code>. <code>f(5)</code> = ?","o":["120","24","5","720"],"a":0,"e":"5! = 120."},
-   {"q":"How are recursive calls stored in memory?","o":["Chaqiruvlar stekida","Navbatda","Xesh-jadvalda","Grafda"],"a":0,"e":"Har chaqiruv — stek kadri; LIFO."},
-   {"q":"In Python, what is the most common error that occurs when a basic condition is forgotten?","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded."},
-   {"q":"<code>teskari(\"non\")</code> qaysi chaqiruv bilan boshlanadi (teskari(s) = teskari(s[1:]) + s[0])?","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] is the part after the first letter."},
-   {"q":"Why is the simple recursive Fibonacci slow?","o":["Calculate the same values repeatedly","Python does not allow recursion","No primary state","Integers are too large"],"a":0,"e":"Rekursiya daraxtida fib(n-2), fib(n-3)… ko‘p marta uchraydi; memoizatsiya bu takrorlarni yo‘qotadi."},
-   {"q":"What is the minimum number of walks for a 4-disc Tower of Hanoi?","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
-   {"q":"What function doesn't approach the ground state?","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"The row expands every time never reaches the blank line."},
-   {"q":"What is the key case for recursively separating books from appendices?","o":["Returns the syllable that has no corresponding suffix at the end of a word","The word is empty","Whether the first letter is unli","Word length greater than 10"],"a":0,"e":"If there is no positive divisor, the remainder is ."}]
+   {"q":"In which structure are recursive calls kept in memory?","o":["In the call stack","In the queue","Xesh-jadvalda","Grafda"],"a":0,"e":"Each call is a stack frame; LIFO."},
+   {"q":"Which error usually appears in Python if the base case is forgotten?","o":["RecursionError","IndexError","ZeroDivisionError","SyntaxError"],"a":0,"e":"maximum recursion depth exceeded."},
+   {"q":"With which call does <code>teskari(\"non\")</code> begin (teskari(s) = teskari(s[1:]) + s[0])?","o":["teskari(\"on\")","teskari(\"no\")","teskari(\"n\")","teskari(\"\")"],"a":0,"e":"s[1:] is the part after the first letter."},
+   {"q":"Why is naive recursive Fibonacci slow?","o":["The same values are computed again and again","Recursion is forbidden in Python","It has no base case","The integers are too large"],"a":0,"e":"fib(n-2), fib(n-3)… occur many times in the recursion tree; memoisation removes these repeats."},
+   {"q":"The minimum number of moves for the Tower of Hanoi with 4 disks?","o":["15","16","8","7"],"a":0,"e":"2⁴ − 1 = 15."},
+   {"q":"Which function does not approach the base case?","o":["<code>def f(s): return f(s + \"a\")</code>","<code>def f(s): return f(s[1:])</code>","<code>def f(n): return f(n // 2)</code>","<code>def f(n): return f(n - 1)</code>"],"a":0,"e":"The string gets longer each time — it never reaches the empty string."},
+   {"q":"What is the base case when recursively splitting the word “kitoblarga” into suffixes?","o":["No matching suffix is left at the end of the word — the stem is returned","The word being empty","The first letter being a vowel","The word length exceeding 10"],"a":0,"e":"If no suffix can be split off, the remaining part is the stem."}]
   </script></div>
 </section>
 
@@ -1283,7 +1283,7 @@ print("+".join(ajrat(input())))
     <li>Write a recursive function in Python and check it with 4–5 tests; if possible, compare it with a version written with a loop.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Recursively count the number of occurrences of a given letter in the string (e.g., k in library).","Ikki sonning EKUBini Yevklid algoritmi bo‘yicha rekursiv toping: ekub(a, b) = ekub(b, a % b).","Recursively convert the number to binary (row result).","Find the longest recursive word in the list.","Recursively convert an inner list (e.g., [1, [2, [3, 4], 5]) into a flat list.","Reverse the word order in a sentence recursively: I am reading a book → I am reading the book I am.","Calculate the n-th line of Pascal's triangle recursively.","Recursively remove all uncial characters in the line (book → ktb).","1 dan n gacha sonlar kvadratlari yig‘indisini rekursiv hisoblang va formulasi n(n+1)(2n+1)/6 bilan solishtiring.","Find all of the recursive substitutions (without repetitions) in the letters of a word and count them.","Recursively subtract the digits of a number in reverse order (1234 → 4321) and return the result as an integer.","A small dictionary (10 words) and a given word. Let the recursive function work by extracting one consonant from the word, until it reaches its root in the dictionary."]
+  ["Count recursively how many times a given letter occurs in a string (for example, “k” in “kitobxonlik”).","Find the GCD of two numbers recursively by Euclid's algorithm: ekub(a, b) = ekub(b, a % b).","Convert a number to binary recursively (the result is a string).","Find the longest word in a list recursively.","Recursively flatten a nested list (for example, [1, [2, [3, 4]], 5]).","Reverse the word order of a sentence recursively: “Men kitob o‘qiyman” → “o‘qiyman kitob Men”.","Compute row n of Pascal's triangle recursively.","Recursively remove all vowels from a string (“kitob” → “ktb”).","Recursively compute the sum of squares from 1 to n and compare with the formula n(n+1)(2n+1)/6.","Recursively find all permutations (without repeats) of a word's letters and count them.","Recursively output the digits of a number in reverse order (1234 → 4321) and return the result as a number.","A small dictionary (10 words) and a word are given. Let a recursive function strip suffixes one at a time until it reaches a stem in the dictionary."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1627,7 +1627,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

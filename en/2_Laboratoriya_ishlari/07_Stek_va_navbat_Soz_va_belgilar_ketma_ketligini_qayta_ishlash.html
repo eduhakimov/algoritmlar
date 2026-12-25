@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Circular buffer","d":"A queue constructed on a fixed-size array: if the tail reaches its end, it continues from the beginning (index % capacity)."},
-   {"t":"Head and tail","d":"Indices of the exit (head) and entry (tail) points of a queue."},
-   {"t":"Infiks yozuv","d":"The operation is between two operands: <code>3 + 4</code>(Laughter) It's human-friendly, but it needs brackets and prioritization."},
-   {"t":"Postfix (reverse Polish) writing","d":"After the operands: <code>3 4 +</code>. Count in one pass with stek without enclosure and priority."},
-   {"t":"Sorting station (shunting yard)","d":"Dijkstra's algorithm: converts an infix expression to a postfix using the stack of operations."},
-   {"t":"Teg (tag)","d":"The HTML/XML tag: the opener <code>&lt;b&gt;</code> and closing <code>&lt;/b&gt;</code>. Inner tags should be closed on the principle of steak."},
-   {"t":"deque(maxlen=k)","d":"A queue with length k: the oldest element is automatically dropped when a new element is added sliding window."},
-   {"t":"rotate()","d":"<code>deque.rotate(-1)</code> — boshdagi elementni oxiriga o‘tkazadi. Navbatma-navbat (doiraviy) aylanish uchun."}
+   {"t":"Circular queue (circular buffer)","d":"A queue built on a fixed-size array: when the tail reaches the end, it continues from the start (index % capacity)."},
+   {"t":"Head and tail","d":"The indexes of the queue's exit (head) and entry (tail) points."},
+   {"t":"Infix notation","d":"The operator stands between two operands: <code>3 + 4</code>. Convenient for people, but needs parentheses and precedence."},
+   {"t":"Postfix (reverse Polish) notation","d":"The operator follows the operands: <code>3 4 +</code>. No parentheses or precedence needed — evaluated in one pass with a stack."},
+   {"t":"Shunting-yard","d":"Dijkstra's algorithm: converts an infix expression to postfix using an operator stack."},
+   {"t":"Teg (tag)","d":"An HTML/XML mark: opening <code>&lt;b&gt;</code> and closing <code>&lt;/b&gt;</code>. Nested tags must be closed by the stack principle."},
+   {"t":"deque(maxlen=k)","d":"A queue limited to length k: adding a new element automatically pushes out the oldest — a “sliding window”."},
+   {"t":"rotate()","d":"<code>deque.rotate(-1)</code> moves the front element to the end. Used for round-robin rotation."}
   ]
   </script></div>
 </section>
@@ -751,26 +751,26 @@ code{color:var(--accent)}
     function setMode(m){ mode=m; if(tm) clearTimeout(tm); S=[]; Q=[]; draw(); tokEl.innerHTML=''; w.querySelector('.a07-o1').textContent=''; w.querySelector('.a07-o2').textContent='';
       w.querySelectorAll('[data-m]').forEach(function(b){ b.classList.toggle('primary',b.getAttribute('data-m')===m); });
       w.querySelector('.a07-qbox').querySelectorAll('.a07-lbl,.a07-q,.a07-out').forEach(function(e){ e.style.display=m==='io'?'':'none'; });
-      inp.value=m==='io'?'KITOB':'5 1 2 + 4 * + 3 -'; log.textContent=m==='io'?'Write a sequence of characters (such as a word).':'Write a space-separated postfix expression: numbers and + - * / operations.'; }
+      inp.value=m==='io'?'KITOB':'5 1 2 + 4 * + 3 -'; log.textContent=m==='io'?'Type a sequence of characters (e.g. a word).':'Type a postfix expression separated by spaces: numbers and the operations + - * /.'; }
     function io(){ var cs=Array.from(inp.value.replace(/\s+/g,'')).slice(0,10), k=0, o1='', o2='';
       S=[]; Q=[]; draw(); w.querySelector('.a07-o1').textContent=''; w.querySelector('.a07-o2').textContent='';
-      (function kir(){ if(k<cs.length){ S.push(cs[k]); Q.push(cs[k]); draw(); log.textContent='«'+cs[k]+'→ push to the line and append to the queue'; k++; tm=setTimeout(kir,500); return; }
-        (function chiq(){ if(!S.length){ log.textContent='Tayyor! Stek: «'+o1+'» (teskari), navbat: «'+o2+'» (asl tartib).'+(o1===o2?'\nIkkalasi bir xil — bu ketma-ketlik PALINDROM!':''); return; }
-          var a=S.pop(), b=Q.shift(); o1+=a; o2+=b; draw(); w.querySelector('.a07-o1').textContent=o1; w.querySelector('.a07-o2').textContent=o2; log.textContent='pop() → «'+a+'»   |   popleft() → «'+b+'»'; tm=setTimeout(chiq,550); })();
+      (function kir(){ if(k<cs.length){ S.push(cs[k]); Q.push(cs[k]); draw(); log.textContent='«'+cs[k]+'” → push to the stack and append to the queue'; k++; tm=setTimeout(kir,500); return; }
+        (function chiq(){ if(!S.length){ log.textContent='Done! Stack: «'+o1+'» (reversed), queue: «'+o2+'» (original order).'+(o1===o2?'\nBoth are the same — this sequence is a PALINDROME!':''); return; }
+          var a=S.pop(), b=Q.shift(); o1+=a; o2+=b; draw(); w.querySelector('.a07-o1').textContent=o1; w.querySelector('.a07-o2').textContent=o2; log.textContent='pop() → “'+a+'”   |   popleft() → “'+b+'»'; tm=setTimeout(chiq,550); })();
       })(); }
     function rpn(){ var t=inp.value.trim().split(/\s+/).filter(Boolean), k=0; S=[]; draw();
       tokEl.innerHTML=t.map(function(x,i){return '<span class="a07-tok" data-i="'+i+'">'+esc(x)+'</span>';}).join('');
       (function nx(){
         tokEl.querySelectorAll('.a07-tok').forEach(function(e){ var i=+e.getAttribute('data-i'); e.className='a07-tok'+(i===k?' cur':i<k?' done':''); });
-        if(k>=t.length){ if(S.length===1) log.textContent='✅ Ifoda tugadi, stekda bitta qiymat qoldi → NATIJA = '+S[0]; else log.textContent='Out of date, but still on the steak '+S.length+' The expression is false (lack of action).'; return; }
+        if(k>=t.length){ if(S.length===1) log.textContent='✅ The expression is finished, one value is left on the stack → RESULT = '+S[0]; else log.textContent='❌ The expression is finished, but the stack has values: '+S.length+' — the expression is wrong (an operator is missing).'; return; }
         var x=t[k];
         if(/^-?\d+$/.test(x)){ S.push(+x); draw(); log.textContent='«'+x+'» — son → PUSH'; }
         else if('+-*/'.indexOf(x)>=0&&x.length===1){
-          if(S.length<2){ log.textContent='❌ «'+x+'There are no 2 numbers in the stack for operation expression is incorrect!'; return; }
+          if(S.length<2){ log.textContent='❌ «'+x+'” needs 2 numbers on the stack, but there are not enough — the expression is wrong!'; return; }
           var b=S.pop(), a=S.pop(), r=x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:(b===0?NaN:Math.trunc(a/b));
-          if(isNaN(r)){ log.textContent='❌ Nolga bo‘lish!'; draw(); return; }
+          if(isNaN(r)){ log.textContent='❌ Division by zero!'; draw(); return; }
           S.push(r); draw(); log.textContent='«'+x+'» — amal: POP '+b+', POP '+a+' → '+a+' '+x+' '+b+' = '+r+' → PUSH';
-        } else { log.textContent='❌ «'+x+'» — noma’lum token.'; return; }
+        } else { log.textContent='❌ «'+x+'” — unknown token.'; return; }
         k++; tm=setTimeout(nx,800);
       })(); }
     w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); }); });
@@ -779,10 +779,10 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"The same sequence is obtained by subtracting the word KIYIK from a stake and in turn.","a":true,"e":"Reversing a palindrome also returns the original sequence."},
-   {"s":"You need brackets in the postfix.","a":false,"e":"In postfix notation, the order of actions is determined by the order of tokens themselves no brackets needed."},
-   {"s":"<code>3 4 - </code> The value of the postfix expression is −1.","a":true,"e":"Birinchi pop — 4 (o‘ng operand), ikkinchisi — 3 (chap): 3 − 4 = −1."},
-   {"s":"<code>deque(maxlen=3)</code> ga 5 ta element qo‘shilsa, unda birinchi 3 tasi qoladi.","a":false,"e":"The last 3 are left, and the old ones go away."}]
+  [{"s":"Popping the word “KIYIK” from a stack and from a queue gives the same sequence.","a":true,"e":"Reading a palindrome backwards also gives the original sequence."},
+   {"s":"Parentheses are needed in postfix notation.","a":false,"e":"In postfix notation the order of operations is set by the token order itself — no parentheses needed."},
+   {"s":"The value of the postfix expression <code>3 4 - </code> is −1.","a":true,"e":"The first pop is 4 (right operand), the second is 3 (left): 3 − 4 = −1."},
+   {"s":"If 5 elements are added to <code>deque(maxlen=3)</code>, the first 3 remain in it.","a":false,"e":"The last 3 remain — the old ones leave from the front."}]
   </script></div>
 </section>
 
@@ -884,10 +884,10 @@ print(q.ol(), q.ol(), q.ol(), q.ol())
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Stack and queue: state the result"><script type="application/json">
-  [{"t":"Aralash amallar","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"The C was taken out, replaced with a D.","more":""},
-   {"t":"Row and maxlen","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","Error"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"If you add a new element when maxlen is full, the oldest (first) will be removed.","more":"This is the window for the last three words in the word stream."},
-   {"t":"Halqa indeksi","task":"<p>Sig‘imi 5 bo‘lgan halqali navbatda <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"What index does the next element go to?","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
-   {"t":"Ichma-ich qatlamlar","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"When ] arrives, the part up to [ is folded from the steak and repeated one last time.","more":"The inner state (2[a3[b]]) works with the same algorithm remembers stack layers."}]
+  [{"t":"Mixed operations","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"What will be output?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"C (the top) was taken off and D was put in its place.","more":""},
+   {"t":"A queue and maxlen","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","Error"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"When maxlen is full and a new element is added, the oldest (front) one leaves.","more":"This is a “last k words” window over a stream of words."},
+   {"t":"Ring index","task":"<p>In a circular queue of capacity 5, <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"At which index is the next element written?","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
+   {"t":"Nested layers","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"What will be output?","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"When “]” arrives, the part back to “[” is collected from the stack and repeated the given number of times.","more":"A nested case (“2[a3[b]]”) works with the very same algorithm — the stack remembers the layers."}]
   </script></div>
 </section>
 
@@ -1230,11 +1230,11 @@ print("Natija:", stek[0])
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the value of 4 2 3 * - postfix?","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
-   {"q":"(1 + 2 ) * 3 is the postfix form?","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"The sum inside the box first, then multiply."},
-   {"q":"Sig‘imi 4 bo‘lgan halqali navbatda <code>bosh = 2</code>, <code>soni = 2</code>. Bitta element olingandan keyin <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
-   {"q":"What structure is used to check the balance of HTML tags?","o":["Stek","Navbat","To‘plam","Lug‘at"],"a":0,"e":"The last open tag should be closed first LIFO."},
-   {"q":"What's the most convenient way to always keep track of the last 5 words in a text stream?","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"When maxlen is full, the oldest element will drop out."}]
+  [{"q":"The value of the postfix expression “4 2 3 * -”?","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
+   {"q":"The postfix form of “( 1 + 2 ) * 3”?","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"The sum in parentheses first, then the multiplication."},
+   {"q":"In a circular queue of capacity 4, <code>bosh = 2</code>, <code>soni = 2</code>. After one element is taken, <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
+   {"q":"Which structure is used to check that HTML tags are balanced?","o":["Stek","Queue","Set","Dictionary"],"a":0,"e":"The tag opened last must be closed first — LIFO."},
+   {"q":"The handiest tool for always keeping the last 5 words of a text stream?","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"When maxlen is full, the oldest element leaves by itself."}]
   </script></div>
 </section>
 
@@ -1256,18 +1256,18 @@ print("Natija:", stek[0])
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“The role of list, stack, queue and tree data structures in algorithms”</b> (6 hours). Solve the problem of your variant using a stack or a queue, justify your choice of structure and test it with at least 5 tests (including invalid input).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Count the expression in prefix (Polish) writing: * + 3 4 2 → 14 (read from right to left, with a stake).",
-   "Expand the sorting station by doing / (complete) and ^ (increase, right to left).",
-   "«3[ab]2[c]» ko‘rinishidagi siqilgan satrni ochuvchi dastur yozing; ichma-ich holatlarni ham («2[a3[b]]») qo‘llab-quvvatlang.",
-   "Determine the maximum depth of tag content in an XML document and, if it is incorrect, the first incorrect tag.",
-   "Text editor: Execute the commands write, delete k, undo, and redo with two stacks.",
-   "Ikki stek yordamida navbat yasang va 10 ta amal bilan uning FIFO ekanini ko‘rsating; amortizatsiyalangan murakkablikni tushuntiring.",
-   "Write a program that stores the history of your last 5 searches in a loop.",
-   "Use deque to extract the context (as a stream) of each word in the text from 2 words on the left and right sides.",
-   "Round-robin translator: Give the 3 translators a turn and see who gets which words.",
-   "Satrdagi qavslar ichidagi qismlarni stek bilan teskari o‘giring: «a(bc(de)f)g» → «afdecbg».",
-   "Remove consecutive words in the text (I'm reading a book ) with a stake.",
-   "Browser history: Model the och URL, orkaga, and oldinga commands with two stacks."]
+  ["Evaluate an expression in prefix (Polish) notation: “* + 3 4 2” → 14 (reading tokens right to left, with a stack).",
+   "Extend shunting-yard with the operations “/” (integer division) and “^” (power, right to left).",
+   "Write a program that unpacks a compressed string like “3[ab]2[c]”; support nested cases (“2[a3[b]]”) too.",
+   "Find the maximum tag nesting depth in an XML document and, if there is an error, the first wrong tag.",
+   "Text editor: implement the commands “write”, “delete k”, “undo” and “redo” with two stacks.",
+   "Build a queue from two stacks and show with 10 operations that it is FIFO; explain the amortised complexity.",
+   "Write a program keeping a history of the “last 5 search queries” with a circular queue.",
+   "Using a deque, print the context of 2 words on each side of every word in a text (as a stream).",
+   "A “round-robin” translator with a queue: hand out words to 3 translators in turn and print who got which.",
+   "Reverse the parts inside parentheses of a string with a stack: “a(bc(de)f)g” → “afdecbg”.",
+   "Using a stack, remove consecutively repeated words from a text (“men men kitob kitob o‘qiyman”).",
+   "Browser history: model the commands “open URL”, “back” and “forward” with two stacks."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1499,7 +1499,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1610,7 +1610,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

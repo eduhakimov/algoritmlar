@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Algoritm (algorithm)","d":"A sequence of specific, finite number of commands that an executor must execute to solve a given problem."},
-   {"t":"Ijrochi (executor)","d":"An algorithm's executor - a human, robot, computer, or program - can only execute commands that are familiar to it."},
-   {"t":"The command system of an ITI executor","d":"A set of all the commands that an executor understands and can execute. for a robot: forward, left, right, walk."},
-   {"t":"Dastur (program)","d":"The appearance of an algorithm written in a language that the computer understands (such as Python)."},
-   {"t":"Chiziqli algoritm","d":"Orders are executed one at a time, in the order they're written."},
-   {"t":"Tarmoqlanuvchi algoritm","d":"Depending on the situation , one of two or more options is selected (IF ... IF ... OFF)."},
-   {"t":"Recursive (frequency) algorithm","d":"Some commands are repeated several times: for example, the same action for each letter of a word."},
-   {"t":"Diskretlik","d":"Algoritm alohida, aniq ajratilgan qadamlardan iborat bo‘lishi; keyingi qadam oldingisi tugagach boshlanadi."},
-   {"t":"Natijaviylik","d":"The algorithm must stop after a finite step and return the result (or \"no solution\")."},
-   {"t":"Ommaviylik","d":"An algorithm that works with different inputs for a whole class of the same type of problem, not just one."}
+   {"t":"Algoritm (algorithm)","d":"An exact, finite sequence of commands that an executor must carry out to solve the given problem."},
+   {"t":"Ijrochi (executor)","d":"Who carries out an algorithm: a person, a robot, a computer, a program. An executor can carry out only the commands it knows."},
+   {"t":"IS — the executor's instruction set","d":"The set of all commands the executor understands and can carry out. For a robot: “forward”, “left”, “right”, “take”."},
+   {"t":"Program","d":"An algorithm written in a language the computer understands (for example, Python)."},
+   {"t":"Chiziqli algoritm","d":"Commands are executed in the written order, without any conditions, each exactly once."},
+   {"t":"Tarmoqlanuvchi algoritm","d":"Depending on a condition, one of two or more paths is chosen (IF … THEN … ELSE)."},
+   {"t":"Repetitive (loop) algorithm","d":"Some commands are repeated several times: for example, the same action for each letter of a word."},
+   {"t":"Diskretlik","d":"An algorithm consists of separate, clearly distinct steps; the next step begins only after the previous one is finished."},
+   {"t":"Natijaviylik","d":"An algorithm must end after a finite number of steps and give a result (or the answer “no solution”)."},
+   {"t":"Ommaviylik","d":"An algorithm works not for one problem but for a whole class of similar problems — with different input data."}
   ]
   </script></div>
 </section>
@@ -748,7 +748,7 @@ code{color:var(--accent)}
     var LV=[
       {word:'ONA', L:{'2,0':'O','4,0':'N','4,2':'A','6,1':'E','1,3':'U'}, wall:['3,1','5,2']},
       {word:'KITOB', L:{'2,0':'K','2,2':'I','5,2':'T','5,4':'O','1,4':'B','4,0':'S','3,3':'M'}, wall:['3,0','6,3','4,5']},
-      {word:'LUG‘AT', L:{'0,2':'L','3,2':'U','3,5':'G‘','6,5':'A','6,1':'T','5,3':'Q','1,4':'E'}, wall:['1,1','2,1','4,4','7,2']}
+      {word:'GLOSSARY', L:{'0,2':'L','3,2':'U','3,5':'G‘','6,5':'A','6,1':'T','5,3':'Q','1,4':'E'}, wall:['1,1','2,1','4,4','7,2']}
     ];
     var NAMES={F:'⬆',L:'↺',R:'↻',P:'✋'}, DX=[1,0,-1,0], DY=[0,1,0,-1];
     var lv=0, prog=[], st, timer=null;
@@ -771,39 +771,39 @@ code{color:var(--accent)}
     }
     function showProg(){ var box=w.querySelector('.m01-prog'); box.innerHTML='';
       prog.forEach(function(c,i){ var s=document.createElement('span'); s.className='m01-chip'; s.textContent=(i+1)+'.'+NAMES[c]; box.appendChild(s); });
-      if(!prog.length) box.innerHTML='<span class="m01-px" style="color:#5F574F">bo‘sh…</span>'; }
+      if(!prog.length) box.innerHTML='<span class="m01-px" style="color:#5F574F">empty…</span>'; }
     function msg(t){ w.querySelector('.m01-msg').innerHTML=t; }
     function step(c){
       var Lv=LV[lv];
       if(c==='L') st.d=(st.d+3)%4; else if(c==='R') st.d=(st.d+1)%4;
       else if(c==='F'){ var nx=st.x+DX[st.d], ny=st.y+DY[st.d];
-        if(nx<0||ny<0||nx>7||ny>5) return 'The field edge! executor cannot execute the OLDINGA command.';
-        if(Lv.wall.indexOf(nx+','+ny)>=0) return 'A wall! You can\'t go through this cell.';
+        if(nx<0||ny<0||nx>7||ny>5) return 'Edge of the field! The executor cannot carry out the “FORWARD” command.';
+        if(Lv.wall.indexOf(nx+','+ny)>=0) return 'A wall! You cannot move into this cell.';
         st.x=nx; st.y=ny; }
-      else if(c==='P'){ var k=st.x+','+st.y; if(!Lv.L[k]||st.taken[k]) return 'This cell does not contain a character OL cannot be executed.'; st.got+=Lv.L[k]; st.taken[k]=1; }
+      else if(c==='P'){ var k=st.x+','+st.y; if(!Lv.L[k]||st.taken[k]) return 'There is no letter in this cell — the “TAKE” command cannot be carried out.'; st.got+=Lv.L[k]; st.taken[k]=1; }
       return null;
     }
     function run(){
-      if(timer) return; if(!prog.length){ msg('First, write a program: at least one command.'); return; }
-      reset(); var i=0; draw(-1); msg('▶ Bajarilmoqda…');
+      if(timer) return; if(!prog.length){ msg('Write a program first: at least one command.'); return; }
+      reset(); var i=0; draw(-1); msg('▶ Running…');
       timer=setInterval(function(){
         if(i>=prog.length){ clearInterval(timer); timer=null; finish(); return; }
         var e=step(prog[i]); draw(i);
-        if(e){ st.err=e; draw(i); clearInterval(timer); timer=null; msg('💥 '+(i+1)+'-buyruqda xato. '+e+'<br>Correct the algorithm and try again.'); return; }
+        if(e){ st.err=e; draw(i); clearInterval(timer); timer=null; msg('💥 '+(i+1)+'-command error. '+e+'<br>Fix the algorithm and try again.'); return; }
         i++;
       },330);
     }
     function finish(){
       var t=LV[lv].word;
-      if(st.got===t) msg('🏆 STAGE CLEAR! «'+t+'» so‘zi '+prog.length+' They were all gathered in the order. <span style="color:#FFEC27">+'+(10*(lv+1))+' XP</span><br>Now try to reduce the number of commands this algorithm <b>efficiency of</b> And that\'s when we started to think about it.');
-      else if(t.indexOf(st.got)===0) msg('The program ended, but the word is incomplete:'+(st.got||'—')+'The algorithm failed to get a result Add commands.');
-      else msg('❌ Yig‘ilgan so‘z «'+st.got+'», kerak edi «'+t+'The order of the letters is important!');
+      if(st.got===t) msg('🏆 STAGE CLEAR! «'+t+'” word '+prog.length+' command(s) used to build the word. <span style="color:#FFEC27">+'+(10*(lv+1))+' XP</span><br>Now try to use fewer commands — this is where you start thinking about the <b>efficiency</b> of an algorithm.');
+      else if(t.indexOf(st.got)===0) msg('⏳ The program has ended, but the word is incomplete: “'+(st.got||'—')+'”. The algorithm did not reach the result — add more commands.');
+      else msg('❌ The collected word is “'+st.got+'”, but it should be “'+t+'”. The order of the letters matters!');
     }
     function setLv(n){ lv=n; prog=[]; reset(); showProg(); draw(-1);
       var b=w.querySelectorAll('[data-lv]'); for(var i=0;i<b.length;i++) b[i].classList.toggle('on',+b[i].dataset.lv===n);
-      w.querySelector('.m01-goal').textContent='SO‘Z: '+LV[n].word; msg('Maqsad: «'+LV[n].word+'The grey cells are the wall.'); }
+      w.querySelector('.m01-goal').textContent='WORD: '+LV[n].word; msg('Goal: «'+LV[n].word+'” is the word to build. Grey cells are walls.'); }
     w.querySelectorAll('[data-lv]').forEach(function(b){ b.addEventListener('click',function(){ if(!timer) setLv(+b.dataset.lv); }); });
-    w.querySelectorAll('[data-c]').forEach(function(b){ b.addEventListener('click',function(){ if(timer) return; if(prog.length>=60){msg('It\'s a very long program!');return;} prog.push(b.dataset.c); showProg(); }); });
+    w.querySelectorAll('[data-c]').forEach(function(b){ b.addEventListener('click',function(){ if(timer) return; if(prog.length>=60){msg('The program is too long!');return;} prog.push(b.dataset.c); showProg(); }); });
     w.querySelector('.m01-back').addEventListener('click',function(){ if(!timer){ prog.pop(); showProg(); } });
     w.querySelector('.m01-clr').addEventListener('click',function(){ if(!timer){ prog=[]; reset(); showProg(); draw(-1); } });
     w.querySelector('.m01-run').addEventListener('click',run);
@@ -838,10 +838,10 @@ print(soz, "so‘zida", soni, "ta unli bor")   # 5. natija
   <div class="callout tip"><span class="ct">Fun fact</span><p>In Uzbek every syllable contains exactly one vowel. So the algorithm above actually finds the <b>number of syllables</b> in a word as well: “kom-pyu-ter” has 3 vowels and 3 syllables. Linguistic knowledge + algorithm = computational linguistics 😉</p></div>
 
   <div class="w-tf" data-title="Quick check: Topic 1.1"><script type="application/json">
-  [{"s":"The word \"algorithm\" is derived from the Latin form of al-Khwarizmi's name.","a":true,"e":"His treatise is known in Latin as Algoritmi de numero Indorum."},
-   {"s":"The algorithm is written for the PC only.","a":false,"e":"It could be a human being, it could be a robot, it could be a machine -- the Euclidean algorithm is 2,000 years older than computers."},
-   {"s":"The executor cannot execute a command that is not in its own instruction set.","a":true,"e":"So the algorithm is written with commands that are actually in the programmer's I/O."},
-   {"s":"A program is a writing of an algorithm in a programming language.","a":true,"e":"An algorithm can be written in Python, C++, Java -- the algorithm is one, the applications are different."}]
+  [{"s":"The word “algorithm” comes from the Latinised form of al-Khwarizmi's name.","a":true,"e":"His treatise was called “Algoritmi de numero Indorum” in Latin."},
+   {"s":"An algorithm is written only for a computer.","a":false,"e":"The executor may also be a person, a robot or a mechanism. Euclid's algorithm appeared 2000 years before the computer."},
+   {"s":"An executor cannot carry out a command that is not in its instruction set.","a":true,"e":"That is why an algorithm is written using exactly the commands in the executor's IS."},
+   {"s":"A program is an algorithm written in a programming language.","a":true,"e":"One algorithm can be written in Python, C++ or Java — the algorithm is one, the programs differ."}]
   </script></div>
 </section>
 
@@ -937,13 +937,13 @@ for soz in gap.split():        # takrorlanish
   <div class="callout note"><span class="ct">Note</span><p>One algorithm can belong to several groups at once. For example, the algorithm that counts vowels in a word is <b>mixed</b> (loop + condition), <b>deterministic</b>, <b>iterative</b> and <b>exact</b>.</p></div>
 
   <div class="w-match" data-title="Match the type of algorithm"><script type="application/json">
-  [["Name and surname Karimov A. yasash","Chiziqli"],["Saying soq or darak depending on the character at the end of a sentence","Tarmoqlanuvchi"],["Translate each word in the text to lowercase","Takrorlanuvchi"],["Check each word, only to isolate non-words","Aralash"],["Select 10 random words from the dictionary for Viktorina","Ehtimoliy"],["Divide a sentence into smaller sentences and analyze each in the same way.","Rekursiv"]]
+  [["Making “Karimov A.” from a first name and a surname","Chiziqli"],["Saying “question” or “statement” depending on the mark at the end of a sentence","Tarmoqlanuvchi"],["Converting every word in a text to lower case","Takrorlanuvchi"],["Checking every word and picking out only the nouns","Aralash"],["Choosing 10 random words from a dictionary for a quiz","Ehtimoliy"],["Splitting a sentence into clauses and analysing each one in the same way","Rekursiv"]]
   </script></div>
 
   <div class="w-trials" data-title="Predict: which branch will run?"><script type="application/json">
-  [{"t":"Katta harf","task":"<pre class=\"code\">soz = \"Olma\"\nif soz[0] in \"aeiou\":\n    print(\"unli\")\nelse:\n    print(\"undosh\")</pre>","predict":{"q":"Nima chiqadi?","o":["unli","undosh","Error","Hech narsa"],"a":1},"result":"<code>undosh</code>","why":"<code>\"O\"</code> katta harf, <code>\"aeiou\"</code> satrida esa faqat kichik harflar bor. Kompyuter uchun «O» va «o» — turli belgilar!","more":"Yechim: <code>soz[0].lower() in \"aeiou\"</code> — avval kichik harfga o‘tkazib tekshirish."},
-   {"t":"How many cycles?","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘zbek\":\n    soni = soni + 1\nprint(soni)</pre>","predict":{"q":"Natija?","o":["5","6","4","7"],"a":1},"result":"<code>6</code>","why":"For the PC <code>o‘</code> two characters <code>o</code> and <code>‘</code>Therefore, the string Uzbek has 6 characters even though it contains 5 letters.","more":"This is a very important subtlety in the processing of texts in Uzbek. <code>o‘</code>, <code>g‘</code>, <code>sh</code>, <code>ch</code> And then we're going to learn how to count n as a single letter."},
-   {"t":"Aralash algoritm","task":"<pre class=\"code\">for s in \"men algoritm sevaman\".split():\n    if len(s) &gt; 3:\n        print(s)</pre>","predict":{"q":"How many rows are returned?","o":["1","2","3","0"],"a":1},"result":"<code>algoritm</code> and <code>sevaman</code>","why":"men 3 letters, conditional <code>&gt; 3</code> The other two words are longer.","more":"Boundary value (simple 3) is where the error occurs most."}]
+  [{"t":"Capital letter","task":"<pre class=\"code\">soz = \"Olma\"\nif soz[0] in \"aeiou\":\n    print(\"unli\")\nelse:\n    print(\"undosh\")</pre>","predict":{"q":"What will be output?","o":["unli","undosh","Error","Nothing"],"a":1},"result":"<code>undosh</code>","why":"<code>\"O\"</code> is a capital letter, but the string <code>\"aeiou\"</code> contains only lower-case letters. To a computer, “O” and “o” are different characters!","more":"Solution: <code>soz[0].lower() in \"aeiou\"</code> — convert to lower case first, then check."},
+   {"t":"How many times does the loop run?","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘zbek\":\n    soni = soni + 1\nprint(soni)</pre>","predict":{"q":"Natija?","o":["5","6","4","7"],"a":1},"result":"<code>6</code>","why":"To a computer, <code>o‘</code> is two characters: <code>o</code> and <code>‘</code>. So the string “o‘zbek” has 6 characters, even though it has 5 letters.","more":"This is an important subtlety in processing Uzbek texts. In later lessons we will learn to count <code>o‘</code>, <code>g‘</code>, <code>sh</code> and <code>ch</code> as single letters."},
+   {"t":"Mixed algorithm","task":"<pre class=\"code\">for s in \"men algoritm sevaman\".split():\n    if len(s) &gt; 3:\n        print(s)</pre>","predict":{"q":"How many rows are returned?","o":["1","2","3","0"],"a":1},"result":"<code>algoritm</code> and <code>sevaman</code>","why":"“men” has 3 letters, so the condition <code>&gt; 3</code> is not met. The other two words are longer.","more":"The boundary value (exactly 3) is where errors live most often."}]
   </script></div>
 </section>
 
@@ -1017,17 +1017,17 @@ else:
   (function(){
     var w=document.getElementById('m01-xossa'); if(!w) return;
     var C=[
-      {t:'For that: rice <b>a little</b> in water <b>enough</b> boil it.',a:0,e:'Slightly, enough unclear commands. Two executors get two different results: distortion of precision.'},
-      {t:'1) Count each letter of the word you entered. 2) Subtract a number after the word is finished.',a:4,e:'The steps are precise, finite, and work for any word the complete algorithm.'},
-      {t:'This algorithm simply counts the number of letters in the word Book: 1) Subtract 5.',a:3,e:'The real algorithm should work with any word.'},
-      {t:'1 ga 1 ni qo‘sha boring; yig‘indi manfiy bo‘lganda to‘xtang va uni chiqaring.',a:2,e:'Adding positive numbers never produces a negative number. The process is infinite: the resultant is distorted.'},
-      {t:'Look at the sentence, sense its meaning and then translate it instantly.',a:1,e:'There are no discrete steps the process is not discrete.'},
-      {t:'If the word <b>beautiful</b> If it is, put it on a separate list.',a:0,e:'Beautiful is a subjective notion. The condition must be specific: for example, if the height of is greater than 5.'},
-      {t:'Ikki sonning kattasini toping: 1) a va b ni o‘qing; 2) a > b bo‘lsa a ni, aks holda b ni chiqaring; 3) tugating.',a:4,e:'It\'s distinct, discrete, finite and works for any two numbers.'},
-      {t:'Only determines the day of the week for September 1, 2026.',a:3,e:'Valid for a single date No publicity. There must be some information that goes into the date.'},
-      {t:'Finding a word in the dictionary: turn pages at random, and keep going until you find it.',a:2,e:'If the word isn\'t in the dictionary, the process doesn\'t end: the efficiency is impaired.'}
+      {t:'For plov: boil the rice in <b>a little</b> water <b>long enough</b>.',a:0,e:'“A little” and “enough” are vague commands. Two executors get two different results: definiteness is violated.'},
+      {t:'1) Count the letters of the entered word one by one. 2) When the word ends, output the number.',a:4,e:'The steps are clear, finite and work for any word — a complete algorithm.'},
+      {t:'This algorithm finds the number of letters only in the word “kitob”: 1) output 5.',a:3,e:'It fits only one case — generality is violated. A real algorithm must work with any word.'},
+      {t:'Keep adding 1 to 1; stop when the sum becomes negative and output it.',a:2,e:'Adding positive numbers never produces a negative number — the process is endless: effectiveness is violated.'},
+      {t:'Glance over the sentence, “feel” its meaning and write the translation all at once.',a:1,e:'There are no separate steps — the process is not discrete. A computer cannot perform “feeling”.'},
+      {t:'If a word is <b>beautiful</b>, write it in a separate list.',a:0,e:'“Beautiful” is a subjective notion. A condition must be precise: for example, “if its length is greater than 5”.'},
+      {t:'Find the larger of two numbers: 1) read a and b; 2) if a > b output a, otherwise b; 3) finish.',a:4,e:'Precise, discrete, finite and works for any two numbers.'},
+      {t:'Determines the day of the week only for 1 September 2026.',a:3,e:'It fits only one date — there is no generality. The date should be input data.'},
+      {t:'Finding a word in a dictionary: keep opening pages at random until the word turns up.',a:2,e:'If the word is not in the dictionary, the process never ends: effectiveness is violated. The fix is to go through the pages in order or limit the attempts.'}
     ];
-    var i=0, sc=0, hp=3, done=false, NM=['aniqlik','diskretlik','natijaviylik','ommaviylik','hammasi joyida'];
+    var i=0, sc=0, hp=3, done=false, NM=['aniqlik','diskretlik','natijaviylik','ommaviylik','all is well'];
     var card=w.querySelector('.m01x-card'), fb=w.querySelector('.m01x-fb'), nx=w.querySelector('.m01x-next'), bs=w.querySelectorAll('[data-a]');
     function show(){ card.innerHTML=C[i].t; fb.className='m01x-fb'; fb.textContent='Choose an answer.'; nx.hidden=true;
       for(var k=0;k<bs.length;k++) bs[k].disabled=false;
@@ -1036,11 +1036,11 @@ else:
     for(var k=0;k<bs.length;k++) bs[k].addEventListener('click',function(){
       if(done) return; var a=+this.dataset.a, c=C[i];
       for(var j=0;j<bs.length;j++) bs[j].disabled=true;
-      if(a===c.a){ sc+=10; fb.className='m01x-fb g'; fb.innerHTML='✅ To‘g‘ri! '+c.e; }
-      else { hp--; fb.className='m01x-fb b'; fb.innerHTML='❌ Javob: <b>'+NM[c.a]+'</b>. '+c.e; }
+      if(a===c.a){ sc+=10; fb.className='m01x-fb g'; fb.innerHTML='✅ Correct! '+c.e; }
+      else { hp--; fb.className='m01x-fb b'; fb.innerHTML='❌ Answer: <b>'+NM[c.a]+'</b>. '+c.e; }
       hud();
-      if(hp<=0){ done=true; card.innerHTML='<b style="color:#FF004D">GAME OVER is</b> open: '+sc+'. Xossalar ta’riflarini qayta o‘qib, qaytadan boshlang.'; nx.hidden=false; nx.textContent='↺ QAYTA BOSHLASH'; return; }
-      if(i===C.length-1){ done=true; nx.hidden=false; nx.textContent='↺ QAYTA O‘YNASH'; card.innerHTML='<b style="color:#00E436">You win!</b> Final score: '+sc+' / '+(C.length*10)+'. '+(sc===C.length*10?'The perfect score Attribute master!':'Think about the wrong cards again.'); return; }
+      if(hp<=0){ done=true; card.innerHTML='<b style="color:#FF004D">GAME OVER</b> — score: '+sc+'. Reread the definitions of the properties and start over.'; nx.hidden=false; nx.textContent='↺ START OVER'; return; }
+      if(i===C.length-1){ done=true; nx.hidden=false; nx.textContent='↺ PLAY AGAIN'; card.innerHTML='<b style="color:#00E436">YOU WIN!</b> Final score: '+sc+' / '+(C.length*10)+'. '+(sc===C.length*10?'A perfect result — you are a master of the properties! 🏆':'Think once more about the cards you got wrong.'); return; }
       nx.hidden=false; nx.textContent='NEXT ▶';
     });
     nx.addEventListener('click',function(){ if(done){ i=0; sc=0; hp=3; done=false; hud(); show(); return; } i++; show(); });
@@ -1112,27 +1112,27 @@ else:
     <div><span class="e">🎮</span><b>Arcade games</b>Even the ghosts in Pac-Man move according to algorithms — each has its own “character” (rule).</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"Efficiency is when the algorithm terminates after a finite step.","a":true,"e":"The answer \"no solution\" is also a result."},
-   {"s":"Crowdsourcing is when a large number of people use the algorithm simultaneously.","a":false,"e":"Multiplicity The suitability of an algorithm for the same class of problems (different input data)."},
-   {"s":"The algorithm that is required in the loop is a mixing algorithm.","a":true,"e":"A combination of replication and branching."},
-   {"s":"A probabilistic algorithm returns the same result every time it enters the same input.","a":false,"e":"It uses random selection, so the outcome can vary -- it's always going to be the same outcome."},
-   {"s":"Discretion is the breakdown of an algorithm into discrete steps.","a":true,"e":"When one step ends, the next begins."}]
+  [{"s":"Effectiveness means the algorithm ends after a finite number of steps.","a":true,"e":"The answer “no solution” also counts as a result."},
+   {"s":"Generality means that many people use the algorithm at the same time.","a":false,"e":"Generality means the algorithm suits a class of similar problems (different input data)."},
+   {"s":"An algorithm with a condition inside a loop is a mixed algorithm.","a":true,"e":"A combination of repetition and branching."},
+   {"s":"A probabilistic algorithm gives the same result every time for the same input.","a":false,"e":"It uses random choice, so the result may vary. Always giving the same result is the mark of a deterministic algorithm."},
+   {"s":"Discreteness means the algorithm is divided into separate steps.","a":true,"e":"When each step is finished, the next one begins."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 1"><script type="application/json">
-  [{"q":"What's the best definition of an algorithm?","o":["A sequence of explicit, limiting commands to be executed by the executor in order to resolve a matter","Kompyuter dasturi","Any set of instructions","Matematik formula"],"a":0,"e":"Algoritm kompyuterdan mustaqil tushuncha; dastur — uning bir ko‘rinishi."},
-   {"q":"Whose name is the word “algorithm” linked to?","o":["Muhammad al-Xorazmiy","Abu Rayhon Beruniy","Ibn Sino","Mirzo Ulug‘bek"],"a":0,"e":"The Latin translation of al-Khwarizmi's treatise is Algoritmi de numero Indorum."},
-   {"q":"What is an executive command system (ECS)?","o":["The set of all commands that the executor can execute","Algoritmning blok-sxemasi","Programming language compiler","Natijalar jadvali"],"a":0,"e":"The algorithm is built using only the commands in IBT."},
-   {"q":"What is the algorithm for ? if it's a question sentence, otherwise it's an interrogative sentence?","o":["Tarmoqlanuvchi","Chiziqli","Takrorlanuvchi","Rekursiv"],"a":0,"e":"Depending on the situation, one of two options is chosen."},
-   {"q":"Write every word in the text backwards. What is the algorithm?","o":["Takrorlanuvchi","Chiziqli","Tarmoqlanuvchi","Ehtimoliy"],"a":0,"e":"The same action is repeated for each word."},
-   {"q":"What property is violated in the instruction \"boil the potato well\"?","o":["Aniqlik","Diskretlik","Ommaviylik","Natijaviylik"],"a":0,"e":"It's ambiguous enough that different performers interpret it differently."},
-   {"q":"Only reverses the word \"hello\" Which attribute does not exist?","o":["Ommaviylik","Aniqlik","Diskretlik","Natijaviylik"],"a":0,"e":"The algorithm doesn't work for a single case, it should work for a class of problems."},
-   {"q":"What is the property that's broken in a process that repeats endlessly and never produces anything?","o":["Natijaviylik","Ommaviylik","Aniqlik","Diskretlik"],"a":0,"e":"Productivity is about taking a small step and then stopping and giving the result."},
-   {"q":"Python’da <code>len(\"o‘g‘il\")</code> nechaga teng?","o":["6","4","5","3"],"a":0,"e":"o, ʻ, g, ʻ, i, l 6 characters. and the Uzbek alphabet has 4 letters: u-g-i-l."},
-   {"q":"What's the famous formula for speed?","o":["Algoritmlar + ma’lumotlar tuzilmalari = dasturlar","Dastur = kod + test","Algoritm = formula + sikl","Ma’lumot = bilim + axborot"],"a":0,"e":"N. Virtning 1976-yilgi kitobi nomi: «Algorithms + Data Structures = Programs»."}]
+  [{"q":"Which is the most accurate definition of an algorithm?","o":["An exact, finite sequence of commands an executor carries out to solve a problem","Computer program","Any set of instructions","Mathematical formula"],"a":0,"e":"An algorithm is a concept independent of the computer; a program is one of its forms."},
+   {"q":"Whose name is the word “algorithm” linked to?","o":["Muhammad al-Xorazmiy","Abu Rayhon Beruniy","Ibn Sino","Mirzo Ulug‘bek"],"a":0,"e":"The Latin translation of al-Khwarizmi's treatise is “Algoritmi de numero Indorum”."},
+   {"q":"What is an executor's instruction set (IS)?","o":["The set of all commands the executor can carry out","The flowchart of an algorithm","A programming language compiler","A table of results"],"a":0,"e":"An algorithm is built only from commands in the IS."},
+   {"q":"“If the sentence ends with “?”, output “question”, otherwise “statement”” — what kind of algorithm is this?","o":["Tarmoqlanuvchi","Chiziqli","Takrorlanuvchi","Rekursiv"],"a":0,"e":"One of two paths is chosen depending on a condition."},
+   {"q":"“Write every word in the text backwards” — what kind of algorithm is this?","o":["Takrorlanuvchi","Chiziqli","Tarmoqlanuvchi","Ehtimoliy"],"a":0,"e":"The same action is repeated for each word."},
+   {"q":"Which property is violated in the instruction “boil the rice long enough”?","o":["Accuracy","Diskretlik","Ommaviylik","Natijaviylik"],"a":0,"e":"“Enough” is vague; different executors understand it differently."},
+   {"q":"“It only writes the word “salom” backwards” — which property is missing?","o":["Ommaviylik","Accuracy","Diskretlik","Natijaviylik"],"a":0,"e":"An algorithm is no good for just one case — it must work for a class of problems."},
+   {"q":"Which property is violated in a process that repeats endlessly and never gives a result?","o":["Natijaviylik","Ommaviylik","Accuracy","Diskretlik"],"a":0,"e":"Effectiveness means ending after a finite number of steps and giving a result."},
+   {"q":"What does <code>len(\"o‘g‘il\")</code> equal in Python?","o":["6","4","5","3"],"a":0,"e":"o, ‘, g, ‘, i, l — 6 characters. In the Uzbek alphabet, however, there are 4 letters: o‘-g‘-i-l."},
+   {"q":"Which is Wirth's famous formula?","o":["Algorithms + data structures = programs","Dastur = kod + test","Algoritm = formula + sikl","Data = knowledge + information"],"a":0,"e":"N. Wirth's 1976 book is titled “Algorithms + Data Structures = Programs”."}]
   </script></div>
 </section>
 
@@ -1163,7 +1163,7 @@ else:
     <li>Bonus: for the same problem, devise a “false algorithm” with one property deliberately violated and show which one it is.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Find the number of stressed letters in a word.","Determine whether a word is capitalized (may be an uppercase).","Finding the number of words in a sentence.","Replace the first and last letters of a word.","Create the abbreviation F. I. from name and surname.","Determining whether a word is a palindrome (deer, bowl, bun).","Find the shortest word in a sentence.","Replacing the letters a with *.","Determine whether the last letter of a word is stressed or unstressed.","Reversing the order of words in a sentence.","Identifying the occurrence of two identical letters side by side in a word (e.g., katta, Muhammad).","Finding the number of clauses in a word (through tens)."]
+  ["Find the number of consonants in a word.","Determine whether a word starts with a capital letter (it may be a proper noun).","Find the number of words in a sentence.","Swap the first and last letters of a word and output it.","Make an “F. I.” style abbreviation from a first name and a surname.","Determine whether a word is a palindrome (kiyik, qozoq, non).","Find the shortest word in a sentence.","Replace the letters “a” in a word with “*”.","Determine whether the last letter of a word is a vowel or a consonant.","Output the words of a sentence in reverse order.","Determine whether a word has two identical letters next to each other (for example, “katta”, “Muhammad”).","Find the number of syllables in a word (by counting vowels)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1507,7 +1507,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

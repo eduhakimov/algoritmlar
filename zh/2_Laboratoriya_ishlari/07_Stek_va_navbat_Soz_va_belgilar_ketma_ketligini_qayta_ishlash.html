@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "alg", "title": "栈与队列。处理词语和字符序列", "lead": "第 5 讲中你认识了栈和队列。今天就要亲手实现并运用它们：构建一个<b>循环队列</b>，检查 HTML 标签是否正确闭合，“引爆”相邻的重复项，编写一个<b>后缀表达式计算器</b>，最后用 Dijkstra 著名的<b>“调度场”</b>算法计算简单表达式。", "duration": "2 个学时（80 分钟）", "goals": ["以类的形式实现栈和队列（基于 list、deque 和定长数组）", "用模运算管理循环队列的队首和队尾下标", "用栈检查字符序列：标签匹配、相邻重复", "用栈计算后缀（逆波兰）表示法的表达式", "用队列处理单词流：滑动窗口、轮流输出", "编写将中缀表达式转换为后缀表达式的算法"], "plan": ["栈与队列", "单词与字符序列的处理"], "file": "07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "alg", "title": "栈与队列。处理词语和字符序列", "lead": "第 5 讲中你认识了栈和队列。今天就要亲手实现并运用它们：构建一个<b>循环队列</b>，检查 HTML 标签是否正确闭合，“引爆”相邻的重复项，编写一个<b>后缀表达式计算器</b>，最后用 Dijkstra 著名的<b>“调度场”</b>算法计算简单表达式。", "duration": "2课时（80分钟）", "goals": ["以类的形式实现栈和队列（基于 list、deque 和定长数组）", "用模运算管理循环队列的队首和队尾下标", "用栈检查字符序列：标签匹配、相邻重复", "用栈计算后缀（逆波兰）表示法的表达式", "用队列处理单词流：滑动窗口、轮流输出", "编写将中缀表达式转换为后缀表达式的算法"], "plan": ["栈与队列", "单词与字符序列的处理"], "file": "07_Stek_va_navbat_Soz_va_belgilar_ketma_ketligini_qayta_ishlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"循环缓冲区","d":"在一个固定的尺寸的排队：如果尾部到达了最后，它会从头开始 （指数%容量）."},
-   {"t":"头和尾部 （head， tail）","d":"排队出发点 （头） 和入口点 （尾） 的索引."},
-   {"t":"Infiks yozuv","d":"操作在两个运算符之间： <code>3 + 4</code>人们可以使用它，但需要括号和优先级."},
-   {"t":"后附录 （反波兰语）","d":"在操作数之后： <code>3 4 +</code>. 不需要接和优先级，只需与steck一起通过."},
-   {"t":"分选站 （顺丁场）","d":"戴克斯特的算法：通过运算表达式将 infix 转换为 postfix."},
-   {"t":"Teg (tag)","d":"HTML/XML标记： 打开器 <code>&lt;b&gt;</code> 和封闭式 <code>&lt;/b&gt;</code>. 内部标签必须按照steak的原则关闭."},
-   {"t":"deque(maxlen=k)","d":"长度为 k 的排列：新元素被添加时，最旧的元素会自动退出."},
-   {"t":"rotate()","d":"<code>deque.rotate(-1)</code> — boshdagi elementni oxiriga o‘tkazadi. Navbatma-navbat (doiraviy) aylanish uchun."}
+   {"t":"循环队列（circular buffer）","d":"基于固定大小数组的队列：队尾到达末端后从头继续（索引 % 容量）。"},
+   {"t":"队头与队尾（head、tail）","d":"队列出口（队头）和入口（队尾）的索引。"},
+   {"t":"中缀表示法","d":"运算符位于两个操作数之间：<code>3 + 4</code>。对人方便，但需要括号和优先级。"},
+   {"t":"后缀（逆波兰）表示法","d":"运算符位于操作数之后：<code>3 4 +</code>。无需括号和优先级——用栈一次扫描即可求值。"},
+   {"t":"调度场算法（shunting-yard）","d":"Dijkstra 算法：借助运算符栈把中缀表达式转换为后缀表达式。"},
+   {"t":"Teg (tag)","d":"HTML/XML 标记：开始标签 <code>&lt;b&gt;</code> 和结束标签 <code>&lt;/b&gt;</code>。嵌套标签必须按栈的原则闭合。"},
+   {"t":"deque(maxlen=k)","d":"长度限制为 k 的队列：加入新元素时最旧的自动移出——“滑动窗口”。"},
+   {"t":"rotate()","d":"<code>deque.rotate(-1)</code> 把队首元素移到队尾。用于轮流（循环）轮转。"}
   ]
   </script></div>
 </section>
@@ -751,26 +751,26 @@ code{color:var(--accent)}
     function setMode(m){ mode=m; if(tm) clearTimeout(tm); S=[]; Q=[]; draw(); tokEl.innerHTML=''; w.querySelector('.a07-o1').textContent=''; w.querySelector('.a07-o2').textContent='';
       w.querySelectorAll('[data-m]').forEach(function(b){ b.classList.toggle('primary',b.getAttribute('data-m')===m); });
       w.querySelector('.a07-qbox').querySelectorAll('.a07-lbl,.a07-q,.a07-out').forEach(function(e){ e.style.display=m==='io'?'':'none'; });
-      inp.value=m==='io'?'KITOB':'5 1 2 + 4 * + 3 -'; log.textContent=m==='io'?'写出一个符号序列 （例如，单词）.':'写一个空格隔离的后式：数字和 + - * / 的函数.'; }
+      inp.value=m==='io'?'KITOB':'5 1 2 + 4 * + 3 -'; log.textContent=m==='io'?'请输入一串字符（例如一个单词）。':'请输入用空格分隔的后缀表达式：数字和运算 + - * /。'; }
     function io(){ var cs=Array.from(inp.value.replace(/\s+/g,'')).slice(0,10), k=0, o1='', o2='';
       S=[]; Q=[]; draw(); w.querySelector('.a07-o1').textContent=''; w.querySelector('.a07-o2').textContent='';
-      (function kir(){ if(k<cs.length){ S.push(cs[k]); Q.push(cs[k]); draw(); log.textContent='«'+cs[k]+'→ 将其推向表格并添加到列中'; k++; tm=setTimeout(kir,500); return; }
-        (function chiq(){ if(!S.length){ log.textContent='Tayyor! Stek: «'+o1+'» (teskari), navbat: «'+o2+'» (asl tartib).'+(o1===o2?'\nIkkalasi bir xil — bu ketma-ketlik PALINDROM!':''); return; }
-          var a=S.pop(), b=Q.shift(); o1+=a; o2+=b; draw(); w.querySelector('.a07-o1').textContent=o1; w.querySelector('.a07-o2').textContent=o2; log.textContent='pop() → «'+a+'»   |   popleft() → «'+b+'»'; tm=setTimeout(chiq,550); })();
+      (function kir(){ if(k<cs.length){ S.push(cs[k]); Q.push(cs[k]); draw(); log.textContent='«'+cs[k]+'” → push 入栈并 append 入队'; k++; tm=setTimeout(kir,500); return; }
+        (function chiq(){ if(!S.length){ log.textContent='完成！栈：«'+o1+'»（逆序），队列：«'+o2+'»（原顺序）。'+(o1===o2?'\n两者相同——该序列是回文！':''); return; }
+          var a=S.pop(), b=Q.shift(); o1+=a; o2+=b; draw(); w.querySelector('.a07-o1').textContent=o1; w.querySelector('.a07-o2').textContent=o2; log.textContent='pop() → “'+a+'”   |   popleft() → “'+b+'»'; tm=setTimeout(chiq,550); })();
       })(); }
     function rpn(){ var t=inp.value.trim().split(/\s+/).filter(Boolean), k=0; S=[]; draw();
       tokEl.innerHTML=t.map(function(x,i){return '<span class="a07-tok" data-i="'+i+'">'+esc(x)+'</span>';}).join('');
       (function nx(){
         tokEl.querySelectorAll('.a07-tok').forEach(function(e){ var i=+e.getAttribute('data-i'); e.className='a07-tok'+(i===k?' cur':i<k?' done':''); });
-        if(k>=t.length){ if(S.length===1) log.textContent='✅ Ifoda tugadi, stekda bitta qiymat qoldi → NATIJA = '+S[0]; else log.textContent='已经过时了，但在牛排上 '+S.length+' 没有值的表达式是错误的 （缺少函数）.'; return; }
+        if(k>=t.length){ if(S.length===1) log.textContent='✅ 表达式结束，栈中剩下一个值 → 结果 = '+S[0]; else log.textContent='❌ 表达式结束，但栈中还有 '+S.length+' 个值——表达式错误（缺少运算符）。'; return; }
         var x=t[k];
         if(/^-?\d+$/.test(x)){ S.push(+x); draw(); log.textContent='«'+x+'» — son → PUSH'; }
         else if('+-*/'.indexOf(x)>=0&&x.length===1){
-          if(S.length<2){ log.textContent='❌ «'+x+'函数没有2个数字，表达式错误！'; return; }
+          if(S.length<2){ log.textContent='❌ «'+x+'” 运算需要栈中有 2 个数，但数量不足——表达式错误！'; return; }
           var b=S.pop(), a=S.pop(), r=x==='+'?a+b:x==='-'?a-b:x==='*'?a*b:(b===0?NaN:Math.trunc(a/b));
-          if(isNaN(r)){ log.textContent='❌ Nolga bo‘lish!'; draw(); return; }
+          if(isNaN(r)){ log.textContent='❌ 除数为零！'; draw(); return; }
           S.push(r); draw(); log.textContent='«'+x+'» — amal: POP '+b+', POP '+a+' → '+a+' '+x+' '+b+' = '+r+' → PUSH';
-        } else { log.textContent='❌ «'+x+'» — noma’lum token.'; return; }
+        } else { log.textContent='❌ «'+x+'”——未知词元。'; return; }
         k++; tm=setTimeout(nx,800);
       })(); }
     w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ setMode(b.getAttribute('data-m')); }); });
@@ -779,10 +779,10 @@ code{color:var(--accent)}
   })();
   </script>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"KIYIK从stech和排序中取出相同的顺序.","a":true,"e":"如果我们反复读取二边形，也会得到原始序列."},
-   {"s":"后字需要括号.","a":false,"e":"在后写作中，操作顺序是由代码的排列决定的. 不需要括号."},
-   {"s":"<code>3 4 - </code> 后式的值为-1","a":true,"e":"Birinchi pop — 4 (o‘ng operand), ikkinchisi — 3 (chap): 3 − 4 = −1."},
-   {"s":"<code>deque(maxlen=3)</code> ga 5 ta element qo‘shilsa, unda birinchi 3 tasi qoladi.","a":false,"e":"最后3个就留下来了."}]
+  [{"s":"单词“KIYIK”从栈和队列中取出得到相同的序列。","a":true,"e":"回文倒读得到的仍是原序列。"},
+   {"s":"后缀表示法需要括号。","a":false,"e":"后缀表示法中运算顺序由词元顺序本身决定——无需括号。"},
+   {"s":"后缀表达式 <code>3 4 - </code> 的值是 −1。","a":true,"e":"第一次 pop 得 4（右操作数），第二次得 3（左操作数）：3 − 4 = −1。"},
+   {"s":"向 <code>deque(maxlen=3)</code> 添加 5 个元素后，其中保留的是前 3 个。","a":false,"e":"保留的是最后 3 个——旧元素从队首移出。"}]
   </script></div>
 </section>
 
@@ -884,10 +884,10 @@ print(q.ol(), q.ol(), q.ol(), q.ol())
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="栈与队列：说出结果"><script type="application/json">
-  [{"t":"Aralash amallar","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"取消了C，换成了D.","more":""},
-   {"t":"顺序和时间","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","错误"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"当一个新的元素被添加时，最古老的元素就会被删除.","more":"这里是字串中的最后几个单词."},
-   {"t":"Halqa indeksi","task":"<p>Sig‘imi 5 bo‘lgan halqali navbatda <code>bosh = 3</code>, <code>soni = 4</code>.</p>","predict":{"q":"下一个元素将被写入哪个索引？","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
-   {"t":"Ichma-ich qatlamlar","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"Nima chiqadi?","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"]到[的部分将被折叠，最后一次重复.","more":"内部状态 （2[a3[b]]） 也使用相同的算法，记住块层."}]
+  [{"t":"混合操作","task":"<pre class=\"code\">s = []\nfor h in \"ABC\":\n    s.append(h)\ns.pop()\ns.append(\"D\")\nprint(\"\".join(s))</pre>","predict":{"q":"输出什么？","o":["ABD","ABCD","BCD","DAB"],"a":0},"result":"<code>ABD</code>","why":"取出了 C（栈顶），在原位放入了 D。","more":""},
+   {"t":"队列与 maxlen","task":"<pre class=\"code\">from collections import deque\nq = deque(maxlen=2)\nfor s in [\"men\", \"kitob\", \"o‘qiyman\"]:\n    q.append(s)\nprint(list(q))</pre>","predict":{"q":"Natija?","o":["['kitob', 'o‘qiyman']","['men', 'kitob']","['men', 'kitob', 'o‘qiyman']","错误"],"a":0},"result":"<code>['kitob', 'o‘qiyman']</code>","why":"maxlen 已满时加入新元素，最旧的（队首）会被移出。","more":"这就是词流中的“最后 k 个单词”窗口。"},
+   {"t":"循环索引","task":"<p>在容量为 5 的循环队列中，<code>bosh = 3</code>，<code>soni = 4</code>。</p>","predict":{"q":"下一个元素写入哪个索引？","o":["2","7","0","4"],"a":0},"result":"(3 + 4) % 5 = <b>2</b>","why":"Dum indeksi = (bosh + soni) % sigim.","more":""},
+   {"t":"嵌套层次","task":"<pre class=\"code\">s = []\nfor h in \"3[ab]\":\n    if h == \"]\":\n        t = \"\"\n        while s[-1] != \"[\":\n            t = s.pop() + t\n        s.pop()\n        n = int(s.pop())\n        s.append(t * n)\n    else:\n        s.append(h)\nprint(\"\".join(s))</pre>","predict":{"q":"输出什么？","o":["ababab","3[ab]","ab3","aaabbb"],"a":0},"result":"<code>ababab</code>","why":"遇到“]”时，从栈中收集直到“[”的部分，并重复指定次数。","more":"嵌套情况（“2[a3[b]]”）用同一算法即可处理——栈会记住各层。"}]
   </script></div>
 </section>
 
@@ -1230,11 +1230,11 @@ print("Natija:", stek[0])
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"4 2 3 * -是什么？","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
-   {"q":"（1 + 2） * 3的后位是什么？","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"首先是内的和，然后是乘法."},
-   {"q":"Sig‘imi 4 bo‘lgan halqali navbatda <code>bosh = 2</code>, <code>soni = 2</code>. Bitta element olingandan keyin <code>bosh</code> = ?","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
-   {"q":"检查HTML标签平衡时使用什么结构？","o":["Stek","Navbat","To‘plam","Lug‘at"],"a":0,"e":"最后打开的标签应该是第一个关闭的."},
-   {"q":"什么是最方便的工具，可以随时保存文本流中的最后5个单词？","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"当 maxlen 填满时，最古老的元素就会消失."}]
+  [{"q":"后缀表达式“4 2 3 * -”的值是？","o":["-2","2","6","18"],"a":0,"e":"2 * 3 = 6; 4 − 6 = −2."},
+   {"q":"“( 1 + 2 ) * 3”的后缀形式是？","o":["1 2 + 3 *","1 2 3 + *","+ 1 2 * 3","1 + 2 3 *"],"a":0,"e":"先算括号内的和，再做乘法。"},
+   {"q":"在容量为 4 的循环队列中，<code>bosh = 2</code>，<code>soni = 2</code>。取出一个元素后，<code>bosh</code> = ？","o":["3","1","4","0"],"a":0,"e":"(2 + 1) % 4 = 3."},
+   {"q":"检查 HTML 标签是否匹配使用哪种结构？","o":["Stek","队列","集合","字典"],"a":0,"e":"最后打开的标签必须最先闭合——LIFO。"},
+   {"q":"要始终保留文本流中最后 5 个单词，最方便的工具是？","o":["deque(maxlen=5)","list.insert(0, …)","set()","sorted()"],"a":0,"e":"maxlen 满时最旧的元素会自动移出。"}]
   </script></div>
 </section>
 
@@ -1256,18 +1256,18 @@ print("Natija:", stek[0])
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“列表、栈、队列和树等数据结构在算法中的作用”</b>（6 学时）。用栈或队列解决你所在组别的题目，说明选择该结构的理由，并用至少 5 个测试用例（包括错误输入）进行测试。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["计算出前 （波兰语） 中的表达式：* + 3 4 2 → 14 （读从右到左，带有标记）.",
-   "通过/ （整体） 和^ （升级，从右到左） 来扩展分类站.",
-   "«3[ab]2[c]» ko‘rinishidagi siqilgan satrni ochuvchi dastur yozing; ichma-ich holatlarni ham («2[a3[b]]») qo‘llab-quvvatlang.",
-   "在 XML 文档中找到标签内涵的最大深度，如果是错误的话，则查找第一个错误标签.",
-   "文本编辑器：使用两个steck执行写，删除 k，undo和redo命令.",
-   "Ikki stek yordamida navbat yasang va 10 ta amal bilan uning FIFO ekanini ko‘rsating; amortizatsiyalangan murakkablikni tushuntiring.",
-   "编写一个程序，以循环顺序存储\"最近5次搜索的历史\".",
-   "使用deque，从文本中每个单词的左边和右边的两个单词中提取其上下文 （作为流）.",
-   "用轮回翻译：把单词交给3个翻译，然后分辨出谁得到了哪些单词.",
-   "Satrdagi qavslar ichidagi qismlarni stek bilan teskari o‘giring: «a(bc(de)f)g» → «afdecbg».",
-   "使用字符串去除文本中连续重复的单词 （我在读书）.",
-   "浏览器历史记录：用两个块模拟命令，例如： och URL， orkaga和 oldinga."]
+  ["计算前缀（波兰）表示法的表达式：“* + 3 4 2” → 14（用栈从右向左读取词元）。",
+   "为调度场算法扩展“/”（整除）和“^”（乘方，右结合）运算。",
+   "编写程序展开形如“3[ab]2[c]”的压缩字符串；并支持嵌套情况（“2[a3[b]]”）。",
+   "求 XML 文档中标签的最大嵌套深度，若有错误则找出第一个错误标签。",
+   "文本编辑器：用两个栈实现“写入”“删除 k”“undo”“redo”命令。",
+   "用两个栈构造队列，通过 10 次操作证明它是 FIFO；解释均摊复杂度。",
+   "编写程序，用循环队列保存“最近 5 条搜索查询”的历史。",
+   "用 deque 输出文本中每个单词左右各 2 个单词的上下文（按流处理）。",
+   "用队列实现“轮询”翻译分配：把单词轮流分给 3 名译者，并输出各自分到的单词。",
+   "用栈反转字符串中括号内的部分：“a(bc(de)f)g” → “afdecbg”。",
+   "用栈删除文本中连续重复的单词（“men men kitob kitob o‘qiyman”）。",
+   "浏览器历史：用两个栈模拟“打开 URL”“后退”“前进”命令。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1464,7 +1464,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1478,7 +1478,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1499,7 +1499,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1610,7 +1610,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

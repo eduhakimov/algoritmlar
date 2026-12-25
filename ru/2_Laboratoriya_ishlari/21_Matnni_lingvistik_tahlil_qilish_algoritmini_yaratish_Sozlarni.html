@@ -659,15 +659,15 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="9 терминов"><script type="application/json">
   [
-   {"t":"Конвейер лингвистического анализа (NLP pipeline)","d":"Этапы, последовательно применяемые к тексту: нормализация → токеновка → разделение на предложения → стоп-слова → морфология → частота → сортировка → отчет."},
-   {"t":"Chastota lug‘ati","d":"So‘z → necha marta uchragani. Python’da <code>dict</code> (xesh-jadval) bilan O(n) da tuziladi."},
-   {"t":"Стоп-слова","d":"Очень часто встречающиеся, но не содержащие смысла слова: и, с, для, это, также... исключаются при поиске ключевых слов."},
-   {"t":"Лексическое разнообразие (TTR)","d":"Type-Token Ratio = noyob so‘zshakllar soni / jami tokenlar soni. 1 ga yaqin — so‘zlar kam takrorlanadi."},
-   {"t":"Agglyutinativ til","d":"Язык, который создается путем последовательного добавления слов: узбекский, турецкий, казахский, финский, корейский."},
-   {"t":"Корень (stem / root)","d":"Основная часть слова без приложения: книги-лалар-миз-да → <b>книга</b>."},
-   {"t":"Morfema / affiks","d":"Наименьшая часть, имеющая значение. множественное (-ые), принадлежность (-им, -инг, -и...), сущность (-ая, -ни, -га, -да, -дан)."},
-   {"t":"Стемминг и лемматизация","d":"Stemming отрезание приложения по правилу . Lemmatization поиск словарной формы слова с помощью словаря (подробнее)."},
-   {"t":"Алфавитный порядок (collation)","d":"Правило сопоставления строк в языковом порядке. В азербайджанском алфавите o, g', sh, ch следуют за отдельными буквами и z."}
+   {"t":"Конвейер лингвистического анализа (NLP pipeline)","d":"Этапы, последовательно применяемые к тексту: нормализация → токенизация → предложения → стоп-слова → морфология → частота → сортировка → отчёт."},
+   {"t":"Частотный словарь","d":"Слово → сколько раз встретилось. В Python строится на <code>dict</code> (хеш-таблица) за O(n)."},
+   {"t":"Стоп-слова","d":"Очень частые слова без содержательной нагрузки: va, bilan, uchun, bu, ham… При поиске ключевых слов исключаются."},
+   {"t":"Лексическое разнообразие (TTR)","d":"Type-Token Ratio = число уникальных словоформ / всего токенов. Ближе к 1 — слова редко повторяются."},
+   {"t":"Агглютинативный язык","d":"Язык, где слова образуются последовательным добавлением аффиксов к основе: узбекский, турецкий, казахский, финский, корейский."},
+   {"t":"Основа (stem/root)","d":"Основная часть слова без аффиксов: kitob-lar-imiz-da → <b>kitob</b>."},
+   {"t":"Morfema / affiks","d":"Наименьшая значимая часть. Аффиксы множественного числа (-lar), принадлежности (-im, -ing, -i…), падежей (-ning, -ni, -ga, -da, -dan)."},
+   {"t":"Стемминг и лемматизация","d":"Stemming — «отрезание» аффиксов по правилам. Lemmatisation — поиск словарной формы по словарю (точнее)."},
+   {"t":"Алфавитный порядок (collation)","d":"Правило сравнения строк в порядке, свойственном языку. В узбекском o‘, g‘, sh, ch — отдельные буквы после z."}
   ]
   </script></div>
 </section>
@@ -701,10 +701,10 @@ code{color:var(--accent)}
       <text x="415" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">imiz</text>
       <rect x="500" y="30" width="120" height="56" rx="4" fill="rgba(255,119,168,.18)" stroke="#FF77A8" stroke-width="3"></rect>
       <text x="560" y="66" text-anchor="middle" fill="currentColor" style="font:700 26px var(--f-mono)">da</text>
-      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘ZAK</text>
-      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">KO‘PLIK</text>
+      <text x="110" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">КОРЕНЬ</text>
+      <text x="270" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">МН. ЧИСЛО</text>
       <text x="415" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">ПРИНАДЛ. 1-е л. мн. ч.</text>
-      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">O‘RIN-PAYT</text>
+      <text x="560" y="112" text-anchor="middle" fill="currentColor" style="font:600 13px var(--f-mono);opacity:.8">МЕСТНЫЙ</text>
       <text x="320" y="142" text-anchor="middle" fill="currentColor" style="font:600 12px var(--f-mono);opacity:.6">направление разбора: ← справа налево (сначала падеж, потом принадлежность, потом множественное число)</text>
     </svg>
     <figcaption>Рис. 21.1. Разбиение слова «kitoblarimizda» на морфемы</figcaption>
@@ -725,10 +725,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout note"><b>Упрощения.</b> В этой лабораторной работе берутся только эти аффиксы существительных. Краткие формы у основ на гласную (bola<b>m</b>, bola<b>ng</b>, bola<b>miz</b>), словообразовательные аффиксы (-chi, -lik, -dagi), глагольные формы (keldi, o‘qiyman) и чередования звуков (shahar → shah<b>ri</b>, og‘iz → og‘<b>zi</b>) не учитываются — они есть в вариантах самостоятельной работы.</div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"В школах мы изучали порядок слов в слове: множественное → частное → единственное.","a":true,"e":"Школа + школы + наш + дан."},
-   {"s":"Морфологический аналитик должен проанализировать слово с начала (слева).","a":false,"e":"В конце сложения , так что анализ справа налево: сначала единица, затем собственность, потом множественное."},
-   {"s":"Python’ning <code>sorted()</code> funksiyasi o‘zbek so‘zlarini to‘g‘ri alifbo tartibida saralaydi.","a":false,"e":"sorted() Unicode kodlari bo‘yicha saralaydi: «o‘rik» «olma» dan keyin, lekin «p» dan oldin turadi; o‘zbek alifbosida esa o‘ — z dan keyin."},
-   {"s":"Удаление стоп-слов помогает найти ключевые слова.","a":true,"e":"В большинстве предложений встречаются и, билан и бу. Они часто занимают первое место в списке наиболее значимых слов."}]
+  [{"s":"Порядок аффиксов в «maktablarimizdan»: множественность → принадлежность → падеж.","a":true,"e":"maktab + lar + imiz + dan."},
+   {"s":"Морфологический анализатор должен разбирать слово с начала (слева).","a":false,"e":"Аффиксы в конце — поэтому разбор справа налево: сначала падеж, затем принадлежность, затем множественное число."},
+   {"s":"Функция Python <code>sorted()</code> сортирует узбекские слова в правильном алфавитном порядке.","a":false,"e":"sorted() сортирует по кодам Unicode: «o‘rik» после «olma», но до «p»; а в узбекском алфавите o‘ — после z."},
+   {"s":"Удаление стоп-слов помогает находить ключевые слова.","a":true,"e":"«va», «bilan», «bu» есть почти в каждом предложении — они занимают верх списка частот и «прячут» значимые слова."}]
   </script></div>
 </section>
 
@@ -783,7 +783,7 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a21-pp'); if(!w) return;
     var ta=w.querySelector('textarea'), st=w.querySelectorAll('.a21-st'), pr=w.querySelectorAll('.a21-prog i'), timer=null;
-    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
+    var LUG=new Set(['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','слово','gap','matn','словарь','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm']);
     var STOP=new Set(['va','bilan','uchun','ham','bu','u','bir','esa','lekin','yoki','deb','juda','eng','har','shu','men','biz','siz','ular']);
     var GR=[['ning','dan','ga','ka','qa','ni','da'],['ingiz','imiz','ing','im','si','i'],['lar']];
     var ALF=['a','b','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','s','t','u','v','x','y','z','o‘','g‘','sh','ch'];
@@ -808,12 +808,12 @@ code{color:var(--accent)}
       var O=[
         esc(N),
         T.map(function(t){ return '<span class="a21-chip">'+esc(t)+'</span>'; }).join(''),
-        'Gaplar soni: <b>'+G+'</b><br><small>Qoida: . ! ? guruhi — bitta gap oxiri; oxiridagi tinish belgisisiz qism ham gap.</small>',
-        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>Qoldi: '+M.length+' / '+T.length+'</small>',
+        'Количество предложений: <b>'+G+'</b><br><small>Правило: группа . ! ? — один конец предложения; часть в конце без знака — тоже предложение.</small>',
+        T.map(function(t){ return '<span class="a21-chip'+(STOP.has(t)?' stop':'')+'">'+esc(t)+'</span>'; }).join('')+'<br><small>Осталось: '+M.length+' / '+T.length+'</small>',
         rows.map(function(r){ return r[1][0]?esc(r[0])+' → <b>'+esc(r[1][0])+'</b>'+(r[1][1].length?' <span class="a21-af">+ '+r[1][1].join(' + ')+'</span>':''):'<span class="a21-chip unk">'+esc(r[0])+' → ?</span>'; }).join('<br>'),
         top.map(function(k){ return '<div class="a21-bar"><span>'+esc(k)+'</span><i style="width:'+(sn[k]/mx*100)+'%"></i><span>'+sn[k]+'</span></div>'; }).join(''),
-        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>sorted() bo‘lganda: '+esc(Object.keys(oz).sort().join(', '))+'</small>',
-        'Tokenlar: '+T.length+'<br>Noyob so‘zshakllar: '+noyob+'<br>Leksik xilma-xillik: '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>Mazmunli so‘zlar: '+M.length+'<br>Tanilgan (lug‘atda): '+tan+' / '+M.length+'<br>Eng ko‘p: '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
+        Object.keys(oz).sort(cmp).map(function(k){ return '<span class="a21-chip">'+esc(k)+'</span>'; }).join('')+'<br><small>При sorted(): '+esc(Object.keys(oz).sort().join(', '))+'</small>',
+        'Токенов: '+T.length+'<br>Уникальных словоформ: '+noyob+'<br>Лексическое разнообразие: '+(T.length?(noyob/T.length).toFixed(2):'0.00')+'<br>Значимых слов: '+M.length+'<br>Распознано (в словаре): '+tan+' / '+M.length+'<br>Чаще всего: '+(top[0]?esc(top[0])+' ('+sn[top[0]]+')':'—')
       ];
       var k=0; timer=setInterval(function(){ st[k].classList.add('on'); st[k].querySelector('.a21-o').innerHTML=O[k]; pr[k].classList.add('on'); k++; if(k>=8){ clearInterval(timer); timer=null; } },450);
     }
@@ -881,10 +881,10 @@ print("Kalit so‘zlar:     ", [(s, sanoq[s]) for s in kalit[:4]])
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"sorted() va o‘zbek alifbosi","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"Nima chiqadi?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() belgilarning Unicode kodlarini solishtiradi. olma va o‘rik: birinchi harf bir xil, ikkinchisida «l» (108) &lt; «‘» (8216) — olma oldin. o‘rik va pista: birinchi harfning o‘zi hal qiladi — «o» &lt; «p».","more":"А в узбекском алфавите после O Z: правильный порядок яблоко, фисташка, зира, орек."},
-   {"t":"Кортежный отбор","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"Avval −soni: bilim (−3) birinchi; dars va kitob (−2) teng — ular alifbo bo‘yicha.","more":"Знак минус переворачивает числовой ключ в обратном порядке."},
-   {"t":"Ошибка стимера правил","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"Результат по правилу?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> Неправда!","why":"знание сокращение (знание+мое исторически сложилось, но сейчас это одно слово).","more":"Решение словарь: если слово есть в словаре, оно не будет вырезано."},
-   {"t":"Скорость наборов и листов","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Что быстрее?","o":["t в STOP_SET","t в STOP_LIST","bir xil","bog‘liq emas"],"a":0},"result":"<code>t in STOP_SET</code> — o‘rtacha O(1)","why":"линейный поиск в списке (до 200 сопоставлений), один запрос по хешу в наборе.","more":"Для миллиона токенов разница может быть в сотни раз больше."}]
+  [{"t":"sorted() и узбекский алфавит","task":"<pre class=\"code\">print(sorted([\"o‘rik\", \"olma\", \"pista\", \"zira\"]))</pre>","predict":{"q":"Что выведет?","o":["['olma', 'o‘rik', 'pista', 'zira']","['olma', 'pista', 'zira', 'o‘rik']","['o‘rik', 'olma', 'pista', 'zira']","['zira', 'pista', 'olma', 'o‘rik']"],"a":0},"result":"<code>['olma', 'o‘rik', 'pista', 'zira']</code>","why":"sorted() сравнивает коды Unicode. olma и o‘rik: первая буква та же, во второй «l» (108) &lt; «‘» (8216) — olma раньше. o‘rik и pista: решает первая буква — «o» &lt; «p».","more":"А в узбекском алфавите O‘ — после Z: правильный порядок — olma, pista, zira, o‘rik."},
+   {"t":"Сортировка с кортежем","task":"<pre class=\"code\">s = {\"kitob\": 2, \"bilim\": 3, \"dars\": 2}\nprint(sorted(s, key=lambda w: (-s[w], w)))</pre>","predict":{"q":"Natija?","o":["['bilim', 'dars', 'kitob']","['bilim', 'kitob', 'dars']","['dars', 'kitob', 'bilim']","['kitob', 'dars', 'bilim']"],"a":0},"result":"<code>['bilim', 'dars', 'kitob']</code>","why":"Сначала по −количеству: bilim (−3) первое; dars и kitob (−2) равны — они по алфавиту.","more":"Знак минус делает порядок по числовому ключу обратным (убывающим)."},
+   {"t":"Ошибка стеммера по правилам","task":"<pre class=\"code\"># qoida: oxiridagi «-im» egalik qo‘shimchasini kesamiz\nprint(ozak(\"bilim\"))</pre>","predict":{"q":"Результат по правилу?","o":["bil + im","bilim","bi + lim","xato"],"a":0},"result":"<code>bil + im</code> — неверно!","why":"«bilim» — основа (исторически bil+im, но сейчас одно слово). Правило этого не знает и отрезает лишнее (over-stemming).","more":"Решение — словарь: если само слово есть в словаре, оно не режется."},
+   {"t":"Скорость set и list","task":"<pre class=\"code\">STOP_LIST = [\"va\", \"bilan\", ...]   # 200 ta\nSTOP_SET = set(STOP_LIST)\n# 1 000 000 tokenni tekshiramiz</pre>","predict":{"q":"Что быстрее?","o":["t in STOP_SET","t in STOP_LIST","одинаково","не зависит"],"a":0},"result":"<code>t in STOP_SET</code> — в среднем O(1)","why":"in по списку — линейный поиск (до 200 сравнений), во множестве — одно обращение по хешу.","more":"На миллионе токенов разница может быть в сотни раз."}]
   </script></div>
 </section>
 
@@ -973,46 +973,46 @@ print("«choy» kaliti:  ", kalit("choy"))
   (function(){
     var w=document.getElementById('a21-mf'); if(!w) return;
     var inp=w.querySelector('input'), box=w.querySelector('.a21-w'), log=w.querySelector('.a21-log'), res=w.querySelector('.a21-res'), lv=w.querySelectorAll('.a21-lv span');
-    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','so‘z','gap','matn','lug‘at','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
+    var LUG=['kitob','maktab','o‘quvchi','o‘qituvchi','dars','bola','til','ona','ota','uy','ish','bilim','ta’lim','talaba','universitet','shahar','qishloq','daftar','qalam','do‘st','kun','yil','vatan','xalq','слово','gap','matn','словарь','olma','tilak','sinf','xona','kompyuter','dastur','andijon','o‘zbek','tarix','kelajak','fan','algoritm'], LS=new Set(LUG);
     w.querySelector('.a21-lug').textContent=LUG.join(', ');
-    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['KO‘PLIK',['lar'],'#34D399']];
-    var GL={ning:'QARATQICH',dan:'CHIQISH',ga:'JO‘NALISH',ka:'JO‘NALISH',qa:'JO‘NALISH',ni:'TUSHUM',da:'O‘RIN-PAYT',ingiz:'ЭГАЛИК 2-ш. множественное число',imiz:'ПРИНАДЛ. 1-е л. мн. ч.',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'KO‘PLIK'};
+    var GR=[['KELISHIK',['ning','dan','ga','ka','qa','ni','da'],'#FF77A8'],['EGALIK',['ingiz','imiz','ing','im','si','i'],'#29ADFF'],['МН. ЧИСЛО',['lar'],'#34D399']];
+    var GL={ning:'QARATQICH',dan:'ИСХОДНЫЙ',ga:'НАПРАВИТЕЛЬНЫЙ',ka:'НАПРАВИТЕЛЬНЫЙ',qa:'НАПРАВИТЕЛЬНЫЙ',ni:'TUSHUM',da:'МЕСТНЫЙ',ingiz:'ПРИНАДЛ. 2-е л. мн. ч.',imiz:'ПРИНАДЛ. 1-е л. мн. ч.',ing:'EGALIK 2-sh. birl.',im:'EGALIK 1-sh. birl.',si:'EGALIK 3-sh.',i:'EGALIK 3-sh.',lar:'МН. ЧИСЛО'};
     var mode='qoida', EV=[], k=-1, timer=null;
     function ends(s,q){ return s.length>=q.length && s.slice(-q.length)===q; }
     function L(s){ return Array.from(s).length; }
-    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return 'пробег будет меньше 3 букв'; if(q==='ka'&&!ends(s,'kka')) return '-ka только после k (течение + ka)'; if(q==='qa'&&!ends(s,'qqa')) return '-ка только после q (кишлок+ка)'; if(q==='i'&&ends(s,'chi')) return 'Часть i в слове , заканчивающемся на -chi'; return ''; }
+    function qoida(s,q){ if(!ends(s,q)) return null; if(L(s)-L(q)<3) return 'основа станет короче 3 букв'; if(q==='ka'&&!ends(s,'kka')) return '-ka только после k (tilak+ka)'; if(q==='qa'&&!ends(s,'qqa')) return '-qa только после q (qishloq+qa)'; if(q==='i'&&ends(s,'chi')) return 'в слове на «-chi» i — часть основы'; return ''; }
     function build(){
       var s=inp.value.trim().toLowerCase(), parts=[]; EV=[];
       if(!s) return;
-      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'в словаре есть без прилагательных.',fin:'ok'}); return; }
+      if(mode==='lugat' && LS.has(s)){ EV.push({s:s,parts:[],lv:-1,note:'«'+s+'» есть в словаре — основа без аффиксов.',fin:'ok'}); return; }
       for(var g=0;g<3;g++){
-        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' qo‘shimchalari ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] sinaladi.'});
+        EV.push({s:s,parts:parts.slice(),lv:g,note:'LEVEL '+(g+1)+': '+GR[g][0]+' аффиксы ['+GR[g][1].map(function(x){return '-'+x;}).join(' ')+'] проверяются.'});
         for(var a=0;a<GR[g][1].length;a++){ var q=GR[g][1][a];
-          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' есть, но не отсекаются: '+r+'.'}); continue; } }
+          if(mode==='qoida'){ var r=qoida(s,q); if(r===null) continue; if(r){ EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' есть, но не отрезается: '+r+'.'}); continue; } }
           else { if(!(ends(s,q)&&L(s)>L(q))) continue; }
           s=s.slice(0,-q.length); parts.unshift([q,g]);
-          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'» lug‘atda bor ✓':' «'+s+'отсутствует в словаре и продолжаем.'):'';
+          var lug=mode==='lugat'?(LS.has(s)?' «'+s+'» есть в словаре ✓':' «'+s+'» нет в словаре — продолжаем.'):'';
           EV.push({s:s,parts:parts.slice(),lv:g,note:'-'+q+' topildi ('+GL[q]+') → kesildi.'+lug});
-          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'Найден словарный падеж анализ завершен.',fin:'ok'}); return; }
+          if(mode==='lugat'&&LS.has(s)){ EV.push({s:s,parts:parts.slice(),lv:g,note:'Основа найдена в словаре — разбор завершён.',fin:'ok'}); return; }
           break; }
       }
-      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'Завершены все три уровня, но в словаре не найдено ни одной фразы → слово NOMA\'LUM (фразообразное действие, прилагательное или слово, отсутствующее в словаре).',fin:'unk'});
-      else EV.push({s:s,parts:parts.slice(),lv:2,note:'Завершились все три уровня.'+s+'».',fin:'ok'});
+      if(mode==='lugat') EV.push({s:s,parts:parts.slice(),lv:2,note:'Все три уровня пройдены, основы в словаре нет → слово НЕИЗВЕСТНО (глагол, прилагательное или слово вне словаря).',fin:'unk'});
+      else EV.push({s:s,parts:parts.slice(),lv:2,note:'Все три уровня пройдены. Основа по правилам: «'+s+'».',fin:'ok'});
     }
     function draw(){
       var e=k>=0?EV[k]:{s:inp.value.trim().toLowerCase(),parts:[],lv:-2};
       lv.forEach(function(x,i){ x.className=(i===e.lv?'on':(e.lv>i||e.fin?'ok':'')); });
-      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'O‘ZAK')+'</small></div>';
+      var h='<div class="a21-m"><b style="border-color:#FFEC27;background:rgba(255,236,39,.15)">'+(e.s||'∅').replace(/</g,'&lt;')+'</b><small>'+(e.fin==='unk'?'?':'КОРЕНЬ')+'</small></div>';
       e.parts.forEach(function(p){ var c=GR[p[1]][2]; h+='<div class="a21-m"><b style="border-color:'+c+';color:'+c+'">'+p[0]+'</b><small>'+GL[p[0]]+'</small></div>'; });
       box.innerHTML=h;
       if(k>=0) log.textContent=e.note;
-      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? NOMA’LUM SO‘Z</span>':'');
+      res.innerHTML=e.fin==='ok'?'<span style="color:#34D399">★ '+(e.s+(e.parts.length?' + '+e.parts.map(function(p){return p[0];}).join(' + '):'')).replace(/</g,'&lt;')+'</span>':(e.fin==='unk'?'<span style="color:#FB7185">? НЕИЗВЕСТНОЕ СЛОВО</span>':'');
     }
-    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Lug‘at')+'. «Qadam» ni bosing.'; }
+    function reset(){ stop(); build(); k=-1; draw(); log.textContent='Rejim: '+(mode==='qoida'?'Qoida':'Словарь')+'. Нажмите «Шаг».'; }
     function step(){ if(k+1>=EV.length){ stop(); return; } k++; draw(); if(k+1>=EV.length) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a21-a').textContent='⏩ Avto'; }
     w.querySelector('.a21-s').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step,700); });
+    w.querySelector('.a21-a').addEventListener('click',function(){ if(timer){ stop(); return; } if(k+1>=EV.length) reset(); this.textContent='⏸ Пауза'; timer=setInterval(step,700); });
     w.querySelector('.a21-r').addEventListener('click',reset);
     w.querySelectorAll('.a21-md').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a21-md').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
     w.querySelectorAll('.a21-q').forEach(function(b){ b.addEventListener('click',function(){ inp.value=b.textContent; reset(); }); });
@@ -1582,11 +1582,11 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"В каком порядке вырезаются придатки в морфологическом анализе?","o":["единица → собственность → множественное","множественное → собственное → единичное","собственность → единица → множественное","порядок не имеет значения"],"a":0,"e":"Начиная с конца слова: книги-мы-<b>в декабре</b> последнее соединение (присоединитель) отсекается первым."},
-   {"q":"Почему в списке EGALIK si i должно стоять первым?","o":["Для того , чтобы детство → дет + си (в противном случае дети + и)","Для алфавитного порядка","«i» kamroq uchraydi","Python talabi"],"a":0,"e":"i - конец si. Список заканчивается, когда совпадает первое число, поэтому более длинные дополнения должны быть проверены раньше."},
-   {"q":"Слово bilim было разделено на bil + im. Какая это ошибка?","o":["Перерезание (овер-стиминг)","Недостаточная под-оценка","Tokenizatsiya xatosi","Saralash xatosi"],"a":0,"e":"Часть словаря была вырезана как дополнительная. Анализ словарного запаса исправляет эту ошибку."},
-   {"q":"Какой порядок алфавита в узбекском языке правильный?","o":["зебра, укроп, огурец, кефир, чай","чай, гусина, укроп, кефир, зебра","орех, зебра, горох, чай, кефир","гусь, укроп, чай, кефир, зебра"],"a":0,"e":"Конец алфавита: ... X Y Z O Gʻ Sh Ch Ng."},
-   {"q":"В тексте есть 200 токенов и 150 уникальных словообразований.","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
+  [{"q":"В каком порядке отрезаются аффиксы при морфологическом анализе?","o":["падеж → принадлежность → мн. число","мн. число → принадлежность → падеж","принадлежность → падеж → мн. число","порядок не важен"],"a":0,"e":"С конца слова: kitob-lar-imiz-<b>da</b> — последний аффикс (падеж) отрезается первым."},
+   {"q":"Почему в списке ПРИНАДЛЕЖНОСТИ «si» должно стоять раньше «i»?","o":["Чтобы «bolasi» → «bola + si» (иначе «bolas + i»)","Ради алфавитного порядка","«i» встречается реже","Python talabi"],"a":0,"e":"«i» — конец «si». Поиск по списку останавливается на первом совпадении, поэтому длинный аффикс проверяют раньше."},
+   {"q":"Стеммер по правилам разделил «bilim» как «bil + im». Что это за ошибка?","o":["Избыточное отсечение (over-stemming)","Недостаточное отсечение (under-stemming)","Ошибка токенизации","Ошибка сортировки"],"a":0,"e":"Часть основы отрезали как аффикс. Анализ по словарю исправляет эту ошибку."},
+   {"q":"Какой порядок правильный по узбекскому алфавиту?","o":["zebra, o‘rik, g‘oz, shaftoli, choy","choy, g‘oz, o‘rik, shaftoli, zebra","o‘rik, zebra, g‘oz, choy, shaftoli","g‘oz, o‘rik, choy, shaftoli, zebra"],"a":0,"e":"Конец алфавита: … X Y Z O‘ G‘ Sh Ch Ng."},
+   {"q":"В тексте 200 токенов и 150 уникальных словоформ. Чему равно лексическое разнообразие (TTR)?","o":["0.75","1.33","0.25","150"],"a":0,"e":"TTR = noyob / jami = 150 / 200 = 0.75."}]
   </script></div>
 </section>
 
@@ -1609,18 +1609,18 @@ print("O‘zaklar (alifbo):", ", ".join(sorted(ozaklar, key=kalit)))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы извлечения ключевых слов из текста и определения частоты слов»</b> (6 часов). Расширьте программу «Финального босса» по своему варианту, проверьте её на настоящем тексте не менее чем из 1000 слов (с источником) и представьте результаты в виде таблицы и диаграммы.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Определение ключевых слов методом TF-IDF: топ-5 ключевых слов для каждого текста в наборе 5 новостных сообщений.",
-   "Закон Зифа: вычислите частоту слов в тексте, умноженную на их местоположение (rank), и проверьте, насколько закон выполняется.",
-   "Составьте список из 100 стоп-слов для узбекского языка автоматически и редактируйте его вручную на основе частоты.",
-   "Сравните лексическое разнообразие текстов двух авторов (например, двух газет) и их рейтинг в топ-20.",
-   "Биграммная частота: найдите наибольшее количество слов в тексте , не включая стоп-слова .",
-   "Расширьте морфологический анализатор для глаголов: -ди, -ган, -йи, -моя, -са, -иб.",
-   "Добавьте короткие формы собственности (-m, -ng, -si, -miz, -ngiz) и звуковые исключения для согласных, заканчивающихся ульем.",
-   "Преобразуйте кириллический текст в латинский, а затем создайте конвейер для анализа.",
-   "Создайте HTML-страницу, в которой будет отображаться количество ключевых слов из списка \"Облако ключевых слов\":",
-   "50 сообщений в Telegram: сравните самые популярные hashtags и фразы по месяцам.",
-   "Морфологический профиль фрагмента художественного произведения (например, Абдуллы Кадири) и современного новостного текста: какие сходства чаще всего встречаются?",
-   "Рекомендация по орфографии для неизвестных слов: найдите наиболее близкое слово в словаре с помощью расстояния Левенштейна и увеличьте процент узнаваемости."]
+  ["Ключевые слова методом TF-IDF: топ-5 ключевых слов каждого текста в наборе из 5 новостей.",
+   "Закон Ципфа: вычислите произведение частоты слова на его ранг и проверьте, насколько выполняется закон.",
+   "Автоматически составьте по частоте список из 100 стоп-слов узбекского языка и отредактируйте вручную.",
+   "Сравните лексическое разнообразие и топ-20 основ текстов двух авторов (например, двух газет).",
+   "Частота биграмм: найдите 10 самых частых словосочетаний в тексте (без стоп-слов).",
+   "Расширьте морфологический анализатор на глаголы: аффиксы -di, -gan, -yapti, -moqda, -sa, -ib.",
+   "Добавьте краткие формы принадлежности для основ на гласную (-m, -ng, -si, -miz, -ngiz) и исключения с выпадением звука.",
+   "Создайте конвейер, который переводит текст с кириллицы в латиницу и затем анализирует его.",
+   "«Облако» ключевых слов: создайте HTML-страницу с топ-30 основами, размер которых зависит от частоты.",
+   "50 постов Telegram-канала: сравните самые частые основы и хештеги по месяцам.",
+   "Морфологический профиль отрывка художественной прозы (например, Абдуллы Кадыри) и новости: какие падежи чаще?",
+   "Подсказки для неизвестных слов: находите ближайшее слово словаря по расстоянию Левенштейна и повышайте долю распознанных."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1852,7 +1852,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1963,7 +1963,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

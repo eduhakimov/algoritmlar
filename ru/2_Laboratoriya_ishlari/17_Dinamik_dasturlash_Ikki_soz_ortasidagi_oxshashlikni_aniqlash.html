@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Динамическое программирование (DP)","d":"Разделяйте вопрос на более мелкие подзадачи, каждое из которых <b>один раз</b> (Р. Беллман, 1950-е годы)."},
-   {"t":"Оптимальная подструктура","d":"Оптимальное решение задачи будет построено из оптимальных решений основных задач. Например, кратчайшая редакционная строка будет построена из кратчайших путей для более коротких префиксов."},
-   {"t":"Накладывающиеся нижестоящие вопросы","d":"Bir xil quyi masala ko‘p marta uchraydi. Oddiy rekursiya ularni qayta-qayta yechadi; DP esa bir marta."},
-   {"t":"Мемоизация (сверху вниз)","d":"Рекурсивная функция + словарь результатов (кэш). Ответ сначала ищут в кэше. В Python: <code>@lru_cache</code>."},
-   {"t":"Таблица (снизу вверх)","d":"Таблица заполняется по порядку, начиная с наименьших нижних вопросов."},
-   {"t":"Levenshtein masofasi","d":"Минимальное количество операций добавления, удаления и замены одной строки на другую (В. Левенштейн, 1965)."},
-   {"t":"LCS","d":"Longest Common Subsequence самая длинная общая часть последовательности в двух строках (порядок символов сохраняется, но не обязательно является последовательным)."},
-   {"t":"Fuzzy qidiruv","d":"Ориентировочный поиск: поиск слов с меньшим расстоянием (например, ≤ 2), а не точным запросом из словаря."}
+   {"t":"Динамическое программирование (DP)","d":"Метод: задачу делят на подзадачи, каждую решают <b>один раз</b> и хранят результат в таблице (Р. Беллман, 1950-е)."},
+   {"t":"Оптимальная подструктура","d":"Оптимальное решение складывается из оптимальных решений подзадач. Например, кратчайший путь правок строится из путей для более коротких префиксов."},
+   {"t":"Перекрывающиеся подзадачи","d":"Одна и та же подзадача встречается много раз. Обычная рекурсия решает её снова и снова, DP — один раз."},
+   {"t":"Мемоизация (сверху вниз)","d":"Рекурсивная функция + словарь результатов (кеш). Ответ сначала ищут в кеше. В Python: <code>@lru_cache</code>."},
+   {"t":"Табуляция (снизу вверх)","d":"Таблица заполняется по порядку, начиная с самых малых подзадач. Рекурсия и стек не нужны."},
+   {"t":"Расстояние Левенштейна","d":"Минимальное число вставок, удалений и замен, превращающих одну строку в другую (В. Левенштейн, 1965)."},
+   {"t":"LCS","d":"Longest Common Subsequence — наибольшая общая подпоследовательность двух строк (порядок сохраняется, но не обязательно подряд)."},
+   {"t":"Нечёткий поиск","d":"«Приближённый» поиск: поиск в словаре слов, не равных запросу точно, но с малым расстоянием (например, ≤ 2)."}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
     <div class="feature"><div class="ic">4</div><h4>Порядок и ответ</h4><p>В каком порядке заполняются ячейки и в какой из них ответ? <i>Построчно; ответ — D[n][m].</i></p></div>
   </div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"ПД полезен только тогда, когда низшие вопросы переплетаются.","a":true,"e":"Aks holda (masalan, merge sort’da) har bir quyi masala bir marta uchraydi — keshlashdan foyda yo‘q; bu oddiy «bo‘l va hukmronlik qil»."},
-   {"s":"Мемоизация снизу вверх, табуляция сверху вниз.","a":false,"e":"Aksincha: memoizatsiya — rekursiv, yuqoridan pastga; tabulyatsiya — jadval, pastdan yuqoriga."},
-   {"s":"Таблица Левенштейна имеет размеры (n+1) × ((m+1).","a":true,"e":"Для пустых префиксов существуют и строка 0, и столбец 0."},
-   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Har bir F(k) bir marta hisoblanadi, qolgan murojaatlar — keshdan."}]
+  [{"s":"DP даёт выигрыш только при перекрывающихся подзадачах.","a":true,"e":"Иначе (как в merge sort) каждая подзадача встречается один раз — кеш бесполезен; это обычное «разделяй и властвуй»."},
+   {"s":"Мемоизация — метод снизу вверх, табуляция — сверху вниз.","a":false,"e":"Наоборот: мемоизация — рекурсивная, сверху вниз; табуляция — таблица, снизу вверх."},
+   {"s":"Таблица Левенштейна имеет размер (n+1)×(m+1).","a":true,"e":"Есть ещё 0-я строка и 0-й столбец для пустых префиксов."},
+   {"s":"Memoizatsiyali Fibonachchi F(n) ni O(n) vaqtda hisoblaydi.","a":true,"e":"Каждое F(k) вычисляется один раз, остальные обращения — из кеша."}]
   </script></div>
 </section>
 
@@ -821,9 +821,9 @@ print("LCS uzunligi:", L[-1][-1])
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Chaqiruvlar soni","task":"<p>Oddiy rekursiv <code>fib(5)</code> funksiya o‘zini (birinchi chaqiruv bilan birga) necha marta chaqiradi?</p>","predict":{"q":"Javob:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"17.1-rasmdagi tugunlarni sanang: 1 + 2 + 4 + 6 + 2 = 15. Memoizatsiya bilan — 9 ta chaqiruv (har bir F(k) bir marta hisoblanadi, qolgani keshdan)."},
-   {"t":"LCS","task":"<p>Длина LCS для book и library?</p>","predict":{"q":"Javob:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"книга встречается последовательно во втором слове."},
-   {"t":"Word break","task":"<p>Lug‘at: {«a», «aa»}. Satr «aaa» ni necha xil usulda ajratish mumkin?</p>","predict":{"q":"Javob:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
+  [{"t":"Число вызовов","task":"<p>Сколько раз вызывает себя обычная рекурсивная <code>fib(5)</code> (вместе с первым вызовом)?</p>","predict":{"q":"Ответ:","o":["15","5","8","25"],"a":0},"result":"<code>15</code>","why":"Посчитайте узлы на рис. 17.1: 1 + 2 + 4 + 6 + 2 = 15. С мемоизацией — 9 вызовов (каждое F(k) считается раз, остальное из кеша)."},
+   {"t":"LCS","task":"<p>Длина LCS для «kitob» и «kitobxon»?</p>","predict":{"q":"Ответ:","o":["5","8","3","0"],"a":0},"result":"<code>5</code>","why":"«kitob» целиком и по порядку содержится во втором слове."},
+   {"t":"Word break","task":"<p>Словарь: {«a», «aa»}. Сколькими способами можно разбить строку «aaa»?</p>","predict":{"q":"Ответ:","o":["3","2","1","4"],"a":0},"result":"<code>3</code>: a+a+a, a+aa, aa+a","why":"dp = [1, 1, 2, 3] — yana Fibonachchi!"}]
   </script></div>
 </section>
 
@@ -896,7 +896,7 @@ print("LCS uzunligi:", L[-1][-1])
         tab.appendChild(tr); cells.push(row); }
       order=[]; for(var i2=1;i2<=n;i2++) for(var j2=1;j2<=m;j2++) order.push([i2,j2]); k=0;
       ops.innerHTML=''; w.querySelector('.a17-d').textContent='DIST ?'; w.querySelector('.a17-s').textContent='SIM ?';
-      msg.textContent='Строка 0 и столбец 0 готовы: создать j букв из пустой строки добавить j, преобразовать i в пустую строку удалить i. ▶ Нажмите шаг';
+      msg.textContent='0-я строка и 0-й столбец готовы: из пустой строки получить j букв — j вставок, превратить i букв в пустую строку — i удалений. Жмите ▶ Шаг.';
       if(!n||!m) finish();
     }
     function clearHl(){ tab.querySelectorAll('td').forEach(function(td){ td.classList.remove('cur','nb','win'); }); }
@@ -907,30 +907,30 @@ print("LCS uzunligi:", L[-1][-1])
       clearHl(); var c=cellAt(i,j); c.textContent=v; c.className='cur';
       cellAt(i-1,j).classList.add('nb'); cellAt(i,j-1).classList.add('nb'); cellAt(i-1,j-1).classList.add('nb');
       (v===dg?cellAt(i-1,j-1):(v===up?cellAt(i-1,j):cellAt(i,j-1))).classList.add('win');
-      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  (almashtirish)':'  (harflar mos — bepul)'):(v===up?'  (o‘chirish)':'  (qo‘shish)'));
+      msg.textContent='D['+i+']['+j+']: «'+A[i-1]+'» vs «'+B[j-1]+'» → min(yuqori+1='+up+', chap+1='+left+', diagonal+'+cost+'='+dg+') = '+v+(v===dg?(cost?'  (замена)':'  (буквы совпали — бесплатно)'):(v===up?'  (удаление)':'  (вставка)'));
       if(k>=order.length) finish();
     }
     function finish(){ stop(); var n=A.length,m=B.length,d=D[n][m], mx=Math.max(n,m)||1;
       w.querySelector('.a17-d').textContent='DIST '+d; w.querySelector('.a17-s').textContent='SIM '+Math.round((1-d/mx)*100)+'%';
-      if(order.length) msg.textContent='Таблица заполнена! Расстояние D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'. Endi 🔙 Yo‘l tugmasini bosing.'; }
+      if(order.length) msg.textContent='🏁 Таблица заполнена! Расстояние D['+n+']['+m+'] = '+d+'. O‘xshashlik = 1 − '+d+'/'+mx+'. Теперь нажмите кнопку 🔙 Путь.'; }
     function back(){
       if(k<order.length){ while(k<order.length) step(); }
       clearHl(); var i=A.length,j=B.length, list=[];
       cellAt(i,j).classList.add('path');
       while(i>0||j>0){
         if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(A[i-1]===B[j-1]?0:1)){ list.push(A[i-1]===B[j-1]?['=',A[i-1]+' = '+B[j-1],'#80808F']:['~',A[i-1]+' → '+B[j-1]+' almashtirish','#FFEC27']); i--; j--; }
-        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' o‘chirish','#FB7185']); i--; }
-        else { list.push(['+','+ '+B[j-1]+' qo‘shish','#34D399']); j--; }
+        else if(i>0&&D[i][j]===D[i-1][j]+1){ list.push(['-','− '+A[i-1]+' удаление','#FB7185']); i--; }
+        else { list.push(['+','+ '+B[j-1]+' вставка','#34D399']); j--; }
         cellAt(i,j).classList.add('path');
       }
       ops.innerHTML=''; list.reverse().forEach(function(o){ var s=document.createElement('span'); s.textContent=o[1]; s.style.borderColor=o[2]; s.style.color=o[2]; ops.appendChild(s); });
       var cnt=list.filter(function(o){return o[0]!=='=';}).length;
-      msg.textContent='Зелёный путь От D[n][m] к D[0][0] в обратном направлении. Диагональ: соответствие или замена, верхняя часть: удаление, левая часть: добавление. '+cnt+' ta amal.';
+      msg.textContent='Зелёный путь — обратный ход от D[n][m] до D[0][0]. Диагональ: совпадение или замена, вверх: удаление, влево: вставка. Всего операций: '+cnt+' .';
     }
     function stop(){ if(timer){ clearInterval(timer); timer=null; w.querySelector('.a17-au').textContent='⏩ Avto'; } }
     PAIRS.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p[0]+' ↔ '+p[1]; b.onclick=function(){ ia.value=p[0]; ib.value=p[1]; reset(); }; w.querySelector('.a17-q').appendChild(b); });
     w.querySelector('.a17-st').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Pauza'; timer=setInterval(step,420); });
+    w.querySelector('.a17-au').addEventListener('click',function(){ if(timer){ stop(); return; } this.textContent='⏸ Пауза'; timer=setInterval(step,420); });
     w.querySelector('.a17-fill').addEventListener('click',function(){ stop(); while(k<order.length) step(); clearHl(); });
     w.querySelector('.a17-bt').addEventListener('click',function(){ stop(); back(); });
     w.querySelector('.a17-rs').addEventListener('click',reset);
@@ -1268,11 +1268,11 @@ print(" ".join(natija))
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какие два свойства должна иметь тема для применения динамического программирования?","o":["Оптимальная подгруппа и пересекающиеся подгруппы","Порядочные данные и рекурсия","Граф и дерево","Chiziqli vaqt va O(1) xotira"],"a":0,"e":"Bellman tamoyili."},
-   {"q":"книга → кетоп Расстояние Левенштейна:","o":["2","1","3","5"],"a":0,"e":"i → e и b → p: две замены."},
-   {"q":"Что означает для D[i][j] в таблице Левенштейна выходить из ячейки (D[i−1][j] + 1) выше?","o":["Удалить букву в A","Добавить букву из B","Almashtirish","Moslik"],"a":0,"e":"Одной буквы А будет пропущено ."},
-   {"q":"Расстояния Левенштейна и ОСА для книги и китбока:","o":["2 va 1","1 va 1","2 va 2","1 va 2"],"a":0,"e":"Смена соседних букв - одна из функций OSA."},
-   {"q":"На чем основан фильтр длины в нечетком поиске?","o":["|len(a) − len(b)| — masofaning quyi chegarasi","Длинные слова редко встречаются","Словарь в алфавитном порядке","Расстояние равно длине"],"a":0,"e":"Для того, чтобы покрыть разницу в длине, нужно сделать как минимум столько плюсов и минусов."}]
+  [{"q":"Какими двумя свойствами должна обладать задача для применения динамического программирования?","o":["Оптимальная подструктура и перекрывающиеся подзадачи","Отсортированные данные и рекурсия","Граф и дерево","Линейное время и память O(1)"],"a":0,"e":"Bellman tamoyili."},
+   {"q":"Расстояние Левенштейна «kitob» → «ketop»:","o":["2","1","3","5"],"a":0,"e":"i → e и b → p: две замены."},
+   {"q":"Какую операцию означает для D[i][j] приход из клетки «сверху» (D[i−1][j] + 1) в таблице Левенштейна?","o":["Удаление буквы из A","Добавление буквы из B","Замена","Совпадение"],"a":0,"e":"Одна буква A «отбрасывается»."},
+   {"q":"Расстояния Левенштейна и OSA для «kitob» и «kitbo»:","o":["2 и 1","1 и 1","2 и 2","1 и 2"],"a":0,"e":"Перестановка соседних букв в OSA — одна операция."},
+   {"q":"На чём основан «фильтр длины» в fuzzy-поиске?","o":["|len(a) − len(b)| — нижняя граница расстояния","Длинные слова встречаются редко","Словарь в алфавитном порядке","Расстояние равно длине"],"a":0,"e":"Чтобы покрыть разницу длин, нужно не меньше стольких вставок/удалений."}]
   </script></div>
 </section>
 
@@ -1294,18 +1294,18 @@ print(" ".join(natija))
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы нечёткого поиска и их применение в электронных словарях»</b> (6 часов). Напишите по своему варианту программу, работающую с узбекским словарём не менее чем из 200 слов, приведите результаты тестов (исправлено верно / неверно / не найдено) в таблице и измерьте скорость.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Levenshtein asosidagi fuzzy qidiruv: k = 1 va k = 2 uchun natijalar sonini va vaqtini taqqoslang.",
-   "Дамерау (ОСА) и Левенштейн: Найдите, какая из 30 реальных орфографических ошибок больше всего подходит для правильного слова.",
-   "Сравните расстояние по буквам (о, г, ш, ч) и расстояние по символам.",
-   "Uzunlik filtri va erta to‘xtash bilan fuzzy qidiruvni tezlashtiring; tezlanish koeffitsientini o‘lchang.",
-   "Постройте дерево СК, выполните расплывчатый поиск и сравните его простым способом.",
-   "Напишите автозаполнение на основе дерева префиксов и 1 устойчивый к ошибкам поиск .",
-   "Индекс биграмма: выбирайте кандидатов по общему количеству биграмм, а затем проверяйте их с Левенштейном.",
-   "Imlo tuzatuvchi: chastota lug‘ati + OSA; 5 ta matnda tuzatish aniqligini hisoblang.",
-   "База фамилий: программа, объединяющая записи Abdullayev / Abdulaev / Abdullaev в одну личность.",
-   "Сопоставьте слова кириллицы и латиницы с транслитерацией + расплывчатым поиском.",
-   "Напишите программу, которая вычисляет diff (слова с удалением / добавлением) двух текстов на основе LCS.",
-   "Программа для разделения хэштегов на слова (word break): если есть несколько разделений, выберите наиболее вероятный по частоте слов."]
+  ["Fuzzy-поиск на Левенштейне: сравните число результатов и время для k = 1 и k = 2.",
+   "Damerau (OSA) и Левенштейн: на 30 реальных опечатках определите, что чаще находит верное слово.",
+   "Сравните расстояние по узбекским буквам (o‘, g‘, sh, ch) и по символам.",
+   "Ускорьте fuzzy-поиск фильтром длины и ранней остановкой; измерьте коэффициент ускорения.",
+   "Постройте BK-дерево, реализуйте fuzzy-поиск и сравните с обычным способом.",
+   "Напишите автодополнение на trie (префиксном дереве) и поиск, устойчивый к 1 ошибке.",
+   "Биграммный индекс: отберите кандидатов по числу общих биграмм и проверьте их Левенштейном.",
+   "Исправитель орфографии: частотный словарь + OSA; вычислите точность исправления на 5 текстах.",
+   "База фамилий: программа, объединяющая написания вроде «Abdullayev / Abdulaev / Abdullaev» в одного человека.",
+   "Сопоставьте слова в кириллице и латинице с помощью транслитерации и fuzzy-поиска.",
+   "Напишите программу, выводящую «diff» двух текстов (удалённые / добавленные слова) на основе LCS.",
+   "Программа разбиения хештегов на слова (word break): если вариантов несколько, выберите самый вероятный по частоте слов."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1649,7 +1649,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

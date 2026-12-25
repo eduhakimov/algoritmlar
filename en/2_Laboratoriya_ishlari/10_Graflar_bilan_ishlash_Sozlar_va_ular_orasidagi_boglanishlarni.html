@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Adjacency list","d":"Har bir uch uchun qo‘shnilar ro‘yxati: <code>{\"non\": [\"choy\", \"osh\"]}</code>. Siyrak graflar uchun eng qulay."},
-   {"t":"Qo‘shnilik matritsasi","d":"n × n jadval: M[i][j] = 1 (yoki vazn), agar i va j bog‘langan bo‘lsa."},
-   {"t":"Daraja (degree)","d":"The number of edges that are adjacent to a triangle. In an oriented graph, the in-degree and out-degree"},
-   {"t":"Yakkalangan uch","d":"Three of degree 0 are not associated with anyone."},
-   {"t":"Co-occurrence graph","d":"Uchlar — so‘zlar; ikki so‘z bir gapda yonma-yon (yoki k so‘zlik oynada) kelsa, ular qirra bilan bog‘lanadi."},
-   {"t":"Bigramma","d":"Two consecutive words in the text: new book, book I read."},
-   {"t":"Qirra vazni","d":"The power of association: how many times two words come together."},
-   {"t":"Markaziylik (centrality)","d":"The measure of the \"importance\" of three in a graph, or more simply, the \"centricity\" of the degree: the number of neighbors."}
+   {"t":"Adjacency list","d":"A list of neighbours for each vertex: <code>{\"non\": [\"choy\", \"osh\"]}</code>. Best for sparse graphs."},
+   {"t":"Adjacency matrix","d":"An n × n table: M[i][j] = 1 (or a weight) if i and j are connected."},
+   {"t":"Degree","d":"The number of edges touching a vertex. In a directed graph: in-degree and out-degree."},
+   {"t":"Yakkalangan uch","d":"A vertex of degree 0 — connected to no one."},
+   {"t":"Co-occurrence graph","d":"Vertices are words; if two words appear side by side in a sentence (or within a window of k words), an edge joins them."},
+   {"t":"Bigramma","d":"Two consecutive words in a text: “yangi kitob”, “kitob o‘qidim”. Bigrams are the edges of a directed graph."},
+   {"t":"Qirra vazni","d":"Strength of a link: e.g. how many times two words appeared side by side."},
+   {"t":"Centrality","d":"A measure of a vertex's “importance” in a graph. The simplest is degree centrality: the number of neighbours."}
   ]
   </script></div>
 </section>
@@ -684,10 +684,10 @@ code{color:var(--accent)}
     <tr><td>Sorting: by degree descending, then alphabetically</td><td><code>sorted(graf, key=lambda v: (-len(graf[v]), v))</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"The unoriented edge should be written twice (for both thirds) in the neighborhood list.","a":true,"e":"ab: graph[a] has b, graph[b] has a."},
-   {"s":"A bigram graph is an undirected graph.","a":false,"e":"«yangi kitob» va «kitob yangi» — turli bigrammalar; yo‘nalish (so‘zlar tartibi) muhim."},
-   {"s":"The same edge cannot be added twice if the neighbors are stored in a set.","a":true,"e":"Automatically removes duplicates from the collection (a08 lab)."},
-   {"s":"The words with the most links in a text are always the ones that have the most meaning.","a":false,"e":"Often auxiliary words like va, bu, bilan are the most frequently associated with and should be removed as stop words."}]
+  [{"s":"An undirected edge must be written into the adjacency list twice (for both vertices).","a":true,"e":"a–b: b into graf[a], a into graf[b]."},
+   {"s":"A bigram graph is an undirected graph.","a":false,"e":"“yangi kitob” and “kitob yangi” are different bigrams; the direction (word order) matters."},
+   {"s":"If neighbours are stored in a set, the same edge is not added twice.","a":true,"e":"A set removes duplicates automatically (lab a08)."},
+   {"s":"The most connected words in a text are always the most important content words.","a":false,"e":"Function words like “va”, “bu”, “bilan” are often the most connected — they should be removed as stop words."}]
   </script></div>
 </section>
 
@@ -773,9 +773,9 @@ print("O‘zaro obunalar:", ozaro)
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Pitfalls in building graphs"><script type="application/json">
-  [{"t":"Matritsa tuzog‘i","task":"<pre class=\"code\">M = [[0] * 3] * 3\nM[0][1] = 1\nprint(M)</pre>","predict":{"q":"Nima chiqadi?","o":["[[0, 1, 0], [0, 0, 0], [0, 0, 0]]","[[0, 1, 0], [0, 1, 0], [0, 1, 0]]","Error","[[1, 1, 1], [0, 0, 0], [0, 0, 0]]"],"a":1},"result":"<code>[[0, 1, 0], [0, 1, 0], [0, 1, 0]]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yaratadi — o‘zgarish hammasida ko‘rinadi.","more":"To‘g‘ri: <code>[[0] * 3 for _ in range(3)]</code>."},
-   {"t":"List or collection","task":"<pre class=\"code\">g = {}\nfor a, b in [(\"x\",\"y\"), (\"x\",\"y\"), (\"y\",\"x\")]:\n    g.setdefault(a, []).append(b)\n    g.setdefault(b, []).append(a)\nprint(len(g[\"x\"]))</pre>","predict":{"q":"len(g[\"x\"]) = ?","o":["1","2","3","6"],"a":2},"result":"<code>3</code> — [\"y\", \"y\", \"y\"]","why":"Bir xil qirra uch marta kiritilgan; ro‘yxat takrorlarni saqlaydi, daraja noto‘g‘ri chiqadi.","more":"Qo‘shnilar uchun <code>set()</code> ishlating yoki vaznni alohida sanang."},
-   {"t":"Darajalar yig‘indisi","task":"<p>An undirected graph has 5 vertices and 7 edges.</p>","predict":{"q":"Darajalar yig‘indisi?","o":["7","12","14","35"],"a":2},"result":"<b>14</b>","why":"Σ deg = 2m = 14.","more":"Yo‘naltirilgan grafda esa Σ in = Σ out = m = 7."}]
+  [{"t":"The matrix trap","task":"<pre class=\"code\">M = [[0] * 3] * 3\nM[0][1] = 1\nprint(M)</pre>","predict":{"q":"What will be output?","o":["[[0, 1, 0], [0, 0, 0], [0, 0, 0]]","[[0, 1, 0], [0, 1, 0], [0, 1, 0]]","Error","[[1, 1, 1], [0, 0, 0], [0, 0, 0]]"],"a":1},"result":"<code>[[0, 1, 0], [0, 1, 0], [0, 1, 0]]</code>","why":"<code>* 3</code> creates 3 references to one inner list — a change shows up in all of them.","more":"Correct: <code>[[0] * 3 for _ in range(3)]</code>."},
+   {"t":"List or set","task":"<pre class=\"code\">g = {}\nfor a, b in [(\"x\",\"y\"), (\"x\",\"y\"), (\"y\",\"x\")]:\n    g.setdefault(a, []).append(b)\n    g.setdefault(b, []).append(a)\nprint(len(g[\"x\"]))</pre>","predict":{"q":"len(g[\"x\"]) = ?","o":["1","2","3","6"],"a":2},"result":"<code>3</code> — [\"y\", \"y\", \"y\"]","why":"The same edge was entered three times; a list keeps duplicates, so the degree comes out wrong.","more":"Use <code>set()</code> for neighbours, or count the weight separately."},
+   {"t":"Sum of degrees","task":"<p>An undirected graph has 5 vertices and 7 edges.</p>","predict":{"q":"The sum of the degrees?","o":["7","12","14","35"],"a":2},"result":"<b>14</b>","why":"Σ deg = 2m = 14.","more":"In a directed graph, Σ in = Σ out = m = 7."}]
   </script></div>
 
   <h3>Independent tasks (1–4)</h3>
@@ -928,8 +928,8 @@ for v in sorted(set(kir) | set(chiq)):
         var t=mk('text',{x:v.x,y:v.y-r/2-4,'text-anchor':'middle',fill:on||nb?'#FFF1E8':'#C2C3C7','font-size':11,'font-family':'IBM Plex Mono, monospace'}); t.textContent=v.w; g.appendChild(t);
         g.addEventListener('click',function(ev){ ev.stopPropagation(); sel=(sel===i?null:i); draw(); }); svg.appendChild(g); });
       var top=V.slice().sort(function(a,b){return b.deg-a.deg||(a.w<b.w?-1:1);}).slice(0,5);
-      var info='Uchlar: <b>'+V.length+'</b> · Qirralar: <b>'+E.length+'</b> · Σdeg = '+V.reduce(function(s,v){return s+v.deg;},0)+' = 2·'+E.length+'<br><span class="a10-top">Keywords (in order of rank): '+top.map(function(v){return '<span>'+v.w+' ('+v.deg+')</span>';}).join('')+'</span>';
-      if(sel!==null) info+='<br>«'+V[sel].w+'» qo‘shnilari: '+Object.keys(V[sel].nb).map(function(j){return V[j].w;}).sort().join(', ');
+      var info='Vertices: <b>'+V.length+'</b> · Edges: <b>'+E.length+'</b> · Σdeg = '+V.reduce(function(s,v){return s+v.deg;},0)+' = 2·'+E.length+'<br><span class="a10-top">Keywords (by degree): '+top.map(function(v){return '<span>'+v.w+' ('+v.deg+')</span>';}).join('')+'</span>';
+      if(sel!==null) info+='<br>«'+V[sel].w+'” neighbours: '+Object.keys(V[sel].nb).map(function(j){return V[j].w;}).sort().join(', ');
       w.querySelector('.a10-info').innerHTML=info; }
     w.querySelector('svg').addEventListener('click',function(){sel=null;draw();});
     w.querySelector('textarea').addEventListener('change',build);
@@ -1004,7 +1004,7 @@ for soz in sorted(graf, key=lambda s: (-len(graf[s]), s))[:5]:
         s.forEach(function(x){ if(!G[x]) G[x]={}; }); for(var i=0;i+1<s.length;i++){ G[s[i]][s[i+1]]=(G[s[i]][s[i+1]]||0)+1; } });
       var box=w.querySelector('.a10-words'); box.innerHTML=''; Object.keys(G).sort().forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.textContent=x; b.className=x===cur?'on':''; b.addEventListener('click',function(){cur=x;build();show();}); box.appendChild(b); }); }
     function show(){ var o=w.querySelector('.a10-out'); if(!cur||!G[cur]){o.textContent='Choose a word.';return;} var nx=G[cur], ks=Object.keys(nx).sort(function(a,b){return nx[b]-nx[a]||(a<b?-1:1);}), tot=ks.reduce(function(s,k){return s+nx[k];},0);
-      o.innerHTML=ks.length?('«'+cur+'» → '+ks.map(function(k){ var p=nx[k]/tot; return '<br>&nbsp;&nbsp;'+k+'<span class="a10-bar" style="width:'+Math.round(p*160)+'px"></span>'+nx[k]+' marta ('+Math.round(p*100)+'%)'; }).join('')+'<br><br>👉 Most likely bid: <b style="color:#FFEC27">'+ks[0]+'</b>'):('«'+cur+'There\'s no arrow after . It only appears at the end of a sentence.'); }
+      o.innerHTML=ks.length?('«'+cur+'» → '+ks.map(function(k){ var p=nx[k]/tot; return '<br>&nbsp;&nbsp;'+k+'<span class="a10-bar" style="width:'+Math.round(p*160)+'px"></span>'+nx[k]+' times ('+Math.round(p*100)+'%)'; }).join('')+'<br><br>👉 Most likely suggestion: <b style="color:#FFEC27">'+ks[0]+'</b>'):('«'+cur+'” has no outgoing arc — it occurs only at the end of a sentence.'); }
     function pick(nx){ var ks=Object.keys(nx), tot=ks.reduce(function(s,k){return s+nx[k];},0), r=Math.random()*tot; for(var i=0;i<ks.length;i++){ r-=nx[ks[i]]; if(r<0) return ks[i]; } return ks[ks.length-1]; }
     w.querySelector('.a10-g').addEventListener('click',function(){ var keys=Object.keys(G); if(!keys.length) return; var s=cur&&G[cur]?cur:keys[Math.floor(Math.random()*keys.length)], out=[s];
       for(var i=0;i<12;i++){ var nx=G[s]; if(!nx||!Object.keys(nx).length) break; s=pick(nx); out.push(s); } w.querySelector('.a10-gen').textContent='🤖 '+out.join(' ')+'.'; });
@@ -1037,9 +1037,9 @@ else:
 
   <h3>Test cases</h3>
   <div class="w-trials" data-title="Predictions about text graphs"><script type="application/json">
-  [{"t":"Gap chegarasi","task":"<p>Text: I came. You went. A side-by-side graph is only constructed inside a sentence.</p>","predict":{"q":"Are keldim and sen connected?","o":["Ha","Yo‘q"],"a":1},"result":"<b>Yo‘q</b>","why":"They're in different sentences: the dot breaks the connection.","more":"If you think of the entire text as a single sequence, it's going to be random links like \"I went\" and \"you go\"."},
-   {"t":"Qirralar soni","task":"<p>It's a side-by-side undirected graph (window 1) with one repetitive edge.</p>","predict":{"q":"Nechta qirra?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: reading and love of books","why":"In an undirected graph, the first two are one edge.","more":"A directed (bigram) graph would have 3 arcs."},
-   {"t":"Bashorat","task":"<p>Text: \"I read books. I write books. I go to school\".</p>","predict":{"q":"What's the most likely word after \"me\"?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 marta, 67%)","why":"I → book weight is 2, and I → school weight is 1.","more":"T9 vidjetida tekshiring."}]
+  [{"t":"Sentence boundary","task":"<p>Text: “Men keldim. Sen ketding.” The co-occurrence graph is built only within a sentence.</p>","predict":{"q":"Are “keldim” and “sen” connected?","o":["Ha","No"],"a":1},"result":"<b>No</b>","why":"They are in different sentences: the full stop breaks the link.","more":"If we treat the whole text as one sequence, accidental links like “keldim — sen” appear."},
+   {"t":"Number of edges","task":"<p>Sentence: “kitob o‘qish kitob sevish”. Adjacency (window 1) undirected graph, repeated edges count once.</p>","predict":{"q":"How many edges?","o":["2","3","4","1"],"a":0},"result":"<b>2</b>: kitob–o‘qish and kitob–sevish","why":"The pairs: (kitob, o‘qish), (o‘qish, kitob), (kitob, sevish). In an undirected graph the first two are one edge.","more":"A directed (bigram) graph would have 3 arcs."},
+   {"t":"Bashorat","task":"<p>Text: “men kitob o‘qiyman. men kitob yozaman. men maktabga boraman.”</p>","predict":{"q":"The most likely word after “men”?","o":["kitob","maktabga","o‘qiyman","teng"],"a":0},"result":"<b>kitob</b> (2 times, 67%)","why":"men → kitob has weight 2, men → maktabga has weight 1.","more":"Check it in the T9 widget."}]
   </script></div>
 
   <h3>Independent tasks (5–7)</h3>
@@ -1238,11 +1238,11 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"An expression that correctly creates a neighborhood matrix?","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"Each row should be a separate list."},
-   {"q":"In a directed graph, to what degree does the number of subscribers correspond?","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","Qirralar soni"],"a":0,"e":"The number of arrows that were sent to you."},
-   {"q":"How many different lines are there in the bigram?","o":["3","2","4","1"],"a":0,"e":"new→book, book→new, new→list of books."},
-   {"q":"Why are stop words removed when graphing text?","o":["They link to almost every word and occupy the center of the graph.","They are a spelling error","To make the graph oriented","For matrix to be symmetric"],"a":0,"e":"To show relevant keywords."},
-   {"q":"What type of graph do you need to predict the next word?","o":["Yo‘naltirilgan vaznli","Yo‘naltirilmagan vaznsiz","Daraxt","To‘liq graf"],"a":0,"e":"Order (direction) and frequency (weight) are both important."}]
+  [{"q":"Which expression correctly creates an adjacency matrix?","o":["<code>[[0] * n for _ in range(n)]</code>","<code>[[0] * n] * n</code>","<code>[0] * n * n</code>","<code>{0: n}</code>"],"a":0,"e":"Each row must be a separate list."},
+   {"q":"In a directed graph, which degree corresponds to the “number of followers”?","o":["Kiruvchi daraja","Chiquvchi daraja","Umumiy daraja","Number of edges"],"a":0,"e":"The number of arcs pointing to you."},
+   {"q":"Sentence: “yangi kitob yangi daftar”. How many distinct arcs in the bigram (directed) graph?","o":["3","2","4","1"],"a":0,"e":"yangi→kitob, kitob→yangi, yangi→daftar."},
+   {"q":"Why are stop words removed when building a graph from text?","o":["They link to almost every word and take over the centre of the graph","They are spelling errors","So that the graph is directed","So that the matrix is symmetric"],"a":0,"e":"So that the meaningful keywords become visible."},
+   {"q":"Which graph type is needed to predict the “next word”?","o":["Directed weighted","Undirected unweighted","Tree","Complete graph"],"a":0,"e":"Both order (direction) and frequency (weight) matter."}]
   </script></div>
 </section>
 
@@ -1269,7 +1269,7 @@ print(" ".join(f"{x}({len(graf[x])})" for x in top))
     <li>Compare the two lists: write a conclusion about the common words (intersection!), the differences and which of them better reflects the content of the text.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["This is an ecology news article.","Sports commentary on a football game.","The Uzbek people's tomorrow (e.g., Zumrad and Qimmat).","Official information about the university.","A popular science article on artificial intelligence.","Text on the history of Andijan region","An article about agriculture (cotton, horticulture)","Example (ghazal) word chain from Uzbek classical poetry.","A blog post about healthy living.","This is a summary of mobile technology news.","Travel impressions (Samarqand or Bukhara).","This is a compilation of 15 posts from the Telegram channel."]
+  ["A news article on ecology.","A sports commentary on a football match.","An Uzbek folk tale (e.g. “Zumrad va Qimmat”).","An official information text about a university.","A popular science article on artificial intelligence.","A text about the history of Andijan region.","An article on agriculture (cotton, horticulture).","A sample of classical Uzbek poetry (a ghazal) — a word network.","A blog post on a healthy lifestyle.","An overview of mobile technology news.","Travel impressions (Samarkand or Bukhara).","A collection of 15 posts from a Telegram channel."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1613,7 +1613,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

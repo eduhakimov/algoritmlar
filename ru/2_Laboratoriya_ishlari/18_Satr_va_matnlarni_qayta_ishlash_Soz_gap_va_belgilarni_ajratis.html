@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Satr (string)","d":"Регулируемая, неизменная последовательность символов в Python <code>str</code>. <code>s[0]</code> первый знак, <code>s[-1]</code> Последний."},
-   {"t":"Belgi (character)","d":"Satrning bitta elementi: harf, raqam, bo‘sh joy, tinish belgisi. Har bir belgining Unicode kod nuqtasi bor: <code>ord('a') = 97</code>."},
-   {"t":"Точка кода Unicode","d":"В мировой таблице знак обозначается следующим образом: ʻ U+2018, ʻ U+02BB, ' U+0027."},
-   {"t":"Normalizatsiya","d":"Однообразие текста: объединение апострофов, удаление лишних пробелов, перенос в малую букву."},
-   {"t":"Tokenizatsiya (tokenization)","d":"Разделение текста на токены (слова, цифры, знаки препинания) - первый шаг в любой системе НЛП."},
-   {"t":"Token","d":"Один кусочек в результате токенизации: Узбекистан, 2025 год, !."},
-   {"t":"Граница предложения (sentence boundary)","d":"Bir gap tugab, keyingisi boshlanadigan joy. Odatda . ! ? dan keyin, lekin «prof.» yoki «3.5» da emas."},
-   {"t":"Tutuq belgisi","d":"Знак ʼ в узбекской письменности (смысл, искусство, образование). Он отличается от ʻ в о и г: обозначает отдельную звуковую остановку."}
+   {"t":"Строка (string)","d":"Упорядоченная неизменяемая (immutable) последовательность символов. В Python <code>str</code>. <code>s[0]</code> — первый символ, <code>s[-1]</code> — последний."},
+   {"t":"Belgi (character)","d":"Один элемент строки: буква, цифра, пробел, знак препинания. У каждого символа есть кодовая точка Unicode: <code>ord('a') = 97</code>."},
+   {"t":"Кодовая точка Unicode","d":"Номер символа в мировой таблице: ‘ — U+2018, ʻ — U+02BB, ' — U+0027. Для глаза одинаковы, для компьютера — совсем разные."},
+   {"t":"Normalizatsiya","d":"Приведение текста к единому виду: унификация апострофов, удаление лишних пробелов, перевод в нижний регистр."},
+   {"t":"Tokenizatsiya (tokenization)","d":"Разбиение текста на значимые единицы — токены (слово, число, знак препинания). Первый шаг любой NLP-системы."},
+   {"t":"Token","d":"Одна часть результата токенизации: «O‘zbekiston», «2025-yil», «!»."},
+   {"t":"Граница предложения (sentence boundary)","d":"Место, где кончается одно предложение и начинается следующее. Обычно после . ! ?, но не в «prof.» или «3.5»."},
+   {"t":"Знак tutuq belgisi","d":"Знак ’ в узбекском письме (ma’no, san’at, ta’lim). В отличие от ‘ в o‘ и g‘ он обозначает отдельную паузу (смычку)."}
   ]
   </script></div>
 </section>
@@ -704,11 +704,11 @@ code{color:var(--accent)}
   <div class="callout warn"><b>3 «ловушки» узбекского текста.</b> 1) <code>"o‘".isalpha()</code> → <code>False</code>, потому что ‘ — знак препинания. 2) <code>"o‘zbekiston".title()</code> → <code>"O‘Zbekiston"</code> — title() делает прописной и букву после ‘. 3) В одном тексте букву o‘ могут записать четырьмя способами: <code>o‘</code>, <code>oʻ</code>, <code>o'</code>, <code>o`</code> — и компьютер считает их четырьмя разными словами.</div>
   <div class="callout info"><b>Знаете ли вы?</b> Стандарт Unicode рекомендует для узбекских o‘ и g‘ специальный знак <b>ʻ</b> (U+02BB, «modifier letter turned comma»). Он относится к категории <b>букв</b>, поэтому <code>"ʻ".isalpha()</code> → <code>True</code>. Но на практике, поскольку его нет на клавиатуре, большинство набирает ' или ‘. В этом учебнике для o‘ и g‘ используется ‘, а для тутука — ’.</div>
   <div class="w-tf" data-title="Разминка: 5 утверждений"><script type="application/json">
-  [{"s":"<code>len(\"g‘isht\")</code> natijasi 6 ga teng.","a":true,"e":"g, ʻ, i, s, h, t 6 знаков. А лингвистически 4 буквы (г, и, ш, т)!"},
-   {"s":"<code>s.replace(\"a\", \"o\")</code> chaqirilgandan keyin <code>s</code> ning o‘zi o‘zgaradi.","a":false,"e":"Satr o‘zgarmas: replace yangi satr qaytaradi. <code>s = s.replace(...)</code> deb yozish kerak."},
-   {"s":"<code>\"Salom  dunyo\".split(\" \")</code> natijasida bo‘sh satr ham paydo bo‘ladi.","a":true,"e":"Ikki bo‘sh joy orasida «hech narsa» bor: <code>['Salom', '', 'dunyo']</code>. Argumentsiz <code>split()</code> esa bo‘sh joylar guruhini bitta ajratgich deb oladi."},
-   {"s":"<code>\"o‘zbek\".isalpha()</code> natijasi True.","a":false,"e":"ʻ (U+2018) - знак препинания, поэтому вся строка не состоит только из букв."},
-   {"s":"<code>\"Kitob\".find(\"x\")</code> xato (exception) chiqaradi.","a":false,"e":"find() topilmasa −1 qaytaradi. Xato chiqaradigani — <code>index()</code>."}]
+  [{"s":"Результат <code>len(\"g‘isht\")</code> равен 6.","a":true,"e":"g, ‘, i, s, h, t — 6 символов. А лингвистически это 4 буквы (g‘, i, sh, t)!"},
+   {"s":"После вызова <code>s.replace(\"a\", \"o\")</code> меняется сама <code>s</code>.","a":false,"e":"Строка неизменяема: replace возвращает новую строку. Нужно писать <code>s = s.replace(...)</code>."},
+   {"s":"В результате <code>\"Salom  dunyo\".split(\" \")</code> появится и пустая строка.","a":true,"e":"Между двумя пробелами «ничего»: <code>['Salom', '', 'dunyo']</code>. А <code>split()</code> без аргументов считает группу пробелов одним разделителем."},
+   {"s":"Результат <code>\"o‘zbek\".isalpha()</code> — True.","a":false,"e":"‘ (U+2018) — знак препинания, поэтому строка не состоит «только из букв»."},
+   {"s":"<code>\"Kitob\".find(\"x\")</code> вызывает ошибку (исключение).","a":false,"e":"find(), не найдя, возвращает −1. Ошибку вызывает <code>index()</code>."}]
   </script></div>
 </section>
 
@@ -755,7 +755,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a18-xr'); if(!w) return;
     var ta=w.querySelector('textarea'), tl=w.querySelector('.a18-tl'), st=w.querySelector('.a18-st'), inf=w.querySelector('.a18-inf');
     var APO="'`‘’ʻʼ";
-    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK (один цитатный знак)","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA (после перемены буквы)","ʼ":"APOSTROPHE для модифицированного письма"};
+    var NOM={"'":"APOSTROPHE (klaviaturadagi)","`":"GRAVE ACCENT","‘":"LEFT SINGLE QUOTATION MARK","’":"RIGHT SINGLE QUOTATION MARK","ʻ":"MODIFIER LETTER TURNED COMMA","ʼ":"MODIFIER LETTER APOSTROPHE"};
     function tur(c){ if(APO.indexOf(c)>=0) return 'A'; if(/\p{L}/u.test(c)) return 'L'; if(/\p{N}/u.test(c)) return 'D'; if(/\s/.test(c)) return 'S'; return 'P'; }
     function hex(c){ var h=c.codePointAt(0).toString(16).toUpperCase(); while(h.length<4) h='0'+h; return 'U+'+h; }
     function alpha(c){ return /\p{L}/u.test(c); }
@@ -763,21 +763,21 @@ code{color:var(--accent)}
       var s=Array.from(ta.value), cnt={L:0,D:0,S:0,P:0,A:0}, h='';
       s.forEach(function(c,i){ var t=tur(c); cnt[t]++; h+='<div class="a18-t '+t+'" data-i="'+i+'"><b>'+(c===' '?'␣':c.replace(/&/g,'&amp;').replace(/</g,'&lt;'))+'</b><small>'+hex(c)+'</small></div>'; });
       tl.innerHTML=h;
-      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>bo‘sh joy: '+cnt.S+'</span><span style="color:#FB7185">tinish: '+cnt.P+'</span><span style="color:#34D399">apostrof: '+cnt.A+'</span>';
+      st.innerHTML='<span>len = '+s.length+'</span><span style="color:#29ADFF">harf: '+cnt.L+'</span><span style="color:#E5C100">raqam: '+cnt.D+'</span><span>пробел: '+cnt.S+'</span><span style="color:#FB7185">знак: '+cnt.P+'</span><span style="color:#34D399">апостроф: '+cnt.A+'</span>';
       var v={}; s.forEach(function(c){ if(APO.indexOf(c)>=0) v[c]=1; });
       var k=Object.keys(v).length;
-      inf.textContent = k>1 ? '⚠ Matnda '+k+' имеет разный апостроф: '+Object.keys(v).join(' ')+'\nKompyuter uchun «o\'zbek» va «o‘zbek» — ikki xil so‘z. Normallash kerak!' : 'Нажмите на плитку, и вы увидите свойства в Python.';
+      inf.textContent = k>1 ? '⚠ В тексте '+k+' вид(а) апострофов: '+Object.keys(v).join(' ')+'\nДля компьютера «o\'zbek» и «o‘zbek» — два разных слова. Нужна нормализация!' : 'Нажмите на плитку — увидите свойства символа в Python.';
     }
     tl.addEventListener('click',function(e){
       var t=e.target.closest('.a18-t'); if(!t) return;
       tl.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');}); t.classList.add('sel');
       var c=Array.from(ta.value)[+t.dataset.i];
-      inf.textContent='belgi: '+(c===' '?'(bo‘sh joy)':c)+'   indeks: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
+      inf.textContent='belgi: '+(c===' '?'(пробел)':c)+'   индекс: '+t.dataset.i+'\nord(c) = '+c.codePointAt(0)+'   ('+hex(c)+')'+(NOM[c]?'   '+NOM[c]:'')+'\nc.isalpha() → '+(alpha(c)?'True':'False')+'   c.isdigit() → '+(/\p{Nd}/u.test(c)?'True':'False')+'   c.isspace() → '+(/\s/.test(c)?'True':'False');
     });
     w.querySelector('.a18-norm').addEventListener('click',function(){
       var s=Array.from(ta.value), r='';
       for(var i=0;i<s.length;i++){ var c=s[i]; if(APO.indexOf(c)>=0){ var p=i>0?s[i-1]:''; r+= 'oOgG'.indexOf(p)>=0 && p!=='' ? '‘' : '’'; } else r+=c; }
-      ta.value=r; draw(); inf.textContent='✅ Нормально: апостроф после o и g → ʻ (U+2018), остальные → тупик ʼ (U+2019).';
+      ta.value=r; draw(); inf.textContent='✅ Нормализовано: апостроф после o и g → ‘ (U+2018), остальные → разделительный ’ (U+2019).';
     });
     w.querySelectorAll('.a18-pr').forEach(function(b){ b.addEventListener('click',function(){ ta.value=b.dataset.t; draw(); }); });
     ta.addEventListener('input',draw); draw();
@@ -844,11 +844,11 @@ print(normallash(matn))
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"title() va o‘zbek harfi","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"Nima chiqadi?","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","Ошибка"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() har bir «harf bo‘lmagan» belgidan keyingi harfni katta qiladi. ‘ harf emas — demak, z «yangi so‘z boshi» bo‘lib qoladi.","more":"Yechim: har bir so‘zga <code>w[0].upper() + w[1:].lower()</code> yoki <code>w.capitalize()</code>."},
-   {"t":"split(\" \") va split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"Nima chiqadi?","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") har bir bo‘sh joyda kesadi: <code>['', '', 'Andijon', '', '', 'shahri', '']</code> — 7 ta. split() esa chetdagi va ketma-ket bo‘sh joylarni e’tiborsiz qoldiradi.","more":"So‘z sanashda deyarli har doim argumentsiz split() kerak."},
-   {"t":"Satr o‘zgarmas","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"Nima bo‘ladi?","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>Ошибка типа</b>: ' str ' object does not support item assignment (объект не поддерживает назначение элемента)","why":"Знак в строке не может быть заменен.","more":"<code>s = \"S\" + s[1:]</code> — yangi satr yasash."},
-   {"t":"Teskari satr","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"Nima chiqadi?","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code> — belgilar: z, o, ‘, g","why":"Знаки расположены в обратном порядке: z, o, ʻ, g. На экране появляется зёг, но теперь это не ʻg, а о, лингвистически сломанное слово.","more":"Для того , чтобы перевести слово по-узбекски в обратном порядке <b>в буквы</b> Это нужно в лаборатории 21."},
-   {"t":"Belgi kodi","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"Nima chiqadi?","o":["True","False","Ошибка","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"Они похожи на глаза, но отличаются по таблице Юникода.","more":"Поэтому нормализация - это обязательный шаг."}]
+  [{"t":"title() и узбекская буква","task":"<pre class=\"code\">print(\"o‘zbekiston respublikasi\".title())</pre>","predict":{"q":"Что выведет?","o":["O‘zbekiston Respublikasi","O‘Zbekiston Respublikasi","O‘zbekiston respublikasi","Ошибка"],"a":1},"result":"<code>O‘Zbekiston Respublikasi</code>","why":"title() делает заглавной букву после каждого «не буквенного» символа. ‘ — не буква, значит z оказывается «началом нового слова».","more":"Решение: для каждого слова <code>w[0].upper() + w[1:].lower()</code> или <code>w.capitalize()</code>."},
+   {"t":"split(\" \") и split()","task":"<pre class=\"code\">s = \"  Andijon   shahri \"\nprint(len(s.split(\" \")), len(s.split()))</pre>","predict":{"q":"Что выведет?","o":["2 2","7 2","6 2","4 2"],"a":1},"result":"<code>7 2</code>","why":"split(\" \") режет по каждому пробелу: <code>['', '', 'Andijon', '', '', 'shahri', '']</code> — 7 штук. split() игнорирует крайние и идущие подряд пробелы.","more":"Для подсчёта слов почти всегда нужен split() без аргументов."},
+   {"t":"Строка неизменяема","task":"<pre class=\"code\">s = \"salom\"\ns[0] = \"S\"\nprint(s)</pre>","predict":{"q":"Что произойдёт?","o":["Salom","salom","TypeError","S"],"a":2},"result":"<b>TypeError</b>: 'str' object does not support item assignment","why":"Символ в строке нельзя заменить на месте.","more":"<code>s = \"S\" + s[1:]</code> — создание новой строки."},
+   {"t":"Обратная строка","task":"<pre class=\"code\">print(\"g‘oz\"[::-1])</pre>","predict":{"q":"Что выведет?","o":["zo‘g","zog‘","g‘oz","z‘og"],"a":0},"result":"<code>zo‘g</code> — символы: z, o, ‘, g","why":"Символы в обратном порядке: z, o, ‘, g. На экране «zo‘g», но теперь ‘ «прилип» к o, а не к g — лингвистически слово испорчено.","more":"Чтобы перевернуть узбекское слово по буквам, сначала разбейте его <b>на буквы</b> (g‘, o, z) — пригодится в 21-й лабораторной."},
+   {"t":"Код символа","task":"<pre class=\"code\">print(ord(\"'\") == ord(\"‘\"))</pre>","predict":{"q":"Что выведет?","o":["True","False","Ошибка","39"],"a":1},"result":"<code>False</code> (39 ≠ 8216)","why":"Для глаза похожие, но в таблице Unicode это разные символы.","more":"Поэтому нормализация — обязательный шаг."}]
   </script></div>
 </section>
 
@@ -905,7 +905,7 @@ print(normallash(matn))
     var JOIN="'`‘’ʻʼ-", QISQ=['prof.','dots.','akad.','mas.'];
     var mode='soz', s=[], i=0, buf='', toks=[], owner=[], bosh=0, timer=null, done=false;
     function an(c){ return c!==undefined && /[\p{L}\p{N}]/u.test(c); }
-    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='Нажмите Шаг . Режим: '+(mode==='soz'?'so‘zlar':'gaplar')+'.'; }
+    function reset(){ stop(); s=Array.from(inp.value); i=0; buf=''; toks=[]; owner=s.map(function(){return -1;}); bosh=0; done=false; draw(); log.textContent='Нажмите «Шаг». Режим: '+(mode==='soz'?'слова':'gaplar')+'.'; }
     function esc(c){ return c==='<'?'&lt;':c==='&'?'&amp;':c; }
     function draw(){
       var h='';
@@ -913,30 +913,30 @@ print(normallash(matn))
       tape.innerHTML=h;
       out.innerHTML=toks.map(function(t,k){ return '<span class="a18-chip" style="background:'+COL[k%COL.length]+'">'+t.replace(/</g,'&lt;')+'</span>'; }).join('');
       bufEl.textContent='"'+buf+'"';
-      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'SO‘Z ICHIDA':'TASHQARIDA'):(inW?'GAP ICHIDA':'GAP KUTILMOQDA');
+      var inW=buf.length>0; lamp.className='a18-lamp '+(inW?'in':'out'); lamp.textContent=mode==='soz'?(inW?'ВНУТРИ СЛОВА':'TASHQARIDA'):(inW?'ВНУТРИ ПРЕДЛОЖЕНИЯ':'GAP KUTILMOQDA');
       cnt.textContent=(mode==='soz'?'tokenlar: ':'gaplar: ')+toks.length;
     }
     function flushWord(){ if(buf){ toks.push(buf); for(var k=i-buf.length;k<i;k++) owner[k]=toks.length-1; buf=''; } }
     function stepSoz(){
-      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'Завершенный текст → в буфере'+had+'» token bo‘ldi. ':'Matn tugadi. ')+'Jami '+toks.length+' ta token. 🏆'; return; }
+      if(i>=s.length){ var had=buf; flushWord(); done=true; log.textContent=(had?'Текст закончился → содержимое буфера «'+had+'» стало токеном. ':'Текст закончился. ')+'Jami '+toks.length+' ток. 🏆'; return; }
       var c=s[i], ok=an(c) || (JOIN.indexOf(c)>=0 && an(s[i-1]) && an(s[i+1]));
-      if(ok){ buf+=c; log.textContent='«'+c+'» — so‘z belgisi'+(JOIN.indexOf(c)>=0?' (ikki tomonida harf/raqam bor, shuning uchun so‘z ichida qoladi)':'')+' → buferga qo‘shildi.'; i++; }
-      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'» — ajratgich. '+(had?'Bufer «'+had+'» → yangi token!':'Буфер пустой ничего не делается.'); i++; }
+      if(ok){ buf+=c; log.textContent='«'+c+'» — символ слова'+(JOIN.indexOf(c)>=0?' (с обеих сторон буква/цифра, поэтому остаётся внутри слова)':'')+' → добавлен в буфер.'; i++; }
+      else { var had=buf; flushWord(); owner[i]=-2; log.textContent='«'+(c===' '?'пробел':c)+'» — разделитель. '+(had?'Буфер «'+had+'» → новый токен!':'Буфер пуст — ничего не делается.'); i++; }
     }
     function stepGap(){
       var n=s.length;
-      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Matn tugadi. '+(q?'Qoldiq «'+q+'также сохранено в виде предложения. ':'')+'Jami '+toks.length+' ta gap. 🏆'; return; }
+      if(i>=n){ var q=s.slice(bosh).join('').trim(); if(q){ toks.push(q); for(var k=bosh;k<n;k++) owner[k]=toks.length-1; } buf=''; done=true; log.textContent='Текст закончился. '+(q?'Qoldiq «'+q+'» тоже сохранено как предложение. ':'')+'Jami '+toks.length+' предл. 🏆'; return; }
       var c=s[i];
-      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'bo‘sh joy':c)+'и так далее.'; return; }
+      if('.!?'.indexOf(c)<0){ buf=s.slice(bosh,i+1).join('').trim(); i++; log.textContent='«'+(c===' '?'пробел':c)+'» — предложение продолжается.'; return; }
       var j=i; while(j+1<n && '.!?'.indexOf(s[j+1])>=0) j++;
       var gap=s.slice(bosh,j+1).join(''), sozlar=gap.trim().split(/\s+/), oxirgi=sozlar[sozlar.length-1].toLowerCase();
       var keyingi=s.slice(j+1).join(''), kl=keyingi.replace(/^\s+/,'');
       var sabab='', tugadi=false;
-      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'сокращение, речь не закончена.';
-      else if(kl==='') { tugadi=true; sabab='В конце текста окончание предложения.'; }
-      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'без пробелов ('+s[j+1]+'- это дробь или сокращение, и не все.';
-      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='пробел + большая буква'+kl[0]+'Начинается новое предложение!'; }
-      else sabab='Следующее слово с маленькой буквой не заканчивает предложение.';
+      if(QISQ.indexOf(oxirgi)>=0) sabab='«'+oxirgi+'» — сокращение, предложение не закончено.';
+      else if(kl==='') { tugadi=true; sabab='конец текста — предложение закончено.'; }
+      else if(s[j+1]!==' ') sabab='«'+s.slice(i,j+1).join('')+'» — после него нет пробела («'+s[j+1]+'») — это десятичная дробь или сокращение, предложение не закончено.';
+      else if(kl[0]===kl[0].toUpperCase() && kl[0]!==kl[0].toLowerCase()) { tugadi=true; sabab='пробел + заглавная буква «'+kl[0]+'» — начинается новое предложение!'; }
+      else sabab='следующее слово с маленькой буквы — предложение не закончено.';
       if(tugadi){ toks.push(gap.trim()); for(var k=bosh;k<=j;k++) owner[k]=toks.length-1; bosh=j+1; buf=''; }
       else buf=gap.trim();
       log.textContent='«'+s.slice(i,j+1).join('')+'» topildi → '+sabab; i=j+1;
@@ -944,7 +944,7 @@ print(normallash(matn))
     function step(){ if(done) return; if(mode==='soz') stepSoz(); else stepGap(); draw(); if(done) stop(); }
     function stop(){ if(timer){ clearInterval(timer); timer=null; } w.querySelector('.a18-auto').textContent='⏩ Avto'; }
     w.querySelector('.a18-step').addEventListener('click',function(){ stop(); step(); });
-    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Pauza'; timer=setInterval(step, mode==='soz'?170:120); });
+    w.querySelector('.a18-auto').addEventListener('click',function(){ if(timer){ stop(); return; } if(done) reset(); this.textContent='⏸ Пауза'; timer=setInterval(step, mode==='soz'?170:120); });
     w.querySelector('.a18-rst').addEventListener('click',reset);
     w.querySelectorAll('.a18-mode').forEach(function(b){ b.addEventListener('click',function(){ w.querySelectorAll('.a18-mode').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); mode=b.dataset.m; reset(); }); });
     inp.addEventListener('input',reset); reset();
@@ -1323,11 +1323,11 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"<code>\"  a  b \".split()</code> natijasi qaysi?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"Argumentsiz split() bo‘sh joylar guruhini bitta ajratgich deb oladi va chetdagilarni tashlab yuboradi."},
-   {"q":"Что нужно сделать в токенайзере с состоянием после окончания цикла?","o":["Добавить оставшееся в буфере слово к токенам","Tokenlarni saralash","Печать буфера","Hech narsa"],"a":0,"e":"Если текст заканчивается буквой, то последнее слово остается без разделителя и хранится только после цикла."},
-   {"q":"Nima uchun «3.5 kg» dagi nuqta gap chegarasi emas?","o":["За точкой следует число, а не пробел","Точка , следующая за цифрой","Слишком короткое предложение","Python автоматически распознает десятичные числа"],"a":0,"e":"Правило границы предложения: знак + пробел + большая буква (или конец текста)."},
-   {"q":"Как слова \"смысл\" и \"смысл\" рассчитываются в частотном словарном запасе (без нормализации)?","o":["Два разных слова","Bitta so‘z","Xato chiqadi","Hisobga olinmaydi"],"a":0,"e":"' (U+0027) и ʼ (U+2019) - разные символы, а значит и строки тоже."},
-   {"q":"Какова временная сложность состоятельного токенизатора, если длина текста n?","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"Har bir belgi bir marta ko‘riladi va O(1) amal bajariladi (buferga qo‘shish ham amortizatsiyalangan O(1) deb olinadi)."}]
+  [{"q":"Каков результат <code>\"  a  b \".split()</code>?","o":["<code>['a', 'b']</code>","<code>['', 'a', '', 'b', '']</code>","<code>['a', '', 'b']</code>","<code>['  a  b ']</code>"],"a":0,"e":"split() без аргументов считает группу пробелов одним разделителем и отбрасывает крайние."},
+   {"q":"Что обязательно сделать после цикла в токенизаторе с состоянием?","o":["Добавить оставшееся в буфере слово в токены","Сортировка токенов","Вывести буфер","Ничего"],"a":0,"e":"Если текст кончается буквой, последнее слово остаётся без разделителя и сохраняется только после цикла."},
+   {"q":"Почему точка в «3.5 kg» — не граница предложения?","o":["После точки идёт не пробел, а цифра","Точка стоит после цифры","Предложение слишком короткое","Python сам распознаёт десятичные числа"],"a":0,"e":"Правило границы предложения: знак + пробел + заглавная (или конец текста)."},
+   {"q":"Как считаются «ma'no» и «ma’no» в частотном словаре (без нормализации)?","o":["Как два разных слова","Как одно слово","Возникнет ошибка","Не учитывается"],"a":0,"e":"' (U+0027) и ’ (U+2019) — разные символы, значит строки разные. Поэтому нормализация — первый шаг."},
+   {"q":"Какова временная сложность токенизатора с состоянием при длине текста n?","o":["O(n)","O(n²)","O(log n)","O(1)"],"a":0,"e":"Каждый символ просматривается раз с операцией O(1) (добавление в буфер тоже считается амортизированно O(1))."}]
   </script></div>
 </section>
 
@@ -1350,18 +1350,18 @@ print(f"Eng ko‘p: {eng} ({sanoq[eng]})")
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Алгоритмы автоматического разбиения текста на предложения и слова»</b> (6 часов). Напишите программу нормализации + токенизации + разбиения на предложения для типа текста из вашего варианта. Проверьте её не менее чем на 3 настоящих текстах (с источниками), занесите результаты в таблицу и проанализируйте, где алгоритм ошибся.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Пост новостного канала Telegram: выделите эмодзи, хэштег (#Andijon) и ссылки в качестве отдельных типов токенов.",
-   "Gazeta maqolasi: qisqartmalar ro‘yxatini (prof., dots., t.f.n., va b.) kengaytiring va gaplarni to‘g‘ri ajrating.",
-   "SMS xabarlar: raqamlar (summa, sana, vaqt) bitta token bo‘lib qolsin — «12.05.2025», «14:30», «15 000».",
-   "Художественный текст (хикья): прямая речь Давай, сказал он.",
-   "She’r: misralar (qatorlar) va bandlarni ajrating; har bir misradagi so‘zlar va bo‘g‘inlar (unlilar soni) ni sanang.",
-   "Rasmiy hujjat (buyruq): «1.», «2.1.» kabi band raqamlari gap chegarasi emasligini hisobga oling.",
-   "Сравните узбекский текст в кириллице с токенизатором, использующим буквы Ў, К, Ғ, Х и его латинским вариантом.",
-   "Ilmiy maqola annotatsiyasi: formulalar (x=3.5), foizlar (12%) va iqtiboslar [1,2] ni alohida token qiling.",
-   "Internet sharhlari (Uzum, Telegram izohlari): apostrof va harflar turli-tuman yozilgan matnni to‘liq normallang (o'/oʻ/o`, takrorlangan harflar «zooor»).",
-   "Двуязычный текст (узбекский + русско-английская смесь слов): определите написание каждого токена (латинское/кириллическое).",
-   "Текст закона (статьи Конституции): разделить статьи, части и предложения в иерархическом порядке.",
-   "Текст школьного учебника: найдите среднюю длину предложений и самое длинное предложение, чтобы оценить читабельность текста."]
+  ["Пост новостного Telegram-канала: выделите эмодзи, хештеги (#Andijon) и ссылки в отдельные типы токенов.",
+   "Газетная статья: расширьте список сокращений (prof., dots., t.f.n., va b.) и правильно разделите предложения.",
+   "SMS-сообщения: числа (сумма, дата, время) должны оставаться одним токеном — «12.05.2025», «14:30», «15 000».",
+   "Художественный текст (рассказ): разработайте правило деления прямой речи — «Keling, — dedi u.» — на предложения.",
+   "Стихотворение: разделите строки и строфы; посчитайте слова и слоги (число гласных) в каждой строке.",
+   "Официальный документ (приказ): учтите, что номера пунктов вида «1.», «2.1.» не являются границами предложений.",
+   "Узбекский текст на кириллице: напишите токенизатор для букв Ў, Қ, Ғ, Ҳ и сравните с латинским вариантом.",
+   "Аннотация научной статьи: формулы (x=3.5), проценты (12%) и ссылки [1,2] сделайте отдельными токенами.",
+   "Отзывы в интернете (комментарии Uzum, Telegram): полностью нормализуйте текст с разными апострофами и буквами (o'/oʻ/o`, повторы «zooor»).",
+   "Двуязычный текст (узбекский вперемешку с русскими/английскими словами): определите алфавит каждого токена (латиница/кириллица).",
+   "Текст закона (статьи Конституции): разделите статьи, части и предложения иерархически.",
+   "Текст школьного учебника: найдите среднюю длину предложения и самое длинное, оцените сложность чтения."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1593,7 +1593,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1704,7 +1704,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

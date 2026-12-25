@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Line (string, string)","d":"Belgilar ketma-ketligi: <code>\"kitob\"</code>. Python’da so‘z ham, gap ham, butun matn ham — satr."},
-   {"t":"Indeks","d":"Belgining satrdagi tartib raqami, 0 dan boshlanadi: <code>\"kitob\"[0]</code> → <code>k</code>, <code>[-1]</code> → oxirgi belgi."},
-   {"t":"Kesim (slice)","d":"Satrning bir qismi: <code>s[1:4]</code> — 1-dan 3-gacha belgilar, <code>s[::-1]</code> — teskari satr."},
-   {"t":"split()","d":"Satrni bo‘sh joylar bo‘yicha so‘zlar ro‘yxatiga ajratadi: <code>\"men sen\".split()</code> → <code>['men', 'sen']</code>."},
-   {"t":"join()","d":"Ro‘yxatdagi so‘zlarni bitta satrga ulaydi: <code>\" \".join(['men', 'sen'])</code> → <code>\"men sen\"</code>."},
-   {"t":"Tokenizatsiya","d":"The first step in any linguistic program is to decompose text into units (tokens: words, numbers, symbols)."},
-   {"t":"Palindrom","d":"Both sides read the same word: deer, bowl, bread, catch."},
-   {"t":"Test (sinov)","d":"The pair of input and expected result. A program is considered valid if it passes all the tests (at least for these cases)."}
+   {"t":"String (str)","d":"A sequence of characters: <code>\"kitob\"</code>. In Python a word, a sentence and a whole text are all strings."},
+   {"t":"Index","d":"The position number of a character in a string, starting from 0: <code>\"kitob\"[0]</code> → <code>k</code>, <code>[-1]</code> → the last character."},
+   {"t":"Kesim (slice)","d":"A part of a string: <code>s[1:4]</code> — characters from 1 to 3, <code>s[::-1]</code> — the reversed string."},
+   {"t":"split()","d":"Splits a string by whitespace into a list of words: <code>\"men sen\".split()</code> → <code>['men', 'sen']</code>."},
+   {"t":"join()","d":"Joins the words of a list into one string: <code>\" \".join(['men', 'sen'])</code> → <code>\"men sen\"</code>."},
+   {"t":"Tokenizatsiya","d":"Splitting text into units (tokens: word, number, symbol) — the first step of any linguistic program."},
+   {"t":"Palindrom","d":"A word that reads the same from both ends: kiyik, qozoq, non, tut."},
+   {"t":"Test","d":"A pair of input and expected output. If a program passes all tests, it is considered correct (at least for those cases)."}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">The trap of Uzbek writing</span><p><code>o‘</code> and <code>g‘</code> are two characters (letter + ‘). So <code>len("o‘qiyman")</code> = 8, <code>"o‘zbek"[::-1]</code> = <code>"kebz‘o"</code> (the mark moved to the wrong side!), <code>"o‘zbek".title()</code> = <code>"O‘Zbek"</code>. You will run into this in today’s tasks.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>\"salom\"[1]</code> natijasi <code>s</code>.","a":false,"e":"The index starts at 0: [0] s,[1] a."},
-   {"s":"<code>\"a  b\".split()</code> natijasi <code>['a', 'b']</code> — ortiqcha bo‘shliq hisobga olinmaydi.","a":true,"e":"Argumentsiz split() istalgan miqdordagi bo‘sh joyni bitta ajratuvchi deb oladi."},
-   {"s":"<code>len(\"g‘oz\")</code> = 3.","a":false,"e":"g, ‘, o, z — 4 belgi."},
-   {"s":"<code>\"Non\".lower() == \"non\"[::-1]</code> rost.","a":true,"e":"And the opposite of bread is also bread."}]
+  [{"s":"<code>\"salom\"[1]</code> gives <code>s</code>.","a":false,"e":"Indexing starts from 0: [0] is s, [1] is a."},
+   {"s":"The result of <code>\"a  b\".split()</code> is <code>['a', 'b']</code> — extra spaces are ignored.","a":true,"e":"split() without arguments treats any amount of whitespace as one separator."},
+   {"s":"<code>len(\"g‘oz\")</code> = 3.","a":false,"e":"g, ‘, o, z — 4 characters."},
+   {"s":"<code>\"Non\".lower() == \"non\"[::-1]</code> rost.","a":true,"e":"“non” reversed is also “non”."}]
   </script></div>
 </section>
 
@@ -751,7 +751,7 @@ print("Unlilar:", k)
   <h3>Sample task 2. A login generation algorithm</h3>
   <p><b>Task:</b> the university system creates a login from a student’s first and last name: the last name in lowercase + a dot + the first letter of the first name (lowercase). «Aziz Karimov» → <code>karimov.a</code>. First put the steps of the algorithm in the correct order, then test the code.</p>
   <div class="w-order" data-title="Steps of the login algorithm"><script type="application/json">
-  ["Enter name and surname","Translate the surname into lowercase","Take the first letter of your name and make it a lowercase","Connecting a Phrase, Point and Letter","Loginni chiqarish"]
+  ["Entering the first name and surname","Converting the surname to lowercase","Taking the first letter of the name and making it lowercase","Joining the surname, a dot and the letter","Printing the login"]
   </script></div>
   <div class="w-py" id="py-2" data-title="Sample 2: login" data-stdin="Aziz\nKarimov">
   <script type="text/plain" class="kod">
@@ -763,10 +763,10 @@ print(login)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Manfiy indeks","task":"<pre class=\"code\">soz = \"lingvistika\"\nprint(soz[-3])</pre>","predict":{"q":"Nima chiqadi?","o":["i","k","t","a"],"a":0},"result":"<code>i</code>","why":"The negative index counts from the end: [-1] a, [-2] k, [-3] i (l-i-n-g-v-i-s-t-<b>and</b>-k to a).","more":"Negative indices are very misleading If in doubt, check with ."},
-   {"t":"Kesim","task":"<pre class=\"code\">soz = \"kompyuter\"\nprint(soz[3:6])</pre>","predict":{"q":"Natija?","o":["pyu","mpy","pyut","yut"],"a":0},"result":"<code>pyu</code>","why":"Kesim [3:6] — 3, 4, 5-indeksli belgilar: p, y, u. Oxirgi indeks (6) kirmaydi."},
-   {"t":"Letter O and reverse row","task":"<pre class=\"code\">print(\"o‘t\"[::-1])</pre>","predict":{"q":"Natija?","o":["to‘","t‘o","o‘t","Error"],"a":1},"result":"<code>t‘o</code>","why":"Line 3 has the character: o, ʻ, t. Reverse: t, ʻ, o. The dot is now stuck to t.","more":"To translate a word correctly, you first need to break it down into letters (o being one letter)."},
-   {"t":"count()","task":"<pre class=\"code\">print(\"Andijon\".count(\"a\"))</pre>","predict":{"q":"Natija?","o":["2","1","0","Error"],"a":2},"result":"<code>0</code>","why":"count() katta-kichik harfni farqlaydi: «Andijon» so‘zida faqat katta «A» bor, kichik «a» esa yo‘q.","more":"To‘g‘risi: <code>\"Andijon\".lower().count(\"a\")</code> → 1."}]
+  [{"t":"Manfiy indeks","task":"<pre class=\"code\">soz = \"lingvistika\"\nprint(soz[-3])</pre>","predict":{"q":"What will be output?","o":["i","k","t","a"],"a":0},"result":"<code>i</code>","why":"A negative index counts from the end: [-1] is a, [-2] is k, [-3] is i (l-i-n-g-v-i-s-t-<b>i</b>-k-a).","more":"Negative indexes often confuse people — if in doubt, check with 👣."},
+   {"t":"Kesim","task":"<pre class=\"code\">soz = \"kompyuter\"\nprint(soz[3:6])</pre>","predict":{"q":"Natija?","o":["pyu","mpy","pyut","yut"],"a":0},"result":"<code>pyu</code>","why":"The slice [3:6] takes the characters at indexes 3, 4, 5: p, y, u. The last index (6) is not included."},
+   {"t":"The letter O‘ and a reversed string","task":"<pre class=\"code\">print(\"o‘t\"[::-1])</pre>","predict":{"q":"Natija?","o":["to‘","t‘o","o‘t","Error"],"a":1},"result":"<code>t‘o</code>","why":"The string consists of 3 characters: o, ‘, t. Reversed: t, ‘, o. The apostrophe mark has now stuck to “t”.","more":"To reverse a word correctly, you first have to split it into letters (treating o‘ and g‘ as single letters)."},
+   {"t":"count()","task":"<pre class=\"code\">print(\"Andijon\".count(\"a\"))</pre>","predict":{"q":"Natija?","o":["2","1","0","Error"],"a":2},"result":"<code>0</code>","why":"count() is case-sensitive: the word “Andijon” has only a capital “A” and no lowercase “a”.","more":"The correct way: <code>\"Andijon\".lower().count(\"a\")</code> → 1."}]
   </script></div>
   <div class="callout note"><span class="ct">Attention</span><p>The purpose of the trial runs is to form the habit of <b>checking</b> rather than guessing: if in doubt, run the code.</p></div>
   <div class="w-py" id="py-3" data-title="Lab: check your trials here" data-rows="6">
@@ -860,22 +860,22 @@ else:
     function words(){ return inp.value.split(/\s+/).filter(Boolean).map(function(s){ return s.replace(/^[.,!?;:«»"()]+|[.,!?;:«»"()]+$/g,''); }).filter(Boolean); }
     function letters(s){ var r=[], i=0, L=s.toLowerCase(); while(i<s.length){ var d=L.substr(i,2); if(['o‘','g‘','sh','ch'].indexOf(d)>=0){ r.push(s.substr(i,2)); i+=2; } else { r.push(s[i]); i++; } } return r; }
     var OPS={
-      split:{c:'sozlar = gap.split()',e:'The sentence is divided into words by spaces (with the punctuation removed).',f:function(W){ return W.map(function(s){return {t:s};}); }},
-      len:{c:'[len(s) for s in sozlar]',e:'Under each word: the number of characters (len) / the number of Uzbek letters. o, g\', sh, ch in words they differ!',f:function(W){ return W.map(function(s){return {t:s,s:len(s)+' / '+letters(s).length};}); }},
-      rev:{c:'sozlar[::-1]',e:'The words are in reverse order. The individual words themselves have not changed only the list order.',f:function(W){ return W.slice().reverse().map(function(s){return {t:s};}); }},
-      cap:{c:'[s[0].upper() + s[1:] for s in sozlar]',e:'Har bir so‘zning birinchi belgisi katta qilindi. .title() ishlatilsa, «o‘qidi» → «O‘Qidi» bo‘lib qolardi.',f:function(W){ return W.map(function(s){return {t:s.charAt(0).toUpperCase()+s.slice(1)};}); }},
-      hide:{c:'"".join("*" if h in "aeiou" else h for h in s)',e:'Unlilar * replaced Dor\'s game template for (hangman).',f:function(W){ return W.map(function(s){return {t:s.replace(/[aeiouAEIOU]/g,'*')};}); }},
-      long:{c:'max(sozlar, key=len)',e:'Eng uzun so‘z (birinchi uchragani) oltin rangda. Algoritm: eng_uzun ← birinchi so‘z; qolganlarini birma-bir solishtir.',f:function(W){ var m=0; W.forEach(function(s,i){ if(s.length>W[m].length) m=i; }); return W.map(function(s,i){return {t:s,g:i===m,d:i!==m};}); }},
-      pal:{c:'[s for s in sozlar if s.lower() == s.lower()[::-1]]',e:'The palindromes are in gold (without capitalization).',f:function(W){ return W.map(function(s){ var l=s.toLowerCase(); var p=l===l.split('').reverse().join(''); return {t:s,g:p,d:!p};}); }}
+      split:{c:'sozlar = gap.split()',e:'The sentence was split into words at spaces (punctuation removed). Each tile is one token.',f:function(W){ return W.map(function(s){return {t:s};}); }},
+      len:{c:'[len(s) for s in sozlar]',e:'Under each word: number of characters (len) / number of Uzbek letters. In words with o‘, g‘, sh, ch they differ!',f:function(W){ return W.map(function(s){return {t:s,s:len(s)+' / '+letters(s).length};}); }},
+      rev:{c:'sozlar[::-1]',e:'The words are in reverse order. Each word itself is unchanged — only the list order.',f:function(W){ return W.slice().reverse().map(function(s){return {t:s};}); }},
+      cap:{c:'[s[0].upper() + s[1:] for s in sozlar]',e:'The first character of each word was capitalised. With .title(), “o‘qidi” would become “O‘Qidi”.',f:function(W){ return W.map(function(s){return {t:s.charAt(0).toUpperCase()+s.slice(1)};}); }},
+      hide:{c:'"".join("*" if h in "aeiou" else h for h in s)',e:'Vowels were replaced with * — a template for hangman (“Dor o‘yini”). Can you recognise a word from its consonants alone?',f:function(W){ return W.map(function(s){return {t:s.replace(/[aeiouAEIOU]/g,'*')};}); }},
+      long:{c:'max(sozlar, key=len)',e:'The longest word (the first one found) is in gold. Algorithm: eng_uzun ← first word; compare the rest one by one.',f:function(W){ var m=0; W.forEach(function(s,i){ if(s.length>W[m].length) m=i; }); return W.map(function(s,i){return {t:s,g:i===m,d:i!==m};}); }},
+      pal:{c:'[s for s in sozlar if s.lower() == s.lower()[::-1]]',e:'Palindromes are in gold (letter case was ignored).',f:function(W){ return W.map(function(s){ var l=s.toLowerCase(); var p=l===l.split('').reverse().join(''); return {t:s,g:p,d:!p};}); }}
     };
     function len(s){ return s.length; }
     function run(){
       var W=words(), R=OPS[op].f(W); box.innerHTML='';
-      if(!W.length){ box.innerHTML='<span class="px" style="color:#5F574F">gap bo‘sh…</span>'; }
+      if(!W.length){ box.innerHTML='<span class="px" style="color:#5F574F">the sentence is empty…</span>'; }
       R.forEach(function(r,i){ var d=document.createElement('div'); d.className='t'+(r.g?' gold':'')+(r.d?' dim':''); d.textContent=r.t;
         if(r.s){ var sm=document.createElement('small'); sm.textContent=r.s; d.appendChild(sm); }
         box.appendChild(d); setTimeout(function(){ d.classList.add('in'); },60*i+20); });
-      code.textContent='>>> '+OPS[op].c; ex.textContent=OPS[op].e+' So‘zlar soni: '+W.length+'.';
+      code.textContent='>>> '+OPS[op].c; ex.textContent=OPS[op].e+' Number of words: '+W.length+'.';
       w.querySelectorAll('[data-op]').forEach(function(b){ b.classList.toggle('on',b.dataset.op===op); });
     }
     w.querySelectorAll('[data-op]').forEach(function(b){ b.addEventListener('click',function(){ op=b.dataset.op; run(); }); });
@@ -904,9 +904,9 @@ print("Eng uzun so‘z:", eng)
   </script></div>
 
   <div class="w-trials" data-title="Trial: operations on a sentence"><script type="application/json">
-  [{"t":"split() va tinish belgilari","task":"<pre class=\"code\">print(\"Salom, dunyo!\".split())</pre>","predict":{"q":"Natija?","o":["['Salom', 'dunyo']","['Salom,', 'dunyo!']","['Salom', ',', 'dunyo', '!']","Error"],"a":1},"result":"<code>['Salom,', 'dunyo!']</code>","why":"split() faqat bo‘sh joy bo‘yicha ajratadi; vergul va undov so‘zga yopishib qoladi.","more":"Tozalash uchun: <code>s.strip(\".,!?\")</code> — so‘z boshi va oxiridagi belgilarni olib tashlaydi."},
-   {"t":">= va >","task":"<pre class=\"code\">eng = \"\"\nfor s in [\"ona\", \"ota\", \"uka\"]:\n    if len(s) &gt;= len(eng):\n        eng = s\nprint(eng)</pre>","predict":{"q":"Natija?","o":["ona","uka","ota",""],"a":1},"result":"<code>uka</code>","why":"<code>&gt;=</code> da teng uzunlikdagi har bir keyingi so‘z «chempion»ni almashtiradi — oxirgisi qoladi."},
-   {"t":"join","task":"<pre class=\"code\">print(\"-\".join(\"men sen u\".split()))</pre>","predict":{"q":"Natija?","o":["men-sen-u","m-e-n- -s-e-n","men sen u","-men-sen-u-"],"a":0},"result":"<code>men-sen-u</code>","why":"split() ro‘yxat beradi, join() so‘zlar orasiga «-» qo‘yib ulaydi."}]
+  [{"t":"split() and punctuation","task":"<pre class=\"code\">print(\"Salom, dunyo!\".split())</pre>","predict":{"q":"Natija?","o":["['Salom', 'dunyo']","['Salom,', 'dunyo!']","['Salom', ',', 'dunyo', '!']","Error"],"a":1},"result":"<code>['Salom,', 'dunyo!']</code>","why":"split() splits only at spaces; a comma or exclamation mark stays attached to the word.","more":"To clean it up: <code>s.strip(\".,!?\")</code> removes these characters from the start and end of a word."},
+   {"t":">= and >","task":"<pre class=\"code\">eng = \"\"\nfor s in [\"ona\", \"ota\", \"uka\"]:\n    if len(s) &gt;= len(eng):\n        eng = s\nprint(eng)</pre>","predict":{"q":"Natija?","o":["ona","uka","ota",""],"a":1},"result":"<code>uka</code>","why":"With <code>&gt;=</code>, every later word of equal length replaces the “champion” — the last one remains."},
+   {"t":"join","task":"<pre class=\"code\">print(\"-\".join(\"men sen u\".split()))</pre>","predict":{"q":"Natija?","o":["men-sen-u","m-e-n- -s-e-n","men sen u","-men-sen-u-"],"a":0},"result":"<code>men-sen-u</code>","why":"split() gives a list, and join() connects the words with “-” between them."}]
   </script></div>
 
   <h3>Independent tasks (4–7)</h3>
@@ -1042,11 +1042,11 @@ print(f"O‘rtacha uzunlik: {jami / len(sozlar):.1f}")
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the correct expression for the number of words in a sentence?","o":["<code>len(gap.split())</code>","<code>len(gap)</code>","<code>gap.count(\" \")</code>","<code>len(gap.split(\" \"))</code>"],"a":0,"e":"split() so‘zlar ro‘yxatini beradi; ortiqcha bo‘sh joylar ham to‘g‘ri hisoblanadi."},
-   {"q":"<code>\"algoritm\"[2:5]</code> natijasi?","o":["gor","lgo","gori","ori"],"a":0,"e":"2, 3, 4-indekslar: g, o, r."},
-   {"q":"Is there an expression that correctly enlarges the first letter of the word zbek?","o":["<code>s[0].upper() + s[1:]</code>","<code>s.title()</code>","<code>s.upper()</code>","<code>s[0].upper()</code>"],"a":0,"e":"title() tutuqdan keyingi harfni ham katta qiladi: «O‘Zbek»."},
-   {"q":"What is the condition for keeping the first one in a tie when finding the longest word in the Champion method?","o":["<code>len(s) &gt; len(eng)</code>","<code>len(s) &gt;= len(eng)</code>","<code>len(s) == len(eng)</code>","<code>len(s) &lt; len(eng)</code>"],"a":0,"e":"Only the longer replaces champion."},
-   {"q":"What's the first thing that we discover when building an algorithm?","o":["Login and exit data","O‘zgaruvchilar nomi","Programming language version","Testlar soni"],"a":0,"e":"An example is what's given and what should be found."}]
+  [{"q":"Which expression correctly finds the number of words in a sentence?","o":["<code>len(gap.split())</code>","<code>len(gap)</code>","<code>gap.count(\" \")</code>","<code>len(gap.split(\" \"))</code>"],"a":0,"e":"split() returns a list of words; extra spaces are also handled correctly."},
+   {"q":"Result of <code>\"algoritm\"[2:5]</code>?","o":["gor","lgo","gori","ori"],"a":0,"e":"Indexes 2, 3, 4: g, o, r."},
+   {"q":"Which expression correctly capitalises the first letter of the word “o‘zbek”?","o":["<code>s[0].upper() + s[1:]</code>","<code>s.title()</code>","<code>s.upper()</code>","<code>s[0].upper()</code>"],"a":0,"e":"title() also capitalises the letter after the apostrophe: “O‘Zbek”."},
+   {"q":"In the “champion” method, which condition keeps the first of equally long words when finding the longest one?","o":["<code>len(s) &gt; len(eng)</code>","<code>len(s) &gt;= len(eng)</code>","<code>len(s) == len(eng)</code>","<code>len(s) &lt; len(eng)</code>"],"a":0,"e":"Strictly greater — only a longer word replaces the champion."},
+   {"q":"What is determined first when designing an algorithm?","o":["The input and output data","The names of variables","The programming language version","The number of tests"],"a":0,"e":"The problem statement — what is given and what must be found."}]
   </script></div>
 </section>
 
@@ -1068,7 +1068,7 @@ print(f"O‘rtacha uzunlik: {jami / len(sozlar):.1f}")
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Algorithmic thinking and the algorithmic representation of a problem”</b> (6 hours). For the problem in your variant: 1) write the problem statement; 2) express the algorithm as numbered steps; 3) write a Python program; 4) create at least 4 tests (including words with o‘/g‘ and an edge case).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Reverse the order of words in your speech.","Select words that begin with the letter un in a sentence.","Find the number of occurrences for each letter in a word (e.g., book: k-1, i-1, t-1, o-1, b-1).","Gapdagi so‘zlarni uzunligi bilan birga chiqaring: «men(3) kitob(5)».","Make an entry in the form Family I.O. from first name, last name and surname.","Find the word with the most letters in a sentence.","Take out the middle letter (or two letters) of a word.","Put all the words in a sentence into lower case and sort them out alphabetically.","Find out how many words in a sentence start with an uppercase letter.","Write the vowels in a word with capital letters, and the uncials with lower case letters.","Hide words longer than 5 letters in a sentence with ***** (censorship).","Two words are inserted: do they start with the same letter and end with the same letter?"]
+  ["Print each word of the sentence reversed, keeping the word order.","Print the words of the sentence that start with a vowel.","Print how many times each letter occurs in a word (e.g. “kitob”: k-1, i-1, t-1, o-1, b-1).","Print the words of the sentence together with their lengths: “men(3) kitob(5)”.","From the first name, patronymic and surname, build an entry of the form “Surname I. O.”.","Find the word with the most vowels in the sentence.","Print the middle letter (or two letters) of a word.","Convert all words of the sentence to lowercase and print them in alphabetical order.","Find how many words in the sentence start with a capital letter.","Write the consonants of a word in uppercase and the vowels in lowercase.","Hide the words longer than 5 letters in a sentence with “*****” (censorship).","Two words are entered: do they start with the same letter and end with the same letter?"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1411,7 +1411,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

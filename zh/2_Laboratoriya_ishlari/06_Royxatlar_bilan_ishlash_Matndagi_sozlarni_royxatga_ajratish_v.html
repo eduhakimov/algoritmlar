@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/algoritmlar/en/2_Laboratoriya_ishlari/06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/algoritmlar/ru/2_Laboratoriya_ishlari/06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/algoritmlar/zh/2_Laboratoriya_ishlari/06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/algoritmlar/2_Laboratoriya_ishlari/06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html">
 </head>
 <body data-prog="alg">
-<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "alg", "title": "列表操作。将文本中的词语拆分为列表并处理", "lead": "任何文本分析都从一步开始：把文本变成<b>单词列表</b>。但像 «Bugun, o'qituvchi: “Kitob o‘qing!” — dedi.» 这样的真实句子里有逗号、引号、破折号和三种撇号。在今天的实验中，你将巩固列表操作技能，编写自己的<b>分词器</b>，构造二元组，最后编写语言学家的实用工具——<b>语境共现索引（KWIC）</b>程序。", "duration": "2 个学时（80 分钟）", "goals": ["使用列表推导式（list comprehension）、切片、enumerate 和 zip", "构建嵌套列表（文本 → 句子 → 单词）并进行遍历", "对文本进行规范化（小写、撇号、标点符号）并拆分为单词列表", "对单词列表进行筛选、分组、排序和二元组（bigram）切分", "运用简单的形态规则（例如后缀 -lar）处理单词", "编写输出关键词在文本中上下文的语境索引（concordance）程序"], "plan": ["列表操作", "将文本中的单词拆分为列表并处理"], "file": "06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A06", "kind": "laboratoriya", "num": 6, "prog": "alg", "title": "列表操作。将文本中的词语拆分为列表并处理", "lead": "任何文本分析都从一步开始：把文本变成<b>单词列表</b>。但像 «Bugun, o'qituvchi: “Kitob o‘qing!” — dedi.» 这样的真实句子里有逗号、引号、破折号和三种撇号。在今天的实验中，你将巩固列表操作技能，编写自己的<b>分词器</b>，构造二元组，最后编写语言学家的实用工具——<b>语境共现索引（KWIC）</b>程序。", "duration": "2课时（80分钟）", "goals": ["使用列表推导式（list comprehension）、切片、enumerate 和 zip", "构建嵌套列表（文本 → 句子 → 单词）并进行遍历", "对文本进行规范化（小写、撇号、标点符号）并拆分为单词列表", "对单词列表进行筛选、分组、排序和二元组（bigram）切分", "运用简单的形态规则（例如后缀 -lar）处理单词", "编写输出关键词在文本中上下文的语境索引（concordance）程序"], "plan": ["列表操作", "将文本中的单词拆分为列表并处理"], "file": "06_Royxatlar_bilan_ishlash_Matndagi_sozlarni_royxatga_ajratish_v.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo">▲▼</span><span>算法理论</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Tokenizatsiya","d":"文字分为符号，字母和数字."},
-   {"t":"Normallashtirish","d":"让代币看起来相同：小写，统一字母和删除句号."},
-   {"t":"列表表达式 （包括列表）","d":"Yangi ro‘yxatni bir qatorda yasash: <code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>."},
-   {"t":"enumerate()","d":"Ro‘yxat bo‘ylab yurganda indeks va qiymatni birga beradi: <code>for i, s in enumerate(sozlar)</code>."},
-   {"t":"zip()","d":"Bir nechta ro‘yxatni «tishli» qilib juftlaydi: <code>zip(sozlar, sozlar[1:])</code> — qo‘shni so‘zlar."},
-   {"t":"N-gram （二进制，三进制）","d":"在文本中连续使用的n个单词组合. 我在读书字符串： 我是书， 我正在读书."},
-   {"t":"Konkordans (KWIC)","d":"关键字在语境中的表格，显示关键词的文本中所有出现情况，并将其放在左边和右边."},
-   {"t":"标题和附加","d":"«kitoblarimiz» = kitob (o‘zak) + -lar + -imiz. Qo‘shimchani ajratish — eng sodda morfologik tahlil."}
+   {"t":"Tokenizatsiya","d":"将文本分割为词元——单词、数字、标点符号。"},
+   {"t":"Normallashtirish","d":"将词元统一形式：转小写、统一撇号、去除标点。"},
+   {"t":"列表推导式（list comprehension）","d":"一行构造新列表：<code>[s.lower() for s in sozlar if len(s) &gt; 2]</code>。"},
+   {"t":"enumerate()","d":"遍历列表时同时给出索引和值：<code>for i, s in enumerate(sozlar)</code>。"},
+   {"t":"zip()","d":"像“拉链”一样把多个列表配对：<code>zip(sozlar, sozlar[1:])</code>——相邻单词。"},
+   {"t":"N 元组（二元组、三元组）","d":"文本中连续 n 个单词的组合。“men kitob o‘qiyman”的二元组：“men kitob”“kitob o‘qiyman”。"},
+   {"t":"Konkordans (KWIC)","d":"Key Word In Context——展示关键词在文本中每次出现及其左右上下文的表格。"},
+   {"t":"词干与词缀","d":"“kitoblarimiz” = kitob（词干）+ -lar + -imiz。分离词缀是最简单的形态分析。"}
   ]
   </script></div>
 </section>
@@ -711,10 +711,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">乌兹别克语文本中的撇号“动物园”</span><p>同一个字母“o‘”在不同键盘上有不同的输入方式：<code>o'</code>（普通撇号）、<code>o`</code>（反引号）、<code>oʻ</code>（U+02BB，官方字符）、<code>o‘</code>（U+2018）。在计算机看来，它们会构成<b>四种不同的</b>单词：<code>"o'qish" == "o‘qish"</code> → False！因此，归一化的第一步是把撇号统一成一种形式。本教材中“o‘、g‘”使用 ‘（U+2018），声门分隔符（tutuq）使用 ’（U+2019）。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>\"a  b\".split()</code> va <code>\"a  b\".split(\" \")</code> bir xil natija beradi.","a":false,"e":"split() ketma-ket bo‘sh joylarni bitta deb oladi: ['a','b']; split(\" \") esa bo‘sh token qoldiradi: ['a','','b']."},
-   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip 在最短的列表结束之前进行配对."},
-   {"s":"<code>\"o'qish\" == \"o‘qish\"</code> natijasi True.","a":false,"e":"' （U+0027） 和 ʻ （U+2018） 是不同的符号."},
-   {"s":"<code>[x for x in s if x]</code> bo‘sh satrlarni olib tashlaydi.","a":true,"e":"在逻辑上空的行是 False."}]
+  [{"s":"<code>\"a  b\".split()</code> 和 <code>\"a  b\".split(\" \")</code> 的结果相同。","a":false,"e":"split() 把连续空格当作一个：['a','b']；而 split(\" \") 会留下空词元：['a','','b']。"},
+   {"s":"<code>list(zip([1,2,3], [\"a\",\"b\"]))</code> uzunligi 2 ga teng.","a":true,"e":"zip 配对直到最短的列表用完。"},
+   {"s":"<code>\"o'qish\" == \"o‘qish\"</code> 的结果是 True。","a":false,"e":"' (U+0027) 和 ‘ (U+2018) 是不同的字符。"},
+   {"s":"<code>[x for x in s if x]</code> 会去掉空字符串。","a":true,"e":"空字符串在布尔上下文中为 False。"}]
   </script></div>
 </section>
 
@@ -790,10 +790,10 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="列表的陷阱"><script type="application/json">
-  [{"t":"两个名字一个列表","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"Nima chiqadi?","o":["3","2","错误","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> nusxa emas — ikkala nom bitta ro‘yxatga ishora qiladi.","more":"Nusxa: <code>b = a.copy()</code> yoki <code>b = a[:]</code>."},
-   {"t":"[[]] * 3 tuzog‘i","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","错误","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> bitta ichki ro‘yxatga 3 ta havola yasaydi.","more":"To‘g‘risi: <code>[[] for _ in range(3)]</code> — har biri alohida ro‘yxat."},
-   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"Nechta element?","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"每一个空格是分隔符：在两行之间，我们会得到一条空格.","more":"Matn uchun deyarli doim argumentsiz <code>split()</code> kerak."},
-   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"Nima chiqadi?","o":["没有[a'， 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","错误"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() joyida saralaydi va None qaytaradi.","more":""}]
+  [{"t":"两个名字，一个列表","task":"<pre class=\"code\">a = [\"olma\", \"nok\"]\nb = a\nb.append(\"uzum\")\nprint(len(a))</pre>","predict":{"q":"输出什么？","o":["3","2","错误","1"],"a":0},"result":"<code>3</code>","why":"<code>b = a</code> 不是复制——两个名字指向同一个列表。","more":"复制：<code>b = a.copy()</code> 或 <code>b = a[:]</code>。"},
+   {"t":"[[]] * 3 的陷阱","task":"<pre class=\"code\">guruhlar = [[]] * 3\nguruhlar[0].append(\"kitob\")\nprint(guruhlar)</pre>","predict":{"q":"Natija?","o":["[['kitob'], ['kitob'], ['kitob']]","[['kitob'], [], []]","错误","[['kitob']]"],"a":0},"result":"<code>[['kitob'], ['kitob'], ['kitob']]</code>","why":"<code>* 3</code> 会创建指向同一个内层列表的 3 个引用。","more":"正确写法：<code>[[] for _ in range(3)]</code>——每个都是独立列表。"},
+   {"t":"split(\" \")","task":"<pre class=\"code\">print(\" men  sen \".split(\" \"))</pre>","predict":{"q":"有多少个元素？","o":["5","2","3","4"],"a":0},"result":"<code>['', 'men', '', 'sen', '']</code>","why":"每个空格都是分隔符：两个连续空格之间会产生空字符串。","more":"处理文本时几乎总是需要不带参数的 <code>split()</code>。"},
+   {"t":"sort() natijasi","task":"<pre class=\"code\">s = [\"b\", \"a\"]\nt = s.sort()\nprint(t, s)</pre>","predict":{"q":"输出什么？","o":["None ['a', 'b']","['a', 'b'] ['a', 'b']","['a', 'b'] ['b', 'a']","错误"],"a":0},"result":"<code>None ['a', 'b']</code>","why":"sort() 原地排序并返回 None。","more":""}]
   </script></div>
 </section>
 
@@ -819,7 +819,7 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
       #a06-tok pre{margin-top:10px}
     </style>
     <h4 style="margin-top:0">🏭 分词器流水线</h4>
-    <textarea class="a06-in" aria-label="matn">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
+    <textarea class="a06-in" aria-label="文本">Bugun, o'qituvchi: «Kitob o‘qing!» — dedi. Kitob — bilim manbai, kitob va daftar doim yoningizda bo`lsin. Oʻqish — ma'no!</textarea>
     <div class="a06-sw">
       <label class="on"><input type="checkbox" data-k="low" checked>1 转小写</label>
       <label class="on"><input type="checkbox" data-k="apo" checked>2 撇号</label>
@@ -844,11 +844,11 @@ print("Hamma so‘zlar:", [s for gap in tuzilma for s in gap][:6], "…")
       function st(n,arr,prev,cls){ return '<div class="a06-st"><h5>'+n+' → <b>'+arr.length+'</b> TOKEN</h5>'+chips(arr,prev,cls)+'</div>'; }
       var p;
       if(on.low){ p=t; t=t.map(function(x){return x.toLowerCase();}); out+=st('1 · lower()',t,p); code.push('tokenlar = [t.lower() for t in tokenlar]'); }
-      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · apostroflar → ‘ va ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
-      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · 穿戴标志 （有盖）',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
-      if(on.stop){ var pre=t; out+=st('4 · 停止词 （红色将被删除）',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
+      if(on.apo){ p=t; t=t.map(function(x){ return x.replace(/([oOgG])['`ʻʼ’‘]/g,'$1‘').replace(/['`ʻʼ]/g,'’'); }); out+=st('2 · 撇号 → ‘ 和 ’',t,p); code.push('def apostrof(t):');code.push('    natija = ""');code.push('    for i, h in enumerate(t):');code.push('        if h in "\'`ʻʼ’‘":');code.push('            h = "‘" if i > 0 and t[i-1] in "oOgG" else "’"');code.push('        natija += h');code.push('    return natija');code.push('tokenlar = [apostrof(t) for t in tokenlar]'); }
+      if(on.pun){ p=t; t=t.map(function(x){ return x.replace(/^[.,!?;:«»"“”()\-—]+|[.,!?;:«»"“”()\-—]+$/g,''); }).filter(Boolean); out+=st('3 · 标点符号（两端的）',t,p); code.push('TINISH = ".,!?;:«»\\"“”()-—"');code.push('tokenlar = [t.strip(TINISH) for t in tokenlar]');code.push('tokenlar = [t for t in tokenlar if t]'); }
+      if(on.stop){ var pre=t; out+=st('4 · 停用词（红色的将删除）',pre,null,function(x){return STOP.indexOf(x)>=0;}); t=t.filter(function(x){return STOP.indexOf(x)<0;}); code.push('STOP = {'+STOP.map(function(x){return '"'+x+'"';}).join(', ')+'}');code.push('tokenlar = [t for t in tokenlar if t not in STOP]'); }
       if(on.uniq){ p=t; t=Array.from(new Set(t)).sort(); out+=st('5 · sorted(set(…))',t,p); code.push('tokenlar = sorted(set(tokenlar))'); }
-      out+='<div class="a06-st"><h5>NATIJA → <b>'+t.length+'</b> TOKEN · noyob: <b>'+new Set(t).size+'</b></h5></div>';
+      out+='<div class="a06-st"><h5>结果 → <b>'+t.length+'</b> 个词元 · 不重复：<b>'+new Set(t).size+'</b></h5></div>';
       code.push('print(len(tokenlar), tokenlar)');
       w.querySelector('.a06-out').innerHTML=out; w.querySelector('.a06-code').textContent=code.join('\n');
     }
@@ -1109,11 +1109,11 @@ else:
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>. <code>list(zip(t, t[1:]))</code> nechta element qaytaradi?","o":["2","3","1","6"],"a":0,"e":"在 n 个符号中，n − 1 的比克."},
-   {"q":"通常用什么来取出标记的外侧停顿符号，并将它放在中间的行中？","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() faqat chetlardagi belgilarni olib tashlaydi."},
-   {"q":"<code>[s for s in t if len(s) &gt; 3]</code> nima qiladi?","o":["将长于 3 个字符的单词分开","每个单词取 3 个字母","得到前3个字","根据长度对单词进行排序"],"a":0,"e":"这是一个清单表达式."},
-   {"q":"为什么我们需要对学习和学习代币进行规范化？","o":["计算机认为它们是不同的单词","Python 无法读取它们","他们用不同的语言","不需要标准化"],"a":0,"e":"不同的符号' （U+0027） 和' （U+2018） 不是相同的代币."},
-   {"q":"什么是KWIC的意思？","o":["在文本中查看关键字的每一次出现","在文本中最常见的单词","So‘zlarning tarjimasini","Gaplar sonini"],"a":0,"e":"Key Word In Context 是一个学习词的含义和使用工具."}]
+  [{"q":"<code>t = [\"men\", \"kitob\", \"o‘qiyman\"]</code>。<code>list(zip(t, t[1:]))</code> 返回几个元素？","o":["2","3","1","6"],"a":0,"e":"n 个词元得到 n − 1 个二元组。"},
+   {"q":"要去掉词元“ko‘p-ko‘p,”两端的标点并保留中间的连字符，应使用什么？","o":["<code>t.strip(\".,!?\")</code>","<code>t.replace(\"-\", \"\")</code>","<code>t.split(\"-\")</code>","<code>t[1:-1]</code>"],"a":0,"e":"strip() 只去掉两端的字符。"},
+   {"q":"<code>[s for s in t if len(s) &gt; 3]</code> 的作用是什么？","o":["筛出长于 3 个字符的单词","从每个单词取 3 个字母","取前 3 个单词","按长度对单词排序"],"a":0,"e":"这是带过滤条件的列表推导式。"},
+   {"q":"为什么要对词元“o'qish”和“o‘qish”做归一化？","o":["计算机会把它们当作不同的单词","Python 无法读取它们","它们属于不同语言","不需要归一化"],"a":0,"e":"' (U+0027) 和 ‘ (U+2018) 是不同字符——两个词元不相等。"},
+   {"q":"词语索引（KWIC）展示什么？","o":["关键词在文本中的每次出现及其上下文","文本中出现最多的单词","单词的翻译","句子的数量"],"a":0,"e":"Key Word In Context——研究词义和用法的工具。"}]
   </script></div>
 </section>
 
@@ -1135,18 +1135,18 @@ else:
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习题目：<b>“从文本中提取关键词并确定词频的算法”</b>（6 学时）。选一篇不少于 300 词的乌兹别克语文本（新闻、文章或故事），用今天的分词器处理，并完成你所在组别的任务。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["在没有句号的表格中，列出最常见的10个单词以及它们的频率和比例.",
-   "Eng ko‘p uchragan 10 ta bigramni toping; ulardan qaysilari barqaror birikma ekanini izohlang.",
-   "Tanlagan 3 ta kalit so‘z uchun konkordans tuzing (k = 3) va har birining ishlatilishini tahlil qiling.",
-   "通过将文本分成句子和单词，计算每个句子中关键字的比例.",
-   "然后把它们的副词分开，然后计算出每个副词出现的次数.",
-   "在文字中分辨出名字 （不是在句子的开头，而是以大写开始的话），并按其频率进行排列.",
-   "比较两种文本中最常见的20个词：共同点和关键字差异.",
-   "绘制出文本中每个单词的长度分布图 （histogram） 并找到平均单词长度.",
-   "编写三角形 （3个单词组合），删除重复的字符.",
-   "扩展语法正规化器：分离词尾和起头的副词中的ʼ.",
-   "每个单词的文件频率：将文本分为5个片段，找出该文字在多少片段中出现.",
-   "通过次数×长度来对候选关键词进行排序，然后选择前10名并评估结果."]
+  ["以表格输出去除停用词后出现最多的 10 个单词及其频次和百分比。",
+   "找出出现最多的 10 个二元组，并说明其中哪些是固定搭配。",
+   "为你选定的 3 个关键词建立词语索引（k = 3），并分析各自的用法。",
+   "将文本分成句子和单词，计算每个句子中关键词所占比例。",
+   "分离词缀 -lar、-ning、-ga、-da、-dan，并统计每个词缀的出现次数。",
+   "提取文本中的专有名词（不在句首且大写开头的单词），并连同频次输出。",
+   "比较两个文本出现最多的 20 个单词：共有和不同的关键词。",
+   "输出文本中单词长度的分布（直方图），并求平均词长。",
+   "构造三元组（3 个单词的组合）并输出重复出现的。",
+   "扩展撇号归一化器：分离在单词开头和结尾充当引号的 ‘ ’。",
+   "每个单词的“文档频率”：把文本分成 5 份，求单词出现在几份中。",
+   "按“频次 × 长度”得分对候选关键词排序，输出前 10 个并评价结果。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1343,7 +1343,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1357,7 +1357,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1489,7 +1489,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

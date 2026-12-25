@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Vaqt murakkabligi","d":"Количество элементарных действий, выполняемых алгоритмом, зависит от величины входа n."},
-   {"t":"Xotira murakkabligi","d":"В зависимости от того, сколько дополнительной памяти займет алгоритм."},
-   {"t":"Знак О-большой (Big-O)","d":"O‘sishning yuqori chegarasi: o‘zgarmas ko‘paytuvchilar va kichik hadlar tashlab yuboriladi. 3n² + 5n + 7 → O(n²)."},
-   {"t":"Elementar amal","d":"Действия, не зависящие от времени n: сравнение, сложение, прочтение по индексу, вычитание из словаря (в среднем)."},
-   {"t":"Худший случай","d":"Самый сложный из всех вводов n-размера."},
-   {"t":"Empirik tahlil","d":"Оценить алгоритм, запуская его на разных n этапах и измеряя время."},
-   {"t":"Ikkilantirish tajribasi","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
-   {"t":"Хапакс (хапакс легоменон)","d":"Слово, встречающееся только один раз в тексте."}
+   {"t":"Vaqt murakkabligi","d":"Зависимость числа элементарных операций алгоритма от размера входа n."},
+   {"t":"Сложность по памяти","d":"Зависимость дополнительной памяти алгоритма от n. Часто «обменивается» на время."},
+   {"t":"Обозначение «O большое» (Big-O)","d":"Верхняя граница роста: постоянные множители и младшие члены отбрасываются. 3n² + 5n + 7 → O(n²)."},
+   {"t":"Elementar amal","d":"Операция, время которой не зависит от n: сравнение, сложение, чтение по индексу, получение из словаря (в среднем)."},
+   {"t":"Худший случай","d":"Тот из всех входов размера n, что требует больше всего операций. Даёт гарантию."},
+   {"t":"Эмпирический анализ","d":"Оценка алгоритма путём запуска при разных n и измерения времени."},
+   {"t":"Эксперимент с удвоением","d":"n ni ikki barobar oshirib, vaqt nisbatiga qarash: ~1 → O(1), ~2 → O(n), ~4 → O(n²), ~8 → O(n³)."},
+   {"t":"Гапакс (hapax legomenon)","d":"Слово, встретившееся в тексте только один раз. В корпусной лингвистике — показатель богатства словаря."}
   ]
   </script></div>
 </section>
@@ -765,7 +765,7 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
     var lanes=w.querySelector('.a05-lanes'), cv=w.querySelector('.a05-cv'), ctx=cv.getContext('2d'), raf=null;
     F.forEach(function(f,i){ var d=document.createElement('div'); d.className='a05-lane'; d.innerHTML='<b style="color:'+f[1]+'">'+f[0]+'</b><div class="a05-track"><div class="a05-fin"></div><div class="a05-car" style="background:'+f[1]+'"></div></div><span class="a05-t"></span>'; lanes.appendChild(d); });
     function nVal(){ var v=+w.querySelector('.a05-sl').value; return Math.round(Math.pow(10,v/10)); }
-    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'больше возраста Вселенной'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
+    function vaqt(s){ if(!isFinite(s)||s>3.15e7*1e6) return 'дольше возраста вселенной 🌌'; if(s<1e-6) return (s*1e9).toFixed(0)+' ns'; if(s<1e-3) return (s*1e6).toFixed(1)+' µs'; if(s<1) return (s*1e3).toFixed(1)+' ms'; if(s<60) return s.toFixed(1)+' s'; if(s<3600) return (s/60).toFixed(1)+' daqiqa'; if(s<86400) return (s/3600).toFixed(1)+' soat'; if(s<3.15e7) return (s/86400).toFixed(1)+' kun'; return (s/3.15e7).toExponential(1)+' yil'; }
     function fmt(x){ return x>1e15?x.toExponential(1):Math.round(x).toLocaleString('ru-RU'); }
     function info(){ var n=nVal(); w.querySelector('.a05-n').textContent=n.toLocaleString('ru-RU'); var t=w.querySelectorAll('.a05-t'); F.forEach(function(f,i){ var a=f[2](n); t[i].textContent=fmt(a)+' amal · '+vaqt(a/1e7); }); w.querySelectorAll('.a05-car').forEach(function(c){ c.style.left='0'; }); chart(); }
     function go(){ if(raf) cancelAnimationFrame(raf); var n=nVal(), T=F.map(function(f){ return f[2](n)/1e7; }), t0=performance.now(), cars=w.querySelectorAll('.a05-car'), VT=2;
@@ -777,7 +777,7 @@ print(f"dict : {sys.getsizeof(d):>8} bayt")
       ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; for(var g=0;g<=4;g++){ ctx.beginPath(); ctx.moveTo(40,10+g*(H-40)/4); ctx.lineTo(W-10,10+g*(H-40)/4); ctx.stroke(); }
       var ymax=lg?Math.log10(Math.max(10,N*N)):N*Math.max(1,Math.log2(N))*1.1;
       F.forEach(function(f){ ctx.strokeStyle=f[1]; ctx.lineWidth=3; ctx.beginPath(); for(var px=0;px<=200;px++){ var n=1+(N-1)*px/200, v=f[2](n); v=lg?Math.log10(Math.max(1,v)):v; var x=40+(W-50)*px/200, y=H-30-(H-40)*Math.min(1,v/ymax); if(px===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);} ctx.stroke(); });
-      ctx.fillStyle='#B8B8C8'; ctx.font='14px "IBM Plex Mono",monospace'; ctx.fillText('n = 1',40,H-8); ctx.fillText('n = '+N.toLocaleString('ru-RU'),W-150,H-8); ctx.fillText(lg?'amallar (log₁₀)':'amallar',46,24); }
+      ctx.fillStyle='#B8B8C8'; ctx.font='14px "IBM Plex Mono",monospace'; ctx.fillText('n = 1',40,H-8); ctx.fillText('n = '+N.toLocaleString('ru-RU'),W-150,H-8); ctx.fillText(lg?'операции (log₁₀)':'amallar',46,24); }
     w.querySelector('.a05-sl').addEventListener('input',info); w.querySelector('.a05-log').addEventListener('change',chart); w.querySelector('.a05-go').addEventListener('click',go);
     info();
   })();
@@ -855,9 +855,9 @@ for n in [250, 500, 1000, 2000]:
   </script></div>
 
   <div class="w-trials" data-title="Спрогнозируйте: скрытая цена"><script type="application/json">
-  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"Murakkablik qanday?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> ищет строку в списке до m сравнений для каждого слова.","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
-   {"t":"Teskari yig‘ish","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"Murakkablik?","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"Har bir insert(0) mavjud elementlarning hammasini suradi: 0 + 1 + … + (n−1) ≈ n²/2.","more":"To‘g‘risi: <code>append</code> + oxirida <code>reverse()</code> — O(n)."},
-   {"t":"Сортировать и затем искать","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"Umumiy murakkablik?","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n) — kattasi qoladi.","more":"В выбранном списке одни и те же слова расположены рядом друг с другом достаточно сравнить соседей."}]
+  [{"t":"in operatori","task":"<pre class=\"code\">STOP = [\"va\", \"bilan\", \"uchun\", …]   # m ta so‘z\nfor s in matn_sozlari:               # n ta so‘z\n    if s not in STOP:\n        natija.append(s)</pre>","predict":{"q":"Какова сложность?","o":["O(n·m)","O(n)","O(m)","O(1)"],"a":0},"result":"O(n·m)","why":"<code>in</code> ищет в списке линейно — до m сравнений на каждое слово.","more":"<code>STOP</code> ni <code>set</code> qilsangiz — O(n)."},
+   {"t":"Сборка в обратном порядке","task":"<pre class=\"code\">natija = []\nfor s in sozlar:\n    natija.insert(0, s)</pre>","predict":{"q":"Сложность?","o":["O(n²)","O(n)","O(n log n)","O(1)"],"a":0},"result":"O(n²)","why":"Каждый insert(0) сдвигает все уже имеющиеся элементы: 0 + 1 + … + (n−1) ≈ n²/2.","more":"Правильно так: <code>append</code> + в конце <code>reverse()</code> — O(n)."},
+   {"t":"Сначала сортировка, потом поиск","task":"<pre class=\"code\">s = sorted(sozlar)          # bir marta\nfor i in range(len(s) - 1):\n    if s[i] == s[i + 1]:\n        print(\"takror:\", s[i])</pre>","predict":{"q":"Общая сложность?","o":["O(n log n)","O(n²)","O(n)","O(log n)"],"a":0},"result":"O(n log n)","why":"O(n log n) + O(n) = O(n log n) — остаётся большее.","more":"В отсортированном списке одинаковые слова стоят рядом — достаточно сравнить соседей."}]
   </script></div>
 </section>
 
@@ -944,8 +944,8 @@ print("Takroriy so‘zlar soni:", len(natijalar["C  O(n)      "]))
     w.querySelector('.a05-run').addEventListener('click',function(){
       var btn=this; btn.disabled=true; var tb=w.querySelector('.a05-tb'); tb.innerHTML=''; var N=[1000,2000,4000,8000,16000], k=0, prev=null, last=null, st=w.querySelector('.a05-st');
       (function nx(){
-        if(k>=N.length){ btn.disabled=false; st.textContent='TAYYOR ✔ — nisbatlar: A ≈ 4, B ≈ 2+, C ≈ 2'; bars(last); return; }
-        var n=N[k], a=gen(n); st.textContent='O‘LCHANMOQDA: n = '+n+' …';
+        if(k>=N.length){ btn.disabled=false; st.textContent='ГОТОВО ✔ — отношения: A ≈ 4, B ≈ 2+, C ≈ 2'; bars(last); return; }
+        var n=N[k], a=gen(n); st.textContent='ИДЁТ ИЗМЕРЕНИЕ: n = '+n+' …';
         setTimeout(function(){
           var ra=n<=8000?olch(A,a):null, rb=olch(B,a), rc=olch(C,a);
           var ok=(!ra||ra.r===rc.r)&&rb.r===rc.r;
@@ -1192,11 +1192,11 @@ print("Hapaks:", hapaks)
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Ikkilantirish tajribasida T(2n)/T(n) ≈ 4 chiqdi. Algoritm qaysi sinfga tegishli?","o":["O(n²)","O(n)","O(log n)","O(2ⁿ)"],"a":0,"e":"(2n)² / n² = 4."},
-   {"q":"<code>for s in sozlar: if s in stop_royxat: …</code> (n слов, m стоп-слов) сложность?","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"Ro‘yxatdagi in — O(m), n marta takrorlanadi."},
-   {"q":"Qaysi biri matndagi so‘zlar chastotasini O(n) da topadi?","o":["Lug‘at: <code>d[s] = d.get(s, 0) + 1</code>","Har bir noyob so‘z uchun <code>count()</code>","Сравнение с внутренним циклом","Сортировать каждый список"],"a":0,"e":"Bitta o‘tish, lug‘at amallari o‘rtacha O(1)."},
-   {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"В последовательном блоке остается самый большой."},
-   {"q":"To‘plam ishlatib takroriy so‘zlarni O(n) da topishning «narxi» nima?","o":["Qo‘shimcha O(n) xotira","Результат должен быть недействительным","O(n²) vaqt","Работать только с отредактированным текстом"],"a":0,"e":"Это экономит время, но также и тратит память на сборник \"показанных\" - компромисс."}]
+  [{"q":"В эксперименте с удвоением получилось T(2n)/T(n) ≈ 4. К какому классу относится алгоритм?","o":["O(n²)","O(n)","O(log n)","O(2ⁿ)"],"a":0,"e":"(2n)² / n² = 4."},
+   {"q":"Сложность <code>for s in sozlar: if s in stop_royxat: …</code> (n слов, m стоп-слов)?","o":["O(n·m)","O(n)","O(m)","O(n + m)"],"a":0,"e":"in по списку — O(m), повторяется n раз."},
+   {"q":"Что из этого находит частоты слов в тексте за O(n)?","o":["Словарь: <code>d[s] = d.get(s, 0) + 1</code>","<code>count()</code> для каждого уникального слова","Сравнение вложенным циклом","Сортировка списка каждый раз"],"a":0,"e":"Один проход, операции со словарём в среднем O(1)."},
+   {"q":"O(n) + O(n log n) + O(1) = ?","o":["O(n log n)","O(n)","O(n² log n)","O(1)"],"a":0,"e":"Для последовательных блоков остаётся наибольший."},
+   {"q":"Какова «цена» поиска повторяющихся слов за O(n) с помощью множества?","o":["Дополнительная память O(n)","Риск неверного результата","O(n²) vaqt","Работает только на отсортированном тексте"],"a":0,"e":"Время экономится, но расходуется память на множество «уже виденных» — это компромисс."}]
   </script></div>
 </section>
 
@@ -1218,18 +1218,18 @@ print("Hapaks:", hapaks)
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Оценка расхода памяти алгоритмов и сравнение различных алгоритмов»</b> (6 часов). Решите задачу своего варианта не менее чем двумя разными алгоритмами, теоретически оцените временную и пространственную сложность каждого, затем измерьте при n = 1000, 2000, 4000, 8000 и сравните с помощью таблицы и графика.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Поиск повторяющихся слов в тексте: внутрицикл и набор.",
-   "So‘zlar chastotasi: count() va lug‘at; noyob so‘zlar soni oshganda farqni tahlil qiling.",
-   "Удаление стоп-слов: когда стоп-слова сохраняются в списке и коллекции.",
-   "Gapni teskari o‘girish: insert(0) bilan va append + reverse bilan.",
-   "Поиск в списке выбранных слов: линейный и двоичный поиск (считайте также шаги).",
-   "Общие слова в двух текстах: внутрицикл и пересечение наборов.",
-   "Группы анаграмм: словарь по сравнению каждой пары и ключевым знакам \"упавших букв\".",
-   "Самая длинная последовательность не повторяющихся букв: проверка всех частиц строки и свисающее окно.",
-   "So‘zlarni alifbo tartibida saralash: o‘zingiz yozgan pufakchali saralash va sorted().",
-   "Matnda berilgan so‘zning barcha o‘rinlarini topish: har safar index() va bitta o‘tish.",
-   "Matnni yig‘ish: siklda s += soz va \" \".join(royxat) — vaqt va xotira bo‘yicha.",
-   "Поиск палиндромных слов: метод сопоставления каждого слова с обратной строкой и двумя индексами."]
+  ["Поиск повторяющихся слов в тексте: вложенный цикл и множество.",
+   "Частоты слов: count() и словарь; проанализируйте разницу при росте числа уникальных слов.",
+   "Удаление стоп-слов: когда стоп-слова хранятся в списке и во множестве.",
+   "Переворот предложения: через insert(0) и через append + reverse.",
+   "Поиск в отсортированном списке слов: линейный и бинарный поиск (посчитайте и число шагов).",
+   "Общие слова двух текстов: вложенный цикл и пересечение множеств.",
+   "Группы анаграмм: сравнение каждой пары и словарь по ключу «отсортированные буквы».",
+   "Самая длинная последовательность неповторяющихся букв: проверка всех подстрок и «скользящее окно».",
+   "Сортировка слов по алфавиту: ваша собственная пузырьковая сортировка и sorted().",
+   "Поиск всех позиций заданного слова в тексте: index() каждый раз и один проход.",
+   "Сборка текста: s += soz в цикле и \" \".join(royxat) — по времени и памяти.",
+   "Поиск слов-палиндромов: сравнение каждого слова с перевёрнутым и метод двух указателей (индексов)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1572,7 +1572,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

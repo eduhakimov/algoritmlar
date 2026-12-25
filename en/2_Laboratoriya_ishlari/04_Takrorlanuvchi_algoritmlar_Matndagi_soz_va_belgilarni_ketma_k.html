@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Repeating algorithm (cycle)","d":"An algorithm in which the same sequence of actions is repeated until a condition is met, or at any given time."},
-   {"t":"Iteratsiya","d":"A single execution of the loop body. 5 iterations body executed 5 times."},
-   {"t":"Hisoblagich (counter)","d":"Shart bajarilganda 1 ga oshadigan o‘zgaruvchi: <code>soni += 1</code>. Boshlang‘ich qiymati 0."},
-   {"t":"Yig‘uvchi (accumulator)","d":"At each step, the result is summed up in a variable: sum, new row, list."},
-   {"t":"Sentinel is the value","d":"A special value that indicates the end of an input: for example, the word completed or a blank string."},
-   {"t":"Bayroq (flag)","d":"Holatni eslab turuvchi mantiqiy o‘zgaruvchi: <code>soz_ichida = True</code>."},
-   {"t":"Digraf","d":"Two characters representing one sound: in Uzbek Latin script <b>sh, ch, ng, o, g</b>."},
-   {"t":"Transliteratsiya","d":"Transliteration of text from one script to another: Latin Cyrillic."}
+   {"t":"Iterative algorithm (loop)","d":"An algorithm in which the same sequence of actions repeats until a condition is met or a given number of times."},
+   {"t":"Iteratsiya","d":"One execution of the loop body. “5 iterations” means the body ran 5 times."},
+   {"t":"Counter","d":"A variable that increases by 1 when a condition is met: <code>soni += 1</code>. Its initial value is 0."},
+   {"t":"Accumulator","d":"A variable where the result “accumulates” at every step: a sum, a new string, a list."},
+   {"t":"Sentinel value","d":"A special value signalling the end of input: e.g. the word “tamom” or an empty line."},
+   {"t":"Bayroq (flag)","d":"A boolean variable that remembers the state: <code>soz_ichida = True</code>."},
+   {"t":"Digraf","d":"Two characters representing one sound: in the Uzbek Latin script <b>sh, ch, ng, o‘, g‘</b>."},
+   {"t":"Transliteratsiya","d":"Converting text letter by letter from one script to another: Latin ↔ Cyrillic."}
   ]
   </script></div>
 </section>
@@ -723,10 +723,10 @@ ichida = <span class="tk">False</span>                    <span class="tc"># 4) 
     ichida = h != <span class="ts">" "</span></pre>
   <div class="callout warn"><span class="ct">The trap of Uzbek text</span><p>In Python <code>"o‘".isalpha()</code> → <b>False</b>, because <code>‘</code> (U+2018) is not a letter but a punctuation mark. If you check the word «o‘qituvchi» with <code>isalpha()</code>, it turns out to be “not a word”! So in Uzbek text we identify a letter with the condition <code>h.isalpha() or h in "‘’"</code>. One more trap: an ordinary apostrophe <code>'</code> is often typed on the keyboard — a real program should take it into account too.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>for h in \"kitob\":</code> sikli 5 marta bajariladi.","a":true,"e":"5 characters in a row one iteration for each."},
-   {"s":"<code>len(\"o‘rik\")</code> 4 ga teng.","a":false,"e":"o + ʻ + r + i + k 5 characters (4 letters)"},
-   {"s":"Read an unknown number of words until all is read <code>while</code> It's very comfortable.","a":true,"e":"The number of repetitions is unknown while True + break or while conditional."},
-   {"s":"<code>while i &lt; len(s):</code> siklida <code>i</code> ni oshirishni unutish xavfsiz.","a":false,"e":"The condition will always be True infinite loop."}]
+  [{"s":"The loop <code>for h in \"kitob\":</code> runs 5 times.","a":true,"e":"The string has 5 characters — one iteration for each."},
+   {"s":"<code>len(\"o‘rik\")</code> equals 4.","a":false,"e":"o + ‘ + r + i + k — 5 characters (but 4 letters)."},
+   {"s":"To read an unknown number of words until “tamom” arrives, <code>while</code> is convenient.","a":true,"e":"The number of repetitions is unknown in advance — while True + break or while with a condition."},
+   {"s":"In the loop <code>while i &lt; len(s):</code> it is safe to forget to increase <code>i</code>.","a":false,"e":"The condition stays True forever — an infinite loop."}]
   </script></div>
 </section>
 
@@ -822,7 +822,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
       #a04-sk .a04-st{margin-top:8px;font:700 .6rem 'Press Start 2P',monospace;color:#00E436}
     </style>
     <h4 style="margin-top:0">🕹 Letter scanner</h4>
-    <textarea class="a04-in" aria-label="matn">Bugun o‘qituvchi yangi mavzuni tushuntirdi. Shaxmatchi do‘stim g‘alaba qozondi!</textarea>
+    <textarea class="a04-in" aria-label="text">Bugun o‘qituvchi yangi mavzuni tushuntirdi. Shaxmatchi do‘stim g‘alaba qozondi!</textarea>
     <div class="a04-row">
       <button class="btn sm primary a04-run" type="button">▶ Scan</button>
       <button class="btn sm a04-step" type="button">⏭ One step</button>
@@ -850,7 +850,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
       w.querySelectorAll('.a04-code span').forEach(function(sp){ sp.className=lines.indexOf(+sp.getAttribute('data-l'))>=0?'on':''; }); }
     function hud(){ w.querySelector('.a04-h0').textContent=S.bel; w.querySelector('.a04-h1').textContent=S.har; w.querySelector('.a04-h2').textContent=S.un; w.querySelector('.a04-h3').textContent=S.und; w.querySelector('.a04-h4').textContent=S.soz; w.querySelector('.a04-h5').textContent=S.gap; }
     function step(){
-      var s=inp.value; if(S.i>=s.length){ render(-1,0,[7]); st.textContent='TAYYOR ✔ · sikl '+S.bel+' has previewed'; return false; }
+      var s=inp.value; if(S.i>=s.length){ render(-1,0,[7]); st.textContent='DONE ✔ · loop '+S.bel+' characters processed'; return false; }
       var i=S.i, dg=w.querySelector('.a04-dg').checked, two=s.substr(i,2), L=1, lines=[0], c=s[i];
       if(dg&&DG.indexOf(two)>=0){ L=2; lines.push(1); }
       var harf=harfmi(c);
@@ -863,7 +863,7 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
       if('.!?'.indexOf(c)>=0&&(!s[i+1]||'.!?'.indexOf(s[i+1])<0)){ S.gap++; lines.push(5); }
       S.ich=harf||(S.ich&&c==='-'); lines.push(6);
       S.bel+=L; S.i+=L; render(i,L,lines); hud();
-      st.textContent='HOLAT: '+(S.ich?'SO‘Z ICHIDA':'SO‘Z TASHQARISIDA')+' · i = '+S.i+(L===2?' · «'+two+'» — bitta harf, i += 2':'');
+      st.textContent='HOLAT: '+(S.ich?'INSIDE A WORD':'OUTSIDE A WORD')+' · i = '+S.i+(L===2?' · «'+two+'» — bitta harf, i += 2':'');
       return true;
     }
     function run(){ if(tm) clearTimeout(tm); (function go(){ if(step()) tm=setTimeout(go,+w.querySelector('.a04-sp').value); })(); }
@@ -878,10 +878,10 @@ print("Belgilar:", len(soz), "| Harflar:", harflar)
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"range and len","task":"<pre class=\"code\">s = \"olma\"\nfor i in range(len(s) - 1):\n    print(s[i] + s[i+1], end=\" \")</pre>","predict":{"q":"Nima chiqadi?","o":["ol lm ma ","o l m a ","ol lm ma a ","IndexError"],"a":0},"result":"<code>ol lm ma </code>","why":"range(3) → i = 0, 1, 2; har qadamda qo‘shni ikki harf — bu <b>harf bigramlari</b>.","more":"Agar range(len(s)) bo‘lsa, oxirgi qadamda s[4] → IndexError."},
-   {"t":"Yig‘uvchi satr","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Natija?","o":["True","False","Error","non"],"a":0},"result":"<code>True</code>","why":"Each letter is added to the beginning of the result word reversed. bread palindrome.","more":""},
-   {"t":"break and else","task":"<pre class=\"code\">for h in \"kitob\":\n    if h == \"x\":\n        print(\"bor\")\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"Nima chiqadi?","o":["yo‘q","bor","Hech narsa","Error"],"a":0},"result":"<code>yo‘q</code>","why":"for...else: else block cycle <b>break you</b> It's done when it's finished.","more":"This is a shortened version of the Search, if not found message default."},
-   {"t":"continue","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘qish\":\n    if h == \"‘\":\n        continue\n    soni += 1\nprint(soni)</pre>","predict":{"q":"Nima chiqadi?","o":["5","6","4","3"],"a":0},"result":"<code>5</code>","why":"We've left out a colon from 6 characters (continue). But we didn't count the number of letters: 4 (ooh-i-sh) sh!","more":""}]
+  [{"t":"range and len","task":"<pre class=\"code\">s = \"olma\"\nfor i in range(len(s) - 1):\n    print(s[i] + s[i+1], end=\" \")</pre>","predict":{"q":"What will be output?","o":["ol lm ma ","o l m a ","ol lm ma a ","IndexError"],"a":0},"result":"<code>ol lm ma </code>","why":"range(3) → i = 0, 1, 2; at each step two adjacent letters — these are <b>letter bigrams</b>.","more":"With range(len(s)), the last step would hit s[4] → IndexError."},
+   {"t":"Accumulator string","task":"<pre class=\"code\">natija = \"\"\nfor h in \"non\":\n    natija = h + natija\nprint(natija == \"non\")</pre>","predict":{"q":"Natija?","o":["True","False","Error","non"],"a":0},"result":"<code>True</code>","why":"Each letter is added to the front of the result — the word gets reversed. “non” is a palindrome.","more":""},
+   {"t":"break and else","task":"<pre class=\"code\">for h in \"kitob\":\n    if h == \"x\":\n        print(\"bor\")\n        break\nelse:\n    print(\"yo‘q\")</pre>","predict":{"q":"What will be output?","o":["no","bor","Nothing","Error"],"a":0},"result":"<code>no</code>","why":"for…else: the else block runs when the loop ends <b>without break</b>.","more":"This is a short way to write the “search, and report if not found” pattern."},
+   {"t":"continue","task":"<pre class=\"code\">soni = 0\nfor h in \"o‘qish\":\n    if h == \"‘\":\n        continue\n    soni += 1\nprint(soni)</pre>","predict":{"q":"What will be output?","o":["5","6","4","3"],"a":0},"result":"<code>5</code>","why":"Of the 6 characters, the apostrophe was skipped (continue). But there are 4 letters (o‘-q-i-sh) — we ignored “sh”!","more":""}]
   </script></div>
 </section>
 
@@ -1218,11 +1218,11 @@ print(natija)
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"If the number of repetitions is unknown beforehand (e.g., until total is entered), which cycle is appropriate?","o":["while (or while True + break)","for i in range(10)","for h in matn","No need for a cycle"],"a":0,"e":"while shart bajarilguncha takrorlanadi; qo‘riqchi kelganda break."},
-   {"q":"<code>soni = 0</code> qatori qayerda turishi kerak?","o":["Sikldan oldin","Within a cycle, at the beginning","Sikldan keyin","Farqi yo‘q"],"a":0,"e":"If it's inside the loop, it goes to zero at each iteration."},
-   {"q":"How do you find the number of syllables in a word?","o":["Counting the number of unli (a, e, i, o, u, o)","Undoshlarni sanab","len(soz) // 2","Count the number of spaces"],"a":0,"e":"In the Uzbek language, each clause has one unli."},
-   {"q":"How many characters and letters are there in the word \"thanks\"?","o":["7 belgi, 6 harf","7 belgi, 7 harf","6 belgi, 6 harf","6 belgi, 5 harf"],"a":0,"e":"s-h-a-x-m-a-t — 7 belgi; sh-a-x-m-a-t — 6 harf."},
-   {"q":"When does the state algorithm count a new word?","o":["When translating from outside to inside a word","On each space","On each letter","Matn oxirida"],"a":0,"e":"Flag False → True the moment you move to a new word."}]
+  [{"q":"Which loop suits the case where the number of repetitions is unknown (e.g. until “tamom” is entered)?","o":["while (or while True + break)","for i in range(10)","for h in matn","No loop is needed"],"a":0,"e":"It repeats while the condition holds; break when the sentinel arrives."},
+   {"q":"Where should the line <code>soni = 0</code> be placed?","o":["Before the loop","Inside the loop, at the start","After the loop","It makes no difference"],"a":0,"e":"If it is inside the loop, it is reset to zero on every iteration."},
+   {"q":"How can the number of syllables in an Uzbek word be found?","o":["By counting the vowels (a, e, i, o, u, o‘)","By counting consonants","len(soz) // 2","By counting the spaces"],"a":0,"e":"In Uzbek, each syllable has one vowel."},
+   {"q":"How many characters and how many letters are there in the word “shaxmat”?","o":["7 belgi, 6 harf","7 belgi, 7 harf","6 belgi, 6 harf","6 belgi, 5 harf"],"a":0,"e":"s-h-a-x-m-a-t — 7 belgi; sh-a-x-m-a-t — 6 harf."},
+   {"q":"When is a new word counted in a state-based algorithm?","o":["When moving from outside a word to inside it","At every space","At every letter","At the end of the text"],"a":0,"e":"The moment the flag changes False → True is the start of a new word."}]
   </script></div>
 </section>
 
@@ -1244,18 +1244,18 @@ print(natija)
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Algorithms for automatically extracting sentences and words from text”</b> (6 hours). For your variant, write a loop program (without <code>split()</code> and ready-made libraries — character by character), draw its flowchart and test it with at least 5 tests.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Separate the sentences in the text and number each one on a separate line (1)..., 2) ...).",
-   "Find the number of syllables in each word and find the one with the most syllables.",
-   "Separate the words in the text and exclude those that start with only a capital letter.",
-   "Reverse every word in a sentence, keeping the order of words and spaces.",
-   "Find the same words in a text that appear consecutively and remove one of them.",
-   "Separate the sequence of numbers in the text and add them up.",
-   "Cyrillic → Latin transliterator (ў → o, ғ → g', ш → sh, ч → ch, я → ya, ё → yo, ю → yu, ъ → ʼ, э → e).",
-   "Find the number of words in each sentence and average sentence length (in words) for the text.",
-   "Break the word into clauses (simplified rule: if there is a stressed syllable , will move to the next clause).",
-   "Separate all quotes within the parenthesis (...) in the text.",
-   "Replace the first and last letters of each word by separating words in a text.",
-   "Count and list all the words in this text that end with a vowel sound."]
+  ["Split a text into sentences and print each on its own line with a number (“1) …”, “2) …”).",
+   "Find the number of syllables in each word of a text and print the word with the most syllables.",
+   "Split a text into words and print only those starting with a capital letter (candidate proper nouns).",
+   "Reverse each word of a sentence, keeping the word order and spaces.",
+   "Find identical words appearing in a row in a text (“kitob kitob”) and remove one of them.",
+   "Extract the digit sequences (numbers) from a text and print their sum.",
+   "A Cyrillic → Latin transliterator (ў → o‘, ғ → g‘, ш → sh, ч → ch, я → ya, ё → yo, ю → yu, ъ → ’, э → e).",
+   "Find the number of words in each sentence of a text and the average sentence length (in words).",
+   "Split a word into syllables (simplified rule: a single consonant after a vowel moves to the next syllable).",
+   "Extract all the quotations inside guillemets («…») in a text.",
+   "Split a text into words and swap the first and last letter of each word.",
+   "Count only those words in a text that end with a vowel and print their list."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1598,7 +1598,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
