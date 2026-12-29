@@ -761,7 +761,7 @@ print("Qirralar soni:", qirralar)
   <p class="lead-p">没法把图画“拿给”计算机看——必须用数字和列表把图写出来。主要有三种方法，各有优缺点。</p>
 
   <div class="tabs">
-    <div class="tab" data-label="Qo‘shnilik matritsasi">
+    <div class="tab" data-label="邻接矩阵">
       <p>一张 n×n 的表：如果顶点 i 和 j 相连，则 <code>M[i][j] = 1</code>，否则为 0。无向图的矩阵是<b>对称的</b>（M[i][j] = M[j][i]）。带权图中用权值代替 1。</p>
 <pre class="code"><span class="code-cap">图 7.1 中的左图</span><span class="tc">#      A  B  C  D</span>
 M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>],   <span class="tc"># A</span>
@@ -770,7 +770,7 @@ M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</
      [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>]]   <span class="tc"># D</span></pre>
       <p>✅ 用 <b>O(1)</b> 时间回答“A 和 B 是否相连？”。❌ 内存为 <b>O(n²)</b>：对 100,000 个单词的词典来说是 100 亿个单元，而且几乎全是 0。</p>
     </div>
-    <div class="tab" data-label="Qo‘shnilik ro‘yxati">
+    <div class="tab" data-label="邻接表">
       <p>每个顶点只保存它的邻居。在 Python 中，就是由列表（或集合）组成的字典。</p>
 <pre class="code"><span class="code-cap">最常用的方法</span>graf = {
     <span class="ts">"A"</span>: [<span class="ts">"B"</span>, <span class="ts">"C"</span>],
@@ -780,7 +780,7 @@ M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</
 }</pre>
       <p>✅ 内存 <b>O(n + m)</b>：非常适合稀疏图。遍历一个顶点的所有邻居很快。❌ 判断“是否存在边 A–B”需要在邻居列表中查找（如果用 <code>set</code> 代替列表，平均为 O(1)）。</p>
     </div>
-    <div class="tab" data-label="Qirralar ro‘yxati">
+    <div class="tab" data-label="边列表">
       <p>就是把所有的边写成数对：<code>[("A","B"), ("A","C"), ("B","C"), ("B","D")]</code>。从文件读取图时，常常就是这种形式（例如 CSV 文件的每一行是一条边）。</p>
       <p>✅ 非常简单，便于存储和传输。❌ 查找邻居需要遍历整个列表——O(m)。通常读入后立即转换为邻接表。</p>
     </div>

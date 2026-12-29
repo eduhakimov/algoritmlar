@@ -761,7 +761,7 @@ print("Qirralar soni:", qirralar)
   <p class="lead-p">Компьютеру нельзя «показать» рисунок — граф нужно записать числами и списками. Есть три основных способа, у каждого свои сильные и слабые стороны.</p>
 
   <div class="tabs">
-    <div class="tab" data-label="Qo‘shnilik matritsasi">
+    <div class="tab" data-label="Матрица смежности">
       <p>Таблица размера n×n: <code>M[i][j] = 1</code>, если вершины i и j соединены, иначе 0. В неориентированном графе матрица <b>симметрична</b> (M[i][j] = M[j][i]). Во взвешенном графе вместо 1 записывают вес.</p>
 <pre class="code"><span class="code-cap">Левый граф на рис. 7.1</span><span class="tc">#      A  B  C  D</span>
 M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</span>, <span class="tn">0</span>],   <span class="tc"># A</span>
@@ -770,7 +770,7 @@ M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</
      [<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">0</span>, <span class="tn">0</span>]]   <span class="tc"># D</span></pre>
       <p>✅ Ответ на вопрос «соединены ли A и B?» за <b>O(1)</b>. ❌ Память <b>O(n²)</b>: для словаря из 100 000 слов это 10 миллиардов ячеек, и почти во всех — 0.</p>
     </div>
-    <div class="tab" data-label="Qo‘shnilik ro‘yxati">
+    <div class="tab" data-label="Список смежности">
       <p>Для каждой вершины хранятся только её соседи. В Python это словарь списков (или множеств).</p>
 <pre class="code"><span class="code-cap">самый распространённый способ</span>graf = {
     <span class="ts">"A"</span>: [<span class="ts">"B"</span>, <span class="ts">"C"</span>],
@@ -780,7 +780,7 @@ M = [[<span class="tn">0</span>, <span class="tn">1</span>, <span class="tn">1</
 }</pre>
       <p>✅ Память <b>O(n + m)</b> — идеально для разреженных графов. Обход всех соседей вершины выполняется быстро. ❌ «Есть ли ребро A–B?» — придётся искать в списке соседей (если вместо списка взять <code>set</code>, то в среднем O(1)).</p>
     </div>
-    <div class="tab" data-label="Qirralar ro‘yxati">
+    <div class="tab" data-label="Список рёбер">
       <p>Просто все рёбра в виде пар: <code>[("A","B"), ("A","C"), ("B","C"), ("B","D")]</code>. При чтении графа из файла он часто приходит именно в таком виде (например, каждая строка CSV-файла — одно ребро).</p>
       <p>✅ Очень просто, удобно хранить и передавать. ❌ Чтобы найти соседей, нужно просмотреть весь список — O(m). Обычно сразу после чтения его преобразуют в список смежности.</p>
     </div>
