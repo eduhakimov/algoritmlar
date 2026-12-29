@@ -12,7 +12,7 @@ while true; do
     python -I qurish.py "$SLUG" >/dev/null 2>&1
     bash joyla.sh "$SLUG" "$TAVSIF" >> "$LOG" 2>&1
     if (cd "/d/Bahtiyor/Saytlar/$SLUG" && git remote get-url origin >/dev/null 2>&1); then
-      echo "$(date +%H:%M) JOYLANDI $SLUG https://eduhakimov.github.io/$SLUG/" >> "$LOG"; break
+      echo "$(date +%H:%M) JOYLANDI $SLUG https://eduhakimov.uz/$SLUG/" >> "$LOG"; break
     fi
     echo "$(date +%H:%M) $SLUG: GitHub cheklovi, 15 daqiqadan keyin qayta ($urinish)" >> "$LOG"
     sleep 900

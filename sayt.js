@@ -1,6 +1,6 @@
 /*!
  * "Algoritmlar nazariyasi" kursi — (c) Hakimov Bahtiyorjon Muzaffar o'g'li, 2026.
- * Barcha huquqlar himoyalangan. Shartlar: https://eduhakimov.github.io/huquq/
+ * Barcha huquqlar himoyalangan. Shartlar: https://eduhakimov.uz/huquq/
  * Tijoriy foydalanish taqiqlanadi, muallifni ko'rsating: Hakimov B.M.
  */
 (function () {
@@ -8,14 +8,14 @@
 
   // ===== 1. SOZLAMALAR — havolalarni shu yerda o'zgartiring =====
   var SAYT = window.SAYT = {
-    asl: "https://eduhakimov.github.io/algoritmlar/",
+    asl: "https://eduhakimov.uz/algoritmlar/",
     muallif: "Hakimov Bahtiyorjon Muzaffar o'g'li",
     qisqa: "Hakimov B.M.",
     telegram: "https://t.me/IT_yangi_qadam",
     discord: "https://discord.gg/vdVWnAvY7k", // COMMUNICATION serveri, muddatsiz
     youtube: "https://www.youtube.com/@Bahtiyor_Studio",
     playlist: "https://www.youtube.com/playlist?list=PLKk-oBfVKJgo",
-    ilmiy: "https://eduhakimov.github.io/",
+    ilmiy: "https://eduhakimov.uz/",
     // Dars raqami -> YouTube video ID. Yangi video chiqqanda shu yerga bitta qator qo'shiladi.
     videolar: {},
     // ===== Kurs tuzilishi (boshqa kursga ko'chirilganda faqat shu qism o'zgaradi) =====
@@ -768,13 +768,13 @@
 })();
 
 /* ===== tashqi.js — sayt tashqarisiga olib boruvchi havolalar yangi oynada ochiladi (rel="noopener") =====
- * Ichki: joriy host va eduhakimov.github.io. mailto:, tel:, javascript:, # havolalari va download havolalari tegilmaydi.
+ * Ichki: joriy host va eduhakimov.uz. mailto:, tel:, javascript:, # havolalari va download havolalari tegilmaydi.
  * Keyin qo'shilgan havolalar ham (vidjetlar) bosilganda tekshiriladi.
  */
 (function () {
   "use strict";
   if (window.__tashqiJs) { return; } window.__tashqiJs = 1;
-  var ICHKI = { "eduhakimov.github.io": 1 };
+  var ICHKI = { "eduhakimov.uz": 1 };
   function tashqimi(a) {
     if (!a || !a.getAttribute) { return false; }
     var h = a.getAttribute("href");
@@ -810,22 +810,22 @@
     uz: { taq: "Taqdimot rejimi (P)", full: "To‘liq ekran (F)", tema: "Yorug‘ / qorong‘i (T)", parda: "Ekranni yopish (B)", yordam: "Qisqa tugmalar (?)",
       old: "Oldingi slayd (←)", kel: "Keyingi slayd (→)", royxat: "Slaydlar ro‘yxati (G)", chiq: "Taqdimotdan chiqish (Esc)", katta: "Shriftni kattalashtirish (+)", kichik: "Shriftni kichraytirish (−)",
       slayd: "Slayd", kelDars: "Keyingi dars", pardaM: "Ekran vaqtincha yopilgan. Davom etish uchun istalgan tugmani bosing yoki ekranga teging.",
-      uy: "Bosh sahifa · eduhakimov.github.io", yopish: "Yopish", qisqa: "Qisqa tugmalar", bolimlar: "Bo‘limlar",
+      uy: "Bosh sahifa · eduhakimov.uz", yopish: "Yopish", qisqa: "Qisqa tugmalar", bolimlar: "Bo‘limlar",
       q: [["← →", "Oldingi / keyingi bo‘lim (taqdimotda — slayd)"], ["PgUp PgDn", "Oldingi / keyingi slayd (pult)"], ["Home End", "Birinchi / oxirgi slayd"], ["P", "Taqdimot rejimi"], ["F", "To‘liq ekran"], ["T", "Yorug‘ / qorong‘i tema"], ["B", "Ekranni yopish (parda)"], ["G", "Slaydlar ro‘yxati"], ["+ −", "Shrift o‘lchami (taqdimotda)"], ["Esc", "Oynani yopish / taqdimotdan chiqish"], ["?", "Shu yordam oynasi"]] },
     en: { taq: "Presentation mode (P)", full: "Full screen (F)", tema: "Light / dark (T)", parda: "Blank screen (B)", yordam: "Keyboard shortcuts (?)",
       old: "Previous slide (←)", kel: "Next slide (→)", royxat: "Slide list (G)", chiq: "Exit presentation (Esc)", katta: "Larger text (+)", kichik: "Smaller text (−)",
       slayd: "Slide", kelDars: "Next lesson", pardaM: "The screen is blanked. Press any key or tap the screen to continue.",
-      uy: "Home page · eduhakimov.github.io", yopish: "Close", qisqa: "Keyboard shortcuts", bolimlar: "Sections",
+      uy: "Home page · eduhakimov.uz", yopish: "Close", qisqa: "Keyboard shortcuts", bolimlar: "Sections",
       q: [["← →", "Previous / next section (slide in presentation)"], ["PgUp PgDn", "Previous / next slide (clicker)"], ["Home End", "First / last slide"], ["P", "Presentation mode"], ["F", "Full screen"], ["T", "Light / dark theme"], ["B", "Blank screen"], ["G", "Slide list"], ["+ −", "Text size (in presentation)"], ["Esc", "Close window / exit presentation"], ["?", "This help window"]] },
     ru: { taq: "Режим презентации (P)", full: "Полный экран (F)", tema: "Светлая / тёмная (T)", parda: "Затемнить экран (B)", yordam: "Горячие клавиши (?)",
       old: "Предыдущий слайд (←)", kel: "Следующий слайд (→)", royxat: "Список слайдов (G)", chiq: "Выйти из презентации (Esc)", katta: "Крупнее текст (+)", kichik: "Мельче текст (−)",
       slayd: "Слайд", kelDars: "Следующий урок", pardaM: "Экран временно затемнён. Нажмите любую клавишу или коснитесь экрана, чтобы продолжить.",
-      uy: "Главная страница · eduhakimov.github.io", yopish: "Закрыть", qisqa: "Горячие клавиши", bolimlar: "Разделы",
+      uy: "Главная страница · eduhakimov.uz", yopish: "Закрыть", qisqa: "Горячие клавиши", bolimlar: "Разделы",
       q: [["← →", "Предыдущий / следующий раздел (в презентации — слайд)"], ["PgUp PgDn", "Предыдущий / следующий слайд (пульт)"], ["Home End", "Первый / последний слайд"], ["P", "Режим презентации"], ["F", "Полный экран"], ["T", "Светлая / тёмная тема"], ["B", "Затемнить экран"], ["G", "Список слайдов"], ["+ −", "Размер текста (в презентации)"], ["Esc", "Закрыть окно / выйти из презентации"], ["?", "Это окно справки"]] },
     zh: { taq: "演示模式 (P)", full: "全屏 (F)", tema: "浅色 / 深色 (T)", parda: "黑屏 (B)", yordam: "快捷键 (?)",
       old: "上一张 (←)", kel: "下一张 (→)", royxat: "幻灯片列表 (G)", chiq: "退出演示 (Esc)", katta: "放大文字 (+)", kichik: "缩小文字 (−)",
       slayd: "幻灯片", kelDars: "下一课", pardaM: "屏幕已暂时遮挡。按任意键或轻触屏幕继续。",
-      uy: "主页 · eduhakimov.github.io", yopish: "关闭", qisqa: "快捷键", bolimlar: "章节",
+      uy: "主页 · eduhakimov.uz", yopish: "关闭", qisqa: "快捷键", bolimlar: "章节",
       q: [["← →", "上一节 / 下一节（演示时为幻灯片）"], ["PgUp PgDn", "上一张 / 下一张（翻页笔）"], ["Home End", "第一张 / 最后一张"], ["P", "演示模式"], ["F", "全屏"], ["T", "浅色 / 深色主题"], ["B", "黑屏"], ["G", "幻灯片列表"], ["+ −", "文字大小（演示时）"], ["Esc", "关闭窗口 / 退出演示"], ["?", "本帮助窗口"]] }
   };
   var T = LUG[L] || LUG.uz;
@@ -962,7 +962,7 @@
     var bTaq = tugma(cls, "taq", T.taq), bFull = fsBor ? tugma(cls + " da-fs", "full", T.full) : null, bYor = tugma(cls + " da-yor", "yordam", T.yordam);
     var qoshiladi = [bTaq, bFull, bYor].filter(Boolean);
     if (BOSH && !(joy && joy.querySelector("a[href*='eduhakimov.github.io/']"))) { // kurs bosh sahifasi: muallif saytiga "uy" tugmasi
-      var uy = el("a", cls, IK.uy); uy.href = "https://eduhakimov.github.io/"; uy.title = T.uy; uy.setAttribute("aria-label", T.uy); qoshiladi.unshift(uy);
+      var uy = el("a", cls, IK.uy); uy.href = "https://eduhakimov.uz/"; uy.title = T.uy; uy.setAttribute("aria-label", T.uy); qoshiladi.unshift(uy);
     }
     if (joy) {
       if (joy.parentNode && joy.parentNode.classList) { joy.parentNode.classList.add("da-tb"); }
@@ -1184,4 +1184,4 @@
   document.head.appendChild(s);
 })();
 
-(function(){var s=document.createElement("script");s.src="https://eduhakimov.github.io/eh-uy.js";s.defer=true;document.head.appendChild(s);})(); /* eh-uy: yagona Bosh sahifa tugmasi */
+(function(){var s=document.createElement("script");s.src=(location.protocol==="file:"?"https://eduhakimov.uz":"")+"/eh-uy.js";s.defer=true;document.head.appendChild(s);})(); /* eh-uy: yagona Bosh sahifa tugmasi */

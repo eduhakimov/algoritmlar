@@ -61,7 +61,7 @@ def til_sahifa(K, til, rel, kod):
     y, yoq = TIL.sahifa_tarjima(h, til, TIL.lug(K.slug, kod, til))
     q = "" if rel == "index.html" else rel
     y = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s%s/%s">' % (K.asl, til, q), y, count=1)
-    y = y.replace('href="https://eduhakimov.github.io/" rel="author"', 'href="https://eduhakimov.github.io/?lang=%s" rel="author"' % til)
+    y = y.replace('href="https://eduhakimov.uz/" rel="author"', 'href="https://eduhakimov.uz/?lang=%s" rel="author"' % til)
     p = os.path.join(K.sayt, til, rel)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(y)

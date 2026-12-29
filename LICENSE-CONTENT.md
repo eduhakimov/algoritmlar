@@ -1,6 +1,6 @@
 # Foydalanish shartlari / Terms of use
 
-**Algoritmlar nazariyasi** – © 2026 Hakimov Bahtiyorjon Muzaffar o'g'li (Bahtiyorjon Hakimov). Barcha huquqlar himoyalangan. To'liq matn: [LICENSE](LICENSE), sodda bayoni: https://eduhakimov.github.io/huquq/
+**Algoritmlar nazariyasi** – © 2026 Hakimov Bahtiyorjon Muzaffar o'g'li (Bahtiyorjon Hakimov). Barcha huquqlar himoyalangan. To'liq matn: [LICENSE](LICENSE), sodda bayoni: https://eduhakimov.uz/huquq/
 
 ## O'zbekcha
 

@@ -2,7 +2,7 @@
 
 Algoritmlar nazariyasi – interaktiv darslik
 
-**Ochish:** https://eduhakimov.github.io/algoritmlar/
+**Ochish:** https://eduhakimov.uz/algoritmlar/
 
 O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 

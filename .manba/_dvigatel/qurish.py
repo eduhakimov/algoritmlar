@@ -32,7 +32,7 @@ class Kurs:
         self.k = yukla_modul("kurs_" + slug.replace("-", "_"), os.path.join(self.dir, "kurs.py"))
         self.s = yukla_modul("sozlama_" + slug.replace("-", "_"), os.path.join(self.dir, "sozlama.py"))
         self.sayt = os.path.join(SAYTLAR, slug)
-        self.asl = "https://eduhakimov.github.io/%s/" % slug
+        self.asl = "https://eduhakimov.uz/%s/" % slug
         lab = getattr(self.k, "AMALIY_TUR", "amaliy") == "laboratoriya"
         self.PAPKA = {"m": "1_Maruza_darslari", "a": "2_Laboratoriya_ishlari" if lab else "2_Amaliy_mashgulotlar"}
         self.NOM = {"m": "ma’ruza", "a": "laboratoriya ishi" if lab else "amaliy mashg‘ulot"}
@@ -175,7 +175,7 @@ def dars_html(K, L, hammasi, pyv):
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Natijalarni tozalash</button></div>
 </section>
 {pager}
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · {getattr(K.k, "FOOT_DASTUR", "«%s» fan dasturi (%s) asosida" % (K.k.FAN['nom'], K.k.FAN.get('kod', '')))} · Andijon davlat universiteti · <a href="../index.html">Kurs sahifasi</a> · <a href="https://eduhakimov.github.io/" rel="author">:ik-uy: Bosh sahifa · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · {getattr(K.k, "FOOT_DASTUR", "«%s» fan dasturi (%s) asosida" % (K.k.FAN['nom'], K.k.FAN.get('kod', '')))} · Andijon davlat universiteti · <a href="../index.html">Kurs sahifasi</a> · <a href="https://eduhakimov.uz/" rel="author">:ik-uy: Bosh sahifa · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Yuqoriga">↑</button>
@@ -274,7 +274,7 @@ a.dk:hover{{transform:translateY(-3px);border-color:var(--accent)}}
     <tr><th>Mavzular</th><td>{getattr(K.k, "DASTUR_IZOH", "Dars nomlari, reja bandlari va ketma-ketligi tasdiqlangan fan dasturidan so‘zma-so‘z olingan.")}</td></tr>
   </table></div>
   {mos_html}
-  <p class="foot2">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Andijon davlat universiteti, «Kompyuter injiniringi» kafedrasi · Materiallar mualliflik huquqi bilan himoyalangan.<br><a href="https://eduhakimov.github.io/" rel="author">:ik-uy: Bosh sahifa · eduhakimov.github.io</a></p>
+  <p class="foot2">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Andijon davlat universiteti, «Kompyuter injiniringi» kafedrasi · Materiallar mualliflik huquqi bilan himoyalangan.<br><a href="https://eduhakimov.uz/" rel="author">:ik-uy: Bosh sahifa · eduhakimov.github.io</a></p>
 </div>
 </body>
 </html>
@@ -284,7 +284,7 @@ def sayt_js(K):
     s = oqi(os.path.join(DV, "sayt.shablon.js"))
     nom = K.k.FAN["nom"]
     s = s.replace('"Dasturlash asoslari" kursi', '"%s" kursi' % nom, 1)
-    s = s.replace('asl: "https://eduhakimov.github.io/dasturlash/"', 'asl: "%s"' % K.asl)
+    s = s.replace('asl: "https://eduhakimov.uz/dasturlash/"', 'asl: "%s"' % K.asl)
     s = s.replace('forum: "dasturlash-vazifalari"', 'forum: "%s-vazifalari"' % K.slug)
     s = s.replace('rolNomi: "Dasturlash asoslari"', 'rolNomi: "%s"' % nom)
     s = s.replace('“Dasturlash asoslari” kursi', '“%s” kursi' % nom)
@@ -312,7 +312,7 @@ def til_sahifa(K, til, rel, kod):
     y, yoq = TIL.sahifa_tarjima(h, til, TIL.lug(K.slug, kod, til))
     q = "" if rel == "index.html" else rel
     y = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s%s/%s">' % (K.asl, til, q), y, count=1)
-    y = y.replace('href="https://eduhakimov.github.io/" rel="author"', 'href="https://eduhakimov.github.io/?lang=%s" rel="author"' % til)
+    y = y.replace('href="https://eduhakimov.uz/" rel="author"', 'href="https://eduhakimov.uz/?lang=%s" rel="author"' % til)
     p = os.path.normpath(os.path.join(K.sayt, til, rel))
     os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(y)

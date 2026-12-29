@@ -8,14 +8,14 @@
 
   // ===== 1. SOZLAMALAR — havolalarni shu yerda o'zgartiring =====
   var SAYT = window.SAYT = {
-    asl: "https://eduhakimov.github.io/dasturlash/",
+    asl: "https://eduhakimov.uz/dasturlash/",
     muallif: "Hakimov Bahtiyorjon Muzaffar o'g'li",
     qisqa: "Hakimov B.M.",
     telegram: "https://t.me/IT_yangi_qadam",
     discord: "https://discord.gg/vdVWnAvY7k", // COMMUNICATION serveri, muddatsiz
     youtube: "https://www.youtube.com/@Bahtiyor_Studio",
     playlist: "https://www.youtube.com/playlist?list=PLKk-oBfVKJgo",
-    ilmiy: "https://eduhakimov.github.io/",
+    ilmiy: "https://eduhakimov.uz/",
     // Dars raqami -> YouTube video ID. Yangi video chiqqanda shu yerga bitta qator qo'shiladi.
     videolar: {},
     // ===== Kurs tuzilishi (boshqa kursga ko'chirilganda faqat shu qism o'zgaradi) =====

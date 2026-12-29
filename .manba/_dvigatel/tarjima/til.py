@@ -217,7 +217,7 @@ def qur(slug, asl=None):
     """Dvigateldan tashqari quriladigan saytlar (masalan, dasturlash) uchun: qurilgan o'zbekcha saytdan
     <site>/<til>/ sahifalari, tarjima qilingan py.js, hreflang, sayt.js tillari va sitemap."""
     B = "%s/%s/" % (SAYT, slug)
-    asl = asl or "https://eduhakimov.github.io/%s/" % slug
+    asl = asl or "https://eduhakimov.uz/%s/" % slug
     tillar = kurs_tillari(slug)
     if not tillar:
         print("tarjima yo'q"); return
@@ -232,7 +232,7 @@ def qur(slug, asl=None):
         for til in tillar:
             y, yoq = sahifa_tarjima(h, til, lug(slug, kod, til))
             y = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s%s/%s">' % (asl, til, q), y, count=1)
-            y = y.replace('href="https://eduhakimov.github.io/" rel="author"', 'href="https://eduhakimov.github.io/?lang=%s" rel="author"' % til)
+            y = y.replace('href="https://eduhakimov.uz/" rel="author"', 'href="https://eduhakimov.uz/?lang=%s" rel="author"' % til)
             p = B + til + "/" + rel
             os.makedirs(os.path.dirname(p), exist_ok=True)
             open(p, "w", encoding="utf-8").write(y)

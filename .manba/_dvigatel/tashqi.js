@@ -1,11 +1,11 @@
 /* ===== tashqi.js — sayt tashqarisiga olib boruvchi havolalar yangi oynada ochiladi (rel="noopener") =====
- * Ichki: joriy host va eduhakimov.github.io. mailto:, tel:, javascript:, # havolalari va download havolalari tegilmaydi.
+ * Ichki: joriy host va eduhakimov.uz. mailto:, tel:, javascript:, # havolalari va download havolalari tegilmaydi.
  * Keyin qo'shilgan havolalar ham (vidjetlar) bosilganda tekshiriladi.
  */
 (function () {
   "use strict";
   if (window.__tashqiJs) { return; } window.__tashqiJs = 1;
-  var ICHKI = { "eduhakimov.github.io": 1 };
+  var ICHKI = { "eduhakimov.uz": 1 };
   function tashqimi(a) {
     if (!a || !a.getAttribute) { return false; }
     var h = a.getAttribute("href");
