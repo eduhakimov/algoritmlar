@@ -48,7 +48,7 @@
 
   // ===== 2. Ruxsat etilgan manzillar (boshqa joyga ko'chirilsa ogohlantirish chiqadi) =====
   var host = location.hostname;
-  var ruxsat = host === "eduhakimov.github.io" || host === "localhost" || host === "127.0.0.1";
+  var ruxsat = host === "eduhakimov.uz" || host === "eduhakimov.github.io" || host === "localhost" || host === "127.0.0.1";
 
   // Saytni boshqa sayt ichiga (iframe) joylashni taqiqlash
   try { if (window.top !== window.self) { window.top.location = window.self.location.href; } } catch (e) { }
